@@ -23,9 +23,6 @@ test('the Slider spec is native ready, stable, and lists what v1 leaves out', ()
   assert.deepEqual([...spec.native.deferred.props].sort(), ['formatValue', 'marks', 'name', 'orientation', 'showValue', 'thumbLabels']);
   assert.deepEqual(spec.native.deferred.parts, ['label']);
   assert.equal(spec.native.deferred.bindings, undefined);
-  const { swift, kotlin } = emitted();
-  assert.match(swift, /trackShadow: trackInsetShadow/);
-  assert.match(kotlin.content, /trackShadow = trackInsetShadow/);
   assert.deepEqual(spec.behavior.range.haptics, 'haptics');
   assert.equal(spec.props.haptics.default, true);
   assert.deepEqual(spec.props.haptics.platforms, ['ios', 'android']);
@@ -57,7 +54,7 @@ test('swift: the tokens of the rail, the knob, the ticks and the value bubble co
   ]) {
     assert.match(swift, new RegExp(`t\\.${token}\\b`), `swift ${token}`);
   }
-  assert.match(swift, /return t\.shadowInset/);
+  assert.match(swift, /trackInsetShadow: trackInsetShadow[\s\S]*return t\.shadowInset/);
 });
 
 test('compose: WerewolfSlider takes the addendum signature and hands the drawing to the runtime control', () => {

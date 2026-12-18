@@ -126,6 +126,7 @@ const PROPERTIES = {
   padding: 'CGFloat',
   'padding-block': 'CGFloat',
   'padding-bottom': 'CGFloat',
+  'padding-top': 'CGFloat',
   'padding-inline': 'CGFloat',
   'ring-color': 'Color',
   scale: 'Double',
@@ -887,8 +888,9 @@ function emitRange(source, version) {
         const rest = 'rangeColor ?? rangeBackgroundColor ?? .clear';
         writer.line(`trackColor: ${arg('track', 'background-color', '.clear')},`);
         writer.line(`rangeColor: ${rest},`);
-        writer.line(`trackShadow: ${arg('track', 'inset-shadow', '[]')},`);
         writer.line(`trackHeight: ${arg('track', 'height', '0')},`);
+        writer.line(`trackBorderWidth: ${arg('track', 'border-width', '0')},`);
+        writer.line(`trackInsetShadow: ${arg('track', 'inset-shadow', '[]')},`);
         writer.line(`thumbColor: ${arg('thumb', 'background-color', '.clear')},`);
         writer.line(`thumbBorderColor: ${arg('thumb', 'border-color', '.clear')},`);
         writer.line(`thumbBorderWidth: ${arg('thumb', 'border-width', '0')},`);
@@ -1388,6 +1390,7 @@ function emitTip(ir, version) {
             writer.line('.foregroundStyle(rootColor)');
             writer.line('.padding(.horizontal, rootPaddingInline)');
             writer.line('.padding(.vertical, rootPaddingBlock)');
+            writer.line('.werewolfInsetShadow(rootBoxShadow, in: RoundedRectangle(cornerRadius: rootBorderRadius, theme: t), edge: rootBorderWidth)');
             writer.line('.background(RoundedRectangle(cornerRadius: rootBorderRadius, theme: t).fill(rootBackgroundColor))');
             writer.line('.overlay { RoundedRectangle(cornerRadius: rootBorderRadius, theme: t).strokeBorder(Color.clear, lineWidth: rootBorderWidth) }');
             writer.line('.applyingShadows(rootBoxShadow)');
@@ -1517,6 +1520,7 @@ function emitBarRendering(writer, model, select) {
       writer.line('.applying(listPadding) { $0.padding($1) }');
       writer.line(`.werewolfSelectionIndicator(selected: ${select.prop}, fill: ${indicatorFill ? `${indicatorFill} ?? .clear` : '.clear'}, in: indicatorShape, animation: indicatorAnimation)`);
       writer.line('.werewolfRequireBarItems()');
+      if (hasListShadow) writer.line('.applying(listBoxShadow) { $0.werewolfInsetShadow($1, in: listShape) }');
       writer.line('.werewolfGlass(in: listShape, fill: listBackgroundColor ?? .clear)');
       if (hasListShadow) writer.line('.applying(listBoxShadow) { $0.applyingShadows($1) }');
       writer.line('.werewolfBarWidth()');
@@ -2513,6 +2517,7 @@ function emitPage(source, version) {
           });
           writer.line(`.padding(.horizontal, ${pillPaddingInline} ?? 0)`);
           writer.line(`.padding(.vertical, ${pillPaddingBlock} ?? 0)`);
+          writer.line(`.werewolfInsetShadow(${pillShadow} ?? [], in: RoundedRectangle(cornerRadius: ${pillRadius} ?? 0, theme: t))`);
           writer.line(`.werewolfGlass(in: RoundedRectangle(cornerRadius: ${pillRadius} ?? 0, theme: t), fill: ${pillFill} ?? .clear)`);
           writer.line('.compositingGroup()');
           writer.line(`.applyingShadows(${pillShadow} ?? [])`);
@@ -3122,6 +3127,7 @@ function emitAttachmentPreview(source, version) {
       });
       writer.line(`.padding(${value('root', 'padding')} ?? t.spacingSm)`);
       writer.line(`.frame(maxWidth: ${value('root', 'width')} ?? (t.spacing4xl * (1 + 1 + 1 + 1)), alignment: .leading)`);
+      writer.line(`.applying(${value('root', 'box-shadow')}) { $0.werewolfInsetShadow($1, in: rootShape, edge: ${value('root', 'border-width')} ?? t.borderWidth) }`);
       writer.line(`.background(${value('root', 'background-color')} ?? t.colorBackgroundSurface, in: rootShape)`);
       writer.line(`.overlay(rootShape.strokeBorder(${value('root', 'border-color')} ?? Color.clear, lineWidth: ${value('root', 'border-width')} ?? t.borderWidth))`);
       writer.line(`.applying(${value('root', 'box-shadow')}) { $0.applyingShadows($1) }`);
@@ -4618,6 +4624,7 @@ function partModifiers(model, part, { isShape = false, textOnly = false, filled 
     out.push(`.applying(${squared ? `iconOnly ? nil : ${padding}` : padding}) { $0.padding(.horizontal, $1) }`);
   }
   if (has(model, part, 'padding-block')) apply('padding-block', '$0.padding(.vertical, $1)');
+  if (has(model, part, 'padding-top')) apply('padding-top', '$0.padding(.top, $1)');
   if (has(model, part, 'padding-bottom')) apply('padding-bottom', '$0.padding(.bottom, $1)');
   if (has(model, part, 'width')) apply('width', model.ir.name === 'switch' && part === 'root' ? '$0.frame(width: $1, alignment: .leading)' : '$0.frame(width: $1)');
   const flexibleHeight = has(model, part, 'height') && !isShape && !model.pulse && !has(model, part, 'width');
@@ -4646,12 +4653,16 @@ function partModifiers(model, part, { isShape = false, textOnly = false, filled 
   if (has(model, part, 'min-height')) apply('min-height', '$0.frame(minHeight: $1)');
   const shape = `${camel(part)}Shape`;
   if (has(model, part, 'background-color') && !isShape) {
-    if (has(model, part, 'box-shadow')) {
+    for (const property of ['box-shadow', 'inset-shadow']) {
+      if (!has(model, part, property)) continue;
+      const layers = model.ir.name === 'switch' && part === 'root' && property === 'inset-shadow'
+        ? 'isEnabled && !checked ? rootInsetShadow : nil'
+        : value(part, property);
       const edge = has(model, part, 'border-width') ? `${value(part, 'border-width')} ?? 0` : '0';
-      out.push(`.applying(${value(part, 'box-shadow')}) { $0.werewolfInsetShadow($1, in: ${shape}, edge: ${edge}) }`);
+      out.push(`.applying(${layers}) { $0.werewolfInsetShadow($1, in: ${shape}, edge: ${edge}) }`);
     }
     if (model.ir.name === 'switch' && part === 'root') {
-      out.push(`.werewolfTrackBackground(${shape}, color: rootBackgroundColor ?? .clear, heat: checked && isEnabled, shadow: isEnabled && !checked ? rootInsetShadow ?? [] : [], theme: t)`);
+      out.push(`.werewolfTrackBackground(${shape}, color: rootBackgroundColor ?? .clear, heat: checked && isEnabled, theme: t)`);
     } else out.push(paintsSeat(model, part)
       ? `.werewolfSeatBackground(${shape}, color: ${value(part, 'background-color')}, seated: ${value(part, 'background-color')} == t.colorBackgroundSeatTop, theme: t)`
       : `.background(${shape}.fill(${value(part, 'background-color')} ?? .clear))`);
@@ -4777,13 +4788,18 @@ function joinCondition(open, extra) {
   return open.replace(/^if (.*) \{$/, `if $1 && ${extra} {`);
 }
 
+function usesSlot(node, name) {
+  if (node.slot === name || node.fills === name) return true;
+  return (node.children ?? []).some(child => usesSlot(child, name));
+}
+
 function emitChild(writer, model, node, { leading = false, unwrapped = new Set(), stretched = false } = {}) {
   if (whenIsDeferred(model, node.when)) return;
   let open = node.when ? whenOpen(model, node.when) : null;
   const next = new Set(unwrapped);
   const whenProp = whenName(node.when);
   if (whenProp && model.ir.props?.[whenProp]?.type === 'node') next.add(whenProp);
-  if (open && node.kind === 'divider' && open.startsWith('if let ')) open = `if ${whenProp} != nil {`;
+  if (open && open.startsWith('if let ') && (node.kind === 'divider' || !usesSlot(node, whenProp))) open = `if ${whenProp} != nil {`;
   if (model.busy && leading && node.kind === 'slot') open = open ? joinCondition(open, `!${model.busy}`) : `if !${model.busy} {`;
   if (model.busy && node.kind === 'text' && model.ir.props?.iconOnly?.type === 'boolean') {
     const hidden = `!(iconOnly && ${model.busy})`;

@@ -66,8 +66,9 @@ internal class WerewolfSliderBubbleStyle(
 internal class WerewolfSliderStyle(
     val trackColor: Color,
     val rangeColor: Color,
-    val trackShadow: List<WerewolfShadowLayer>,
     val trackHeight: Dp,
+    val trackBorderWidth: Dp,
+    val trackInsetShadow: List<WerewolfShadowLayer>,
     val thumbColor: Color,
     val thumbBorderColor: Color,
     val thumbBorderWidth: Dp,
@@ -245,16 +246,17 @@ internal fun WerewolfSliderControl(
                     .align(Alignment.CenterStart)
                     .width(widthDp)
                     .height(style.trackHeight)
-                    .werewolfTrackBackground(style.trackColor, false, style.trackShadow, t, CircleShape),
+                    .background(style.trackColor, CircleShape)
+                    .werewolfInsetShadow(style.trackInsetShadow, CircleShape, style.trackBorderWidth),
             )
-            val inset = t.borderWidth + t.spacing2xs
+            val inset = style.trackBorderWidth + t.spacing2xs
             Box(
                 Modifier
                     .align(Alignment.CenterStart)
                     .offset(x = inset)
                     .width((centerDp - inset).coerceAtLeast(0.dp))
                     .height((style.trackHeight - inset * 2).coerceAtLeast(0.dp))
-                    .werewolfTrackBackground(style.rangeColor, enabled, null, t, CircleShape),
+                    .werewolfTrackBackground(style.rangeColor, enabled, t, CircleShape),
             )
             val thumbShape = werewolfCornerShape(style.thumbRadius)
             Box(
@@ -265,6 +267,7 @@ internal fun WerewolfSliderControl(
                     .size(style.thumbWidth, style.thumbHeight)
                     .werewolfShadow(style.thumbShadow, thumbShape)
                     .background(style.thumbColor, thumbShape)
+                    .werewolfInsetShadow(style.thumbShadow, thumbShape, style.thumbBorderWidth)
                     .border(style.thumbBorderWidth, style.thumbBorderColor, thumbShape)
                     .werewolfFocusRing(style.focusColor, thumbShape),
                 contentAlignment = Alignment.Center,
@@ -287,6 +290,7 @@ internal fun WerewolfSliderControl(
                         .clearAndSetSemantics {}
                         .werewolfShadow(style.bubble.shadow, bubbleShape)
                         .background(style.bubble.background, bubbleShape)
+                        .werewolfInsetShadow(style.bubble.shadow, bubbleShape)
                         .padding(horizontal = style.bubble.horizontalPadding, vertical = style.bubble.verticalPadding),
                 ) {
                     BasicText(

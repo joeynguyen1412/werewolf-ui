@@ -822,7 +822,10 @@ function barGroupLines(model, select, use, dot) {
     'dev.werewolfui.runtime.werewolfRequireBarItems',
   ]) use(name);
   const hasListShadow = model.groups.some((entry) => entry.part === 'list' && entry.property === 'box-shadow');
-  if (hasListShadow) use('dev.werewolfui.runtime.werewolfShadow');
+  if (hasListShadow) {
+    use('dev.werewolfui.runtime.werewolfShadow');
+    use('dev.werewolfui.runtime.werewolfInsetShadow');
+  }
   const indicatorFill = model.groups.some((entry) => entry.part === 'indicator' && entry.property === 'background-color')
     ? 'indicatorBackgroundColor'
     : model.groups.some((entry) => entry.part === 'indicator' && entry.property === 'overlay')
@@ -856,6 +859,7 @@ function barGroupLines(model, select, use, dot) {
     `${indent(4)}.werewolfBarWidth()`,
     ...(hasListShadow ? [`${indent(4)}.werewolfShadow(listBoxShadow, listShape)`] : []),
     `${indent(4)}.werewolfGlass(listShape, listBackgroundColor)`,
+    ...(hasListShadow ? [`${indent(4)}.werewolfInsetShadow(listBoxShadow, listShape)`] : []),
     `${indent(4)}.selectableGroup()`,
     `${indent(4)}.semantics { contentDescription = label }`,
     `${indent(4)}.padding(listPadding)`,
@@ -1715,6 +1719,7 @@ function emitPage(source, version) {
   use('dev.werewolfui.runtime.werewolfCornerShape');
   use('dev.werewolfui.runtime.werewolfGlass');
   use('dev.werewolfui.runtime.werewolfShadow');
+  use('dev.werewolfui.runtime.werewolfInsetShadow');
 
   const containerPropertyLines = [];
   for (const group of containerGroups) containerPropertyLines.push(...propertyLines(model, group, use));
@@ -1773,6 +1778,7 @@ function emitPage(source, version) {
     `${indent(5)}.padding(bottom = t.spacingSm)`,
     `${indent(5)}.werewolfShadow(${pillShadow}, pillShape)`,
     `${indent(5)}.werewolfGlass(pillShape, ${pillFill})`,
+    `${indent(5)}.werewolfInsetShadow(${pillShadow}, pillShape)`,
     `${indent(5)}.padding(horizontal = ${pillPaddingInline}, vertical = ${pillPaddingBlock}),`,
     `${indent(4)}verticalAlignment = Alignment.CenterVertically,`,
     `${indent(3)}) {`,
@@ -2735,8 +2741,9 @@ function emitRange(source, version) {
   body.push('val style = WerewolfSliderStyle(');
   body.push(`${indent(1)}trackColor = ${arg('track', 'background-color', 'Color.Transparent')},`);
   body.push(`${indent(1)}rangeColor = ${rangeFill},`);
-  body.push(`${indent(1)}trackShadow = ${arg('track', 'inset-shadow', 'emptyList()')},`);
   body.push(`${indent(1)}trackHeight = ${arg('track', 'height', '0.dp')},`);
+  body.push(`${indent(1)}trackBorderWidth = ${arg('track', 'border-width', '0.dp')},`);
+  body.push(`${indent(1)}trackInsetShadow = ${arg('track', 'inset-shadow', 'emptyList()')},`);
   body.push(`${indent(1)}thumbColor = ${arg('thumb', 'background-color', 'Color.Transparent')},`);
   body.push(`${indent(1)}thumbBorderColor = ${arg('thumb', 'border-color', 'Color.Transparent')},`);
   body.push(`${indent(1)}thumbBorderWidth = ${arg('thumb', 'border-width', '0.dp')},`);
@@ -3130,6 +3137,7 @@ function emitTip(source, version) {
   use('dev.werewolfui.runtime.WerewolfTooltipLabel');
   use('dev.werewolfui.runtime.werewolfCornerShape');
   use('dev.werewolfui.runtime.werewolfShadow');
+  use('dev.werewolfui.runtime.werewolfInsetShadow');
 
   const lines = [
     '@Composable',
@@ -3177,6 +3185,7 @@ function emitTip(source, version) {
     `${indent(5)}.werewolfShadow(rootBoxShadow, shape)`,
     `${indent(5)}.clip(shape)`,
     `${indent(5)}.background(rootBackgroundColor)`,
+    `${indent(5)}.werewolfInsetShadow(rootBoxShadow, shape, rootBorderWidth)`,
     `${indent(5)}.border(rootBorderWidth, Color.Transparent, shape)`,
     `${indent(5)}.padding(horizontal = rootPaddingInline, vertical = rootPaddingBlock),`,
     `${indent(3)}) {`,
@@ -3272,6 +3281,7 @@ function attachmentPreviewLines(model, use) {
   use('dev.werewolfui.runtime.werewolfFontWeight');
   use('dev.werewolfui.runtime.werewolfHitArea');
   use('dev.werewolfui.runtime.werewolfShadow');
+  use('dev.werewolfui.runtime.werewolfInsetShadow');
 
   const removeDefault = String(model.ir.props?.removeLabel?.default ?? 'Remove {name}');
   const uploadingDefault = String(model.ir.props?.uploadingLabel?.default ?? 'Uploading {name}');
@@ -3337,6 +3347,7 @@ function attachmentPreviewLines(model, use) {
     `${indent(1)}.werewolfShadow(${value('root', 'box-shadow')} ?: t.shadowPanel, rootShape)`,
     `${indent(1)}.clip(rootShape)`,
     `${indent(1)}.background(${value('root', 'background-color')} ?: t.colorBackgroundSurface, rootShape)`,
+    `${indent(1)}.werewolfInsetShadow(${value('root', 'box-shadow')} ?: t.shadowPanel, rootShape, ${value('root', 'border-width')} ?: t.borderWidth)`,
     `${indent(1)}.border(${value('root', 'border-width')} ?: t.borderWidth, animatedBorderColor, rootShape)`,
     `${indent(1)}.then(if (onClick != null) Modifier.werewolfHitArea().clickable(role = Role.Button, onClick = onClick) else Modifier)`,
     `${indent(1)}.padding(${value('root', 'padding')} ?: t.spacingSm)`,
@@ -5233,15 +5244,19 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
     if (color.includes('Color.')) use('androidx.compose.ui.graphics.Color');
     if (model.ir.name === 'switch' && part === 'root') {
       use('dev.werewolfui.runtime.werewolfTrackBackground');
-      add(`werewolfTrackBackground(${color}, checked && enabled, if (enabled && !checked) rootInsetShadow else null, t, ${shape})`);
+      add(`werewolfTrackBackground(${color}, checked && enabled, t, ${shape})`);
     } else if (paintsSeat(model, part)) {
       use('dev.werewolfui.runtime.werewolfSeatBackground');
       add(`werewolfSeatBackground(${color}, ${value(part, 'background-color')} == t.colorBackgroundSeatTop, t, ${shape})`);
     } else add(`background(${color}, ${shape})`);
-    if (has(model, part, 'box-shadow')) {
+    for (const property of ['box-shadow', 'inset-shadow']) {
+      if (!has(model, part, property)) continue;
+      const layers = model.ir.name === 'switch' && part === 'root' && property === 'inset-shadow'
+        ? 'if (enabled && !checked) rootInsetShadow else null'
+        : value(part, property);
       use('dev.werewolfui.runtime.werewolfInsetShadow');
       const edge = has(model, part, 'border-width') ? `, ${guarded(model, part, 'border-width', '0.dp', use)}` : '';
-      add(`werewolfInsetShadow(${value(part, 'box-shadow')}, ${shape}${edge})`);
+      add(`werewolfInsetShadow(${layers}, ${shape}${edge})`);
     }
     if (part === 'root' && clipsContent(model, part)) {
       use('androidx.compose.ui.draw.clip');
@@ -6177,12 +6192,17 @@ function shapeNodeLines(node, model, use, animated = new Map()) {
   const fillProperty = has(model, part, 'background-color') ? 'background-color' : has(model, part, 'color') ? 'color' : null;
   const color = fillProperty ? paint(model, part, fillProperty, model.ir.name === 'switch' ? animated : undefined) : 'Color.Transparent';
   if (color.includes('Color.')) use('androidx.compose.ui.graphics.Color');
+  const shadow = model.ir.name === 'switch' && part === 'thumb' ? 'if (enabled) thumbBoxShadow else null' : value(part, 'box-shadow');
   if (has(model, part, 'box-shadow')) {
     use('dev.werewolfui.runtime.werewolfShadow');
-    const shadow = model.ir.name === 'switch' && part === 'thumb' ? 'if (enabled) thumbBoxShadow else null' : value(part, 'box-shadow');
     chain.push(`.werewolfShadow(${shadow}, ${camel(part)}Shape)`);
   }
   chain.push(`.background(${color}, ${camel(part)}Shape)`);
+  if (has(model, part, 'box-shadow') && hasInsetLayer(model, part, 'box-shadow')) {
+    use('dev.werewolfui.runtime.werewolfInsetShadow');
+    const edge = has(model, part, 'border-width') ? `, ${value(part, 'border-width')}` : '';
+    chain.push(`.werewolfInsetShadow(${shadow}, ${camel(part)}Shape${edge})`);
+  }
   if (part === 'handle' && hasHandleLabel(model)) {
     use('androidx.compose.ui.semantics.Role');
     use('androidx.compose.ui.semantics.contentDescription');
@@ -6510,6 +6530,10 @@ function providedColor(model) {
   if (onStructure) return onStructure;
   if (part !== 'root') return null;
   return model.groups.find((group) => group.property === 'color') ?? null;
+}
+
+function hasInsetLayer(model, part, property) {
+  return (model.ir.combinations ?? []).some((combination) => combination.bindings.some((binding) => binding.part === part && binding.property === property && JSON.stringify(binding.value).includes('inset')));
 }
 
 function has(model, part, property) {

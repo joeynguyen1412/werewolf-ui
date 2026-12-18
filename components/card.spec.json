@@ -22,6 +22,7 @@
     "title": "Primary label of the card.",
     "description": "Supporting text under the title.",
     "content": "Main body of the card.",
+    "contentFirst": "Native only: the top spacing-xl that CardContent takes on the web (first:pt-xl) when the card has no header, drawn as a spacer above the content.",
     "footer": "Actions or meta row at the bottom.",
     "media": "Optional full-bleed image or video at the top (CardMedia), meeting the border and the top corners."
   },
@@ -112,6 +113,9 @@
         "padding-inline": "spacing-xl",
         "padding-bottom": "spacing-xl"
       },
+      "contentFirst": {
+        "padding-top": "spacing-xl"
+      },
       "footer": {
         "padding-inline": "spacing-xl",
         "padding-bottom": "spacing-xl",
@@ -123,7 +127,9 @@
         "outline": {},
         "sunken": {
           "root": {
-            "background-color": "color-background-sunken"
+            "background-color": "color-background-sunken",
+            "border-color": "color-border",
+            "box-shadow": "shadow-inset"
           }
         }
       }
@@ -154,6 +160,13 @@
               "when": "description"
             }
           ]
+        },
+        {
+          "part": "contentFirst",
+          "kind": "box",
+          "axis": "vertical",
+          "align": "start",
+          "when": "!title"
         },
         {
           "part": "content",

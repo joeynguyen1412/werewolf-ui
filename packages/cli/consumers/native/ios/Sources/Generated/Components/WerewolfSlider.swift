@@ -81,8 +81,9 @@ public struct WerewolfSlider: View {
         WerewolfSliderStyle(
             trackColor: trackBackgroundColor ?? .clear,
             rangeColor: rangeColor ?? rangeBackgroundColor ?? .clear,
-            trackShadow: trackInsetShadow ?? [],
             trackHeight: trackHeight ?? 0,
+            trackBorderWidth: trackBorderWidth ?? 0,
+            trackInsetShadow: trackInsetShadow ?? [],
             thumbColor: thumbBackgroundColor ?? .clear,
             thumbBorderColor: thumbBorderColor ?? .clear,
             thumbBorderWidth: thumbBorderWidth ?? 0,

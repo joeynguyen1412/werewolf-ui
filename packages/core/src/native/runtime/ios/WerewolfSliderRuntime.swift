@@ -16,8 +16,9 @@ struct WerewolfSliderBubbleStyle {
 struct WerewolfSliderStyle {
     var trackColor: Color
     var rangeColor: Color
-    var trackShadow: [WerewolfShadowLayer]
     var trackHeight: CGFloat
+    var trackBorderWidth: CGFloat
+    var trackInsetShadow: [WerewolfShadowLayer]
     var thumbColor: Color
     var thumbBorderColor: Color
     var thumbBorderWidth: CGFloat
@@ -124,15 +125,16 @@ struct WerewolfSliderControl: View {
 
     private func content(width: CGFloat) -> some View {
         let thumbCenter = center(in: width)
-        let inset = t.borderWidth + t.spacing2xs
+        let inset = style.trackBorderWidth + t.spacing2xs
         return VStack(alignment: .leading, spacing: 0) {
             ZStack(alignment: .leading) {
                 Color.clear
+                    .werewolfInsetShadow(style.trackInsetShadow, in: Capsule(), edge: style.trackBorderWidth)
+                    .background(Capsule().fill(style.trackColor))
                     .frame(height: style.trackHeight)
-                    .werewolfTrackBackground(Capsule(), color: style.trackColor, heat: false, shadow: style.trackShadow, theme: t)
                 Color.clear
                     .frame(width: max(0, thumbCenter - inset), height: max(0, style.trackHeight - 2 * inset))
-                    .werewolfTrackBackground(Capsule(), color: style.rangeColor, heat: isEnabled, shadow: [], theme: t)
+                    .werewolfTrackBackground(Capsule(), color: style.rangeColor, heat: isEnabled, theme: t)
                     .padding(.leading, inset)
                     .animation(glide, value: value)
                 thumb
@@ -171,8 +173,9 @@ struct WerewolfSliderControl: View {
 
     private var thumb: some View {
         let shape = Circle()
-        return shape
-            .fill(style.thumbColor)
+        return Color.clear
+            .werewolfInsetShadow(style.thumbShadow, in: shape, edge: style.thumbBorderWidth)
+            .background(shape.fill(style.thumbColor))
             .overlay(shape.strokeBorder(style.thumbBorderColor, lineWidth: style.thumbBorderWidth))
             .overlay(Capsule().fill(style.gripColor).frame(width: style.gripWidth, height: style.gripHeight))
             .frame(width: style.thumbWidth, height: style.thumbHeight)
@@ -192,6 +195,7 @@ struct WerewolfSliderControl: View {
             .fixedSize()
             .padding(.horizontal, b.horizontalPadding)
             .padding(.vertical, b.verticalPadding)
+            .werewolfInsetShadow(b.shadow, in: RoundedRectangle(cornerRadius: b.radius, theme: t))
             .background(RoundedRectangle(cornerRadius: b.radius, theme: t).fill(b.background))
             .werewolfSliderShadow(b.shadow)
             .alignmentGuide(.top) { dimensions in dimensions[.bottom] + b.gap }

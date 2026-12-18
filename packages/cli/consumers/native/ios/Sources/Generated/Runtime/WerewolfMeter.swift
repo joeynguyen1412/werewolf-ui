@@ -81,7 +81,7 @@ public struct WerewolfMeter: View {
             let share = CGFloat(fraction ?? (1.0 / 3))
             let fill = Color.clear
                 .frame(width: width * share, height: max(0, thickness - 2 * inset))
-                .werewolfTrackBackground(Capsule(), color: indicator, heat: true, shadow: [], theme: t)
+                .werewolfTrackBackground(Capsule(), color: indicator, heat: true, theme: t)
             let lit = glow.reduce(AnyView(fill)) { view, layer in
                 AnyView(view.shadow(color: layer.color, radius: layer.blur / 2, x: layer.x, y: layer.y))
             }
@@ -97,7 +97,8 @@ public struct WerewolfMeter: View {
             .animation(animation, value: fraction)
         }
         .frame(height: thickness)
-        .werewolfTrackBackground(Capsule(), color: track, heat: false, shadow: trackShadow, theme: t)
+        .werewolfInsetShadow(trackShadow, in: Capsule(), edge: t.borderWidth)
+        .background(Capsule().fill(track))
     }
 
     private var half: Bool { form == .halfRing }

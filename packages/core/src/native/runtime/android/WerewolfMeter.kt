@@ -10,19 +10,19 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.ui.Modifier
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import dev.werewolfui.tokens.WerewolfShadowLayer
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.werewolfui.tokens.WerewolfEasing
+import dev.werewolfui.tokens.WerewolfShadowLayer
 import kotlin.math.PI
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -83,14 +84,18 @@ fun WerewolfMeter(
     if (form == WerewolfMeterForm.Bar) {
         val t = LocalWerewolf.current
         Box(shape.fillMaxWidth().height(thickness)) {
-            Box(Modifier.matchParentSize().werewolfTrackBackground(trackColor, false, trackShadow, t, CircleShape))
+            Box(
+                Modifier.matchParentSize()
+                    .background(trackColor, CircleShape)
+                    .werewolfInsetShadow(trackShadow, CircleShape, t.borderWidth),
+            )
             Box(Modifier.matchParentSize().padding(inset), contentAlignment = if (fraction == null) Alignment.Center else Alignment.CenterStart) {
                 val share = if (fraction == null) 1f / 3f else shown
                 if (share > 0f) Box(
                     Modifier.fillMaxHeight().fillMaxWidth(share)
                         .alpha(accentAlpha)
                         .werewolfShadow(glow, CircleShape)
-                        .werewolfTrackBackground(indicatorColor, true, null, t, CircleShape),
+                        .werewolfTrackBackground(indicatorColor, true, t, CircleShape),
                 )
             }
         }

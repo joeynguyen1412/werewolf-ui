@@ -178,8 +178,9 @@ fun WerewolfSlider(
     val style = WerewolfSliderStyle(
         trackColor = trackBackgroundColor,
         rangeColor = rangeColor ?: rangeBackgroundColor,
-        trackShadow = trackInsetShadow,
         trackHeight = trackHeight,
+        trackBorderWidth = trackBorderWidth,
+        trackInsetShadow = trackInsetShadow,
         thumbColor = thumbBackgroundColor,
         thumbBorderColor = thumbBorderColor,
         thumbBorderWidth = thumbBorderWidth,

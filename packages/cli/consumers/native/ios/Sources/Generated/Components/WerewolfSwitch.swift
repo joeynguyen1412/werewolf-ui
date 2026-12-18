@@ -307,7 +307,8 @@ private struct WerewolfSwitchRendering: View {
             .applying(rootWidth) { $0.frame(width: $1, alignment: .leading) }
             .applying(rootHeight) { $0.frame(height: $1) }
             .applying(rootBoxShadow) { $0.werewolfInsetShadow($1, in: rootShape, edge: rootBorderWidth ?? 0) }
-            .werewolfTrackBackground(rootShape, color: rootBackgroundColor ?? .clear, heat: checked && isEnabled, shadow: isEnabled && !checked ? rootInsetShadow ?? [] : [], theme: t)
+            .applying(isEnabled && !checked ? rootInsetShadow : nil) { $0.werewolfInsetShadow($1, in: rootShape, edge: rootBorderWidth ?? 0) }
+            .werewolfTrackBackground(rootShape, color: rootBackgroundColor ?? .clear, heat: checked && isEnabled, theme: t)
             .overlay(rootShape.strokeBorder(rootBorderColor ?? .clear, lineWidth: rootBorderWidth ?? 0))
             .werewolfOverlay(rootOverlay ?? .clear, in: rootShape, active: rootOverlay != nil)
             .applying(rootBoxShadow) { $0.applyingShadows($1) }

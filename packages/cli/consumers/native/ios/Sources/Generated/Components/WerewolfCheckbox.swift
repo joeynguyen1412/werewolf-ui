@@ -304,6 +304,7 @@ private struct WerewolfCheckboxRendering: View {
             .applying(rootHeight) { $0.frame(height: $1) }
             .frame(maxWidth: rootWidth == nil ? .infinity : nil)
             .applying(rootBoxShadow) { $0.werewolfInsetShadow($1, in: rootShape, edge: rootBorderWidth ?? 0) }
+            .applying(rootInsetShadow) { $0.werewolfInsetShadow($1, in: rootShape, edge: rootBorderWidth ?? 0) }
             .background(rootShape.fill(rootBackgroundColor ?? .clear))
             .overlay(rootShape.strokeBorder(rootBorderColor ?? .clear, lineWidth: rootBorderWidth ?? 0))
             .werewolfOverlay(rootOverlay ?? .clear, in: rootShape, active: rootOverlay != nil)
@@ -453,6 +454,11 @@ private struct WerewolfCheckboxRendering: View {
     private var rootHeight: CGFloat? {
         // werewolf:property=root.height
         return t.spacingLg + t.spacingXs
+    }
+
+    private var rootInsetShadow: [WerewolfShadowLayer]? {
+        // werewolf:property=root.inset-shadow
+        return t.shadowInset
     }
 
     private var rootOutlineColor: Color? {

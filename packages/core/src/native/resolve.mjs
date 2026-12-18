@@ -19,7 +19,7 @@ export function resolveSpec(spec, { bindingProperties, tokens }) {
   const types = tokenTypes(tokens.alias);
   const skipped = [];
   const seenSkips = new Set();
-  const hidden = new Set(spec.native?.deferred?.bindings ?? []);
+  const hidden = new Set((spec.native?.deferred?.bindings ?? []).filter(name => name.includes('.')));
   const deferredStates = new Set(spec.native?.deferred?.states ?? []);
   const listed = (spec.states?.length ? spec.states : ['default']).filter(state => !deferredStates.has(state));
   const states = listed.length ? listed : ['default'];
@@ -246,7 +246,7 @@ function collect(bindings, selection, into, skipped, seenSkips, bindingPropertie
       const expr = raw && typeof raw === 'object' ? raw.expr : undefined;
       const token = typeof raw === 'string' ? raw : undefined;
       const safeArea = token !== undefined && SAFE_AREA_TOKEN.test(token);
-      if (definition.native === 'skip' || definition.native === 'deferred' || safeArea || hidden.has(property) || hidden.has(`${part}.${property}`)) {
+      if (definition.native === 'skip' || definition.native === 'deferred' || safeArea || hidden.has(`${part}.${property}`)) {
         const entry = { part, property, role: definition.role, ...(expr ? { expr } : { token }) };
         const key = JSON.stringify(entry);
         if (!seenSkips.has(key)) {

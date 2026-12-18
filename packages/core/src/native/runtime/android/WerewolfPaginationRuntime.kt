@@ -146,6 +146,7 @@ internal fun WerewolfPaginationControl(
                                     .werewolfShadow(t.shadowSeat, shape)
                                     .clip(shape)
                                     .background(t.colorBackgroundSeatTop, shape)
+                                    .werewolfInsetShadow(t.shadowSeat, shape)
                             } else {
                                 Modifier.clip(shape)
                             },

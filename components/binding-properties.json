@@ -39,6 +39,7 @@
   "padding-block": { "role": "inset" },
   "padding-bottom": { "role": "inset" },
   "padding-inline": { "role": "inset" },
+  "padding-top": { "role": "inset" },
   "ring-color": { "role": "focusRing" },
   "ring-offset-color": { "role": "focusRing", "native": "skip" },
   "row-gap": { "role": "gap", "native": "skip" },
