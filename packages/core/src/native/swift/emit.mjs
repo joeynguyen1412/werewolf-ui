@@ -4626,7 +4626,7 @@ function partModifiers(model, part, { isShape = false, textOnly = false, filled 
   if (has(model, part, 'padding-block')) apply('padding-block', '$0.padding(.vertical, $1)');
   if (has(model, part, 'padding-top')) apply('padding-top', '$0.padding(.top, $1)');
   if (has(model, part, 'padding-bottom')) apply('padding-bottom', '$0.padding(.bottom, $1)');
-  if (has(model, part, 'width')) apply('width', '$0.frame(width: $1)');
+  if (has(model, part, 'width')) apply('width', model.ir.name === 'switch' && part === 'root' ? '$0.frame(width: $1, alignment: .leading)' : '$0.frame(width: $1)');
   const flexibleHeight = has(model, part, 'height') && !isShape && !model.pulse && !has(model, part, 'width');
   if (flexibleHeight) {
     if (!has(model, part, 'padding') && !has(model, part, 'padding-block') && model.ir.selectRole !== 'group' && !model.step) {
@@ -4655,10 +4655,15 @@ function partModifiers(model, part, { isShape = false, textOnly = false, filled 
   if (has(model, part, 'background-color') && !isShape) {
     for (const property of ['box-shadow', 'inset-shadow']) {
       if (!has(model, part, property)) continue;
+      const layers = model.ir.name === 'switch' && part === 'root' && property === 'inset-shadow'
+        ? 'isEnabled && !checked ? rootInsetShadow : nil'
+        : value(part, property);
       const edge = has(model, part, 'border-width') ? `${value(part, 'border-width')} ?? 0` : '0';
-      out.push(`.applying(${value(part, property)}) { $0.werewolfInsetShadow($1, in: ${shape}, edge: ${edge}) }`);
+      out.push(`.applying(${layers}) { $0.werewolfInsetShadow($1, in: ${shape}, edge: ${edge}) }`);
     }
-    out.push(paintsSeat(model, part)
+    if (model.ir.name === 'switch' && part === 'root') {
+      out.push(`.werewolfTrackBackground(${shape}, color: rootBackgroundColor ?? .clear, heat: checked && isEnabled, theme: t)`);
+    } else out.push(paintsSeat(model, part)
       ? `.werewolfSeatBackground(${shape}, color: ${value(part, 'background-color')}, seated: ${value(part, 'background-color')} == t.colorBackgroundSeatTop, theme: t)`
       : `.background(${shape}.fill(${value(part, 'background-color')} ?? .clear))`);
     if (model.addons && part !== 'root' && part !== 'addon') out.push(`.clipShape(${shape})`);
@@ -4674,7 +4679,8 @@ function partModifiers(model, part, { isShape = false, textOnly = false, filled 
   if (has(model, part, 'overlay')) {
     out.push(`.werewolfOverlay(${value(part, 'overlay')} ?? .clear, in: ${shape}, active: ${value(part, 'overlay')} != nil)`);
   }
-  if (has(model, part, 'box-shadow')) apply('box-shadow', '$0.applyingShadows($1)');
+  if (model.ir.name === 'switch' && part === 'thumb') out.push('.applying(isEnabled ? thumbBoxShadow : nil) { $0.applyingShadows($1) }');
+  else if (has(model, part, 'box-shadow')) apply('box-shadow', '$0.applyingShadows($1)');
   if (has(model, part, 'offset-inline-start')) {
     apply('offset-inline-start', '$0.offset(x: layoutDirection == .rightToLeft ? -$1 : $1)');
   }
@@ -5035,6 +5041,11 @@ function emitMeter(writer, model, node, part) {
     `diameter: ${has(model, part, 'width') ? `${value(part, 'width')} ?? 0` : '0'}`,
     `animation: ${motion}`,
     `pulse: ${pulse}`,
+    ...(node.form === 'bar' && has(model, part, 'inset-shadow') ? [
+      'trackShadow: trackInsetShadow ?? []',
+      'glow: indicatorBoxShadow ?? []',
+      'inset: (trackBorderWidth ?? 0) + (trackPadding ?? 0)',
+    ] : []),
   ];
   writer.block('WerewolfMeter(', () => {
     args.forEach((arg, index) => writer.line(`${arg}${index < args.length - 1 ? ',' : ''}`));

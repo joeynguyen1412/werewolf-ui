@@ -10,26 +10,31 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import dev.werewolfui.tokens.WerewolfEasing
+import dev.werewolfui.tokens.WerewolfShadowLayer
 import kotlin.math.PI
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -62,6 +67,9 @@ fun WerewolfMeter(
     easing: WerewolfEasing,
     pulseMs: Int,
     modifier: Modifier = Modifier,
+    trackShadow: List<WerewolfShadowLayer>? = null,
+    glow: List<WerewolfShadowLayer>? = null,
+    inset: Dp = 0.dp,
 ) {
     val reduced = rememberReduceMotion()
     val shown by animateFloatAsState(
@@ -72,19 +80,29 @@ fun WerewolfMeter(
     // The pulse only marks an unknown value, so a known value or reduced motion never starts the endless animation
     // (it would redraw every frame and keep tests from going idle).
     val accentAlpha = if (fraction == null && !reduced) meterPulseAlpha(pulseMs) else 1f
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val half = form == WerewolfMeterForm.HalfRing
-    val shape = if (form == WerewolfMeterForm.Bar) {
-        modifier.fillMaxWidth().height(thickness)
+    val shape = modifier.semantics { hideFromAccessibility() }
+    if (form == WerewolfMeterForm.Bar) {
+        val t = LocalWerewolf.current
+        Box(shape.fillMaxWidth().height(thickness)) {
+            Box(
+                Modifier.matchParentSize()
+                    .background(trackColor, CircleShape)
+                    .werewolfInsetShadow(trackShadow, CircleShape, t.borderWidth),
+            )
+            Box(Modifier.matchParentSize().padding(inset), contentAlignment = if (fraction == null) Alignment.Center else Alignment.CenterStart) {
+                val share = if (fraction == null) 1f / 3f else shown
+                if (share > 0f) Box(
+                    Modifier.fillMaxHeight().fillMaxWidth(share)
+                        .alpha(accentAlpha)
+                        .werewolfShadow(glow, CircleShape)
+                        .werewolfTrackBackground(indicatorColor, true, t, CircleShape),
+                )
+            }
+        }
     } else {
-        modifier.size(width = diameter, height = if (half) (diameter + thickness) / 2 else diameter)
-    }
-    Canvas(modifier = shape.semantics { hideFromAccessibility() }) {
-        val unknown = fraction == null
-        if (form == WerewolfMeterForm.Bar) {
-            drawBar(shown, unknown, trackColor, indicatorColor, accentAlpha, thickness.toPx(), gap.toPx(), rtl)
-        } else {
-            drawArcs(shown, unknown, half, trackColor, indicatorColor, accentAlpha, thickness.toPx(), gap.toPx())
+        val half = form == WerewolfMeterForm.HalfRing
+        Canvas(modifier = shape.size(width = diameter, height = if (half) (diameter + thickness) / 2 else diameter)) {
+            drawArcs(shown, fraction == null, half, trackColor, indicatorColor, accentAlpha, thickness.toPx(), gap.toPx())
         }
     }
 }
@@ -102,38 +120,6 @@ private fun meterPulseAlpha(pulseMs: Int): Float {
         label = "werewolfMeterPulseAlpha",
     )
     return alpha
-}
-
-private fun DrawScope.drawBar(
-    shown: Float,
-    unknown: Boolean,
-    track: Color,
-    indicator: Color,
-    accentAlpha: Float,
-    thickness: Float,
-    gap: Float,
-    rtl: Boolean,
-) {
-    val width = size.width
-    val radius = CornerRadius(thickness / 2f, thickness / 2f)
-    fun pill(start: Float, length: Float, color: Color, alpha: Float = 1f) {
-        if (length <= 0f) return
-        val x = if (rtl) width - start - length else start
-        drawRoundRect(color = color, topLeft = Offset(x, 0f), size = Size(length, thickness), cornerRadius = radius, alpha = alpha)
-    }
-    if (unknown) {
-        val third = width / 3f
-        val side = max(0f, third - gap)
-        pill(0f, side, track)
-        pill(third, third, indicator, accentAlpha)
-        pill(third * 2f + gap, side, track)
-        return
-    }
-    if (shown <= 0f) return pill(0f, width, track)
-    if (shown >= 1f) return pill(0f, width, indicator)
-    val done = width * shown
-    pill(0f, done, indicator)
-    pill(done + gap, max(0f, width - done - gap), track)
 }
 
 private fun DrawScope.drawArcs(

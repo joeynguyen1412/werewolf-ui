@@ -125,15 +125,17 @@ struct WerewolfSliderControl: View {
 
     private func content(width: CGFloat) -> some View {
         let thumbCenter = center(in: width)
+        let inset = style.trackBorderWidth + t.spacing2xs
         return VStack(alignment: .leading, spacing: 0) {
             ZStack(alignment: .leading) {
                 Color.clear
                     .werewolfInsetShadow(style.trackInsetShadow, in: Capsule(), edge: style.trackBorderWidth)
                     .background(Capsule().fill(style.trackColor))
                     .frame(height: style.trackHeight)
-                Capsule()
-                    .fill(style.rangeColor)
-                    .frame(width: thumbCenter, height: style.trackHeight)
+                Color.clear
+                    .frame(width: max(0, thumbCenter - inset), height: max(0, style.trackHeight - 2 * inset))
+                    .werewolfTrackBackground(Capsule(), color: style.rangeColor, heat: isEnabled, theme: t)
+                    .padding(.leading, inset)
                     .animation(glide, value: value)
                 thumb
                     .padding(.leading, thumbCenter - style.thumbWidth / 2)
@@ -170,7 +172,7 @@ struct WerewolfSliderControl: View {
     }
 
     private var thumb: some View {
-        let shape = RoundedRectangle(cornerRadius: style.thumbRadius, theme: t)
+        let shape = Circle()
         return Color.clear
             .werewolfInsetShadow(style.thumbShadow, in: shape, edge: style.thumbBorderWidth)
             .background(shape.fill(style.thumbColor))

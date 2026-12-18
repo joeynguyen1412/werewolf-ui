@@ -15,12 +15,10 @@ public enum WerewolfMeterText {
 }
 
 public struct WerewolfMeter: View {
-    private struct Segment: Identifiable {
-        let id: Int
-        let color: Color
-        let width: CGFloat
-        let pulsing: Bool
-    }
+    @Environment(\.werewolfTheme) private var t
+    private let trackShadow: [WerewolfShadowLayer]
+    private let glow: [WerewolfShadowLayer]
+    private let inset: CGFloat
 
     private struct Span {
         let start: Double
@@ -47,7 +45,10 @@ public struct WerewolfMeter: View {
         gap: CGFloat,
         diameter: CGFloat,
         animation: Animation?,
-        pulse: TimeInterval
+        pulse: TimeInterval,
+        trackShadow: [WerewolfShadowLayer] = [],
+        glow: [WerewolfShadowLayer] = [],
+        inset: CGFloat = 0
     ) {
         self.form = form
         self.fraction = fraction
@@ -58,6 +59,9 @@ public struct WerewolfMeter: View {
         self.diameter = diameter
         self.animation = animation
         self.pulse = pulse
+        self.trackShadow = trackShadow
+        self.glow = glow
+        self.inset = inset
     }
 
     public var body: some View {
@@ -73,48 +77,28 @@ public struct WerewolfMeter: View {
 
     private var bar: some View {
         GeometryReader { proxy in
-            HStack(spacing: 0) {
-                ForEach(segments(width: proxy.size.width)) { segment in
-                    pill(segment)
+            let width = max(0, proxy.size.width - 2 * inset)
+            let share = CGFloat(fraction ?? (1.0 / 3))
+            let fill = Color.clear
+                .frame(width: width * share, height: max(0, thickness - 2 * inset))
+                .werewolfTrackBackground(Capsule(), color: indicator, heat: true, theme: t)
+            let lit = glow.reduce(AnyView(fill)) { view, layer in
+                AnyView(view.shadow(color: layer.color, radius: layer.blur / 2, x: layer.x, y: layer.y))
+            }
+            ZStack {
+                if fraction == nil {
+                    lit.werewolfPulse(duration: pulse)
+                } else {
+                    lit
                 }
             }
-            .frame(width: proxy.size.width, height: thickness, alignment: .leading)
+            .frame(width: width, height: thickness, alignment: fraction == nil ? .center : .leading)
+            .padding(.horizontal, inset)
             .animation(animation, value: fraction)
         }
         .frame(height: thickness)
-    }
-
-    @ViewBuilder
-    private func pill(_ segment: Segment) -> some View {
-        let capsule = Capsule().fill(segment.color).frame(width: segment.width, height: thickness)
-        if segment.pulsing {
-            capsule.werewolfPulse(duration: pulse)
-        } else {
-            capsule
-        }
-    }
-
-    private func segments(width: CGFloat) -> [Segment] {
-        let clear = Color.clear
-        guard let fraction else {
-            let third = width / 3
-            let side = Swift.max(0, third - gap)
-            return [
-                Segment(id: 0, color: track, width: side, pulsing: false),
-                Segment(id: 1, color: clear, width: gap, pulsing: false),
-                Segment(id: 2, color: indicator, width: third, pulsing: true),
-                Segment(id: 3, color: clear, width: gap, pulsing: false),
-                Segment(id: 4, color: track, width: side, pulsing: false),
-            ]
-        }
-        if fraction <= 0 { return [Segment(id: 0, color: track, width: width, pulsing: false)] }
-        if fraction >= 1 { return [Segment(id: 0, color: indicator, width: width, pulsing: false)] }
-        let done = width * fraction
-        return [
-            Segment(id: 0, color: indicator, width: done, pulsing: false),
-            Segment(id: 1, color: clear, width: gap, pulsing: false),
-            Segment(id: 2, color: track, width: Swift.max(0, width - done - gap), pulsing: false),
-        ]
+        .werewolfInsetShadow(trackShadow, in: Capsule(), edge: t.borderWidth)
+        .background(Capsule().fill(track))
     }
 
     private var half: Bool { form == .halfRing }

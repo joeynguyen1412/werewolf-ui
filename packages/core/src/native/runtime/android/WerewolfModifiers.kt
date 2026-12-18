@@ -620,3 +620,6 @@ fun Modifier.werewolfSlidingMark(slide: WerewolfMarkSlide?, key: String, duratio
         }
     }
 }
+
+fun Modifier.werewolfTrackBackground(color: Color, heat: Boolean, tokens: WerewolfTokens, shape: Shape): Modifier =
+    if (heat) background(Brush.horizontalGradient(listOf(color, tokens.colorAccent)), shape) else background(color, shape)

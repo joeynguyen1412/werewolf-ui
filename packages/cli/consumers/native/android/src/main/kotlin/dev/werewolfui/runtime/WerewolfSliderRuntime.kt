@@ -249,12 +249,14 @@ internal fun WerewolfSliderControl(
                     .background(style.trackColor, CircleShape)
                     .werewolfInsetShadow(style.trackInsetShadow, CircleShape, style.trackBorderWidth),
             )
+            val inset = style.trackBorderWidth + t.spacing2xs
             Box(
                 Modifier
                     .align(Alignment.CenterStart)
-                    .width(centerDp)
-                    .height(style.trackHeight)
-                    .background(style.rangeColor, CircleShape),
+                    .offset(x = inset)
+                    .width((centerDp - inset).coerceAtLeast(0.dp))
+                    .height((style.trackHeight - inset * 2).coerceAtLeast(0.dp))
+                    .werewolfTrackBackground(style.rangeColor, enabled, t, CircleShape),
             )
             val thumbShape = werewolfCornerShape(style.thumbRadius)
             Box(

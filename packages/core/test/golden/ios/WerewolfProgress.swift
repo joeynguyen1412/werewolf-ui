@@ -86,7 +86,10 @@ private struct WerewolfProgressRendering: View {
                     gap: trackGap ?? 0,
                     diameter: trackWidth ?? 0,
                     animation: indicatorTransitionTimingFunction.flatMap { easing in indicatorTransitionDuration.flatMap { motion.animation(easing, duration: $0) } },
-                    pulse: t.durationLoop
+                    pulse: t.durationLoop,
+                    trackShadow: trackInsetShadow ?? [],
+                    glow: indicatorBoxShadow ?? [],
+                    inset: (trackBorderWidth ?? 0) + (trackPadding ?? 0)
                 )
             }
             if variant == .circle {

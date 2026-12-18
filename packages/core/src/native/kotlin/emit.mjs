@@ -5242,15 +5242,21 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
     use('androidx.compose.foundation.background');
     const color = paint(model, part, 'background-color', animated);
     if (color.includes('Color.')) use('androidx.compose.ui.graphics.Color');
-    if (paintsSeat(model, part)) {
+    if (model.ir.name === 'switch' && part === 'root') {
+      use('dev.werewolfui.runtime.werewolfTrackBackground');
+      add(`werewolfTrackBackground(${color}, checked && enabled, t, ${shape})`);
+    } else if (paintsSeat(model, part)) {
       use('dev.werewolfui.runtime.werewolfSeatBackground');
       add(`werewolfSeatBackground(${color}, ${value(part, 'background-color')} == t.colorBackgroundSeatTop, t, ${shape})`);
     } else add(`background(${color}, ${shape})`);
     for (const property of ['box-shadow', 'inset-shadow']) {
       if (!has(model, part, property)) continue;
+      const layers = model.ir.name === 'switch' && part === 'root' && property === 'inset-shadow'
+        ? 'if (enabled && !checked) rootInsetShadow else null'
+        : value(part, property);
       use('dev.werewolfui.runtime.werewolfInsetShadow');
       const edge = has(model, part, 'border-width') ? `, ${guarded(model, part, 'border-width', '0.dp', use)}` : '';
-      add(`werewolfInsetShadow(${value(part, property)}, ${shape}${edge})`);
+      add(`werewolfInsetShadow(${layers}, ${shape}${edge})`);
     }
     if (part === 'root' && clipsContent(model, part)) {
       use('androidx.compose.ui.draw.clip');
@@ -5731,6 +5737,11 @@ function meterLines(node, model, use, warnings) {
     `${indent(1)}diameter = ${has(model, part, 'width') ? guarded(model, part, 'width', '0.dp', use) : '0.dp'},`,
     `${indent(1)}durationMs = ${animated ? guarded(model, indicator, 'transition-duration', '0', use) : '0'},`,
     `${indent(1)}easing = ${animated ? guarded(model, indicator, 'transition-timing-function', 't.easeStandard', use) : 't.easeStandard'},`,
+    ...(node.form === 'bar' && has(model, part, 'inset-shadow') ? [
+      `${indent(1)}trackShadow = trackInsetShadow,`,
+      `${indent(1)}glow = indicatorBoxShadow,`,
+      `${indent(1)}inset = (trackBorderWidth ?: 0.dp) + (trackPadding ?: 0.dp),`,
+    ] : []),
     `${indent(1)}pulseMs = ${model.pulse ? `t.${camel(model.pulse.duration)}Ms` : '0'},`,
     ')',
   ];
@@ -6179,17 +6190,18 @@ function shapeNodeLines(node, model, use, animated = new Map()) {
     chain.push(`.offset(x = ${animated.get(`${part}\u0000offset-inline-start`) ?? value(part, 'offset-inline-start')})`);
   }
   const fillProperty = has(model, part, 'background-color') ? 'background-color' : has(model, part, 'color') ? 'color' : null;
-  const color = fillProperty ? paint(model, part, fillProperty) : 'Color.Transparent';
+  const color = fillProperty ? paint(model, part, fillProperty, model.ir.name === 'switch' ? animated : undefined) : 'Color.Transparent';
   if (color.includes('Color.')) use('androidx.compose.ui.graphics.Color');
+  const shadow = model.ir.name === 'switch' && part === 'thumb' ? 'if (enabled) thumbBoxShadow else null' : value(part, 'box-shadow');
   if (has(model, part, 'box-shadow')) {
     use('dev.werewolfui.runtime.werewolfShadow');
-    chain.push(`.werewolfShadow(${value(part, 'box-shadow')}, ${camel(part)}Shape)`);
+    chain.push(`.werewolfShadow(${shadow}, ${camel(part)}Shape)`);
   }
   chain.push(`.background(${color}, ${camel(part)}Shape)`);
   if (has(model, part, 'box-shadow') && hasInsetLayer(model, part, 'box-shadow')) {
     use('dev.werewolfui.runtime.werewolfInsetShadow');
     const edge = has(model, part, 'border-width') ? `, ${value(part, 'border-width')}` : '';
-    chain.push(`.werewolfInsetShadow(${value(part, 'box-shadow')}, ${camel(part)}Shape${edge})`);
+    chain.push(`.werewolfInsetShadow(${shadow}, ${camel(part)}Shape${edge})`);
   }
   if (part === 'handle' && hasHandleLabel(model)) {
     use('androidx.compose.ui.semantics.Role');

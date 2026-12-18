@@ -41,16 +41,17 @@ test('switch geometry numbers are on the IR and the offset role is offset', () =
     const checked = binding(ir, size, 'checked', 'thumb', 'offset-inline-start');
     assert.equal(thumb.expr, spec.tokens.base.thumb.height.expr);
     assert.equal(width.value, thumb.value);
+    assert.equal(rest.value + checked.value + width.value, binding(ir, size, 'default', 'root', 'width').value);
     assert.equal(rest.role, 'offset');
     assert.equal(checked.role, 'offset');
     assert.equal(typeof rest.value, 'number');
     assert.equal(typeof checked.value, 'number');
     assert.ok(checked.value > rest.value, `${size} moves toward the end`);
-    assert.equal(rest.expr, 'spacing-xs / 2');
+    assert.equal(rest.expr, 'border-width + spacing-xs / 2');
   }
   assert.deepEqual(SIZES.map((size) => binding(ir, size, 'default', 'thumb', 'height').value), [14, 18, 20]);
-  assert.deepEqual(SIZES.map((size) => binding(ir, size, 'default', 'thumb', 'offset-inline-start').value), [2, 2, 2]);
-  assert.deepEqual(SIZES.map((size) => binding(ir, size, 'checked', 'thumb', 'offset-inline-start').value), [18, 22, 24]);
+  assert.deepEqual(SIZES.map((size) => binding(ir, size, 'default', 'thumb', 'offset-inline-start').value), [3, 3, 3]);
+  assert.deepEqual(SIZES.map((size) => binding(ir, size, 'checked', 'thumb', 'offset-inline-start').value), [19, 23, 25]);
 });
 
 test('swift: toggle has a binding form, a checked form and an uncontrolled form', () => {
@@ -64,6 +65,8 @@ test('swift: toggle has a binding form, a checked form and an uncontrolled form'
   assert.match(content, /if #available\(iOS 17\.0, \*\)/);
   assert.match(content, /\.accessibilityValue\(Text\(resolvedChecked \? strings\.on : strings\.off\)\)/);
   assert.match(content, /\.werewolfHitArea\(\)/);
+  assert.match(content, /frame\(width: \$1, alignment: \.leading\)/);
+  assert.match(content, /heat: checked && isEnabled/);
   assert.match(content, /layoutDirection == \.rightToLeft \? -\$1 : \$1/);
   assert.match(content, /motion\.animation\(easing, duration: \$0\)/);
   assert.deepEqual(content.match(/^import .+$/gm), ['import SwiftUI']);
@@ -81,7 +84,7 @@ test('kotlin: toggle is controlled or remembered, and the thumb slides with redu
   assert.match(content, /\.werewolfHitArea\(\)/);
   // Modifier.offset mirrors in RTL by itself, and it moves only the paint that comes after it.
   assert.doesNotMatch(content, /LayoutDirection\.Rtl/);
-  assert.match(content, /\.offset\(x = animatedThumbOffsetInlineStart\)\n\s+\.werewolfShadow\(thumbBoxShadow, thumbShape\)\n\s+\.background\(thumbColor, thumbShape\)/);
+  assert.match(content, /\.offset\(x = animatedThumbOffsetInlineStart\)\n\s+\.werewolfShadow\(if \(enabled\) thumbBoxShadow else null, thumbShape\)\n\s+\.background\(animatedThumbColor, thumbShape\)/);
   assert.match(content, /animateDpAsState\(/);
   assert.match(content, /if \(reduced\) snap\(\) else tween\(durationMillis = rootTransitionDuration, easing = rootTransitionTimingFunction\.toCubicBezierEasing\(\)\)/);
   assert.doesNotMatch(content, /androidx\.compose\.material/);
@@ -89,17 +92,17 @@ test('kotlin: toggle is controlled or remembered, and the thumb slides with redu
     const blocks = propertyBlocks(content, 'kotlin');
     const height = evaluate(blocks.get('root.height'), { size }, 'default');
     assert.equal(height, `t.sizeElement${size[0].toUpperCase()}${size.slice(1)} / 2 + 2 * t.borderWidth`);
-    assert.equal(evaluate(blocks.get('thumb.offset-inline-start'), { size }, 'default'), 't.spacingXs / 2');
+    assert.equal(evaluate(blocks.get('thumb.offset-inline-start'), { size }, 'default'), 't.borderWidth + t.spacingXs / 2');
     assert.equal(
       evaluate(blocks.get('thumb.offset-inline-start'), { size }, 'checked'),
-      `t.sizeElement${size[0].toUpperCase()}${size.slice(1)} / 2 - 2 * t.borderWidth + t.spacingXs / 2`,
+      `t.sizeElement${size[0].toUpperCase()}${size.slice(1)} / 2 - t.borderWidth + t.spacingXs / 2`,
     );
     assert.equal(evaluate(blocks.get('root.background-color'), { size }, 'checked'), 't.colorAccentDeep');
     // A compound state keeps both of its parts: pressing or disabling an on switch keeps it on.
     assert.equal(evaluate(blocks.get('root.background-color'), { size }, 'checked+pressed'), 't.colorAccentDeep');
     assert.equal(
       evaluate(blocks.get('thumb.offset-inline-start'), { size }, 'checked+disabled'),
-      `t.sizeElement${size[0].toUpperCase()}${size.slice(1)} / 2 - 2 * t.borderWidth + t.spacingXs / 2`,
+      `t.sizeElement${size[0].toUpperCase()}${size.slice(1)} / 2 - t.borderWidth + t.spacingXs / 2`,
     );
     assert.equal(evaluate(blocks.get('root.background-color'), { size }, 'disabled'), 't.colorBackgroundDisabled');
     assert.equal(evaluate(blocks.get('root.outline-color'), { size }, 'focus-visible'), 't.colorFocusRing');

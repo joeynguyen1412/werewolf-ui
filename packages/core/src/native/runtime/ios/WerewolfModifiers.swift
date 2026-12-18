@@ -417,3 +417,15 @@ extension View {
         }
     }
 }
+
+extension View {
+    public func werewolfTrackBackground<S: Shape>(_ shape: S, color: Color, heat: Bool, theme: WerewolfTokens) -> some View {
+        background {
+            if heat {
+                shape.fill(LinearGradient(colors: [color, theme.colorAccent], startPoint: .leading, endPoint: .trailing))
+            } else {
+                shape.fill(color)
+            }
+        }
+    }
+}
