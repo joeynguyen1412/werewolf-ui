@@ -56,6 +56,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Paint
@@ -256,15 +257,18 @@ fun Modifier.werewolfBorder(width: Dp, color: Color, shape: Shape, dashed: Boole
 /**
  * A ring drawn flush outside the shape, as the web's ring-N box-shadow: the soft halo of a focused field, or the
  * one-dp edge of a raised surface. Unlike the focus ring it leaves no gap, so it reads as part of the box.
+ * A double-width stroke on the shape's own outline, with the inside clipped away, keeps the corners concentric like the
+ * web's spread; growing the outline would keep the inner radius and open a sliver at each corner.
  */
 fun Modifier.werewolfRing(color: Color?, width: Dp?, shape: Shape): Modifier = this.drawWithContent {
     drawContent()
     val stroke = color ?: return@drawWithContent
     val ring = width?.toPx() ?: return@drawWithContent
-    val grow = ring / 2
-    val outline = shape.createOutline(Size(size.width + 2 * grow, size.height + 2 * grow), layoutDirection, this)
-    translate(left = -grow, top = -grow) {
-        drawOutline(outline, stroke, style = Stroke(width = ring))
+    if (ring <= 0f) return@drawWithContent
+    val outline = shape.createOutline(size, layoutDirection, this)
+    val inside = Path().apply { addOutline(outline) }
+    clipPath(inside, clipOp = ClipOp.Difference) {
+        drawOutline(outline, stroke, style = Stroke(width = ring * 2))
     }
 }
 
