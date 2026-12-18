@@ -54,6 +54,7 @@ import dev.werewolfui.runtime.werewolfFocusRing
 import dev.werewolfui.runtime.werewolfInsetShadow
 import dev.werewolfui.runtime.werewolfMarkBounds
 import dev.werewolfui.runtime.werewolfOverlay
+import dev.werewolfui.runtime.werewolfSeatBackground
 import dev.werewolfui.runtime.werewolfShadow
 import dev.werewolfui.runtime.werewolfSlidingMark
 import dev.werewolfui.runtime.werewolfVerticalControlPadding
@@ -571,7 +572,7 @@ fun WerewolfTabsTrigger(
                         .werewolfSlidingMark(group.markSlide, value, if (reduced) null else indicatorTransitionDuration, indicatorTransitionTimingFunction.toCubicBezierEasing())
                         .then(if (markHeight != null) Modifier.wrapContentHeight(Alignment.Bottom).height(markHeight) else Modifier)
                         .werewolfShadow(markBoxShadow, markShape)
-                        .background(markBackgroundColor ?: Color.Transparent, markShape)
+                        .werewolfSeatBackground(markBackgroundColor ?: Color.Transparent, markBackgroundColor == t.colorBackgroundSeatTop, t, markShape)
                         .werewolfInsetShadow(markBoxShadow, markShape),
                 )
             }
@@ -582,13 +583,13 @@ fun WerewolfTabsTrigger(
                         scaleY = scale
                     }
                     .heightIn(min = triggerHeight)
-                    .padding(start = triggerPaddingInline, end = triggerPaddingInline)
-                    .werewolfVerticalControlPadding()
                     .werewolfOverlay(triggerOverlay ?: Color.Transparent, triggerShape, triggerOverlay != null)
                     .werewolfFocusRing(
                         triggerOutlineColor != null,
                         triggerShape,
                     )
+                    .padding(start = triggerPaddingInline, end = triggerPaddingInline)
+                    .werewolfVerticalControlPadding()
                     .then(if (fullWidth) Modifier.fillMaxWidth() else Modifier),
                 horizontalArrangement = Arrangement.spacedBy(triggerGap, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically,

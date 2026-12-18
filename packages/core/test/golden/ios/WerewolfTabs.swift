@@ -310,7 +310,7 @@ private struct WerewolfTabsTriggerRendering: View {
             if let icon {
                 icon
                     .applying(iconColor) { $0.foregroundStyle($1) }
-                    .applying(iconWidth) { $0.frame(width: $1) }
+                    .applying(iconWidth) { $0.font(.system(size: $1)).frame(width: $1) }
                     .applying(iconHeight) { $0.frame(height: $1) }
             }
             if let label {
@@ -331,7 +331,9 @@ private struct WerewolfTabsTriggerRendering: View {
             ZStack(alignment: .bottom) {
                 if selected {
                     markShape
-                        .fill(markBackgroundColor ?? .clear)
+                        .fill(.clear)
+                        .werewolfSeatBackground(markShape, color: markBackgroundColor, seated: markBackgroundColor == t.colorBackgroundSeatTop, theme: t)
+                        .applying(markBoxShadow) { $0.werewolfInsetShadow($1, in: markShape, edge: 0) }
                         .applying(markHeight) { $0.frame(height: $1) }
                         .applying(markBoxShadow) { $0.applyingShadows($1) }
                         .applying(markNamespace) { $0.matchedGeometryEffect(id: "mark", in: $1) }
@@ -346,11 +348,6 @@ private struct WerewolfTabsTriggerRendering: View {
 
     private var stateKey: [Bool] {
         [isPressed, isHovered, isFocused, isEnabled, selected]
-    }
-
-    private var rootGap: CGFloat? {
-        // werewolf:property=root.gap
-        return t.spacingLg
     }
 
     private var markBackgroundColor: Color? {
@@ -721,6 +718,11 @@ private struct WerewolfTabsTriggerRendering: View {
     private var indicatorTransitionTimingFunction: WerewolfEasing? {
         // werewolf:property=indicator.transition-timing-function
         return t.easeSeat
+    }
+
+    private var rootGap: CGFloat? {
+        // werewolf:property=root.gap
+        return t.spacingLg
     }
 
     private var markShape: some InsettableShape {

@@ -17,7 +17,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfContentColor
+import dev.werewolfui.runtime.LocalWerewolfFonts
 import dev.werewolfui.runtime.LocalWerewolfTextStyle
+import dev.werewolfui.runtime.WerewolfFontRole
 import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFontWeight
 import dev.werewolfui.runtime.werewolfInsetShadow
@@ -95,7 +97,13 @@ fun WerewolfCard(
     // werewolf:property=footer.padding-inline
     val footerPaddingInline = t.spacingXl
     val rootShape = werewolfCornerShape(rootBorderRadius)
-    CompositionLocalProvider(LocalWerewolfContentColor provides rootColor) {
+    val rootTextStyle = LocalWerewolfTextStyle.current.copy(
+        fontFamily = LocalWerewolfFonts.current.resolve(when (rootFontFamily) {     t.fontFamilySans -> WerewolfFontRole.Sans     else -> WerewolfFontRole.Mono }),
+    )
+    CompositionLocalProvider(
+        LocalWerewolfContentColor provides rootColor,
+        LocalWerewolfTextStyle provides rootTextStyle,
+    ) {
         Column(
             modifier = modifier
                 .werewolfShadow(rootBoxShadow, rootShape)
@@ -113,13 +121,13 @@ fun WerewolfCard(
                     horizontalAlignment = Alignment.Start,
                 ) {
                     CompositionLocalProvider(
-                        LocalWerewolfTextStyle provides TextStyle(color = titleColor, fontSize = titleFontSize, fontWeight = werewolfFontWeight(titleFontWeight)),
+                        LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = titleColor, fontSize = titleFontSize, fontWeight = werewolfFontWeight(titleFontWeight)),
                     ) {
                         title?.invoke()
                     }
                     if (description != null) {
                         CompositionLocalProvider(
-                            LocalWerewolfTextStyle provides TextStyle(color = descriptionColor, fontSize = descriptionFontSize),
+                            LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = descriptionColor, fontSize = descriptionFontSize),
                         ) {
                             description?.invoke()
                         }

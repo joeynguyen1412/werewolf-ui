@@ -168,6 +168,9 @@ private struct ButtonGallery: View {
                 WerewolfButton(iconOnly: true, accessibilityLabel: "Back", shape: .circle, variant: .ghost, action: {}) {
                     Image(systemName: "chevron.left")
                 }
+                WerewolfButton(variant: .destructiveSoft, action: {}) { Text("Off") }
+                    .disabled(true)
+                WerewolfButton(loading: true, variant: .solid, action: {}) { Text("Saving") }
             }
         }
     }
@@ -456,6 +459,7 @@ private struct LinkGallery: View {
             GalleryHeading("Link")
             HStack(spacing: theme.spacingMd) {
                 WerewolfLink(variant: WerewolfLinkVariant.default, action: {}) { Text("Read the docs") }
+                WerewolfLink(icon: AnyView(Image(systemName: "arrow.up.right")), variant: WerewolfLinkVariant.default, action: {}) { Text("External") }
                 WerewolfLink(variant: WerewolfLinkVariant.subtle, action: {}) { Text("Terms") }
             }
         }
@@ -792,16 +796,49 @@ private struct DataTrendGallery: View {
 // werewolf:gallery=button-group
 private struct ButtonGroupGallery: View {
     @Environment(\.werewolfTheme) private var theme
+    private let variants: [(String, WerewolfButtonGroupVariant)] = [
+        ("Secondary", WerewolfButtonGroupVariant.secondary),
+        ("Solid", WerewolfButtonGroupVariant.solid),
+        ("Soft", WerewolfButtonGroupVariant.soft),
+        ("Ghost", WerewolfButtonGroupVariant.ghost),
+        ("Destructive", WerewolfButtonGroupVariant.destructive),
+        ("Destructive Soft", WerewolfButtonGroupVariant.destructiveSoft),
+    ]
+    private let sizes: [(String, WerewolfButtonGroupSize)] = [
+        ("sm", WerewolfButtonGroupSize.sm),
+        ("md", WerewolfButtonGroupSize.md),
+        ("lg", WerewolfButtonGroupSize.lg),
+        ("xl", WerewolfButtonGroupSize.xl),
+    ]
 
     var body: some View {
         VStack(alignment: .leading, spacing: theme.spacingSm) {
             GalleryHeading("ButtonGroup")
-            WerewolfButtonGroup {
-                WerewolfButton(variant: WerewolfButtonVariant.secondary, action: {}) { Text("Copy") }
-                WerewolfButton(variant: WerewolfButtonVariant.secondary, action: {}) { Text("Paste") }
+            ForEach(variants.indices, id: \.self) { index in
+                let entry = variants[index]
+                WerewolfButtonGroup(variant: entry.1) {
+                    WerewolfButton(action: {}) { Text(entry.0) }
+                    WerewolfButton(action: {}) { Text("Action") }
+                }
+            }
+            ForEach(sizes.indices, id: \.self) { index in
+                let entry = sizes[index]
+                WerewolfButtonGroup(size: entry.1) {
+                    WerewolfButton(action: {}) { Text(entry.0) }
+                    WerewolfButton(action: {}) { Text("Item") }
+                }
+            }
+            WerewolfButtonGroup(variant: WerewolfButtonGroupVariant.solid) {
+                WerewolfButton(action: {}) { Text("Publish") }
+                WerewolfButtonGroupSeparator()
+                WerewolfButton(iconOnly: true, accessibilityLabel: "More", action: {}) { Image(systemName: "chevron.down") }
+            }
+            WerewolfButtonGroup(attached: false) {
+                WerewolfButton(action: {}) { Text("Previous") }
+                WerewolfButton(action: {}) { Text("Next") }
             }
             WerewolfButtonGroup(orientation: WerewolfButtonGroupOrientation.vertical) {
-                WerewolfButton(variant: WerewolfButtonVariant.secondary, action: {}) { Text("Rename") }
+                WerewolfButton(action: {}) { Text("Rename") }
                 WerewolfButton(variant: WerewolfButtonVariant.destructive, action: {}) { Text("Delete") }
             }
         }
@@ -845,7 +882,7 @@ private struct DialogGallery: View {
                 title: "Rename project",
                 description: "Pick a name your team will recognize.",
                 footer: AnyView(
-                    WerewolfButtonGroup(orientation: WerewolfButtonGroupOrientation.vertical) {
+                    WerewolfButtonGroup(attached: false, orientation: WerewolfButtonGroupOrientation.vertical) {
                         WerewolfButton(fullWidth: true, variant: WerewolfButtonVariant.solid, action: { renaming = false }) { Text("Save") }
                         WerewolfButton(fullWidth: true, variant: WerewolfButtonVariant.secondary, action: { renaming = false }) { Text("Cancel") }
                     }

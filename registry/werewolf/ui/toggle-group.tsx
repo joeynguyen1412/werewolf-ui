@@ -87,4 +87,4 @@ function ToggleGroupItem({ className, variant, size, iconOnly = false, type = "b
   )
 }
 
-export { ToggleGroup, ToggleGroupItem, type ToggleGroupProps, type ToggleGroupItemProps }
+export { ToggleGroup, ToggleGroupItem, toggleGroupIndicatorClassName, type ToggleGroupProps, type ToggleGroupItemProps }

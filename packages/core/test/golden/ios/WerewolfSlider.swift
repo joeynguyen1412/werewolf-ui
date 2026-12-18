@@ -196,6 +196,11 @@ public struct WerewolfSlider: View {
 
     private var thumbBorderColor: Color? {
         // werewolf:property=thumb.border-color
+        // werewolf:state=disabled
+        if !isEnabled {
+            return nil
+        }
+        // werewolf:state=default
         return t.colorBorderControl
     }
 
@@ -211,6 +216,11 @@ public struct WerewolfSlider: View {
 
     private var thumbBoxShadow: [WerewolfShadowLayer]? {
         // werewolf:property=thumb.box-shadow
+        // werewolf:state=disabled
+        if !isEnabled {
+            return nil
+        }
+        // werewolf:state=default
         return t.shadowMed
     }
 

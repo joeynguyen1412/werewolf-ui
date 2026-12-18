@@ -32,8 +32,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfContentColor
+import dev.werewolfui.runtime.LocalWerewolfFonts
 import dev.werewolfui.runtime.LocalWerewolfStrings
 import dev.werewolfui.runtime.LocalWerewolfTextStyle
+import dev.werewolfui.runtime.WerewolfFontRole
 import dev.werewolfui.runtime.werewolfFontWeight
 
 enum class WerewolfTimelineSize {
@@ -66,7 +68,13 @@ fun WerewolfTimeline(
     val t = LocalWerewolf.current
     // werewolf:property=root.font-family
     val rootFontFamily = t.fontFamilySans
-    CompositionLocalProvider(LocalWerewolfTimelineInherited provides WerewolfTimelineInherited(size)) {
+    val rootTextStyle = LocalWerewolfTextStyle.current.copy(
+        fontFamily = LocalWerewolfFonts.current.resolve(when (rootFontFamily) {     t.fontFamilySans -> WerewolfFontRole.Sans     else -> WerewolfFontRole.Mono }),
+    )
+    CompositionLocalProvider(
+        LocalWerewolfTextStyle provides rootTextStyle,
+        LocalWerewolfTimelineInherited provides WerewolfTimelineInherited(size),
+    ) {
         Column(
             modifier = modifier
                 .fillMaxWidth()
@@ -356,13 +364,13 @@ fun WerewolfTimelineItem(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 CompositionLocalProvider(
-                    LocalWerewolfTextStyle provides TextStyle(color = titleColor, fontSize = titleFontSize, fontWeight = werewolfFontWeight(titleFontWeight)),
+                    LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = titleColor, fontSize = titleFontSize, fontWeight = werewolfFontWeight(titleFontWeight)),
                 ) {
                     title()
                 }
                 if (time != null) {
                     CompositionLocalProvider(
-                        LocalWerewolfTextStyle provides TextStyle(color = timeColor, fontSize = timeFontSize),
+                        LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = timeColor, fontSize = timeFontSize),
                     ) {
                         time?.invoke()
                     }
@@ -370,7 +378,7 @@ fun WerewolfTimelineItem(
             }
             if (description != null) {
                 CompositionLocalProvider(
-                    LocalWerewolfTextStyle provides TextStyle(color = descriptionColor, fontSize = descriptionFontSize),
+                    LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = descriptionColor, fontSize = descriptionFontSize),
                 ) {
                     description?.invoke()
                 }

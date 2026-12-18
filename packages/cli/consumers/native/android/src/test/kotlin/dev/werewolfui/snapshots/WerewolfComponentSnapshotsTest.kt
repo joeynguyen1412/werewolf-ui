@@ -42,6 +42,8 @@ import dev.werewolfui.WerewolfBreadcrumb
 import dev.werewolfui.WerewolfButton
 import dev.werewolfui.WerewolfButtonGroup
 import dev.werewolfui.WerewolfButtonGroupOrientation
+import dev.werewolfui.WerewolfButtonGroupSeparator
+import dev.werewolfui.WerewolfButtonGroupVariant
 import dev.werewolfui.WerewolfButtonShape
 import dev.werewolfui.WerewolfButtonSize
 import dev.werewolfui.WerewolfButtonVariant
@@ -422,6 +424,20 @@ class WerewolfComponentSnapshotsTest {
             ) {
                 WerewolfText("<")
             }
+            Row(horizontalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+                WerewolfButton(onClick = {}, enabled = false, variant = WerewolfButtonVariant.DestructiveSoft) {
+                    WerewolfText("Off soft")
+                }
+                WerewolfButton(onClick = {}, enabled = false, variant = WerewolfButtonVariant.Link) {
+                    WerewolfText("Off link")
+                }
+                WerewolfButton(onClick = {}, loading = true, variant = WerewolfButtonVariant.Solid) {
+                    WerewolfText("Save")
+                }
+                WerewolfButton(onClick = {}, loading = true, loadingText = "Saving", variant = WerewolfButtonVariant.Secondary) {
+                    WerewolfText("Save")
+                }
+            }
         }
     }
 
@@ -430,11 +446,20 @@ class WerewolfComponentSnapshotsTest {
         val theme = LocalWerewolf.current
         Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
             WerewolfButtonGroup {
-                WerewolfButton(onClick = {}, variant = WerewolfButtonVariant.Secondary) { WerewolfText("Copy") }
-                WerewolfButton(onClick = {}, variant = WerewolfButtonVariant.Secondary) { WerewolfText("Paste") }
+                WerewolfButton(onClick = {}) { WerewolfText("Copy") }
+                WerewolfButton(onClick = {}) { WerewolfText("Paste") }
+            }
+            WerewolfButtonGroup(variant = WerewolfButtonGroupVariant.Solid) {
+                WerewolfButton(onClick = {}) { WerewolfText("Publish") }
+                WerewolfButtonGroupSeparator()
+                WerewolfButton(onClick = {}, iconOnly = true, accessibilityLabel = "More") { WerewolfText("v") }
+            }
+            WerewolfButtonGroup(attached = false) {
+                WerewolfButton(onClick = {}) { WerewolfText("Previous") }
+                WerewolfButton(onClick = {}) { WerewolfText("Next") }
             }
             WerewolfButtonGroup(orientation = WerewolfButtonGroupOrientation.Vertical) {
-                WerewolfButton(onClick = {}, variant = WerewolfButtonVariant.Secondary) { WerewolfText("Rename") }
+                WerewolfButton(onClick = {}) { WerewolfText("Rename") }
                 WerewolfButton(onClick = {}, variant = WerewolfButtonVariant.Destructive) { WerewolfText("Delete") }
             }
         }
@@ -793,7 +818,7 @@ class WerewolfComponentSnapshotsTest {
             title = "Rename project",
             description = "Pick a name your team will recognize.",
             footer = {
-                WerewolfButtonGroup(orientation = WerewolfButtonGroupOrientation.Vertical) {
+                WerewolfButtonGroup(attached = false, orientation = WerewolfButtonGroupOrientation.Vertical) {
                     WerewolfButton(onClick = {}, variant = WerewolfButtonVariant.Solid, fullWidth = true) { WerewolfText("Save") }
                     WerewolfButton(onClick = {}, variant = WerewolfButtonVariant.Secondary, fullWidth = true) { WerewolfText("Cancel") }
                 }
@@ -946,6 +971,7 @@ class WerewolfComponentSnapshotsTest {
         val theme = LocalWerewolf.current
         Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
             WerewolfLink(variant = WerewolfLinkVariant.Default, onClick = {}) { WerewolfText("Read the docs") }
+            WerewolfLink(icon = { WerewolfText("↗") }, variant = WerewolfLinkVariant.Default, onClick = {}) { WerewolfText("External docs") }
             WerewolfLink(variant = WerewolfLinkVariant.Subtle, onClick = {}) { WerewolfText("Terms of service") }
         }
     }
@@ -1434,6 +1460,10 @@ class WerewolfComponentSnapshotsTest {
                     }
                 }
             }
+            Row(horizontalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+                WerewolfToggle(defaultPressed = true, enabled = false, label = { WerewolfText("Disabled on") }, size = WerewolfToggleSize.Md, variant = WerewolfToggleVariant.Outline)
+                WerewolfToggle(pressed = true, onPressedChange = {}, label = { WerewolfText("B") }, accessibilityLabel = "Bold", iconOnly = true)
+            }
         }
     }
 
@@ -1453,6 +1483,16 @@ class WerewolfComponentSnapshotsTest {
                     WerewolfToggleGroupItem(value = "center", label = { WerewolfText("Center") })
                     WerewolfToggleGroupItem(value = "right", label = { WerewolfText("Right") }, enabled = false)
                 }
+            }
+            WerewolfToggleGroup(
+                value = "left",
+                onValueChange = {},
+                orientation = WerewolfToggleGroupOrientation.Horizontal,
+                size = WerewolfToggleGroupSize.Md,
+                variant = WerewolfToggleGroupVariant.Default,
+            ) {
+                WerewolfToggleGroupItem(value = "left", label = { WerewolfText("L") }, accessibilityLabel = "Left", iconOnly = true)
+                WerewolfToggleGroupItem(value = "center", label = { WerewolfText("C") }, accessibilityLabel = "Center", iconOnly = true)
             }
             WerewolfToggleGroup(defaultValue = "list", orientation = WerewolfToggleGroupOrientation.Vertical) {
                 WerewolfToggleGroupItem(value = "list", label = { WerewolfText("List") })

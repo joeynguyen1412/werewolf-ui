@@ -42,6 +42,7 @@ import dev.werewolfui.runtime.LocalWerewolfContentColor
 import dev.werewolfui.runtime.LocalWerewolfFonts
 import dev.werewolfui.runtime.LocalWerewolfIcons
 import dev.werewolfui.runtime.LocalWerewolfStrings
+import dev.werewolfui.runtime.LocalWerewolfTextStyle
 import dev.werewolfui.runtime.WerewolfFontRole
 import dev.werewolfui.runtime.WerewolfText
 import dev.werewolfui.runtime.WerewolfTimeColumns
@@ -287,11 +288,16 @@ private fun WerewolfTimePickerTrigger(
         animationSpec = if (reduced) snap() else tween(durationMillis = rootTransitionDuration, easing = rootTransitionTimingFunction.toCubicBezierEasing()),
         label = "iconColor",
     )
-    CompositionLocalProvider(LocalWerewolfContentColor provides animatedRootColor) {
+    val rootTextStyle = LocalWerewolfTextStyle.current.copy(
+        fontFamily = LocalWerewolfFonts.current.resolve(when (rootFontFamily) {     t.fontFamilySans -> WerewolfFontRole.Sans     else -> WerewolfFontRole.Mono }),
+    )
+    CompositionLocalProvider(
+        LocalWerewolfContentColor provides animatedRootColor,
+        LocalWerewolfTextStyle provides rootTextStyle,
+    ) {
         Row(
             modifier = modifier
                 .semantics { role = Role.Button }
-                .werewolfHitArea()
                 .clickable(
                     interactionSource = interactionSource,
                     indication = null,
@@ -299,17 +305,18 @@ private fun WerewolfTimePickerTrigger(
                     onClick = onClick,
                 )
                 .hoverable(interactionSource = interactionSource)
+                .werewolfHitArea()
                 .heightIn(min = rootHeight)
                 .werewolfShadow(rootBoxShadow, rootShape)
                 .background(animatedRootBackgroundColor, rootShape)
                 .werewolfInsetShadow(rootBoxShadow, rootShape, rootBorderWidth)
                 .border(rootBorderWidth, rootBorderColor, rootShape)
-                .padding(start = rootPaddingInline, end = rootPaddingInline)
-                .werewolfVerticalControlPadding()
                 .werewolfFocusRing(
                     rootRingColor,
                     rootShape,
-                ),
+                )
+                .padding(start = rootPaddingInline, end = rootPaddingInline)
+                .werewolfVerticalControlPadding(),
             horizontalArrangement = Arrangement.spacedBy(rootGap, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {

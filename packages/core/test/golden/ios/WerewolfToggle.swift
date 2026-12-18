@@ -302,11 +302,13 @@ private struct WerewolfToggleRendering: View {
             if let icon {
                 icon
                     .applying(iconColor) { $0.foregroundStyle($1) }
-                    .applying(iconWidth) { $0.frame(width: $1) }
+                    .applying(iconWidth) { $0.font(.system(size: $1)).frame(width: $1) }
                     .applying(iconHeight) { $0.frame(height: $1) }
             }
             if let label {
                 label
+                    .applying(iconOnly ? iconColor : nil) { $0.foregroundStyle($1) }
+                    .applying(iconOnly ? iconWidth : nil) { $0.font(.system(size: $1)).frame(width: $1, height: iconHeight ?? $1) }
             }
         }
         .applying(rootFontSize) { $0.werewolfFont(.sans, size: $1, weight: rootFontWeight.map(WerewolfFonts.weight(forToken:)) ?? .regular) }
@@ -379,6 +381,19 @@ private struct WerewolfToggleRendering: View {
             return nil
         // werewolf:variant=outline
         case .outline:
+            // werewolf:state=selected+disabled
+            if selected && !isEnabled {
+                return nil
+            }
+            // werewolf:state=disabled
+            if !isEnabled {
+                return nil
+            }
+            // werewolf:state=selected
+            if selected {
+                return nil
+            }
+            // werewolf:state=default
             return t.colorBorder
         }
     }
@@ -412,7 +427,11 @@ private struct WerewolfToggleRendering: View {
         case .outline:
             // werewolf:state=selected+disabled
             if selected && !isEnabled {
-                return t.shadowPanel
+                return nil
+            }
+            // werewolf:state=disabled
+            if !isEnabled {
+                return nil
             }
             // werewolf:state=selected
             if selected {

@@ -23,10 +23,11 @@ fileprivate struct WerewolfToggleGroupSelection {
     let select: (String) -> Void
     let size: WerewolfToggleGroupSize
     let variant: WerewolfToggleGroupVariant
+    let markNamespace: Namespace.ID?
 }
 
 private struct WerewolfToggleGroupKey: EnvironmentKey {
-    static let defaultValue = WerewolfToggleGroupSelection(value: nil, select: { _ in }, size: .md, variant: .default)
+    static let defaultValue = WerewolfToggleGroupSelection(value: nil, select: { _ in }, size: .md, variant: .default, markNamespace: nil)
 }
 
 private extension EnvironmentValues {
@@ -38,6 +39,7 @@ private extension EnvironmentValues {
 
 public struct WerewolfToggleGroup<ItemsContent: View>: View {
     @State private var storedValue: String?
+    @Namespace private var markNamespace
     private let value: String?
     private let onValueChange: ((String) -> Void)?
     private let orientation: WerewolfToggleGroupOrientation
@@ -91,7 +93,7 @@ public struct WerewolfToggleGroup<ItemsContent: View>: View {
 
     public var body: some View {
         WerewolfToggleGroupRendering(orientation: orientation, size: size, variant: variant, isPressed: false, items: items)
-            .environment(\.werewolfToggleGroup, WerewolfToggleGroupSelection(value: resolvedValue, select: select, size: size, variant: variant))
+            .environment(\.werewolfToggleGroup, WerewolfToggleGroupSelection(value: resolvedValue, select: select, size: size, variant: variant, markNamespace: markNamespace))
             .accessibilityElement(children: .contain)
     }
 }
@@ -135,17 +137,23 @@ public struct WerewolfToggleGroupItem: View {
     private let icon: AnyView?
     private let iconOnly: Bool
     private let label: AnyView?
+    private let size: WerewolfToggleGroupSize?
+    private let variant: WerewolfToggleGroupVariant?
 
     public init(
         value: String,
         accessibilityLabel: String = "",
-        iconOnly: Bool = false
+        iconOnly: Bool = false,
+        size: WerewolfToggleGroupSize? = nil,
+        variant: WerewolfToggleGroupVariant? = nil
     ) {
         self.value = value
         self.accessibilityLabel = accessibilityLabel
         self.icon = nil
         self.iconOnly = iconOnly
         self.label = nil
+        self.size = size
+        self.variant = variant
     }
 
     public init<Label: View>(
@@ -153,6 +161,8 @@ public struct WerewolfToggleGroupItem: View {
         label: Label,
         accessibilityLabel: String = "",
         iconOnly: Bool = false,
+        size: WerewolfToggleGroupSize? = nil,
+        variant: WerewolfToggleGroupVariant? = nil,
         icon: AnyView? = nil
     ) {
         self.value = value
@@ -160,6 +170,8 @@ public struct WerewolfToggleGroupItem: View {
         self.icon = icon
         self.iconOnly = iconOnly
         self.label = AnyView(label)
+        self.size = size
+        self.variant = variant
     }
 
     public init<Label: View, Icon: View>(
@@ -167,13 +179,17 @@ public struct WerewolfToggleGroupItem: View {
         label: Label,
         icon: Icon,
         accessibilityLabel: String = "",
-        iconOnly: Bool = false
+        iconOnly: Bool = false,
+        size: WerewolfToggleGroupSize? = nil,
+        variant: WerewolfToggleGroupVariant? = nil
     ) {
         self.value = value
         self.accessibilityLabel = accessibilityLabel
         self.icon = AnyView(icon)
         self.iconOnly = iconOnly
         self.label = AnyView(label)
+        self.size = size
+        self.variant = variant
     }
 
     private var checked: Bool {
@@ -182,12 +198,13 @@ public struct WerewolfToggleGroupItem: View {
 
     public var body: some View {
         Toggle(isOn: Binding(get: { checked }, set: { _ in selection.select(value) })) {
-            WerewolfToggleGroupItemRendering(accessibilityLabel: accessibilityLabel, icon: icon, iconOnly: iconOnly, label: label, selected: checked, size: selection.size, variant: selection.variant, isFocused: isFocused, onToggle: { selection.select(value) })
+            WerewolfToggleGroupItemRendering(accessibilityLabel: accessibilityLabel, icon: icon, iconOnly: iconOnly, label: label, selected: checked, size: size ?? selection.size, variant: variant ?? selection.variant, isFocused: isFocused, onToggle: { selection.select(value) }, markNamespace: selection.markNamespace)
         }
         .toggleStyle(WerewolfToggleGroupItemToggleStyle())
         .focused($isFocused)
         .accessibilityAddTraits(checked ? .isSelected : [])
         .accessibilityValue(Text(checked ? strings.selected : strings.notSelected))
+        .zIndex(checked ? 0 : 1)
     }
 }
 
@@ -207,15 +224,20 @@ private struct WerewolfToggleGroupItemRendering: View {
     let variant: WerewolfToggleGroupVariant
     let isFocused: Bool
     let onToggle: () -> Void
+    let markNamespace: Namespace.ID?
 
     var body: some View {
         HStack(alignment: .center, spacing: rootGap ?? 0) {
             if let icon {
                 icon
                     .applying(iconColor) { $0.foregroundStyle($1) }
+                    .applying(iconWidth) { $0.font(.system(size: $1)).frame(width: $1) }
+                    .applying(iconHeight) { $0.frame(height: $1) }
             }
             if let label {
                 label
+                    .applying(iconOnly ? iconColor : nil) { $0.foregroundStyle($1) }
+                    .applying(iconOnly ? iconWidth : nil) { $0.font(.system(size: $1)).frame(width: $1, height: iconHeight ?? $1) }
             }
         }
         .applying(rootFontSize) { $0.werewolfFont(.sans, size: $1, weight: rootFontWeight.map(WerewolfFonts.weight(forToken:)) ?? .regular) }
@@ -231,8 +253,21 @@ private struct WerewolfToggleGroupItemRendering: View {
         .applying(rootBoxShadow) { $0.applyingShadows($1) }
         .werewolfPressScale(rootScale != nil)
         .werewolfFocusRing(rootOutlineColor != nil, in: rootShape)
-        .onHover { isHovered = $0 }
         .animation(rootTransitionTimingFunction.flatMap { easing in rootTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)
+        .background(alignment: .center) {
+            ZStack(alignment: .center) {
+                if selected {
+                    markShape
+                        .fill(.clear)
+                        .werewolfSeatBackground(markShape, color: markBackgroundColor, seated: markBackgroundColor == t.colorBackgroundSeatTop, theme: t)
+                        .applying(markBoxShadow) { $0.werewolfInsetShadow($1, in: markShape, edge: 0) }
+                        .applying(markBoxShadow) { $0.applyingShadows($1) }
+                        .applying(markNamespace) { $0.matchedGeometryEffect(id: "mark", in: $1) }
+                }
+            }
+            .animation(indicatorTransitionTimingFunction.flatMap { easing in indicatorTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: selected)
+        }
+        .onHover { isHovered = $0 }
         .werewolfHitArea()
         .werewolfToggleTap(isPressed: $isPressed, perform: onToggle)
         .applying(accessibilityLabel.isEmpty ? nil : accessibilityLabel) { $0.accessibilityLabel($1) }
@@ -240,6 +275,53 @@ private struct WerewolfToggleGroupItemRendering: View {
 
     private var stateKey: [Bool] {
         [isPressed, isHovered, isFocused, isEnabled, selected]
+    }
+
+    private var markBackgroundColor: Color? {
+        // werewolf:property=mark.background-color
+        switch variant {
+        // werewolf:variant=default
+        case .default:
+            // werewolf:state=selected+disabled
+            if selected && !isEnabled {
+                return nil
+            }
+            // werewolf:state=selected
+            if selected {
+                return t.colorBackgroundSeatTop
+            }
+            // werewolf:state=default
+            return nil
+        // werewolf:variant=outline
+        case .outline:
+            return nil
+        }
+    }
+
+    private var markBorderRadius: CGFloat? {
+        // werewolf:property=mark.border-radius
+        return t.radiusElement
+    }
+
+    private var markBoxShadow: [WerewolfShadowLayer]? {
+        // werewolf:property=mark.box-shadow
+        switch variant {
+        // werewolf:variant=default
+        case .default:
+            // werewolf:state=selected+disabled
+            if selected && !isEnabled {
+                return nil
+            }
+            // werewolf:state=selected
+            if selected {
+                return t.shadowSeat
+            }
+            // werewolf:state=default
+            return nil
+        // werewolf:variant=outline
+        case .outline:
+            return nil
+        }
     }
 
     private var rootBackgroundColor: Color? {
@@ -254,10 +336,6 @@ private struct WerewolfToggleGroupItemRendering: View {
             // werewolf:state=disabled
             if !isEnabled {
                 return t.colorBackgroundDisabled
-            }
-            // werewolf:state=selected
-            if selected {
-                return t.colorBackgroundSeatTop
             }
             // werewolf:state=default
             return nil
@@ -288,6 +366,19 @@ private struct WerewolfToggleGroupItemRendering: View {
             return nil
         // werewolf:variant=outline
         case .outline:
+            // werewolf:state=selected+disabled
+            if selected && !isEnabled {
+                return nil
+            }
+            // werewolf:state=disabled
+            if !isEnabled {
+                return nil
+            }
+            // werewolf:state=selected
+            if selected {
+                return nil
+            }
+            // werewolf:state=default
             return t.colorBorder
         }
     }
@@ -307,21 +398,16 @@ private struct WerewolfToggleGroupItemRendering: View {
         switch variant {
         // werewolf:variant=default
         case .default:
-            // werewolf:state=selected+disabled
-            if selected && !isEnabled {
-                return nil
-            }
-            // werewolf:state=selected
-            if selected {
-                return t.shadowSeat
-            }
-            // werewolf:state=default
             return nil
         // werewolf:variant=outline
         case .outline:
             // werewolf:state=selected+disabled
             if selected && !isEnabled {
-                return t.shadowPanel
+                return nil
+            }
+            // werewolf:state=disabled
+            if !isEnabled {
+                return nil
             }
             // werewolf:state=selected
             if selected {
@@ -516,6 +602,61 @@ private struct WerewolfToggleGroupItemRendering: View {
         }
         // werewolf:state=default
         return t.colorIconSecondary
+    }
+
+    private var iconHeight: CGFloat? {
+        // werewolf:property=icon.height
+        switch size {
+        // werewolf:size=sm
+        case .sm:
+            return t.sizeIconMd
+        // werewolf:size=md
+        case .md:
+            return t.sizeIconMd
+        // werewolf:size=lg
+        case .lg:
+            return t.sizeIconMd
+        // werewolf:size=xl
+        case .xl:
+            return t.sizeIconLg
+        }
+    }
+
+    private var iconWidth: CGFloat? {
+        // werewolf:property=icon.width
+        switch size {
+        // werewolf:size=sm
+        case .sm:
+            return t.sizeIconMd
+        // werewolf:size=md
+        case .md:
+            return t.sizeIconMd
+        // werewolf:size=lg
+        case .lg:
+            return t.sizeIconMd
+        // werewolf:size=xl
+        case .xl:
+            return t.sizeIconLg
+        }
+    }
+
+    private var indicatorBorderRadius: CGFloat? {
+        // werewolf:property=indicator.border-radius
+        return t.radiusElement
+    }
+
+    private var indicatorTransitionDuration: TimeInterval? {
+        // werewolf:property=indicator.transition-duration
+        return t.durationSeat
+    }
+
+    private var indicatorTransitionTimingFunction: WerewolfEasing? {
+        // werewolf:property=indicator.transition-timing-function
+        return t.easeSeat
+    }
+
+    private var markShape: some InsettableShape {
+        RoundedRectangle(cornerRadius: markBorderRadius ?? 0, theme: t)
     }
 
     private var rootShape: some InsettableShape {

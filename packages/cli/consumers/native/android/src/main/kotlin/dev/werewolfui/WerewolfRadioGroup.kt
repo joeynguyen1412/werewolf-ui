@@ -171,7 +171,15 @@ fun WerewolfRadioGroupItem(
         null
     }
     // werewolf:property=item.border-color
-    val itemBorderColor: Color = run {
+    val itemBorderColor: Color? = run {
+        // werewolf:state=checked+disabled
+        if (checked && !isEnabled) {
+            return@run null
+        }
+        // werewolf:state=disabled
+        if (!isEnabled) {
+            return@run null
+        }
         // werewolf:state=invalid
         if (invalid) {
             return@run t.colorBorderDanger
@@ -290,7 +298,6 @@ fun WerewolfRadioGroupItem(
     )
     Row(
         modifier = modifier
-            .werewolfHitArea()
             .selectable(
                 selected = checked,
                 interactionSource = interactionSource,
@@ -299,7 +306,8 @@ fun WerewolfRadioGroupItem(
                 role = Role.RadioButton,
                 onClick = { group.onValueChange(value) },
             )
-            .hoverable(interactionSource = interactionSource),
+            .hoverable(interactionSource = interactionSource)
+            .werewolfHitArea(),
         horizontalArrangement = Arrangement.spacedBy(rowGap, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.Top,
     ) {
@@ -313,7 +321,7 @@ fun WerewolfRadioGroupItem(
                 .height(itemHeight)
                 .then(if (itemWidth == null) Modifier.fillMaxWidth() else Modifier)
                 .background(itemBackgroundColor ?: Color.Transparent, itemShape)
-                .border(itemBorderWidth, itemBorderColor, itemShape)
+                .border(itemBorderWidth, itemBorderColor ?: Color.Transparent, itemShape)
                 .werewolfOverlay(itemOverlay ?: Color.Transparent, itemShape, itemOverlay != null)
                 .werewolfFocusRing(
                     itemOutlineColor != null,
@@ -339,13 +347,13 @@ fun WerewolfRadioGroupItem(
                 horizontalAlignment = Alignment.Start,
             ) {
                 CompositionLocalProvider(
-                    LocalWerewolfTextStyle provides TextStyle(color = labelColor, fontFamily = LocalWerewolfFonts.current.resolve(when (labelFontFamily) { t.fontFamilySans -> WerewolfFontRole.Sans; else -> WerewolfFontRole.Mono }), fontSize = labelFontSize, fontWeight = werewolfFontWeight(labelFontWeight)),
+                    LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = labelColor, fontFamily = LocalWerewolfFonts.current.resolve(when (labelFontFamily) { t.fontFamilySans -> WerewolfFontRole.Sans; else -> WerewolfFontRole.Mono }), fontSize = labelFontSize, fontWeight = werewolfFontWeight(labelFontWeight)),
                 ) {
                     label?.invoke()
                 }
                 if (description != null) {
                     CompositionLocalProvider(
-                        LocalWerewolfTextStyle provides TextStyle(color = descriptionColor, fontFamily = LocalWerewolfFonts.current.resolve(when (descriptionFontFamily) { t.fontFamilySans -> WerewolfFontRole.Sans; else -> WerewolfFontRole.Mono }), fontSize = descriptionFontSize),
+                        LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = descriptionColor, fontFamily = LocalWerewolfFonts.current.resolve(when (descriptionFontFamily) { t.fontFamilySans -> WerewolfFontRole.Sans; else -> WerewolfFontRole.Mono }), fontSize = descriptionFontSize),
                     ) {
                         description?.invoke()
                     }

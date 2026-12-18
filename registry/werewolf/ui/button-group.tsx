@@ -63,6 +63,13 @@ const GROUP_SHADOW: Partial<Record<NonNullable<ButtonProps["variant"]>, string>>
   "destructive-glossy": "shadow-med",
 }
 
+// Secondary buttons use a transparent border so surface-seat lifts without an outline; when attached, draw a 1px
+// divider seam between neighbours so adjacent keys stay distinct.
+const SECONDARY_SEAM: Record<"horizontal" | "vertical", string> = {
+  horizontal: "[&>[data-slot=button]:not(:first-child)]:border-s-border",
+  vertical: "[&>[data-slot=button]:not(:first-child)]:border-t-border",
+}
+
 // A 1px line between two solid Buttons, which have no border of their own to show where one ends. It follows the
 // group: a vertical line in a row, a horizontal line in a column. Bordered Buttons (secondary) need none.
 const buttonGroupSeparatorClassName = cn(
@@ -120,7 +127,12 @@ function ButtonGroup({
       data-attached={attached || undefined}
       data-size={size}
       data-variant={variant}
-      className={cn(buttonGroupVariants({ orientation, attached, fullWidth }), attached && GROUP_SHADOW[variant], className)}
+      className={cn(
+        buttonGroupVariants({ orientation, attached, fullWidth }),
+        attached && GROUP_SHADOW[variant],
+        attached && variant === "secondary" && SECONDARY_SEAM[orientation],
+        className
+      )}
       {...props}
     >
       {items}

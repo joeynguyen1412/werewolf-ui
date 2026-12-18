@@ -50,7 +50,7 @@ private struct WerewolfLabelRendering<LabelContent: View>: View {
             if let leadingIcon {
                 leadingIcon
                     .applying(iconColor) { $0.foregroundStyle($1) }
-                    .applying(iconWidth) { $0.frame(width: $1) }
+                    .applying(iconWidth) { $0.font(.system(size: $1)).frame(width: $1) }
                     .applying(iconHeight) { $0.frame(height: $1) }
                     .accessibilityHidden(true)
             }

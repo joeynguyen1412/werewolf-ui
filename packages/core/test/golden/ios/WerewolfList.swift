@@ -379,6 +379,11 @@ private struct WerewolfListItemRendering<TitleContent: View>: View {
             return nil
         // werewolf:variant=cards
         case .cards:
+            // werewolf:state=selected
+            if selected {
+                return nil
+            }
+            // werewolf:state=default
             return t.colorBorder
         }
     }

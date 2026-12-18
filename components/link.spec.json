@@ -90,6 +90,10 @@
         "gap": "spacing-xs",
         "transition-duration": "duration-fast",
         "transition-timing-function": "ease-standard"
+      },
+      "icon": {
+        "width": "size-icon-md",
+        "height": "size-icon-md"
       }
     },
     "variants": {

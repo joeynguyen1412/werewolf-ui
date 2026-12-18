@@ -213,6 +213,7 @@ function emitSwiftFile(ir, { version } = {}) {
   if (discloseOf(ir)) return emitDisclose(ir, version);
   if (recordsOf(ir)) return emitRecords(ir, version);
   if (plotOf(ir).length > 0 && hideOf(ir)) return emitChart(ir, version);
+  if (ir.name === 'button-group') return emitButtonGroup(ir, version);
   if (ir.name === 'conversation-list') return emitConversationList(ir, version);
   if (ir.name === 'message-list') return emitMessageList(ir, version);
   const items = itemsOf(ir);
@@ -252,6 +253,112 @@ function emitSwiftFile(ir, { version } = {}) {
   if (model.pressable) emitButtonStyle(writer, model);
   emitRendering(writer, model);
   if (model.toggle) emitToggleStyle(writer, model);
+  const text = writer.toString();
+  if (text.includes('.applying(') || text.includes('.keyboardFocus(') || text.includes('.werewolfToggleTrait(')) emitHelpers(writer, text);
+  return { path: `${model.typeName}.swift`, content: writer.toString() };
+}
+
+function buttonGroupSizeCase(value) {
+  return swiftEnumCase(value);
+}
+
+function buttonGroupVariantCase(value) {
+  return swiftEnumCase(value);
+}
+
+function emitButtonGroup(source, version) {
+  const model = buildModel(withoutPressStates(source));
+  const writer = new SwiftWriter();
+  writer.line(`// Generated file, must not be edited by hand. Source: components/${source.name}.spec.json (werewolf-ui ${version}).`);
+  writer.line('import SwiftUI');
+  writer.blank();
+  emitEnums(writer, model);
+  const members = storedMembers(model);
+  const generics = model.slots.map(slot => `${pascal(slot)}Content: View`);
+  writer.block(`public struct ${model.typeName}<${generics.join(', ')}>: View {`, () => {
+    for (const member of members) writer.line(`private let ${member.name}: ${member.type}`);
+    for (const slot of model.slots) writer.line(`private let ${slot}: ${pascal(slot)}Content`);
+    writer.blank();
+    emitInit(writer, model, members, { first: [], skip: [], implied: {} });
+    writer.blank();
+    writer.block('public var body: some View {', () => {
+      const args = members.map(member => `${member.name}: ${member.name}`);
+      args.push('isPressed: false');
+      for (const slot of model.slots) args.push(`${slot}: ${slot}`);
+      writer.line(`${model.typeName}Rendering(${args.join(', ')})`);
+    });
+  });
+  writer.blank();
+  writer.block(`private struct ${model.typeName}Rendering<${generics.join(', ')}>: View {`, () => {
+    writer.line('@Environment(\\.werewolfTheme) private var t');
+    writer.blank();
+    for (const member of members) writer.line(`let ${member.name}: ${member.type}`);
+    writer.line('let isPressed: Bool');
+    for (const slot of model.slots) writer.line(`let ${slot}: ${pascal(slot)}Content`);
+    writer.blank();
+    writer.block('var body: some View {', () => {
+      writer.line('let isVertical = orientation == .vertical');
+      writer.line('let rootShape = RoundedRectangle(cornerRadius: attached ? (rootBorderRadius ?? t.radiusElement) : 0, theme: t)');
+      writer.block('Group {', () => {
+        writer.block('if isVertical {', () => {
+          writer.block('VStack(alignment: .center, spacing: attached ? 0 : (columnGap ?? 0)) {', () => {
+            writer.line('children');
+          });
+          writer.line('.fixedSize(horizontal: !fullWidth, vertical: false)');
+        }, '} else {');
+        writer.indent(() => {
+          writer.block('HStack(alignment: .center, spacing: attached ? 0 : (rowGap ?? 0)) {', () => {
+            writer.line('children');
+          });
+          writer.line('.fixedSize(horizontal: false, vertical: true)');
+        });
+        writer.line('}');
+      });
+      writer.line('.frame(maxWidth: fullWidth ? .infinity : nil)');
+      writer.line('.werewolfButtonGroupSeams(attached && variant == .secondary, isVertical: isVertical)');
+      writer.line('.clipShape(rootShape)');
+      writer.line('.applying(attached ? rootBoxShadow : nil) { $0.applyingShadows($1) }');
+      writer.line('.environment(\\.werewolfButtonGroup, WerewolfButtonGroupContext(attached: attached, isVertical: isVertical, fillsWidth: fullWidth, size: groupSize, variant: groupVariant))');
+    });
+    writer.blank();
+    writer.block('private var groupSize: WerewolfGroupButtonSize {', () => {
+      writer.line('switch size {');
+      for (const v of model.ir.props.size?.values ?? []) {
+        const c = buttonGroupSizeCase(v);
+        writer.line(`case .${c}: return .${c}`);
+      }
+      writer.line('}');
+    });
+    writer.blank();
+    writer.block('private var groupVariant: WerewolfGroupButtonVariant {', () => {
+      writer.line('switch variant {');
+      for (const v of model.ir.props.variant?.values ?? []) {
+        const c = buttonGroupVariantCase(v);
+        writer.line(`case .${c}: return .${c}`);
+      }
+      writer.line('}');
+    });
+    emitGroups(writer, { ...model, groups: model.groups.filter(g => g.part !== 'separator') });
+  });
+  writer.blank();
+  writer.block('public struct WerewolfButtonGroupSeparator: View {', () => {
+    writer.line('@Environment(\\.werewolfTheme) private var t');
+    writer.line('@Environment(\\.werewolfButtonGroup) private var group');
+    writer.blank();
+    writer.line('public init() {}');
+    writer.blank();
+    writer.block('public var body: some View {', () => {
+      writer.line('let isVertical = group?.isVertical ?? false');
+      writer.line('Rectangle()');
+      writer.indent(() => {
+        writer.line('.fill(separatorBorderColor ?? .clear)');
+        writer.line('.frame(width: isVertical ? nil : separatorBorderInlineStartWidth, height: isVertical ? separatorBorderInlineStartWidth : nil)');
+        writer.line('.frame(maxWidth: isVertical ? .infinity : nil, maxHeight: isVertical ? nil : .infinity)');
+        writer.line('.accessibilityHidden(true)');
+      });
+    });
+    emitGroups(writer, { ...model, groups: model.groups.filter(g => g.part === 'separator') });
+  });
   const text = writer.toString();
   if (text.includes('.applying(') || text.includes('.keyboardFocus(') || text.includes('.werewolfToggleTrait(')) emitHelpers(writer, text);
   return { path: `${model.typeName}.swift`, content: writer.toString() };
@@ -3564,7 +3671,8 @@ function emitSelectGroupView(writer, model, select) {
 function emitSelectItemView(writer, model, select) {
   const skip = new Set(selectSkips(model));
   const inherited = new Set(model.ir.selectInherited ?? []);
-  const members = storedMembers(model).filter(member => !skip.has(member.name) && !inherited.has(member.name) && member.name !== 'checked' && member.name !== model.toggleAtom);
+  const overridable = model.ir.selectBase === 'toggle-group' ? inherited : new Set();
+  const members = storedMembers(model).filter(member => !skip.has(member.name) && (!inherited.has(member.name) || overridable.has(member.name)) && member.name !== 'checked' && member.name !== model.toggleAtom);
   const slots = structureNodeSlots(model);
   const environment = selectEnvironment(model);
   const hasExternalFocus = externalFocus(model);
@@ -3573,7 +3681,7 @@ function emitSelectItemView(writer, model, select) {
     writer.line('@Environment(\\.werewolfStrings) private var strings');
     if (hasExternalFocus) writer.line('@FocusState private var isFocused: Bool');
     writer.line(`private let ${select.prop}: String`);
-    for (const member of members) writer.line(`private let ${member.name}: ${memberStoredType(member)}`);
+    for (const member of members) writer.line(`private let ${member.name}: ${overridable.has(member.name) ? `${member.type}?` : memberStoredType(member)}`);
     writer.blank();
     nodeForms(slots).forEach((form, index) => {
       if (index > 0) writer.blank();
@@ -3584,7 +3692,8 @@ function emitSelectItemView(writer, model, select) {
       const slotNames = new Set([...form.generic, ...form.plain]);
       for (const member of members) {
         if (slotNames.has(member.name)) continue;
-        params.push(`${member.name}: ${member.initType ?? member.type} = ${member.default}`);
+        if (overridable.has(member.name)) params.push(`${member.name}: ${member.type}? = nil`);
+        else params.push(`${member.name}: ${member.initType ?? member.type} = ${member.default}`);
       }
       if (form.generic.length > 0) {
         for (const name of form.plain) {
@@ -3609,7 +3718,7 @@ function emitSelectItemView(writer, model, select) {
     writer.block('private var checked: Bool {', () => writer.line(`selection.${select.prop} == ${select.prop}`));
     writer.blank();
     writer.block('public var body: some View {', () => {
-      const args = renderingMembers(model).map(member => inherited.has(member.name) ? `${member.name}: selection.${member.name}` : member.name === model.toggleAtom ? `${member.name}: checked` : `${member.name}: ${memberResolvedExpr(member)}`);
+      const args = renderingMembers(model).map(member => overridable.has(member.name) ? `${member.name}: ${member.name} ?? selection.${member.name}` : inherited.has(member.name) ? `${member.name}: selection.${member.name}` : member.name === model.toggleAtom ? `${member.name}: checked` : `${member.name}: ${memberResolvedExpr(member)}`);
       if (hasExternalFocus) args.push('isFocused: isFocused');
       args.push(`onToggle: { selection.select(${select.prop}) }`);
       if (slidesMark(model)) args.push('markNamespace: selection.markNamespace');
@@ -3845,7 +3954,8 @@ function buildGroups(ir) {
 function partOrder(root) {
   const order = [];
   const visit = (node, isRoot) => {
-    const part = node.part ?? (isRoot ? 'root' : undefined);
+    const isSlidingWrapper = isRoot && !node.part && node.axis === 'overlay' && node.children?.[0]?.slides;
+  const part = node.part ?? (isRoot && !isSlidingWrapper ? 'root' : undefined);
     if (part && !order.includes(part)) order.push(part);
     for (const child of node.children ?? []) visit(child, false);
   };
@@ -3991,8 +4101,20 @@ function emitEnums(writer, model) {
     if (model.ir.staticRole === 'item' && (model.ir.itemsInherited ?? []).includes(name)) continue;
     writer.block(`public enum ${enumTypeName(model, name)} {`, () => {
       for (const value of prop.values ?? []) {
-        const name = swiftEnumCase(value);
-        writer.line(`case ${SWIFT_KEYWORDS.has(name) ? `\`${name}\`` : name}`);
+        const caseName = swiftEnumCase(value);
+        writer.line(`case ${SWIFT_KEYWORDS.has(caseName) ? `\`${caseName}\`` : caseName}`);
+      }
+      if (model.ir.name === 'button' && (name === 'size' || name === 'variant')) {
+        const groupType = name === 'size' ? 'WerewolfGroupButtonSize' : 'WerewolfGroupButtonVariant';
+        const cases = name === 'size' ? ['sm', 'md', 'lg', 'xl'] : ['secondary', 'solid', 'soft', 'ghost', 'destructive', 'destructiveSoft'];
+        writer.blank();
+        writer.block(`fileprivate static func fromGroup(_ value: ${groupType}) -> Self {`, () => {
+          writer.line('switch value {');
+          for (const value of cases) {
+            writer.line(`case .${value}: return .${value}`);
+          }
+          writer.line('}');
+        });
       }
     });
     writer.blank();
@@ -4212,6 +4334,17 @@ function emitPresentView(writer, model) {
   writer.blank();
 }
 
+function isButtonGroupInheritedMember(model, member) {
+  return model.ir.name === 'button' && (member.name === 'size' || member.name === 'variant');
+}
+
+function buttonGroupResolvedMemberExpr(model, member) {
+  if (!isButtonGroupInheritedMember(model, member)) return memberResolvedExpr(member);
+  const type = enumTypeName(model, member.name);
+  const groupField = member.name === 'size' ? 'size' : 'variant';
+  return `${member.name} ?? buttonGroup.map { ${type}.fromGroup($0.${groupField}) } ?? ${member.default}`;
+}
+
 function emitView(writer, model) {
   const members = storedMembers(model);
   const generics = model.slots.map(slot => `${pascal(slot)}Content: View`);
@@ -4220,9 +4353,13 @@ function emitView(writer, model) {
   const hasExternalFocus = externalFocus(model);
   const needsStrings = members.some(member => member.stringKey);
   writer.block(header, () => {
+    if (model.ir.name === 'button') writer.line('@Environment(\\.werewolfButtonGroup) private var buttonGroup');
     if (needsStrings) writer.line('@Environment(\\.werewolfStrings) private var strings');
     if (hasExternalFocus) writer.line('@FocusState private var isFocused: Bool');
-    for (const member of members) writer.line(`private let ${member.name}: ${memberStoredType(member)}`);
+    for (const member of members) {
+      const storedType = isButtonGroupInheritedMember(model, member) ? `${member.type}?` : memberStoredType(member);
+      writer.line(`private let ${member.name}: ${storedType}`);
+    }
     if (model.pressable) writer.line(`private let ${swiftProp('onPress')}: () -> Void`);
     for (const slot of model.slots) writer.line(`private let ${slot}: ${pascal(slot)}Content`);
     writer.blank();
@@ -4254,7 +4391,7 @@ function emitView(writer, model) {
         writer.block(`Button(action: ${action}) {`, () => {
           writer.line(model.slots[0] ?? 'EmptyView()');
         });
-        const styleArgs = members.filter(member => member.state).map(member => `${member.name}: ${memberResolvedExpr(member)}`);
+        const styleArgs = members.filter(member => member.state).map(member => `${member.name}: ${buttonGroupResolvedMemberExpr(model, member)}`);
         if (hasExternalFocus) styleArgs.push('isFocused: isFocused');
         writer.line(`.buttonStyle(${model.typeName}ButtonStyle(${styleArgs.join(', ')}))`);
         if (hasExternalFocus) writer.line('.focused($isFocused)');
@@ -4366,6 +4503,7 @@ function emitInit(writer, model, members, form) {
       if (required.has(member.name) || form.skip.includes(member.name)) continue;
       if (member.erase) params.push(`${member.name}: ${pascal(member.name)}Slot? = nil as WerewolfAbsentSlot?`);
       else if (member.required) params.push(`${member.name}: ${member.type}`);
+      else if (isButtonGroupInheritedMember(model, member)) params.push(`${member.name}: ${member.type}? = nil`);
       else params.push(`${member.name}: ${member.escaping ? '@escaping ' : ''}${member.initType ?? member.type} = ${member.default}`);
     }
     if (model.pressable) params.push(`${swiftProp('onPress')}: @escaping () -> Void`);
@@ -4449,8 +4587,55 @@ function emitRendering(writer, model) {
         writer.indent(() => emitNode(writer, model, model.ir.structure.root, true));
         writer.line('}');
       });
+    } else if (model.ir.name === 'button') {
+      model.splitButtonRoot = { capture: true };
+      const sink = new SwiftWriter();
+      emitNode(sink, model, model.ir.structure.root, true);
+      const stackLines = sink.toString().trimEnd().split('\n');
+      const { headModifiers, midModifiers, tailModifiers } = model.splitButtonRoot;
+      model.splitButtonRoot = null;
+      writer.block('var body: some View {', () => {
+        writer.line('buttonSurface');
+        writer.indent(() => {
+          for (const modifier of tailModifiers) writer.line(modifier);
+        });
+      });
+      writer.blank();
+      writer.line('@ViewBuilder');
+      writer.block('private var buttonSurface: some View {', () => {
+        writer.line('buttonSizedContent');
+        writer.indent(() => {
+          for (const modifier of midModifiers) writer.line(modifier);
+        });
+      });
+      writer.blank();
+      writer.line('@ViewBuilder');
+      writer.block('private var buttonSizedContent: some View {', () => {
+        writer.line('buttonContentRow');
+        writer.indent(() => {
+          for (const modifier of headModifiers) writer.line(modifier);
+        });
+      });
+      writer.blank();
+      writer.line('@ViewBuilder');
+      writer.block('private var buttonContentRow: some View {', () => {
+        for (const line of stackLines) writer.line(line);
+      });
     } else writer.block('var body: some View {', () => emitNode(writer, model, model.ir.structure.root, true));
     emitStateKey(writer, model, flags);
+    if (model.ir.name === 'button') {
+      writer.blank();
+      writer.line('@ViewBuilder');
+      writer.block('private var overlayLoadingSpinner: some View {', () => {
+        writer.block('if loading && (iconOnly || (leadingIcon == nil && loadingText.isEmpty)) {', () => {
+          writer.line('WerewolfSpinnerArc(size: iconWidth ?? 0)');
+          writer.indent(() => {
+            writer.line('.foregroundStyle(rootColor ?? .clear)');
+            writer.line('.accessibilityHidden(true)');
+          });
+        });
+      });
+    }
     emitGroups(writer, model);
     if (model.progress) emitProgressAccessors(writer, model);
     if (model.step) emitStepAccessors(writer, model);
@@ -4469,6 +4654,7 @@ function renderingFlags(model) {
   const environment = [];
   const state = [];
   const motion = model.groups.some(group => model.emitted.has(group.part) && (group.property === 'transition-duration' || group.property === 'transition-timing-function'));
+  if (model.ir.name === 'button') environment.push('@Environment(\\.werewolfButtonGroup) private var buttonGroup');
   if (states.has('disabled')) environment.push('@Environment(\\.isEnabled) private var isEnabled');
   if (model.ir.itemsRole === 'item') environment.push('@Environment(\\.werewolfLargeText) private var largeText');
   if (model.groups.some(group => group.property === 'offset-inline-start')) {
@@ -4541,7 +4727,8 @@ function dividerParts(ir) {
   const names = new Set();
   const visit = (node, isRoot) => {
     if (!node) return;
-    const part = node.part ?? (isRoot ? 'root' : undefined);
+    const isSlidingWrapper = isRoot && !node.part && node.axis === 'overlay' && node.children?.[0]?.slides;
+  const part = node.part ?? (isRoot && !isSlidingWrapper ? 'root' : undefined);
     if (node.kind === 'divider' && part) names.add(part);
     for (const child of node.children ?? []) visit(child, false);
   };
@@ -4572,19 +4759,28 @@ function emitShapes(writer, model) {
       : codes.every(code => code === 't.radiusFull') ? 'Capsule()' : `RoundedRectangle(cornerRadius: ${radius} ?? 0, theme: t)`;
     // A circle has the circular style at half the square's side, never the continuous corner of the theme.
     if (model.circle && part === 'root' && body.startsWith('RoundedRectangle(cornerRadius: ') && has(model, part, 'height')) {
-      body = `isCircle ? RoundedRectangle(cornerRadius: (${value(part, 'height')} ?? 0) / 2, style: .circular) : ${body}`;
+      const circleExpr = `isCircle ? RoundedRectangle(cornerRadius: (${value(part, 'height')} ?? 0) / 2, style: .circular) : ${body}`;
+      body = model.ir.name === 'button'
+        ? `(buttonGroup?.attached == true) ? RoundedRectangle(cornerRadius: 0) : (${circleExpr})`
+        : circleExpr;
     }
     writer.block(`private var ${camel(part)}Shape: some InsettableShape {`, () => writer.line(body));
   }
   if (model.circle) {
     writer.blank();
-    writer.block('private var isCircle: Bool {', () => writer.line('iconOnly && shape == .circle'));
+    const attachedGuard = model.ir.name === 'button' ? ' && buttonGroup?.attached != true' : '';
+    writer.block('private var isCircle: Bool {', () => writer.line(`iconOnly && shape == .circle${attachedGuard}`));
   }
 }
 
 function paintsSeat(model, part) {
   const group = model.groups.find(candidate => candidate.part === part && candidate.property === 'background-color');
   return Boolean(group) && [...group.entries.values()].includes('t.colorBackgroundSeatTop');
+}
+
+function paintsGlass(model, part) {
+  const group = model.groups.find(candidate => candidate.part === part && candidate.property === 'background-color');
+  return Boolean(group) && [...group.entries.values()].includes('t.colorBackgroundMaterialChrome');
 }
 
 function stretchesChildren(node) {
@@ -4610,8 +4806,21 @@ function partModifiers(model, part, { isShape = false, textOnly = false, filled 
     const weight = has(model, part, 'font-weight') ? `${value(part, 'font-weight')}.map(WerewolfFonts.weight(forToken:)) ?? .regular` : '.regular';
     const lineHeight = has(model, part, 'line-height') ? `, lineHeight: ${value(part, 'line-height')}` : '';
     out.push(`.applying(${value(part, 'font-size')}) { $0.werewolfFont(${fontRole(model, part)}, size: $1, weight: ${weight}${lineHeight}) }`);
+  } else if (model.ir.name === 'link' && has(model, part, 'font-family')) {
+    const weight = has(model, part, 'font-weight') ? `${value(part, 'font-weight')}.map(WerewolfFonts.weight(forToken:)) ?? .regular` : '.regular';
+    out.push(`.werewolfFont(${fontRole(model, part)}, weight: ${weight})`);
   }
   if (has(model, part, 'color') && !(isShape && !has(model, part, 'background-color'))) apply('color', '$0.foregroundStyle($1)');
+  if (model.ir.name === 'button' && part === 'labels') {
+    out.push('.underline(variant == .link)');
+  }
+  if (model.ir.props?.iconOnly?.type === 'boolean' && (part === 'label' || part === 'labels')) {
+    if (has(model, 'icon', 'color')) out.push(`.applying(iconOnly ? ${value('icon', 'color')} : nil) { $0.foregroundStyle($1) }`);
+    if (has(model, 'icon', 'width')) {
+      const iconH = has(model, 'icon', 'height') ? `${value('icon', 'height')} ?? $1` : '$1';
+      out.push(`.applying(iconOnly ? ${value('icon', 'width')} : nil) { $0.font(.system(size: $1)).frame(width: $1, height: ${iconH}) }`);
+    }
+  }
   if (textOnly) return out;
   if (part === 'addon') {
     out.push('.werewolfDynamicVerticalPadding()');
@@ -4621,22 +4830,32 @@ function partModifiers(model, part, { isShape = false, textOnly = false, filled 
   if (has(model, part, 'padding-inline')) {
     const squared = part === 'root' && model.ir.props?.iconOnly?.type === 'boolean';
     const padding = value(part, 'padding-inline');
-    out.push(`.applying(${squared ? `iconOnly ? nil : ${padding}` : padding}) { $0.padding(.horizontal, $1) }`);
+    const skipInline = model.ir.name === 'button' && part === 'root' ? `iconOnly || variant == .link ? nil : ${padding}` : (squared ? `iconOnly ? nil : ${padding}` : padding);
+    out.push(`.applying(${skipInline}) { $0.padding(.horizontal, $1) }`);
   }
   if (has(model, part, 'padding-block')) apply('padding-block', '$0.padding(.vertical, $1)');
   if (has(model, part, 'padding-top')) apply('padding-top', '$0.padding(.top, $1)');
   if (has(model, part, 'padding-bottom')) apply('padding-bottom', '$0.padding(.bottom, $1)');
-  if (has(model, part, 'width')) apply('width', model.ir.name === 'switch' && part === 'root' ? '$0.frame(width: $1, alignment: .leading)' : '$0.frame(width: $1)');
+  if (has(model, part, 'width')) {
+    if (part === 'icon' && !isShape) out.push(`.applying(${value(part, 'width')}) { $0.font(.system(size: $1)).frame(width: $1) }`);
+    else apply('width', model.ir.name === 'switch' && part === 'root' ? '$0.frame(width: $1, alignment: .leading)' : '$0.frame(width: $1)');
+  }
   const flexibleHeight = has(model, part, 'height') && !isShape && !model.pulse && !has(model, part, 'width');
   if (flexibleHeight) {
     if (!has(model, part, 'padding') && !has(model, part, 'padding-block') && model.ir.selectRole !== 'group' && !model.step) {
-      if (part === 'root' && model.ir.props?.iconOnly?.type === 'boolean') {
+      if (model.ir.name === 'button' && part === 'root') {
+        out.push('.werewolfDynamicVerticalPadding(!iconOnly && variant != .link)');
+      } else if (part === 'root' && model.ir.props?.iconOnly?.type === 'boolean') {
         out.push('.werewolfDynamicVerticalPadding(!iconOnly)');
       } else {
         out.push('.werewolfDynamicVerticalPadding()');
       }
     }
-    apply('height', '$0.frame(minHeight: $1)');
+    if (model.ir.name === 'button' && part === 'root') {
+      out.push(`.applying(variant == .link && !iconOnly ? nil : ${value(part, 'height')}) { $0.frame(minHeight: $1) }`);
+    } else {
+      apply('height', '$0.frame(minHeight: $1)');
+    }
     if (model.addons || (model.step && model.field)) out.push('.fixedSize(horizontal: false, vertical: true)');
   } else if (has(model, part, 'height')) {
     apply('height', '$0.frame(height: $1)');
@@ -4645,13 +4864,21 @@ function partModifiers(model, part, { isShape = false, textOnly = false, filled 
     out.push(has(model, part, 'width') ? `.frame(maxWidth: ${value(part, 'width')} == nil ? .infinity : nil)` : '.frame(maxWidth: .infinity)');
   }
   if (part === 'root' && has(model, part, 'height') && model.ir.props?.iconOnly?.type === 'boolean') {
-    out.push(`.applying(iconOnly ? ${value(part, 'height')} : nil) { $0.frame(width: $1) }`);
+    const iconWidthExpr = model.ir.name === 'button' ? `iconOnly && variant != .link ? ${value(part, 'height')} : nil` : `iconOnly ? ${value(part, 'height')} : nil`;
+    out.push(`.applying(${iconWidthExpr}) { $0.frame(width: $1) }`);
   }
-  if (part === 'root' && model.ir.props?.fullWidth?.type === 'boolean' && !fillProps(model.ir.structure.root).has('fullWidth')) out.push('.frame(maxWidth: fullWidth ? .infinity : nil)');
+  if (part === 'root' && model.ir.props?.fullWidth?.type === 'boolean' && !fillProps(model.ir.structure.root).has('fullWidth')) {
+    if (model.ir.name === 'button') out.push('.frame(maxWidth: (fullWidth || (buttonGroup?.fillsWidth ?? false) || (buttonGroup?.isVertical ?? false)) ? .infinity : nil)');
+    else out.push('.frame(maxWidth: fullWidth ? .infinity : nil)');
+  }
+  if (model.ir.name === 'button' && part === 'root') {
+    out.push('.overlay(overlayLoadingSpinner)');
+  }
   if (fills && model.ir.props?.[fills]?.type === 'boolean') out.push(`.frame(maxWidth: ${fills} ? .infinity : nil)`);
   if (has(model, part, 'min-width')) apply('min-width', '$0.frame(minWidth: $1)');
   if (has(model, part, 'min-height')) apply('min-height', '$0.frame(minHeight: $1)');
   const shape = `${camel(part)}Shape`;
+  const usesGlass = paintsGlass(model, part);
   if (has(model, part, 'background-color') && !isShape) {
     for (const property of ['box-shadow', 'inset-shadow']) {
       if (!has(model, part, property)) continue;
@@ -4663,6 +4890,14 @@ function partModifiers(model, part, { isShape = false, textOnly = false, filled 
     }
     if (model.ir.name === 'switch' && part === 'root') {
       out.push(`.werewolfTrackBackground(${shape}, color: rootBackgroundColor ?? .clear, heat: checked && isEnabled, theme: t)`);
+    } else if (usesGlass) {
+      const bgVal = value(part, 'background-color');
+      out.push(`.applying(${bgVal} == t.colorBackgroundMaterialChrome ? ${bgVal} : nil) { $0.werewolfGlass(in: ${shape}, fill: $1) }`);
+      if (paintsSeat(model, part)) {
+        out.push(`.werewolfSeatBackground(${shape}, color: ${bgVal} == t.colorBackgroundMaterialChrome ? nil : ${bgVal}, seated: ${bgVal} == t.colorBackgroundSeatTop, theme: t)`);
+      } else {
+        out.push(`.background(${shape}.fill((${bgVal} == t.colorBackgroundMaterialChrome ? nil : ${bgVal}) ?? .clear))`);
+      }
     } else out.push(paintsSeat(model, part)
       ? `.werewolfSeatBackground(${shape}, color: ${value(part, 'background-color')}, seated: ${value(part, 'background-color')} == t.colorBackgroundSeatTop, theme: t)`
       : `.background(${shape}.fill(${value(part, 'background-color')} ?? .clear))`);
@@ -4671,7 +4906,12 @@ function partModifiers(model, part, { isShape = false, textOnly = false, filled 
   if (has(model, part, 'border-width') || has(model, part, 'border-color')) {
     const color = has(model, part, 'border-color') ? `${value(part, 'border-color')} ?? .clear` : '.clear';
     const width = has(model, part, 'border-width') ? `${value(part, 'border-width')} ?? 0` : '0';
-    out.push(`.overlay(${shape}.strokeBorder(${color}, lineWidth: ${width}))`);
+    if (usesGlass && has(model, part, 'background-color')) {
+      const bgVal = value(part, 'background-color');
+      out.push(`.overlay(${shape}.strokeBorder(${bgVal} == t.colorBackgroundMaterialChrome ? .clear : (${color}), lineWidth: ${bgVal} == t.colorBackgroundMaterialChrome ? 0 : (${width})))`);
+    } else {
+      out.push(`.overlay(${shape}.strokeBorder(${color}, lineWidth: ${width}))`);
+    }
   }
   if (has(model, part, 'border-bottom-width') && has(model, part, 'border-color')) {
     out.push(`.overlay(alignment: .bottom) { Rectangle().fill(${value(part, 'border-color')} ?? .clear).frame(height: ${value(part, 'border-bottom-width')} ?? 0) }`);
@@ -4679,8 +4919,17 @@ function partModifiers(model, part, { isShape = false, textOnly = false, filled 
   if (has(model, part, 'overlay')) {
     out.push(`.werewolfOverlay(${value(part, 'overlay')} ?? .clear, in: ${shape}, active: ${value(part, 'overlay')} != nil)`);
   }
+  if (model.ir.name === 'button' && part === 'root') {
+    out.push('.werewolfButtonGroupItemBounds(buttonGroup?.attached == true)');
+  }
   if (model.ir.name === 'switch' && part === 'thumb') out.push('.applying(isEnabled ? thumbBoxShadow : nil) { $0.applyingShadows($1) }');
-  else if (has(model, part, 'box-shadow')) apply('box-shadow', '$0.applyingShadows($1)');
+  else if (has(model, part, 'box-shadow')) {
+    if (model.ir.name === 'button' && part === 'root') {
+      out.push(`.applying((buttonGroup?.attached == true || ${value(part, 'background-color')} == t.colorBackgroundMaterialChrome) ? nil : ${value(part, 'box-shadow')}) { $0.applyingShadows($1) }`);
+    } else {
+      apply('box-shadow', '$0.applyingShadows($1)');
+    }
+  }
   if (has(model, part, 'offset-inline-start')) {
     apply('offset-inline-start', '$0.offset(x: layoutDirection == .rightToLeft ? -$1 : $1)');
   }
@@ -4706,7 +4955,7 @@ function rootModifiers(model, part) {
   const out = [];
   if (model.tracked.has('hover')) out.push('.onHover { isHovered = $0 }');
   if (model.tracked.has('focus-visible') && !model.field && !externalFocus(model)) out.push('.keyboardFocus($isFocused)');
-  if (has(model, part, 'transition-duration') && has(model, part, 'transition-timing-function')) {
+  if (part && has(model, part, 'transition-duration') && has(model, part, 'transition-timing-function')) {
     out.push(`.animation(${animationExpression(part)}, value: stateKey)`);
   }
   if (model.field) out.push('.frame(maxWidth: .infinity, alignment: .leading)');
@@ -4718,7 +4967,12 @@ function rootModifiers(model, part) {
   }
   if (model.ir.staticRole === 'group') out.push('.frame(maxWidth: .infinity, alignment: .leading)');
   // Step buttons stacked beside a field split the field's height, and the field already meets the hit area.
-  if (((model.pressable && model.ir.itemsRole !== 'item') || model.toggle || model.field) && !model.ir.stepInField) out.push('.werewolfHitArea()');
+  if (model.ir.name === 'button') {
+    out.push('.applying(buttonGroup?.attached == true ? buttonGroup : nil) { $0.werewolfHitArea(horizontal: $1.isVertical, vertical: !$1.isVertical) }');
+    out.push('.applying(buttonGroup?.attached == true ? nil : true) { view, _ in view.werewolfHitArea() }');
+  } else if (((model.pressable && model.ir.itemsRole !== 'item') || model.toggle || model.field) && !model.ir.stepInField) {
+    out.push('.werewolfHitArea()');
+  }
   if (model.toggle && model.states.has('pressed')) {
     out.push('.werewolfToggleTap(isPressed: $isPressed, perform: onToggle)');
   } else if (model.toggle) {
@@ -4751,6 +5005,10 @@ function rootModifiers(model, part) {
   }
   const trait = ariaRoles[model.ir.a11y?.role ?? 'generic']?.ios?.trait;
   if (trait && !model.pressable && !model.toggle) out.push(`.accessibilityAddTraits(.${trait})`);
+  if (trait === 'isLink' && model.pressable) {
+    out.push('.accessibilityRemoveTraits(.isButton)');
+    out.push('.accessibilityAddTraits(.isLink)');
+  }
   return out;
 }
 
@@ -4800,8 +5058,11 @@ function emitChild(writer, model, node, { leading = false, unwrapped = new Set()
   const whenProp = whenName(node.when);
   if (whenProp && model.ir.props?.[whenProp]?.type === 'node') next.add(whenProp);
   if (open && open.startsWith('if let ') && (node.kind === 'divider' || !usesSlot(node, whenProp))) open = `if ${whenProp} != nil {`;
+  if (node.kind === 'spinner' && model.ir.name === 'button') {
+    open = `if ${model.busy} && !(iconOnly || (leadingIcon == nil && loadingText.isEmpty)) {`;
+  }
   if (model.busy && leading && node.kind === 'slot') open = open ? joinCondition(open, `!${model.busy}`) : `if !${model.busy} {`;
-  if (model.busy && node.kind === 'text' && model.ir.props?.iconOnly?.type === 'boolean') {
+  if (model.busy && node.kind === 'text' && model.ir.props?.iconOnly?.type === 'boolean' && model.ir.name !== 'button') {
     const hidden = `!(iconOnly && ${model.busy})`;
     open = open ? joinCondition(open, hidden) : `if ${hidden} {`;
   }
@@ -4820,7 +5081,8 @@ function emitNode(writer, model, node, isRoot, unwrapped = new Set(), stretched 
     writer.line('Spacer()');
     return;
   }
-  const part = node.part ?? (isRoot ? 'root' : undefined);
+  const isSlidingWrapper = isRoot && !node.part && node.axis === 'overlay' && node.children?.[0]?.slides;
+  const part = node.part ?? (isRoot && !isSlidingWrapper ? 'root' : undefined);
   if (node.kind === 'divider') {
     emitDivider(writer, model, part);
     return;
@@ -4857,8 +5119,8 @@ function emitNode(writer, model, node, isRoot, unwrapped = new Set(), stretched 
     modifiers.push(`.animation(${animationExpression(part)}, value: stateKey)`);
   }
   if (model.ir.itemsRole === 'item' && node.kind === 'text') modifiers.push('.lineLimit(largeText ? nil : 1)');
-  if (isRoot && clipsContent(model, node, part ?? 'root')) modifiers.push('.clipShape(rootShape)');
-  if (isRoot) modifiers.push(...rootModifiers(model, part ?? 'root'));
+  if (isRoot && !isSlidingWrapper && clipsContent(model, node, part ?? 'root')) modifiers.push('.clipShape(rootShape)');
+  if (isRoot) modifiers.push(...rootModifiers(model, isSlidingWrapper ? null : (part ?? 'root')));
   if (isRoot && model.present) modifiers.unshift('.frame(maxWidth: .infinity, alignment: .leading)');
   if (stretched && node.kind === 'box' && node.axis === 'vertical' && node.align === 'start') modifiers.push('.frame(maxWidth: .infinity, alignment: .leading)');
   if (node.underline) modifiers.push('.underline()');
@@ -4935,9 +5197,18 @@ function emitNode(writer, model, node, isRoot, unwrapped = new Set(), stretched 
       const fillProperty = part && has(model, part, 'background-color') ? 'background-color' : part && has(model, part, 'color') ? 'color' : null;
       const fill = fillProperty ? `.fill(${value(part, fillProperty)} ?? .clear)` : '.fill(.clear)';
       const rounded = node.shape !== 'circle' && part && has(model, part, 'border-radius');
-      writer.line(node.shape === 'circle' ? 'Circle()' : rounded ? `${camel(part)}Shape` : 'Rectangle()');
+      const shapeExpr = node.shape === 'circle' ? 'Circle()' : rounded ? `${camel(part)}Shape` : 'Rectangle()';
+      writer.line(shapeExpr);
       writer.indent(() => {
-        writer.line(fill);
+        if (part && paintsSeat(model, part)) {
+          writer.line('.fill(.clear)');
+          writer.line(`.werewolfSeatBackground(${shapeExpr}, color: ${value(part, 'background-color')}, seated: ${value(part, 'background-color')} == t.colorBackgroundSeatTop, theme: t)`);
+          if (has(model, part, 'box-shadow')) {
+            writer.line(`.applying(${value(part, 'box-shadow')}) { $0.werewolfInsetShadow($1, in: ${shapeExpr}, edge: 0) }`);
+          }
+        } else {
+          writer.line(fill);
+        }
         for (const modifier of modifiers) writer.line(modifier);
         if (part === 'handle' && hasHandleLabel(model)) {
           writer.line('.accessibilityLabel(handleLabel)');
@@ -5078,11 +5349,12 @@ function emitDivider(writer, model, part) {
 
 function emitCrossFade(writer, model, slot, modifiers) {
   const busy = model.busy;
+  const hideIdle = model.ir.name === 'button' ? `(${busy} && (!loadingText.isEmpty || iconOnly || leadingIcon == nil))` : `${busy} && !loadingText.isEmpty`;
   writer.block('ZStack {', () => {
     writer.line(slot);
     writer.indent(() => {
       for (const modifier of modifiers) writer.line(modifier);
-      writer.line(`.opacity(${busy} && !loadingText.isEmpty ? 0 : 1)`);
+      writer.line(`.opacity(${hideIdle} ? 0 : 1)`);
       writer.line(`.accessibilityHidden(${busy} && !loadingText.isEmpty)`);
     });
     writer.block('if !loadingText.isEmpty {', () => {
@@ -5441,6 +5713,17 @@ function emitBox(writer, model, node, part, modifiers, unwrapped = new Set()) {
       if (axis !== 'overlay' && (justify === 'start' || (justify === 'center' && model.present))) writer.line('Spacer(minLength: 0)');
     });
   };
+  if (model.splitButtonRoot?.capture && part === 'root' && !node.aspectRatio) {
+    emitStack();
+    const overlayIdx = modifiers.findIndex((m) => m.includes('.overlay(overlayLoadingSpinner)'));
+    const shadowIdx = modifiers.findIndex((m) => m.includes('.applyingShadows('));
+    const cut1 = overlayIdx >= 0 ? overlayIdx + 1 : Math.floor(modifiers.length / 3);
+    const cut2 = shadowIdx >= 0 ? shadowIdx : Math.floor((modifiers.length * 2) / 3);
+    model.splitButtonRoot.headModifiers = modifiers.slice(0, cut1);
+    model.splitButtonRoot.midModifiers = modifiers.slice(cut1, cut2);
+    model.splitButtonRoot.tailModifiers = modifiers.slice(cut2);
+    return;
+  }
   if (node.aspectRatio) {
     writer.line('Color.clear');
     writer.indent(() => {

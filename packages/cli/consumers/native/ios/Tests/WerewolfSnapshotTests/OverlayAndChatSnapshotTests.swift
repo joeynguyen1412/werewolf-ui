@@ -125,7 +125,7 @@ extension WerewolfComponentSnapshotTests {
                         title: "Rename project",
                         description: "Pick a name your team will recognize.",
                         footer: AnyView(
-                            WerewolfButtonGroup(orientation: .vertical) {
+                            WerewolfButtonGroup(attached: false, orientation: .vertical) {
                                 WerewolfButton(fullWidth: true, variant: .solid, action: {}) { Text("Save") }
                                 WerewolfButton(fullWidth: true, variant: .secondary, action: {}) { Text("Cancel") }
                             }

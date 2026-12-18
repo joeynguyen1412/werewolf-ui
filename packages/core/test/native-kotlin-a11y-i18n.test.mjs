@@ -174,7 +174,7 @@ test('WerewolfTheme wires optional strings parameter into LocalWerewolfStrings',
 
 test('emitted text-bearing controls use minimum height instead of fixed height so scaled text does not clip', () => {
   const minHeightControls = [
-    ['button', /\.heightIn\(min = rootHeight\)/, /\.height\(rootHeight\)/],
+    ['button', /(?:\.|Modifier\.)heightIn\(min = rootHeight\)/, /\.height\(rootHeight\)/],
     ['badge', /\.heightIn\(min = rootHeight\)/, /\.height\(rootHeight\)/],
     ['token', /\.heightIn\(min = rootHeight\)/, /\.height\(rootHeight\)/],
     ['kbd', /\.heightIn\(min = rootHeight\)/, /\.height\(rootHeight\)/],
@@ -202,7 +202,7 @@ test('emitted text-bearing controls use minimum height instead of fixed height s
 
   assert.match(emittedByName.get('input'), /\.heightIn\(min = groupHeight\)\n\s+\.height\(IntrinsicSize\.Min\)/);
   assert.match(emittedByName.get('number-input'), /\.heightIn\(min = rootHeight\)\n\s+\.height\(IntrinsicSize\.Min\)/);
-  assert.match(emittedByName.get('button'), /if \(iconOnly\) Modifier else Modifier\.werewolfVerticalControlPadding\(\)/);
+  assert.match(emittedByName.get('button'), /if \(iconOnly \|\| variant == WerewolfButtonVariant\.Link\) Modifier else Modifier\.werewolfVerticalControlPadding\(\)/);
 });
 
 test('pure geometric shapes preserve fixed dimensions', () => {

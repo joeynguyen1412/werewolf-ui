@@ -95,7 +95,13 @@ fun WerewolfStepper(
     val t = LocalWerewolf.current
     // werewolf:property=root.font-family
     val rootFontFamily = t.fontFamilySans
-    CompositionLocalProvider(LocalWerewolfStepperInherited provides WerewolfStepperInherited(orientation, size)) {
+    val rootTextStyle = LocalWerewolfTextStyle.current.copy(
+        fontFamily = LocalWerewolfFonts.current.resolve(when (rootFontFamily) {     t.fontFamilySans -> WerewolfFontRole.Sans     else -> WerewolfFontRole.Mono }),
+    )
+    CompositionLocalProvider(
+        LocalWerewolfTextStyle provides rootTextStyle,
+        LocalWerewolfStepperInherited provides WerewolfStepperInherited(orientation, size),
+    ) {
         Column(
             modifier = modifier
                 .fillMaxWidth()
@@ -531,13 +537,13 @@ fun WerewolfStepperItem(
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     CompositionLocalProvider(
-                        LocalWerewolfTextStyle provides TextStyle(color = labelColor, fontSize = labelFontSize, fontWeight = labelFontWeight?.let { werewolfFontWeight(it) }, textAlign = TextAlign.Center),
+                        LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = labelColor, fontSize = labelFontSize, fontWeight = labelFontWeight?.let { werewolfFontWeight(it) }, textAlign = TextAlign.Center),
                     ) {
                         title()
                     }
                     if (description != null) {
                         CompositionLocalProvider(
-                            LocalWerewolfTextStyle provides TextStyle(color = descriptionColor, fontSize = descriptionFontSize, textAlign = TextAlign.Center),
+                            LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = descriptionColor, fontSize = descriptionFontSize, textAlign = TextAlign.Center),
                         ) {
                             description?.invoke()
                         }
@@ -666,14 +672,14 @@ fun WerewolfStepperItem(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         CompositionLocalProvider(
-                            LocalWerewolfTextStyle provides TextStyle(color = labelColor, fontSize = labelFontSize, fontWeight = labelFontWeight?.let { werewolfFontWeight(it) }),
+                            LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = labelColor, fontSize = labelFontSize, fontWeight = labelFontWeight?.let { werewolfFontWeight(it) }),
                         ) {
                             title()
                         }
                     }
                     if (description != null) {
                         CompositionLocalProvider(
-                            LocalWerewolfTextStyle provides TextStyle(color = descriptionColor, fontSize = descriptionFontSize),
+                            LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = descriptionColor, fontSize = descriptionFontSize),
                         ) {
                             description?.invoke()
                         }

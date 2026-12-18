@@ -56,6 +56,21 @@ private struct WerewolfHitAreaModifier: ViewModifier {
     }
 }
 
+private struct WerewolfDirectionalHitAreaModifier: ViewModifier {
+    @Environment(\.werewolfTheme) private var theme
+    let horizontal: Bool
+    let vertical: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .frame(
+                minWidth: horizontal ? theme.sizeTargetMin : nil,
+                minHeight: vertical ? theme.sizeTargetMin : nil
+            )
+            .contentShape(Rectangle())
+    }
+}
+
 // An invalid control says so to VoiceOver, as aria-invalid does on the web. The content key stays on the view either
 // way, so a field that turns invalid while it has focus keeps its identity and its focus.
 private struct WerewolfInvalidModifier: ViewModifier {
@@ -117,6 +132,10 @@ extension View {
         modifier(WerewolfHitAreaModifier())
     }
 
+    public func werewolfHitArea(horizontal: Bool, vertical: Bool) -> some View {
+        modifier(WerewolfDirectionalHitAreaModifier(horizontal: horizontal, vertical: vertical))
+    }
+
     /// A toggle that flips when the finger lifts inside it, like a system control, and shows its pressed
     /// look while the finger is down. The long press never completes; it only reports the pressing state,
     /// and moving away cancels both the pressed look and the tap.
@@ -167,6 +186,7 @@ private struct WerewolfIndicatorBoundsKey: PreferenceKey {
 
 private struct WerewolfGlassModifier<S: InsettableShape>: ViewModifier {
     @Environment(\.werewolfTheme) private var theme
+    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     let shape: S
     let fill: Color
@@ -189,10 +209,28 @@ private struct WerewolfGlassModifier<S: InsettableShape>: ViewModifier {
     }
 
     private func material(_ content: Content) -> some View {
-        content
+        let isDark = colorScheme == .dark
+        let rim = LinearGradient(
+            stops: [
+                .init(color: theme.colorOverlayHighlightOnMaterial, location: 0),
+                .init(color: .clear, location: 0.35),
+                .init(color: .clear, location: 0.65),
+                .init(color: theme.colorOverlayHighlightOnMaterial.opacity(0.7), location: 1),
+            ],
+            startPoint: .top,
+            endPoint: .bottom
+        )
+        return content
             .background(shape.fill(fill))
             .background(shape.fill(.ultraThinMaterial))
-            .overlay(shape.strokeBorder(theme.colorBorderMaterialEdge, lineWidth: theme.borderWidth))
+            .overlay(shape.strokeBorder(rim, lineWidth: 1.25))
+            .overlay(shape.strokeBorder(theme.colorBorderMaterialEdge, lineWidth: 0.5))
+            .shadow(
+                color: Color.black.opacity(isDark ? 0.28 : 0.06),
+                radius: isDark ? 4 : 2,
+                x: 0,
+                y: 1
+            )
     }
 }
 
@@ -427,5 +465,106 @@ extension View {
                 shape.fill(color)
             }
         }
+    }
+}
+
+public enum WerewolfGroupButtonSize: Sendable {
+    case sm
+    case md
+    case lg
+    case xl
+}
+
+public enum WerewolfGroupButtonVariant: Sendable {
+    case secondary
+    case solid
+    case soft
+    case ghost
+    case destructive
+    case destructiveSoft
+}
+
+public struct WerewolfButtonGroupContext: Sendable {
+    public let attached: Bool
+    public let isVertical: Bool
+    public let fillsWidth: Bool
+    public let size: WerewolfGroupButtonSize
+    public let variant: WerewolfGroupButtonVariant
+
+    public init(
+        attached: Bool = false,
+        isVertical: Bool = false,
+        fillsWidth: Bool = false,
+        size: WerewolfGroupButtonSize = .lg,
+        variant: WerewolfGroupButtonVariant = .secondary
+    ) {
+        self.attached = attached
+        self.isVertical = isVertical
+        self.fillsWidth = fillsWidth
+        self.size = size
+        self.variant = variant
+    }
+}
+
+private struct WerewolfButtonGroupKey: EnvironmentKey {
+    static let defaultValue: WerewolfButtonGroupContext? = nil
+}
+
+private struct WerewolfButtonGroupItemBoundsKey: PreferenceKey {
+    static let defaultValue: [Anchor<CGRect>] = []
+    static func reduce(value: inout [Anchor<CGRect>], nextValue: () -> [Anchor<CGRect>]) {
+        value.append(contentsOf: nextValue())
+    }
+}
+
+extension EnvironmentValues {
+    public var werewolfButtonGroup: WerewolfButtonGroupContext? {
+        get { self[WerewolfButtonGroupKey.self] }
+        set { self[WerewolfButtonGroupKey.self] = newValue }
+    }
+}
+
+private struct WerewolfButtonGroupSeamsModifier: ViewModifier {
+    @Environment(\.werewolfTheme) private var theme
+    let active: Bool
+    let isVertical: Bool
+
+    func body(content: Content) -> some View {
+        content.overlayPreferenceValue(WerewolfButtonGroupItemBoundsKey.self) { anchors in
+            GeometryReader { proxy in
+                if active, anchors.count > 1 {
+                    let lineWidth = theme.borderWidth
+                    let rects = anchors.map { proxy[$0] }.sorted {
+                        isVertical ? ($0.minY < $1.minY) : ($0.minX < $1.minX)
+                    }
+                    ForEach(0..<(rects.count - 1), id: \.self) { index in
+                        let rect = rects[index]
+                        if isVertical {
+                            Rectangle()
+                                .fill(theme.colorBorder)
+                                .frame(width: rect.width, height: lineWidth)
+                                .offset(x: rect.minX, y: rect.maxY - lineWidth / 2)
+                        } else {
+                            Rectangle()
+                                .fill(theme.colorBorder)
+                                .frame(width: lineWidth, height: rect.height)
+                                .offset(x: rect.maxX - lineWidth / 2, y: rect.minY)
+                        }
+                    }
+                }
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+        }
+    }
+}
+
+extension View {
+    public func werewolfButtonGroupItemBounds(_ active: Bool = true) -> some View {
+        anchorPreference(key: WerewolfButtonGroupItemBoundsKey.self, value: .bounds) { active ? [$0] : [] }
+    }
+
+    public func werewolfButtonGroupSeams(_ active: Bool, isVertical: Bool) -> some View {
+        modifier(WerewolfButtonGroupSeamsModifier(active: active, isVertical: isVertical))
     }
 }

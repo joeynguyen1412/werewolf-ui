@@ -120,7 +120,15 @@ fun WerewolfCheckbox(
         t.colorBackgroundSunken
     }
     // werewolf:property=root.border-color
-    val rootBorderColor: Color = run {
+    val rootBorderColor: Color? = run {
+        // werewolf:state=checked+disabled
+        if (checked && !enabled) {
+            return@run null
+        }
+        // werewolf:state=indeterminate+disabled
+        if (indeterminate && !enabled) {
+            return@run null
+        }
         // werewolf:state=checked+hover
         if (checked && hovered) {
             return@run t.colorBorderStrong
@@ -128,6 +136,10 @@ fun WerewolfCheckbox(
         // werewolf:state=indeterminate+hover
         if (indeterminate && hovered) {
             return@run t.colorBorderStrong
+        }
+        // werewolf:state=disabled
+        if (!enabled) {
+            return@run null
         }
         // werewolf:state=invalid
         if (invalid) {
@@ -327,7 +339,6 @@ fun WerewolfCheckbox(
     )
     Row(
         modifier = modifier
-            .werewolfHitArea()
             .triStateToggleable(
                 state = if (indeterminate) ToggleableState.Indeterminate else if (checked) ToggleableState.On else ToggleableState.Off,
                 interactionSource = interactionSource,
@@ -336,7 +347,8 @@ fun WerewolfCheckbox(
                 role = Role.Checkbox,
                 onClick = { onCheckedChange(indeterminate || !checked) },
             )
-            .hoverable(interactionSource = interactionSource),
+            .hoverable(interactionSource = interactionSource)
+            .werewolfHitArea(),
         horizontalArrangement = Arrangement.spacedBy(rowGap, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.Top,
     ) {
@@ -353,7 +365,7 @@ fun WerewolfCheckbox(
                 .background(animatedRootBackgroundColor, rootShape)
                 .werewolfInsetShadow(rootBoxShadow, rootShape, rootBorderWidth)
                 .werewolfInsetShadow(rootInsetShadow, rootShape, rootBorderWidth)
-                .border(rootBorderWidth, rootBorderColor, rootShape)
+                .border(rootBorderWidth, rootBorderColor ?: Color.Transparent, rootShape)
                 .werewolfOverlay(rootOverlay ?: Color.Transparent, rootShape, rootOverlay != null)
                 .werewolfFocusRing(
                     rootOutlineColor != null,
@@ -384,13 +396,13 @@ fun WerewolfCheckbox(
                 horizontalAlignment = Alignment.Start,
             ) {
                 CompositionLocalProvider(
-                    LocalWerewolfTextStyle provides TextStyle(color = animatedLabelColor, fontFamily = LocalWerewolfFonts.current.resolve(when (labelFontFamily) { t.fontFamilySans -> WerewolfFontRole.Sans; else -> WerewolfFontRole.Mono }), fontSize = labelFontSize, fontWeight = werewolfFontWeight(labelFontWeight)),
+                    LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = animatedLabelColor, fontFamily = LocalWerewolfFonts.current.resolve(when (labelFontFamily) { t.fontFamilySans -> WerewolfFontRole.Sans; else -> WerewolfFontRole.Mono }), fontSize = labelFontSize, fontWeight = werewolfFontWeight(labelFontWeight)),
                 ) {
                     label?.invoke()
                 }
                 if (description != null) {
                     CompositionLocalProvider(
-                        LocalWerewolfTextStyle provides TextStyle(color = animatedDescriptionColor, fontFamily = LocalWerewolfFonts.current.resolve(when (descriptionFontFamily) { t.fontFamilySans -> WerewolfFontRole.Sans; else -> WerewolfFontRole.Mono }), fontSize = descriptionFontSize),
+                        LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = animatedDescriptionColor, fontFamily = LocalWerewolfFonts.current.resolve(when (descriptionFontFamily) { t.fontFamilySans -> WerewolfFontRole.Sans; else -> WerewolfFontRole.Mono }), fontSize = descriptionFontSize),
                     ) {
                         description?.invoke()
                     }

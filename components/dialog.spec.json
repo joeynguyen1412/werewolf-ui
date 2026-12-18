@@ -323,8 +323,8 @@
     "examples": [
       {
         "title": "Rename project",
-        "swift": "WerewolfDialog(isPresented: $renaming, title: \"Rename project\", description: \"Pick a name your team will recognize.\", content: AnyView(TextField(\"Name\", text: $name)), footer: AnyView(WerewolfButtonGroup(orientation: .vertical) { WerewolfButton(action: { save() }) { Text(\"Save\") }; WerewolfButton(variant: .secondary, action: { renaming = false }) { Text(\"Cancel\") } }))",
-        "kotlin": "WerewolfDialog(open = renaming, onOpenChange = { renaming = it }, title = \"Rename project\", description = \"Pick a name your team will recognize.\", content = { BasicTextField(value = name, onValueChange = { name = it }) }, footer = { WerewolfButtonGroup(orientation = WerewolfButtonGroupOrientation.Vertical) { WerewolfButton(onClick = { save() }) { Text(\"Save\") }; WerewolfButton(variant = WerewolfButtonVariant.Secondary, onClick = { renaming = false }) { Text(\"Cancel\") } } })"
+        "swift": "WerewolfDialog(isPresented: $renaming, title: \"Rename project\", description: \"Pick a name your team will recognize.\", content: AnyView(TextField(\"Name\", text: $name)), footer: AnyView(WerewolfButtonGroup(attached: false, orientation: .vertical) { WerewolfButton(action: { save() }) { Text(\"Save\") }; WerewolfButton(variant: .secondary, action: { renaming = false }) { Text(\"Cancel\") } }))",
+        "kotlin": "WerewolfDialog(open = renaming, onOpenChange = { renaming = it }, title = \"Rename project\", description = \"Pick a name your team will recognize.\", content = { BasicTextField(value = name, onValueChange = { name = it }) }, footer = { WerewolfButtonGroup(attached = false, orientation = WerewolfButtonGroupOrientation.Vertical) { WerewolfButton(onClick = { save() }) { Text(\"Save\") }; WerewolfButton(variant = WerewolfButtonVariant.Secondary, onClick = { renaming = false }) { Text(\"Cancel\") } } })"
       }
     ]
   }

@@ -205,6 +205,7 @@ function emitKotlinFile(ir, { version } = {}) {
   if (discloseOf(ir)) return emitDisclose(ir, version);
   if (recordsOf(ir)) return emitRecords(ir, version);
   if (plotOf(ir).length > 0 && hideOf(ir)) return emitChart(ir, version);
+  if (ir.name === 'button-group') return emitButtonGroup(ir, version);
   if (ir.name === 'conversation-list') return emitConversationList(ir, version);
   if (ir.name === 'message-list') return emitMessageList(ir, version);
   const items = itemsOf(ir);
@@ -250,6 +251,125 @@ function emitKotlinFile(ir, { version } = {}) {
       packageName: 'dev.werewolfui',
       imports: [...imports],
       body: lines,
+    }),
+    warnings: [...warnings].sort(),
+  };
+}
+
+function emitButtonGroup(source, version) {
+  const warnings = new Set();
+  const imports = new Set();
+  const use = (name) => imports.add(name);
+  const model = buildModel(withoutPressStates(source), warnings);
+  for (const group of model.groups) typeImport(TYPES[group.property], use);
+  for (const name of [
+    'androidx.compose.runtime.Composable',
+    'androidx.compose.runtime.CompositionLocalProvider',
+    'androidx.compose.ui.Modifier',
+    'androidx.compose.ui.draw.clip',
+    'dev.werewolfui.runtime.LocalWerewolf',
+    'dev.werewolfui.runtime.LocalWerewolfButtonGroup',
+    'dev.werewolfui.runtime.WerewolfButtonGroupContainer',
+    'dev.werewolfui.runtime.WerewolfButtonGroupContext',
+    'dev.werewolfui.runtime.WerewolfGroupButtonSize',
+    'dev.werewolfui.runtime.WerewolfGroupButtonVariant',
+    'dev.werewolfui.runtime.werewolfCornerShape',
+    'dev.werewolfui.runtime.werewolfShadow',
+    'androidx.compose.foundation.background',
+    'androidx.compose.foundation.layout.Box',
+    'androidx.compose.foundation.layout.fillMaxHeight',
+    'androidx.compose.foundation.layout.fillMaxWidth',
+    'androidx.compose.foundation.layout.height',
+    'androidx.compose.foundation.layout.width',
+  ]) use(name);
+  const enums = enumLines(model);
+  const sizeValues = model.ir.props.size?.values ?? [];
+  const variantValues = model.ir.props.variant?.values ?? [];
+  const body = [
+    ...enums,
+    '',
+    'private fun WerewolfButtonGroupSize.toGroupSize(): WerewolfGroupButtonSize = when (this) {',
+    ...sizeValues.map((v) => {
+      const k = kotlinEnumCase(v);
+      return `${indent(1)}WerewolfButtonGroupSize.${k} -> WerewolfGroupButtonSize.${k}`;
+    }),
+    '}',
+    '',
+    'private fun WerewolfButtonGroupVariant.toGroupVariant(): WerewolfGroupButtonVariant = when (this) {',
+    ...variantValues.map((v) => {
+      const k = kotlinEnumCase(v);
+      return `${indent(1)}WerewolfButtonGroupVariant.${k} -> WerewolfGroupButtonVariant.${k}`;
+    }),
+    '}',
+    '',
+    '@Composable',
+    'fun WerewolfButtonGroup(',
+    `${indent(1)}modifier: Modifier = Modifier,`,
+    `${indent(1)}attached: Boolean = true,`,
+    `${indent(1)}fullWidth: Boolean = false,`,
+    `${indent(1)}orientation: WerewolfButtonGroupOrientation = WerewolfButtonGroupOrientation.Horizontal,`,
+    `${indent(1)}size: WerewolfButtonGroupSize = WerewolfButtonGroupSize.Lg,`,
+    `${indent(1)}variant: WerewolfButtonGroupVariant = WerewolfButtonGroupVariant.Secondary,`,
+    `${indent(1)}children: @Composable () -> Unit,`,
+    ') {',
+    `${indent(1)}val t = LocalWerewolf.current`,
+    ...['root.border-radius', 'root.box-shadow', 'row.gap', 'column.gap'].flatMap((key) => {
+      const [part, prop] = key.split('.');
+      const g = model.groups.find((c) => c.part === part && c.property === prop);
+      return g ? propertyLines(model, g, use).map((line) => `${indent(1)}${line}`) : [];
+    }),
+    `${indent(1)}val rootShape = werewolfCornerShape(rootBorderRadius)`,
+    `${indent(1)}val isVertical = orientation == WerewolfButtonGroupOrientation.Vertical`,
+    `${indent(1)}val groupSpacing = if (isVertical) columnGap else rowGap`,
+    `${indent(1)}val context = WerewolfButtonGroupContext(`,
+    `${indent(2)}attached = attached,`,
+    `${indent(2)}isVertical = isVertical,`,
+    `${indent(2)}fillsWidth = fullWidth,`,
+    `${indent(2)}size = size.toGroupSize(),`,
+    `${indent(2)}variant = variant.toGroupVariant(),`,
+    `${indent(1)})`,
+    `${indent(1)}val groupModifier = if (attached) {`,
+    `${indent(2)}modifier.werewolfShadow(rootBoxShadow, rootShape).clip(rootShape)`,
+    `${indent(1)}} else {`,
+    `${indent(2)}modifier`,
+    `${indent(1)}}`,
+    `${indent(1)}CompositionLocalProvider(LocalWerewolfButtonGroup provides context) {`,
+    `${indent(2)}WerewolfButtonGroupContainer(`,
+    `${indent(3)}attached = attached,`,
+    `${indent(3)}isVertical = isVertical,`,
+    `${indent(3)}fullWidth = fullWidth,`,
+    `${indent(3)}spacing = groupSpacing,`,
+    `${indent(3)}showSeam = attached && variant == WerewolfButtonGroupVariant.Secondary,`,
+    `${indent(3)}modifier = groupModifier,`,
+    `${indent(3)}content = children,`,
+    `${indent(2)})`,
+    `${indent(1)}}`,
+    '}',
+    '',
+    '@Composable',
+    'fun WerewolfButtonGroupSeparator(modifier: Modifier = Modifier) {',
+    `${indent(1)}val t = LocalWerewolf.current`,
+    ...['separator.border-color', 'separator.border-inline-start-width'].flatMap((key) => {
+      const [part, prop] = key.split('.');
+      const g = model.groups.find((c) => c.part === part && c.property === prop);
+      return g ? propertyLines(model, g, use).map((line) => `${indent(1)}${line}`) : [];
+    }),
+    `${indent(1)}val group = LocalWerewolfButtonGroup.current`,
+    `${indent(1)}val isVertical = group?.isVertical == true`,
+    `${indent(1)}Box(`,
+    `${indent(2)}modifier = modifier`,
+    `${indent(3)}.then(if (isVertical) Modifier.fillMaxWidth().height(separatorBorderInlineStartWidth) else Modifier.width(separatorBorderInlineStartWidth).fillMaxHeight())`,
+    `${indent(3)}.background(separatorBorderColor),`,
+    `${indent(1)})`,
+    '}',
+  ];
+  return {
+    path: `android/${model.typeName}.kt`,
+    content: kotlinFile({
+      header: `// Generated file, must not be edited by hand. Source: components/${source.name}.spec.json (werewolf-ui ${version}).`,
+      packageName: 'dev.werewolfui',
+      imports: [...imports],
+      body,
     }),
     warnings: [...warnings].sort(),
   };
@@ -3852,7 +3972,9 @@ function selectItemLines(model, select, use, warnings) {
   use('androidx.compose.runtime.Composable');
   use('androidx.compose.ui.Modifier');
   use('dev.werewolfui.runtime.LocalWerewolf');
-  const params = parameterLines(model, use, new Set(['checked', ...(toggleAlias(model) ? [toggleAlias(model)] : []), ...(model.ir.selectInherited ?? [])]));
+  const overridable = model.ir.selectBase === 'toggle-group' ? new Set(['size', 'variant']) : new Set();
+  const omitted = new Set(['checked', ...(toggleAlias(model) ? [toggleAlias(model)] : []), ...(model.ir.selectInherited ?? []).filter((prop) => !overridable.has(prop))]);
+  const params = parameterLines(model, use, omitted, overridable);
   return composable(model, params, functionBody(model, use, warnings));
 }
 
@@ -4047,7 +4169,8 @@ function functionLines(model, use, warnings) {
   if (model.present) return presentLines(model, use, warnings);
   if (!model.toggle) {
     const omit = new Set(model.mark ? [model.mark.label, model.mark.ring].filter(Boolean) : []);
-    const params = parameterLines(model, use, omit);
+    const optionalButtonOverrides = model.ir.name === 'button' ? new Set(['size', 'variant']) : new Set();
+    const params = parameterLines(model, use, omit, optionalButtonOverrides);
     const lines = composable(model, params, functionBody(model, use, warnings));
     if (model.mark) return [...lines, '', ...markLines(model, use)];
     if (!model.iconOnlyInit) return lines;
@@ -4308,6 +4431,16 @@ function iconOnlyWrapper(model, params) {
 
 function functionBody(model, use, warnings) {
   const lines = ['val t = LocalWerewolf.current'];
+  if (model.ir.name === 'button') {
+    use('dev.werewolfui.runtime.LocalWerewolfButtonGroup');
+    use('dev.werewolfui.runtime.WerewolfGroupButtonSize');
+    use('dev.werewolfui.runtime.WerewolfGroupButtonVariant');
+    lines.push('val buttonGroup = LocalWerewolfButtonGroup.current');
+    lines.push('val resolvedSize = size ?: buttonGroup?.size?.let { WerewolfButtonSize.fromGroup(it) } ?: WerewolfButtonSize.Md');
+    lines.push('val resolvedVariant = variant ?: buttonGroup?.variant?.let { WerewolfButtonVariant.fromGroup(it) } ?: WerewolfButtonVariant.Solid');
+    lines.push('@Suppress("NAME_SHADOWING") val size = resolvedSize');
+    lines.push('@Suppress("NAME_SHADOWING") val variant = resolvedVariant');
+  }
   if (model.ir.itemsRole === 'item') lines.push(...itemsEarlyLines(model, use));
   if (model.ir.staticRole === 'item') lines.push(...staticItemEarlyLines(model, use));
   if (model.step) lines.push(...stepPreludeLines(model, model.step, use));
@@ -4329,10 +4462,17 @@ function functionBody(model, use, warnings) {
   if (toggleAlias(model) && model.ir.selectRole !== 'item') lines.push(`val ${toggleAlias(model)} = ${model.toggle.prop}`);
   if (model.ir.selectRole === 'item') {
     const select = model.ir.behavior.select;
+    const overridable = model.ir.selectBase === 'toggle-group' ? new Set(['size', 'variant']) : new Set();
     lines.push(`val group = ${selectLocal({ typeName: publicType(model.ir.selectBase) })}.current`);
     lines.push(`val checked = group.value == ${select.prop}`);
     lines.push('val isEnabled = enabled && group.enabled');
-    for (const prop of model.ir.selectInherited ?? []) lines.push(`val ${prop} = group.${prop}`);
+    for (const prop of model.ir.selectInherited ?? []) {
+      if (overridable.has(prop)) {
+        lines.push(`val ${prop} = ${prop} ?: group.${prop}`);
+      } else {
+        lines.push(`val ${prop} = group.${prop}`);
+      }
+    }
     if (toggleAlias(model)) lines.push(`val ${toggleAlias(model)} = checked`);
   }
   const declared = {
@@ -4628,12 +4768,24 @@ function itemsSwipeWrap(tree, use) {
 }
 
 function rootTextStyleLines(model, use) {
-  if (!has(model, 'root', 'font-size') || !has(model, 'root', 'font-weight')) return [];
+  if (!has(model, 'root', 'font-size') || !has(model, 'root', 'font-weight')) {
+    if (!has(model, 'root', 'font-family')) return [];
+    use('dev.werewolfui.runtime.LocalWerewolfFonts');
+    use('dev.werewolfui.runtime.LocalWerewolfTextStyle');
+    use('dev.werewolfui.runtime.WerewolfFontRole');
+    const roleLines = fontRoleLines(model, 'root');
+    const roleExpr = roleLines.join(' ').replace(/,$/, '');
+    return [
+      'val rootTextStyle = LocalWerewolfTextStyle.current.copy(',
+      `${indent(1)}fontFamily = LocalWerewolfFonts.current.resolve(${roleExpr}),`,
+      ')',
+    ];
+  }
   use('dev.werewolfui.runtime.LocalWerewolfFonts');
   use('dev.werewolfui.runtime.WerewolfFontRole');
   use('androidx.compose.ui.unit.TextUnit');
   const lineHeight = has(model, 'root', 'line-height') ? value('root', 'line-height') : 'TextUnit.Unspecified';
-  return [
+  const base = [
     'val rootTextStyle = LocalWerewolfFonts.current.textStyle(',
     ...fontRoleLines(model, 'root').map((line) => `${indent(1)}${line}`),
     `${indent(1)}${value('root', 'font-size')},`,
@@ -4641,6 +4793,11 @@ function rootTextStyleLines(model, use) {
     `${indent(1)}${lineHeight},`,
     ')',
   ];
+  if (model.ir.name === 'button') {
+    use('androidx.compose.ui.text.style.TextDecoration');
+    base[base.length - 1] = ').let { if (variant == WerewolfButtonVariant.Link) it.copy(textDecoration = TextDecoration.Underline) else it }';
+  }
+  return base;
 }
 
 function fontRoleLines(model, part) {
@@ -4786,6 +4943,11 @@ function paintsSeat(model, part) {
   return Boolean(group) && [...group.entries.values()].includes('t.colorBackgroundSeatTop');
 }
 
+function paintsGlass(model, part) {
+  const group = model.groups.find((candidate) => candidate.part === part && candidate.property === 'background-color');
+  return Boolean(group) && [...group.entries.values()].includes('t.colorBackgroundMaterialChrome');
+}
+
 function treeHasNull(tree) {
   if (tree.kind === 'leaf') return tree.code == null;
   if (tree.kind === 'states') return tree.base == null || tree.branches.some((branch) => branch.code == null);
@@ -4830,6 +4992,10 @@ function shapeLines(model, use) {
       if (corner !== name) {
         use('androidx.compose.foundation.shape.CircleShape');
         lines.push(`val ${name} = if (iconOnly && shape == ${enumTypeName(model, 'shape')}.Circle) CircleShape else ${corner}`);
+        if (model.ir.name === 'button' && part === 'root') {
+          use('androidx.compose.ui.graphics.RectangleShape');
+          lines.push('val buttonShape = if (buttonGroup?.attached == true) RectangleShape else rootShape');
+        }
       }
     } else {
       use('androidx.compose.ui.graphics.RectangleShape');
@@ -4862,8 +5028,13 @@ function containerLines(model, use, warnings, animated, provided, needs) {
     use('androidx.compose.foundation.layout.Box');
     return ['Box(modifier = modifier)'];
   }
-  const kind = containerKind(root);
+  const kind = model.ir.name === 'button' ? 'Box' : containerKind(root);
   use(`androidx.compose.foundation.layout.${kind}`);
+  if (model.ir.name === 'button') {
+    use(`androidx.compose.foundation.layout.${containerKind(root)}`);
+    use('androidx.compose.ui.Alignment');
+    use('dev.werewolfui.runtime.WerewolfSpinnerArc');
+  }
   const chain = modifierLines(model, use, animated, needs, nodePart(model, root), true);
   const spinnerRoot = root.kind === 'spinner';
   if (spinnerRoot && model.ir.props?.label?.type === 'string') {
@@ -4880,6 +5051,33 @@ function containerLines(model, use, warnings, animated, provided, needs) {
     chain.forEach((line, index) => {
       lines.push(`${indent(2)}${line}${index === chain.length - 1 ? ',' : ''}`);
     });
+  }
+  if (model.ir.name === 'button') {
+    lines.push(`${indent(1)}contentAlignment = Alignment.Center,`);
+    lines.push(') {');
+    const rowKind = containerKind(root);
+    const rowLines = [`${rowKind}(`];
+    for (const line of arrangementArgs(model, root, use)) rowLines.push(`${indent(1)}${line}`);
+    rowLines.push(') {');
+    const children = root.children ?? [];
+    const firstText = children.findIndex((child) => child.kind === 'text');
+    children.forEach((child, index) => {
+      const leading = firstText > -1 && index < firstText;
+      for (const line of flushLines(children, index, () => childLines(child, model, use, warnings, animated, provided, leading, false, null, stretchesChildren(root)), use)) rowLines.push(`${indent(1)}${line}`);
+    });
+    rowLines.push('}');
+    for (const line of rowLines) lines.push(`${indent(1)}${line}`);
+    const overlayCond = 'loading && (iconOnly || (leadingIcon == null && loadingText.isEmpty()))';
+    const spinnerOverlayColor = paint(model, 'icon', 'color', animated);
+    use('androidx.compose.runtime.CompositionLocalProvider');
+    use('dev.werewolfui.runtime.LocalWerewolfContentColor');
+    lines.push(`${indent(1)}if (${overlayCond}) {`);
+    lines.push(`${indent(2)}CompositionLocalProvider(LocalWerewolfContentColor provides ${spinnerOverlayColor}) {`);
+    lines.push(`${indent(3)}WerewolfSpinnerArc(size = iconWidth)`);
+    lines.push(`${indent(2)}}`);
+    lines.push(`${indent(1)}}`);
+    lines.push('}');
+    return lines;
   }
   const split = partitionAddons(root.children);
   if (split && kind === 'Row') return addonRowLines(model, use, warnings, animated, provided, root, chain, split);
@@ -5069,20 +5267,6 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
       lines.push('}');
     }
     if (semantics.length === 1) use('androidx.compose.ui.semantics.semantics');
-    if (model.ir.itemsRole === 'item') {
-      use('dev.werewolfui.runtime.werewolfHitArea');
-      use('androidx.compose.ui.Modifier');
-      add('then(if (pressable) Modifier.werewolfHitArea() else Modifier)');
-    } else if (model.ir.selectRole === 'item' && slidesMark(model)) {
-      // No werewolfHitArea: its 44dp minimum would make the item taller than the list draws it, push the trigger to
-      // the item's bottom and stretch the mark past the trigger. Compose still widens the touch bounds of a smaller
-      // selectable to the platform's 48dp minimum touch target, so the hit area holds without growing the layout.
-    } else if (model.ir.stepInField) {
-      // No werewolfHitArea: the stacked step buttons split the field's height, and the field meets the hit area.
-    } else if (model.pressable || model.toggle || model.field || needs.pressed || needs.hover || needs.focus || a11y.role === 'button' || a11y.role === 'switch') {
-      use('dev.werewolfui.runtime.werewolfHitArea');
-      add('werewolfHitArea()');
-    }
     if (model.ir.itemsRole === 'group' && part === (nodePart(model, model.ir.structure?.root) ?? 'root')) {
       use('dev.werewolfui.runtime.werewolfListClosesOnScroll');
       use('androidx.compose.ui.semantics.CollectionInfo');
@@ -5175,6 +5359,24 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
       use('androidx.compose.foundation.focusable');
       add(row ? 'then(if (pressable) Modifier.focusable(interactionSource = interactionSource) else Modifier)' : 'focusable(interactionSource = interactionSource)');
     }
+    if (model.ir.itemsRole === 'item') {
+      use('dev.werewolfui.runtime.werewolfHitArea');
+      use('androidx.compose.ui.Modifier');
+      add('then(if (pressable) Modifier.werewolfHitArea() else Modifier)');
+    } else if (model.ir.selectRole === 'item' && slidesMark(model)) {
+      // No werewolfHitArea: its 44dp minimum would make the item taller than the list draws it, push the trigger to
+      // the item's bottom and stretch the mark past the trigger. Compose still widens the touch bounds of a smaller
+      // selectable to the platform's 48dp minimum touch target, so the hit area holds without growing the layout.
+    } else if (model.ir.stepInField) {
+      // No werewolfHitArea: the stacked step buttons split the field's height, and the field meets the hit area.
+    } else if (model.ir.name === 'button') {
+      use('dev.werewolfui.runtime.werewolfHitArea');
+      use('androidx.compose.ui.Modifier');
+      add('then(if (buttonGroup?.attached == true) Modifier.werewolfHitArea(horizontal = buttonGroup.isVertical, vertical = !buttonGroup.isVertical) else Modifier.werewolfHitArea())');
+    } else if (model.pressable || model.toggle || model.field || needs.pressed || needs.hover || needs.focus || a11y.role === 'button' || a11y.role === 'switch') {
+      use('dev.werewolfui.runtime.werewolfHitArea');
+      add('werewolfHitArea()');
+    }
   }
   const scale = model.groups.find((group) => group.part === part && group.property === 'scale');
   if (scale) {
@@ -5191,7 +5393,10 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
     const call = sizeCall(flexibleHeight ? 'min-height' : property, value(part, property), use);
     if (!call) continue;
     if (flexibleHeight) usedMinHeight = true;
-    if (isNullable(model, part, property)) {
+    if (model.ir.name === 'button' && part === 'root' && property === 'height') {
+      use('androidx.compose.ui.Modifier');
+      add(`then(if (variant == WerewolfButtonVariant.Link && !iconOnly) Modifier else Modifier.${call})`);
+    } else if (isNullable(model, part, property)) {
       use('androidx.compose.ui.Modifier');
       add(`then(if (${value(part, property)} != null) Modifier.${call} else Modifier)`);
     } else add(call);
@@ -5208,19 +5413,21 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
       add(`then(if (${value(part, 'width')} == null) Modifier.fillMaxWidth() else Modifier)`);
     } else add('fillMaxWidth()');
   }
-  if (interactive && model.ir.props?.iconOnly?.type === 'boolean' && has(model, part, 'height')) {
+  if ((interactive || (model.ir.selectRole === 'item' && part === 'root')) && model.ir.props?.iconOnly?.type === 'boolean' && has(model, part, 'height')) {
     use('androidx.compose.foundation.layout.width');
-    add(`then(if (iconOnly) Modifier.width(${value(part, 'height')}) else Modifier)`);
+    const cond = model.ir.name === 'button' ? 'iconOnly && variant != WerewolfButtonVariant.Link' : 'iconOnly';
+    add(`then(if (${cond}) Modifier.width(${value(part, 'height')}) else Modifier)`);
   }
   if (interactive && model.ir.props?.fullWidth?.type === 'boolean' && !fillProps(model.ir.structure.root).has('fullWidth')) {
     use('androidx.compose.foundation.layout.fillMaxWidth');
-    add('then(if (fullWidth) Modifier.fillMaxWidth() else Modifier)');
+    const cond = model.ir.name === 'button' ? 'fullWidth || buttonGroup?.fillsWidth == true || buttonGroup?.isVertical == true' : 'fullWidth';
+    add(`then(if (${cond}) Modifier.fillMaxWidth() else Modifier)`);
   }
   if (model.present && part === (model.ir.structure.root.part ?? 'root')) {
     use('androidx.compose.foundation.layout.fillMaxWidth');
     add('fillMaxWidth()');
   }
-  const shape = `${camel(part)}Shape`;
+  const shape = model.ir.name === 'button' && part === 'root' ? 'buttonShape' : `${camel(part)}Shape`;
   if (part === 'addon') {
     use('androidx.compose.foundation.layout.fillMaxHeight');
     add('fillMaxHeight()');
@@ -5236,8 +5443,13 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
   }
   if (has(model, part, 'box-shadow')) {
     use('dev.werewolfui.runtime.werewolfShadow');
-    add(`werewolfShadow(${value(part, 'box-shadow')}, ${shape})`);
+    if (model.ir.name === 'button' && part === 'root') {
+      add(`werewolfShadow(if (buttonGroup?.attached == true || ${value(part, 'background-color')} == t.colorBackgroundMaterialChrome) null else ${value(part, 'box-shadow')}, ${shape})`);
+    } else {
+      add(`werewolfShadow(${value(part, 'box-shadow')}, ${shape})`);
+    }
   }
+  const usesGlass = paintsGlass(model, part);
   if (has(model, part, 'background-color')) {
     use('androidx.compose.foundation.background');
     const color = paint(model, part, 'background-color', animated);
@@ -5245,6 +5457,16 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
     if (model.ir.name === 'switch' && part === 'root') {
       use('dev.werewolfui.runtime.werewolfTrackBackground');
       add(`werewolfTrackBackground(${color}, checked && enabled, t, ${shape})`);
+    } else if (usesGlass) {
+      use('dev.werewolfui.runtime.werewolfGlass');
+      use('androidx.compose.ui.Modifier');
+      const bgExpr = value(part, 'background-color');
+      if (paintsSeat(model, part)) {
+        use('dev.werewolfui.runtime.werewolfSeatBackground');
+        add(`then(if (${bgExpr} == t.colorBackgroundMaterialChrome) Modifier.werewolfGlass(${shape}, ${color}) else Modifier.werewolfSeatBackground(${color}, ${bgExpr} == t.colorBackgroundSeatTop, t, ${shape}))`);
+      } else {
+        add(`then(if (${bgExpr} == t.colorBackgroundMaterialChrome) Modifier.werewolfGlass(${shape}, ${color}) else Modifier.background(${color}, ${shape}))`);
+      }
     } else if (paintsSeat(model, part)) {
       use('dev.werewolfui.runtime.werewolfSeatBackground');
       add(`werewolfSeatBackground(${color}, ${value(part, 'background-color')} == t.colorBackgroundSeatTop, t, ${shape})`);
@@ -5294,36 +5516,13 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
   if (has(model, part, 'border-width') && has(model, part, 'border-color')) {
     use('androidx.compose.foundation.border');
     const width = paint(model, part, 'border-width', animated).replace('?: Color.Transparent', '?: 0.dp');
-    const color = paint(model, part, 'border-color', animated);
+    const rawColor = paint(model, part, 'border-color', animated);
+    const color = usesGlass && has(model, part, 'background-color')
+      ? `(if (${value(part, 'background-color')} == t.colorBackgroundMaterialChrome) Color.Transparent else ${rawColor})`
+      : rawColor;
     if (width.includes('0.dp')) use('androidx.compose.ui.unit.dp');
     if (width.includes('Color.') || color.includes('Color.')) use('androidx.compose.ui.graphics.Color');
     add(`border(${width}, ${color}, ${shape})`);
-  }
-  if (has(model, part, 'opacity')) {
-    use('androidx.compose.ui.draw.alpha');
-    add(`alpha(${value(part, 'opacity')})`);
-  }
-  const hasBlockPadding = has(model, part, 'padding') || has(model, part, 'padding-block') || has(model, part, 'padding-top') || has(model, part, 'padding-bottom');
-  const needsAutoVerticalPadding = usedMinHeight && !hasBlockPadding && !(model.step && model.field && part === 'root');
-  for (const property of ['padding', 'padding-inline', 'padding-block', 'padding-top', 'padding-bottom']) {
-    if (!has(model, part, property)) continue;
-    use('androidx.compose.foundation.layout.padding');
-    if (property === 'padding-inline' && model.ir.props?.iconOnly?.type === 'boolean') {
-      use('androidx.compose.ui.unit.dp');
-      const padding = dpOrZero(model, part, property, use);
-      add(`padding(start = if (iconOnly) 0.dp else ${padding}, end = if (iconOnly) 0.dp else ${padding})`);
-      if (needsAutoVerticalPadding) {
-        use('dev.werewolfui.runtime.werewolfVerticalControlPadding');
-        use('androidx.compose.ui.Modifier');
-        add('then(if (iconOnly) Modifier else Modifier.werewolfVerticalControlPadding())');
-      }
-      continue;
-    }
-    add(paddingCall(property, dpOrZero(model, part, property, use)));
-    if (property === 'padding-inline' && needsAutoVerticalPadding) {
-      use('dev.werewolfui.runtime.werewolfVerticalControlPadding');
-      add('werewolfVerticalControlPadding()');
-    }
   }
   if (has(model, part, 'overlay')) {
     use('dev.werewolfui.runtime.werewolfOverlay');
@@ -5369,6 +5568,34 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
       lines.push(`${indent(1)}inside = variant == ${enumTypeName(model, 'variant')}.${kotlinEnumCase(String(fallback))},`);
     }
     lines.push(')');
+  }
+  if (has(model, part, 'opacity')) {
+    use('androidx.compose.ui.draw.alpha');
+    add(`alpha(${value(part, 'opacity')})`);
+  }
+  const hasBlockPadding = has(model, part, 'padding') || has(model, part, 'padding-block') || has(model, part, 'padding-top') || has(model, part, 'padding-bottom');
+  const needsAutoVerticalPadding = usedMinHeight && !hasBlockPadding && !(model.step && model.field && part === 'root');
+  for (const property of ['padding', 'padding-inline', 'padding-block', 'padding-top', 'padding-bottom']) {
+    if (!has(model, part, property)) continue;
+    use('androidx.compose.foundation.layout.padding');
+    if (property === 'padding-inline' && model.ir.props?.iconOnly?.type === 'boolean') {
+      use('androidx.compose.ui.unit.dp');
+      const padding = dpOrZero(model, part, property, use);
+      const zeroPad = model.ir.name === 'button' ? 'iconOnly || variant == WerewolfButtonVariant.Link' : 'iconOnly';
+      add(`padding(start = if (${zeroPad}) 0.dp else ${padding}, end = if (${zeroPad}) 0.dp else ${padding})`);
+      if (needsAutoVerticalPadding) {
+        use('dev.werewolfui.runtime.werewolfVerticalControlPadding');
+        use('androidx.compose.ui.Modifier');
+        const skipVert = model.ir.name === 'button' ? 'iconOnly || variant == WerewolfButtonVariant.Link' : 'iconOnly';
+        add(`then(if (${skipVert}) Modifier else Modifier.werewolfVerticalControlPadding())`);
+      }
+      continue;
+    }
+    add(paddingCall(property, dpOrZero(model, part, property, use)));
+    if (property === 'padding-inline' && needsAutoVerticalPadding) {
+      use('dev.werewolfui.runtime.werewolfVerticalControlPadding');
+      add('werewolfVerticalControlPadding()');
+    }
   }
   if (model.pulse?.part === part) {
     use('dev.werewolfui.runtime.werewolfPulse');
@@ -5679,9 +5906,9 @@ function childLines(node, model, use, warnings, animated, provided, leading, cen
         : node.kind === 'spinner'
           ? spinnerLines(node, model, use, warnings)
           : node.kind === 'slot'
-            ? slotLines(node, model, use, parentPart)
+            ? slotLines(node, model, use, parentPart, animated)
             : node.kind === 'text' && model.busy && model.ir.props?.loadingText?.type === 'string'
-              ? crossFadeLines(model, use, node.slot)
+              ? crossFadeLines(model, use, node.slot, animated)
               : node.kind === 'text'
                 ? textLines(node, model, use, animated, provided, centered)
                 : node.kind === 'shape'
@@ -5691,8 +5918,11 @@ function childLines(node, model, use, warnings, animated, provided, leading, cen
                     : nestedBox(part, warnings);
   if (!action && node.kind === 'text') inner = wrapChrome(node.part, model, use, animated, inner, node);
   let condition = node.when ? whenTest(node.when, model) : null;
+  if (node.kind === 'spinner' && model.ir.name === 'button') {
+    condition = `${model.busy} && !(iconOnly || (leadingIcon == null && loadingText.isEmpty()))`;
+  }
   if (model.busy && leading && node.kind === 'slot') condition = condition ? `(${condition}) && !${model.busy}` : `!${model.busy}`;
-  if (model.busy && node.kind === 'text' && model.ir.props?.iconOnly?.type === 'boolean') {
+  if (model.busy && node.kind === 'text' && model.ir.props?.iconOnly?.type === 'boolean' && model.ir.name !== 'button') {
     const hidden = `!(iconOnly && ${model.busy})`;
     condition = condition ? `(${condition}) && ${hidden}` : hidden;
   }
@@ -5792,7 +6022,7 @@ function spinnerLines(node, model, use, warnings) {
   ];
 }
 
-function crossFadeLines(model, use, slot) {
+function crossFadeLines(model, use, slot, animated = new Map()) {
   const busy = model.busy;
   const duration = value('root', 'transition-duration');
   const easing = value('root', 'transition-timing-function');
@@ -5808,10 +6038,31 @@ function crossFadeLines(model, use, slot) {
   use('androidx.compose.ui.semantics.semantics');
   use('dev.werewolfui.runtime.toCubicBezierEasing');
   use('dev.werewolfui.runtime.WerewolfText');
+  const hideIdle = model.ir.name === 'button' ? `(${busy} && (loadingText.isNotEmpty() || iconOnly || leadingIcon == null))` : `${busy} && loadingText.isNotEmpty()`;
+  const iconWrapped = model.ir.props?.iconOnly?.type === 'boolean' && has(model, 'icon', 'color') && has(model, 'icon', 'width');
+  let labelBody = [`${indent(2)}${slot}()`];
+  if (iconWrapped) {
+    use('androidx.compose.foundation.layout.size');
+    use('androidx.compose.runtime.CompositionLocalProvider');
+    use('androidx.compose.ui.Alignment');
+    use('dev.werewolfui.runtime.LocalWerewolfContentColor');
+    const iconTint = parenthesizeElvis(paint(model, 'icon', 'color', animated));
+    labelBody = [
+      `${indent(2)}if (iconOnly) {`,
+      `${indent(3)}CompositionLocalProvider(LocalWerewolfContentColor provides ${iconTint}) {`,
+      `${indent(4)}Box(modifier = Modifier.size(width = ${value('icon', 'width')}, height = ${value('icon', 'height')}), contentAlignment = Alignment.Center) {`,
+      `${indent(5)}${slot}()`,
+      `${indent(4)}}`,
+      `${indent(3)}}`,
+      `${indent(2)}} else {`,
+      `${indent(3)}${slot}()`,
+      `${indent(2)}}`,
+    ];
+  }
   return [
     'Box {',
     `${indent(1)}val labelAlpha by animateFloatAsState(`,
-    `${indent(2)}targetValue = if (${busy} && loadingText.isNotEmpty()) 0f else 1f,`,
+    `${indent(2)}targetValue = if ${hideIdle.startsWith('(') ? hideIdle : `(${hideIdle})`} 0f else 1f,`,
     `${indent(2)}animationSpec = ${spec},`,
     `${indent(2)}label = "labelAlpha",`,
     `${indent(1)})`,
@@ -5820,7 +6071,7 @@ function crossFadeLines(model, use, slot) {
     `${indent(3)}.graphicsLayer { alpha = labelAlpha }`,
     `${indent(3)}.semantics { if (${busy} && loadingText.isNotEmpty()) hideFromAccessibility() },`,
     `${indent(1)}) {`,
-    `${indent(2)}${slot}()`,
+    ...labelBody,
     `${indent(1)}}`,
     `${indent(1)}if (loadingText.isNotEmpty()) {`,
     `${indent(2)}val loadingAlpha by animateFloatAsState(`,
@@ -5875,9 +6126,10 @@ function textStyleProvider(part, model, use, animated, invoke, underline = false
     use('androidx.compose.ui.text.style.TextAlign');
     fields.push('textAlign = TextAlign.Center');
   }
+  use('dev.werewolfui.runtime.LocalWerewolfTextStyle');
   return [
     'CompositionLocalProvider(',
-    `${indent(1)}LocalWerewolfTextStyle provides TextStyle(${fields.join(', ')}),`,
+    `${indent(1)}LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(${fields.join(', ')}),`,
     ') {',
     `${indent(1)}${invoke}`,
     '}',
@@ -5894,10 +6146,30 @@ function textLines(node, model, use, animated, provided, centered = false) {
       return nodeDefaultLines(node, model, use, animated, slot, prop.default, centered);
     }
     const invoke = contentSlot?.required === true || prop?.required === true ? `${slot}()` : `${slot}?.invoke()`;
-    if (centered || node.underline || has(model, part, 'font-size') || has(model, part, 'color') || has(model, part, 'font-family') || has(model, part, 'font-weight')) {
-      return textStyleProvider(part, model, use, animated, invoke, node.underline === true, centered);
+    const base = centered || node.underline || has(model, part, 'font-size') || has(model, part, 'color') || has(model, part, 'font-family') || has(model, part, 'font-weight')
+      ? textStyleProvider(part, model, use, animated, invoke, node.underline === true, centered)
+      : [invoke];
+    if (model.ir.props?.iconOnly?.type === 'boolean' && has(model, 'icon', 'color') && has(model, 'icon', 'width')) {
+      use('androidx.compose.foundation.layout.Box');
+      use('androidx.compose.foundation.layout.size');
+      use('androidx.compose.runtime.CompositionLocalProvider');
+      use('androidx.compose.ui.Alignment');
+      use('androidx.compose.ui.Modifier');
+      use('dev.werewolfui.runtime.LocalWerewolfContentColor');
+      const iconTint = parenthesizeElvis(paint(model, 'icon', 'color', animated));
+      return [
+        'if (iconOnly) {',
+        `${indent(1)}CompositionLocalProvider(LocalWerewolfContentColor provides ${iconTint}) {`,
+        `${indent(2)}Box(modifier = Modifier.size(width = ${value('icon', 'width')}, height = ${value('icon', 'height')}), contentAlignment = Alignment.Center) {`,
+        `${indent(3)}${invoke}`,
+        `${indent(2)}}`,
+        `${indent(1)}}`,
+        '} else {',
+        ...base.map((line) => `${indent(1)}${line}`),
+        '}',
+      ];
     }
-    return [invoke];
+    return base;
   }
   use('androidx.compose.foundation.text.BasicText');
   use('androidx.compose.ui.text.TextStyle');
@@ -6053,7 +6325,7 @@ function hasInitialFocus(node) {
   return (node.children ?? []).some(hasInitialFocus);
 }
 
-function slotLines(node, model, use, parentPart = null) {
+function slotLines(node, model, use, parentPart = null, animated = new Map()) {
   const slot = model.ir.itemsRole === 'item' && node.slot === 'leading' ? 'markedLeading' : node.slot;
   const part = node.part ?? slot;
   const inherited = Boolean(parentPart && part === parentPart);
@@ -6103,7 +6375,7 @@ function slotLines(node, model, use, parentPart = null) {
     if (colored) {
       use('androidx.compose.runtime.CompositionLocalProvider');
       use('dev.werewolfui.runtime.LocalWerewolfContentColor');
-      body.push(`${indent(1)}CompositionLocalProvider(LocalWerewolfContentColor provides ${parenthesizeElvis(paint(model, part, 'color'))}) {`);
+      body.push(`${indent(1)}CompositionLocalProvider(LocalWerewolfContentColor provides ${parenthesizeElvis(paint(model, part, 'color', animated))}) {`);
       body.push(`${indent(2)}${slot}()`);
       body.push(`${indent(1)}}`);
     } else {
@@ -6197,7 +6469,12 @@ function shapeNodeLines(node, model, use, animated = new Map()) {
     use('dev.werewolfui.runtime.werewolfShadow');
     chain.push(`.werewolfShadow(${shadow}, ${camel(part)}Shape)`);
   }
-  chain.push(`.background(${color}, ${camel(part)}Shape)`);
+  if (paintsSeat(model, part)) {
+    use('dev.werewolfui.runtime.werewolfSeatBackground');
+    chain.push(`.werewolfSeatBackground(${color}, ${value(part, 'background-color')} == t.colorBackgroundSeatTop, t, ${camel(part)}Shape)`);
+  } else {
+    chain.push(`.background(${color}, ${camel(part)}Shape)`);
+  }
   if (has(model, part, 'box-shadow') && hasInsetLayer(model, part, 'box-shadow')) {
     use('dev.werewolfui.runtime.werewolfInsetShadow');
     const edge = has(model, part, 'border-width') ? `, ${value(part, 'border-width')}` : '';
@@ -6354,7 +6631,7 @@ function nestedBox(part, warnings) {
   return [];
 }
 
-function parameterLines(model, use, omit = new Set()) {
+function parameterLines(model, use, omit = new Set(), nullableOverrides = new Set()) {
   const required = [];
   const optional = [];
   const slots = [];
@@ -6401,8 +6678,12 @@ function parameterLines(model, use, omit = new Set()) {
     }
     if (definition.type === 'enum') {
       const type = enumTypeName(model, prop);
-      const fallback = definition.default ?? definition.values[0];
-      optional.push({ name: prop, line: `${prop}: ${type} = ${type}.${kotlinEnumCase(String(fallback))}` });
+      if (nullableOverrides.has(prop)) {
+        optional.push({ name: prop, line: `${prop}: ${type}? = null` });
+      } else {
+        const fallback = definition.default ?? definition.values[0];
+        optional.push({ name: prop, line: `${prop}: ${type} = ${type}.${kotlinEnumCase(String(fallback))}` });
+      }
       continue;
     }
     if (definition.type === 'boolean') {
@@ -6464,7 +6745,23 @@ function enumLines(model) {
     if (model.ir.staticRole === 'item' && (model.ir.itemsInherited ?? []).includes(prop)) continue;
     if (lines.length > 0) lines.push('');
     lines.push(`enum class ${enumTypeName(model, prop)} {`);
-    for (const enumValue of definition.values) lines.push(`${indent(1)}${kotlinEnumCase(enumValue)},`);
+    const hasCompanion = model.ir.name === 'button' && (prop === 'size' || prop === 'variant');
+    definition.values.forEach((enumValue, index) => {
+      const terminator = hasCompanion && index === definition.values.length - 1 ? ';' : ',';
+      lines.push(`${indent(1)}${kotlinEnumCase(enumValue)}${terminator}`);
+    });
+    if (hasCompanion) {
+      const groupType = prop === 'size' ? 'WerewolfGroupButtonSize' : 'WerewolfGroupButtonVariant';
+      const cases = prop === 'size' ? ['Sm', 'Md', 'Lg', 'Xl'] : ['Secondary', 'Solid', 'Soft', 'Ghost', 'Destructive', 'DestructiveSoft'];
+      lines.push('');
+      lines.push(`${indent(1)}companion object {`);
+      lines.push(`${indent(2)}internal fun fromGroup(value: ${groupType}): ${enumTypeName(model, prop)} = when (value) {`);
+      for (const c of cases) {
+        lines.push(`${indent(3)}${groupType}.${c} -> ${c}`);
+      }
+      lines.push(`${indent(2)}}`);
+      lines.push(`${indent(1)}}`);
+    }
     lines.push('}');
   }
   return lines;
@@ -6472,7 +6769,10 @@ function enumLines(model) {
 
 function nodePart(model, node) {
   if (node?.part) return node.part;
-  if (node && node === model.ir.structure?.root) return 'root';
+  if (node && node === model.ir.structure?.root) {
+    if (node.axis === 'overlay' && node.children?.[0]?.slides) return null;
+    return 'root';
+  }
   return null;
 }
 

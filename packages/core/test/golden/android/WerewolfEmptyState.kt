@@ -17,7 +17,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfContentColor
+import dev.werewolfui.runtime.LocalWerewolfFonts
 import dev.werewolfui.runtime.LocalWerewolfTextStyle
+import dev.werewolfui.runtime.WerewolfFontRole
 import dev.werewolfui.runtime.werewolfFontWeight
 
 
@@ -50,7 +52,13 @@ fun WerewolfEmptyState(
     val descriptionFontSize = t.fontSizeSm
     // werewolf:property=actions.gap
     val actionsGap = t.spacingSm
-    CompositionLocalProvider(LocalWerewolfContentColor provides iconColor) {
+    val rootTextStyle = LocalWerewolfTextStyle.current.copy(
+        fontFamily = LocalWerewolfFonts.current.resolve(when (rootFontFamily) {     t.fontFamilySans -> WerewolfFontRole.Sans     else -> WerewolfFontRole.Mono }),
+    )
+    CompositionLocalProvider(
+        LocalWerewolfContentColor provides iconColor,
+        LocalWerewolfTextStyle provides rootTextStyle,
+    ) {
         Column(
             modifier = modifier
                 .padding(rootPadding),
@@ -68,13 +76,13 @@ fun WerewolfEmptyState(
                 }
             }
             CompositionLocalProvider(
-                LocalWerewolfTextStyle provides TextStyle(color = titleColor, fontSize = titleFontSize, fontWeight = werewolfFontWeight(titleFontWeight)),
+                LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = titleColor, fontSize = titleFontSize, fontWeight = werewolfFontWeight(titleFontWeight)),
             ) {
                 title()
             }
             if (description != null) {
                 CompositionLocalProvider(
-                    LocalWerewolfTextStyle provides TextStyle(color = descriptionColor, fontSize = descriptionFontSize),
+                    LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = descriptionColor, fontSize = descriptionFontSize),
                 ) {
                     description?.invoke()
                 }

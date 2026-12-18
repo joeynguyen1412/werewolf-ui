@@ -212,7 +212,6 @@ fun WerewolfPressableBox(
         Row(
             modifier = modifier
                 .semantics { role = Role.Button }
-                .werewolfHitArea()
                 .clickable(
                     interactionSource = interactionSource,
                     indication = null,
@@ -220,19 +219,20 @@ fun WerewolfPressableBox(
                     onClick = onClick,
                 )
                 .hoverable(interactionSource = interactionSource)
+                .werewolfHitArea()
                 .graphicsLayer {
                     scaleX = scale
                     scaleY = scale
                 }
                 .heightIn(min = rootHeight)
                 .background(animatedRootBackgroundColor, rootShape)
-                .padding(start = rootPaddingInline, end = rootPaddingInline)
-                .werewolfVerticalControlPadding()
                 .werewolfOverlay(rootOverlay ?: Color.Transparent, rootShape, rootOverlay != null)
                 .werewolfFocusRing(
                     rootOutlineColor != null,
                     rootShape,
-                ),
+                )
+                .padding(start = rootPaddingInline, end = rootPaddingInline)
+                .werewolfVerticalControlPadding(),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {

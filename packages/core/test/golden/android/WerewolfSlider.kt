@@ -91,13 +91,27 @@ fun WerewolfSlider(
         t.colorBackgroundKnob
     }
     // werewolf:property=thumb.border-color
-    val thumbBorderColor = t.colorBorderControl
+    val thumbBorderColor: Color? = run {
+        // werewolf:state=disabled
+        if (!enabled) {
+            return@run null
+        }
+        // werewolf:state=default
+        t.colorBorderControl
+    }
     // werewolf:property=thumb.border-radius
     val thumbBorderRadius = t.radiusFull
     // werewolf:property=thumb.border-width
     val thumbBorderWidth = t.borderWidth
     // werewolf:property=thumb.box-shadow
-    val thumbBoxShadow = t.shadowMed
+    val thumbBoxShadow: List<WerewolfShadowLayer>? = run {
+        // werewolf:state=disabled
+        if (!enabled) {
+            return@run null
+        }
+        // werewolf:state=default
+        t.shadowMed
+    }
     // werewolf:property=thumb.height
     val thumbHeight = t.spacingLg + t.spacingXs
     // werewolf:property=thumb.outline-color
@@ -182,10 +196,10 @@ fun WerewolfSlider(
         trackBorderWidth = trackBorderWidth,
         trackInsetShadow = trackInsetShadow,
         thumbColor = thumbBackgroundColor,
-        thumbBorderColor = thumbBorderColor,
+        thumbBorderColor = thumbBorderColor ?: Color.Transparent,
         thumbBorderWidth = thumbBorderWidth,
         thumbRadius = thumbBorderRadius,
-        thumbShadow = thumbBoxShadow,
+        thumbShadow = thumbBoxShadow ?: emptyList(),
         thumbWidth = thumbWidth,
         thumbHeight = thumbHeight,
         focusColor = thumbOutlineColor,

@@ -37,7 +37,7 @@ test('swift: the group and the item are two public views, and the item has the t
   assert.match(swift, /public struct WerewolfToggleGroup<ItemsContent: View>: View \{/);
   assert.match(swift, /public struct WerewolfToggleGroupItem: View \{/);
   assert.doesNotMatch(swift, /WerewolfToggleGroupType/);
-  assert.match(swift, /WerewolfToggleGroupSelection\(value: resolvedValue, select: select, size: size, variant: variant\)/);
+  assert.match(swift, /WerewolfToggleGroupSelection\(value: resolvedValue, select: select, size: size, variant: variant, markNamespace: markNamespace\)/);
   assert.match(swift, /selected: checked/);
   assert.match(swift, /\.werewolfHitArea\(\)/);
 });
@@ -52,7 +52,7 @@ test('compose: the same clearing rule on the callback and the stored value', () 
   const { kotlin } = emitted();
   assert.deepEqual(kotlin.warnings, []);
   const code = kotlin.content;
-  assert.match(code, /ToggleGroupSelection\(value, \{ onValueChange\(if \(it == value\) "" else it\) \}, enabled, size, variant\)/);
+  assert.match(code, /ToggleGroupSelection\(value, \{ onValueChange\(if \(it == value\) "" else it\) \}, enabled, size, variant, rememberWerewolfMarkSlide\(\)\)/);
   assert.match(code, /onValueChange = \{ value = it\.ifEmpty \{ null \} \}/);
   assert.match(code, /role = Role\.RadioButton,/);
   assert.doesNotMatch(code, /androidx\.compose\.material/);

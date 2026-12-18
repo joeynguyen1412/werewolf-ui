@@ -276,7 +276,6 @@ private fun WerewolfSelectTrigger(
         Row(
             modifier = modifier
                 .semantics { role = Role.DropdownList }
-                .werewolfHitArea()
                 .clickable(
                     interactionSource = interactionSource,
                     indication = null,
@@ -284,17 +283,18 @@ private fun WerewolfSelectTrigger(
                     onClick = onClick,
                 )
                 .hoverable(interactionSource = interactionSource)
+                .werewolfHitArea()
                 .heightIn(min = triggerHeight)
                 .werewolfShadow(triggerBoxShadow, triggerShape)
                 .background(animatedTriggerBackgroundColor, triggerShape)
                 .werewolfInsetShadow(triggerBoxShadow, triggerShape, triggerBorderWidth)
                 .border(triggerBorderWidth, triggerBorderColor, triggerShape)
-                .padding(start = triggerPaddingInline, end = triggerPaddingInline)
-                .werewolfVerticalControlPadding()
                 .werewolfFocusRing(
                     triggerRingColor,
                     triggerShape,
-                ),
+                )
+                .padding(start = triggerPaddingInline, end = triggerPaddingInline)
+                .werewolfVerticalControlPadding(),
             horizontalArrangement = Arrangement.spacedBy(triggerGap, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {
