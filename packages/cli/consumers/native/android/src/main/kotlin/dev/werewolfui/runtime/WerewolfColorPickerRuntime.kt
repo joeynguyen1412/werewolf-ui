@@ -419,6 +419,7 @@ private fun WerewolfColorPickerPanel(
                     .size(t.spacingLg)
                     .werewolfShadow(t.shadowMed, CircleShape)
                     .background(t.colorBackgroundKnob, CircleShape)
+                    .werewolfInsetShadow(t.shadowMed, CircleShape, t.borderWidth)
                     .border(t.borderWidth, t.colorBorderControl, CircleShape),
             )
         }
@@ -497,6 +498,7 @@ private fun WerewolfColorPickerPanel(
                         .size(thumbSize)
                         .werewolfShadow(t.shadowMed, CircleShape)
                         .background(t.colorBackgroundKnob, CircleShape)
+                        .werewolfInsetShadow(t.shadowMed, CircleShape, t.borderWidth)
                         .border(t.borderWidth, t.colorBorderControl, CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {

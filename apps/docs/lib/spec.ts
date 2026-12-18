@@ -143,6 +143,7 @@ const PART_VARIANT: Record<string, string> = {
   title: "",
   description: "",
   content: "",
+  contentFirst: "first:",
   footer: "",
   // Sidebar: the page content surface beside an inset Sidebar.
   inset: "",
@@ -474,6 +475,8 @@ export function utilityFor(property: string, token: string): string {
       return `px-${strip(token, "spacing-")}`
     case "padding-block":
       return `py-${strip(token, "spacing-")}`
+    case "padding-top":
+      return `pt-${strip(token, "spacing-")}`
     case "padding-bottom":
       return `pb-${strip(token, "spacing-")}`
     case "margin-bottom":
@@ -521,9 +524,8 @@ const ICON_PARTS = new Set(["icon", "groupIcon"])
  * On a wrapper part the state reads the control inside: has-disabled:[&_svg]:text-icon-disabled. A state the
  * component sets as a data attribute on its root or on a repeated state-owning part (where no safe browser selector
  * exists) reads that attribute: data-disabled:text-text-disabled on the root, in-data-disabled:text-text-disabled on a part inside it. A part that
- * is drawn by the root's own classes, such as its icons or its ::before, reads the attribute on the root without in-,
- * because the class sits on the root itself. A portaled part (content) carries the attribute itself, so it reads it
- * without in- too.
+ * is drawn by the root's own classes, such as its icons or its ::before, and a portaled part (content) read the
+ * attribute without in-.
  */
 export function classFor({
   state,

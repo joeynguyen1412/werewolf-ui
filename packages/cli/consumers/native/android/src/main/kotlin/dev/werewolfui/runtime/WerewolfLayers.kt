@@ -1147,6 +1147,7 @@ fun WerewolfMenuContent(
             .werewolfShadow(theme.shadowMed, shape)
             .clip(shape)
             .background(theme.colorBackgroundRaised, shape)
+            .werewolfInsetShadow(theme.shadowMed, shape, theme.borderWidth)
             .border(BorderStroke(theme.borderWidth, theme.colorBorder), shape)
             .verticalScroll(rememberScrollState())
             .padding(theme.spacingXs),

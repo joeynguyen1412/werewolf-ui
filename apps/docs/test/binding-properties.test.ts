@@ -41,7 +41,7 @@ test("binding properties cover every spec key, with a closed role and a native f
   const used = bindingKeys();
 
   expect(Object.keys(table).sort()).toEqual([...used].sort());
-  expect(Object.keys(table)).toHaveLength(50);
+  expect(Object.keys(table)).toHaveLength(51);
 
   for (const [key, entry] of Object.entries(table)) {
     expect(ROLES.has(entry.role), key).toBe(true);
@@ -80,7 +80,7 @@ test("binding properties cover every spec key, with a closed role and a native f
       .filter(([, entry]) => entry.native === flag)
       .map(([key]) => key)
       .sort();
-  expect(flagged("deferred")).toEqual(["gloss-highlight", "gloss-shade", "inset-shadow"]);
+  expect(flagged("deferred")).toEqual(["gloss-highlight", "gloss-shade"]);
   expect(flagged("skip")).toEqual([
     "animation-duration",
     "filter-blur",

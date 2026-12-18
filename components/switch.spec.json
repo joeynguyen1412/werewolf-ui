@@ -259,7 +259,7 @@
   },
   "native": {
     "status": { "ios": "stable", "android": "stable" },
-    "deferred": { "props": ["name", "value"], "bindings": ["inset-shadow"] },
+    "deferred": { "props": ["name", "value"] },
     "a11y": {
       "ios": { "traits": [], "label": "label", "hint": "description" },
       "android": { "role": "Switch" }

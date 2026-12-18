@@ -23,7 +23,7 @@ public enum WerewolfSortableListStyleSize {
 private extension View {
     func werewolfSortableShadow(_ layers: [WerewolfShadowLayer]) -> some View {
         layers.reduce(AnyView(self)) { view, layer in
-            AnyView(view.shadow(color: layer.color, radius: layer.blur, x: layer.x, y: layer.y))
+            AnyView(view.shadow(color: layer.color, radius: layer.blur / 2, x: layer.x, y: layer.y))
         }
     }
 }
@@ -194,6 +194,7 @@ struct WerewolfSortableListControl: View {
                 .padding(.horizontal, rowHorizontalPadding)
                 .padding(.vertical, rowVerticalPadding)
                 .frame(minHeight: rowMinHeight)
+                .werewolfInsetShadow(isDragging ? t.shadowMed : t.shadowPanel, in: shape, edge: t.borderWidth)
                 .background(isDragging ? t.colorBackgroundRaised : t.colorBackgroundSurface, in: shape)
                 .overlay(shape.stroke(isDragging ? t.colorBorder : Color.clear, lineWidth: t.borderWidth))
                 .werewolfSortableShadow(isDragging ? t.shadowMed : t.shadowPanel)

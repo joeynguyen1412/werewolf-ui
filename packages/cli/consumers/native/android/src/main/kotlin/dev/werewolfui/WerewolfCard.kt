@@ -2,6 +2,7 @@
 package dev.werewolfui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -45,12 +46,24 @@ fun WerewolfCard(
         // werewolf:variant=sunken
         WerewolfCardVariant.Sunken -> t.colorBackgroundSunken
     }
+    // werewolf:property=root.border-color
+    val rootBorderColor: Color? = when (variant) {
+        // werewolf:variant=outline
+        WerewolfCardVariant.Outline -> null
+        // werewolf:variant=sunken
+        WerewolfCardVariant.Sunken -> t.colorBorder
+    }
     // werewolf:property=root.border-radius
     val rootBorderRadius = t.radiusContainer
     // werewolf:property=root.border-width
     val rootBorderWidth = t.borderWidth
     // werewolf:property=root.box-shadow
-    val rootBoxShadow = t.shadowPanel
+    val rootBoxShadow: List<WerewolfShadowLayer> = when (variant) {
+        // werewolf:variant=outline
+        WerewolfCardVariant.Outline -> t.shadowPanel
+        // werewolf:variant=sunken
+        WerewolfCardVariant.Sunken -> t.shadowInset
+    }
     // werewolf:property=root.color
     val rootColor = t.colorTextPrimary
     // werewolf:property=root.font-family
@@ -69,6 +82,8 @@ fun WerewolfCard(
     val descriptionColor = t.colorTextSecondary
     // werewolf:property=description.font-size
     val descriptionFontSize = t.fontSizeSm
+    // werewolf:property=contentFirst.padding-top
+    val contentFirstPaddingTop = t.spacingXl
     // werewolf:property=content.padding-bottom
     val contentPaddingBottom = t.spacingXl
     // werewolf:property=content.padding-inline
@@ -85,7 +100,8 @@ fun WerewolfCard(
             modifier = modifier
                 .werewolfShadow(rootBoxShadow, rootShape)
                 .background(rootBackgroundColor, rootShape)
-                .werewolfInsetShadow(rootBoxShadow, rootShape, rootBorderWidth),
+                .werewolfInsetShadow(rootBoxShadow, rootShape, rootBorderWidth)
+                .border(rootBorderWidth, rootBorderColor ?: Color.Transparent, rootShape),
             verticalArrangement = Arrangement.Top,
             horizontalAlignment = Alignment.Start,
         ) {
@@ -108,6 +124,15 @@ fun WerewolfCard(
                             description?.invoke()
                         }
                     }
+                }
+            }
+            if (title == null) {
+                Column(
+                    modifier = Modifier
+                        .padding(top = contentFirstPaddingTop),
+                    verticalArrangement = Arrangement.Top,
+                    horizontalAlignment = Alignment.Start,
+                ) {
                 }
             }
             Column(

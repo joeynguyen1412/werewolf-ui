@@ -162,6 +162,8 @@ fun WerewolfSwitch(
         // werewolf:size=xl
         WerewolfSwitchSize.Xl -> t.sizeElementXl / 2 + 2 * t.borderWidth
     }
+    // werewolf:property=root.inset-shadow
+    val rootInsetShadow = t.shadowInset
     // werewolf:property=root.outline-color
     val rootOutlineColor: Color? = run {
         // werewolf:state=focus-visible
@@ -390,6 +392,7 @@ fun WerewolfSwitch(
                 .werewolfShadow(rootBoxShadow, rootShape)
                 .background(animatedRootBackgroundColor, rootShape)
                 .werewolfInsetShadow(rootBoxShadow, rootShape, rootBorderWidth)
+                .werewolfInsetShadow(rootInsetShadow, rootShape, rootBorderWidth)
                 .border(rootBorderWidth, rootBorderColor ?: Color.Transparent, rootShape)
                 .werewolfOverlay(rootOverlay ?: Color.Transparent, rootShape, rootOverlay != null)
                 .werewolfFocusRing(
@@ -405,7 +408,8 @@ fun WerewolfSwitch(
                         .height(thumbHeight)
                         .offset(x = animatedThumbOffsetInlineStart)
                         .werewolfShadow(thumbBoxShadow, thumbShape)
-                        .background(thumbColor, thumbShape),
+                        .background(thumbColor, thumbShape)
+                        .werewolfInsetShadow(thumbBoxShadow, thumbShape),
                 )
             }
         }

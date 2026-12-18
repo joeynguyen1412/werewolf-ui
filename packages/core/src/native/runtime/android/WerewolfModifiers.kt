@@ -2,6 +2,7 @@
 package dev.werewolfui.runtime
 
 import android.content.ContentResolver
+import android.graphics.BlurMaskFilter
 import android.database.ContentObserver
 import android.os.Handler
 import android.os.Looper
@@ -52,14 +53,18 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathOperation
+import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.nativePaint
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.boundsInRoot
@@ -107,28 +112,49 @@ fun Modifier.werewolfShadow(layers: List<WerewolfShadowLayer>?, shape: Shape): M
     return modifier
 }
 
-// Apply right after the background so the rim sits over it and under the content. Layers with a blur are skipped.
+// Apply right after the background so the inset layers sit over it and under the content. A layer with a blur is a soft inner shadow, as on the web.
 fun Modifier.werewolfInsetShadow(layers: List<WerewolfShadowLayer>?, shape: Shape, edge: Dp = 0.dp): Modifier {
-    val rims = layers?.filter { it.inset && it.blur == 0.dp }.orEmpty()
-    if (rims.isEmpty()) return this
+    val insets = layers?.filter { it.inset }.orEmpty()
+    if (insets.isEmpty()) return this
     return drawBehind {
         val edgePx = edge.toPx()
         val box = Size(size.width - edgePx * 2, size.height - edgePx * 2)
         if (box.width <= 0f || box.height <= 0f) return@drawBehind
         val outline = shape.createOutline(box, layoutDirection, this)
-        val outer = Path().apply {
+        val clip = Path().apply {
             addOutline(outline)
             translate(Offset(edgePx, edgePx))
         }
-        for (layer in rims.asReversed()) {
-            val shifted = Path().apply {
-                addOutline(outline)
-                translate(Offset(edgePx + layer.x.toPx(), edgePx + layer.y.toPx()))
+        clipPath(clip) {
+            for (layer in insets.asReversed()) {
+                val blur = layer.blur.toPx()
+                val reach = blur * 3f
+                val hole = Path().apply {
+                    fillType = PathFillType.EvenOdd
+                    addRect(Rect(-reach, -reach, size.width + reach, size.height + reach))
+                    val shifted = Path().apply {
+                        addOutline(outline)
+                        translate(Offset(edgePx + layer.x.toPx(), edgePx + layer.y.toPx()))
+                    }
+                    addPath(shifted)
+                }
+                if (blur <= 0f) {
+                    drawPath(hole, layer.color)
+                } else {
+                    drawIntoCanvas { canvas ->
+                        val paint = Paint().apply {
+                            color = layer.color
+                            nativePaint.maskFilter = BlurMaskFilter(softRadius(blur), BlurMaskFilter.Blur.NORMAL)
+                        }
+                        canvas.drawPath(hole, paint)
+                    }
+                }
             }
-            drawPath(Path.combine(PathOperation.Difference, outer, shifted), layer.color)
         }
     }
 }
+
+private fun softRadius(cssBlurPx: Float): Float = ((cssBlurPx / 2f - 0.5f) / 0.57735f).coerceAtLeast(0.5f)
 
 fun Modifier.werewolfSeatBackground(color: Color, seated: Boolean, tokens: WerewolfTokens, shape: Shape): Modifier =
     if (seated) background(Brush.verticalGradient(listOf(color, tokens.colorBackgroundSeatBottom)), shape) else background(color, shape)

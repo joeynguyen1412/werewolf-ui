@@ -26,7 +26,7 @@ test('the Tabs spec passes the native completeness checks and lists what is defe
   assert.deepEqual([...spec.native.deferred.props].sort(), ['activationMode', 'iconOnly', 'orientation', 'pending', 'pendingLabel']);
   assert.deepEqual(spec.native.deferred.components, ['TabsContent']);
   assert.deepEqual(spec.native.deferred.parts, ['content']);
-  assert.deepEqual(spec.native.deferred.bindings, ['inset-shadow', 'indicator.background-color', 'indicator.box-shadow']);
+  assert.deepEqual(spec.native.deferred.bindings, ['indicator.background-color', 'indicator.box-shadow']);
 });
 
 test('the selected tab mark slides, timed by the indicator part', () => {

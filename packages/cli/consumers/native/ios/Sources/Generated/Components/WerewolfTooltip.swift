@@ -88,6 +88,7 @@ public struct WerewolfTooltip<TriggerContent: View>: View {
                     .foregroundStyle(rootColor)
                     .padding(.horizontal, rootPaddingInline)
                     .padding(.vertical, rootPaddingBlock)
+                    .werewolfInsetShadow(rootBoxShadow, in: RoundedRectangle(cornerRadius: rootBorderRadius, theme: t), edge: rootBorderWidth)
                     .background(RoundedRectangle(cornerRadius: rootBorderRadius, theme: t).fill(rootBackgroundColor))
                     .overlay { RoundedRectangle(cornerRadius: rootBorderRadius, theme: t).strokeBorder(Color.clear, lineWidth: rootBorderWidth) }
                     .applyingShadows(rootBoxShadow)

@@ -117,6 +117,7 @@ private struct WerewolfTabsRendering<ListContent: View, ContentContent: View>: V
             .applying(listPaddingBottom) { $0.padding(.bottom, $1) }
             .applying(listHeight) { $0.frame(minHeight: $1) }
             .frame(maxWidth: fullWidth ? .infinity : nil)
+            .applying(listInsetShadow) { $0.werewolfInsetShadow($1, in: listShape, edge: listBorderWidth ?? 0) }
             .background(listShape.fill(listBackgroundColor ?? .clear))
             .overlay(listShape.strokeBorder(listBorderColor ?? .clear, lineWidth: listBorderWidth ?? 0))
             .overlay(alignment: .bottom) { Rectangle().fill(listBorderColor ?? .clear).frame(height: listBorderBottomWidth ?? 0) }
@@ -209,6 +210,18 @@ private struct WerewolfTabsRendering<ListContent: View, ContentContent: View>: V
         // werewolf:size=xl
         case .xl:
             return t.sizeElementXl
+        }
+    }
+
+    private var listInsetShadow: [WerewolfShadowLayer]? {
+        // werewolf:property=list.inset-shadow
+        switch variant {
+        // werewolf:variant=underline
+        case .underline:
+            return nil
+        // werewolf:variant=segmented
+        case .segmented:
+            return t.shadowInset
         }
     }
 

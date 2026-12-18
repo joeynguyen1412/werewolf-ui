@@ -391,11 +391,13 @@ private struct WerewolfInsetRim<S: Shape>: View {
             let box = CGRect(origin: .zero, size: proxy.size).insetBy(dx: edge, dy: edge)
             ZStack {
                 ForEach(Array(layers.enumerated().reversed()), id: \.offset) { _, layer in
+                    let reach = layer.blur * 3
                     Path { path in
-                        path.addPath(shape.path(in: box))
+                        path.addRect(box.insetBy(dx: -reach - 1, dy: -reach - 1))
                         path.addPath(shape.path(in: box.offsetBy(dx: layer.x, dy: layer.y)))
                     }
                     .fill(layer.color, style: FillStyle(eoFill: true))
+                    .blur(radius: layer.blur / 2)
                     .mask(shape.path(in: box))
                 }
             }
@@ -407,10 +409,10 @@ private struct WerewolfInsetRim<S: Shape>: View {
 
 extension View {
     public func werewolfInsetShadow<S: Shape>(_ layers: [WerewolfShadowLayer], in shape: S, edge: CGFloat = 0) -> some View {
-        let rims = layers.filter { $0.inset && $0.blur == 0 }
+        let insets = layers.filter { $0.inset }
         return background {
-            if !rims.isEmpty {
-                WerewolfInsetRim(layers: rims, shape: shape, edge: edge)
+            if !insets.isEmpty {
+                WerewolfInsetRim(layers: insets, shape: shape, edge: edge)
             }
         }
     }
