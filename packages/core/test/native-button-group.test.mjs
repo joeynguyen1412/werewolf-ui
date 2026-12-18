@@ -40,6 +40,10 @@ test('swift: emits WerewolfButtonGroup with seams, clip, shadow, context and Wer
   assert.match(swift, /\.werewolfButtonGroupSeams\(attached && variant == \.secondary, isVertical: isVertical\)/);
   assert.match(swift, /\.environment\(\\\.werewolfButtonGroup, WerewolfButtonGroupContext\(/);
   assert.match(swift, /\.frame\(maxWidth: fullWidth \? \.infinity : nil\)/);
+  // Only an attached group clips, and it draws the focused button's ring above that clip.
+  assert.match(swift, /\.applying\(attached \? rootShape : nil\) \{ \$0\.clipShape\(\$1\) \}/);
+  assert.doesNotMatch(swift, /^\s*\.clipShape\(rootShape\)/m);
+  assert.match(swift, /\.werewolfButtonGroupFocusRing\(attached, cornerRadius: rootBorderRadius \?\? t\.radiusElement\)/);
 });
 
 test('compose: emits WerewolfButtonGroup with WerewolfButtonGroupContainer, seams, shadow and WerewolfButtonGroupSeparator', () => {
@@ -51,7 +55,8 @@ test('compose: emits WerewolfButtonGroup with WerewolfButtonGroupContainer, seam
   assert.match(code, /WerewolfButtonGroupContainer\(/);
   assert.match(code, /showSeam = attached && variant == WerewolfButtonGroupVariant\.Secondary/);
   assert.match(code, /LocalWerewolfButtonGroup provides context/);
-  assert.match(code, /modifier\.werewolfShadow\(rootBoxShadow, rootShape\)\.clip\(rootShape\)/);
+  assert.match(code, /modifier\.werewolfShadow\(rootBoxShadow, rootShape\)\.werewolfButtonGroupFocusRing\(focus, rootBorderRadius\)\.clip\(rootShape\)/);
+  assert.match(code, /focus = focus,/);
   assert.doesNotMatch(code, /androidx\.compose\.material/);
 });
 
@@ -59,4 +64,15 @@ test('both outputs follow the generated output rules', () => {
   const { ir, swift, kotlin } = emitted();
   assert.deepEqual(checkOutputRules(swift, ir, 'swift'), []);
   assert.deepEqual(checkOutputRules(kotlin.content, ir, 'kotlin'), []);
+});
+
+test('a Button in an attached group hands its focus ring to the group', () => {
+  const button = JSON.parse(readFileSync(new URL('../../../components/button.spec.json', import.meta.url), 'utf8'));
+  const ir = resolveSpec(button, options);
+  const swift = emitSwift(ir, { version: VERSION }).content;
+  const kotlin = emitKotlin(ir, { version: VERSION }).content;
+  assert.match(swift, /\.werewolfFocusRing\(rootOutlineColor != nil && buttonGroup\?\.attached != true, in: rootShape\)/);
+  assert.match(swift, /\.werewolfButtonGroupFocusBounds\(buttonGroup\?\.attached == true && rootOutlineColor != nil\)/);
+  assert.match(kotlin, /rootOutlineColor != null && buttonGroup\?\.attached != true,/);
+  assert.match(kotlin, /\.werewolfButtonGroupFocusBounds\(buttonGroup\?\.attached == true && rootOutlineColor != null\)/);
 });
