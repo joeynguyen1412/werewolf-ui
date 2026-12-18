@@ -377,12 +377,38 @@ private struct WerewolfDatePickerTriggerRendering: View {
 
     private var iconHeight: CGFloat? {
         // werewolf:property=icon.height
-        return t.sizeIconMd
+        switch size {
+        // werewolf:size=sm
+        case .sm:
+            return t.sizeIconMd
+        // werewolf:size=md
+        case .md:
+            return t.sizeIconMd
+        // werewolf:size=lg
+        case .lg:
+            return t.sizeIconMd
+        // werewolf:size=xl
+        case .xl:
+            return t.sizeIconLg
+        }
     }
 
     private var iconWidth: CGFloat? {
         // werewolf:property=icon.width
-        return t.sizeIconMd
+        switch size {
+        // werewolf:size=sm
+        case .sm:
+            return t.sizeIconMd
+        // werewolf:size=md
+        case .md:
+            return t.sizeIconMd
+        // werewolf:size=lg
+        case .lg:
+            return t.sizeIconMd
+        // werewolf:size=xl
+        case .xl:
+            return t.sizeIconLg
+        }
     }
 
     private var rootShape: some InsettableShape {

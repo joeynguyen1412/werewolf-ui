@@ -231,6 +231,14 @@
           "root": {
             "height": "size-element-xl",
             "padding-inline": "spacing-lg"
+          },
+          "icon": {
+            "width": {
+              "expr": "size-icon-lg"
+            },
+            "height": {
+              "expr": "size-icon-lg"
+            }
           }
         }
       }

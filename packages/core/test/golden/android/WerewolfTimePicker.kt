@@ -282,9 +282,27 @@ private fun WerewolfTimePickerTrigger(
         t.colorIconSecondary
     }
     // werewolf:property=icon.height
-    val iconHeight = t.sizeIconMd
+    val iconHeight: Dp = when (size) {
+        // werewolf:size=sm
+        WerewolfTimePickerSize.Sm -> t.sizeIconMd
+        // werewolf:size=md
+        WerewolfTimePickerSize.Md -> t.sizeIconMd
+        // werewolf:size=lg
+        WerewolfTimePickerSize.Lg -> t.sizeIconMd
+        // werewolf:size=xl
+        WerewolfTimePickerSize.Xl -> t.sizeIconLg
+    }
     // werewolf:property=icon.width
-    val iconWidth = t.sizeIconMd
+    val iconWidth: Dp = when (size) {
+        // werewolf:size=sm
+        WerewolfTimePickerSize.Sm -> t.sizeIconMd
+        // werewolf:size=md
+        WerewolfTimePickerSize.Md -> t.sizeIconMd
+        // werewolf:size=lg
+        WerewolfTimePickerSize.Lg -> t.sizeIconMd
+        // werewolf:size=xl
+        WerewolfTimePickerSize.Xl -> t.sizeIconLg
+    }
     val rootShape = werewolfCornerShape(rootBorderRadius)
     val animatedRootBackgroundColor by animateColorAsState(
         targetValue = rootBackgroundColor ?: Color.Transparent,

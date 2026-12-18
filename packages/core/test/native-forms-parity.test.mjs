@@ -146,3 +146,18 @@ test('a choice label is medium weight, dims when disabled, and keeps gap-xs to i
     }
   }
 });
+
+// On the web the trigger icon is 20px at xl and 16px below (size={size === "xl" ? 20 : 16}).
+test('an xl field trigger icon is size-icon-lg on iOS and Android', async () => {
+  for (const [name, part] of [['Select', 'icon'], ['Combobox', 'groupIcon'], ['DatePicker', 'icon'], ['TimePicker', 'icon']]) {
+    for (const file of [`ios/Werewolf${name}.swift`, `android/Werewolf${name}.kt`]) {
+      const source = await read(file);
+      for (const axis of ['width', 'height']) {
+        const start = source.indexOf(`werewolf:property=${part}.${axis}\n`);
+        const block = source.slice(start, source.indexOf('werewolf:property=', start + 1));
+        assert.match(block, /werewolf:size=xl\n\s+(case \.xl:\n\s+return |\w+Size\.Xl -> )t\.sizeIconLg/, `${file} ${part}.${axis} xl`);
+        assert.match(block, /werewolf:size=md\n\s+(case \.md:\n\s+return |\w+Size\.Md -> )t\.sizeIconMd/, `${file} ${part}.${axis} md`);
+      }
+    }
+  }
+});

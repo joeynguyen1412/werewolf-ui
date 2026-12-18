@@ -307,9 +307,27 @@ private fun WerewolfComboboxTrigger(
         t.colorIconSecondary
     }
     // werewolf:property=groupIcon.height
-    val groupIconHeight = t.sizeIconMd
+    val groupIconHeight: Dp = when (size) {
+        // werewolf:size=sm
+        WerewolfComboboxSize.Sm -> t.sizeIconMd
+        // werewolf:size=md
+        WerewolfComboboxSize.Md -> t.sizeIconMd
+        // werewolf:size=lg
+        WerewolfComboboxSize.Lg -> t.sizeIconMd
+        // werewolf:size=xl
+        WerewolfComboboxSize.Xl -> t.sizeIconLg
+    }
     // werewolf:property=groupIcon.width
-    val groupIconWidth = t.sizeIconMd
+    val groupIconWidth: Dp = when (size) {
+        // werewolf:size=sm
+        WerewolfComboboxSize.Sm -> t.sizeIconMd
+        // werewolf:size=md
+        WerewolfComboboxSize.Md -> t.sizeIconMd
+        // werewolf:size=lg
+        WerewolfComboboxSize.Lg -> t.sizeIconMd
+        // werewolf:size=xl
+        WerewolfComboboxSize.Xl -> t.sizeIconLg
+    }
     val groupShape = werewolfCornerShape(groupBorderRadius)
     val animatedGroupBackgroundColor by animateColorAsState(
         targetValue = groupBackgroundColor ?: Color.Transparent,

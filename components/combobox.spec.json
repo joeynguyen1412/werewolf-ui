@@ -278,6 +278,14 @@
             "height": "size-element-xl",
             "padding-inline": "spacing-lg",
             "gap": "spacing-sm"
+          },
+          "groupIcon": {
+            "width": {
+              "expr": "size-icon-lg"
+            },
+            "height": {
+              "expr": "size-icon-lg"
+            }
           }
         }
       }

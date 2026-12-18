@@ -423,12 +423,38 @@ private struct WerewolfComboboxTriggerRendering: View {
 
     private var groupIconHeight: CGFloat? {
         // werewolf:property=groupIcon.height
-        return t.sizeIconMd
+        switch size {
+        // werewolf:size=sm
+        case .sm:
+            return t.sizeIconMd
+        // werewolf:size=md
+        case .md:
+            return t.sizeIconMd
+        // werewolf:size=lg
+        case .lg:
+            return t.sizeIconMd
+        // werewolf:size=xl
+        case .xl:
+            return t.sizeIconLg
+        }
     }
 
     private var groupIconWidth: CGFloat? {
         // werewolf:property=groupIcon.width
-        return t.sizeIconMd
+        switch size {
+        // werewolf:size=sm
+        case .sm:
+            return t.sizeIconMd
+        // werewolf:size=md
+        case .md:
+            return t.sizeIconMd
+        // werewolf:size=lg
+        case .lg:
+            return t.sizeIconMd
+        // werewolf:size=xl
+        case .xl:
+            return t.sizeIconLg
+        }
     }
 
     private var groupShape: some InsettableShape {

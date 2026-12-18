@@ -266,9 +266,27 @@ private fun WerewolfSelectTrigger(
         t.colorIconSecondary
     }
     // werewolf:property=icon.height
-    val iconHeight = t.sizeIconMd
+    val iconHeight: Dp = when (size) {
+        // werewolf:size=sm
+        WerewolfSelectSize.Sm -> t.sizeIconMd
+        // werewolf:size=md
+        WerewolfSelectSize.Md -> t.sizeIconMd
+        // werewolf:size=lg
+        WerewolfSelectSize.Lg -> t.sizeIconMd
+        // werewolf:size=xl
+        WerewolfSelectSize.Xl -> t.sizeIconLg
+    }
     // werewolf:property=icon.width
-    val iconWidth = t.sizeIconMd
+    val iconWidth: Dp = when (size) {
+        // werewolf:size=sm
+        WerewolfSelectSize.Sm -> t.sizeIconMd
+        // werewolf:size=md
+        WerewolfSelectSize.Md -> t.sizeIconMd
+        // werewolf:size=lg
+        WerewolfSelectSize.Lg -> t.sizeIconMd
+        // werewolf:size=xl
+        WerewolfSelectSize.Xl -> t.sizeIconLg
+    }
     val triggerShape = werewolfCornerShape(triggerBorderRadius)
     val animatedTriggerBackgroundColor by animateColorAsState(
         targetValue = triggerBackgroundColor ?: Color.Transparent,
