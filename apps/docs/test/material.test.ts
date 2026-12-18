@@ -110,6 +110,24 @@ test("refractMaterial in Chromium: builds shared-defs chromatic dispersion filte
   el.remove()
 })
 
+test("refractMaterial mounts once per element when a component and the page observer both mount it", () => {
+  setBrands(["Chromium"])
+  setSupports(true)
+  const { el } = sizedGlass(120, 48)
+  const filtersBefore = document.querySelectorAll("filter").length
+  const first = refractMaterial(el)
+  const second = refractMaterial(el)
+  expect(document.querySelectorAll("filter").length).toBe(filtersBefore + 1)
+  first()
+  first()
+  // The second caller still holds it, so the optics stay.
+  expect(el.hasAttribute(MATERIAL_RIM_ATTRIBUTE)).toBe(true)
+  second()
+  expect(el.hasAttribute(MATERIAL_RIM_ATTRIBUTE)).toBe(false)
+  expect(document.querySelectorAll("filter").length).toBe(filtersBefore)
+  el.remove()
+})
+
 test("refractMaterial with dispersion=0 uses a single displacement pass", () => {
   setBrands(["Chromium"])
   setSupports(true)

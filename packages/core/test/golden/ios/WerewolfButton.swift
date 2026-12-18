@@ -166,7 +166,7 @@ private struct WerewolfButtonRendering<LabelContent: View>: View {
         buttonSurface
             .applying((buttonGroup?.attached == true || rootBackgroundColor == t.colorBackgroundMaterialChrome) ? nil : rootBoxShadow) { $0.applyingShadows($1) }
             .werewolfPressScale(rootScale != nil)
-            .werewolfFocusRing(rootOutlineColor != nil, in: rootShape)
+            .werewolfFocusRing(rootOutlineColor != nil && buttonGroup?.attached != true, in: rootShape)
             .onHover { isHovered = $0 }
             .animation(rootTransitionTimingFunction.flatMap { easing in rootTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)
             .applying(buttonGroup?.attached == true ? buttonGroup : nil) { $0.werewolfHitArea(horizontal: $1.isVertical, vertical: !$1.isVertical) }
@@ -179,11 +179,12 @@ private struct WerewolfButtonRendering<LabelContent: View>: View {
     private var buttonSurface: some View {
         buttonSizedContent
             .applying(rootBoxShadow) { $0.werewolfInsetShadow($1, in: rootShape, edge: rootBorderWidth ?? 0) }
-            .applying(rootBackgroundColor == t.colorBackgroundMaterialChrome ? rootBackgroundColor : nil) { $0.werewolfGlass(in: rootShape, fill: $1) }
+            .applying(rootBackgroundColor == t.colorBackgroundMaterialChrome ? rootBackgroundColor : nil) { $0.werewolfGlass(in: rootShape, fill: $1, control: true) }
             .werewolfSeatBackground(rootShape, color: rootBackgroundColor == t.colorBackgroundMaterialChrome ? nil : rootBackgroundColor, seated: rootBackgroundColor == t.colorBackgroundSeatTop, theme: t)
             .overlay(rootShape.strokeBorder(rootBackgroundColor == t.colorBackgroundMaterialChrome ? .clear : (rootBorderColor ?? .clear), lineWidth: rootBackgroundColor == t.colorBackgroundMaterialChrome ? 0 : (rootBorderWidth ?? 0)))
             .werewolfOverlay(rootOverlay ?? .clear, in: rootShape, active: rootOverlay != nil)
             .werewolfButtonGroupItemBounds(buttonGroup?.attached == true)
+            .werewolfButtonGroupFocusBounds(buttonGroup?.attached == true && rootOutlineColor != nil)
     }
 
     @ViewBuilder
@@ -196,6 +197,7 @@ private struct WerewolfButtonRendering<LabelContent: View>: View {
             .applying(variant == .link && !iconOnly ? nil : rootHeight) { $0.frame(minHeight: $1) }
             .applying(iconOnly && variant != .link ? rootHeight : nil) { $0.frame(width: $1) }
             .frame(maxWidth: (fullWidth || (buttonGroup?.fillsWidth ?? false) || (buttonGroup?.isVertical ?? false)) ? .infinity : nil)
+            .frame(maxHeight: (buttonGroup?.attached == true && !(buttonGroup?.isVertical ?? false)) ? .infinity : nil)
             .overlay(overlayLoadingSpinner)
     }
 

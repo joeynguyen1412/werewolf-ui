@@ -232,6 +232,7 @@ private struct WerewolfBottomNavItemRendering: View {
                     .accessibilityHidden(true)
             }
         }
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .applying(itemPaddingInline) { $0.padding(.horizontal, $1) }
         .applying(itemPaddingBlock) { $0.padding(.vertical, $1) }
         .frame(maxWidth: .infinity)

@@ -35,8 +35,8 @@ const buttonVariants = cva(
         solid: "bg-accent shadow-low text-text-on-accent [&_svg]:text-icon-on-accent pointer-fine:hover:overlay-hover-on-accent active:overlay-pressed-on-accent",
         // Sculpted metallic key: lifts cleanly off both page canvas and surface cards with a top specular rim.
         secondary: "surface-seat text-text-primary [&_svg]:text-icon-secondary pointer-fine:hover:overlay-hover active:overlay-pressed",
-        // Liquid glass: material-chrome. Its lit rim and refraction come from observeMaterialRefraction() in the material item.
-        glass: "border-0 material-chrome text-text-primary [&_svg]:text-icon-primary pointer-fine:hover:overlay-hover active:overlay-pressed",
+        // Liquid glass: material-chrome with the control drop so it lifts off a dark page; the lit rim and refraction come from the material item.
+        glass: "border-0 material-chrome [--werewolf-glass-drop:var(--werewolf-glass-drop-control)] text-text-primary [&_svg]:text-icon-primary pointer-fine:hover:overlay-hover active:overlay-pressed",
         // A strong action that is not the main one: the muted accent fill with its own on-muted text.
         soft: "bg-accent-muted text-text-on-muted [&_svg]:text-text-on-muted pointer-fine:hover:overlay-hover active:overlay-pressed",
         // A text-only action inside running text: always underlined (text-accent equals text-primary in dark), no
@@ -157,7 +157,6 @@ function Button({
   ...props
 }: ButtonProps) {
   const s = size ?? "md"
-  // Because loading needs a real button, the prop is ignored with asChild and development builds warn.
   if (asChild && loadingProp && process.env.NODE_ENV !== "production") {
     console.warn("The Button loading prop is not supported with asChild and is ignored.")
   }
@@ -177,7 +176,7 @@ function Button({
   // loading label, each running between 0 and its content on the same clock as the fade, so the button and its
   // neighbours slide to the new width instead of jumping (one shared grid cell would always be as wide as the longer
   // label). The measure is an invisible copy of the loadingText string; children are never copied. Width runs to auto
-  // because interpolate-size allows it. Without it, and under reduced motion, the width changes in one step and the
+  // where interpolate-size allows it. Without it, and under reduced motion, the width changes in one step and the
   // labels still cross-fade. The visible text is the accessible name: the hidden label is aria-hidden.
   const crossFade = Boolean(loadingText) && !asChild && !iconOnly
   const gap = LABEL_GAP[s]
@@ -251,7 +250,7 @@ function Button({
     "data-loading": loading || undefined,
     // Loading is aria-disabled, not disabled: focus stays and the button stays in the tab order, and it keeps its
     // colors with a progress cursor. No click handler is attached while loading, and the button is forced to type button,
-    // because a press, Enter or Space must neither run the action again nor submit the form.
+    // so a press, Enter or Space neither runs the action again nor submits the form.
     // No JS guard, so Button needs no "use client" and still renders in Server Components.
     "aria-busy": loading || undefined,
     "aria-disabled": loading || undefined,

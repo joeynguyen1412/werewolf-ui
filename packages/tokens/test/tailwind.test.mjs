@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { build, readSeed } from '../src/build.mjs';
 import { deriveTouchOverrides } from '../src/derive.mjs';
-import { colorNamespaces, bridges, tailwindCss, splitShadow } from '../src/tailwind.mjs';
+import { colorNamespaces, bridges, tailwindCss, splitShadow, GLASS_DROP } from '../src/tailwind.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '../../..');
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ww-tw-'));
@@ -282,6 +282,19 @@ test('shadow-inset is a recessed rail: its own variable per mode, no drop layer,
   assert.ok(body.includes('var(--tw-ring-shadow'), 'shadow-inset sits with a ring or the focus gap');
   assert.ok(!css.includes('@utility drop-shadow-inset'), 'an inset rail has no SVG drop shadow');
   assert.ok(!css.includes('--werewolf-drop-shadow-inset'), 'an inset rail has no SVG drop shadow variable');
+});
+
+test('the glass drop: faint under all light chrome glass, and in dark only where a control asks for it', () => {
+  const darkBlock = blockOf(':root, [data-theme="dark"]');
+  const lightBlock = blockOf('[data-theme="light"]');
+  assert.ok(darkBlock.includes('--werewolf-glass-drop: transparent;'), 'dark bars and pills float with no drop');
+  assert.ok(darkBlock.includes(`--werewolf-glass-drop-control: rgb(0 0 0 / ${GLASS_DROP.darkControl});`), 'dark control drop');
+  assert.ok(lightBlock.includes(`--werewolf-glass-drop: rgb(0 0 0 / ${GLASS_DROP.light});`), 'light drop');
+  assert.ok(lightBlock.includes(`--werewolf-glass-drop-control: rgb(0 0 0 / ${GLASS_DROP.light});`), 'light control drop');
+  const start = css.indexOf('@utility material-chrome {');
+  const body = css.slice(start, css.indexOf('\n}', start));
+  assert.ok(body.includes(`0 ${GLASS_DROP.y}px ${GLASS_DROP.blur}px var(--werewolf-glass-drop, transparent)`), 'chrome drop layer');
+  assert.ok(!body.includes('glass-drop-control'), 'material-chrome alone never takes the control drop');
 });
 
 test('transition-control fades colors, shadow, press scale and the overlay, never the focus ring', () => {

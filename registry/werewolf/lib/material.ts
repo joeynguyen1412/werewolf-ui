@@ -466,6 +466,34 @@ function populateRefractionFilter(filter: SVGElement, w: number, h: number, xUrl
  */
 export function refractMaterial(el: HTMLElement, options: RefractMaterialOptions = {}): () => void {
   if (typeof document === "undefined") return () => {}
+  // One element gets one filter and one observer, however many callers mount it (a component and
+  // observeMaterialRefraction on the same page): the first caller's options win, and the optics stay until the last
+  // caller's cleanup.
+  const shared = mountedMaterials.get(el)
+  if (shared) {
+    shared.users += 1
+    return releaseOnce(el, shared)
+  }
+  const entry = { users: 1, stop: mountMaterial(el, options) }
+  mountedMaterials.set(el, entry)
+  return releaseOnce(el, entry)
+}
+
+const mountedMaterials = new WeakMap<HTMLElement, { users: number; stop: () => void }>()
+
+function releaseOnce(el: HTMLElement, entry: { users: number; stop: () => void }): () => void {
+  let released = false
+  return () => {
+    if (released) return
+    released = true
+    entry.users -= 1
+    if (entry.users > 0) return
+    entry.stop()
+    if (mountedMaterials.get(el) === entry) mountedMaterials.delete(el)
+  }
+}
+
+function mountMaterial(el: HTMLElement, options: RefractMaterialOptions): () => void {
   const canRefract = supportsMaterialRefraction()
   const paintRim = options.rim !== false
   if (!canRefract && !paintRim) return () => {}

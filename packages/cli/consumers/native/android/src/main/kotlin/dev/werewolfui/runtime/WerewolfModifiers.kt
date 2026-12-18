@@ -41,6 +41,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,8 +49,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.dropShadow
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -69,6 +72,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativePaint
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onPlaced
@@ -310,8 +314,10 @@ fun Modifier.werewolfPulse(durationMs: Int): Modifier {
 }
 
 // Android draws the solid surface until backdrop blur passes its device spike, layered with the chrome rim and hairline.
+// The drop is the web's (GLASS_DROP in the tokens' tailwind.mjs): 1dp down, 3dp blur, faint under all light glass; in
+// dark only a control (control = true) keeps it.
 @Composable
-fun Modifier.werewolfGlass(shape: Shape, fill: Color): Modifier {
+fun Modifier.werewolfGlass(shape: Shape, fill: Color, control: Boolean = false): Modifier {
     val theme = LocalWerewolf.current
     val isDark = theme.colorBackgroundPage.luminance() < 0.5f
     val base = if (fill == Color.Transparent) theme.colorBackgroundSurface else fill
@@ -321,15 +327,22 @@ fun Modifier.werewolfGlass(shape: Shape, fill: Color): Modifier {
         0.65f to Color.Transparent,
         1f to theme.colorOverlayHighlightOnMaterial.copy(alpha = theme.colorOverlayHighlightOnMaterial.alpha * 0.7f),
     )
+    val dropAlpha = if (isDark) (if (control) 0.28f else 0f) else 0.06f
     return this
-        .dropShadow(
-            shape,
-            Shadow(
-                radius = if (isDark) 4.dp else 2.dp,
-                color = Color.Black.copy(alpha = if (isDark) 0.28f else 0.06f),
-                spread = 0.dp,
-                offset = DpOffset(0.dp, 1.dp),
-            ),
+        .then(
+            if (dropAlpha > 0f) {
+                Modifier.dropShadow(
+                    shape,
+                    Shadow(
+                        radius = 3.dp,
+                        color = Color.Black.copy(alpha = dropAlpha),
+                        spread = 0.dp,
+                        offset = DpOffset(0.dp, 1.dp),
+                    ),
+                )
+            } else {
+                Modifier
+            },
         )
         .background(theme.colorBackgroundSurface, shape)
         .background(base, shape)
@@ -698,7 +711,63 @@ data class WerewolfButtonGroupContext(
     val fillsWidth: Boolean = false,
     val size: WerewolfGroupButtonSize = WerewolfGroupButtonSize.Lg,
     val variant: WerewolfGroupButtonVariant = WerewolfGroupButtonVariant.Secondary,
+    val focus: WerewolfButtonGroupFocus? = null,
 )
+
+/**
+ * Tells an attached group which of its buttons has keyboard focus. The group clips its buttons to its own rounded
+ * outline, which would cut that button's ring and let the next button cover it, so the group draws the ring itself.
+ */
+@Stable
+class WerewolfButtonGroupFocus {
+    internal var group: LayoutCoordinates? = null
+    internal var item by mutableStateOf<WerewolfButtonGroupItemRef?>(null)
+}
+
+internal class WerewolfButtonGroupItemRef {
+    var coordinates: LayoutCoordinates? = null
+}
+
+@Composable
+fun Modifier.werewolfButtonGroupFocusBounds(active: Boolean): Modifier {
+    val focus = LocalWerewolfButtonGroup.current?.focus ?: return this
+    val ref = remember { WerewolfButtonGroupItemRef() }
+    DisposableEffect(focus, active) {
+        if (active) focus.item = ref
+        onDispose { if (focus.item === ref) focus.item = null }
+    }
+    return this.onPlaced { ref.coordinates = it }
+}
+
+// Drawn above the clip and every button, as the web lifts the focused button. Corners on the group's edge follow the
+// group's radius; inner corners stay square like the attached button.
+@Composable
+fun Modifier.werewolfButtonGroupFocusRing(focus: WerewolfButtonGroupFocus, cornerRadius: Dp): Modifier {
+    val theme = LocalWerewolf.current
+    return this.onPlaced { focus.group = it }.drawWithContent {
+        drawContent()
+        val item = focus.item?.coordinates ?: return@drawWithContent
+        val group = focus.group ?: return@drawWithContent
+        if (!item.isAttached || !group.isAttached) return@drawWithContent
+        val box = group.localBoundingBoxOf(item, clipBounds = false)
+        val width = theme.outlineWidthFocusRing.toPx()
+        val grow = theme.outlineOffsetFocusRing.toPx() + width / 2
+        val edge = 0.5f
+        val left = box.left <= edge
+        val right = box.right >= size.width - edge
+        val top = box.top <= edge
+        val bottom = box.bottom >= size.height - edge
+        val round = CornerRadius(cornerRadius.toPx() + grow)
+        val ring = RoundRect(
+            rect = box.inflate(grow),
+            topLeft = if (top && left) round else CornerRadius.Zero,
+            topRight = if (top && right) round else CornerRadius.Zero,
+            bottomRight = if (bottom && right) round else CornerRadius.Zero,
+            bottomLeft = if (bottom && left) round else CornerRadius.Zero,
+        )
+        drawPath(Path().apply { addRoundRect(ring) }, theme.colorFocusRing, style = Stroke(width = width))
+    }
+}
 
 val LocalWerewolfButtonGroup = staticCompositionLocalOf<WerewolfButtonGroupContext?> { null }
 
@@ -724,7 +793,9 @@ fun WerewolfButtonGroupContainer(
                     if (isVertical) {
                         drawRect(theme.colorBorder, topLeft = Offset(0f, pos - strokePx / 2f), size = Size(length, strokePx))
                     } else {
-                        drawRect(theme.colorBorder, topLeft = Offset(pos - strokePx / 2f, 0f), size = Size(strokePx, length))
+                        // Seams are measured left to right; placeRelative mirrors the buttons in RTL, so mirror the seam too.
+                        val x = if (layoutDirection == LayoutDirection.Rtl) size.width - pos else pos
+                        drawRect(theme.colorBorder, topLeft = Offset(x - strokePx / 2f, 0f), size = Size(strokePx, length))
                     }
                 }
             }

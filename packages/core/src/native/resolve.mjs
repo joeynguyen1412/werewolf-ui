@@ -76,8 +76,10 @@ export function resolveSpec(spec, { bindingProperties, tokens }) {
           }
         }
       }
-      const stripLinkDisabledBg = spec.name === 'button' && selection.variant === 'link' && isDisabled;
-      const stripDefaultGroupDisabledMark = spec.name === 'toggle-group' && selection.variant === 'default' && isDisabled;
+      // native.disabledDrops: bindings the web leaves off a disabled selection, such as the fill of a variant that has none.
+      const disabledDrops = isDisabled
+        ? (spec.native?.disabledDrops ?? []).filter(drop => Object.entries(drop.when).every(([prop, value]) => selection[prop] === value))
+        : [];
       const cleaned = bindings.filter(binding => {
         if (deferredParts.has(binding.part)) return false;
         if (isDisabled && disabledBgParts.has(binding.part)) {
@@ -87,8 +89,7 @@ export function resolveSpec(spec, { bindingProperties, tokens }) {
         if (isSelected && selectedSeatParts.has(binding.part) && binding.property === 'border-color' && !selectedExplicitBorder.has(binding.part)) {
           return false;
         }
-        if (stripLinkDisabledBg && binding.part === 'root' && binding.property === 'background-color') return false;
-        if (stripDefaultGroupDisabledMark && binding.part === 'mark' && (binding.property === 'background-color' || binding.property === 'box-shadow')) return false;
+        if (disabledDrops.some(drop => drop.part === binding.part && drop.properties.includes(binding.property))) return false;
         return true;
       });
       const combination = {};
@@ -122,6 +123,7 @@ export function resolveSpec(spec, { bindingProperties, tokens }) {
   return {
     name: spec.name,
     status: spec.native?.status ?? {},
+    ...(spec.native?.groupedBy ? { groupedBy: spec.native.groupedBy } : {}),
     props: nativeProps(spec, deferredProps, deferredVariants),
     deferred: {
       variant: [...deferredVariants],
