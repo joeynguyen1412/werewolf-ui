@@ -109,10 +109,21 @@ private struct WerewolfFontsKey: EnvironmentKey {
     static let defaultValue = WerewolfFonts.default
 }
 
+// The size the nearest werewolfFont(_:size:) set, so text that only picks a family keeps the size around it, as an
+// inline link on the web and on Android inherits it.
+private struct WerewolfInheritedFontSizeKey: EnvironmentKey {
+    static let defaultValue: CGFloat? = nil
+}
+
 extension EnvironmentValues {
     public var werewolfFonts: WerewolfFonts {
         get { self[WerewolfFontsKey.self] }
         set { self[WerewolfFontsKey.self] = newValue }
+    }
+
+    var werewolfInheritedFontSize: CGFloat? {
+        get { self[WerewolfInheritedFontSizeKey.self] }
+        set { self[WerewolfInheritedFontSizeKey.self] = newValue }
     }
 }
 
@@ -133,6 +144,7 @@ private struct WerewolfFontModifier: ViewModifier {
         return content
             .font(fonts.font(role, size: size, weight: weight, theme: theme, dynamicTypeSize: dynamicTypeSize))
             .lineSpacing(spacing)
+            .environment(\.werewolfInheritedFontSize, size)
     }
 }
 
@@ -140,11 +152,12 @@ private struct WerewolfFontFamilyModifier: ViewModifier {
     @Environment(\.werewolfTheme) private var theme
     @Environment(\.werewolfFonts) private var fonts
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.werewolfInheritedFontSize) private var inheritedSize
     let role: WerewolfFontRole
     let weight: Font.Weight
 
     func body(content: Content) -> some View {
-        content.font(fonts.font(role, size: theme.fontSizeMd, weight: weight, theme: theme, dynamicTypeSize: dynamicTypeSize))
+        content.font(fonts.font(role, size: inheritedSize ?? theme.fontSizeMd, weight: weight, theme: theme, dynamicTypeSize: dynamicTypeSize))
     }
 }
 
