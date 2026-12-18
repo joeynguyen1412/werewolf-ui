@@ -9,7 +9,7 @@ import spec from "../../../components/radio-group.spec.json"
 import { parseJsx, renderJsx } from "@/lib/jsx-lite"
 import { scopeComponents } from "@/lib/example-scope"
 import { bindingsFor, type ComponentSpec } from "@/lib/spec"
-import { choiceLabelClassName, labelDescriptionClassName, labelRowClassName } from "@/registry/werewolf/ui/label"
+import { choiceLabelClassName, labelDescriptionClassName, labelRowClassName, labelRowTextClassName } from "@/registry/werewolf/ui/label"
 import {
   RadioGroup,
   RadioGroupItem,
@@ -151,9 +151,13 @@ describe("RadioGroup matches components/radio-group.spec.json", () => {
       indicator: new Set(radioGroupIndicatorClassName.split(" ")),
       label: new Set(choiceLabelClassName.split(" ")),
       row: new Set(labelRowClassName.split(" ")),
+      text: new Set(labelRowTextClassName.split(" ")),
       description: new Set(labelDescriptionClassName.split(" ")),
     }
+    // A disabled dot paints the item's color-icon-disabled through bg-current, not a bg class of its own; the
+    // dot test above checks data-disabled:bg-current.
     const missing = bindingsFor(radioSpec, { orientation })
+      .filter((b) => !(b.state === "disabled" && b.part === "indicator" && b.property === "background-color"))
       .filter((b) => !byPart[b.part]?.has(b.className))
       .map((b) => `${b.scope} ${b.part}.${b.property} = ${b.token} (expected class ${b.className})`)
     expect(missing).toEqual([])

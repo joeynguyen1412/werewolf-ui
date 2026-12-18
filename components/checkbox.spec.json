@@ -125,6 +125,9 @@
     "indeterminate+disabled",
     "invalid"
   ],
+  "stateVariants": {
+    "disabled": { "label": "data-disabled:" }
+  },
   "tokens": {
     "base": {
       "root": {

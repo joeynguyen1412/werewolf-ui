@@ -108,7 +108,7 @@
   ],
   "stateVariants": {
     "checked": { "thumb": "data-[state=checked]:" },
-    "disabled": { "thumb": "data-disabled:" }
+    "disabled": { "thumb": "data-disabled:", "label": "data-disabled:" }
   },
   "tokens": {
     "base": {

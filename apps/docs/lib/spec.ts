@@ -181,9 +181,11 @@ const PART_VARIANT: Record<string, string> = {
   // the error text.
   marker: "",
   optional: "",
-  // The info button after a label, and the row that lays out a checkbox, radio or switch with its label.
+  // The info button after a label, the row that lays out a checkbox, radio or switch with its label, and the column
+  // in that row that stacks the label over its description.
   info: "",
   row: "",
+  text: "",
   // The thumb of a switch.
   thumb: "",
   // DropdownMenu: the keyboard shortcut at the end of an item, and a destructive item and its icon (classes land on

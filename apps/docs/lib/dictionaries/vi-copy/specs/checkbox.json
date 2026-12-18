@@ -23,7 +23,8 @@
     "hitArea": "::before trong suốt, căn giữa trên ô, không bao giờ nhỏ hơn size-target-min (24px với chuột, 44px với cảm ứng).",
     "label": "Khi có label: một Label sau ô, ngang hàng với ô ở dòng đầu. Nó theo required và disabled.",
     "description": "Khi có description: chữ phụ 14px dưới label, gap-xs.",
-    "row": "Khi có label: hàng chứa ô, rồi Label và description, gap-sm. RadioGroup và Switch dùng chung hàng này."
+    "row": "Khi có label: hàng chứa ô, rồi Label và description, gap-sm. RadioGroup và Switch dùng chung hàng này.",
+    "text": "Khi có label: cột chứa Label và description, cách nhau gap-xs."
   },
   "guidelines": {
     "do": [
