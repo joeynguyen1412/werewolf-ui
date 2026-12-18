@@ -81,6 +81,7 @@ public struct WerewolfSlider: View {
         WerewolfSliderStyle(
             trackColor: trackBackgroundColor ?? .clear,
             rangeColor: rangeColor ?? rangeBackgroundColor ?? .clear,
+            trackShadow: trackInsetShadow ?? [],
             trackHeight: trackHeight ?? 0,
             thumbColor: thumbBackgroundColor ?? .clear,
             thumbBorderColor: thumbBorderColor ?? .clear,
@@ -130,6 +131,11 @@ public struct WerewolfSlider: View {
     private var trackHeight: CGFloat? {
         // werewolf:property=track.height
         return t.spacingMd
+    }
+
+    private var trackInsetShadow: [WerewolfShadowLayer]? {
+        // werewolf:property=track.inset-shadow
+        return t.shadowInset
     }
 
     private var rangeBackgroundColor: Color? {

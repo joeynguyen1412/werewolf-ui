@@ -86,7 +86,10 @@ private struct WerewolfProgressRendering: View {
                     gap: trackGap ?? 0,
                     diameter: trackWidth ?? 0,
                     animation: indicatorTransitionTimingFunction.flatMap { easing in indicatorTransitionDuration.flatMap { motion.animation(easing, duration: $0) } },
-                    pulse: t.durationLoop
+                    pulse: t.durationLoop,
+                    trackShadow: trackInsetShadow ?? [],
+                    glow: indicatorBoxShadow ?? [],
+                    inset: (trackBorderWidth ?? 0) + (trackPadding ?? 0)
                 )
             }
             if variant == .circle {
@@ -244,6 +247,21 @@ private struct WerewolfProgressRendering: View {
     private var trackHeight: CGFloat? {
         // werewolf:property=track.height
         return t.spacingMd
+    }
+
+    private var trackInsetShadow: [WerewolfShadowLayer]? {
+        // werewolf:property=track.inset-shadow
+        switch variant {
+        // werewolf:variant=bar
+        case .bar:
+            return t.shadowInset
+        // werewolf:variant=circle
+        case .circle:
+            return nil
+        // werewolf:variant=semicircle
+        case .semicircle:
+            return nil
+        }
     }
 
     private var trackPadding: CGFloat? {

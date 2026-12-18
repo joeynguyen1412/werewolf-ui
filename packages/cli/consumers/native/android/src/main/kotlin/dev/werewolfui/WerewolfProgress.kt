@@ -104,6 +104,15 @@ fun WerewolfProgress(
     val trackGap = t.spacingXs
     // werewolf:property=track.height
     val trackHeight = t.spacingMd
+    // werewolf:property=track.inset-shadow
+    val trackInsetShadow: List<WerewolfShadowLayer>? = when (variant) {
+        // werewolf:variant=bar
+        WerewolfProgressVariant.Bar -> t.shadowInset
+        // werewolf:variant=circle
+        WerewolfProgressVariant.Circle -> null
+        // werewolf:variant=semicircle
+        WerewolfProgressVariant.Semicircle -> null
+    }
     // werewolf:property=track.padding
     val trackPadding: Dp? = when (variant) {
         // werewolf:variant=bar
@@ -249,6 +258,9 @@ fun WerewolfProgress(
                 diameter = (trackWidth ?: 0.dp),
                 durationMs = indicatorTransitionDuration,
                 easing = indicatorTransitionTimingFunction,
+                trackShadow = trackInsetShadow,
+                glow = indicatorBoxShadow,
+                inset = (trackBorderWidth ?: 0.dp) + (trackPadding ?: 0.dp),
                 pulseMs = t.durationLoopMs,
             )
         }

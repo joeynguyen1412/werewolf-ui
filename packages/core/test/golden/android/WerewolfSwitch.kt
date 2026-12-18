@@ -50,6 +50,7 @@ import dev.werewolfui.runtime.werewolfInsetShadow
 import dev.werewolfui.runtime.werewolfInvalid
 import dev.werewolfui.runtime.werewolfOverlay
 import dev.werewolfui.runtime.werewolfShadow
+import dev.werewolfui.runtime.werewolfTrackBackground
 import dev.werewolfui.tokens.WerewolfEasing
 import dev.werewolfui.tokens.WerewolfShadowLayer
 
@@ -162,6 +163,8 @@ fun WerewolfSwitch(
         // werewolf:size=xl
         WerewolfSwitchSize.Xl -> t.sizeElementXl / 2 + 2 * t.borderWidth
     }
+    // werewolf:property=root.inset-shadow
+    val rootInsetShadow = t.shadowInset
     // werewolf:property=root.outline-color
     val rootOutlineColor: Color? = run {
         // werewolf:state=focus-visible
@@ -237,9 +240,51 @@ fun WerewolfSwitch(
         WerewolfSwitchSize.Xl -> t.sizeElementXl
     }
     // werewolf:property=thumb.box-shadow
-    val thumbBoxShadow = t.shadowLow
+    val thumbBoxShadow: List<WerewolfShadowLayer> = run {
+        // werewolf:state=checked+disabled
+        if (checked && !enabled) {
+            return@run t.shadowLow
+        }
+        // werewolf:state=checked+pressed
+        if (checked && pressed) {
+            return@run t.shadowMed
+        }
+        // werewolf:state=checked+hover
+        if (checked && hovered) {
+            return@run t.shadowMed
+        }
+        // werewolf:state=checked
+        if (checked) {
+            return@run t.shadowMed
+        }
+        // werewolf:state=default
+        t.shadowLow
+    }
     // werewolf:property=thumb.color
-    val thumbColor = t.colorTextTertiary
+    val thumbColor: Color = run {
+        // werewolf:state=checked+disabled
+        if (checked && !enabled) {
+            return@run t.colorIconDisabled
+        }
+        // werewolf:state=checked+pressed
+        if (checked && pressed) {
+            return@run t.colorBackgroundKnob
+        }
+        // werewolf:state=checked+hover
+        if (checked && hovered) {
+            return@run t.colorBackgroundKnob
+        }
+        // werewolf:state=disabled
+        if (!enabled) {
+            return@run t.colorIconDisabled
+        }
+        // werewolf:state=checked
+        if (checked) {
+            return@run t.colorBackgroundKnob
+        }
+        // werewolf:state=default
+        t.colorTextTertiary
+    }
     // werewolf:property=thumb.height
     val thumbHeight: Dp = when (size) {
         // werewolf:size=md
@@ -255,64 +300,64 @@ fun WerewolfSwitch(
         WerewolfSwitchSize.Md -> run {
             // werewolf:state=checked+disabled
             if (checked && !enabled) {
-                return@run t.sizeElementMd / 2 - 2 * t.borderWidth + t.spacingXs / 2
+                return@run t.sizeElementMd / 2 - t.borderWidth + t.spacingXs / 2
             }
             // werewolf:state=checked+pressed
             if (checked && pressed) {
-                return@run t.sizeElementMd / 2 - 2 * t.borderWidth + t.spacingXs / 2
+                return@run t.sizeElementMd / 2 - t.borderWidth + t.spacingXs / 2
             }
             // werewolf:state=checked+hover
             if (checked && hovered) {
-                return@run t.sizeElementMd / 2 - 2 * t.borderWidth + t.spacingXs / 2
+                return@run t.sizeElementMd / 2 - t.borderWidth + t.spacingXs / 2
             }
             // werewolf:state=checked
             if (checked) {
-                return@run t.sizeElementMd / 2 - 2 * t.borderWidth + t.spacingXs / 2
+                return@run t.sizeElementMd / 2 - t.borderWidth + t.spacingXs / 2
             }
             // werewolf:state=default
-            t.spacingXs / 2
+            t.borderWidth + t.spacingXs / 2
         }
         // werewolf:size=lg
         WerewolfSwitchSize.Lg -> run {
             // werewolf:state=checked+disabled
             if (checked && !enabled) {
-                return@run t.sizeElementLg / 2 - 2 * t.borderWidth + t.spacingXs / 2
+                return@run t.sizeElementLg / 2 - t.borderWidth + t.spacingXs / 2
             }
             // werewolf:state=checked+pressed
             if (checked && pressed) {
-                return@run t.sizeElementLg / 2 - 2 * t.borderWidth + t.spacingXs / 2
+                return@run t.sizeElementLg / 2 - t.borderWidth + t.spacingXs / 2
             }
             // werewolf:state=checked+hover
             if (checked && hovered) {
-                return@run t.sizeElementLg / 2 - 2 * t.borderWidth + t.spacingXs / 2
+                return@run t.sizeElementLg / 2 - t.borderWidth + t.spacingXs / 2
             }
             // werewolf:state=checked
             if (checked) {
-                return@run t.sizeElementLg / 2 - 2 * t.borderWidth + t.spacingXs / 2
+                return@run t.sizeElementLg / 2 - t.borderWidth + t.spacingXs / 2
             }
             // werewolf:state=default
-            t.spacingXs / 2
+            t.borderWidth + t.spacingXs / 2
         }
         // werewolf:size=xl
         WerewolfSwitchSize.Xl -> run {
             // werewolf:state=checked+disabled
             if (checked && !enabled) {
-                return@run t.sizeElementXl / 2 - 2 * t.borderWidth + t.spacingXs / 2
+                return@run t.sizeElementXl / 2 - t.borderWidth + t.spacingXs / 2
             }
             // werewolf:state=checked+pressed
             if (checked && pressed) {
-                return@run t.sizeElementXl / 2 - 2 * t.borderWidth + t.spacingXs / 2
+                return@run t.sizeElementXl / 2 - t.borderWidth + t.spacingXs / 2
             }
             // werewolf:state=checked+hover
             if (checked && hovered) {
-                return@run t.sizeElementXl / 2 - 2 * t.borderWidth + t.spacingXs / 2
+                return@run t.sizeElementXl / 2 - t.borderWidth + t.spacingXs / 2
             }
             // werewolf:state=checked
             if (checked) {
-                return@run t.sizeElementXl / 2 - 2 * t.borderWidth + t.spacingXs / 2
+                return@run t.sizeElementXl / 2 - t.borderWidth + t.spacingXs / 2
             }
             // werewolf:state=default
-            t.spacingXs / 2
+            t.borderWidth + t.spacingXs / 2
         }
     }
     // werewolf:property=thumb.width
@@ -388,7 +433,7 @@ fun WerewolfSwitch(
                 .width(rootWidth)
                 .height(rootHeight)
                 .werewolfShadow(rootBoxShadow, rootShape)
-                .background(animatedRootBackgroundColor, rootShape)
+                .werewolfTrackBackground(animatedRootBackgroundColor, checked && enabled, if (enabled && !checked) rootInsetShadow else null, t, rootShape)
                 .werewolfInsetShadow(rootBoxShadow, rootShape, rootBorderWidth)
                 .border(rootBorderWidth, rootBorderColor ?: Color.Transparent, rootShape)
                 .werewolfOverlay(rootOverlay ?: Color.Transparent, rootShape, rootOverlay != null)
@@ -404,8 +449,8 @@ fun WerewolfSwitch(
                         .width(thumbWidth)
                         .height(thumbHeight)
                         .offset(x = animatedThumbOffsetInlineStart)
-                        .werewolfShadow(thumbBoxShadow, thumbShape)
-                        .background(thumbColor, thumbShape),
+                        .werewolfShadow(if (enabled) thumbBoxShadow else null, thumbShape)
+                        .background(animatedThumbColor, thumbShape),
                 )
             }
         }

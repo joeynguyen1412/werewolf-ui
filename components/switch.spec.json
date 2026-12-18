@@ -105,6 +105,10 @@
     "checked+disabled",
     "invalid"
   ],
+  "stateVariants": {
+    "checked": { "thumb": "data-[state=checked]:" },
+    "disabled": { "thumb": "data-disabled:" }
+  },
   "tokens": {
     "base": {
       "root": {
@@ -121,7 +125,7 @@
         "box-shadow": "shadow-low",
         "height": { "expr": "size-element-${size} / 2 - spacing-xs" },
         "width": { "expr": "size-element-${size} / 2 - spacing-xs" },
-        "offset-inline-start": { "expr": "spacing-xs / 2" }
+        "offset-inline-start": { "expr": "border-width + spacing-xs / 2" }
       },
       "hitArea": {
         "min-height": "size-target-min",
@@ -197,7 +201,9 @@
           "box-shadow": "shadow-glow-accent"
         },
         "thumb": {
-          "offset-inline-start": { "expr": "size-element-${size} / 2 - 2 * border-width + spacing-xs / 2" }
+          "color": "color-background-knob",
+          "box-shadow": "shadow-med",
+          "offset-inline-start": { "expr": "size-element-${size} / 2 - border-width + spacing-xs / 2" }
         }
       },
       "checked+hover": {
@@ -214,7 +220,8 @@
         "root": {
           "background-color": "color-background-disabled",
           "color": "color-icon-disabled"
-        }
+        },
+        "thumb": { "color": "color-icon-disabled" }
       },
       "checked+disabled": {
         "root": {
@@ -259,7 +266,7 @@
   },
   "native": {
     "status": { "ios": "stable", "android": "stable" },
-    "deferred": { "props": ["name", "value"], "bindings": ["inset-shadow"] },
+    "deferred": { "props": ["name", "value"] },
     "a11y": {
       "ios": { "traits": [], "label": "label", "hint": "description" },
       "android": { "role": "Switch" }

@@ -60,6 +60,15 @@ test('compose: value is a nullable Float, progressSemantics names the value and 
   assert.doesNotMatch(code, /androidx\.compose\.material/);
 });
 
+test('only the bar receives the inset, recessed rail and indicator glow', () => {
+  const { swift, kotlin } = emitted();
+  for (const code of [swift, kotlin.content]) {
+    assert.equal(code.match(/trackShadow[: =]+trackInsetShadow/g)?.length, 1);
+    assert.equal(code.match(/glow[: =]+indicatorBoxShadow/g)?.length, 1);
+    assert.match(code, /inset[: =]+\(trackBorderWidth .*\) \+ \(trackPadding /);
+  }
+});
+
 test('both outputs follow the generated output rules', () => {
   const { ir, swift, kotlin } = emitted();
   assert.deepEqual(checkOutputRules(swift, ir, 'swift'), []);

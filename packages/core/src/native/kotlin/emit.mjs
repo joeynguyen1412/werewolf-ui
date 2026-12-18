@@ -121,6 +121,7 @@ const TYPES = {
   scale: 'Float',
   stroke: 'Color',
   'box-shadow': 'List<WerewolfShadowLayer>',
+  'inset-shadow': 'List<WerewolfShadowLayer>',
   'transition-duration': 'Int',
   'transition-timing-function': 'WerewolfEasing',
   width: 'Dp',
@@ -2734,6 +2735,7 @@ function emitRange(source, version) {
   body.push('val style = WerewolfSliderStyle(');
   body.push(`${indent(1)}trackColor = ${arg('track', 'background-color', 'Color.Transparent')},`);
   body.push(`${indent(1)}rangeColor = ${rangeFill},`);
+  body.push(`${indent(1)}trackShadow = ${arg('track', 'inset-shadow', 'emptyList()')},`);
   body.push(`${indent(1)}trackHeight = ${arg('track', 'height', '0.dp')},`);
   body.push(`${indent(1)}thumbColor = ${arg('thumb', 'background-color', 'Color.Transparent')},`);
   body.push(`${indent(1)}thumbBorderColor = ${arg('thumb', 'border-color', 'Color.Transparent')},`);
@@ -5229,7 +5231,10 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
     use('androidx.compose.foundation.background');
     const color = paint(model, part, 'background-color', animated);
     if (color.includes('Color.')) use('androidx.compose.ui.graphics.Color');
-    if (paintsSeat(model, part)) {
+    if (model.ir.name === 'switch' && part === 'root') {
+      use('dev.werewolfui.runtime.werewolfTrackBackground');
+      add(`werewolfTrackBackground(${color}, checked && enabled, if (enabled && !checked) rootInsetShadow else null, t, ${shape})`);
+    } else if (paintsSeat(model, part)) {
       use('dev.werewolfui.runtime.werewolfSeatBackground');
       add(`werewolfSeatBackground(${color}, ${value(part, 'background-color')} == t.colorBackgroundSeatTop, t, ${shape})`);
     } else add(`background(${color}, ${shape})`);
@@ -5717,6 +5722,11 @@ function meterLines(node, model, use, warnings) {
     `${indent(1)}diameter = ${has(model, part, 'width') ? guarded(model, part, 'width', '0.dp', use) : '0.dp'},`,
     `${indent(1)}durationMs = ${animated ? guarded(model, indicator, 'transition-duration', '0', use) : '0'},`,
     `${indent(1)}easing = ${animated ? guarded(model, indicator, 'transition-timing-function', 't.easeStandard', use) : 't.easeStandard'},`,
+    ...(node.form === 'bar' && has(model, part, 'inset-shadow') ? [
+      `${indent(1)}trackShadow = trackInsetShadow,`,
+      `${indent(1)}glow = indicatorBoxShadow,`,
+      `${indent(1)}inset = (trackBorderWidth ?: 0.dp) + (trackPadding ?: 0.dp),`,
+    ] : []),
     `${indent(1)}pulseMs = ${model.pulse ? `t.${camel(model.pulse.duration)}Ms` : '0'},`,
     ')',
   ];
@@ -6165,11 +6175,12 @@ function shapeNodeLines(node, model, use, animated = new Map()) {
     chain.push(`.offset(x = ${animated.get(`${part}\u0000offset-inline-start`) ?? value(part, 'offset-inline-start')})`);
   }
   const fillProperty = has(model, part, 'background-color') ? 'background-color' : has(model, part, 'color') ? 'color' : null;
-  const color = fillProperty ? paint(model, part, fillProperty) : 'Color.Transparent';
+  const color = fillProperty ? paint(model, part, fillProperty, model.ir.name === 'switch' ? animated : undefined) : 'Color.Transparent';
   if (color.includes('Color.')) use('androidx.compose.ui.graphics.Color');
   if (has(model, part, 'box-shadow')) {
     use('dev.werewolfui.runtime.werewolfShadow');
-    chain.push(`.werewolfShadow(${value(part, 'box-shadow')}, ${camel(part)}Shape)`);
+    const shadow = model.ir.name === 'switch' && part === 'thumb' ? 'if (enabled) thumbBoxShadow else null' : value(part, 'box-shadow');
+    chain.push(`.werewolfShadow(${shadow}, ${camel(part)}Shape)`);
   }
   chain.push(`.background(${color}, ${camel(part)}Shape)`);
   if (part === 'handle' && hasHandleLabel(model)) {

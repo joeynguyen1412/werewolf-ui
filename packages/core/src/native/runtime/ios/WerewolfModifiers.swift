@@ -415,3 +415,28 @@ extension View {
         }
     }
 }
+
+extension View {
+    public func werewolfTrackBackground<S: Shape>(_ shape: S, color: Color, heat: Bool, shadow: [WerewolfShadowLayer], theme: WerewolfTokens) -> some View {
+        background {
+            if heat {
+                shape.fill(LinearGradient(colors: [color, theme.colorAccent], startPoint: .leading, endPoint: .trailing))
+            } else {
+                shape.fill(color)
+                ForEach(Array(shadow.filter { $0.inset }.enumerated().reversed()), id: \.offset) { _, layer in
+                    GeometryReader { proxy in
+                        let box = CGRect(origin: .zero, size: proxy.size).insetBy(dx: theme.borderWidth, dy: theme.borderWidth)
+                        let margin = layer.blur * 2 + abs(layer.x) + abs(layer.y)
+                        Path { path in
+                            path.addRect(box.insetBy(dx: -margin, dy: -margin))
+                            path.addPath(shape.path(in: box.offsetBy(dx: layer.x, dy: layer.y)))
+                        }
+                        .fill(layer.color, style: FillStyle(eoFill: true))
+                        .blur(radius: layer.blur / 2)
+                        .mask(shape.path(in: box))
+                    }
+                }
+            }
+        }
+    }
+}

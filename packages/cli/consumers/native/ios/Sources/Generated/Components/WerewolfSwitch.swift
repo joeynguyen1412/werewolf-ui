@@ -300,14 +300,14 @@ private struct WerewolfSwitchRendering: View {
                     .fill(thumbColor ?? .clear)
                     .applying(thumbWidth) { $0.frame(width: $1) }
                     .applying(thumbHeight) { $0.frame(height: $1) }
-                    .applying(thumbBoxShadow) { $0.applyingShadows($1) }
+                    .applying(isEnabled ? thumbBoxShadow : nil) { $0.applyingShadows($1) }
                     .applying(thumbOffsetInlineStart) { $0.offset(x: layoutDirection == .rightToLeft ? -$1 : $1) }
             }
             .applying(rootColor) { $0.foregroundStyle($1) }
-            .applying(rootWidth) { $0.frame(width: $1) }
+            .applying(rootWidth) { $0.frame(width: $1, alignment: .leading) }
             .applying(rootHeight) { $0.frame(height: $1) }
             .applying(rootBoxShadow) { $0.werewolfInsetShadow($1, in: rootShape, edge: rootBorderWidth ?? 0) }
-            .background(rootShape.fill(rootBackgroundColor ?? .clear))
+            .werewolfTrackBackground(rootShape, color: rootBackgroundColor ?? .clear, heat: checked && isEnabled, shadow: isEnabled && !checked ? rootInsetShadow ?? [] : [], theme: t)
             .overlay(rootShape.strokeBorder(rootBorderColor ?? .clear, lineWidth: rootBorderWidth ?? 0))
             .werewolfOverlay(rootOverlay ?? .clear, in: rootShape, active: rootOverlay != nil)
             .applying(rootBoxShadow) { $0.applyingShadows($1) }
@@ -437,6 +437,11 @@ private struct WerewolfSwitchRendering: View {
         }
     }
 
+    private var rootInsetShadow: [WerewolfShadowLayer]? {
+        // werewolf:property=root.inset-shadow
+        return t.shadowInset
+    }
+
     private var rootOutlineColor: Color? {
         // werewolf:property=root.outline-color
         // werewolf:state=focus-visible
@@ -530,11 +535,49 @@ private struct WerewolfSwitchRendering: View {
 
     private var thumbBoxShadow: [WerewolfShadowLayer]? {
         // werewolf:property=thumb.box-shadow
+        // werewolf:state=checked+disabled
+        if checked && !isEnabled {
+            return t.shadowLow
+        }
+        // werewolf:state=checked+pressed
+        if checked && isPressed {
+            return t.shadowMed
+        }
+        // werewolf:state=checked+hover
+        if checked && isHovered {
+            return t.shadowMed
+        }
+        // werewolf:state=checked
+        if checked {
+            return t.shadowMed
+        }
+        // werewolf:state=default
         return t.shadowLow
     }
 
     private var thumbColor: Color? {
         // werewolf:property=thumb.color
+        // werewolf:state=checked+disabled
+        if checked && !isEnabled {
+            return t.colorIconDisabled
+        }
+        // werewolf:state=checked+pressed
+        if checked && isPressed {
+            return t.colorBackgroundKnob
+        }
+        // werewolf:state=checked+hover
+        if checked && isHovered {
+            return t.colorBackgroundKnob
+        }
+        // werewolf:state=disabled
+        if !isEnabled {
+            return t.colorIconDisabled
+        }
+        // werewolf:state=checked
+        if checked {
+            return t.colorBackgroundKnob
+        }
+        // werewolf:state=default
         return t.colorTextTertiary
     }
 
@@ -560,62 +603,62 @@ private struct WerewolfSwitchRendering: View {
         case .md:
             // werewolf:state=checked+disabled
             if checked && !isEnabled {
-                return t.sizeElementMd / 2 - 2 * t.borderWidth + t.spacingXs / 2
+                return t.sizeElementMd / 2 - t.borderWidth + t.spacingXs / 2
             }
             // werewolf:state=checked+pressed
             if checked && isPressed {
-                return t.sizeElementMd / 2 - 2 * t.borderWidth + t.spacingXs / 2
+                return t.sizeElementMd / 2 - t.borderWidth + t.spacingXs / 2
             }
             // werewolf:state=checked+hover
             if checked && isHovered {
-                return t.sizeElementMd / 2 - 2 * t.borderWidth + t.spacingXs / 2
+                return t.sizeElementMd / 2 - t.borderWidth + t.spacingXs / 2
             }
             // werewolf:state=checked
             if checked {
-                return t.sizeElementMd / 2 - 2 * t.borderWidth + t.spacingXs / 2
+                return t.sizeElementMd / 2 - t.borderWidth + t.spacingXs / 2
             }
             // werewolf:state=default
-            return t.spacingXs / 2
+            return t.borderWidth + t.spacingXs / 2
         // werewolf:size=lg
         case .lg:
             // werewolf:state=checked+disabled
             if checked && !isEnabled {
-                return t.sizeElementLg / 2 - 2 * t.borderWidth + t.spacingXs / 2
+                return t.sizeElementLg / 2 - t.borderWidth + t.spacingXs / 2
             }
             // werewolf:state=checked+pressed
             if checked && isPressed {
-                return t.sizeElementLg / 2 - 2 * t.borderWidth + t.spacingXs / 2
+                return t.sizeElementLg / 2 - t.borderWidth + t.spacingXs / 2
             }
             // werewolf:state=checked+hover
             if checked && isHovered {
-                return t.sizeElementLg / 2 - 2 * t.borderWidth + t.spacingXs / 2
+                return t.sizeElementLg / 2 - t.borderWidth + t.spacingXs / 2
             }
             // werewolf:state=checked
             if checked {
-                return t.sizeElementLg / 2 - 2 * t.borderWidth + t.spacingXs / 2
+                return t.sizeElementLg / 2 - t.borderWidth + t.spacingXs / 2
             }
             // werewolf:state=default
-            return t.spacingXs / 2
+            return t.borderWidth + t.spacingXs / 2
         // werewolf:size=xl
         case .xl:
             // werewolf:state=checked+disabled
             if checked && !isEnabled {
-                return t.sizeElementXl / 2 - 2 * t.borderWidth + t.spacingXs / 2
+                return t.sizeElementXl / 2 - t.borderWidth + t.spacingXs / 2
             }
             // werewolf:state=checked+pressed
             if checked && isPressed {
-                return t.sizeElementXl / 2 - 2 * t.borderWidth + t.spacingXs / 2
+                return t.sizeElementXl / 2 - t.borderWidth + t.spacingXs / 2
             }
             // werewolf:state=checked+hover
             if checked && isHovered {
-                return t.sizeElementXl / 2 - 2 * t.borderWidth + t.spacingXs / 2
+                return t.sizeElementXl / 2 - t.borderWidth + t.spacingXs / 2
             }
             // werewolf:state=checked
             if checked {
-                return t.sizeElementXl / 2 - 2 * t.borderWidth + t.spacingXs / 2
+                return t.sizeElementXl / 2 - t.borderWidth + t.spacingXs / 2
             }
             // werewolf:state=default
-            return t.spacingXs / 2
+            return t.borderWidth + t.spacingXs / 2
         }
     }
 

@@ -46,6 +46,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.dropShadow
+import androidx.compose.ui.draw.innerShadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -593,4 +594,18 @@ fun Modifier.werewolfSlidingMark(slide: WerewolfMarkSlide?, key: String, duratio
             placeable.place(shift.value.roundToInt(), 0)
         }
     }
+}
+
+fun Modifier.werewolfTrackBackground(color: Color, heat: Boolean, shadow: List<WerewolfShadowLayer>?, tokens: WerewolfTokens, shape: Shape): Modifier {
+    if (heat) return background(Brush.horizontalGradient(listOf(color, tokens.colorAccent)), shape)
+    var result = background(color, shape)
+    for (layer in shadow.orEmpty()) {
+        if (layer.inset) result = result.innerShadow(shape, Shadow(
+            radius = layer.blur,
+            color = layer.color,
+            spread = layer.spread,
+            offset = DpOffset(layer.x, layer.y),
+        ))
+    }
+    return result
 }

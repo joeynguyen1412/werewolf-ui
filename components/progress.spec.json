@@ -292,11 +292,6 @@
       "ios": "stable",
       "android": "stable"
     },
-    "deferred": {
-      "bindings": [
-        "inset-shadow"
-      ]
-    },
     "a11y": {
       "ios": {
         "traits": [],

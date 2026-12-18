@@ -557,7 +557,8 @@ export function classFor({
       : stateAttribute
       ? `${part === "root" || PART_VARIANT[part] !== "" || STATE_OWNER_PARTS.has(part) ? "" : "in-"}${stateAttribute}:`
       : states.map((s) => `${WRAPPER_PARTS.has(part) && !SELF_STATES.has(s) ? "has-" : ""}${STATE_VARIANT[s]}`).join("")
-  return `${motion}${stateVariant}${PART_VARIANT[part]}${utilityFor(property, token)}`
+  const paint = part === "thumb" && property === "color" && token === "color-background-knob" ? "background-color" : property
+  return `${motion}${stateVariant}${PART_VARIANT[part]}${utilityFor(paint, token)}`
 }
 
 const flatten = (

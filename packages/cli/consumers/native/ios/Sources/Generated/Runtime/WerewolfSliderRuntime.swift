@@ -16,6 +16,7 @@ struct WerewolfSliderBubbleStyle {
 struct WerewolfSliderStyle {
     var trackColor: Color
     var rangeColor: Color
+    var trackShadow: [WerewolfShadowLayer]
     var trackHeight: CGFloat
     var thumbColor: Color
     var thumbBorderColor: Color
@@ -123,14 +124,16 @@ struct WerewolfSliderControl: View {
 
     private func content(width: CGFloat) -> some View {
         let thumbCenter = center(in: width)
+        let inset = t.borderWidth + t.spacing2xs
         return VStack(alignment: .leading, spacing: 0) {
             ZStack(alignment: .leading) {
-                Capsule()
-                    .fill(style.trackColor)
+                Color.clear
                     .frame(height: style.trackHeight)
-                Capsule()
-                    .fill(style.rangeColor)
-                    .frame(width: thumbCenter, height: style.trackHeight)
+                    .werewolfTrackBackground(Capsule(), color: style.trackColor, heat: false, shadow: style.trackShadow, theme: t)
+                Color.clear
+                    .frame(width: max(0, thumbCenter - inset), height: max(0, style.trackHeight - 2 * inset))
+                    .werewolfTrackBackground(Capsule(), color: style.rangeColor, heat: isEnabled, shadow: [], theme: t)
+                    .padding(.leading, inset)
                     .animation(glide, value: value)
                 thumb
                     .padding(.leading, thumbCenter - style.thumbWidth / 2)
@@ -167,7 +170,7 @@ struct WerewolfSliderControl: View {
     }
 
     private var thumb: some View {
-        let shape = RoundedRectangle(cornerRadius: style.thumbRadius, theme: t)
+        let shape = Circle()
         return shape
             .fill(style.thumbColor)
             .overlay(shape.strokeBorder(style.thumbBorderColor, lineWidth: style.thumbBorderWidth))
