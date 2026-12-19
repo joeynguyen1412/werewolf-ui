@@ -2653,6 +2653,40 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "tree",
+      "type": "registry:ui",
+      "title": "Tree",
+      "description": "Nested items that open and close, such as a file tree or an outline. Arrow keys move and open branches, typing jumps to a name. Selection: none, single or multiple with Shift ranges, or check boxes that cascade to children. Sizes: sm, md.",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [
+        "@tabler/icons-vue@^3.60.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/vue/ui/tree/Tree.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/tree/TreeBranch.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/tree/TreeItem.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/tree/index.ts",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }
