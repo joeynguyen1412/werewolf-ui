@@ -197,7 +197,6 @@ final class WerewolfLayerCenter: ObservableObject {
 
     struct TooltipEntry: Identifiable {
         let id: UUID
-        var anchor: CGRect
         var side: WerewolfOverlaySide
         var align: WerewolfOverlayAlign
         var closing: Bool
@@ -232,12 +231,11 @@ final class WerewolfLayerCenter: ObservableObject {
 
     func showTooltip(
         id: UUID,
-        anchor: CGRect,
         side: WerewolfOverlaySide,
         align: WerewolfOverlayAlign,
         content: @escaping () -> AnyView
     ) {
-        tooltip = TooltipEntry(id: id, anchor: anchor, side: side, align: align, closing: false, content: content)
+        tooltip = TooltipEntry(id: id, side: side, align: align, closing: false, content: content)
     }
 
     func hideTooltip(id: UUID, after delay: TimeInterval) {
@@ -285,22 +283,22 @@ private struct WerewolfDialogLayer: View {
                 .accessibilityHidden(!entry.dismissOnScrim)
                 .accessibilityLabel(entry.dismissLabel)
                 .accessibilityAddTraits(.isButton)
-            live.view
-                .frame(maxWidth: theme.sizePanelLg)
-                .padding(.horizontal, theme.spacingLg)
-                .modifier(WerewolfLayerAppearance(surface: .dialog, shown: shown))
-                .accessibilityElement(children: .contain)
-                .accessibilityLabel(live.title)
-                .accessibilityAddTraits(.isModal)
-                .accessibilityAction(.escape) { entry.dismiss() }
+            ViewThatFits(in: .vertical) {
+                live.view
+                ScrollView(.vertical) {
+                    live.view
+                }
+            }
+            .frame(maxWidth: theme.sizePanelLg)
+            .padding(theme.spacingLg)
+            .modifier(WerewolfLayerAppearance(surface: .dialog, shown: shown))
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(live.title)
+            .accessibilityAddTraits(.isModal)
+            .accessibilityAction(.escape) { entry.dismiss() }
         }
         .onAppear { appeared = true }
     }
-}
-
-private struct WerewolfSafeInsetsKey: PreferenceKey {
-    static let defaultValue: EdgeInsets = EdgeInsets()
-    static func reduce(value: inout EdgeInsets, nextValue: () -> EdgeInsets) { value = nextValue() }
 }
 
 private enum WerewolfTooltipTiming {
@@ -403,36 +401,65 @@ enum WerewolfAnchorPlacement {
     }
 }
 
+private struct WerewolfTooltipLayout: Layout {
+    let anchor: CGRect
+    let side: WerewolfOverlaySide
+    let align: WerewolfOverlayAlign
+    let sideOffset: CGFloat
+    let edgePadding: CGFloat
+    let maxWidth: CGFloat
+    let isRtl: Bool
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        proposal.replacingUnspecifiedDimensions()
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard let subview = subviews.first else { return }
+        let clampedMaxWidth = min(maxWidth, max(0, bounds.width - edgePadding * 2))
+        let subProposal = ProposedViewSize(width: clampedMaxWidth, height: nil)
+        let surfaceSize = subview.sizeThatFits(subProposal)
+        // `anchor` comes from proxy[anchor], which is already relative to this layout's origin.
+        let origin = WerewolfAnchorPlacement.origin(
+            anchor: anchor,
+            surface: surfaceSize,
+            container: bounds.size,
+            safeInsets: EdgeInsets(),
+            side: side,
+            align: align,
+            sideOffset: sideOffset,
+            edgePadding: edgePadding,
+            isRtl: isRtl
+        )
+        subview.place(
+            at: CGPoint(x: bounds.minX + origin.x, y: bounds.minY + origin.y),
+            anchor: .topLeading,
+            proposal: subProposal
+        )
+    }
+}
+
 private struct WerewolfTooltipOverlay: View {
     @Environment(\.werewolfTheme) private var theme
     @Environment(\.layoutDirection) private var layoutDirection
     @State private var appeared = false
-    @State private var surfaceSize: CGSize = .zero
     let entry: WerewolfLayerCenter.TooltipEntry
-    let hostSize: CGSize
-    let safeInsets: EdgeInsets
+    let anchor: CGRect
 
     private var shown: Bool { appeared && !entry.closing }
 
     var body: some View {
-        let origin = WerewolfAnchorPlacement.origin(
-            anchor: entry.anchor,
-            surface: surfaceSize,
-            container: hostSize,
-            safeInsets: safeInsets,
+        WerewolfTooltipLayout(
+            anchor: anchor,
             side: entry.side,
             align: entry.align,
             sideOffset: theme.spacingXs,
             edgePadding: theme.spacingSm,
+            maxWidth: theme.sizePanelSm,
             isRtl: layoutDirection == .rightToLeft
-        )
-        ZStack(alignment: .topLeading) {
-            Color.clear
+        ) {
             entry.content()
-                .frame(maxWidth: theme.sizePanelSm)
-                .werewolfMeasure($surfaceSize)
                 .modifier(WerewolfLayerAppearance(surface: .tooltip, shown: shown))
-                .offset(x: origin.x, y: origin.y)
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
@@ -445,8 +472,6 @@ public struct WerewolfLayerHost<Content: View>: View {
     @StateObject private var center = WerewolfLayerCenter()
     @StateObject private var toaster = WerewolfToaster()
     @State private var reportedInset: CGFloat = 0
-    @State private var hostSize: CGSize = .zero
-    @State private var safeInsets: EdgeInsets = EdgeInsets()
     private let content: Content
 
     public init(@ViewBuilder content: () -> Content) {
@@ -466,22 +491,19 @@ public struct WerewolfLayerHost<Content: View>: View {
             }
             WerewolfToastStack(toaster: toaster, bottomInset: resolvedBottomInset)
                 .zIndex(Double(WerewolfLayerOrder.toast))
-            if let tip = center.tooltip {
-                WerewolfTooltipOverlay(entry: tip, hostSize: hostSize, safeInsets: safeInsets)
-                    .zIndex(Double(WerewolfLayerOrder.tooltip))
-                    .id(tip.id)
-            }
         }
-        .coordinateSpace(name: "werewolfLayerHost")
-        .background(
+        // Resolve tooltip bounds through anchorPreference so placement is exact on the first frame.
+        .overlayPreferenceValue(WerewolfTooltipAnchorKey.self) { anchors in
             GeometryReader { proxy in
-                Color.clear
-                    .preference(key: WerewolfSizeKey.self, value: proxy.size)
-                    .preference(key: WerewolfSafeInsetsKey.self, value: proxy.safeAreaInsets)
+                if let tip = center.tooltip, let anchor = anchors[tip.id] {
+                    WerewolfTooltipOverlay(entry: tip, anchor: proxy[anchor])
+                        .id(tip.id)
+                }
             }
-        )
-        .onPreferenceChange(WerewolfSizeKey.self) { hostSize = $0 }
-        .onPreferenceChange(WerewolfSafeInsetsKey.self) { safeInsets = $0 }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+            .zIndex(Double(WerewolfLayerOrder.tooltip))
+        }
         .environment(\.werewolfLayerCenter, center)
         .environment(\.werewolfToaster, toaster)
     }
@@ -635,8 +657,15 @@ private struct WerewolfSystemPopover<Surface: View>: ViewModifier {
             attachmentAnchor: .rect(.bounds),
             arrowEdge: side.arrowEdge(layoutDirection: layoutDirection)
         ) {
-            surface()
-                .frame(idealWidth: theme.sizePanelPopover)
+            if #available(iOS 16.4, *) {
+                surface()
+                    .frame(idealWidth: theme.sizePanelPopover)
+                    .presentationCompactAdaptation(.popover)
+                    .presentationBackground(theme.colorBackgroundRaised)
+            } else {
+                surface()
+                    .frame(idealWidth: theme.sizePanelPopover)
+            }
         }
     }
 }
@@ -701,15 +730,17 @@ extension View {
     }
 }
 
-private struct WerewolfAnchorKey: PreferenceKey {
-    static let defaultValue: CGRect = .zero
-    static func reduce(value: inout CGRect, nextValue: () -> CGRect) { value = nextValue() }
+private struct WerewolfTooltipAnchorKey: PreferenceKey {
+    static let defaultValue: [UUID: Anchor<CGRect>] = [:]
+    static func reduce(value: inout [UUID: Anchor<CGRect>], nextValue: () -> [UUID: Anchor<CGRect>]) {
+        value.merge(nextValue()) { _, next in next }
+    }
 }
 
 private struct WerewolfTipModifier<Bubble: View>: ViewModifier {
     @Environment(\.werewolfLayerCenter) private var center
     @Environment(\.werewolfTheme) private var theme
-    @State private var anchor: CGRect = .zero
+    @State private var tipID = UUID()
     @State private var entryID: UUID?
     @State private var hoverTask: DispatchWorkItem?
     @State private var hovered = false
@@ -726,17 +757,10 @@ private struct WerewolfTipModifier<Bubble: View>: ViewModifier {
     }
 
     func body(content view: Content) -> some View {
+        let id = tipID
         view
             .accessibilityHint(disabled ? "" : content)
-            .background(
-                GeometryReader { proxy in
-                    Color.clear.preference(key: WerewolfAnchorKey.self, value: proxy.frame(in: .named("werewolfLayerHost")))
-                }
-            )
-            .onPreferenceChange(WerewolfAnchorKey.self) { rect in
-                anchor = rect
-                if effectiveOpen { sync() }
-            }
+            .anchorPreference(key: WerewolfTooltipAnchorKey.self, value: .bounds) { [id: $0] }
             .onHover { entering in
                 hoverTask?.cancel()
                 hoverTask = nil
@@ -779,9 +803,8 @@ private struct WerewolfTipModifier<Bubble: View>: ViewModifier {
     private func sync() {
         guard let center else { return }
         if effectiveOpen {
-            let id = entryID ?? UUID()
-            entryID = id
-            center.showTooltip(id: id, anchor: anchor, side: side, align: align) {
+            entryID = tipID
+            center.showTooltip(id: tipID, side: side, align: align) {
                 AnyView(bubble())
             }
         } else {

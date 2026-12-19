@@ -5174,6 +5174,9 @@ function emitNode(writer, model, node, isRoot, unwrapped = new Set(), stretched 
         return;
       }
       if (!node.slot) throw new Error(`${model.ir.name}: a ${node.kind} node needs a slot.`);
+      if (model.present?.layer === 'dialog' && node.kind === 'slot' && node.slot === 'content') {
+        modifiers.push('.frame(maxWidth: .infinity, alignment: .leading)');
+      }
       const prop = model.ir.props?.[node.slot];
       if (prop?.type === 'node' && !unwrapped.has(node.slot)) {
         const fallback = typeof prop.default === 'string' ? prop.default : null;
@@ -5709,8 +5712,12 @@ function emitBox(writer, model, node, part, modifiers, unwrapped = new Set()) {
   const stack = { horizontal: 'HStack', vertical: 'VStack', overlay: 'ZStack' }[axis];
   const args = [];
   const align = node.align ?? 'center';
-  if (axis === 'horizontal') args.push(`alignment: ${VERTICAL[align]}`);
-  if (axis === 'vertical') args.push(`alignment: ${HORIZONTAL[align]}`);
+  const horizontalAlign = model.ir.name === 'toast' && node === model.ir.structure?.root ? 'description == nil ? .center : .top' : VERTICAL[align];
+  if (axis === 'horizontal') args.push(`alignment: ${horizontalAlign}`);
+  if (axis === 'vertical') {
+    const verticalAlign = model.present?.layer === 'dialog' && align === 'stretch' ? '.leading' : HORIZONTAL[align];
+    args.push(`alignment: ${verticalAlign}`);
+  }
   if (axis === 'overlay') args.push(`alignment: ${node.align === 'end' ? '.bottom' : offsetInside(node, model) ? '.leading' : '.center'}`);
   const gapProperty = axis === 'horizontal' && part && has(model, part, 'column-gap') ? 'column-gap' : 'gap';
   if (axis !== 'overlay' && part && has(model, part, gapProperty)) args.push(`spacing: ${value(part, gapProperty)} ?? 0`);
@@ -5733,7 +5740,7 @@ function emitBox(writer, model, node, part, modifiers, unwrapped = new Set()) {
         // A flush spacer and the node before it share a stack with no spacing, so the row's gap only comes before a
         // later child that shows: with none, the row ends at this node. Without fixedSize the nested stack keeps the
         // height of its first measure, so wrapping text at large type sizes ends in an ellipsis.
-        writer.block(`HStack(alignment: ${VERTICAL[align]}, spacing: 0) {`, () => {
+        writer.block(`HStack(alignment: ${horizontalAlign}, spacing: 0) {`, () => {
           emitChild(writer, model, child, { leading, unwrapped });
           writer.line('Spacer(minLength: 0)');
         });

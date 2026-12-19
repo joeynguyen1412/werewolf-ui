@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.TextUnit
 import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfContentColor
 import dev.werewolfui.runtime.LocalWerewolfFonts
+import dev.werewolfui.runtime.LocalWerewolfTextStyle
 import dev.werewolfui.runtime.WerewolfFontRole
 import dev.werewolfui.runtime.WerewolfLayer
 import dev.werewolfui.runtime.WerewolfPresent
@@ -100,10 +101,15 @@ fun WerewolfAlertDialog(
         // werewolf:property=footer.gap
         val footerGap = t.spacingSm
         val contentShape = werewolfCornerShape(contentBorderRadius)
-        CompositionLocalProvider(LocalWerewolfContentColor provides contentColor) {
+        val rootTextStyle = LocalWerewolfTextStyle.current.copy(
+            fontFamily = LocalWerewolfFonts.current.resolve(when (contentFontFamily) {     t.fontFamilySans -> WerewolfFontRole.Sans     else -> WerewolfFontRole.Mono }),
+        )
+        CompositionLocalProvider(
+            LocalWerewolfContentColor provides contentColor,
+            LocalWerewolfTextStyle provides rootTextStyle,
+        ) {
             Column(
                 modifier = modifier
-                    .fillMaxWidth()
                     .fillMaxWidth()
                     .werewolfShadow(contentBoxShadow, contentShape)
                     .background(contentBackgroundColor, contentShape)
@@ -111,7 +117,7 @@ fun WerewolfAlertDialog(
                     .border(contentBorderWidth, contentBorderColor, contentShape)
                     .padding(contentPadding),
                 verticalArrangement = Arrangement.spacedBy(contentGap, Alignment.CenterVertically),
-                horizontalAlignment = Alignment.CenterHorizontally,
+                horizontalAlignment = Alignment.Start,
             ) {
                 if (media != null) {
                     Box(
@@ -146,7 +152,7 @@ fun WerewolfAlertDialog(
                 }
                 Column(
                     verticalArrangement = Arrangement.spacedBy(footerGap, Alignment.CenterVertically),
-                    horizontalAlignment = Alignment.CenterHorizontally,
+                    horizontalAlignment = Alignment.Start,
                 ) {
                     action()
                     Box(

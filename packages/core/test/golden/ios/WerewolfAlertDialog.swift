@@ -53,7 +53,7 @@ private struct WerewolfAlertDialogRendering<ActionContent: View, CancelContent: 
     let cancel: CancelContent
 
     var body: some View {
-        VStack(alignment: .center, spacing: contentGap ?? 0) {
+        VStack(alignment: .leading, spacing: contentGap ?? 0) {
             if let media {
                 media
                     .accessibilityHidden(true)
@@ -67,7 +67,7 @@ private struct WerewolfAlertDialogRendering<ActionContent: View, CancelContent: 
                     .applying(descriptionColor) { $0.foregroundStyle($1) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            VStack(alignment: .center, spacing: footerGap ?? 0) {
+            VStack(alignment: .leading, spacing: footerGap ?? 0) {
                 action
                 cancel
                     .accessibilityFocused($initialFocus)

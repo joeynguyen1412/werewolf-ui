@@ -194,6 +194,7 @@ private struct WerewolfToastCard: View {
     @Environment(\.werewolfStrings) private var strings
     @State private var appeared = false
     @State private var drag: CGFloat = 0
+    @GestureState private var isDragging = false
     let item: WerewolfToastItem
     let surface: ((WerewolfToastItem, @escaping () -> Void) -> AnyView)?
     let depth: Int
@@ -210,8 +211,28 @@ private struct WerewolfToastCard: View {
         }
     }
 
+    private var statusIcon: (image: Image, color: Color)? {
+        switch item.variant {
+        case .neutral: return nil
+        case .success: return (icons.circleCheck, theme.colorTextSuccess)
+        case .danger: return (icons.alertCircle, theme.colorTextDanger)
+        case .warning: return (icons.alertTriangle, theme.colorTextWarning)
+        case .info: return (icons.infoCircle, theme.colorTextInfo)
+        }
+    }
+
     private var builtIn: some View {
-        HStack(alignment: .top, spacing: theme.spacingSm) {
+        let shape = WerewolfRoundedRectangle(cornerRadius: theme.radiusContainer, theme: theme)
+        let rowAlignment: VerticalAlignment = item.description == nil ? .center : .top
+        return HStack(alignment: rowAlignment, spacing: theme.spacingMd) {
+            if let statusIcon {
+                statusIcon.image
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: theme.sizeIconMd, height: theme.sizeIconMd)
+                    .foregroundStyle(statusIcon.color)
+                    .accessibilityHidden(true)
+            }
             VStack(alignment: .leading, spacing: theme.spacingXs) {
                 Text(item.title)
                     .werewolfFont(.sans, size: theme.fontSizeSm, weight: .medium)
@@ -222,26 +243,46 @@ private struct WerewolfToastCard: View {
                         .foregroundStyle(theme.colorTextSecondary)
                 }
                 if let label = item.actionLabel, let action = item.action {
-                    Button(label) {
+                    let actionShape = WerewolfRoundedRectangle(cornerRadius: theme.radiusElement, theme: theme)
+                    Button {
                         action()
                         dismiss()
+                    } label: {
+                        Text(label)
+                            .werewolfFont(.sans, size: theme.fontSizeSm, weight: .medium)
+                            .foregroundStyle(theme.colorTextPrimary)
+                            .padding(.horizontal, theme.spacingMd)
+                            .padding(.vertical, theme.spacing2xs)
+                            .frame(minHeight: theme.sizeElementSm)
+                            .werewolfInsetShadow(theme.shadowSeat, in: actionShape, edge: theme.borderWidth)
+                            .werewolfSeatBackground(actionShape, color: theme.colorBackgroundSeatTop, seated: true, theme: theme)
+                            .modifier(WerewolfToastOuterShadow(layers: theme.shadowSeat))
                     }
-                    .werewolfFont(.sans, size: theme.fontSizeSm, weight: .medium)
-                    .foregroundStyle(theme.colorTextPrimary)
+                    .buttonStyle(.plain)
                     .werewolfHitArea()
                 }
             }
-            Spacer(minLength: 0)
+            .frame(maxWidth: .infinity, alignment: .leading)
             if item.dismissible {
-                Button(action: dismiss) { icons.x.foregroundStyle(theme.colorIconSecondary) }
-                    .accessibilityLabel(strings.dismiss)
-                    .werewolfHitArea()
+                Button(action: dismiss) {
+                    icons.x
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: theme.sizeIconMd, height: theme.sizeIconMd)
+                        .foregroundStyle(theme.colorIconSecondary)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(strings.dismiss)
+                .werewolfHitArea()
             }
         }
-        .padding(theme.spacingLg)
+        .padding(.horizontal, theme.spacingLg)
+        .padding(.vertical, theme.spacingMd)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(WerewolfRoundedRectangle(cornerRadius: theme.radiusContainer, theme: theme).fill(theme.colorBackgroundRaised))
-        .overlay(WerewolfRoundedRectangle(cornerRadius: theme.radiusContainer, theme: theme).strokeBorder(theme.colorBorder, lineWidth: theme.borderWidth))
+        .werewolfInsetShadow(theme.shadowMed, in: shape, edge: theme.borderWidth)
+        .background(shape.fill(theme.colorBackgroundRaised))
+        .overlay(shape.strokeBorder(theme.colorBorder, lineWidth: theme.borderWidth))
+        .modifier(WerewolfToastOuterShadow(layers: theme.shadowMed))
     }
 
     var body: some View {
@@ -253,17 +294,32 @@ private struct WerewolfToastCard: View {
         .modifier(WerewolfLayerAppearance(surface: .toast, shown: shown))
         .gesture(
             DragGesture()
+                .updating($isDragging) { _, state, _ in state = true }
                 .onChanged { value in
-                    touching = true
                     drag = max(0, value.translation.height)
                 }
                 .onEnded { value in
-                    touching = false
                     if value.translation.height > theme.sizeTargetMin { dismiss() } else { drag = 0 }
                 }
         )
-        .accessibilityElement(children: .combine)
+        .onChange(of: isDragging) { active in
+            touching = active
+            if !active && !item.closing { drag = 0 }
+        }
+        .accessibilityElement(children: .contain)
         .accessibilityAction(.escape) { dismiss() }
         .onAppear { appeared = true }
+    }
+}
+
+private struct WerewolfToastOuterShadow: ViewModifier {
+    let layers: [WerewolfShadowLayer]
+
+    func body(content: Content) -> some View {
+        let outer = layers.filter { !$0.inset }
+        guard !outer.isEmpty else { return AnyView(content) }
+        return outer.reduce(AnyView(content.compositingGroup())) { view, layer in
+            AnyView(view.shadow(color: layer.color, radius: layer.blur / 2, x: layer.x, y: layer.y))
+        }
     }
 }

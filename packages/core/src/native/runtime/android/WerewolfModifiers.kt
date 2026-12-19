@@ -68,6 +68,7 @@ import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.drawscope.translate
@@ -164,6 +165,22 @@ fun Modifier.werewolfInsetShadow(layers: List<WerewolfShadowLayer>?, shape: Shap
 }
 
 private fun softRadius(cssBlurPx: Float): Float = ((cssBlurPx / 2f - 0.5f) / 0.57735f).coerceAtLeast(0.5f)
+
+fun Modifier.werewolfTopBorder(width: Dp, color: Color, shape: Shape, topRadius: Dp): Modifier = drawBehind {
+    val edge = width.toPx()
+    val radiusPx = topRadius.toPx()
+    if (radiusPx <= 0f) {
+        drawRect(color = color, topLeft = Offset(0f, 0f), size = Size(size.width, edge))
+    } else {
+        val outline = shape.createOutline(size, layoutDirection, this)
+        val clip = Path().apply { addOutline(outline) }
+        clipPath(clip) {
+            clipRect(left = 0f, top = 0f, right = size.width, bottom = minOf(size.height, radiusPx)) {
+                drawOutline(outline, color = color, style = Stroke(width = edge * 2f))
+            }
+        }
+    }
+}
 
 fun Modifier.werewolfSeatBackground(color: Color, seated: Boolean, tokens: WerewolfTokens, shape: Shape): Modifier =
     if (seated) background(Brush.verticalGradient(listOf(color, tokens.colorBackgroundSeatBottom)), shape) else background(color, shape)

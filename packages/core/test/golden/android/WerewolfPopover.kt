@@ -17,6 +17,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfContentColor
+import dev.werewolfui.runtime.LocalWerewolfFonts
+import dev.werewolfui.runtime.LocalWerewolfTextStyle
+import dev.werewolfui.runtime.WerewolfFontRole
 import dev.werewolfui.runtime.WerewolfOverlayAlign
 import dev.werewolfui.runtime.WerewolfOverlaySide
 import dev.werewolfui.runtime.WerewolfPopoverAnchor
@@ -68,10 +71,16 @@ fun WerewolfPopover(
         // werewolf:property=content.padding-inline
         val contentPaddingInline = t.spacingLg
         val contentShape = werewolfCornerShape(contentBorderRadius)
-        CompositionLocalProvider(LocalWerewolfContentColor provides contentColor) {
+        val rootTextStyle = LocalWerewolfTextStyle.current.copy(
+            fontFamily = LocalWerewolfFonts.current.resolve(when (contentFontFamily) {     t.fontFamilySans -> WerewolfFontRole.Sans     else -> WerewolfFontRole.Mono }),
+            fontSize = contentFontSize,
+        )
+        CompositionLocalProvider(
+            LocalWerewolfContentColor provides contentColor,
+            LocalWerewolfTextStyle provides rootTextStyle,
+        ) {
             Column(
                 modifier = Modifier
-                    .fillMaxWidth()
                     .fillMaxWidth()
                     .werewolfShadow(contentBoxShadow, contentShape)
                     .background(contentBackgroundColor, contentShape)

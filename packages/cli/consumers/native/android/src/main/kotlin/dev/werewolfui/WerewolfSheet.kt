@@ -18,9 +18,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -44,6 +41,7 @@ import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFontWeight
 import dev.werewolfui.runtime.werewolfInsetShadow
 import dev.werewolfui.runtime.werewolfShadow
+import dev.werewolfui.runtime.werewolfTopBorder
 import dev.werewolfui.tokens.WerewolfShadowLayer
 
 enum class WerewolfSheetSize {
@@ -136,19 +134,22 @@ fun WerewolfSheet(
         val footerGap = t.spacingSm
         val contentShape = werewolfCornerShape(topStart = (contentBorderTopRadius ?: 0.dp), topEnd = (contentBorderTopRadius ?: 0.dp), bottomEnd = 0.dp, bottomStart = 0.dp)
         val handleShape = CircleShape
-        CompositionLocalProvider(LocalWerewolfContentColor provides contentColor) {
+        val rootTextStyle = LocalWerewolfTextStyle.current.copy(
+            fontFamily = LocalWerewolfFonts.current.resolve(when (contentFontFamily) {     t.fontFamilySans -> WerewolfFontRole.Sans     else -> WerewolfFontRole.Mono }),
+        )
+        CompositionLocalProvider(
+            LocalWerewolfContentColor provides contentColor,
+            LocalWerewolfTextStyle provides rootTextStyle,
+        ) {
             Column(
                 modifier = modifier
                     .fillMaxWidth()
                     .werewolfShadow(contentBoxShadow, contentShape)
                     .background(contentBackgroundColor, contentShape)
                     .werewolfInsetShadow(contentBoxShadow, contentShape)
-                    .drawBehind {
-                        val edge = contentBorderTopWidth.toPx()
-                        drawRect(color = contentBorderColor, topLeft = Offset(0f, 0f), size = Size(this.size.width, edge))
-                    }
+                    .werewolfTopBorder(contentBorderTopWidth, contentBorderColor, contentShape, (contentBorderTopRadius ?: 0.dp))
                     .padding(contentPadding),
-                verticalArrangement = Arrangement.spacedBy(contentGap, Alignment.CenterVertically),
+                verticalArrangement = Arrangement.spacedBy(contentGap, Alignment.Top),
                 horizontalAlignment = Alignment.Start,
             ) {
                 if (swipeToDismiss) {
@@ -168,7 +169,7 @@ fun WerewolfSheet(
                     }
                 }
                 Column(
-                    verticalArrangement = Arrangement.spacedBy(headerGap, Alignment.CenterVertically),
+                    verticalArrangement = Arrangement.spacedBy(headerGap, Alignment.Top),
                     horizontalAlignment = Alignment.Start,
                 ) {
                     BasicText(

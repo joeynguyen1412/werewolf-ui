@@ -832,7 +832,7 @@ class WerewolfComponentSnapshotsTest {
             title = "Rename project",
             description = "Pick a name your team will recognize.",
             footer = {
-                WerewolfButtonGroup(attached = false, orientation = WerewolfButtonGroupOrientation.Vertical) {
+                WerewolfButtonGroup(attached = false, fullWidth = true, orientation = WerewolfButtonGroupOrientation.Vertical) {
                     WerewolfButton(onClick = {}, variant = WerewolfButtonVariant.Solid, fullWidth = true) { WerewolfText("Save") }
                     WerewolfButton(onClick = {}, variant = WerewolfButtonVariant.Secondary, fullWidth = true) { WerewolfText("Cancel") }
                 }
@@ -861,7 +861,7 @@ class WerewolfComponentSnapshotsTest {
             ),
         ) {
             WerewolfButton(variant = WerewolfButtonVariant.Secondary, onClick = {}) {
-                BasicText("Options")
+                WerewolfText("Options")
             }
         }
     }
@@ -1469,7 +1469,15 @@ class WerewolfComponentSnapshotsTest {
             }
             WerewolfToast(
                 description = { WerewolfText("It moved to History.") },
-                action = { WerewolfText("Undo") },
+                action = {
+                    WerewolfButton(
+                        onClick = {},
+                        size = WerewolfButtonSize.Sm,
+                        variant = WerewolfButtonVariant.Secondary,
+                    ) {
+                        WerewolfText("Undo")
+                    }
+                },
                 onDismiss = {},
             ) { WerewolfText("Project archived") }
         }

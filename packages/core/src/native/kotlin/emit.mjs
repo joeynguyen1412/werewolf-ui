@@ -4786,28 +4786,37 @@ function itemsSwipeWrap(tree, use) {
 }
 
 function rootTextStyleLines(model, use) {
-  if (!has(model, 'root', 'font-size') || !has(model, 'root', 'font-weight')) {
-    if (!has(model, 'root', 'font-family')) return [];
+  const rootPart = model.present ? (model.ir.structure?.root?.part ?? 'root') : 'root';
+  const hasFamily = has(model, rootPart, 'font-family');
+  const hasSize = has(model, rootPart, 'font-size');
+  const hasWeight = has(model, rootPart, 'font-weight');
+  if (!hasSize || !hasWeight) {
+    if (!hasFamily && !(model.present && hasSize)) return [];
     use('dev.werewolfui.runtime.LocalWerewolfFonts');
     use('dev.werewolfui.runtime.LocalWerewolfTextStyle');
-    use('dev.werewolfui.runtime.WerewolfFontRole');
-    const roleLines = fontRoleLines(model, 'root');
-    const roleExpr = roleLines.join(' ').replace(/,$/, '');
+    if (hasFamily) use('dev.werewolfui.runtime.WerewolfFontRole');
+    const fields = [];
+    if (hasFamily) {
+      const roleLines = fontRoleLines(model, rootPart);
+      const roleExpr = roleLines.join(' ').replace(/,$/, '');
+      fields.push(`${indent(1)}fontFamily = LocalWerewolfFonts.current.resolve(${roleExpr}),`);
+    }
+    if (model.present && hasSize) fields.push(`${indent(1)}fontSize = ${value(rootPart, 'font-size')},`);
     return [
       'val rootTextStyle = LocalWerewolfTextStyle.current.copy(',
-      `${indent(1)}fontFamily = LocalWerewolfFonts.current.resolve(${roleExpr}),`,
+      ...fields,
       ')',
     ];
   }
   use('dev.werewolfui.runtime.LocalWerewolfFonts');
   use('dev.werewolfui.runtime.WerewolfFontRole');
   use('androidx.compose.ui.unit.TextUnit');
-  const lineHeight = has(model, 'root', 'line-height') ? value('root', 'line-height') : 'TextUnit.Unspecified';
+  const lineHeight = has(model, rootPart, 'line-height') ? value(rootPart, 'line-height') : 'TextUnit.Unspecified';
   const base = [
     'val rootTextStyle = LocalWerewolfFonts.current.textStyle(',
-    ...fontRoleLines(model, 'root').map((line) => `${indent(1)}${line}`),
-    `${indent(1)}${value('root', 'font-size')},`,
-    `${indent(1)}${value('root', 'font-weight')},`,
+    ...fontRoleLines(model, rootPart).map((line) => `${indent(1)}${line}`),
+    `${indent(1)}${value(rootPart, 'font-size')},`,
+    `${indent(1)}${value(rootPart, 'font-weight')},`,
     `${indent(1)}${lineHeight},`,
     ')',
   ];
@@ -5441,7 +5450,7 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
     const cond = joinsButtonGroup(model) ? 'fullWidth || buttonGroup?.fillsWidth == true || buttonGroup?.isVertical == true' : 'fullWidth';
     add(`then(if (${cond}) Modifier.fillMaxWidth() else Modifier)`);
   }
-  if (model.present && part === (model.ir.structure.root.part ?? 'root')) {
+  if (model.present && part === (model.ir.structure.root.part ?? 'root') && !(isFilledBlock(model, part) && has(model, part, 'background-color'))) {
     use('androidx.compose.foundation.layout.fillMaxWidth');
     add('fillMaxWidth()');
   }
@@ -5557,16 +5566,22 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
     lines.push('}');
   }
   if (has(model, part, 'border-top-width') && has(model, part, 'border-color')) {
-    use('androidx.compose.ui.draw.drawBehind');
-    use('androidx.compose.ui.geometry.Offset');
-    use('androidx.compose.ui.geometry.Size');
     use('androidx.compose.ui.graphics.Color');
     use('androidx.compose.ui.unit.dp');
     const edge = guarded(model, part, 'border-top-width', '0.dp', use);
-    add('drawBehind {');
-    lines.push(`${indent(1)}val edge = ${edge}.toPx()`);
-    lines.push(`${indent(1)}drawRect(color = ${paint(model, part, 'border-color', animated)}, topLeft = Offset(0f, 0f), size = Size(this.size.width, edge))`);
-    lines.push('}');
+    if (has(model, part, 'border-top-radius')) {
+      use('dev.werewolfui.runtime.werewolfTopBorder');
+      const radius = isNullable(model, part, 'border-top-radius') ? `(${value(part, 'border-top-radius')} ?: 0.dp)` : value(part, 'border-top-radius');
+      add(`werewolfTopBorder(${edge}, ${paint(model, part, 'border-color', animated)}, ${shape}, ${radius})`);
+    } else {
+      use('androidx.compose.ui.draw.drawBehind');
+      use('androidx.compose.ui.geometry.Offset');
+      use('androidx.compose.ui.geometry.Size');
+      add('drawBehind {');
+      lines.push(`${indent(1)}val edge = ${edge}.toPx()`);
+      lines.push(`${indent(1)}drawRect(color = ${paint(model, part, 'border-color', animated)}, topLeft = Offset(0f, 0f), size = Size(this.size.width, edge))`);
+      lines.push('}');
+    }
   }
   if (has(model, part, 'border-width') && has(model, part, 'border-color')) {
     const width = paint(model, part, 'border-width', animated).replace('?: Color.Transparent', '?: 0.dp');
@@ -6399,6 +6414,19 @@ function slotLines(node, model, use, parentPart = null, animated = new Map()) {
       '}',
     ];
   }
+  if (model.present?.layer === 'dialog' && slot === 'content') {
+    use('androidx.compose.foundation.layout.Box');
+    use('androidx.compose.foundation.layout.fillMaxWidth');
+    use('androidx.compose.ui.Modifier');
+    const wrapped = [
+      'Box(modifier = Modifier.fillMaxWidth()) {',
+      `${indent(1)}${invoke}`,
+      '}',
+    ];
+    return contentIsOptional(model, slot) && !node.when
+      ? [`if (${slot} != null) {`, ...wrapped.map((line) => `${indent(1)}${line}`), '}']
+      : wrapped;
+  }
   let body = [invoke];
   if (width || height || colored || hidden || focused) {
     use('androidx.compose.foundation.layout.Box');
@@ -6841,10 +6869,15 @@ function arrangementArgs(model, root, use) {
   use('androidx.compose.foundation.layout.Arrangement');
   use('androidx.compose.ui.Alignment');
   const horizontal = kind === 'Row';
+  const mainAlign = model.present?.layer === 'sheet' && !horizontal && root.justify === undefined ? 'Alignment.Top' : groupAlignment(root.justify, horizontal);
   const arrangement = gap
-    ? `Arrangement.spacedBy(${gap}, ${groupAlignment(root.justify, horizontal)})`
+    ? `Arrangement.spacedBy(${gap}, ${mainAlign})`
     : arrangementOf(root.justify, horizontal);
-  const alignment = crossAlignment(root.align, horizontal);
+  const alignment = model.ir.name === 'toast' && horizontal && root === model.ir.structure?.root
+    ? 'if (description != null) Alignment.Top else Alignment.CenterVertically'
+    : model.present?.layer === 'dialog' && !horizontal && root.align === 'stretch'
+      ? 'Alignment.Start'
+      : crossAlignment(root.align, horizontal);
   if (horizontal) return [`horizontalArrangement = ${arrangement},`, `verticalAlignment = ${alignment},`];
   return [`verticalArrangement = ${arrangement},`, `horizontalAlignment = ${alignment},`];
 }

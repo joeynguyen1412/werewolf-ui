@@ -21,6 +21,9 @@ public struct WerewolfIcons: Equatable {
     public var arrowUp: Image
     public var arrowDown: Image
     public var alertTriangle: Image
+    public var circleCheck: Image
+    public var alertCircle: Image
+    public var infoCircle: Image
     public var circleDashed: Image
     public var copy: Image
     public var calendar: Image
@@ -56,6 +59,9 @@ public struct WerewolfIcons: Equatable {
         arrowUp: Image = Image(systemName: "arrow.up"),
         arrowDown: Image = Image(systemName: "arrow.down"),
         alertTriangle: Image = Image(systemName: "exclamationmark.triangle"),
+        circleCheck: Image = Image(systemName: "checkmark.circle"),
+        alertCircle: Image = Image(systemName: "exclamationmark.circle"),
+        infoCircle: Image = Image(systemName: "info.circle"),
         circleDashed: Image = Image(systemName: "circle.dashed"),
         copy: Image = Image(systemName: "doc.on.doc"),
         calendar: Image = Image(systemName: "calendar"),
@@ -90,6 +96,9 @@ public struct WerewolfIcons: Equatable {
         self.arrowUp = arrowUp
         self.arrowDown = arrowDown
         self.alertTriangle = alertTriangle
+        self.circleCheck = circleCheck
+        self.alertCircle = alertCircle
+        self.infoCircle = infoCircle
         self.circleDashed = circleDashed
         self.copy = copy
         self.calendar = calendar

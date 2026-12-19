@@ -327,7 +327,8 @@
           ]
         },
         {
-          "kind": "spacer"
+          "kind": "spacer",
+          "flush": true
         },
         {
           "part": "close",
