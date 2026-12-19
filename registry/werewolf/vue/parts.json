@@ -72,10 +72,16 @@
   "citation": [
     "Citation"
   ],
+  "code-block": [
+    "CodeBlock"
+  ],
   "collapsible": [
     "Collapsible",
     "CollapsibleContent",
     "CollapsibleTrigger"
+  ],
+  "composer": [
+    "Composer"
   ],
   "conversation-list": [
     "ConversationList",
@@ -139,11 +145,19 @@
   "link": [
     "Link"
   ],
+  "list": [
+    "List",
+    "ListItem",
+    "ListSwipeRow"
+  ],
   "logo": [
     "Logo"
   ],
   "message-bubble": [
     "MessageBubble"
+  ],
+  "message-list": [
+    "MessageList"
   ],
   "metadata": [
     "Metadata",

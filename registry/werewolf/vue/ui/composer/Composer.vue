@@ -1,0 +1,199 @@
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from "vue"
+import { IconArrowBackUp, IconPlayerStop, IconSend, IconX } from "@tabler/icons-vue"
+
+import { cn } from "@/registry/werewolf/lib/utils"
+import { Button } from "@/registry/werewolf/vue/ui/button"
+import {
+  composerActionsClassName,
+  composerAttachmentsClassName,
+  composerInputClassName,
+  composerReplyAuthorClassName,
+  composerReplyClassName,
+  composerReplyTextClassName,
+  composerRootClassName,
+  composerToolbarClassName,
+  defaultComposerLabels,
+  type ComposerProps,
+} from "."
+
+const {
+  label,
+  value,
+  defaultValue = "",
+  placeholder,
+  // No boolean casting: an absent canSubmit means the text decides.
+  canSubmit = undefined,
+  pending = false,
+  onStop,
+  disabled = false,
+  maxRows = 8,
+  submitOnEnter = true,
+  replyTo,
+  onCancelReply,
+  typingTimeout = 3000,
+  name,
+  autofocus,
+  labels,
+  class: className,
+} = defineProps<ComposerProps>()
+const emit = defineEmits<{
+  /** The text, when the message is sent. An uncontrolled composer then clears itself. */
+  submit: [value: string]
+  /**
+   * true when the reader starts typing and false once they stop: after typingTimeout without a key, when the text is
+   * cleared or sent, when the field loses focus, and on unmount. Send it to the others in the conversation.
+   */
+  typingChange: [typing: boolean]
+  /** The text as it changes, for v-model:value. */
+  "update:value": [value: string]
+}>()
+const slots = defineSlots<{ actions?(): unknown; attachments?(): unknown }>()
+const inner = ref(defaultValue)
+const text = computed(() => value ?? inner.value)
+
+const textarea = ref<HTMLTextAreaElement | null>(null)
+const attachments = ref<HTMLElement | null>(null)
+const replyId = useId()
+const words = computed(() => ({ ...defaultComposerLabels, ...labels }))
+const sendable = computed(() => !disabled && !pending && (canSubmit ?? text.value.trim().length > 0))
+const stoppable = computed(() => pending && onStop !== undefined && !disabled)
+
+// Typing is reported once when it starts and once when it stops, never on every key.
+let typing = false
+let typingTimer: ReturnType<typeof setTimeout> | undefined
+function stopTyping() {
+  clearTimeout(typingTimer)
+  if (!typing) return
+  typing = false
+  emit("typingChange", false)
+}
+function keepTyping(next: string) {
+  if (!next.trim()) return stopTyping()
+  if (!typing) {
+    typing = true
+    emit("typingChange", true)
+  }
+  clearTimeout(typingTimer)
+  typingTimer = setTimeout(stopTyping, typingTimeout)
+}
+
+function setText(next: string) {
+  if (value === undefined) inner.value = next
+  emit("update:value", next)
+}
+
+// Grows the field to its text, up to maxRows lines, then lets it scroll.
+function fit() {
+  const el = textarea.value
+  if (!el) return
+  const lineHeight = Number.parseFloat(getComputedStyle(el).lineHeight)
+  el.style.height = "auto"
+  if (!Number.isFinite(lineHeight)) return
+  const max = lineHeight * maxRows
+  el.style.height = `${Math.min(el.scrollHeight, max)}px`
+  el.style.overflowY = el.scrollHeight > max ? "auto" : "hidden"
+}
+watch([text, () => maxRows], fit, { flush: "post" })
+
+// A new width rewraps the text, so the height is measured again.
+let observer: ResizeObserver | undefined
+onMounted(() => {
+  fit()
+  const el = textarea.value
+  if (!el || typeof ResizeObserver === "undefined") return
+  let width = el.clientWidth
+  observer = new ResizeObserver(() => {
+    if (el.clientWidth === width) return
+    width = el.clientWidth
+    fit()
+  })
+  observer.observe(el)
+})
+onBeforeUnmount(() => {
+  observer?.disconnect()
+  stopTyping()
+})
+
+function send() {
+  if (!sendable.value) return
+  stopTyping()
+  emit("submit", text.value)
+  if (value === undefined) inner.value = ""
+  textarea.value?.focus()
+}
+
+function onInput(event: Event) {
+  const next = (event.target as HTMLTextAreaElement).value
+  setText(next)
+  keepTyping(next)
+}
+
+function onKeydown(event: KeyboardEvent) {
+  // Enter that confirms an input method's composition (Vietnamese, Japanese, Chinese) never sends.
+  if (!submitOnEnter || event.key !== "Enter" || event.shiftKey || event.isComposing || event.keyCode === 229) return
+  event.preventDefault()
+  send()
+}
+
+// The box is the visible field, so a press on its padding focuses the text. Tools keep their own presses.
+function onPointerdown(event: PointerEvent) {
+  const target = event.target as Element
+  if (disabled || attachments.value?.contains(target) || target.closest("button, a, input, textarea, select")) return
+  event.preventDefault()
+  textarea.value?.focus()
+}
+</script>
+
+<template>
+  <form
+    data-slot="composer"
+    :data-disabled="disabled || undefined"
+    :data-pending="pending || undefined"
+    :class="cn(composerRootClassName, className)"
+    @pointerdown="onPointerdown"
+    @submit.prevent="send"
+  >
+    <div v-if="replyTo" data-slot="composer-reply" :class="composerReplyClassName">
+      <IconArrowBackUp :size="16" aria-hidden="true" class="shrink-0" />
+      <span :id="replyId" class="flex min-w-0 flex-1 flex-col">
+        <span data-slot="composer-reply-author" :class="composerReplyAuthorClassName"
+          ><span class="sr-only">{{ `${words.replyingTo} ` }}</span>{{ replyTo.author }}</span
+        >
+        <span data-slot="composer-reply-text" :class="composerReplyTextClassName">{{ replyTo.text }}</span>
+      </span>
+      <Button v-if="onCancelReply" size="sm" variant="ghost" icon-only :aria-label="words.cancelReply" @click="onCancelReply">
+        <IconX :size="16" aria-hidden="true" />
+      </Button>
+    </div>
+    <div v-if="slots.attachments" ref="attachments" data-slot="composer-attachments" :class="composerAttachmentsClassName"><slot name="attachments" /></div>
+    <!-- The field says which message it answers. -->
+    <textarea
+      ref="textarea"
+      data-slot="composer-input"
+      :aria-label="label"
+      :aria-describedby="replyTo ? replyId : undefined"
+      :name="name"
+      rows="1"
+      :value="text"
+      :placeholder="placeholder"
+      :disabled="disabled"
+      :autofocus="autofocus"
+      :enterkeyhint="submitOnEnter ? 'send' : 'enter'"
+      :class="composerInputClassName"
+      @input="onInput"
+      @blur="stopTyping"
+      @keydown="onKeydown"
+    />
+    <div data-slot="composer-toolbar" :class="composerToolbarClassName">
+      <div data-slot="composer-actions" :class="composerActionsClassName"><slot name="actions" /></div>
+      <Button v-if="stoppable" key="stop" size="sm" variant="secondary" icon-only :aria-label="words.stop" @click="onStop">
+        <IconPlayerStop :size="16" aria-hidden="true" />
+      </Button>
+      <!-- aria-disabled, not disabled: the button keeps its place in the tab order while there is nothing to send. -->
+      <Button v-else key="send" type="submit" size="sm" icon-only :aria-label="words.send" :aria-disabled="!sendable || undefined" :disabled="disabled">
+        <IconSend :size="16" aria-hidden="true" />
+      </Button>
+    </div>
+  </form>
+</template>
