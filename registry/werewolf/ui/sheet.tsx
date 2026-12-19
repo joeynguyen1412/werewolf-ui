@@ -39,16 +39,21 @@ const sheetContentCva = cva(
         right: "inset-y-0 right-0 w-full overflow-y-auto border-s pr-[calc(var(--spacing-xl)+var(--spacing-safe-right))] pt-[calc(var(--spacing-xl)+var(--spacing-safe-top))] pb-[calc(var(--spacing-xl)+var(--spacing-safe-bottom))] motion-safe:starting:translate-x-full data-[state=closed]:animate-exit-slide-right",
         // Like the iOS system sheet, a bottom sheet presents and dismisses on a critically damped spring (duration-spring,
         // ease-spring) and never fades while it moves. Under reduced motion it fades in and out like the other sides.
+        // On wide screens it caps at size-panel-xl (640px) and centers horizontally. At rest it hugs content up to its
+        // size cap; taller content can expand up to the viewport minus the top safe area and spacing-lg.
         // While the on-screen keyboard is open (data-keyboard, useKeyboardInset) it sits on top of the keyboard, no
-        // taller than the visible viewport, and drops the home indicator inset that the keyboard covers.
+        // taller than the visible viewport minus the top safe area, and drops the home indicator inset that the keyboard covers.
         bottom: [
-          "inset-x-0 bottom-[var(--sheet-keyboard-inset,0)] overflow-hidden border-t pb-[calc(var(--spacing-xl)+var(--spacing-safe-bottom))] pl-[calc(var(--spacing-xl)+var(--spacing-safe-left))] pr-[calc(var(--spacing-xl)+var(--spacing-safe-right))]",
-          "motion-safe:starting:translate-y-full motion-safe:transition-[translate] motion-safe:duration-spring motion-safe:ease-spring data-[state=closed]:animate-exit-spring-bottom",
-          "data-[keyboard=open]:max-h-[var(--sheet-visible-height)] data-[keyboard=open]:pb-xl motion-safe:scroll-smooth",
+          "inset-x-0 mx-auto w-full max-w-panel-xl bottom-[var(--sheet-keyboard-inset,0)] overflow-hidden border-t pb-[calc(var(--spacing-xl)+var(--spacing-safe-bottom))] pl-[calc(var(--spacing-xl)+var(--spacing-safe-left))] pr-[calc(var(--spacing-xl)+var(--spacing-safe-right))]",
+          "motion-safe:starting:translate-y-full motion-safe:transition-[translate,height,max-height] motion-safe:duration-spring motion-safe:ease-spring data-[state=closed]:animate-exit-spring-bottom",
+          "data-[detent=expanded]:max-h-[calc(100dvh-var(--spacing-safe-top)-var(--spacing-lg))]",
+          "data-[resizing=true]:max-h-[calc(100dvh-var(--spacing-safe-top)-var(--spacing-lg))]",
+          "data-[keyboard=open]:max-h-[calc(var(--sheet-visible-height)-var(--spacing-safe-top)-var(--spacing-lg))] data-[keyboard=open]:pb-xl motion-safe:scroll-smooth",
         ],
         left: "inset-y-0 left-0 w-full overflow-y-auto border-e pl-[calc(var(--spacing-xl)+var(--spacing-safe-left))] pt-[calc(var(--spacing-xl)+var(--spacing-safe-top))] pb-[calc(var(--spacing-xl)+var(--spacing-safe-bottom))] motion-safe:starting:-translate-x-full data-[state=closed]:animate-exit-slide-left",
       },
-      // Width for left and right, height for top and bottom. full covers the screen along that side.
+      // Width for left and right, resting height cap for top and bottom. full uses the expanded detent on bottom
+      // (reserving the top safe area and spacing-lg) and covers the full side elsewhere.
       size: {
         sm: "",
         md: "",
@@ -63,12 +68,18 @@ const sheetContentCva = cva(
       { side: ["top", "bottom"], size: "sm", className: "max-h-1/3" },
       { side: ["top", "bottom"], size: "md", className: "max-h-1/2" },
       { side: ["top", "bottom"], size: "lg", className: "max-h-3/4" },
-      { side: ["top", "bottom"], size: "full", className: "h-dvh" },
-      { side: "bottom", size: "full", className: "data-[keyboard=open]:h-[var(--sheet-visible-height)]" },
-      // Deep shell corners on the two corners that face the content. A full sheet covers the screen, so it has none.
+      { side: "top", size: "full", className: "h-dvh" },
+      {
+        side: "bottom",
+        size: "full",
+        className:
+          "h-[calc(100dvh-var(--spacing-safe-top)-var(--spacing-lg))] data-[keyboard=open]:h-[calc(var(--sheet-visible-height)-var(--spacing-safe-top)-var(--spacing-lg))]",
+      },
+      // Deep shell corners on the two corners that face the content. Bottom full keeps shell corners because it stops
+      // below the top safe area and spacing-lg; top, left and right full stay flush with the screen edges.
       { side: "top", size: ["sm", "md", "lg"], className: "rounded-b-shell" },
       { side: "right", size: ["sm", "md", "lg"], className: "rounded-s-shell" },
-      { side: "bottom", size: ["sm", "md", "lg"], className: "rounded-t-shell" },
+      { side: "bottom", size: ["sm", "md", "lg", "full"], className: "rounded-t-shell" },
       { side: "left", size: ["sm", "md", "lg"], className: "rounded-e-shell" },
     ],
     defaultVariants: {
@@ -93,9 +104,10 @@ const sheetOverlayClassName = cn(
   "data-[side=bottom]:bg-overlay-scrim-sheet data-[side=bottom]:motion-safe:duration-spring data-[side=bottom]:motion-safe:ease-spring data-[side=bottom]:data-[state=closed]:animate-exit-spring-fade"
 )
 
-// The drag handle of a bottom sheet, like the grabber of the iOS system sheet: a centered row, and in it a small
-// rounded bar. It is only a drag affordance, never a button: like the iOS grabber, a tap does not close the sheet. The
-// row is where a drag can always start, and the bar's hit area keeps it easy to grab.
+// The drag handle of a bottom sheet, like the system grabber: a centered row, and in it a small rounded bar. When the
+// sheet has two detents (resting and expanded), tapping or activating it toggles between them; when it has only one
+// detent, it stays a decorative drag cue. The row is where a drag can always start, and the bar's hit area keeps it easy
+// to grab.
 const sheetHandleRowClassName = "flex touch-none select-none justify-center self-stretch"
 
 const sheetHandleClassName = [
@@ -103,13 +115,21 @@ const sheetHandleClassName = [
   "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
 ].join(" ")
 
-// The release rule from components/sheet.spec.json (swipeToDismiss), shared with the native runtimes: the sheet
-// closes when the drag passes a quarter of its height or 80px, or the release speed is at least 0.5 px/ms downward.
+// The release rule from components/sheet.spec.json (swipeToDismiss), shared with the native runtimes: moving between
+// detents or dismissing happens when the drag passes a quarter of the travel distance or 80px, or the release speed is
+// at least 0.5 px/ms in the travel direction.
 const sheetSwipeDismiss = {
   fraction: 0.25,
   distance: 80,
   velocity: 0.5,
 } as const
+
+const sheetDetentFractions: Record<NonNullable<SheetContentProps["size"]>, number> = {
+  sm: 1 / 3,
+  md: 1 / 2,
+  lg: 3 / 4,
+  full: 1,
+}
 
 // A drag in the body must not take over a control that drags or edits on its own: a field, a slider, or anything
 // marked with the data-sheet-swipe-ignore attribute.
@@ -148,17 +168,94 @@ type SheetContentProps = React.ComponentProps<typeof DialogPrimitive.Content> &
     showCloseButton?: boolean
     /** side bottom only: drag the sheet down to close it, with a drag handle at the top, like the iOS system sheet. */
     swipeToDismiss?: boolean
+    /** Accessible name of the drag handle when the sheet can resize between resting and expanded detents. */
+    handleLabel?: string
   }
 
-type Swipe = { pointerId: number; startY: number; lastY: number; lastTime: number; velocity: number; height: number; offset: number }
+type SheetDetent = "resting" | "expanded"
 
-/** Swipe to dismiss on a bottom sheet: the panel follows the finger down, then closes or settles back. */
-function useSheetSwipe(enabled: boolean) {
+type Swipe = {
+  pointerId: number
+  startY: number
+  lastY: number
+  lastTime: number
+  velocity: number
+  startDetent: SheetDetent
+  startHeight: number
+  restingHeight: number
+  expandedHeight: number
+  moved: boolean
+  offset: number
+  heightDelta: number
+}
+
+/**
+ * Two-detent drag and swipe-to-dismiss on a bottom sheet: at rest it hugs content up to its size cap, taller content
+ * expands up to the viewport minus the top safe area and spacing-lg, and pulling down collapses then dismisses.
+ */
+function useSheetSwipe(
+  isBottom: boolean,
+  swipeToDismiss: boolean,
+  size: NonNullable<SheetContentProps["size"]>,
+  panel: HTMLDivElement | null
+) {
+  const isFull = size === "full"
+  const fraction = sheetDetentFractions[size]
   const contentRef = React.useRef<HTMLDivElement | null>(null)
   const bodyRef = React.useRef<HTMLDivElement | null>(null)
   const overlayRef = React.useRef<HTMLDivElement | null>(null)
   const closeRef = React.useRef<HTMLButtonElement | null>(null)
   const swipe = React.useRef<Swipe | null>(null)
+  const didDragRef = React.useRef(false)
+  const restingHeightRef = React.useRef(0)
+  const expandedHeightRef = React.useRef(0)
+  const [detent, setDetent] = React.useState<SheetDetent>(isFull ? "expanded" : "resting")
+  const [canExpand, setCanExpand] = React.useState(false)
+
+  const measure = React.useCallback(() => {
+    const content = contentRef.current
+    const body = bodyRef.current
+    if (!isBottom || isFull || !content || !body) {
+      setCanExpand(false)
+      if (isFull) setDetent("expanded")
+      return
+    }
+    const visibleHeight = window.visualViewport?.height ?? window.innerHeight
+    const restingCap = Math.round(visibleHeight * fraction)
+    const rectHeight = content.getBoundingClientRect().height
+    const overflow = Math.max(0, body.scrollHeight - body.clientHeight)
+    const naturalHeight = rectHeight + overflow
+    const nextCanExpand = naturalHeight > restingCap + 1 && overflow > 1 || (detent === "expanded" && naturalHeight > restingCap + 1)
+    if (detent === "resting" && rectHeight > 0) restingHeightRef.current = rectHeight
+    else if (restingCap > 0) restingHeightRef.current = restingCap
+    expandedHeightRef.current = Math.max(restingHeightRef.current, Math.min(naturalHeight, visibleHeight))
+    setCanExpand(nextCanExpand)
+    if (!nextCanExpand && detent === "expanded") setDetent("resting")
+  }, [isBottom, isFull, fraction, detent])
+
+  React.useEffect(() => {
+    if (!isBottom) return
+    if (isFull) {
+      setDetent("expanded")
+      setCanExpand(false)
+      return
+    }
+    setDetent("resting")
+  }, [isBottom, isFull, size])
+
+  React.useEffect(() => {
+    if (!isBottom || isFull || !panel) return
+    measure()
+    const body = bodyRef.current
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => measure())
+    observer?.observe(panel)
+    if (body) observer?.observe(body)
+    window.addEventListener("resize", measure)
+    return () => {
+      observer?.disconnect()
+      window.removeEventListener("resize", measure)
+    }
+  }, [isBottom, isFull, panel, measure])
 
   const setSwipe = (state: "dragging" | "settling" | null) => {
     for (const el of [contentRef.current, overlayRef.current]) {
@@ -168,29 +265,60 @@ function useSheetSwipe(enabled: boolean) {
     }
   }
 
-  const move = (offset: number, height: number) => {
+  const clearInline = () => {
+    const content = contentRef.current
+    if (content) {
+      content.style.translate = ""
+      content.style.height = ""
+      delete content.dataset.resizing
+    }
+    if (overlayRef.current) overlayRef.current.style.opacity = ""
+  }
+
+  const moveDismiss = (offset: number, height: number) => {
     const content = contentRef.current
     if (content) content.style.translate = offset > 0 ? `0 ${offset}px` : ""
-    if (overlayRef.current) overlayRef.current.style.opacity = offset > 0 ? String(Math.max(0, 1 - offset / height)) : ""
+    if (overlayRef.current) overlayRef.current.style.opacity = offset > 0 ? String(Math.max(0, 1 - offset / Math.max(1, height))) : ""
   }
+
+  const toggleDetent = React.useCallback(() => {
+    if (!canExpand || isFull) return
+    setDetent((current) => (current === "expanded" ? "resting" : "expanded"))
+  }, [canExpand, isFull])
 
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     const content = contentRef.current
-    if (!enabled || !content || event.button !== 0 || !event.isPrimary) return
+    const active = isBottom && (swipeToDismiss || canExpand)
+    if (!active || !content || event.button !== 0 || !event.isPrimary) return
+    didDragRef.current = false
     if (content.dataset.swipe === "settling") setSwipe(null)
     const target = event.target as Element
-    // The handle row and the header always start a drag; the body only when it is scrolled to the top.
+    // The handle row and the header always start a drag; the body starts a swipe when it is scrolled to the top or
+    // when dragging up from a resting expandable sheet.
     const onChrome = Boolean(target.closest('[data-slot="sheet-handle-row"], [data-slot="sheet-header"]'))
     const scroller = bodyRef.current ?? content
-    if (!onChrome && (scroller.scrollTop > 0 || content.scrollTop > 0 || ownsDrag(target, content))) return
+    const bodyAtTop = scroller.scrollTop <= 0 && content.scrollTop <= 0
+    if (!onChrome && ownsDrag(target, content)) return
+    if (!onChrome && !bodyAtTop && !(canExpand && detent === "resting")) return
+    const rectHeight = content.getBoundingClientRect().height
+    const visibleHeight = window.visualViewport?.height ?? window.innerHeight
+    const restingCap = Math.round(visibleHeight * fraction)
+    const restingHeight = detent === "resting" ? rectHeight : restingHeightRef.current || restingCap
+    const overflow = bodyRef.current ? Math.max(0, bodyRef.current.scrollHeight - bodyRef.current.clientHeight) : 0
+    const expandedHeight = Math.max(restingHeight, expandedHeightRef.current || Math.min(rectHeight + overflow, visibleHeight))
     swipe.current = {
       pointerId: event.pointerId,
       startY: event.clientY,
       lastY: event.clientY,
       lastTime: event.timeStamp,
       velocity: 0,
-      height: content.getBoundingClientRect().height,
+      startDetent: detent,
+      startHeight: rectHeight,
+      restingHeight,
+      expandedHeight,
+      moved: false,
       offset: 0,
+      heightDelta: 0,
     }
   }
 
@@ -199,11 +327,29 @@ function useSheetSwipe(enabled: boolean) {
     const content = contentRef.current
     if (!s || !content || event.pointerId !== s.pointerId) return
     const dy = event.clientY - s.startY
-    // A first move up in the body is a scroll, not a swipe.
-    if (s.offset === 0 && dy < 0 && content.dataset.swipe === undefined) {
+    if (Math.abs(dy) >= 4) {
+      s.moved = true
+      didDragRef.current = true
+    }
+    const target = event.target as Element
+    const scroller = bodyRef.current ?? content
+    const bodyAtTop = scroller.scrollTop <= 0 && content.scrollTop <= 0
+    // A first move up when the sheet cannot expand (or is already expanded) is a scroll, not a swipe.
+    if (!content.dataset.swipe && dy < 0 && (!canExpand || s.startDetent === "expanded")) {
       swipe.current = null
       return
     }
+    // A first move down when swipeToDismiss is off and we are already at rest does nothing.
+    if (!content.dataset.swipe && dy > 0 && !swipeToDismiss && (!canExpand || s.startDetent === "resting")) {
+      swipe.current = null
+      return
+    }
+    // From a scrolled-down body, ignore downward moves.
+    if (!content.dataset.swipe && dy > 0 && !target.closest('[data-slot="sheet-handle-row"], [data-slot="sheet-header"]') && !bodyAtTop) {
+      swipe.current = null
+      return
+    }
+    if (dy === 0 && content.dataset.swipe === undefined) return
     if (content.dataset.swipe === undefined) {
       content.setPointerCapture?.(event.pointerId)
       setSwipe("dragging")
@@ -212,9 +358,39 @@ function useSheetSwipe(enabled: boolean) {
     if (elapsed > 0) s.velocity = (event.clientY - s.lastY) / elapsed
     s.lastY = event.clientY
     s.lastTime = event.timeStamp
-    // Dragging up never grows the sheet: the offset stops at its resting place.
-    s.offset = Math.max(0, dy)
-    move(s.offset, s.height)
+
+    if (canExpand && s.startDetent === "resting" && dy < 0) {
+      // Expand up toward the expanded cap (CSS max-height clamps at viewport minus safe-top and spacing-lg).
+      const span = Math.max(0, s.expandedHeight - s.restingHeight)
+      const grown = Math.min(span, -dy)
+      s.offset = 0
+      s.heightDelta = grown
+      content.style.translate = ""
+      content.style.height = `${s.restingHeight + grown}px`
+      content.dataset.resizing = "true"
+      if (overlayRef.current) overlayRef.current.style.opacity = ""
+      return
+    }
+
+    if (canExpand && s.startDetent === "expanded" && dy > 0) {
+      // Collapse from expanded down to resting, then continue into dismiss if swipeToDismiss is enabled.
+      const span = Math.max(0, s.startHeight - s.restingHeight)
+      const shrunk = Math.min(span, dy)
+      const extra = swipeToDismiss ? Math.max(0, dy - span) : 0
+      s.heightDelta = -shrunk
+      s.offset = extra
+      content.style.height = `${s.startHeight - shrunk}px`
+      content.dataset.resizing = "true"
+      moveDismiss(extra, s.restingHeight)
+      return
+    }
+
+    // Dismiss drag downward from resting (or single-detent sheet); dragging up stops at the resting place.
+    content.style.height = ""
+    delete content.dataset.resizing
+    s.heightDelta = 0
+    s.offset = swipeToDismiss ? Math.max(0, dy) : 0
+    moveDismiss(s.offset, s.startHeight)
   }
 
   const onPointerEnd = (event: React.PointerEvent<HTMLDivElement>) => {
@@ -224,18 +400,43 @@ function useSheetSwipe(enabled: boolean) {
     const content = contentRef.current
     if (!content || content.dataset.swipe === undefined) return
     content.releasePointerCapture?.(event.pointerId)
-    const close =
-      event.type === "pointerup" &&
-      (s.offset >= s.height * sheetSwipeDismiss.fraction || s.offset >= sheetSwipeDismiss.distance || s.velocity >= sheetSwipeDismiss.velocity)
-    if (close) {
+
+    const isUp = event.type === "pointerup"
+    const closes =
+      isUp &&
+      swipeToDismiss &&
+      s.offset > 0 &&
+      (s.offset >= s.restingHeight * sheetSwipeDismiss.fraction ||
+        s.offset >= sheetSwipeDismiss.distance ||
+        s.velocity >= sheetSwipeDismiss.velocity)
+
+    if (closes) {
       // The exit animations start from where the finger left the panel and the scrim. A hidden close of the primitive
       // ends the swipe, so onOpenChange(false) runs once and focus goes back to the trigger, like Escape.
       setSwipe(null)
       closeRef.current?.click()
       return
     }
+
+    if (isUp && canExpand && s.startDetent === "resting" && s.heightDelta > 0) {
+      const span = Math.max(1, s.expandedHeight - s.restingHeight)
+      const expand =
+        s.heightDelta >= span * sheetSwipeDismiss.fraction ||
+        s.heightDelta >= sheetSwipeDismiss.distance ||
+        s.velocity <= -sheetSwipeDismiss.velocity
+      setDetent(expand ? "expanded" : "resting")
+    } else if (isUp && canExpand && s.startDetent === "expanded" && s.heightDelta < 0) {
+      const span = Math.max(1, s.startHeight - s.restingHeight)
+      const shrunk = -s.heightDelta
+      const collapse =
+        shrunk >= span * sheetSwipeDismiss.fraction ||
+        shrunk >= sheetSwipeDismiss.distance ||
+        s.velocity >= sheetSwipeDismiss.velocity
+      setDetent(collapse ? "resting" : "expanded")
+    }
+
     setSwipe("settling")
-    move(0, s.height)
+    clearInline()
     const done = () => {
       if (contentRef.current?.dataset.swipe === "settling") setSwipe(null)
     }
@@ -243,7 +444,57 @@ function useSheetSwipe(enabled: boolean) {
     content.addEventListener("transitionend", done, { once: true })
   }
 
-  return { contentRef, bodyRef, overlayRef, closeRef, onPointerDown, onPointerMove, onPointerEnd }
+  const onBodyWheel = (event: React.WheelEvent<HTMLDivElement>) => {
+    if (!isBottom || !canExpand || detent !== "resting") return
+    if (event.deltaY > 0) {
+      event.preventDefault()
+      setDetent("expanded")
+    }
+  }
+
+  const onBodyFocusCapture = () => {
+    if (isBottom && canExpand && detent === "resting") setDetent("expanded")
+  }
+
+  const onHandleClick = (event: React.MouseEvent<HTMLDivElement>) => {
+    if (!canExpand) return
+    if (didDragRef.current) {
+      event.preventDefault()
+      didDragRef.current = false
+      return
+    }
+    toggleDetent()
+  }
+
+  const onHandleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (!canExpand) return
+    if (event.key === "ArrowUp" || event.key === "ArrowRight" || event.key === "End") {
+      event.preventDefault()
+      setDetent("expanded")
+    } else if (event.key === "ArrowDown" || event.key === "ArrowLeft" || event.key === "Home") {
+      event.preventDefault()
+      setDetent("resting")
+    } else if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault()
+      toggleDetent()
+    }
+  }
+
+  return {
+    contentRef,
+    bodyRef,
+    overlayRef,
+    closeRef,
+    detent,
+    canExpand,
+    onPointerDown,
+    onPointerMove,
+    onPointerEnd,
+    onBodyWheel,
+    onBodyFocusCapture,
+    onHandleClick,
+    onHandleKeyDown,
+  }
 }
 
 /**
@@ -321,6 +572,7 @@ function SheetContent({
   size = "md",
   showCloseButton = true,
   swipeToDismiss = true,
+  handleLabel = "Resize sheet",
   ref,
   onPointerDown,
   onPointerMove,
@@ -328,12 +580,12 @@ function SheetContent({
   onPointerCancel,
   ...props
 }: SheetContentProps) {
-  // Only a bottom sheet has a handle and a swipe, like the iOS system sheet; other sides ignore swipeToDismiss.
-  const swipeable = side === "bottom" && swipeToDismiss
-  const swipe = useSheetSwipe(swipeable)
-  // The panel mounts only while open, so the keyboard inset follows the node, not the component.
+  const isBottom = side === "bottom"
+  const resolvedSize = size ?? "md"
+  // The panel mounts only while open, so the keyboard inset and detent sizing follow the node, not the component.
   const [panel, setPanel] = React.useState<HTMLDivElement | null>(null)
-  useKeyboardInset(side === "bottom", panel)
+  const swipe = useSheetSwipe(isBottom, swipeToDismiss, resolvedSize, panel)
+  useKeyboardInset(isBottom, panel)
   const agentRef = React.useRef<HTMLDivElement | null>(null)
   useAgentLayer(agentRef, { kind: "sheet" })
   const setRefs = React.useCallback(
@@ -346,6 +598,7 @@ function SheetContent({
     },
     [ref, swipe.contentRef]
   )
+  const showHandle = isBottom && (swipeToDismiss || swipe.canExpand)
   const headerNodes: React.ReactNode[] = []
   const bodyNodes: React.ReactNode[] = []
   const footerNodes: React.ReactNode[] = []
@@ -361,23 +614,47 @@ function SheetContent({
       <DialogPrimitive.Content
         data-slot="sheet-content"
         data-side={side}
-        data-size={size}
+        data-size={resolvedSize}
+        data-detent={isBottom ? swipe.detent : undefined}
         ref={setRefs}
-        className={cn(sheetContentVariants({ side, size }), className)}
+        className={cn(sheetContentVariants({ side, size: resolvedSize }), className)}
         onPointerDown={composeHandlers(onPointerDown, swipe.onPointerDown)}
         onPointerMove={composeHandlers(onPointerMove, swipe.onPointerMove)}
         onPointerUp={composeHandlers(onPointerUp, swipe.onPointerEnd)}
         onPointerCancel={composeHandlers(onPointerCancel, swipe.onPointerEnd)}
         {...props}
       >
-        {swipeable && (
+        {showHandle && (
           <div data-slot="sheet-handle-row" className={cn("shrink-0", sheetHandleRowClassName)}>
-            {/* Decorative, like the iOS grabber: a drag starts here, a tap does nothing. Escape, the corner close button
-                and the scrim are the other ways to close. */}
-            <div data-slot="sheet-handle" aria-hidden="true" className={sheetHandleClassName} />
-            {/* Not rendered and not in the accessibility tree: a swipe past the release rule clicks it, so the close
-                goes through the primitive. */}
-            <DialogPrimitive.Close ref={swipe.closeRef} hidden tabIndex={-1} data-slot="sheet-swipe-close" />
+            {swipe.canExpand ? (
+              // With two detents the handle acts like an adjustable system grabber: tapping or pressing Arrow/Enter/Space
+              // toggles resting and expanded. Closing goes through the corner Close button, Escape or the scrim.
+              <div
+                data-slot="sheet-handle"
+                role="slider"
+                tabIndex={0}
+                aria-orientation="vertical"
+                aria-label={handleLabel}
+                aria-valuemin={0}
+                aria-valuemax={1}
+                aria-valuenow={swipe.detent === "expanded" ? 1 : 0}
+                aria-valuetext={swipe.detent === "expanded" ? "Expanded" : "Collapsed"}
+                onClick={swipe.onHandleClick}
+                onKeyDown={swipe.onHandleKeyDown}
+                className={cn(
+                  sheetHandleClassName,
+                  "cursor-pointer outline-hidden transition-control duration-fast ease-standard focus-visible:focus-ring"
+                )}
+              />
+            ) : (
+              // Single-detent sheets keep the handle as a decorative drag cue only; a tap does nothing.
+              <div data-slot="sheet-handle" aria-hidden="true" className={sheetHandleClassName} />
+            )}
+            {swipeToDismiss && (
+              // Not rendered and not in the accessibility tree: a swipe past the release rule clicks it, so the close
+              // goes through the primitive.
+              <DialogPrimitive.Close ref={swipe.closeRef} hidden tabIndex={-1} data-slot="sheet-swipe-close" />
+            )}
           </div>
         )}
         {headerNodes}
@@ -385,7 +662,12 @@ function SheetContent({
           <div
             ref={swipe.bodyRef}
             data-slot="sheet-body"
-            className="flex min-h-0 flex-1 flex-col gap-lg overflow-y-auto overscroll-y-contain motion-safe:scroll-smooth"
+            onWheel={swipe.onBodyWheel}
+            onFocusCapture={swipe.onBodyFocusCapture}
+            className={cn(
+              "flex min-h-0 flex-1 flex-col gap-lg overscroll-y-contain motion-safe:scroll-smooth",
+              isBottom && swipe.canExpand && swipe.detent === "resting" ? "overflow-y-hidden touch-none" : "overflow-y-auto"
+            )}
           >
             {bodyNodes}
           </div>
