@@ -83,6 +83,11 @@
     "CollapsibleContent",
     "CollapsibleTrigger"
   ],
+  "combobox": [
+    "Combobox",
+    "ComboboxGroup",
+    "ComboboxItem"
+  ],
   "composer": [
     "Composer"
   ],
