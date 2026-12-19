@@ -15,5 +15,6 @@
       "@/*": ["./*"]
     }
   },
-  "include": ["registry/**/*.ts", "registry/**/*.tsx"]
+  "include": ["registry/**/*.ts", "registry/**/*.tsx"],
+  "exclude": ["registry/werewolf/vue"]
 }
