@@ -75,3 +75,37 @@ export async function expectParity(
   expect(text(b)).toBe(text(a))
   return { react: a, vue: b }
 }
+
+/**
+ * The same check in the browser, for parts the server never renders (an open Dialog lives in a portal on the body).
+ * Both are mounted into the document in turn and the whole body is compared.
+ */
+export async function expectClientParity(
+  react: React.ReactElement,
+  vue: Component,
+  props: Record<string, unknown> = {},
+  slots: Slots = {},
+  options: { ignore?: RegExp } = {},
+) {
+  const { act } = await import("react")
+  const { createRoot } = await import("react-dom/client")
+  const { mount } = await import("@vue/test-utils")
+  ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+  const host = document.createElement("div")
+  document.body.append(host)
+  const root = createRoot(host)
+  await act(async () => root.render(react))
+  const a = document.body.innerHTML
+  await act(async () => root.unmount())
+  host.remove()
+  document.body.innerHTML = ""
+
+  const wrapper = mount(vue, { props, slots, attachTo: document.body })
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  const b = document.body.innerHTML
+  wrapper.unmount()
+  document.body.innerHTML = ""
+  expect(shape(b, options), `Vue markup:\n${b}\nReact markup:\n${a}`).toEqual(shape(a, options))
+  expect(text(b)).toBe(text(a))
+  return { react: a, vue: b }
+}

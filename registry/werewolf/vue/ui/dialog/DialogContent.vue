@@ -1,0 +1,32 @@
+<script setup lang="ts">
+import { DialogClose, DialogContent, DialogOverlay, DialogPortal } from "reka-ui"
+import { IconX } from "@tabler/icons-vue"
+
+import { cn } from "@/registry/werewolf/lib/utils"
+import { dialogCloseClassName, dialogContentVariants, dialogOverlayClassName, type DialogContentProps } from "."
+
+const { size = "md", showCloseButton = true, overlayClass, dismissible = true, closeLabel = "Close", class: className } = defineProps<DialogContentProps>()
+
+function onInteractOutside(event: Event) {
+  if (!dismissible) event.preventDefault()
+}
+</script>
+
+<template>
+  <DialogPortal>
+    <DialogOverlay data-slot="dialog-overlay" :class="cn(dialogOverlayClassName, overlayClass)" />
+    <DialogContent
+      data-slot="dialog-content"
+      :data-size="size"
+      :data-dismissible="dismissible ? undefined : 'false'"
+      :class="cn(dialogContentVariants({ size }), className)"
+      @interact-outside="onInteractOutside"
+    >
+      <slot />
+      <DialogClose v-if="showCloseButton" data-slot="dialog-close-button" :class="dialogCloseClassName">
+        <IconX :size="16" />
+        <span class="sr-only">{{ closeLabel }}</span>
+      </DialogClose>
+    </DialogContent>
+  </DialogPortal>
+</template>
