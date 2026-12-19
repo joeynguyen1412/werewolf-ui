@@ -99,8 +99,12 @@
     "default",
     "disabled",
     "invalid",
-    "hover"
+    "hover",
+    "focus-visible"
   ],
+  "stateVariants": {
+    "focus-visible": { "group": "has-[input:focus-visible]:" }
+  },
   "tokens": {
     "base": {
       "group": {
@@ -160,6 +164,15 @@
         "group": {
           "border-color": "color-border-control"
         }
+      },
+      "focus-visible": {
+        "group": {
+          "border-color": "color-focus-ring",
+          "ring-color": "color-border",
+          "ring-width": { "expr": "outline-offset-focus-ring + outline-width-focus-ring" },
+          "background-color": "color-background-raised",
+          "box-shadow": "shadow-glow-accent"
+        }
       }
     }
   },
@@ -189,6 +202,10 @@
       "ios": "stable",
       "android": "stable"
     },
+    "disabledDashed": ["group"],
+    "disabledDrops": [
+      { "when": {}, "part": "group", "properties": ["background-color"] }
+    ],
     "requires": [
       "token"
     ],

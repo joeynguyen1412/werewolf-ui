@@ -3,9 +3,10 @@ package dev.werewolfui.runtime
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -30,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.Key
@@ -113,23 +115,42 @@ internal fun WerewolfTokenizerControl(
         WerewolfTokenizerSizeStep.Xl -> t.sizeElementXl
     }
     val shape = werewolfCornerShape(t.radiusContainer)
-    val borderColor = when {
+    val groupInteraction = remember { MutableInteractionSource() }
+    val hovered by groupInteraction.collectIsHoveredAsState()
+    val groupFocusVisible = enabled && focused
+    val groupGlow = if (groupFocusVisible) t.shadowGlowAccent else null
+    val groupBorder = when {
+        !enabled -> t.colorBorderStrong
         invalid -> t.colorBorderDanger
-        focused -> t.colorFocusRing
+        groupFocusVisible -> t.colorFocusRing
+        hovered -> t.colorBorderControl
         else -> t.colorBorderStrong
+    }
+    val groupBackground = when {
+        !enabled -> Color.Transparent
+        groupFocusVisible -> t.colorBackgroundRaised
+        else -> t.colorBackgroundWell
     }
 
     FlowRow(
         modifier = modifier
             .fillMaxWidth()
-            .defaultMinSize(minHeight = minHeight)
-            .background(if (enabled) t.colorBackgroundWell else t.colorBackgroundDisabled, shape)
-            .border(t.borderWidth, borderColor, shape)
             .clickable(
-                interactionSource = remember { MutableInteractionSource() },
+                interactionSource = groupInteraction,
                 indication = null,
                 enabled = enabled,
             ) { focusRequester.requestFocus() }
+            .hoverable(interactionSource = groupInteraction)
+            .defaultMinSize(minHeight = minHeight)
+            .werewolfShadow(groupGlow, shape)
+            .background(groupBackground, shape)
+            .werewolfInsetShadow(groupGlow, shape, t.borderWidth)
+            .werewolfBorder(t.borderWidth, groupBorder, shape, dashed = !enabled)
+            .werewolfRing(
+                if (groupFocusVisible) t.colorBorder else null,
+                t.outlineOffsetFocusRing + t.outlineWidthFocusRing,
+                shape,
+            )
             .padding(start = t.spacingSm, end = t.spacingMd, top = t.spacingXs, bottom = t.spacingXs),
         horizontalArrangement = Arrangement.spacedBy(t.spacingXs),
         verticalArrangement = Arrangement.spacedBy(t.spacingXs, Alignment.CenterVertically),
@@ -140,7 +161,7 @@ internal fun WerewolfTokenizerControl(
         Box(
             modifier = Modifier
                 .weight(1f, fill = false)
-                .widthIn(min = t.spacing5xl * 2)
+                .widthIn(min = t.spacing5xl)
                 .align(Alignment.CenterVertically),
         ) {
             BasicTextField(
@@ -230,7 +251,6 @@ internal fun WerewolfTokenizerChipContent(
                 contentDescription = removeDescription,
                 colorFilter = ColorFilter.tint(LocalWerewolfContentColor.current),
                 modifier = Modifier
-                    .werewolfHitArea()
                     .size(t.sizeIconSm)
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
