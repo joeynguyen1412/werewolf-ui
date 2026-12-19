@@ -42,7 +42,8 @@ export function shape(html: string, options: { ignore?: RegExp } = {}): SlotShap
         .filter((a) => !(FALSE_DEFAULTS.has(a.name) && a.value === "false"))
         // aria-disabled next to the native disabled attribute repeats it.
         .filter((a) => !(a.name === "aria-disabled" && a.value === "true" && el.hasAttribute("disabled")))
-        .map((a) => [a.name, a.value] as const)
+        // data-disabled is a flag that styles match by presence, so "true" and "" mean the same.
+        .map((a) => [a.name, a.name === "data-disabled" && a.value === "true" ? "" : a.value] as const)
         .sort(([a], [b]) => a.localeCompare(b)),
     ),
     // An id reference is kept as the data-slot of the element it names.
