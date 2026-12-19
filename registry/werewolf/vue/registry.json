@@ -509,6 +509,32 @@
       ]
     },
     {
+      "name": "carousel",
+      "type": "registry:ui",
+      "title": "Carousel",
+      "description": "Shows one slide at a time, with previous and next buttons and a dot for each slide on a glass pill.",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [
+        "@tabler/icons-vue@^3.60.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/vue/ui/carousel/Carousel.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/carousel/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "checkbox",
       "type": "registry:ui",
       "title": "Checkbox",
@@ -847,6 +873,37 @@
         {
           "path": "registry/werewolf/vue/ui/dialog/index.ts",
           "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "emoji-picker",
+      "type": "registry:ui",
+      "title": "EmojiPicker",
+      "description": "Search and pick an emoji from a grid in categories, with frequently used ones first and full keyboard support.",
+      "categories": [
+        "Chat"
+      ],
+      "dependencies": [
+        "@tabler/icons-vue@^3.60.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/input"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/vue/ui/emoji-picker/EmojiPicker.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/emoji-picker/index.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/lib/emoji-data.ts",
+          "type": "registry:lib"
         }
       ]
     },
@@ -1201,6 +1258,40 @@
       ]
     },
     {
+      "name": "message-actions",
+      "type": "registry:ui",
+      "title": "MessageActions",
+      "description": "The toolbar a message shows on hover, focus or a tap: react with quick reactions or the full emoji picker, reply, forward, pin, select and your own menu.",
+      "categories": [
+        "Chat"
+      ],
+      "dependencies": [
+        "@tabler/icons-vue@^3.60.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/button",
+        "@werewolf/emoji-picker",
+        "@werewolf/popover",
+        "@werewolf/tooltip"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/vue/ui/message-actions/MessageActions.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/message-actions/index.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/lib/emoji-data.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "message-bubble",
       "type": "registry:ui",
       "title": "MessageBubble",
@@ -1495,6 +1586,40 @@
         },
         {
           "path": "registry/werewolf/vue/ui/rating/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "resizable-panels",
+      "type": "registry:ui",
+      "title": "ResizablePanels",
+      "description": "Panels side by side or stacked, with a line between them that the user drags or moves with the arrow keys. Sizes are percents, with limits per panel.",
+      "categories": [
+        "Layout"
+      ],
+      "dependencies": [
+        "@tabler/icons-vue@^3.60.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/vue/ui/resizable-panels/ResizableHandle.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/resizable-panels/ResizablePanel.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/resizable-panels/ResizablePanelGroup.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/resizable-panels/index.ts",
           "type": "registry:ui"
         }
       ]
@@ -1826,7 +1951,9 @@
       ],
       "registryDependencies": [
         "@werewolf/utils",
-        "@werewolf/tokens"
+        "@werewolf/tokens",
+        "@werewolf/checkbox",
+        "@werewolf/button"
       ],
       "files": [
         {
@@ -1870,11 +1997,31 @@
           "type": "registry:ui"
         },
         {
+          "path": "registry/werewolf/vue/ui/table/TableRowSelect.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/table/TableSelectAll.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/table/TableSelection.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/table/TableSelectionBar.vue",
+          "type": "registry:ui"
+        },
+        {
           "path": "registry/werewolf/vue/ui/table/TableToolbar.vue",
           "type": "registry:ui"
         },
         {
           "path": "registry/werewolf/vue/ui/table/index.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/table/use-selection.ts",
           "type": "registry:ui"
         }
       ]
