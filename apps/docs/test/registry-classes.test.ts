@@ -30,8 +30,8 @@ function classCandidates(source: string): string[] {
     .replace(/data-slot="[^"]*"|["']?data-slot["']?\s*:\s*["'][^"']*["']/g, "")
     // Toast positions (top-left, bottom-center) are prop values, not utility classes.
     .replace(/"(?:top|bottom)-(?:left|center|right)"/g, '""')
-    // An autoComplete value (one-time-code) is a hint to the browser, not a class.
-    .replace(/autoComplete\s*=\s*\{?\s*"[^"]*"/g, "")
+    // An autoComplete value (one-time-code, autocomplete in Vue) is a hint to the browser, not a class.
+    .replace(/auto[Cc]omplete\s*=\s*\{?\s*"[^"]*"/g, "")
     // DOM selectors and attribute names are not utility classes.
     .replace(/\.(?:getAttribute|hasAttribute|matches)\("[^"]*"\)/g, "")
     // The selectors a sliding indicator measures from (useIndicatorBox's selected and items) are DOM selectors too.

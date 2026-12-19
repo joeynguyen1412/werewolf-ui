@@ -4,7 +4,8 @@ import { createSSRApp, h, type Component } from "vue"
 import { renderToString } from "vue/server-renderer"
 import { expect } from "vitest"
 
-export type Slots = Record<string, () => unknown>
+// A scoped slot takes its props; never lets a slot function name the props it reads.
+export type Slots = Record<string, (props: never) => unknown>
 
 /** The markup a Vue component renders on the server, with the props and slots given. */
 export async function vueHtml(component: Component, props: Record<string, unknown> = {}, slots: Slots = {}) {
