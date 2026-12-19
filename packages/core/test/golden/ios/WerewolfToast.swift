@@ -61,28 +61,31 @@ private struct WerewolfToastRendering: View {
     let isPressed: Bool
 
     var body: some View {
-        HStack(alignment: .center, spacing: rootGap ?? 0) {
+        HStack(alignment: description == nil ? .center : .top, spacing: rootGap ?? 0) {
             if let icon {
                 icon
                     .applying(iconColor) { $0.foregroundStyle($1) }
                     .accessibilityHidden(true)
             }
-            VStack(alignment: .leading, spacing: contentGap ?? 0) {
-                if let title {
-                    title
-                        .applying(titleFontSize) { $0.werewolfFont(.sans, size: $1, weight: titleFontWeight.map(WerewolfFonts.weight(forToken:)) ?? .regular) }
-                        .applying(titleColor) { $0.foregroundStyle($1) }
+            HStack(alignment: description == nil ? .center : .top, spacing: 0) {
+                VStack(alignment: .leading, spacing: contentGap ?? 0) {
+                    if let title {
+                        title
+                            .applying(titleFontSize) { $0.werewolfFont(.sans, size: $1, weight: titleFontWeight.map(WerewolfFonts.weight(forToken:)) ?? .regular) }
+                            .applying(titleColor) { $0.foregroundStyle($1) }
+                    }
+                    if let description {
+                        description
+                            .applying(descriptionFontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular) }
+                            .applying(descriptionColor) { $0.foregroundStyle($1) }
+                    }
+                    if let action {
+                        action
+                    }
                 }
-                if let description {
-                    description
-                        .applying(descriptionFontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular) }
-                        .applying(descriptionColor) { $0.foregroundStyle($1) }
-                }
-                if let action {
-                    action
-                }
+                Spacer(minLength: 0)
             }
-            Spacer()
+            .fixedSize(horizontal: false, vertical: true)
             if dismissible {
                 Button(action: onDismiss) {
                     werewolfIcons.x

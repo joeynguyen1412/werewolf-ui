@@ -4,6 +4,7 @@ package dev.werewolfui.runtime
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -52,6 +53,13 @@ fun WerewolfContextMenuHost(
 
     val dismiss = {
         if (open) {
+            open = false
+            onOpenChange?.invoke(false)
+        }
+    }
+
+    LaunchedEffect(disabled) {
+        if (disabled && open) {
             open = false
             onOpenChange?.invoke(false)
         }

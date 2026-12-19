@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -247,14 +248,32 @@ private fun WerewolfToastCard(
         if (surface != null) {
             surface(item) { toaster.dismiss(item.id) }
         } else {
+            val statusIcon = when (item.variant) {
+                WerewolfToastKind.Neutral -> null
+                WerewolfToastKind.Success -> icons.circleCheck to theme.colorTextSuccess
+                WerewolfToastKind.Danger -> icons.alertCircle to theme.colorTextDanger
+                WerewolfToastKind.Warning -> icons.alertTriangle to theme.colorTextWarning
+                WerewolfToastKind.Info -> icons.infoCircle to theme.colorTextInfo
+            }
             Row(
                 Modifier
                     .fillMaxWidth()
+                    .werewolfShadow(theme.shadowMed, shape)
                     .background(theme.colorBackgroundRaised, shape)
+                    .werewolfInsetShadow(theme.shadowMed, shape, theme.borderWidth)
                     .border(theme.borderWidth, theme.colorBorder, shape)
-                    .padding(theme.spacingLg),
-                horizontalArrangement = Arrangement.spacedBy(theme.spacingSm),
+                    .padding(horizontal = theme.spacingLg, vertical = theme.spacingMd),
+                horizontalArrangement = Arrangement.spacedBy(theme.spacingMd),
+                verticalAlignment = if (item.description == null) Alignment.CenterVertically else Alignment.Top,
             ) {
+                if (statusIcon != null) {
+                    Image(
+                        imageVector = statusIcon.first,
+                        contentDescription = null,
+                        colorFilter = ColorFilter.tint(statusIcon.second),
+                        modifier = Modifier.size(theme.sizeIconMd),
+                    )
+                }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(theme.spacingXs)) {
                     CompositionLocalProvider(LocalWerewolfContentColor provides theme.colorTextPrimary, LocalWerewolfTextStyle provides titleStyle) {
                         WerewolfText(item.title)
@@ -265,16 +284,30 @@ private fun WerewolfToastCard(
                         }
                     }
                     if (item.actionLabel != null && item.onAction != null) {
-                        CompositionLocalProvider(LocalWerewolfContentColor provides theme.colorTextPrimary, LocalWerewolfTextStyle provides titleStyle) {
-                            WerewolfText(
-                                item.actionLabel,
-                                Modifier
-                                    .werewolfHitArea()
-                                    .clickable(role = Role.Button) {
-                                        item.onAction.invoke()
-                                        toaster.dismiss(item.id)
-                                    },
-                            )
+                        val actionShape = WerewolfCornerShape(theme.radiusElement, theme.cornerSmoothing)
+                        val actionStyle = LocalWerewolfFonts.current.textStyle(WerewolfFontRole.Sans, theme.fontSizeSm, 500f, theme.lineHeightSm)
+                        Box(
+                            modifier = Modifier
+                                .werewolfHitArea()
+                                .clickable(role = Role.Button) {
+                                    item.onAction.invoke()
+                                    toaster.dismiss(item.id)
+                                },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .heightIn(min = theme.sizeElementSm)
+                                    .werewolfShadow(theme.shadowSeat, actionShape)
+                                    .werewolfSeatBackground(theme.colorBackgroundSeatTop, seated = true, tokens = theme, shape = actionShape)
+                                    .werewolfInsetShadow(theme.shadowSeat, actionShape, theme.borderWidth)
+                                    .padding(horizontal = theme.spacingMd, vertical = theme.spacing2xs),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                CompositionLocalProvider(LocalWerewolfContentColor provides theme.colorTextPrimary, LocalWerewolfTextStyle provides actionStyle) {
+                                    WerewolfText(item.actionLabel)
+                                }
+                            }
                         }
                     }
                 }

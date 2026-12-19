@@ -320,7 +320,7 @@ fun WerewolfLayerHost(content: @Composable () -> Unit) {
             center.tooltip?.let { tip ->
                 key(tip.id) {
                     Box(Modifier.fillMaxSize().zIndex(WerewolfLayerOrder.Tooltip.toFloat()), contentAlignment = AbsoluteAlignment.TopLeft) {
-                        WerewolfTooltipOverlay(tip, center, hostSize)
+                        WerewolfTooltipOverlay(tip, center, hostSize, hostOrigin)
                     }
                 }
             }
@@ -471,12 +471,13 @@ private fun WerewolfLayerView(entry: WerewolfLayerEntry, center: WerewolfLayerCe
             WerewolfLayer.Dialog -> Box(
                 Modifier
                     .fillMaxSize()
-                    .padding(horizontal = theme.spacingLg),
+                    .padding(theme.spacingLg),
                 contentAlignment = Alignment.Center,
             ) {
                 Box(
                     Modifier
                         .widthIn(max = theme.sizePanelLg)
+                        .verticalScroll(rememberScrollState())
                         .graphicsLayer {
                             alpha = progress
                             val scale = hiddenScale + (1f - hiddenScale) * progress
@@ -512,30 +513,38 @@ private object WerewolfPopoverPlacement {
         layoutDirection: LayoutDirection,
         sideOffsetPx: Int,
         edgePaddingPx: Int,
+        safeLeftPx: Int = 0,
+        safeTopPx: Int = 0,
+        safeRightPx: Int = 0,
+        safeBottomPx: Int = 0,
     ): WerewolfAnchorResult {
+        val minX = safeLeftPx + edgePaddingPx
+        val minY = safeTopPx + edgePaddingPx
         if (surface.width == 0 || surface.height == 0 || host.width == 0 || host.height == 0) {
-            return WerewolfAnchorResult(IntOffset(edgePaddingPx, edgePaddingPx), side)
+            return WerewolfAnchorResult(IntOffset(minX, minY), side)
         }
+        val limitRight = host.width - safeRightPx - edgePaddingPx
+        val limitBottom = host.height - safeBottomPx - edgePaddingPx
         val resolvedSide = when (side) {
             WerewolfOverlaySide.Bottom -> {
-                val fitsBottom = anchor.bottom + sideOffsetPx + surface.height <= host.height - edgePaddingPx
-                val fitsTop = anchor.top - sideOffsetPx - surface.height >= edgePaddingPx
-                if (!fitsBottom && fitsTop) WerewolfOverlaySide.Top else WerewolfOverlaySide.Bottom
+                val bottomSpace = limitBottom - (anchor.bottom + sideOffsetPx)
+                val topSpace = anchor.top - sideOffsetPx - minY
+                if (bottomSpace < surface.height && topSpace > bottomSpace) WerewolfOverlaySide.Top else WerewolfOverlaySide.Bottom
             }
             WerewolfOverlaySide.Top -> {
-                val fitsTop = anchor.top - sideOffsetPx - surface.height >= edgePaddingPx
-                val fitsBottom = anchor.bottom + sideOffsetPx + surface.height <= host.height - edgePaddingPx
-                if (!fitsTop && fitsBottom) WerewolfOverlaySide.Bottom else WerewolfOverlaySide.Top
+                val topSpace = anchor.top - sideOffsetPx - minY
+                val bottomSpace = limitBottom - (anchor.bottom + sideOffsetPx)
+                if (topSpace < surface.height && bottomSpace > topSpace) WerewolfOverlaySide.Bottom else WerewolfOverlaySide.Top
             }
             WerewolfOverlaySide.Right -> {
-                val fitsRight = anchor.right + sideOffsetPx + surface.width <= host.width - edgePaddingPx
-                val fitsLeft = anchor.left - sideOffsetPx - surface.width >= edgePaddingPx
-                if (!fitsRight && fitsLeft) WerewolfOverlaySide.Left else WerewolfOverlaySide.Right
+                val rightSpace = limitRight - (anchor.right + sideOffsetPx)
+                val leftSpace = anchor.left - sideOffsetPx - minX
+                if (rightSpace < surface.width && leftSpace > rightSpace) WerewolfOverlaySide.Left else WerewolfOverlaySide.Right
             }
             WerewolfOverlaySide.Left -> {
-                val fitsLeft = anchor.left - sideOffsetPx - surface.width >= edgePaddingPx
-                val fitsRight = anchor.right + sideOffsetPx + surface.width <= host.width - edgePaddingPx
-                if (!fitsLeft && fitsRight) WerewolfOverlaySide.Right else WerewolfOverlaySide.Left
+                val leftSpace = anchor.left - sideOffsetPx - minX
+                val rightSpace = limitRight - (anchor.right + sideOffsetPx)
+                if (leftSpace < surface.width && rightSpace > leftSpace) WerewolfOverlaySide.Right else WerewolfOverlaySide.Left
             }
         }
         val isRtl = layoutDirection == LayoutDirection.Rtl
@@ -557,10 +566,10 @@ private object WerewolfPopoverPlacement {
             WerewolfOverlaySide.Bottom -> anchor.bottom + sideOffsetPx
             WerewolfOverlaySide.Top -> anchor.top - sideOffsetPx - surface.height
         }
-        val maxX = maxOf(edgePaddingPx, host.width - edgePaddingPx - surface.width)
-        val maxY = maxOf(edgePaddingPx, host.height - edgePaddingPx - surface.height)
+        val maxX = maxOf(minX, limitRight - surface.width)
+        val maxY = maxOf(minY, limitBottom - surface.height)
         return WerewolfAnchorResult(
-            offset = IntOffset(rawX.coerceIn(edgePaddingPx, maxX), rawY.coerceIn(edgePaddingPx, maxY)),
+            offset = IntOffset(rawX.coerceIn(minX, maxX), rawY.coerceIn(minY, maxY)),
             resolvedSide = resolvedSide,
         )
     }
@@ -578,6 +587,13 @@ private fun WerewolfPopoverSurface(
     val layoutDirection = LocalLayoutDirection.current
     val sideOffsetPx = with(density) { theme.spacingXs.roundToPx() }
     val edgePaddingPx = with(density) { theme.spacingSm.roundToPx() }
+    val safe = WindowInsets.safeDrawing
+    val safeLeftPx = safe.getLeft(density, layoutDirection)
+    val safeTopPx = safe.getTop(density)
+    val safeRightPx = safe.getRight(density, layoutDirection)
+    val safeBottomPx = safe.getBottom(density)
+    val safeHorizontalDp = with(density) { (safeLeftPx + safeRightPx).toDp() }
+    val safeVerticalDp = with(density) { (safeTopPx + safeBottomPx).toDp() }
     var hostSize by remember { mutableStateOf(IntSize.Zero) }
     var surfaceSize by remember { mutableStateOf(IntSize.Zero) }
 
@@ -599,6 +615,10 @@ private fun WerewolfPopoverSurface(
         layoutDirection = layoutDirection,
         sideOffsetPx = sideOffsetPx,
         edgePaddingPx = edgePaddingPx,
+        safeLeftPx = safeLeftPx,
+        safeTopPx = safeTopPx,
+        safeRightPx = safeRightPx,
+        safeBottomPx = safeBottomPx,
     )
     val origin = when (placement.resolvedSide) {
         WerewolfOverlaySide.Bottom -> TransformOrigin(0.5f, 0f)
@@ -615,11 +635,13 @@ private fun WerewolfPopoverSurface(
             .onSizeChanged { hostSize = it },
         contentAlignment = AbsoluteAlignment.TopLeft,
     ) {
-        val panelWidth = minOf(theme.sizePanelPopover, (maxWidth - theme.spacingSm * 2).coerceAtLeast(0.dp))
+        val panelWidth = minOf(theme.sizePanelPopover, (maxWidth - safeHorizontalDp - theme.spacingSm * 2).coerceAtLeast(0.dp))
+        val maxPanelHeight = (maxHeight - safeVerticalDp - theme.spacingSm * 2).coerceAtLeast(0.dp)
         Box(
             Modifier
                 .absoluteOffset { placement.offset }
-                .width(panelWidth)
+                .then(if (spec.layer == WerewolfLayer.Menu) Modifier.widthIn(max = panelWidth) else Modifier.width(panelWidth))
+                .heightIn(max = maxPanelHeight)
                 .onSizeChanged { surfaceSize = it }
                 .graphicsLayer {
                     alpha = progress
@@ -745,7 +767,11 @@ private fun WerewolfSheetSurface(
                     dismiss { spec.onDismissRequest(); true }
                 },
         ) {
-            Box(Modifier.weight(1f, fill = full)) { spec.content() }
+            Box(
+                Modifier
+                    .weight(1f, fill = full)
+                    .then(if (full) Modifier.fillMaxHeight().background(theme.colorBackgroundRaised) else Modifier),
+            ) { spec.content() }
             Spacer(
                 Modifier
                     .fillMaxWidth()
@@ -866,6 +892,7 @@ private fun WerewolfTooltipOverlay(
     tip: WerewolfTooltipEntry,
     center: WerewolfLayerCenter,
     hostSize: IntSize,
+    hostOrigin: Offset,
 ) {
     val theme = LocalWerewolf.current
     val density = LocalDensity.current
@@ -895,8 +922,14 @@ private fun WerewolfTooltipOverlay(
     val safeBottom = safe.getBottom(density).toFloat()
     val sideOffset = with(density) { theme.spacingXs.toPx() }
     val edgePadding = with(density) { theme.spacingSm.toPx() }
+    val anchorRect = Rect(
+        left = tip.anchor.left - hostOrigin.x,
+        top = tip.anchor.top - hostOrigin.y,
+        right = tip.anchor.right - hostOrigin.x,
+        bottom = tip.anchor.bottom - hostOrigin.y,
+    )
     val origin = WerewolfAnchorPlacement.origin(
-        anchor = tip.anchor,
+        anchor = anchorRect,
         surface = surfaceSize,
         container = hostSize,
         safeLeft = safeLeft,
@@ -967,8 +1000,7 @@ fun WerewolfTip(
     Box(
         modifier
             .onGloballyPositioned { coords ->
-                val pos = coords.positionInRoot()
-                anchor = Rect(pos.x, pos.y, pos.x + coords.size.width, pos.y + coords.size.height)
+                anchor = coords.boundsInWindow()
             }
             .semantics {
                 if (!disabled && content.isNotEmpty()) stateDescription = content
@@ -1015,7 +1047,7 @@ fun WerewolfTooltipLabel(
             role = role,
             size = fontSize,
             weight = theme.fontWeightRegular,
-            lineHeight = TextUnit.Unspecified,
+            lineHeight = theme.lineHeightSm,
         ).copy(color = color),
     )
 }
@@ -1150,10 +1182,12 @@ fun WerewolfMenuContent(
             .werewolfInsetShadow(theme.shadowMed, shape, theme.borderWidth)
             .border(BorderStroke(theme.borderWidth, theme.colorBorder), shape)
             .verticalScroll(rememberScrollState())
-            .padding(theme.spacingXs),
+            .padding(vertical = theme.spacingXs),
     ) {
         if (header != null) {
-            header()
+            Box(Modifier.padding(horizontal = theme.spacingXs)) {
+                header()
+            }
             if (sections.isNotEmpty()) {
                 Box(
                     Modifier
@@ -1179,6 +1213,7 @@ fun WerewolfMenuContent(
                 Box(
                     Modifier
                         .fillMaxWidth()
+                        .padding(horizontal = theme.spacingXs)
                         .heightIn(min = theme.sizeElementSm)
                         .padding(horizontal = theme.spacingSm)
                         .semantics { heading() },
@@ -1206,6 +1241,7 @@ fun WerewolfMenuContent(
                 Row(
                     Modifier
                         .fillMaxWidth()
+                        .padding(horizontal = theme.spacingXs)
                         .heightIn(min = theme.sizeElementMd)
                         .werewolfHitArea()
                         .clip(itemShape)

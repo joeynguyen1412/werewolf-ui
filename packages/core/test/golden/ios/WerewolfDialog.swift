@@ -40,7 +40,7 @@ private struct WerewolfDialogRendering: View {
     let isPressed: Bool
 
     var body: some View {
-        VStack(alignment: .center, spacing: contentGap ?? 0) {
+        VStack(alignment: .leading, spacing: contentGap ?? 0) {
             VStack(alignment: .leading, spacing: headerGap ?? 0) {
                 Text(title)
                     .applying(titleFontSize) { $0.werewolfFont(.sans, size: $1, weight: titleFontWeight.map(WerewolfFonts.weight(forToken:)) ?? .regular, lineHeight: titleLineHeight) }
@@ -54,6 +54,7 @@ private struct WerewolfDialogRendering: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             if let content {
                 content
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
             if let footer {
                 footer

@@ -501,6 +501,37 @@ object WerewolfIconDefaults {
             close()
         }
     }
+
+    val circleCheck: ImageVector by lazy {
+        glyph("WerewolfCircleCheck") {
+            circle(12f, 12f, 9f)
+            moveTo(9f, 12f)
+            lineTo(11f, 14f)
+            lineTo(15f, 10f)
+        }
+    }
+
+    val alertCircle: ImageVector by lazy {
+        glyph("WerewolfAlertCircle") {
+            circle(12f, 12f, 9f)
+            moveTo(12f, 8f)
+            lineTo(12f, 12f)
+            moveTo(12f, 16f)
+            lineTo(12.01f, 16f)
+        }
+    }
+
+    val infoCircle: ImageVector by lazy {
+        glyph("WerewolfInfoCircle") {
+            circle(12f, 12f, 9f)
+            moveTo(12f, 9f)
+            lineTo(12.01f, 9f)
+            moveTo(11f, 12f)
+            lineTo(12f, 12f)
+            lineTo(12f, 16f)
+            lineTo(13f, 16f)
+        }
+    }
 }
 
 @Immutable
@@ -521,6 +552,9 @@ data class WerewolfIcons(
     val arrowUp: ImageVector = WerewolfIconDefaults.arrowUp,
     val arrowDown: ImageVector = WerewolfIconDefaults.arrowDown,
     val alertTriangle: ImageVector = WerewolfIconDefaults.alertTriangle,
+    val circleCheck: ImageVector = WerewolfIconDefaults.circleCheck,
+    val alertCircle: ImageVector = WerewolfIconDefaults.alertCircle,
+    val infoCircle: ImageVector = WerewolfIconDefaults.infoCircle,
     val circleDashed: ImageVector = WerewolfIconDefaults.circleDashed,
     val copy: ImageVector = WerewolfIconDefaults.copy,
     val calendar: ImageVector = WerewolfIconDefaults.calendar,

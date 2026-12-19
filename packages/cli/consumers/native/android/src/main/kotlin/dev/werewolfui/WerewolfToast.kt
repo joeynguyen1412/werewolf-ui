@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -183,7 +182,7 @@ fun WerewolfToast(
                 .padding(start = rootPaddingInline, end = rootPaddingInline)
                 .padding(top = rootPaddingBlock, bottom = rootPaddingBlock),
             horizontalArrangement = Arrangement.spacedBy(rootGap, Alignment.CenterHorizontally),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = if (description != null) Alignment.Top else Alignment.CenterVertically,
         ) {
             if (icon != null) {
                 Box(
@@ -195,29 +194,30 @@ fun WerewolfToast(
                     }
                 }
             }
-            Column(
-                verticalArrangement = Arrangement.spacedBy(contentGap, Alignment.CenterVertically),
-                horizontalAlignment = Alignment.Start,
-            ) {
-                CompositionLocalProvider(
-                    LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = animatedTitleColor, fontSize = titleFontSize, fontWeight = werewolfFontWeight(titleFontWeight)),
-                    LocalWerewolfContentColor provides animatedTitleColor,
+            Box(Modifier.weight(1f)) {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(contentGap, Alignment.CenterVertically),
+                    horizontalAlignment = Alignment.Start,
                 ) {
-                    title()
-                }
-                if (description != null) {
                     CompositionLocalProvider(
-                        LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = animatedDescriptionColor, fontSize = descriptionFontSize),
-                        LocalWerewolfContentColor provides animatedDescriptionColor,
+                        LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = animatedTitleColor, fontSize = titleFontSize, fontWeight = werewolfFontWeight(titleFontWeight)),
+                        LocalWerewolfContentColor provides animatedTitleColor,
                     ) {
-                        description?.invoke()
+                        title()
+                    }
+                    if (description != null) {
+                        CompositionLocalProvider(
+                            LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = animatedDescriptionColor, fontSize = descriptionFontSize),
+                            LocalWerewolfContentColor provides animatedDescriptionColor,
+                        ) {
+                            description?.invoke()
+                        }
+                    }
+                    if (action != null) {
+                        action?.invoke()
                     }
                 }
-                if (action != null) {
-                    action?.invoke()
-                }
             }
-            Spacer(Modifier.weight(1f))
             if (dismissible) {
                 Box(
                     modifier = Modifier

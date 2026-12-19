@@ -125,7 +125,7 @@ extension WerewolfComponentSnapshotTests {
                         title: "Rename project",
                         description: "Pick a name your team will recognize.",
                         footer: AnyView(
-                            WerewolfButtonGroup(attached: false, orientation: .vertical) {
+                            WerewolfButtonGroup(attached: false, fullWidth: true, orientation: .vertical) {
                                 WerewolfButton(fullWidth: true, variant: .solid, action: {}) { Text("Save") }
                                 WerewolfButton(fullWidth: true, variant: .secondary, action: {}) { Text("Cancel") }
                             }
@@ -306,7 +306,7 @@ extension WerewolfComponentSnapshotTests {
     }
 
     func testTooltip() {
-        assertWerewolfSnapshot(fixedHeight: 160, inWindow: true, settleDuration: 0.35) {
+        assertWerewolfSnapshot(fixedHeight: 220, inWindow: true, settleDuration: 0.35) {
             VStack {
                 Spacer()
                 WerewolfTooltip("Copy link", side: .top, isPresented: .constant(true)) {

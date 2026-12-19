@@ -500,7 +500,7 @@ extension WerewolfComponentSnapshotTests {
                 WerewolfToast(onDismiss: {}, title: AnyView(Text("Changes saved")), variant: .success)
                 WerewolfToast(onDismiss: {}, title: AnyView(Text("Connection lost")), variant: .danger)
                 WerewolfToast(
-                    action: AnyView(Text("Undo")),
+                    action: AnyView(WerewolfButton(size: .sm, variant: .secondary, action: {}) { Text("Undo") }),
                     description: AnyView(Text("It moved to History.")),
                     onDismiss: {},
                     title: AnyView(Text("Project archived"))
