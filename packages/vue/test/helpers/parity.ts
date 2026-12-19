@@ -102,7 +102,12 @@ export async function expectClientParity(
   document.body.innerHTML = ""
 
   const wrapper = mount(vue, { props, slots, attachTo: document.body })
-  await new Promise((resolve) => setTimeout(resolve, 0))
+  // A portal can fill in a few ticks later on a slow machine: wait, up to a second, until as many parts are there.
+  const parts = shape(a, options).length
+  for (let waited = 0; waited < 1000; waited += 10) {
+    await new Promise((resolve) => setTimeout(resolve, 10))
+    if (shape(document.body.innerHTML, options).length >= parts) break
+  }
   const b = document.body.innerHTML
   wrapper.unmount()
   document.body.innerHTML = ""
