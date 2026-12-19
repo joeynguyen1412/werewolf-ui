@@ -263,8 +263,9 @@ const demoPanelClassName = "col-start-1 row-start-1 flex flex-col data-[state=in
 
 /**
  * A demo and its code as the two tabs of one cell. The Preview tab always renders React. The Code tab shows the code of
- * the framework picked on the page, with a switch for every framework the cell has code for; picking one switches every
- * cell and is kept for the next page. Copy sits on the tab row, outside the panels, so it shows on both tabs and copies
+ * the framework picked on the page, under a row of tabs for every framework the cell has code for (Joey, 2026-12-19:
+ * underline tabs below the segmented Preview and Code switch); picking one switches every cell and is kept for the next
+ * page. Copy sits on the tab row, outside the panels, so it shows on both tabs and copies
  * the code on show. The tab list is named by the heading above the cell.
  */
 function DemoCell({
@@ -281,22 +282,18 @@ function DemoCell({
 }) {
   const t = useText()
   const { shown: picked } = React.useContext(DocFramework)
-  const [tab, setTab] = React.useState("preview")
   const listed = frameworksIn(code)
   const shown = listed.includes(picked) ? picked : "react"
   const framework = frameworkById(shown)
   const missing = picked !== shown ? frameworkById(picked) : null
   const shownCode = code[shown] ?? code.react
   return (
-    <Tabs value={tab} onValueChange={setTab} className="gap-0 overflow-hidden rounded-container border border-border bg-background-page">
+    <Tabs defaultValue="preview" className="gap-0 overflow-hidden rounded-container border border-border bg-background-page">
       <div className="flex flex-wrap items-center justify-between gap-md border-b border-border px-md py-sm">
-        <div className="flex min-w-0 flex-wrap items-center gap-sm">
-          <TabsList variant="segmented" size="sm" aria-labelledby={labelledBy}>
-            <TabsTrigger value="preview">{t.previewTab}</TabsTrigger>
-            <TabsTrigger value="code">{t.codeTab}</TabsTrigger>
-          </TabsList>
-          {tab === "code" && <FrameworkSwitch listed={listed} shown={shown} />}
-        </div>
+        <TabsList variant="segmented" size="sm" aria-labelledby={labelledBy}>
+          <TabsTrigger value="preview">{t.previewTab}</TabsTrigger>
+          <TabsTrigger value="code">{t.codeTab}</TabsTrigger>
+        </TabsList>
         <CopyButton code={shownCode} />
       </div>
       {/* Only the active panel sizes the cell. The other stays mounted and invisible, outside layout,
@@ -311,6 +308,7 @@ function DemoCell({
         </TabsContent>
         <TabsContent value="code" forceMount className={demoPanelClassName}>
           <div className="flex flex-col" data-slot="framework-code" data-framework={shown}>
+            <FrameworkSwitch listed={listed} shown={shown} />
             {missing && (
               <p data-slot="framework-fallback" className="border-b border-border p-md text-xs text-text-secondary">
                 {format(t.frameworkFallback, { framework: missing.name, shown: framework.name })}
@@ -325,20 +323,23 @@ function DemoCell({
   )
 }
 
-/** The framework switch on a Code tab. With one framework it is a label, so the reader still sees what the code is. */
+/**
+ * The framework tabs at the top of a Code tab. Their baseline runs edge to edge of the cell while the tabs keep its
+ * padding. With one framework it is a label on the same row, so the reader still sees what the code is.
+ */
 function FrameworkSwitch({ listed, shown }: { listed: FrameworkId[]; shown: FrameworkId }) {
   const t = useText()
   if (listed.length < 2) {
     return (
-      <span data-slot="framework-name" className="inline-flex items-center gap-xs text-sm text-text-secondary">
+      <span data-slot="framework-name" className="flex items-center gap-xs border-b border-border px-md py-sm text-sm text-text-secondary">
         <Logo name={frameworkById(shown).logo} size="sm" />
         {frameworkById(shown).name}
       </span>
     )
   }
   return (
-    <Tabs value={shown} onValueChange={(value) => setFramework(value as FrameworkId)} className="max-w-full">
-      <TabsList variant="segmented" size="sm" aria-label={t.framework} data-slot="framework-switch" className="max-w-full overflow-x-auto">
+    <Tabs value={shown} onValueChange={(value) => setFramework(value as FrameworkId)}>
+      <TabsList size="sm" aria-label={t.framework} data-slot="framework-switch" className="overflow-x-auto px-md pt-sm">
         {listed.map((id) => (
           <TabsTrigger key={id} value={id}>
             <Logo name={frameworkById(id).logo} size="sm" />
