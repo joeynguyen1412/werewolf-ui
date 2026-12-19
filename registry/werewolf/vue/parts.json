@@ -88,6 +88,14 @@
     "ComboboxGroup",
     "ComboboxItem"
   ],
+  "command": [
+    "Command",
+    "CommandDialog",
+    "CommandGroup",
+    "CommandItem",
+    "CommandSeparator",
+    "CommandShortcut"
+  ],
   "composer": [
     "Composer"
   ],

@@ -718,6 +718,54 @@
       ]
     },
     {
+      "name": "command",
+      "type": "registry:ui",
+      "title": "Command",
+      "description": "Searches and runs actions inline or in a dialog.",
+      "categories": [
+        "Overlays"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/combobox",
+        "@werewolf/select",
+        "@werewolf/dialog",
+        "@werewolf/kbd"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/vue/ui/command/Command.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/command/CommandDialog.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/command/CommandGroup.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/command/CommandItem.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/command/CommandSeparator.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/command/CommandShortcut.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/command/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "composer",
       "type": "registry:ui",
       "title": "Composer",
