@@ -6,7 +6,7 @@ import * as V from "@/registry/werewolf/vue/ui/dialog"
 import { expectClientParity } from "./helpers/parity"
 
 // Ids, focus guards and the scroll lock are each primitive's own; the parts, classes, roles and names are compared.
-const IGNORE = /^(?:tabindex|data-aria-hidden|aria-hidden|data-dismissable-layer|data-reka-focus-guard|data-radix-focus-guard|dir)$/
+const IGNORE = /^(?:tabindex|data-aria-hidden|aria-hidden|data-dismissable-layer|dir)$/
 
 describe("Dialog", () => {
   for (const size of ["sm", "md", "lg", "xl", "full"] as const)

@@ -23,6 +23,20 @@
       ]
     },
     {
+      "name": "indicator",
+      "type": "registry:lib",
+      "title": "Sliding indicator",
+      "description": "useIndicatorBox and indicatorStyle for Vue: one mark that slides to the selected tab or item.",
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "registry/werewolf/vue/lib/indicator.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "tokens",
       "type": "registry:file",
       "title": "Tokens",
@@ -57,6 +71,97 @@
         },
         {
           "path": "registry/werewolf/vue/ui/alert/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "alert-dialog",
+      "type": "registry:ui",
+      "title": "AlertDialog",
+      "description": "Confirmation for a destructive action: Dialog's look, focus on Cancel, no close on a scrim click. Sizes: sm, md.",
+      "categories": [
+        "Overlays"
+      ],
+      "dependencies": [
+        "reka-ui@^2.12.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/button",
+        "@werewolf/dialog"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/vue/ui/alert-dialog/AlertDialog.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/alert-dialog/AlertDialogAction.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/alert-dialog/AlertDialogCancel.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/alert-dialog/AlertDialogContent.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/alert-dialog/AlertDialogDescription.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/alert-dialog/AlertDialogFooter.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/alert-dialog/AlertDialogHeader.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/alert-dialog/AlertDialogMedia.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/alert-dialog/AlertDialogTitle.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/alert-dialog/AlertDialogTrigger.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/alert-dialog/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "avatar",
+      "type": "registry:ui",
+      "title": "Avatar",
+      "description": "A person, team or workspace as a photo, or one or two initials on a hue pair when there is no photo. Variants: soft, solid. Sizes: xs, sm, md, lg, xl. Shapes: circle, square. Optional status: online, away, busy, offline. The name goes on alt, required.",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [
+        "class-variance-authority@^0.7.1",
+        "reka-ui@^2.12.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/vue/ui/avatar/Avatar.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/avatar/index.ts",
           "type": "registry:ui"
         }
       ]
@@ -195,6 +300,67 @@
         },
         {
           "path": "registry/werewolf/vue/ui/checkbox/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "dialog",
+      "type": "registry:ui",
+      "title": "Dialog",
+      "description": "Modal dialog with scrim and focus trap. Sizes: sm, md, lg, xl, full.",
+      "categories": [
+        "Overlays"
+      ],
+      "dependencies": [
+        "@tabler/icons-vue@^3.60.0",
+        "class-variance-authority@^0.7.1",
+        "reka-ui@^2.12.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/button"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/vue/ui/dialog/Dialog.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/dialog/DialogBody.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/dialog/DialogClose.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/dialog/DialogContent.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/dialog/DialogDescription.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/dialog/DialogFooter.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/dialog/DialogHeader.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/dialog/DialogTitle.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/dialog/DialogTrigger.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/dialog/index.ts",
           "type": "registry:ui"
         }
       ]
@@ -351,6 +517,48 @@
       ]
     },
     {
+      "name": "popover",
+      "type": "registry:ui",
+      "title": "Popover",
+      "description": "A panel anchored to its trigger for a short form, filters or a share link: Popover, PopoverTrigger, PopoverContent, PopoverAnchor, PopoverClose. Content takes side, align and sideOffset.",
+      "categories": [
+        "Overlays"
+      ],
+      "dependencies": [
+        "reka-ui@^2.12.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/vue/ui/popover/Popover.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/popover/PopoverAnchor.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/popover/PopoverClose.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/popover/PopoverContent.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/popover/PopoverTrigger.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/popover/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "progress",
       "type": "registry:ui",
       "title": "Progress",
@@ -376,6 +584,38 @@
         },
         {
           "path": "registry/werewolf/vue/ui/progress/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "radio-group",
+      "type": "registry:ui",
+      "title": "RadioGroup",
+      "description": "One choice out of a few options: RadioGroup with RadioGroupItem, each with a label and an optional description. Variants: default, card. Orientations: vertical, horizontal. The group needs aria-labelledby or aria-label.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "class-variance-authority@^0.7.1",
+        "reka-ui@^2.12.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/label"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/vue/ui/radio-group/RadioGroup.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/radio-group/RadioGroupItem.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/radio-group/index.ts",
           "type": "registry:ui"
         }
       ]
@@ -492,6 +732,46 @@
       ]
     },
     {
+      "name": "tabs",
+      "type": "registry:ui",
+      "title": "Tabs",
+      "description": "Switches between panels in place. Variants: underline, segmented. Sizes: sm, md, lg, xl. Orientations: horizontal, vertical. Tabs show text, an icon and text, or only an icon. fullWidth splits the width equally.",
+      "categories": [
+        "Navigation"
+      ],
+      "dependencies": [
+        "class-variance-authority@^0.7.1",
+        "reka-ui@^2.12.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/indicator"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/vue/ui/tabs/Tabs.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/tabs/TabsContent.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/tabs/TabsList.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/tabs/TabsTrigger.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/tabs/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "textarea",
       "type": "registry:ui",
       "title": "Textarea",
@@ -540,6 +820,38 @@
         },
         {
           "path": "registry/werewolf/vue/ui/toggle/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "toggle-group",
+      "type": "registry:ui",
+      "title": "ToggleGroup",
+      "description": "A keyboard-navigable group of single or multiple toggle choices. Variants: default, outline. Sizes: sm, md, lg, xl. Orientations: horizontal, vertical.",
+      "categories": [
+        "Actions"
+      ],
+      "dependencies": [
+        "reka-ui@^2.12.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/indicator",
+        "@werewolf/toggle"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/vue/ui/toggle-group/ToggleGroup.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/toggle-group/ToggleGroupItem.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/toggle-group/index.ts",
           "type": "registry:ui"
         }
       ]

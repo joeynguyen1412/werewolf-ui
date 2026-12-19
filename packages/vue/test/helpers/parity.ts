@@ -22,7 +22,7 @@ export function dom(html: string) {
 
 // Attributes that both renderings must share. Ids and the attributes that point at them differ by design (each
 // framework makes its own ids), so they are checked by what they point at, not by value.
-const KEPT = /^(?:role|aria-(?!labelledby$|describedby$|controls$|owns$|activedescendant$)[\w-]+|data-(?!v-|allow-mismatch|grace-area-trigger|radix-|reka-)[\w-]+|type|disabled|tabindex|href|dir)$/
+const KEPT = /^(?:role|aria-(?!labelledby$|describedby$|controls$|owns$|activedescendant$)[\w-]+|data-(?!v-|allow-mismatch|grace-area-trigger|[a-z]+-collection-item$|[a-z]+-focus-guard$|[a-z]+-popper-[\w-]+$)[\w-]+|type|disabled|tabindex|href|dir)$/
 const FALSE_DEFAULTS = new Set(["aria-required", "aria-invalid", "aria-disabled", "aria-readonly", "aria-busy"])
 const POINTERS = ["aria-labelledby", "aria-describedby", "aria-controls"]
 

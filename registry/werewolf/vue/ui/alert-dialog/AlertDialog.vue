@@ -2,7 +2,6 @@
 import { AlertDialogRoot } from "reka-ui"
 
 const { defaultOpen } = defineProps<{ defaultOpen?: boolean }>()
-/** Open or closed, with v-model:open. */
 const open = defineModel<boolean | undefined>("open", { default: undefined })
 </script>
 

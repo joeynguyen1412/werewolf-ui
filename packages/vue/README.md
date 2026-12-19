@@ -14,7 +14,7 @@ Private workspace that type checks and tests the Vue components in `registry/wer
 - Props keep the React names and values (`variant`, `size`, `iconOnly`, `loadingText`), written in kebab case in templates. The spec in `components/<name>.spec.json` and the props table on the docs page describe both.
 - `className` is `class`. It merges through `cn`, so a class passed in replaces the conflicting default instead of stacking.
 - A React prop that takes a node (`leadingIcon`, `title`, `description`, `action`) is a slot with the same name in kebab case (`#leading-icon`, `#title`). When React also takes plain text there (`title`, `label`, `description`), the Vue component takes it as a string prop too.
-- Controlled state uses `v-model:<prop>` with the React prop name: `v-model:checked` (Switch, Checkbox), `v-model:pressed` (Toggle), `v-model:open` (Tooltip). The React `default<Prop>` props stay (`default-checked`). Input and Textarea also take a plain `v-model`, as Vue forms expect.
+- Controlled state uses `v-model:<prop>` with the React prop name: `v-model:checked` (Switch, Checkbox), `v-model:pressed` (Toggle), `v-model:open` (Tooltip, Dialog, AlertDialog, Popover), `v-model:value` (Tabs, RadioGroup, ToggleGroup). The React `default<Prop>` props stay (`default-checked`). Input and Textarea also take a plain `v-model`, as Vue forms expect.
 - A callback prop is an event: `onDismiss` is `@dismiss`, `onClear` is `@clear`.
 - `aria-label`, `aria-labelledby` and `aria-describedby` work as attributes, as in React.
 
@@ -24,7 +24,11 @@ Private workspace that type checks and tests the Vue components in `registry/wer
 
 `apps/docs/test/registry-classes.test.ts` checks the Vue folders like the React files: every class resolves against the Werewolf Tailwind theme, and spacing, opacity and z-index come only from their tokens.
 
+## Installing
+
+`npx werewolf-ui add <name>` in a Vue 3 or Nuxt app installs the Vue folder and the shared files it needs, with imports rewritten to the app's aliases. `npm run registry -w @werewolf-ui/vue` rebuilds `registry/werewolf/vue/registry.json` from the folders; the tests fail while it is out of date.
+
 ## Not in Vue yet
 
 - AgentBridge registration (the React components register through `lib/agent-control.ts`).
-- Installing with the CLI and the Vue code on the docs pages.
+- The Vue code on the docs pages.
