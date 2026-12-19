@@ -593,6 +593,34 @@
       ]
     },
     {
+      "name": "code-block",
+      "type": "registry:ui",
+      "title": "CodeBlock",
+      "description": "A block of code to read and copy: file name and language header, copy button with feedback, line numbers, highlighted lines, wrap or scroll, and a small pluggable highlighter. Variants: default, surface, plain. Sizes: sm, md, lg.",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [
+        "@tabler/icons-vue@^3.60.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/button"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/vue/ui/code-block/CodeBlock.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/code-block/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "collapsible",
       "type": "registry:ui",
       "title": "Collapsible",
@@ -622,6 +650,33 @@
         },
         {
           "path": "registry/werewolf/vue/ui/collapsible/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "composer",
+      "type": "registry:ui",
+      "title": "Composer",
+      "description": "The field where a message is written: a reply bar, attachments, text that grows as you type, your tools and a send button that becomes stop while a reply streams in.",
+      "categories": [
+        "Chat"
+      ],
+      "dependencies": [
+        "@tabler/icons-vue@^3.60.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/button"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/vue/ui/composer/Composer.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/composer/index.ts",
           "type": "registry:ui"
         }
       ]
@@ -1076,6 +1131,42 @@
       ]
     },
     {
+      "name": "list",
+      "type": "registry:ui",
+      "title": "List",
+      "description": "A named list of rows for records, settings and choices: a leading mark, a title with a supporting line, trailing content and a chevron. A row is a link, a button or plain, and selectionMode puts a checkbox on every row. Variants: grouped, cards. grouped is one Card with a divider between rows; cards is one Card per row.",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [
+        "@tabler/icons-vue@^3.60.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/separator",
+        "@werewolf/checkbox"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/vue/ui/list/List.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/list/ListItem.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/list/ListSwipeRow.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/list/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "logo",
       "type": "registry:ui",
       "title": "Logo",
@@ -1133,6 +1224,35 @@
         },
         {
           "path": "registry/werewolf/vue/ui/message-bubble/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "message-list",
+      "type": "registry:ui",
+      "title": "MessageList",
+      "description": "The scrolling log of a conversation. It opens at the newest message, follows new ones while the reader is at the end, shows a typing indicator and picks messages in selection mode.",
+      "categories": [
+        "Chat"
+      ],
+      "dependencies": [
+        "@tabler/icons-vue@^3.60.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/avatar-stack",
+        "@werewolf/button",
+        "@werewolf/message-bubble"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/vue/ui/message-list/MessageList.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/message-list/index.ts",
           "type": "registry:ui"
         }
       ]
