@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -477,7 +478,6 @@ private fun WerewolfLayerView(entry: WerewolfLayerEntry, center: WerewolfLayerCe
                 Box(
                     Modifier
                         .widthIn(max = theme.sizePanelLg)
-                        .verticalScroll(rememberScrollState())
                         .graphicsLayer {
                             alpha = progress
                             val scale = hiddenScale + (1f - hiddenScale) * progress
@@ -1176,6 +1176,7 @@ fun WerewolfMenuContent(
     Column(
         Modifier
             .widthIn(min = WerewolfMenuMetrics.MinWidth, max = theme.sizePanelPopover)
+            .width(IntrinsicSize.Max)
             .werewolfShadow(theme.shadowMed, shape)
             .clip(shape)
             .background(theme.colorBackgroundRaised, shape)

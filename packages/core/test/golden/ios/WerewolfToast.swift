@@ -98,6 +98,8 @@ private struct WerewolfToastRendering: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(dismissLabel)
                 .werewolfHitArea()
+                .padding(.vertical, -max(0, t.sizeTargetMin - (closeIconHeight ?? 0)) / 2)
+                .padding(.horizontal, -max(0, t.sizeTargetMin - (closeIconWidth ?? 0)) / 2)
             }
         }
         .applying(rootColor) { $0.foregroundStyle($1) }

@@ -5261,6 +5261,10 @@ function emitPressBox(writer, model, node) {
   writer.line('.buttonStyle(.plain)');
   writer.line(`.accessibilityLabel(${node.label})`);
   writer.line('.werewolfHitArea()');
+  if (model.ir.name === 'toast') {
+    writer.line(`.padding(.vertical, -max(0, t.sizeTargetMin - (${value(icon.part, 'height')} ?? 0)) / 2)`);
+    writer.line(`.padding(.horizontal, -max(0, t.sizeTargetMin - (${value(icon.part, 'width')} ?? 0)) / 2)`);
+  }
 }
 
 function emitIconNode(writer, model, node, part) {

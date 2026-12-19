@@ -5656,6 +5656,11 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
       add('werewolfVerticalControlPadding()');
     }
   }
+  if (model.present && (model.present.layer === 'popover' || model.ir.name === 'alert-dialog') && part === (model.ir.structure.root.part ?? 'root')) {
+    use('androidx.compose.foundation.rememberScrollState');
+    use('androidx.compose.foundation.verticalScroll');
+    add('verticalScroll(rememberScrollState())');
+  }
   if (model.pulse?.part === part) {
     use('dev.werewolfui.runtime.werewolfPulse');
     add(`werewolfPulse(t.${camel(model.pulse.duration)}Ms)`);
@@ -6419,7 +6424,7 @@ function slotLines(node, model, use, parentPart = null, animated = new Map()) {
     use('androidx.compose.foundation.layout.fillMaxWidth');
     use('androidx.compose.ui.Modifier');
     const wrapped = [
-      'Box(modifier = Modifier.fillMaxWidth()) {',
+      'Box(modifier = Modifier.fillMaxWidth().weight(1f, fill = false)) {',
       `${indent(1)}${invoke}`,
       '}',
     ];

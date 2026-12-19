@@ -29,13 +29,20 @@ test('iOS tooltip resolves anchor bounds synchronously via anchorPreference and 
   assert.doesNotMatch(layers, /WerewolfHostSizeKey|WerewolfAnchorKey|WerewolfSafeInsetsKey/);
 });
 
-test('dialogs scroll inside spacing-lg viewport padding on iOS and Android', () => {
+test('dialogs scroll inside spacing-lg viewport padding on iOS and Android without duplicating iOS content or crashing Android LazyColumn', () => {
   const iosLayers = readRuntime('ios', 'WerewolfLayers.swift');
   const androidLayers = readRuntime('android', 'WerewolfLayers.kt');
-  assert.match(iosLayers, /ViewThatFits\(in: \.vertical\) \{\s+live\.view\s+ScrollView\(\.vertical\) \{\s+live\.view\s+\}\s+\}/);
-  assert.match(iosLayers, /\.frame\(maxWidth: theme\.sizePanelLg\)\n\s+\.padding\(theme\.spacingLg\)/);
+  const dialog = emit('dialog');
+  const alertDialog = emit('alert-dialog');
+  assert.doesNotMatch(iosLayers, /ViewThatFits/);
+  assert.match(iosLayers, /private struct WerewolfDialogScrollBehavior: ViewModifier/);
+  assert.match(iosLayers, /ScrollView\(\.vertical\) \{\s+live\.view/);
+  assert.match(iosLayers, /\.frame\(maxWidth: theme\.sizePanelLg\)\n\s+\.padding\(theme\.spacingLg\)\n\s+\.frame\(width: proxy\.size\.width\)\n\s+\.frame\(minHeight: proxy\.size\.height, alignment: \.center\)/);
   assert.match(androidLayers, /WerewolfLayer\.Dialog -> Box\(\s+Modifier\s+\.fillMaxSize\(\)\s+\.padding\(theme\.spacingLg\)/);
-  assert.match(androidLayers, /\.widthIn\(max = theme\.sizePanelLg\)\n\s+\.verticalScroll\(rememberScrollState\(\)\)/);
+  assert.doesNotMatch(androidLayers, /\.widthIn\(max = theme\.sizePanelLg\)\n\s+\.verticalScroll\(/);
+  assert.doesNotMatch(dialog.kotlin, /\.verticalScroll\(/);
+  assert.match(dialog.kotlin, /Box\(modifier = Modifier\.fillMaxWidth\(\)\.weight\(1f, fill = false\)\) \{\n\s+content\?\.invoke\(\)/);
+  assert.match(alertDialog.kotlin, /\.padding\(contentPadding\)\n\s+\.verticalScroll\(rememberScrollState\(\)\)/);
 });
 
 test('iOS popover stays anchored on compact widths and uses the raised background token', () => {
@@ -52,7 +59,7 @@ test('Dialog and AlertDialog left-align stretched vertical content and avoid dup
   assert.match(dialog.swift, /VStack\(alignment: \.leading, spacing: contentGap \?\? 0\)/);
   assert.match(dialog.swift, /content\n\s+\.frame\(maxWidth: \.infinity, alignment: \.leading\)/);
   assert.match(dialog.kotlin, /horizontalAlignment = Alignment\.Start,/);
-  assert.match(dialog.kotlin, /Box\(modifier = Modifier\.fillMaxWidth\(\)\) \{\n\s+content\?\.invoke\(\)/);
+  assert.match(dialog.kotlin, /Box\(modifier = Modifier\.fillMaxWidth\(\)\.weight\(1f, fill = false\)\) \{\n\s+content\?\.invoke\(\)/);
   assert.match(alertDialog.swift, /VStack\(alignment: \.leading, spacing: contentGap \?\? 0\)/);
   assert.match(alertDialog.swift, /VStack\(alignment: \.leading, spacing: footerGap \?\? 0\)/);
   assert.match(alertDialog.kotlin, /horizontalAlignment = Alignment\.Start,/);
@@ -71,13 +78,16 @@ test('Android root text style uses the root part name so Popover applies font-si
   assert.match(popover.kotlin, /LocalWerewolfTextStyle provides rootTextStyle,/);
 });
 
-test('Android popover and menu respect safe area, flip toward more room, size menus naturally and draw full-width separators', () => {
+test('Android popover and menu respect safe area, flip toward more room, size menus naturally, scroll popovers and draw full-width separators', () => {
   const androidLayers = readRuntime('android', 'WerewolfLayers.kt');
+  const popover = emit('popover');
   assert.match(androidLayers, /if \(bottomSpace < surface\.height && topSpace > bottomSpace\) WerewolfOverlaySide\.Top else WerewolfOverlaySide\.Bottom/);
   assert.match(androidLayers, /safeLeftPx: Int = 0,/);
   assert.match(androidLayers, /if \(spec\.layer == WerewolfLayer\.Menu\) Modifier\.widthIn\(max = panelWidth\) else Modifier\.width\(panelWidth\)/);
+  assert.match(androidLayers, /\.widthIn\(min = WerewolfMenuMetrics\.MinWidth, max = theme\.sizePanelPopover\)\n\s+\.width\(IntrinsicSize\.Max\)/);
   assert.match(androidLayers, /\.heightIn\(max = maxPanelHeight\)/);
   assert.match(androidLayers, /\.verticalScroll\(rememberScrollState\(\)\)\n\s+\.padding\(vertical = theme\.spacingXs\)/);
+  assert.match(popover.kotlin, /\.padding\(top = contentPaddingBlock, bottom = contentPaddingBlock\)\n\s+\.verticalScroll\(rememberScrollState\(\)\)/);
 });
 
 test('Android ContextMenu resets open when disabled changes to true', () => {
@@ -116,6 +126,7 @@ test('Toast aligns icon to top with description, flushes content on Android and 
 
   assert.match(toast.swift, /HStack\(alignment: description == nil \? \.center : \.top, spacing: rootGap \?\? 0\)/);
   assert.match(toast.swift, /HStack\(alignment: description == nil \? \.center : \.top, spacing: 0\)/);
+  assert.match(toast.swift, /\.werewolfHitArea\(\)\n\s+\.padding\(\.vertical, -max\(0, t\.sizeTargetMin - \(closeIconHeight \?\? 0\)\) \/ 2\)\n\s+\.padding\(\.horizontal, -max\(0, t\.sizeTargetMin - \(closeIconWidth \?\? 0\)\) \/ 2\)/);
   assert.match(toast.kotlin, /verticalAlignment = if \(description != null\) Alignment\.Top else Alignment\.CenterVertically,/);
   assert.match(toast.kotlin, /Box\(Modifier\.weight\(1f\)\)/);
   assert.doesNotMatch(toast.kotlin, /Spacer\(Modifier\.weight\(1f\)\)/);
@@ -132,6 +143,7 @@ test('Toast aligns icon to top with description, flushes content on Android and 
   assert.match(iosToaster, /\.accessibilityElement\(children: \.contain\)/);
   assert.match(iosToaster, /@GestureState private var isDragging = false/);
   assert.match(iosToaster, /\.frame\(minHeight: theme\.sizeElementSm\)/);
+  assert.match(iosToaster, /\.werewolfHitArea\(\)\n\s+\.padding\(\.vertical, -max\(0, theme\.sizeTargetMin - theme\.sizeIconMd\) \/ 2\)\n\s+\.padding\(\.horizontal, -max\(0, theme\.sizeTargetMin - theme\.sizeIconMd\) \/ 2\)/);
   assert.match(iosToaster, /\.werewolfSeatBackground\(actionShape, color: theme\.colorBackgroundSeatTop, seated: true, theme: theme\)/);
   assert.match(iosToaster, /\.werewolfInsetShadow\(theme\.shadowSeat, in: actionShape, edge: theme\.borderWidth\)/);
 

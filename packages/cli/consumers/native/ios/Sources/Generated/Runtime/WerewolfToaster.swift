@@ -274,6 +274,8 @@ private struct WerewolfToastCard: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(strings.dismiss)
                 .werewolfHitArea()
+                .padding(.vertical, -max(0, theme.sizeTargetMin - theme.sizeIconMd) / 2)
+                .padding(.horizontal, -max(0, theme.sizeTargetMin - theme.sizeIconMd) / 2)
             }
         }
         .padding(.horizontal, theme.spacingLg)
