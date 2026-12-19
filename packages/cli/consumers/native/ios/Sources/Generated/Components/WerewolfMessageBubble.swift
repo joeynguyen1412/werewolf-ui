@@ -235,7 +235,7 @@ private struct WerewolfMessageBubbleRendering<Content: View>: View {
             .werewolfFont(.sans, size: t.fontSizeXs, weight: WerewolfFonts.weight(forToken: t.fontWeightMedium))
             .foregroundStyle(t.colorTextSecondary)
         }
-        let shape = RoundedRectangle(cornerRadius: bubbleBorderRadius ?? 0, theme: t)
+        let shape = WerewolfRoundedRectangle(cornerRadius: bubbleBorderRadius ?? 0, theme: t)
         content
         .werewolfFont(.sans, size: t.fontSizeSm, weight: .regular)
         .foregroundStyle(bubbleColor)
@@ -256,7 +256,7 @@ private struct WerewolfMessageBubbleRendering<Content: View>: View {
     }
 
     @ViewBuilder private func reactionChip(_ reaction: WerewolfMessageReaction) -> some View {
-        let shape = RoundedRectangle(cornerRadius: t.radiusFull, theme: t)
+        let shape = WerewolfRoundedRectangle(cornerRadius: t.radiusFull, theme: t)
         let labelView = Text("\(reaction.emoji) \(reaction.count)")
         .werewolfFont(.sans, size: t.fontSizeXs, weight: WerewolfFonts.weight(forToken: t.fontWeightMedium))
         .monospacedDigit()
@@ -464,7 +464,7 @@ private struct WerewolfMessageReactionButtonStyle: ButtonStyle {
     @Environment(\.werewolfTheme) private var t
     @State private var isHovered = false
     @FocusState private var isFocused: Bool
-    let shape: RoundedRectangle
+    let shape: WerewolfRoundedRectangle
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label

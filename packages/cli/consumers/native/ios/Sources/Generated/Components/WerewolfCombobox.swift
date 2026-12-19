@@ -458,7 +458,7 @@ private struct WerewolfComboboxTriggerRendering: View {
     }
 
     private var groupShape: some InsettableShape {
-        RoundedRectangle(cornerRadius: groupBorderRadius ?? 0, theme: t)
+        WerewolfRoundedRectangle(cornerRadius: groupBorderRadius ?? 0, theme: t)
     }
 }
 

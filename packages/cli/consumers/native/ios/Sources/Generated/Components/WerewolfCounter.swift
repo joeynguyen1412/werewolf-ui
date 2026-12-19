@@ -311,7 +311,7 @@ private struct WerewolfCounterRendering: View {
     }
 
     private var rootShape: some InsettableShape {
-        RoundedRectangle(cornerRadius: rootBorderRadius ?? 0, theme: t)
+        WerewolfRoundedRectangle(cornerRadius: rootBorderRadius ?? 0, theme: t)
     }
 }
 

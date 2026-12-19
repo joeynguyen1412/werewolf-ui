@@ -218,11 +218,11 @@ private struct WerewolfSkeletonRendering: View {
     }
 
     private var rootShape: some InsettableShape {
-        RoundedRectangle(cornerRadius: rootBorderRadius ?? 0, theme: t)
+        WerewolfRoundedRectangle(cornerRadius: rootBorderRadius ?? 0, theme: t)
     }
 
     private var barShape: some InsettableShape {
-        RoundedRectangle(cornerRadius: barBorderRadius ?? 0, theme: t)
+        WerewolfRoundedRectangle(cornerRadius: barBorderRadius ?? 0, theme: t)
     }
 }
 

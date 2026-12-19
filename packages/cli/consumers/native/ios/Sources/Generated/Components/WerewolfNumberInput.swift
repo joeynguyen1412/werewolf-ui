@@ -409,7 +409,7 @@ private struct WerewolfNumberInputRendering: View {
     }
 
     private var rootShape: some InsettableShape {
-        RoundedRectangle(cornerRadius: rootBorderRadius ?? 0, theme: t)
+        WerewolfRoundedRectangle(cornerRadius: rootBorderRadius ?? 0, theme: t)
     }
 
     @ViewBuilder
@@ -651,7 +651,7 @@ private struct WerewolfNumberInputDecrementRendering: View {
     }
 
     private var decrementShape: some InsettableShape {
-        RoundedRectangle(cornerRadius: decrementBorderRadius ?? 0, theme: t)
+        WerewolfRoundedRectangle(cornerRadius: decrementBorderRadius ?? 0, theme: t)
     }
 }
 
@@ -807,7 +807,7 @@ private struct WerewolfNumberInputIncrementRendering: View {
     }
 
     private var incrementShape: some InsettableShape {
-        RoundedRectangle(cornerRadius: incrementBorderRadius ?? 0, theme: t)
+        WerewolfRoundedRectangle(cornerRadius: incrementBorderRadius ?? 0, theme: t)
     }
 }
 

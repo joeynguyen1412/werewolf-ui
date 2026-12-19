@@ -45,7 +45,7 @@ public struct WerewolfCarousel<SlideContent: View>: View {
                     WerewolfCarouselPager(count: count, currentIndex: shown, loop: loop, requestToken: requestToken, requestedIndex: requestedIndex, onIndexChange: { commit($0, animated: false) }, slide: slide)
                 }
             }
-            .clipShape(RoundedRectangle(cornerRadius: viewportBorderRadius ?? 0, theme: t))
+            .clipShape(WerewolfRoundedRectangle(cornerRadius: viewportBorderRadius ?? 0, theme: t))
             if count > 1 {
                 HStack(spacing: 0) {
                     ForEach(0..<count, id: \.self) { dotIndex in
@@ -56,8 +56,8 @@ public struct WerewolfCarousel<SlideContent: View>: View {
                 }
                 .padding(.horizontal, pillPaddingInline ?? 0)
                 .padding(.vertical, pillPaddingBlock ?? 0)
-                .werewolfInsetShadow(pillBoxShadow ?? [], in: RoundedRectangle(cornerRadius: pillBorderRadius ?? 0, theme: t))
-                .werewolfGlass(in: RoundedRectangle(cornerRadius: pillBorderRadius ?? 0, theme: t), fill: pillBackgroundColor ?? .clear)
+                .werewolfInsetShadow(pillBoxShadow ?? [], in: WerewolfRoundedRectangle(cornerRadius: pillBorderRadius ?? 0, theme: t))
+                .werewolfGlass(in: WerewolfRoundedRectangle(cornerRadius: pillBorderRadius ?? 0, theme: t), fill: pillBackgroundColor ?? .clear)
                 .compositingGroup()
                 .applyingShadows(pillBoxShadow ?? [])
                 .padding(.bottom, t.spacingSm)
@@ -137,11 +137,11 @@ private struct WerewolfCarouselDot: View {
 
     var body: some View {
         Button(action: onSelect) {
-            RoundedRectangle(cornerRadius: dotRadius, theme: t)
+            WerewolfRoundedRectangle(cornerRadius: dotRadius, theme: t)
                 .fill(iconColor ?? .clear)
                 .frame(width: t.spacingXs, height: t.spacingXs)
                 .frame(width: 2 * t.spacingXs, height: 2 * t.spacingXs)
-                .contentShape(RoundedRectangle(cornerRadius: dotRadius, theme: t))
+                .contentShape(WerewolfRoundedRectangle(cornerRadius: dotRadius, theme: t))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(strings.format(strings.slideOf, ["current": "\(dotIndex + 1)", "total": "\(count)"]))

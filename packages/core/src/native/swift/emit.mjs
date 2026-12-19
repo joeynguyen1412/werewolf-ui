@@ -302,7 +302,7 @@ function emitButtonGroup(source, version) {
     writer.blank();
     writer.block('var body: some View {', () => {
       writer.line('let isVertical = orientation == .vertical');
-      writer.line('let rootShape = RoundedRectangle(cornerRadius: attached ? (rootBorderRadius ?? t.radiusElement) : 0, theme: t)');
+      writer.line('let rootShape = WerewolfRoundedRectangle(cornerRadius: attached ? (rootBorderRadius ?? t.radiusElement) : 0, theme: t)');
       writer.block('Group {', () => {
         writer.block('if isVertical {', () => {
           writer.block('VStack(alignment: .center, spacing: attached ? 0 : (columnGap ?? 0)) {', () => {
@@ -1502,9 +1502,9 @@ function emitTip(ir, version) {
             writer.line('.foregroundStyle(rootColor)');
             writer.line('.padding(.horizontal, rootPaddingInline)');
             writer.line('.padding(.vertical, rootPaddingBlock)');
-            writer.line('.werewolfInsetShadow(rootBoxShadow, in: RoundedRectangle(cornerRadius: rootBorderRadius, theme: t), edge: rootBorderWidth)');
-            writer.line('.background(RoundedRectangle(cornerRadius: rootBorderRadius, theme: t).fill(rootBackgroundColor))');
-            writer.line('.overlay { RoundedRectangle(cornerRadius: rootBorderRadius, theme: t).strokeBorder(Color.clear, lineWidth: rootBorderWidth) }');
+            writer.line('.werewolfInsetShadow(rootBoxShadow, in: WerewolfRoundedRectangle(cornerRadius: rootBorderRadius, theme: t), edge: rootBorderWidth)');
+            writer.line('.background(WerewolfRoundedRectangle(cornerRadius: rootBorderRadius, theme: t).fill(rootBackgroundColor))');
+            writer.line('.overlay { WerewolfRoundedRectangle(cornerRadius: rootBorderRadius, theme: t).strokeBorder(Color.clear, lineWidth: rootBorderWidth) }');
             writer.line('.applyingShadows(rootBoxShadow)');
           });
         }, '}');
@@ -2619,7 +2619,7 @@ function emitPage(source, version) {
           });
           writer.line('}');
         });
-        writer.line(`.clipShape(RoundedRectangle(cornerRadius: ${viewportRadius} ?? 0, theme: t))`);
+        writer.line(`.clipShape(WerewolfRoundedRectangle(cornerRadius: ${viewportRadius} ?? 0, theme: t))`);
         writer.block(`if ${page.count} > 1 {`, () => {
           writer.block('HStack(spacing: 0) {', () => {
             writer.block(`ForEach(0..<${page.count}, id: \\.self) { dotIndex in`, () => {
@@ -2630,8 +2630,8 @@ function emitPage(source, version) {
           });
           writer.line(`.padding(.horizontal, ${pillPaddingInline} ?? 0)`);
           writer.line(`.padding(.vertical, ${pillPaddingBlock} ?? 0)`);
-          writer.line(`.werewolfInsetShadow(${pillShadow} ?? [], in: RoundedRectangle(cornerRadius: ${pillRadius} ?? 0, theme: t))`);
-          writer.line(`.werewolfGlass(in: RoundedRectangle(cornerRadius: ${pillRadius} ?? 0, theme: t), fill: ${pillFill} ?? .clear)`);
+          writer.line(`.werewolfInsetShadow(${pillShadow} ?? [], in: WerewolfRoundedRectangle(cornerRadius: ${pillRadius} ?? 0, theme: t))`);
+          writer.line(`.werewolfGlass(in: WerewolfRoundedRectangle(cornerRadius: ${pillRadius} ?? 0, theme: t), fill: ${pillFill} ?? .clear)`);
           writer.line('.compositingGroup()');
           writer.line(`.applyingShadows(${pillShadow} ?? [])`);
           writer.line('.padding(.bottom, t.spacingSm)');
@@ -2677,12 +2677,12 @@ function emitPage(source, version) {
     writer.blank();
     writer.block('var body: some View {', () => {
       writer.block('Button(action: onSelect) {', () => {
-        writer.line('RoundedRectangle(cornerRadius: dotRadius, theme: t)');
+        writer.line('WerewolfRoundedRectangle(cornerRadius: dotRadius, theme: t)');
         writer.indent(() => {
           writer.line(`.fill(${iconColor} ?? .clear)`);
           writer.line('.frame(width: t.spacingXs, height: t.spacingXs)');
           writer.line('.frame(width: 2 * t.spacingXs, height: 2 * t.spacingXs)');
-          writer.line('.contentShape(RoundedRectangle(cornerRadius: dotRadius, theme: t))');
+          writer.line('.contentShape(WerewolfRoundedRectangle(cornerRadius: dotRadius, theme: t))');
         });
       });
       writer.line('.buttonStyle(.plain)');
@@ -4767,12 +4767,12 @@ function emitShapes(writer, model) {
     const radius = value(part, 'border-radius');
     let body = codes.length === 0
       ? 'RoundedRectangle(cornerRadius: 0)'
-      : codes.every(code => code === 't.radiusFull') ? 'Capsule()' : `RoundedRectangle(cornerRadius: ${radius} ?? 0, theme: t)`;
+      : codes.every(code => code === 't.radiusFull') ? 'Capsule()' : `WerewolfRoundedRectangle(cornerRadius: ${radius} ?? 0, theme: t)`;
     // A circle has the circular style at half the square's side, never the continuous corner of the theme.
-    if (model.circle && part === 'root' && body.startsWith('RoundedRectangle(cornerRadius: ') && has(model, part, 'height')) {
-      const circleExpr = `isCircle ? RoundedRectangle(cornerRadius: (${value(part, 'height')} ?? 0) / 2, style: .circular) : ${body}`;
+    if (model.circle && part === 'root' && body.startsWith('WerewolfRoundedRectangle(cornerRadius: ') && has(model, part, 'height')) {
+      const circleExpr = `isCircle ? WerewolfRoundedRectangle(cornerRadius: (${value(part, 'height')} ?? 0) / 2, style: .circular) : ${body}`;
       body = joinsButtonGroup(model)
-        ? `(buttonGroup?.attached == true) ? RoundedRectangle(cornerRadius: 0) : (${circleExpr})`
+        ? `(buttonGroup?.attached == true) ? WerewolfRoundedRectangle(cornerRadius: 0, style: .circular) : (${circleExpr})`
         : circleExpr;
     }
     writer.block(`private var ${camel(part)}Shape: some InsettableShape {`, () => writer.line(body));
@@ -7273,7 +7273,7 @@ function emitMessageBubble(ir, version) {
         writer.line(`.werewolfFont(.sans, size: ${authorFontSize}, weight: WerewolfFonts.weight(forToken: ${authorFontWeight}))`);
         writer.line(`.foregroundStyle(${authorColor})`);
       });
-      writer.line('let shape = RoundedRectangle(cornerRadius: bubbleBorderRadius ?? 0, theme: t)');
+      writer.line('let shape = WerewolfRoundedRectangle(cornerRadius: bubbleBorderRadius ?? 0, theme: t)');
       writer.line('content');
       writer.line(`.werewolfFont(.sans, size: ${bubbleFontSize}, weight: .regular)`);
       writer.line('.foregroundStyle(bubbleColor)');
@@ -7296,7 +7296,7 @@ function emitMessageBubble(ir, version) {
     writer.blank();
 
     writer.block('@ViewBuilder private func reactionChip(_ reaction: WerewolfMessageReaction) -> some View {', () => {
-      writer.line(`let shape = RoundedRectangle(cornerRadius: ${reactionRadius}, theme: t)`);
+      writer.line(`let shape = WerewolfRoundedRectangle(cornerRadius: ${reactionRadius}, theme: t)`);
       writer.line('let labelView = Text("\\(reaction.emoji) \\(reaction.count)")');
       writer.line(`.werewolfFont(.sans, size: ${reactionFontSize}, weight: WerewolfFonts.weight(forToken: ${reactionFontWeight}))`);
       writer.line('.monospacedDigit()');
@@ -7432,7 +7432,7 @@ function emitMessageBubble(ir, version) {
     writer.line('@Environment(\\.werewolfTheme) private var t');
     writer.line('@State private var isHovered = false');
     writer.line('@FocusState private var isFocused: Bool');
-    writer.line('let shape: RoundedRectangle');
+    writer.line('let shape: WerewolfRoundedRectangle');
     writer.blank();
     writer.block('func makeBody(configuration: Configuration) -> some View {', () => {
       writer.line('configuration.label');

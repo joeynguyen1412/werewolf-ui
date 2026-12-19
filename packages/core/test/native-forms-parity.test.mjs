@@ -229,3 +229,22 @@ test('runtime-drawn fields follow the spec field states', async () => {
     }
   }
 });
+
+// SwiftUI strokes a continuous corner close to half the short side as a broken outline with a stray straight segment
+// at each end (every 28pt sm field, with its 14pt radius). Themed shapes go through WerewolfRoundedRectangle, which
+// draws such a corner circular.
+test('iOS themed shapes use WerewolfRoundedRectangle, which turns circular near a pill', async () => {
+  const iosGolden = new URL('ios/', golden);
+  const runtime = new URL('../src/native/runtime/ios/', import.meta.url);
+  const files = [
+    ...(await fs.readdir(iosGolden)).map(name => new URL(name, iosGolden)),
+    ...(await fs.readdir(runtime)).filter(name => name.endsWith('.swift')).map(name => new URL(name, runtime)),
+  ];
+  for (const file of files) {
+    const source = await fs.readFile(file, 'utf8');
+    assert.doesNotMatch(source, /(?<![A-Za-z])RoundedRectangle\(cornerRadius: [^\n]*, theme: /, file.pathname);
+  }
+  const theme = await fs.readFile(new URL('WerewolfTheme.swift', runtime), 'utf8');
+  assert.match(theme, /let nearPill = radius >= short \* 0\.45\n\s+return RoundedRectangle\(cornerRadius: radius, style: nearPill \? \.circular : style\)/);
+  assert.match(await read('ios/WerewolfSelect.swift'), /WerewolfRoundedRectangle\(cornerRadius: triggerBorderRadius \?\? 0, theme: t\)/);
+});

@@ -34,7 +34,7 @@ test('swift: only the icon-only init takes a shape, so a labelled circle does no
 
 test('swift: a circle is a true circle with no corner smoothing, used by fill, border, overlay and focus ring', () => {
   const { swift } = emitted('button');
-  assert.match(swift, /isCircle \? RoundedRectangle\(cornerRadius: \(rootHeight \?\? 0\) \/ 2, style: \.circular\) : RoundedRectangle\(cornerRadius: rootBorderRadius \?\? 0, theme: t\)/);
+  assert.match(swift, /isCircle \? WerewolfRoundedRectangle\(cornerRadius: \(rootHeight \?\? 0\) \/ 2, style: \.circular\) : WerewolfRoundedRectangle\(cornerRadius: rootBorderRadius \?\? 0, theme: t\)/);
   assert.match(swift, /iconOnly && shape == \.circle/);
   for (const use of ['werewolfSeatBackground(rootShape,', 'rootShape.strokeBorder(', 'in: rootShape, active:', 'werewolfFocusRing(rootOutlineColor != nil && buttonGroup?.attached != true, in: rootShape)']) {
     assert.ok(swift.includes(use), use);

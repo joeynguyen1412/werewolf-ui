@@ -311,11 +311,11 @@ public struct WerewolfAttachmentPreview: View {
     }
 
     private var rootShape: some InsettableShape {
-        RoundedRectangle(cornerRadius: rootBorderRadius ?? 0, theme: t)
+        WerewolfRoundedRectangle(cornerRadius: rootBorderRadius ?? 0, theme: t)
     }
 
     private var thumbnailShape: some InsettableShape {
-        RoundedRectangle(cornerRadius: thumbnailBorderRadius ?? 0, theme: t)
+        WerewolfRoundedRectangle(cornerRadius: thumbnailBorderRadius ?? 0, theme: t)
     }
 }
 

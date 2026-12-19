@@ -330,11 +330,11 @@ private struct WerewolfOtpInputRendering: View {
     }
 
     private var slotShape: some InsettableShape {
-        RoundedRectangle(cornerRadius: slotBorderRadius ?? 0, theme: t)
+        WerewolfRoundedRectangle(cornerRadius: slotBorderRadius ?? 0, theme: t)
     }
 
     private var caretShape: some InsettableShape {
-        RoundedRectangle(cornerRadius: caretBorderRadius ?? 0, theme: t)
+        WerewolfRoundedRectangle(cornerRadius: caretBorderRadius ?? 0, theme: t)
     }
 }
 

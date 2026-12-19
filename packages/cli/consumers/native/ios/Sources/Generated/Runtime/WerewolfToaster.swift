@@ -45,7 +45,6 @@ public final class WerewolfToaster: ObservableObject {
     @Published public private(set) var items: [WerewolfToastItem] = []
     public var maxVisible: Int
     public let defaultDuration: TimeInterval
-    // Set to draw each toast with the generated WerewolfToast surface instead of the built-in card.
     public var surface: ((WerewolfToastItem, @escaping () -> Void) -> AnyView)?
     var exitDelay: TimeInterval = 0
 
@@ -241,8 +240,8 @@ private struct WerewolfToastCard: View {
         }
         .padding(theme.spacingLg)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: theme.radiusContainer, theme: theme).fill(theme.colorBackgroundRaised))
-        .overlay(RoundedRectangle(cornerRadius: theme.radiusContainer, theme: theme).strokeBorder(theme.colorBorder, lineWidth: theme.borderWidth))
+        .background(WerewolfRoundedRectangle(cornerRadius: theme.radiusContainer, theme: theme).fill(theme.colorBackgroundRaised))
+        .overlay(WerewolfRoundedRectangle(cornerRadius: theme.radiusContainer, theme: theme).strokeBorder(theme.colorBorder, lineWidth: theme.borderWidth))
     }
 
     var body: some View {

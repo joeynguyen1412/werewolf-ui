@@ -405,7 +405,7 @@ private struct WerewolfTextareaRendering: View {
     }
 
     private var groupShape: some InsettableShape {
-        RoundedRectangle(cornerRadius: groupBorderRadius ?? 0, theme: t)
+        WerewolfRoundedRectangle(cornerRadius: groupBorderRadius ?? 0, theme: t)
     }
 
     @ViewBuilder

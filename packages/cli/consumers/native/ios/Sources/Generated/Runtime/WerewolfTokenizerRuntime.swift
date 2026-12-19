@@ -151,7 +151,7 @@ struct WerewolfTokenizerControl<TokenView: View>: View {
     }
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: t.radiusContainer, theme: t)
+        let shape = WerewolfRoundedRectangle(cornerRadius: t.radiusContainer, theme: t)
         WerewolfFlowLayout(spacing: t.spacingXs) {
             ForEach(Array(currentValues.enumerated()), id: \.offset) { index, token in
                 renderToken(token, { remove(at: index) }, effectiveDisabled)

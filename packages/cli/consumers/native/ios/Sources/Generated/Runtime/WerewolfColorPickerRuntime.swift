@@ -250,7 +250,7 @@ struct WerewolfColorPickerControl: View {
     }
 
     private var trigger: some View {
-        let shape = RoundedRectangle(cornerRadius: t.radiusElement, theme: t)
+        let shape = WerewolfRoundedRectangle(cornerRadius: t.radiusElement, theme: t)
         return Button {
             guard !effectiveDisabled else { return }
             let next = !isOpen
@@ -258,10 +258,10 @@ struct WerewolfColorPickerControl: View {
             onOpenChange?(next)
         } label: {
             HStack(spacing: t.spacingSm) {
-                RoundedRectangle(cornerRadius: t.radiusInner, theme: t)
+                WerewolfRoundedRectangle(cornerRadius: t.radiusInner, theme: t)
                     .fill(WerewolfColorMath.color(fromHex: currentHex))
                     .overlay(
-                        RoundedRectangle(cornerRadius: t.radiusInner, theme: t)
+                        WerewolfRoundedRectangle(cornerRadius: t.radiusInner, theme: t)
                             .strokeBorder(effectiveDisabled ? t.colorBorder : t.colorBorderStrong, lineWidth: t.borderWidth)
                     )
                     .frame(width: swatchSize, height: swatchSize)
@@ -321,7 +321,7 @@ struct WerewolfColorPickerControl: View {
     }
 
     private var areaView: some View {
-        let shape = RoundedRectangle(cornerRadius: t.radiusInner, theme: t)
+        let shape = WerewolfRoundedRectangle(cornerRadius: t.radiusInner, theme: t)
         let pure = WerewolfColorMath.color(fromHex: WerewolfColorMath.hsvToHex(WerewolfHsv(h: hsv.h, s: 100, v: 100)))
         return Color.clear
             .aspectRatio(8.0 / 5.0, contentMode: .fit)
@@ -425,16 +425,16 @@ struct WerewolfColorPickerControl: View {
     }
 
     private var hexFieldView: some View {
-        let shape = RoundedRectangle(cornerRadius: t.radiusElement, theme: t)
+        let shape = WerewolfRoundedRectangle(cornerRadius: t.radiusElement, theme: t)
         return VStack(alignment: .leading, spacing: t.spacingXs) {
             Text(hexLabel)
                 .werewolfFont(.sans, size: t.fontSizeSm, weight: WerewolfFonts.weight(forToken: t.fontWeightMedium))
                 .foregroundStyle(t.colorTextPrimary)
             HStack(spacing: t.spacingSm) {
-                RoundedRectangle(cornerRadius: t.radiusInner, theme: t)
+                WerewolfRoundedRectangle(cornerRadius: t.radiusInner, theme: t)
                     .fill(WerewolfColorMath.color(fromHex: currentHex))
                     .overlay(
-                        RoundedRectangle(cornerRadius: t.radiusInner, theme: t)
+                        WerewolfRoundedRectangle(cornerRadius: t.radiusInner, theme: t)
                             .strokeBorder(t.colorBorderStrong, lineWidth: t.borderWidth)
                     )
                     .frame(width: t.sizeIconMd, height: t.sizeIconMd)
@@ -471,7 +471,7 @@ struct WerewolfColorPickerControl: View {
             ForEach(swatches, id: \.self) { raw in
                 let normalized = WerewolfColorMath.normalizeHex(raw) ?? raw
                 let selected = normalized == currentHex
-                let shape = RoundedRectangle(cornerRadius: t.radiusInner, theme: t)
+                let shape = WerewolfRoundedRectangle(cornerRadius: t.radiusInner, theme: t)
                 Button {
                     guard let valid = WerewolfColorMath.normalizeHex(raw) else { return }
                     let next = WerewolfColorMath.hexToHsv(valid, fallbackHue: hsv.h)

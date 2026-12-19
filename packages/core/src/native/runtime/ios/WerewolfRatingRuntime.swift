@@ -69,7 +69,7 @@ struct WerewolfRatingControl: View {
                         .frame(width: starSize, height: starSize)
                         .foregroundStyle(glyphColor)
                         .frame(minWidth: t.sizeTargetMin, minHeight: t.sizeTargetMin)
-                        .clipShape(RoundedRectangle(cornerRadius: t.radiusInner, theme: t))
+                        .clipShape(WerewolfRoundedRectangle(cornerRadius: t.radiusInner, theme: t))
                 } else {
                     Button {
                         guard !effectiveDisabled else { return }
@@ -85,7 +85,7 @@ struct WerewolfRatingControl: View {
                             .foregroundStyle(glyphColor)
                             .animation(motion.animation(t.easeStandard, duration: t.durationFast), value: current)
                             .werewolfHitArea()
-                            .clipShape(RoundedRectangle(cornerRadius: t.radiusInner, theme: t))
+                            .clipShape(WerewolfRoundedRectangle(cornerRadius: t.radiusInner, theme: t))
                     }
                     .buttonStyle(.plain)
                     .disabled(effectiveDisabled)
