@@ -1,0 +1,52 @@
+<script setup lang="ts">
+import { DropdownMenuContent, DropdownMenuPortal } from "reka-ui"
+
+import { cn } from "@/registry/werewolf/lib/utils"
+import { DROPDOWN_MENU_COLLISION_PADDING, DROPDOWN_MENU_SIDE_OFFSET, dropdownMenuContentClassName, type DropdownMenuContentProps } from "."
+
+// Attributes (an aria-label, a data-slot of a menu built on this one) go on the menu, not on the portal around it.
+defineOptions({ inheritAttrs: false })
+const {
+  side = "bottom",
+  align = "start",
+  sideOffset = DROPDOWN_MENU_SIDE_OFFSET,
+  alignOffset = 0,
+  collisionPadding = DROPDOWN_MENU_COLLISION_PADDING,
+  avoidCollisions = true,
+  loop = false,
+  forceMount,
+  class: className,
+} = defineProps<DropdownMenuContentProps>()
+const emit = defineEmits<{
+  escapeKeyDown: [event: KeyboardEvent]
+  pointerDownOutside: [event: Event]
+  focusOutside: [event: Event]
+  interactOutside: [event: Event]
+  closeAutoFocus: [event: Event]
+}>()
+</script>
+
+<template>
+  <DropdownMenuPortal>
+    <DropdownMenuContent
+      data-slot="dropdown-menu-content"
+      v-bind="$attrs"
+      :side="side"
+      :align="align"
+      :side-offset="sideOffset"
+      :align-offset="alignOffset"
+      :collision-padding="collisionPadding"
+      :avoid-collisions="avoidCollisions"
+      :loop="loop"
+      :force-mount="forceMount || undefined"
+      :class="cn(dropdownMenuContentClassName, className)"
+      @escape-key-down="emit('escapeKeyDown', $event)"
+      @pointer-down-outside="emit('pointerDownOutside', $event)"
+      @focus-outside="emit('focusOutside', $event)"
+      @interact-outside="emit('interactOutside', $event)"
+      @close-auto-focus="emit('closeAutoFocus', $event)"
+    >
+      <slot />
+    </DropdownMenuContent>
+  </DropdownMenuPortal>
+</template>
