@@ -89,6 +89,10 @@ fun WerewolfCheckbox(
         if (indeterminate && !enabled) {
             return@run t.colorBackgroundDisabled
         }
+        // werewolf:state=disabled
+        if (!enabled) {
+            return@run t.colorBackgroundDisabled
+        }
         // werewolf:state=checked+pressed
         if (checked && pressed) {
             return@run t.colorAccent
@@ -104,10 +108,6 @@ fun WerewolfCheckbox(
         // werewolf:state=indeterminate+hover
         if (indeterminate && hovered) {
             return@run t.colorAccent
-        }
-        // werewolf:state=disabled
-        if (!enabled) {
-            return@run t.colorBackgroundDisabled
         }
         // werewolf:state=checked
         if (checked) {
@@ -130,6 +130,14 @@ fun WerewolfCheckbox(
         if (indeterminate && !enabled) {
             return@run null
         }
+        // werewolf:state=disabled
+        if (!enabled) {
+            return@run null
+        }
+        // werewolf:state=invalid
+        if (invalid) {
+            return@run t.colorBorderDanger
+        }
         // werewolf:state=checked+pressed
         if (checked && pressed) {
             return@run null
@@ -145,14 +153,6 @@ fun WerewolfCheckbox(
         // werewolf:state=indeterminate+hover
         if (indeterminate && hovered) {
             return@run null
-        }
-        // werewolf:state=disabled
-        if (!enabled) {
-            return@run null
-        }
-        // werewolf:state=invalid
-        if (invalid) {
-            return@run t.colorBorderDanger
         }
         // werewolf:state=hover
         if (hovered) {
@@ -222,6 +222,10 @@ fun WerewolfCheckbox(
         if (indeterminate && !enabled) {
             return@run null
         }
+        // werewolf:state=disabled
+        if (!enabled) {
+            return@run null
+        }
         // werewolf:state=checked+pressed
         if (checked && pressed) {
             return@run null
@@ -236,10 +240,6 @@ fun WerewolfCheckbox(
         }
         // werewolf:state=indeterminate+hover
         if (indeterminate && hovered) {
-            return@run null
-        }
-        // werewolf:state=disabled
-        if (!enabled) {
             return@run null
         }
         // werewolf:state=checked

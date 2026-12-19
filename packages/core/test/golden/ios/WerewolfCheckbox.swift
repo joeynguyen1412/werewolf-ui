@@ -350,6 +350,10 @@ private struct WerewolfCheckboxRendering: View {
         if indeterminate && !isEnabled {
             return t.colorBackgroundDisabled
         }
+        // werewolf:state=disabled
+        if !isEnabled {
+            return t.colorBackgroundDisabled
+        }
         // werewolf:state=checked+pressed
         if checked && isPressed {
             return t.colorAccent
@@ -365,10 +369,6 @@ private struct WerewolfCheckboxRendering: View {
         // werewolf:state=indeterminate+hover
         if indeterminate && isHovered {
             return t.colorAccent
-        }
-        // werewolf:state=disabled
-        if !isEnabled {
-            return t.colorBackgroundDisabled
         }
         // werewolf:state=checked
         if checked {
@@ -392,6 +392,14 @@ private struct WerewolfCheckboxRendering: View {
         if indeterminate && !isEnabled {
             return nil
         }
+        // werewolf:state=disabled
+        if !isEnabled {
+            return nil
+        }
+        // werewolf:state=invalid
+        if invalid {
+            return t.colorBorderDanger
+        }
         // werewolf:state=checked+pressed
         if checked && isPressed {
             return nil
@@ -407,14 +415,6 @@ private struct WerewolfCheckboxRendering: View {
         // werewolf:state=indeterminate+hover
         if indeterminate && isHovered {
             return nil
-        }
-        // werewolf:state=disabled
-        if !isEnabled {
-            return nil
-        }
-        // werewolf:state=invalid
-        if invalid {
-            return t.colorBorderDanger
         }
         // werewolf:state=hover
         if isHovered {
@@ -495,6 +495,10 @@ private struct WerewolfCheckboxRendering: View {
         if indeterminate && !isEnabled {
             return nil
         }
+        // werewolf:state=disabled
+        if !isEnabled {
+            return nil
+        }
         // werewolf:state=checked+pressed
         if checked && isPressed {
             return nil
@@ -509,10 +513,6 @@ private struct WerewolfCheckboxRendering: View {
         }
         // werewolf:state=indeterminate+hover
         if indeterminate && isHovered {
-            return nil
-        }
-        // werewolf:state=disabled
-        if !isEnabled {
             return nil
         }
         // werewolf:state=checked

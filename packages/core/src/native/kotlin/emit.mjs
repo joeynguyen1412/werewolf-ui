@@ -6975,13 +6975,14 @@ function atomCondition(atom, ir) {
 function stateRank(state) {
   const atoms = state.split('+');
   const weight = Math.min(...atoms.map((atom) => STATE_WEIGHT[atom] ?? 4));
-  return [-atoms.length, weight, state];
+  const tier = atoms.includes('disabled') ? 0 : atoms.includes('invalid') ? 1 : 2;
+  return [tier, -atoms.length, weight, state];
 }
 
 function compareStates(left, right) {
   const a = stateRank(left);
   const b = stateRank(right);
-  return a[0] - b[0] || a[1] - b[1] || (a[2] < b[2] ? -1 : a[2] > b[2] ? 1 : 0);
+  return a[0] - b[0] || a[1] - b[1] || a[2] - b[2] || (a[3] < b[3] ? -1 : a[3] > b[3] ? 1 : 0);
 }
 
 function sizeCall(property, name, use) {

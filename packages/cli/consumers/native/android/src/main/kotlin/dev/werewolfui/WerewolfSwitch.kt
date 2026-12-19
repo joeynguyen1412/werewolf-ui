@@ -89,6 +89,10 @@ fun WerewolfSwitch(
         if (checked && !enabled) {
             return@run t.colorBackgroundDisabled
         }
+        // werewolf:state=disabled
+        if (!enabled) {
+            return@run t.colorBackgroundDisabled
+        }
         // werewolf:state=checked+pressed
         if (checked && pressed) {
             return@run t.colorAccentDeep
@@ -96,10 +100,6 @@ fun WerewolfSwitch(
         // werewolf:state=checked+hover
         if (checked && hovered) {
             return@run t.colorAccentDeep
-        }
-        // werewolf:state=disabled
-        if (!enabled) {
-            return@run t.colorBackgroundDisabled
         }
         // werewolf:state=checked
         if (checked) {
@@ -170,16 +170,16 @@ fun WerewolfSwitch(
         if (checked && !enabled) {
             return@run null
         }
+        // werewolf:state=disabled
+        if (!enabled) {
+            return@run null
+        }
         // werewolf:state=checked+pressed
         if (checked && pressed) {
             return@run null
         }
         // werewolf:state=checked+hover
         if (checked && hovered) {
-            return@run null
-        }
-        // werewolf:state=disabled
-        if (!enabled) {
             return@run null
         }
         // werewolf:state=checked
@@ -269,6 +269,10 @@ fun WerewolfSwitch(
         if (checked && !enabled) {
             return@run null
         }
+        // werewolf:state=disabled
+        if (!enabled) {
+            return@run null
+        }
         // werewolf:state=checked+pressed
         if (checked && pressed) {
             return@run t.shadowMed
@@ -276,10 +280,6 @@ fun WerewolfSwitch(
         // werewolf:state=checked+hover
         if (checked && hovered) {
             return@run t.shadowMed
-        }
-        // werewolf:state=disabled
-        if (!enabled) {
-            return@run null
         }
         // werewolf:state=checked
         if (checked) {
@@ -294,6 +294,10 @@ fun WerewolfSwitch(
         if (checked && !enabled) {
             return@run t.colorIconDisabled
         }
+        // werewolf:state=disabled
+        if (!enabled) {
+            return@run t.colorIconDisabled
+        }
         // werewolf:state=checked+pressed
         if (checked && pressed) {
             return@run t.colorBackgroundKnob
@@ -301,10 +305,6 @@ fun WerewolfSwitch(
         // werewolf:state=checked+hover
         if (checked && hovered) {
             return@run t.colorBackgroundKnob
-        }
-        // werewolf:state=disabled
-        if (!enabled) {
-            return@run t.colorIconDisabled
         }
         // werewolf:state=checked
         if (checked) {

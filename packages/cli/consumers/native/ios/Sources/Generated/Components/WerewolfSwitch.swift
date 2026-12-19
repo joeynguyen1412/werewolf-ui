@@ -349,6 +349,10 @@ private struct WerewolfSwitchRendering: View {
         if checked && !isEnabled {
             return t.colorBackgroundDisabled
         }
+        // werewolf:state=disabled
+        if !isEnabled {
+            return t.colorBackgroundDisabled
+        }
         // werewolf:state=checked+pressed
         if checked && isPressed {
             return t.colorAccentDeep
@@ -356,10 +360,6 @@ private struct WerewolfSwitchRendering: View {
         // werewolf:state=checked+hover
         if checked && isHovered {
             return t.colorAccentDeep
-        }
-        // werewolf:state=disabled
-        if !isEnabled {
-            return t.colorBackgroundDisabled
         }
         // werewolf:state=checked
         if checked {
@@ -446,16 +446,16 @@ private struct WerewolfSwitchRendering: View {
         if checked && !isEnabled {
             return nil
         }
+        // werewolf:state=disabled
+        if !isEnabled {
+            return nil
+        }
         // werewolf:state=checked+pressed
         if checked && isPressed {
             return nil
         }
         // werewolf:state=checked+hover
         if checked && isHovered {
-            return nil
-        }
-        // werewolf:state=disabled
-        if !isEnabled {
             return nil
         }
         // werewolf:state=checked
@@ -563,6 +563,10 @@ private struct WerewolfSwitchRendering: View {
         if checked && !isEnabled {
             return nil
         }
+        // werewolf:state=disabled
+        if !isEnabled {
+            return nil
+        }
         // werewolf:state=checked+pressed
         if checked && isPressed {
             return t.shadowMed
@@ -570,10 +574,6 @@ private struct WerewolfSwitchRendering: View {
         // werewolf:state=checked+hover
         if checked && isHovered {
             return t.shadowMed
-        }
-        // werewolf:state=disabled
-        if !isEnabled {
-            return nil
         }
         // werewolf:state=checked
         if checked {
@@ -589,6 +589,10 @@ private struct WerewolfSwitchRendering: View {
         if checked && !isEnabled {
             return t.colorIconDisabled
         }
+        // werewolf:state=disabled
+        if !isEnabled {
+            return t.colorIconDisabled
+        }
         // werewolf:state=checked+pressed
         if checked && isPressed {
             return t.colorBackgroundKnob
@@ -596,10 +600,6 @@ private struct WerewolfSwitchRendering: View {
         // werewolf:state=checked+hover
         if checked && isHovered {
             return t.colorBackgroundKnob
-        }
-        // werewolf:state=disabled
-        if !isEnabled {
-            return t.colorIconDisabled
         }
         // werewolf:state=checked
         if checked {
