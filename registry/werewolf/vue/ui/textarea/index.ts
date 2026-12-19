@@ -134,6 +134,8 @@ export type TextareaProps = {
   countLabel?: (remaining: number) => string
   disabled?: boolean
   ariaDescribedby?: string
+  /** Set by a Field with an error, the same as invalid. */
+  ariaInvalid?: boolean | "true" | "false"
   class?: HTMLAttributes["class"]
 }
 

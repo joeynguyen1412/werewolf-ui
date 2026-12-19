@@ -37,6 +37,7 @@ const {
   disabled,
   readonly,
   ariaDescribedby,
+  ariaInvalid,
   class: className,
 } = defineProps<InputProps>()
 const emit = defineEmits<{ "update:modelValue": [value: string]; "update:value": [value: string]; clear: [] }>()
@@ -104,7 +105,7 @@ const inputBindings = computed(() => ({
   value: current.value,
   disabled,
   readonly,
-  "aria-invalid": invalid || undefined,
+  "aria-invalid": invalid || ariaInvalid || undefined,
   "aria-busy": loading || undefined,
   "aria-describedby": describedBy.value,
 }))
