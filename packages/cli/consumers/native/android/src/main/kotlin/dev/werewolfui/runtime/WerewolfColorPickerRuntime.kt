@@ -7,7 +7,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -241,22 +244,47 @@ internal fun WerewolfColorPickerControl(
 
     val triggerShape = werewolfCornerShape(t.radiusElement)
     val swatchShape = werewolfCornerShape(t.radiusInner)
+    val triggerInteraction = remember { MutableInteractionSource() }
+    val triggerHovered by triggerInteraction.collectIsHoveredAsState()
+    val triggerFocused by triggerInteraction.collectIsFocusedAsState()
+    val triggerFocusVisible = enabled && triggerFocused
+    val triggerGlow = if (triggerFocusVisible) t.shadowGlowAccent else null
+    val triggerBorder = when {
+        !enabled -> t.colorBorderStrong
+        invalid -> t.colorBorderDanger
+        triggerFocusVisible -> t.colorFocusRing
+        triggerHovered -> t.colorBorderControl
+        else -> t.colorBorderStrong
+    }
+    val triggerBackground = when {
+        !enabled -> Color.Transparent
+        triggerFocusVisible -> t.colorBackgroundRaised
+        else -> t.colorBackgroundWell
+    }
     Row(
         modifier = modifier
             .werewolfInvalid(invalid)
+            .clickable(
+                interactionSource = triggerInteraction,
+                indication = null,
+                enabled = enabled,
+                role = Role.Button,
+            ) { setOpen(!isOpen) }
+            .hoverable(interactionSource = triggerInteraction)
             .werewolfHitArea()
             .defaultMinSize(
                 minWidth = if (mode == WerewolfColorPickerMode.Swatch) triggerHeight else 0.dp,
                 minHeight = triggerHeight,
             )
-            .background(if (enabled) t.colorBackgroundWell else t.colorBackgroundDisabled, triggerShape)
-            .border(t.borderWidth, if (invalid) t.colorBorderDanger else t.colorBorderStrong, triggerShape)
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                enabled = enabled,
-                role = Role.Button,
-            ) { setOpen(!isOpen) }
+            .werewolfShadow(triggerGlow, triggerShape)
+            .background(triggerBackground, triggerShape)
+            .werewolfInsetShadow(triggerGlow, triggerShape, t.borderWidth)
+            .werewolfBorder(t.borderWidth, triggerBorder, triggerShape, dashed = !enabled)
+            .werewolfRing(
+                if (enabled && (triggerFocused || isOpen)) t.colorBorder else null,
+                t.outlineOffsetFocusRing + t.outlineWidthFocusRing,
+                triggerShape,
+            )
             .padding(horizontal = if (mode == WerewolfColorPickerMode.Swatch) t.spacingSm else t.spacingMd)
             .semantics { contentDescription = if (label.isEmpty()) currentHex else "$label, $currentHex" },
         verticalAlignment = Alignment.CenterVertically,

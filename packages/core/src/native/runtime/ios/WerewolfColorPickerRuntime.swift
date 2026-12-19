@@ -139,6 +139,8 @@ struct WerewolfColorPickerControl: View {
     @State private var hexInvalid = false
     @State private var draggingArea = false
     @State private var draggingHue = false
+    @State private var triggerHovered = false
+    @FocusState private var triggerFocused: Bool
 
     init(
         label: String,
@@ -272,13 +274,37 @@ struct WerewolfColorPickerControl: View {
             }
             .padding(.horizontal, mode == .swatch ? t.spacingSm : t.spacingMd)
             .frame(minWidth: mode == .swatch ? triggerHeight : nil, minHeight: triggerHeight)
-            .background(shape.fill(effectiveDisabled ? t.colorBackgroundDisabled : t.colorBackgroundWell))
-            .overlay(shape.strokeBorder(invalid ? t.colorBorderDanger : t.colorBorderStrong, lineWidth: t.borderWidth))
+            .werewolfInsetShadow(triggerGlow ?? [], in: shape, edge: t.borderWidth)
+            .background(shape.fill(triggerBackground))
+            .werewolfBorder(triggerBorder, width: t.borderWidth, dashed: effectiveDisabled, in: shape)
+            .werewolfOuterShadows(triggerGlow)
+            .werewolfRing(triggerRingVisible ? t.colorBorder : nil, width: t.outlineOffsetFocusRing + t.outlineWidthFocusRing, in: shape)
+            .onHover { triggerHovered = $0 }
             .werewolfHitArea()
         }
         .buttonStyle(.plain)
+        .focused($triggerFocused)
         .disabled(effectiveDisabled)
         .accessibilityLabel(label.isEmpty ? currentHex : "\(label), \(currentHex)")
+    }
+
+    private var triggerFocusVisible: Bool { triggerFocused && !effectiveDisabled }
+
+    private var triggerRingVisible: Bool { !effectiveDisabled && (triggerFocused || isOpen) }
+
+    private var triggerGlow: [WerewolfShadowLayer]? { triggerFocusVisible ? t.shadowGlowAccent : nil }
+
+    private var triggerBackground: Color {
+        if effectiveDisabled { return .clear }
+        return triggerFocusVisible ? t.colorBackgroundRaised : t.colorBackgroundWell
+    }
+
+    private var triggerBorder: Color {
+        if effectiveDisabled { return t.colorBorderStrong }
+        if invalid { return t.colorBorderDanger }
+        if triggerFocusVisible { return t.colorFocusRing }
+        if triggerHovered { return t.colorBorderControl }
+        return t.colorBorderStrong
     }
 
     private var panel: some View {

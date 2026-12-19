@@ -429,6 +429,10 @@
       "ios": "stable",
       "android": "stable"
     },
+    "disabledDashed": ["trigger"],
+    "disabledDrops": [
+      { "when": {}, "part": "trigger", "properties": ["background-color"] }
+    ],
     "deferred": {
       "props": [
         "align",
