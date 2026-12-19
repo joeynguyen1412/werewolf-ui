@@ -87,7 +87,7 @@ describe("Sheet swipe", () => {
     await flushPromises()
     const handle = document.querySelector('[data-slot="sheet-handle-row"]')!
     handle.dispatchEvent(pointer("pointerdown", 100))
-    // Slowly: 10px over half a second.
+    // The finger moves 10px in half a second, too slow to fling the sheet away.
     handle.dispatchEvent(pointer("pointermove", 110, 500))
     handle.dispatchEvent(pointer("pointerup", 110, 500))
     await flushPromises()
