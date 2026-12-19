@@ -22,7 +22,7 @@ export function dom(html: string) {
 
 // Attributes that both renderings must share. Ids and the attributes that point at them differ by design (each
 // framework makes its own ids), so they are checked by what they point at, not by value.
-const KEPT = /^(?:role|aria-(?!labelledby$|describedby$|controls$|owns$|activedescendant$)[\w-]+|data-(?!v-|allow-mismatch|grace-area-trigger)[\w-]+|type|disabled|tabindex|href|dir)$/
+const KEPT = /^(?:role|aria-(?!labelledby$|describedby$|controls$|owns$|activedescendant$)[\w-]+|data-(?!v-|allow-mismatch|grace-area-trigger|radix-|reka-)[\w-]+|type|disabled|tabindex|href|dir)$/
 const FALSE_DEFAULTS = new Set(["aria-required", "aria-invalid", "aria-disabled", "aria-readonly", "aria-busy"])
 const POINTERS = ["aria-labelledby", "aria-describedby", "aria-controls"]
 
@@ -47,7 +47,7 @@ export function shape(html: string, options: { ignore?: RegExp } = {}): SlotShap
     ),
     // An id reference is kept as the data-slot of the element it names.
     points: Object.fromEntries(
-      POINTERS.filter((name) => el.hasAttribute(name)).map((name) => [
+      POINTERS.filter((name) => el.hasAttribute(name) && !options.ignore?.test(name)).map((name) => [
         name,
         el
           .getAttribute(name)!
