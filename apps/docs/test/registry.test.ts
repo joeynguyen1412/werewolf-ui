@@ -94,7 +94,7 @@ test("writeRegistry writes one JSON per item plus the index, and the Vue items u
   const out = fs.mkdtempSync(path.join(os.tmpdir(), "ww-r-"))
   const { vueNames } = writeRegistry({ out })
   expect(fs.readdirSync(out).sort()).toEqual(["registry.json", "vue", ...items.map((i) => `${i.name}.json`)].sort())
-  expect(fs.readdirSync(path.join(out, "vue")).sort()).toEqual(["registry.json", ...vueNames.map((name) => `${name}.json`)].sort())
+  expect(fs.readdirSync(path.join(out, "vue")).sort()).toEqual(["registry.json", ...vueNames.map((name: string) => `${name}.json`)].sort())
   const button = JSON.parse(fs.readFileSync(path.join(out, "vue", "button.json"), "utf8"))
   expect(button.files.map((f: { path: string }) => f.path)).toContain("registry/werewolf/vue/ui/button/Button.vue")
   expect(button.registryDependencies).toEqual(expect.arrayContaining([expect.stringMatching(/\/r\/vue\/utils\.json$/)]))
