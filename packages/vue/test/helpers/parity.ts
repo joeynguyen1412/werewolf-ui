@@ -60,10 +60,10 @@ export function shape(html: string, options: { ignore?: RegExp } = {}): SlotShap
   }))
 }
 
-/** The text a reader gets: style sheets a primitive puts on the page are left out. */
+/** The text a reader gets: style sheets a primitive puts on the page, and fallbacks for no JavaScript, are left out. */
 export function text(html: string) {
   const host = dom(html)
-  for (const style of host.querySelectorAll("style")) style.remove()
+  for (const node of host.querySelectorAll("style, noscript")) node.remove()
   return host.textContent!.replace(/\s+/g, " ").trim()
 }
 
