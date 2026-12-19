@@ -212,12 +212,14 @@
         "root": {
           "border-color": "color-focus-ring",
           "ring-color": "color-border",
+          "ring-width": { "expr": "outline-offset-focus-ring + outline-width-focus-ring" },
           "background-color": "color-background-raised",
           "box-shadow": "shadow-glow-accent"
         },
         "group": {
           "border-color": "color-focus-ring",
           "ring-color": "color-border",
+          "ring-width": { "expr": "outline-offset-focus-ring + outline-width-focus-ring" },
           "background-color": "color-background-raised",
           "box-shadow": "shadow-glow-accent"
         }
@@ -283,6 +285,11 @@
       "ios": "stable",
       "android": "stable"
     },
+    "disabledDashed": ["root", "group"],
+    "disabledDrops": [
+      { "when": {}, "part": "root", "properties": ["background-color"] },
+      { "when": {}, "part": "group", "properties": ["background-color"] }
+    ],
     "deferred": {
       "props": [
         "countLabel",

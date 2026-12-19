@@ -111,6 +111,7 @@ fun WerewolfMetadata(
                     }
                     CompositionLocalProvider(
                         LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = labelColor, fontFamily = LocalWerewolfFonts.current.resolve(when (labelFontFamily) { t.fontFamilySans -> WerewolfFontRole.Sans; else -> WerewolfFontRole.Mono }), fontSize = labelFontSize),
+                        LocalWerewolfContentColor provides labelColor,
                     ) {
                         label()
                     }
@@ -149,6 +150,7 @@ fun WerewolfMetadata(
                         }
                         CompositionLocalProvider(
                             LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = labelColor, fontFamily = LocalWerewolfFonts.current.resolve(when (labelFontFamily) { t.fontFamilySans -> WerewolfFontRole.Sans; else -> WerewolfFontRole.Mono }), fontSize = labelFontSize),
+                            LocalWerewolfContentColor provides labelColor,
                         ) {
                             label()
                         }

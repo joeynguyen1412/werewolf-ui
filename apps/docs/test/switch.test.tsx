@@ -9,7 +9,7 @@ import spec from "../../../components/switch.spec.json"
 import { parseJsx, renderJsx } from "@/lib/jsx-lite"
 import { scopeComponents } from "@/lib/example-scope"
 import { bindingsFor, type ComponentSpec } from "@/lib/spec"
-import { choiceLabelClassName, labelDescriptionClassName, labelRowClassName, labelRowSizeClassName } from "@/registry/werewolf/ui/label"
+import { choiceLabelClassName, labelDescriptionClassName, labelRowClassName, labelRowTextClassName, labelRowSizeClassName } from "@/registry/werewolf/ui/label"
 import { Switch, switchThumbVariants, switchVariants } from "@/registry/werewolf/ui/switch"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -249,6 +249,7 @@ describe("Switch matches components/switch.spec.json", () => {
       thumb: classesOf(out, "switch-thumb"),
       hitArea: track,
       row: classesOf(out, "label-row"),
+      text: new Set(labelRowTextClassName.split(" ")),
       label: classesOfTag(out, "label"),
       description: classesOf(out, "label-description"),
     }

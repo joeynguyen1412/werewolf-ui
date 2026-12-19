@@ -185,9 +185,9 @@ private struct WerewolfTimePickerTriggerRendering: View {
         .applying(rootHeight) { $0.frame(minHeight: $1) }
         .applying(rootBoxShadow) { $0.werewolfInsetShadow($1, in: rootShape, edge: rootBorderWidth ?? 0) }
         .background(rootShape.fill(rootBackgroundColor ?? .clear))
-        .overlay(rootShape.strokeBorder(rootBorderColor ?? .clear, lineWidth: rootBorderWidth ?? 0))
+        .werewolfBorder(rootBorderColor ?? .clear, width: rootBorderWidth ?? 0, dashed: !isEnabled, in: rootShape)
         .applying(rootBoxShadow) { $0.applyingShadows($1) }
-        .werewolfFocusRing(rootRingColor, in: rootShape)
+        .werewolfRing(rootRingColor, width: rootRingWidth, in: rootShape)
         .onHover { isHovered = $0 }
         .animation(rootTransitionTimingFunction.flatMap { easing in rootTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)
         .werewolfHitArea()
@@ -199,6 +199,10 @@ private struct WerewolfTimePickerTriggerRendering: View {
 
     private var rootBackgroundColor: Color? {
         // werewolf:property=root.background-color
+        // werewolf:state=disabled
+        if !isEnabled {
+            return nil
+        }
         // werewolf:state=focus-visible
         if isFocused {
             return t.colorBackgroundRaised
@@ -213,13 +217,13 @@ private struct WerewolfTimePickerTriggerRendering: View {
         if invalid {
             return t.colorBorderDanger
         }
-        // werewolf:state=hover
-        if isHovered {
-            return t.colorBorderControl
-        }
         // werewolf:state=focus-visible
         if isFocused {
             return t.colorFocusRing
+        }
+        // werewolf:state=hover
+        if isHovered {
+            return t.colorBorderControl
         }
         // werewolf:state=default
         return t.colorBorderStrong
@@ -320,6 +324,16 @@ private struct WerewolfTimePickerTriggerRendering: View {
         return nil
     }
 
+    private var rootRingWidth: CGFloat? {
+        // werewolf:property=root.ring-width
+        // werewolf:state=focus-visible
+        if isFocused {
+            return t.outlineOffsetFocusRing + t.outlineWidthFocusRing
+        }
+        // werewolf:state=default
+        return nil
+    }
+
     private var rootTransitionDuration: TimeInterval? {
         // werewolf:property=root.transition-duration
         return t.durationFast
@@ -342,16 +356,42 @@ private struct WerewolfTimePickerTriggerRendering: View {
 
     private var iconHeight: CGFloat? {
         // werewolf:property=icon.height
-        return t.sizeIconMd
+        switch size {
+        // werewolf:size=sm
+        case .sm:
+            return t.sizeIconMd
+        // werewolf:size=md
+        case .md:
+            return t.sizeIconMd
+        // werewolf:size=lg
+        case .lg:
+            return t.sizeIconMd
+        // werewolf:size=xl
+        case .xl:
+            return t.sizeIconLg
+        }
     }
 
     private var iconWidth: CGFloat? {
         // werewolf:property=icon.width
-        return t.sizeIconMd
+        switch size {
+        // werewolf:size=sm
+        case .sm:
+            return t.sizeIconMd
+        // werewolf:size=md
+        case .md:
+            return t.sizeIconMd
+        // werewolf:size=lg
+        case .lg:
+            return t.sizeIconMd
+        // werewolf:size=xl
+        case .xl:
+            return t.sizeIconLg
+        }
     }
 
     private var rootShape: some InsettableShape {
-        RoundedRectangle(cornerRadius: rootBorderRadius ?? 0, theme: t)
+        WerewolfRoundedRectangle(cornerRadius: rootBorderRadius ?? 0, theme: t)
     }
 }
 

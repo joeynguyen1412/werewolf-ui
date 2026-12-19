@@ -84,7 +84,7 @@ test('kotlin: toggle is controlled or remembered, and the thumb slides with redu
   assert.match(content, /\.werewolfHitArea\(\)/);
   // Modifier.offset mirrors in RTL by itself, and it moves only the paint that comes after it.
   assert.doesNotMatch(content, /LayoutDirection\.Rtl/);
-  assert.match(content, /\.offset\(x = animatedThumbOffsetInlineStart\)\n\s+\.werewolfShadow\(if \(enabled\) thumbBoxShadow else null, thumbShape\)\n\s+\.background\(animatedThumbColor, thumbShape\)/);
+  assert.match(content, /\.offset\(x = animatedThumbOffsetInlineStart\)\n\s+\.werewolfShadow\(thumbBoxShadow, thumbShape\)\n\s+\.background\(animatedThumbColor, thumbShape\)/);
   assert.match(content, /animateDpAsState\(/);
   assert.match(content, /if \(reduced\) snap\(\) else tween\(durationMillis = rootTransitionDuration, easing = rootTransitionTimingFunction\.toCubicBezierEasing\(\)\)/);
   assert.doesNotMatch(content, /androidx\.compose\.material/);

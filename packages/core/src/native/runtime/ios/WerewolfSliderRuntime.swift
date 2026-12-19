@@ -195,8 +195,8 @@ struct WerewolfSliderControl: View {
             .fixedSize()
             .padding(.horizontal, b.horizontalPadding)
             .padding(.vertical, b.verticalPadding)
-            .werewolfInsetShadow(b.shadow, in: RoundedRectangle(cornerRadius: b.radius, theme: t))
-            .background(RoundedRectangle(cornerRadius: b.radius, theme: t).fill(b.background))
+            .werewolfInsetShadow(b.shadow, in: WerewolfRoundedRectangle(cornerRadius: b.radius, theme: t))
+            .background(WerewolfRoundedRectangle(cornerRadius: b.radius, theme: t).fill(b.background))
             .werewolfSliderShadow(b.shadow)
             .alignmentGuide(.top) { dimensions in dimensions[.bottom] + b.gap }
             .opacity(shown ? 1 : 0)

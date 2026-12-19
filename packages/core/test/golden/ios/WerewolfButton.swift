@@ -815,7 +815,7 @@ private struct WerewolfButtonRendering<LabelContent: View>: View {
     }
 
     private var rootShape: some InsettableShape {
-        (buttonGroup?.attached == true) ? RoundedRectangle(cornerRadius: 0) : (isCircle ? RoundedRectangle(cornerRadius: (rootHeight ?? 0) / 2, style: .circular) : RoundedRectangle(cornerRadius: rootBorderRadius ?? 0, theme: t))
+        (buttonGroup?.attached == true) ? WerewolfRoundedRectangle(cornerRadius: 0, style: .circular) : (isCircle ? WerewolfRoundedRectangle(cornerRadius: (rootHeight ?? 0) / 2, style: .circular) : WerewolfRoundedRectangle(cornerRadius: rootBorderRadius ?? 0, theme: t))
     }
 
     private var isCircle: Bool {

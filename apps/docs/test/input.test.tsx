@@ -239,7 +239,10 @@ describe("Input matches components/input.spec.json", () => {
 
   for (const size of sizes) {
     test(`size=${size} applies every bound token on its part`, () => {
+      // A disabled addon greys by prop (inputTextDisabledClassName), not by a class variant; "a disabled field greys
+      // its text segment too" checks it.
       const missing = bindingsFor(inputSpec, { size })
+        .filter((b) => !(b.state === "disabled" && b.part === "addon"))
         .filter((b) => !PART_CLASSES[b.part](size).split(/\s+/).includes(b.className))
         .map((b) => `${b.scope} ${b.part}.${b.property} = ${b.token} (expected class ${b.className})`)
       expect(missing).toEqual([])

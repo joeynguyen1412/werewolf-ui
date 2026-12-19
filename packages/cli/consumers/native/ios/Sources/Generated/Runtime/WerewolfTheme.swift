@@ -14,6 +14,38 @@ extension RoundedRectangle {
     }
 }
 
+/// A rounded rectangle with the theme's corner curve that stays whole at any size. SwiftUI strokes a continuous corner
+/// that reaches about half the short side as a broken outline, with a stray straight segment beside each end (a 28pt
+/// field with a 14pt radius), so a corner that close to a pill is drawn circular, which looks the same at that size.
+public struct WerewolfRoundedRectangle: InsettableShape {
+    public var cornerRadius: CGFloat
+    public var style: RoundedCornerStyle
+    private var insetAmount: CGFloat = 0
+
+    public init(cornerRadius: CGFloat, style: RoundedCornerStyle = .continuous) {
+        self.cornerRadius = cornerRadius
+        self.style = style
+    }
+
+    public init(cornerRadius: CGFloat, theme: WerewolfTokens) {
+        self.init(cornerRadius: cornerRadius, style: theme.cornerSmoothing > 0 ? .continuous : .circular)
+    }
+
+    public func path(in rect: CGRect) -> Path {
+        let box = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let short = min(box.width, box.height)
+        let radius = max(0, min(cornerRadius - insetAmount, short / 2))
+        let nearPill = radius >= short * 0.45
+        return RoundedRectangle(cornerRadius: radius, style: nearPill ? .circular : style).path(in: box)
+    }
+
+    public func inset(by amount: CGFloat) -> WerewolfRoundedRectangle {
+        var shape = self
+        shape.insetAmount += amount
+        return shape
+    }
+}
+
 private struct WerewolfThemeKey: EnvironmentKey {
     static let defaultValue = WerewolfTokens.light
 }

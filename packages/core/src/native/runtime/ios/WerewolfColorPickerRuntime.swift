@@ -139,6 +139,8 @@ struct WerewolfColorPickerControl: View {
     @State private var hexInvalid = false
     @State private var draggingArea = false
     @State private var draggingHue = false
+    @State private var triggerHovered = false
+    @FocusState private var triggerFocused: Bool
 
     init(
         label: String,
@@ -248,7 +250,7 @@ struct WerewolfColorPickerControl: View {
     }
 
     private var trigger: some View {
-        let shape = RoundedRectangle(cornerRadius: t.radiusElement, theme: t)
+        let shape = WerewolfRoundedRectangle(cornerRadius: t.radiusElement, theme: t)
         return Button {
             guard !effectiveDisabled else { return }
             let next = !isOpen
@@ -256,10 +258,10 @@ struct WerewolfColorPickerControl: View {
             onOpenChange?(next)
         } label: {
             HStack(spacing: t.spacingSm) {
-                RoundedRectangle(cornerRadius: t.radiusInner, theme: t)
+                WerewolfRoundedRectangle(cornerRadius: t.radiusInner, theme: t)
                     .fill(WerewolfColorMath.color(fromHex: currentHex))
                     .overlay(
-                        RoundedRectangle(cornerRadius: t.radiusInner, theme: t)
+                        WerewolfRoundedRectangle(cornerRadius: t.radiusInner, theme: t)
                             .strokeBorder(effectiveDisabled ? t.colorBorder : t.colorBorderStrong, lineWidth: t.borderWidth)
                     )
                     .frame(width: swatchSize, height: swatchSize)
@@ -272,13 +274,37 @@ struct WerewolfColorPickerControl: View {
             }
             .padding(.horizontal, mode == .swatch ? t.spacingSm : t.spacingMd)
             .frame(minWidth: mode == .swatch ? triggerHeight : nil, minHeight: triggerHeight)
-            .background(shape.fill(effectiveDisabled ? t.colorBackgroundDisabled : t.colorBackgroundWell))
-            .overlay(shape.strokeBorder(invalid ? t.colorBorderDanger : t.colorBorderStrong, lineWidth: t.borderWidth))
+            .werewolfInsetShadow(triggerGlow ?? [], in: shape, edge: t.borderWidth)
+            .background(shape.fill(triggerBackground))
+            .werewolfBorder(triggerBorder, width: t.borderWidth, dashed: effectiveDisabled, in: shape)
+            .werewolfOuterShadows(triggerGlow)
+            .werewolfRing(triggerRingVisible ? t.colorBorder : nil, width: t.outlineOffsetFocusRing + t.outlineWidthFocusRing, in: shape)
+            .onHover { triggerHovered = $0 }
             .werewolfHitArea()
         }
         .buttonStyle(.plain)
+        .focused($triggerFocused)
         .disabled(effectiveDisabled)
         .accessibilityLabel(label.isEmpty ? currentHex : "\(label), \(currentHex)")
+    }
+
+    private var triggerFocusVisible: Bool { triggerFocused && !effectiveDisabled }
+
+    private var triggerRingVisible: Bool { !effectiveDisabled && (triggerFocused || isOpen) }
+
+    private var triggerGlow: [WerewolfShadowLayer]? { triggerFocusVisible ? t.shadowGlowAccent : nil }
+
+    private var triggerBackground: Color {
+        if effectiveDisabled { return .clear }
+        return triggerFocusVisible ? t.colorBackgroundRaised : t.colorBackgroundWell
+    }
+
+    private var triggerBorder: Color {
+        if effectiveDisabled { return t.colorBorderStrong }
+        if invalid { return t.colorBorderDanger }
+        if triggerFocusVisible { return t.colorFocusRing }
+        if triggerHovered { return t.colorBorderControl }
+        return t.colorBorderStrong
     }
 
     private var panel: some View {
@@ -295,7 +321,7 @@ struct WerewolfColorPickerControl: View {
     }
 
     private var areaView: some View {
-        let shape = RoundedRectangle(cornerRadius: t.radiusInner, theme: t)
+        let shape = WerewolfRoundedRectangle(cornerRadius: t.radiusInner, theme: t)
         let pure = WerewolfColorMath.color(fromHex: WerewolfColorMath.hsvToHex(WerewolfHsv(h: hsv.h, s: 100, v: 100)))
         return Color.clear
             .aspectRatio(8.0 / 5.0, contentMode: .fit)
@@ -399,16 +425,16 @@ struct WerewolfColorPickerControl: View {
     }
 
     private var hexFieldView: some View {
-        let shape = RoundedRectangle(cornerRadius: t.radiusElement, theme: t)
+        let shape = WerewolfRoundedRectangle(cornerRadius: t.radiusElement, theme: t)
         return VStack(alignment: .leading, spacing: t.spacingXs) {
             Text(hexLabel)
                 .werewolfFont(.sans, size: t.fontSizeSm, weight: WerewolfFonts.weight(forToken: t.fontWeightMedium))
                 .foregroundStyle(t.colorTextPrimary)
             HStack(spacing: t.spacingSm) {
-                RoundedRectangle(cornerRadius: t.radiusInner, theme: t)
+                WerewolfRoundedRectangle(cornerRadius: t.radiusInner, theme: t)
                     .fill(WerewolfColorMath.color(fromHex: currentHex))
                     .overlay(
-                        RoundedRectangle(cornerRadius: t.radiusInner, theme: t)
+                        WerewolfRoundedRectangle(cornerRadius: t.radiusInner, theme: t)
                             .strokeBorder(t.colorBorderStrong, lineWidth: t.borderWidth)
                     )
                     .frame(width: t.sizeIconMd, height: t.sizeIconMd)
@@ -445,7 +471,7 @@ struct WerewolfColorPickerControl: View {
             ForEach(swatches, id: \.self) { raw in
                 let normalized = WerewolfColorMath.normalizeHex(raw) ?? raw
                 let selected = normalized == currentHex
-                let shape = RoundedRectangle(cornerRadius: t.radiusInner, theme: t)
+                let shape = WerewolfRoundedRectangle(cornerRadius: t.radiusInner, theme: t)
                 Button {
                     guard let valid = WerewolfColorMath.normalizeHex(raw) else { return }
                     let next = WerewolfColorMath.hexToHsv(valid, fallbackHue: hsv.h)

@@ -33,7 +33,8 @@
     "hitArea": "Transparent ::before centered on the box, never smaller than size-target-min (24px on mouse, 44px on touch).",
     "label": "With label: a Label after the box, level with the box on its first line. It follows required and disabled.",
     "description": "With description: 14px secondary text under the label, gap-xs.",
-    "row": "With label: the row that holds the box, then the Label and the description, gap-sm. RadioGroup and Switch share it."
+    "row": "With label: the row that holds the box, then the Label and the description, gap-sm. RadioGroup and Switch share it.",
+    "text": "With label: the column that holds the Label and the description, gap-xs between them."
   },
   "props": {
     "label": {
@@ -124,6 +125,9 @@
     "indeterminate+disabled",
     "invalid"
   ],
+  "stateVariants": {
+    "disabled": { "label": "data-disabled:" }
+  },
   "tokens": {
     "base": {
       "root": {
@@ -167,6 +171,9 @@
       },
       "row": {
         "gap": "spacing-sm"
+      },
+      "text": {
+        "gap": "spacing-xs"
       }
     },
     "states": {
@@ -222,6 +229,9 @@
         }
       },
       "disabled": {
+        "label": {
+          "color": "color-text-disabled"
+        },
         "root": {
           "background-color": "color-background-disabled"
         },
@@ -273,9 +283,11 @@
           ]
         },
         {
+          "part": "text",
           "kind": "box",
           "axis": "vertical",
           "align": "start",
+          "justify": "start",
           "when": "label",
           "children": [
             {
@@ -307,6 +319,13 @@
       "ios": "stable",
       "android": "stable"
     },
+    "stateDrops": [
+      { "state": "checked", "part": "root", "properties": ["border-color", "inset-shadow"] },
+      { "state": "indeterminate", "part": "root", "properties": ["border-color", "inset-shadow"] }
+    ],
+    "disabledDrops": [
+      { "when": {}, "part": "root", "properties": ["inset-shadow"] }
+    ],
     "deferred": {
       "props": [
         "name",

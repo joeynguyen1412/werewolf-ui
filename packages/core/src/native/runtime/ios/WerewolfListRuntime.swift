@@ -264,8 +264,8 @@ private struct WerewolfSwipeRow<Content: View>: View {
         motion.reduced ? nil : motion.animation(theme.easeStandard, duration: theme.durationMedium)
     }
 
-    private var clipShape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: list.cards ? theme.radiusContainer : 0, theme: theme)
+    private var clipShape: WerewolfRoundedRectangle {
+        WerewolfRoundedRectangle(cornerRadius: list.cards ? theme.radiusContainer : 0, theme: theme)
     }
 
     var body: some View {

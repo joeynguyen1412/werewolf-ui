@@ -10,7 +10,7 @@ import { parseJsx, renderJsx } from "@/lib/jsx-lite"
 import { scopeComponents } from "@/lib/example-scope"
 import { bindingsFor, type ComponentSpec } from "@/lib/spec"
 import { Checkbox, checkboxClassName } from "@/registry/werewolf/ui/checkbox"
-import { Label, choiceLabelClassName, labelDescriptionClassName, labelRowClassName, labelRowControlClassName } from "@/registry/werewolf/ui/label"
+import { Label, choiceLabelClassName, labelDescriptionClassName, labelRowClassName, labelRowTextClassName, labelRowControlClassName } from "@/registry/werewolf/ui/label"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -207,6 +207,7 @@ describe("Checkbox matches components/checkbox.spec.json", () => {
     const byPart: Record<string, Set<string>> = {
       label: new Set(choiceLabelClassName.split(" ")),
       row: new Set(labelRowClassName.split(" ")),
+      text: new Set(labelRowTextClassName.split(" ")),
       description: new Set(labelDescriptionClassName.split(" ")),
     }
     const missing = bindingsFor(checkboxSpec, {})

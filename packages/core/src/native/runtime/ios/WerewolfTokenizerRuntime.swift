@@ -93,6 +93,7 @@ struct WerewolfTokenizerControl<TokenView: View>: View {
 
     @State private var internalValues: [String]
     @State private var draft = ""
+    @State private var isHovered = false
 
     init(
         label: String,
@@ -132,9 +133,25 @@ struct WerewolfTokenizerControl<TokenView: View>: View {
         }
     }
 
+    private var groupFocusVisible: Bool { isFocused && !effectiveDisabled }
+
+    private var groupGlow: [WerewolfShadowLayer]? { groupFocusVisible ? t.shadowGlowAccent : nil }
+
+    private var groupBackground: Color {
+        if effectiveDisabled { return .clear }
+        return groupFocusVisible ? t.colorBackgroundRaised : t.colorBackgroundWell
+    }
+
+    private var groupBorder: Color {
+        if effectiveDisabled { return t.colorBorderStrong }
+        if invalid { return t.colorBorderDanger }
+        if groupFocusVisible { return t.colorFocusRing }
+        if isHovered { return t.colorBorderControl }
+        return t.colorBorderStrong
+    }
+
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: t.radiusContainer, theme: t)
-        let borderColor = invalid ? t.colorBorderDanger : (isFocused ? t.colorFocusRing : t.colorBorderStrong)
+        let shape = WerewolfRoundedRectangle(cornerRadius: t.radiusContainer, theme: t)
         WerewolfFlowLayout(spacing: t.spacingXs) {
             ForEach(Array(currentValues.enumerated()), id: \.offset) { index, token in
                 renderToken(token, { remove(at: index) }, effectiveDisabled)
@@ -144,7 +161,7 @@ struct WerewolfTokenizerControl<TokenView: View>: View {
                 .foregroundStyle(effectiveDisabled ? t.colorTextDisabled : t.colorTextPrimary)
                 .focused($isFocused)
                 .disabled(effectiveDisabled)
-                .frame(minWidth: t.spacing5xl * 2)
+                .frame(minWidth: t.spacing5xl)
                 .onChange(of: draft) { next in
                     if isFull {
                         if !next.isEmpty { draft = "" }
@@ -165,8 +182,12 @@ struct WerewolfTokenizerControl<TokenView: View>: View {
         .padding(.leading, t.spacingSm)
         .padding(.trailing, t.spacingMd)
         .frame(maxWidth: .infinity, minHeight: minHeight, alignment: .leading)
-        .background(shape.fill(effectiveDisabled ? t.colorBackgroundDisabled : t.colorBackgroundWell))
-        .overlay(shape.strokeBorder(borderColor, lineWidth: t.borderWidth))
+        .werewolfInsetShadow(groupGlow ?? [], in: shape, edge: t.borderWidth)
+        .background(shape.fill(groupBackground))
+        .werewolfBorder(groupBorder, width: t.borderWidth, dashed: effectiveDisabled, in: shape)
+        .werewolfOuterShadows(groupGlow)
+        .werewolfRing(groupFocusVisible ? t.colorBorder : nil, width: t.outlineOffsetFocusRing + t.outlineWidthFocusRing, in: shape)
+        .onHover { isHovered = $0 }
         .contentShape(Rectangle())
         .onTapGesture {
             if !effectiveDisabled { isFocused = true }
@@ -219,7 +240,7 @@ struct WerewolfTokenizerChipContent: View {
                         .frame(width: t.sizeIconSm, height: t.sizeIconSm)
                 }
                 .buttonStyle(.plain)
-                .werewolfHitArea()
+                .contentShape(Rectangle().inset(by: min(0, (t.sizeIconSm - t.sizeTargetMin) / 2)))
                 .accessibilityLabel(strings.format(strings.removeItem, ["label": label]))
             }
         }

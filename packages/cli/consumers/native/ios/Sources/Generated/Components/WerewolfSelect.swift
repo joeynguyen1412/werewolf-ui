@@ -186,6 +186,9 @@ private struct WerewolfSelectTriggerRendering: View {
         HStack(alignment: .center, spacing: triggerGap ?? 0) {
             if let leadingIcon {
                 leadingIcon
+                    .applying(leadingIconColor) { $0.foregroundStyle($1) }
+                    .applying(leadingIconWidth) { $0.frame(width: $1) }
+                    .applying(leadingIconHeight) { $0.frame(height: $1) }
             }
             Text(valueText)
             Spacer()
@@ -203,9 +206,9 @@ private struct WerewolfSelectTriggerRendering: View {
         .applying(triggerHeight) { $0.frame(minHeight: $1) }
         .applying(triggerBoxShadow) { $0.werewolfInsetShadow($1, in: triggerShape, edge: triggerBorderWidth ?? 0) }
         .background(triggerShape.fill(triggerBackgroundColor ?? .clear))
-        .overlay(triggerShape.strokeBorder(triggerBorderColor ?? .clear, lineWidth: triggerBorderWidth ?? 0))
+        .werewolfBorder(triggerBorderColor ?? .clear, width: triggerBorderWidth ?? 0, dashed: !isEnabled, in: triggerShape)
         .applying(triggerBoxShadow) { $0.applyingShadows($1) }
-        .werewolfFocusRing(triggerRingColor, in: triggerShape)
+        .werewolfRing(triggerRingColor, width: triggerRingWidth, in: triggerShape)
         .onHover { isHovered = $0 }
         .animation(triggerTransitionTimingFunction.flatMap { easing in triggerTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)
         .werewolfHitArea()
@@ -217,6 +220,10 @@ private struct WerewolfSelectTriggerRendering: View {
 
     private var triggerBackgroundColor: Color? {
         // werewolf:property=trigger.background-color
+        // werewolf:state=disabled
+        if !isEnabled {
+            return nil
+        }
         // werewolf:state=focus-visible
         if isFocused {
             return t.colorBackgroundRaised
@@ -231,13 +238,13 @@ private struct WerewolfSelectTriggerRendering: View {
         if invalid {
             return t.colorBorderDanger
         }
-        // werewolf:state=hover
-        if isHovered {
-            return t.colorBorderControl
-        }
         // werewolf:state=focus-visible
         if isFocused {
             return t.colorFocusRing
+        }
+        // werewolf:state=hover
+        if isHovered {
+            return t.colorBorderControl
         }
         // werewolf:state=default
         return t.colorBorderStrong
@@ -338,6 +345,16 @@ private struct WerewolfSelectTriggerRendering: View {
         return nil
     }
 
+    private var triggerRingWidth: CGFloat? {
+        // werewolf:property=trigger.ring-width
+        // werewolf:state=focus-visible
+        if isFocused {
+            return t.outlineOffsetFocusRing + t.outlineWidthFocusRing
+        }
+        // werewolf:state=default
+        return nil
+    }
+
     private var triggerTransitionDuration: TimeInterval? {
         // werewolf:property=trigger.transition-duration
         return t.durationFast
@@ -346,6 +363,47 @@ private struct WerewolfSelectTriggerRendering: View {
     private var triggerTransitionTimingFunction: WerewolfEasing? {
         // werewolf:property=trigger.transition-timing-function
         return t.easeStandard
+    }
+
+    private var leadingIconColor: Color? {
+        // werewolf:property=leadingIcon.color
+        return t.colorIconSecondary
+    }
+
+    private var leadingIconHeight: CGFloat? {
+        // werewolf:property=leadingIcon.height
+        switch size {
+        // werewolf:size=sm
+        case .sm:
+            return t.sizeIconMd
+        // werewolf:size=md
+        case .md:
+            return t.sizeIconMd
+        // werewolf:size=lg
+        case .lg:
+            return t.sizeIconMd
+        // werewolf:size=xl
+        case .xl:
+            return t.sizeIconLg
+        }
+    }
+
+    private var leadingIconWidth: CGFloat? {
+        // werewolf:property=leadingIcon.width
+        switch size {
+        // werewolf:size=sm
+        case .sm:
+            return t.sizeIconMd
+        // werewolf:size=md
+        case .md:
+            return t.sizeIconMd
+        // werewolf:size=lg
+        case .lg:
+            return t.sizeIconMd
+        // werewolf:size=xl
+        case .xl:
+            return t.sizeIconLg
+        }
     }
 
     private var iconColor: Color? {
@@ -360,16 +418,42 @@ private struct WerewolfSelectTriggerRendering: View {
 
     private var iconHeight: CGFloat? {
         // werewolf:property=icon.height
-        return t.sizeIconMd
+        switch size {
+        // werewolf:size=sm
+        case .sm:
+            return t.sizeIconMd
+        // werewolf:size=md
+        case .md:
+            return t.sizeIconMd
+        // werewolf:size=lg
+        case .lg:
+            return t.sizeIconMd
+        // werewolf:size=xl
+        case .xl:
+            return t.sizeIconLg
+        }
     }
 
     private var iconWidth: CGFloat? {
         // werewolf:property=icon.width
-        return t.sizeIconMd
+        switch size {
+        // werewolf:size=sm
+        case .sm:
+            return t.sizeIconMd
+        // werewolf:size=md
+        case .md:
+            return t.sizeIconMd
+        // werewolf:size=lg
+        case .lg:
+            return t.sizeIconMd
+        // werewolf:size=xl
+        case .xl:
+            return t.sizeIconLg
+        }
     }
 
     private var triggerShape: some InsettableShape {
-        RoundedRectangle(cornerRadius: triggerBorderRadius ?? 0, theme: t)
+        WerewolfRoundedRectangle(cornerRadius: triggerBorderRadius ?? 0, theme: t)
     }
 }
 

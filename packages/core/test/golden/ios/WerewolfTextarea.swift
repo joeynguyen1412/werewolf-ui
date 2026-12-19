@@ -67,9 +67,9 @@ private struct WerewolfTextareaRendering: View {
         .applying(groupPaddingBlock) { $0.padding(.vertical, $1) }
         .applying(groupBoxShadow) { $0.werewolfInsetShadow($1, in: groupShape, edge: groupBorderWidth ?? 0) }
         .background(groupShape.fill(groupBackgroundColor ?? .clear))
-        .overlay(groupShape.strokeBorder(groupBorderColor ?? .clear, lineWidth: groupBorderWidth ?? 0))
+        .werewolfBorder(groupBorderColor ?? .clear, width: groupBorderWidth ?? 0, dashed: !isEnabled, in: groupShape)
         .applying(groupBoxShadow) { $0.applyingShadows($1) }
-        .werewolfFocusRing(groupRingColor, in: groupShape)
+        .werewolfRing(groupRingColor, width: groupRingWidth, in: groupShape)
         .onHover { isHovered = $0 }
         .animation(groupTransitionTimingFunction.flatMap { easing in groupTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -82,6 +82,10 @@ private struct WerewolfTextareaRendering: View {
 
     private var groupBackgroundColor: Color? {
         // werewolf:property=group.background-color
+        // werewolf:state=disabled
+        if !isEnabled {
+            return nil
+        }
         // werewolf:state=focus-visible
         if isFocused {
             return t.colorBackgroundRaised
@@ -96,13 +100,13 @@ private struct WerewolfTextareaRendering: View {
         if invalid {
             return t.colorBorderDanger
         }
-        // werewolf:state=hover
-        if isHovered {
-            return t.colorBorderControl
-        }
         // werewolf:state=focus-visible
         if isFocused {
             return t.colorFocusRing
+        }
+        // werewolf:state=hover
+        if isHovered {
+            return t.colorBorderControl
         }
         // werewolf:state=default
         return t.colorBorderStrong
@@ -199,6 +203,16 @@ private struct WerewolfTextareaRendering: View {
         return nil
     }
 
+    private var groupRingWidth: CGFloat? {
+        // werewolf:property=group.ring-width
+        // werewolf:state=focus-visible
+        if isFocused {
+            return t.outlineOffsetFocusRing + t.outlineWidthFocusRing
+        }
+        // werewolf:state=default
+        return nil
+    }
+
     private var groupTransitionDuration: TimeInterval? {
         // werewolf:property=group.transition-duration
         return t.durationFast
@@ -211,6 +225,10 @@ private struct WerewolfTextareaRendering: View {
 
     private var rootBackgroundColor: Color? {
         // werewolf:property=root.background-color
+        // werewolf:state=disabled
+        if !isEnabled {
+            return nil
+        }
         // werewolf:state=focus-visible
         if isFocused {
             return t.colorBackgroundRaised
@@ -225,13 +243,13 @@ private struct WerewolfTextareaRendering: View {
         if invalid {
             return t.colorBorderDanger
         }
-        // werewolf:state=hover
-        if isHovered {
-            return t.colorBorderControl
-        }
         // werewolf:state=focus-visible
         if isFocused {
             return t.colorFocusRing
+        }
+        // werewolf:state=hover
+        if isHovered {
+            return t.colorBorderControl
         }
         // werewolf:state=default
         return t.colorBorderStrong
@@ -346,6 +364,16 @@ private struct WerewolfTextareaRendering: View {
         return nil
     }
 
+    private var rootRingWidth: CGFloat? {
+        // werewolf:property=root.ring-width
+        // werewolf:state=focus-visible
+        if isFocused {
+            return t.outlineOffsetFocusRing + t.outlineWidthFocusRing
+        }
+        // werewolf:state=default
+        return nil
+    }
+
     private var rootTransitionDuration: TimeInterval? {
         // werewolf:property=root.transition-duration
         return t.durationFast
@@ -377,7 +405,7 @@ private struct WerewolfTextareaRendering: View {
     }
 
     private var groupShape: some InsettableShape {
-        RoundedRectangle(cornerRadius: groupBorderRadius ?? 0, theme: t)
+        WerewolfRoundedRectangle(cornerRadius: groupBorderRadius ?? 0, theme: t)
     }
 
     @ViewBuilder

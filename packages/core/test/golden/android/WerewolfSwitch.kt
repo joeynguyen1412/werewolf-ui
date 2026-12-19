@@ -45,6 +45,7 @@ import dev.werewolfui.runtime.WerewolfFontRole
 import dev.werewolfui.runtime.rememberReduceMotion
 import dev.werewolfui.runtime.toCubicBezierEasing
 import dev.werewolfui.runtime.werewolfFocusRing
+import dev.werewolfui.runtime.werewolfFontWeight
 import dev.werewolfui.runtime.werewolfHitArea
 import dev.werewolfui.runtime.werewolfInsetShadow
 import dev.werewolfui.runtime.werewolfInvalid
@@ -88,6 +89,10 @@ fun WerewolfSwitch(
         if (checked && !enabled) {
             return@run t.colorBackgroundDisabled
         }
+        // werewolf:state=disabled
+        if (!enabled) {
+            return@run t.colorBackgroundDisabled
+        }
         // werewolf:state=checked+pressed
         if (checked && pressed) {
             return@run t.colorAccentDeep
@@ -95,10 +100,6 @@ fun WerewolfSwitch(
         // werewolf:state=checked+hover
         if (checked && hovered) {
             return@run t.colorAccentDeep
-        }
-        // werewolf:state=disabled
-        if (!enabled) {
-            return@run t.colorBackgroundDisabled
         }
         // werewolf:state=checked
         if (checked) {
@@ -164,7 +165,30 @@ fun WerewolfSwitch(
         WerewolfSwitchSize.Xl -> t.sizeElementXl / 2 + 2 * t.borderWidth
     }
     // werewolf:property=root.inset-shadow
-    val rootInsetShadow = t.shadowInset
+    val rootInsetShadow: List<WerewolfShadowLayer>? = run {
+        // werewolf:state=checked+disabled
+        if (checked && !enabled) {
+            return@run null
+        }
+        // werewolf:state=disabled
+        if (!enabled) {
+            return@run null
+        }
+        // werewolf:state=checked+pressed
+        if (checked && pressed) {
+            return@run null
+        }
+        // werewolf:state=checked+hover
+        if (checked && hovered) {
+            return@run null
+        }
+        // werewolf:state=checked
+        if (checked) {
+            return@run null
+        }
+        // werewolf:state=default
+        t.shadowInset
+    }
     // werewolf:property=root.outline-color
     val rootOutlineColor: Color? = run {
         // werewolf:state=focus-visible
@@ -240,10 +264,14 @@ fun WerewolfSwitch(
         WerewolfSwitchSize.Xl -> t.sizeElementXl
     }
     // werewolf:property=thumb.box-shadow
-    val thumbBoxShadow: List<WerewolfShadowLayer> = run {
+    val thumbBoxShadow: List<WerewolfShadowLayer>? = run {
         // werewolf:state=checked+disabled
         if (checked && !enabled) {
-            return@run t.shadowLow
+            return@run null
+        }
+        // werewolf:state=disabled
+        if (!enabled) {
+            return@run null
         }
         // werewolf:state=checked+pressed
         if (checked && pressed) {
@@ -266,6 +294,10 @@ fun WerewolfSwitch(
         if (checked && !enabled) {
             return@run t.colorIconDisabled
         }
+        // werewolf:state=disabled
+        if (!enabled) {
+            return@run t.colorIconDisabled
+        }
         // werewolf:state=checked+pressed
         if (checked && pressed) {
             return@run t.colorBackgroundKnob
@@ -273,10 +305,6 @@ fun WerewolfSwitch(
         // werewolf:state=checked+hover
         if (checked && hovered) {
             return@run t.colorBackgroundKnob
-        }
-        // werewolf:state=disabled
-        if (!enabled) {
-            return@run t.colorIconDisabled
         }
         // werewolf:state=checked
         if (checked) {
@@ -369,8 +397,27 @@ fun WerewolfSwitch(
         // werewolf:size=xl
         WerewolfSwitchSize.Xl -> t.sizeElementXl / 2 - t.spacingXs
     }
+    // werewolf:property=text.gap
+    val textGap = t.spacingXs
+    // werewolf:property=label.color
+    val labelColor: Color = run {
+        // werewolf:state=checked+disabled
+        if (checked && !enabled) {
+            return@run t.colorTextDisabled
+        }
+        // werewolf:state=disabled
+        if (!enabled) {
+            return@run t.colorTextDisabled
+        }
+        // werewolf:state=default
+        t.colorTextPrimary
+    }
+    // werewolf:property=label.font-family
+    val labelFontFamily = t.fontFamilySans
     // werewolf:property=label.font-size
     val labelFontSize = t.fontSizeSm
+    // werewolf:property=label.font-weight
+    val labelFontWeight = t.fontWeightMedium
     // werewolf:property=description.color
     val descriptionColor = t.colorTextSecondary
     // werewolf:property=description.font-family
@@ -393,6 +440,11 @@ fun WerewolfSwitch(
         targetValue = thumbColor,
         animationSpec = if (reduced) snap() else tween(durationMillis = rootTransitionDuration, easing = rootTransitionTimingFunction.toCubicBezierEasing()),
         label = "thumbColor",
+    )
+    val animatedLabelColor by animateColorAsState(
+        targetValue = labelColor,
+        animationSpec = if (reduced) snap() else tween(durationMillis = rootTransitionDuration, easing = rootTransitionTimingFunction.toCubicBezierEasing()),
+        label = "labelColor",
     )
     val animatedDescriptionColor by animateColorAsState(
         targetValue = descriptionColor,
@@ -435,7 +487,7 @@ fun WerewolfSwitch(
                 .werewolfShadow(rootBoxShadow, rootShape)
                 .werewolfTrackBackground(animatedRootBackgroundColor, checked && enabled, t, rootShape)
                 .werewolfInsetShadow(rootBoxShadow, rootShape, rootBorderWidth)
-                .werewolfInsetShadow(if (enabled && !checked) rootInsetShadow else null, rootShape, rootBorderWidth)
+                .werewolfInsetShadow(rootInsetShadow, rootShape, rootBorderWidth)
                 .border(rootBorderWidth, rootBorderColor ?: Color.Transparent, rootShape)
                 .werewolfOverlay(rootOverlay ?: Color.Transparent, rootShape, rootOverlay != null)
                 .werewolfFocusRing(
@@ -450,25 +502,27 @@ fun WerewolfSwitch(
                         .width(thumbWidth)
                         .height(thumbHeight)
                         .offset(x = animatedThumbOffsetInlineStart)
-                        .werewolfShadow(if (enabled) thumbBoxShadow else null, thumbShape)
+                        .werewolfShadow(thumbBoxShadow, thumbShape)
                         .background(animatedThumbColor, thumbShape)
-                        .werewolfInsetShadow(if (enabled) thumbBoxShadow else null, thumbShape),
+                        .werewolfInsetShadow(thumbBoxShadow, thumbShape),
                 )
             }
         }
         if (label != null) {
             Column(
-                verticalArrangement = Arrangement.Top,
+                verticalArrangement = Arrangement.spacedBy(textGap, Alignment.Top),
                 horizontalAlignment = Alignment.Start,
             ) {
                 CompositionLocalProvider(
-                    LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(fontSize = labelFontSize),
+                    LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = animatedLabelColor, fontFamily = LocalWerewolfFonts.current.resolve(when (labelFontFamily) { t.fontFamilySans -> WerewolfFontRole.Sans; else -> WerewolfFontRole.Mono }), fontSize = labelFontSize, fontWeight = werewolfFontWeight(labelFontWeight)),
+                    LocalWerewolfContentColor provides animatedLabelColor,
                 ) {
                     label?.invoke()
                 }
                 if (description != null) {
                     CompositionLocalProvider(
                         LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = animatedDescriptionColor, fontFamily = LocalWerewolfFonts.current.resolve(when (descriptionFontFamily) { t.fontFamilySans -> WerewolfFontRole.Sans; else -> WerewolfFontRole.Mono }), fontSize = descriptionFontSize),
+                        LocalWerewolfContentColor provides animatedDescriptionColor,
                     ) {
                         description?.invoke()
                     }

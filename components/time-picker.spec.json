@@ -178,6 +178,14 @@
           "root": {
             "height": "size-element-xl",
             "padding-inline": "spacing-lg"
+          },
+          "icon": {
+            "width": {
+              "expr": "size-icon-lg"
+            },
+            "height": {
+              "expr": "size-icon-lg"
+            }
           }
         }
       }
@@ -192,6 +200,7 @@
         "root": {
           "border-color": "color-focus-ring",
           "ring-color": "color-border",
+          "ring-width": { "expr": "outline-offset-focus-ring + outline-width-focus-ring" },
           "background-color": "color-background-raised",
           "box-shadow": "shadow-glow-accent"
         }
@@ -249,6 +258,10 @@
       "ios": "stable",
       "android": "stable"
     },
+    "disabledDashed": ["root"],
+    "disabledDrops": [
+      { "when": {}, "part": "root", "properties": ["background-color"] }
+    ],
     "requires": [
       "sheet",
       "button"

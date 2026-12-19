@@ -53,11 +53,13 @@ fun WerewolfField(
             control()
             CompositionLocalProvider(
                 LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = descriptionColor, fontFamily = LocalWerewolfFonts.current.resolve(when (descriptionFontFamily) { t.fontFamilySans -> WerewolfFontRole.Sans; else -> WerewolfFontRole.Mono }), fontSize = descriptionFontSize),
+                LocalWerewolfContentColor provides descriptionColor,
             ) {
                 description?.invoke()
             }
             CompositionLocalProvider(
                 LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = errorColor, fontFamily = LocalWerewolfFonts.current.resolve(when (errorFontFamily) { t.fontFamilySans -> WerewolfFontRole.Sans; else -> WerewolfFontRole.Mono }), fontSize = errorFontSize),
+                LocalWerewolfContentColor provides errorColor,
             ) {
                 error?.invoke()
             }

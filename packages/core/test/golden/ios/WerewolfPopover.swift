@@ -109,7 +109,7 @@ private struct WerewolfPopoverRendering<ContentContent: View>: View {
     }
 
     private var contentShape: some InsettableShape {
-        RoundedRectangle(cornerRadius: contentBorderRadius ?? 0, theme: t)
+        WerewolfRoundedRectangle(cornerRadius: contentBorderRadius ?? 0, theme: t)
     }
 }
 

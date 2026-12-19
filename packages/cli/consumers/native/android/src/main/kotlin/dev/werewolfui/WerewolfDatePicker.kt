@@ -6,7 +6,6 @@ import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -48,11 +47,12 @@ import dev.werewolfui.runtime.WerewolfFontRole
 import dev.werewolfui.runtime.WerewolfText
 import dev.werewolfui.runtime.rememberReduceMotion
 import dev.werewolfui.runtime.toCubicBezierEasing
+import dev.werewolfui.runtime.werewolfBorder
 import dev.werewolfui.runtime.werewolfCornerShape
-import dev.werewolfui.runtime.werewolfFocusRing
 import dev.werewolfui.runtime.werewolfHitArea
 import dev.werewolfui.runtime.werewolfInsetShadow
 import dev.werewolfui.runtime.werewolfInvalid
+import dev.werewolfui.runtime.werewolfRing
 import dev.werewolfui.runtime.werewolfShadow
 import dev.werewolfui.runtime.werewolfVerticalControlPadding
 import dev.werewolfui.tokens.WerewolfEasing
@@ -182,7 +182,11 @@ private fun WerewolfDatePickerTrigger(
     val hovered by interactionSource.collectIsHoveredAsState()
     val focusVisible by interactionSource.collectIsFocusedAsState()
     // werewolf:property=root.background-color
-    val rootBackgroundColor: Color = run {
+    val rootBackgroundColor: Color? = run {
+        // werewolf:state=disabled
+        if (!enabled) {
+            return@run null
+        }
         // werewolf:state=focus-visible
         if (focusVisible) {
             return@run t.colorBackgroundRaised
@@ -196,13 +200,13 @@ private fun WerewolfDatePickerTrigger(
         if (invalid) {
             return@run t.colorBorderDanger
         }
-        // werewolf:state=hover
-        if (hovered) {
-            return@run t.colorBorderControl
-        }
         // werewolf:state=focus-visible
         if (focusVisible) {
             return@run t.colorFocusRing
+        }
+        // werewolf:state=hover
+        if (hovered) {
+            return@run t.colorBorderControl
         }
         // werewolf:state=default
         t.colorBorderStrong
@@ -270,6 +274,15 @@ private fun WerewolfDatePickerTrigger(
         // werewolf:state=default
         null
     }
+    // werewolf:property=root.ring-width
+    val rootRingWidth: Dp? = run {
+        // werewolf:state=focus-visible
+        if (focusVisible) {
+            return@run t.outlineOffsetFocusRing + t.outlineWidthFocusRing
+        }
+        // werewolf:state=default
+        null
+    }
     // werewolf:property=root.transition-duration
     val rootTransitionDuration = t.durationFastMs
     // werewolf:property=root.transition-timing-function
@@ -284,12 +297,30 @@ private fun WerewolfDatePickerTrigger(
         t.colorIconSecondary
     }
     // werewolf:property=icon.height
-    val iconHeight = t.sizeIconMd
+    val iconHeight: Dp = when (size) {
+        // werewolf:size=sm
+        WerewolfDatePickerSize.Sm -> t.sizeIconMd
+        // werewolf:size=md
+        WerewolfDatePickerSize.Md -> t.sizeIconMd
+        // werewolf:size=lg
+        WerewolfDatePickerSize.Lg -> t.sizeIconMd
+        // werewolf:size=xl
+        WerewolfDatePickerSize.Xl -> t.sizeIconLg
+    }
     // werewolf:property=icon.width
-    val iconWidth = t.sizeIconMd
+    val iconWidth: Dp = when (size) {
+        // werewolf:size=sm
+        WerewolfDatePickerSize.Sm -> t.sizeIconMd
+        // werewolf:size=md
+        WerewolfDatePickerSize.Md -> t.sizeIconMd
+        // werewolf:size=lg
+        WerewolfDatePickerSize.Lg -> t.sizeIconMd
+        // werewolf:size=xl
+        WerewolfDatePickerSize.Xl -> t.sizeIconLg
+    }
     val rootShape = werewolfCornerShape(rootBorderRadius)
     val animatedRootBackgroundColor by animateColorAsState(
-        targetValue = rootBackgroundColor,
+        targetValue = rootBackgroundColor ?: Color.Transparent,
         animationSpec = if (reduced) snap() else tween(durationMillis = rootTransitionDuration, easing = rootTransitionTimingFunction.toCubicBezierEasing()),
         label = "rootBackgroundColor",
     )
@@ -325,9 +356,10 @@ private fun WerewolfDatePickerTrigger(
                 .werewolfShadow(rootBoxShadow, rootShape)
                 .background(animatedRootBackgroundColor, rootShape)
                 .werewolfInsetShadow(rootBoxShadow, rootShape, rootBorderWidth)
-                .border(rootBorderWidth, rootBorderColor, rootShape)
-                .werewolfFocusRing(
+                .werewolfBorder(rootBorderWidth, rootBorderColor, rootShape, dashed = !enabled)
+                .werewolfRing(
                     rootRingColor,
+                    rootRingWidth,
                     rootShape,
                 )
                 .padding(start = rootPaddingInline, end = rootPaddingInline)

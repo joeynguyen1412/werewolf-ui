@@ -491,12 +491,14 @@ fun WerewolfListItem(
                         ) {
                             CompositionLocalProvider(
                                 LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = animatedTitleColor, fontFamily = LocalWerewolfFonts.current.resolve(when (titleFontFamily) { t.fontFamilySans -> WerewolfFontRole.Sans; else -> WerewolfFontRole.Mono }), fontSize = titleFontSize, fontWeight = werewolfFontWeight(titleFontWeight)),
+                                LocalWerewolfContentColor provides animatedTitleColor,
                             ) {
                                 title()
                             }
                             if (supporting != null) {
                                 CompositionLocalProvider(
                                     LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = animatedSupportingColor, fontFamily = LocalWerewolfFonts.current.resolve(when (supportingFontFamily) { t.fontFamilySans -> WerewolfFontRole.Sans; else -> WerewolfFontRole.Mono }), fontSize = supportingFontSize),
+                                    LocalWerewolfContentColor provides animatedSupportingColor,
                                 ) {
                                     supporting?.invoke()
                                 }

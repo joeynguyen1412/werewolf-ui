@@ -80,6 +80,9 @@ export function resolveSpec(spec, { bindingProperties, tokens }) {
       const disabledDrops = isDisabled
         ? (spec.native?.disabledDrops ?? []).filter(drop => Object.entries(drop.when).every(([prop, value]) => selection[prop] === value))
         : [];
+      // native.stateDrops: bindings the web takes off in a state, such as the border and inset of a checked box
+      // (aria-checked:border-transparent).
+      const stateDrops = (spec.native?.stateDrops ?? []).filter(drop => stateParts.includes(drop.state));
       const cleaned = bindings.filter(binding => {
         if (deferredParts.has(binding.part)) return false;
         if (isDisabled && disabledBgParts.has(binding.part)) {
@@ -90,6 +93,7 @@ export function resolveSpec(spec, { bindingProperties, tokens }) {
           return false;
         }
         if (disabledDrops.some(drop => drop.part === binding.part && drop.properties.includes(binding.property))) return false;
+        if (stateDrops.some(drop => drop.part === binding.part && drop.properties.includes(binding.property))) return false;
         return true;
       });
       const combination = {};
@@ -124,6 +128,7 @@ export function resolveSpec(spec, { bindingProperties, tokens }) {
     name: spec.name,
     status: spec.native?.status ?? {},
     ...(spec.native?.groupedBy ? { groupedBy: spec.native.groupedBy } : {}),
+    ...(spec.native?.disabledDashed ? { disabledDashed: spec.native.disabledDashed } : {}),
     props: nativeProps(spec, deferredProps, deferredVariants),
     deferred: {
       variant: [...deferredVariants],

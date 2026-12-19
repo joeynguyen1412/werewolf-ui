@@ -201,6 +201,7 @@
         "slot": {
           "border-color": "color-focus-ring",
           "ring-color": "color-border",
+          "ring-width": { "expr": "outline-offset-focus-ring + outline-width-focus-ring" },
           "background-color": "color-background-raised",
           "box-shadow": "shadow-glow-accent"
         }
@@ -319,6 +320,10 @@
       "ios": "stable",
       "android": "stable"
     },
+    "disabledDashed": ["slot"],
+    "disabledDrops": [
+      { "when": {}, "part": "slot", "properties": ["background-color"] }
+    ],
     "deferred": {
       "props": [
         "defaultValue",

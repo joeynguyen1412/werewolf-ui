@@ -6,7 +6,6 @@ import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -16,9 +15,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -44,11 +45,12 @@ import dev.werewolfui.runtime.WerewolfFontRole
 import dev.werewolfui.runtime.WerewolfText
 import dev.werewolfui.runtime.rememberReduceMotion
 import dev.werewolfui.runtime.toCubicBezierEasing
+import dev.werewolfui.runtime.werewolfBorder
 import dev.werewolfui.runtime.werewolfCornerShape
-import dev.werewolfui.runtime.werewolfFocusRing
 import dev.werewolfui.runtime.werewolfHitArea
 import dev.werewolfui.runtime.werewolfInsetShadow
 import dev.werewolfui.runtime.werewolfInvalid
+import dev.werewolfui.runtime.werewolfRing
 import dev.werewolfui.runtime.werewolfShadow
 import dev.werewolfui.runtime.werewolfVerticalControlPadding
 import dev.werewolfui.tokens.WerewolfEasing
@@ -151,7 +153,11 @@ private fun WerewolfSelectTrigger(
     val hovered by interactionSource.collectIsHoveredAsState()
     val focusVisible by interactionSource.collectIsFocusedAsState()
     // werewolf:property=trigger.background-color
-    val triggerBackgroundColor: Color = run {
+    val triggerBackgroundColor: Color? = run {
+        // werewolf:state=disabled
+        if (!enabled) {
+            return@run null
+        }
         // werewolf:state=focus-visible
         if (focusVisible) {
             return@run t.colorBackgroundRaised
@@ -165,13 +171,13 @@ private fun WerewolfSelectTrigger(
         if (invalid) {
             return@run t.colorBorderDanger
         }
-        // werewolf:state=hover
-        if (hovered) {
-            return@run t.colorBorderControl
-        }
         // werewolf:state=focus-visible
         if (focusVisible) {
             return@run t.colorFocusRing
+        }
+        // werewolf:state=hover
+        if (hovered) {
+            return@run t.colorBorderControl
         }
         // werewolf:state=default
         t.colorBorderStrong
@@ -239,10 +245,43 @@ private fun WerewolfSelectTrigger(
         // werewolf:state=default
         null
     }
+    // werewolf:property=trigger.ring-width
+    val triggerRingWidth: Dp? = run {
+        // werewolf:state=focus-visible
+        if (focusVisible) {
+            return@run t.outlineOffsetFocusRing + t.outlineWidthFocusRing
+        }
+        // werewolf:state=default
+        null
+    }
     // werewolf:property=trigger.transition-duration
     val triggerTransitionDuration = t.durationFastMs
     // werewolf:property=trigger.transition-timing-function
     val triggerTransitionTimingFunction = t.easeStandard
+    // werewolf:property=leadingIcon.color
+    val leadingIconColor = t.colorIconSecondary
+    // werewolf:property=leadingIcon.height
+    val leadingIconHeight: Dp = when (size) {
+        // werewolf:size=sm
+        WerewolfSelectSize.Sm -> t.sizeIconMd
+        // werewolf:size=md
+        WerewolfSelectSize.Md -> t.sizeIconMd
+        // werewolf:size=lg
+        WerewolfSelectSize.Lg -> t.sizeIconMd
+        // werewolf:size=xl
+        WerewolfSelectSize.Xl -> t.sizeIconLg
+    }
+    // werewolf:property=leadingIcon.width
+    val leadingIconWidth: Dp = when (size) {
+        // werewolf:size=sm
+        WerewolfSelectSize.Sm -> t.sizeIconMd
+        // werewolf:size=md
+        WerewolfSelectSize.Md -> t.sizeIconMd
+        // werewolf:size=lg
+        WerewolfSelectSize.Lg -> t.sizeIconMd
+        // werewolf:size=xl
+        WerewolfSelectSize.Xl -> t.sizeIconLg
+    }
     // werewolf:property=icon.color
     val iconColor: Color = run {
         // werewolf:state=disabled
@@ -253,12 +292,30 @@ private fun WerewolfSelectTrigger(
         t.colorIconSecondary
     }
     // werewolf:property=icon.height
-    val iconHeight = t.sizeIconMd
+    val iconHeight: Dp = when (size) {
+        // werewolf:size=sm
+        WerewolfSelectSize.Sm -> t.sizeIconMd
+        // werewolf:size=md
+        WerewolfSelectSize.Md -> t.sizeIconMd
+        // werewolf:size=lg
+        WerewolfSelectSize.Lg -> t.sizeIconMd
+        // werewolf:size=xl
+        WerewolfSelectSize.Xl -> t.sizeIconLg
+    }
     // werewolf:property=icon.width
-    val iconWidth = t.sizeIconMd
+    val iconWidth: Dp = when (size) {
+        // werewolf:size=sm
+        WerewolfSelectSize.Sm -> t.sizeIconMd
+        // werewolf:size=md
+        WerewolfSelectSize.Md -> t.sizeIconMd
+        // werewolf:size=lg
+        WerewolfSelectSize.Lg -> t.sizeIconMd
+        // werewolf:size=xl
+        WerewolfSelectSize.Xl -> t.sizeIconLg
+    }
     val triggerShape = werewolfCornerShape(triggerBorderRadius)
     val animatedTriggerBackgroundColor by animateColorAsState(
-        targetValue = triggerBackgroundColor,
+        targetValue = triggerBackgroundColor ?: Color.Transparent,
         animationSpec = if (reduced) snap() else tween(durationMillis = triggerTransitionDuration, easing = triggerTransitionTimingFunction.toCubicBezierEasing()),
         label = "triggerBackgroundColor",
     )
@@ -266,6 +323,11 @@ private fun WerewolfSelectTrigger(
         targetValue = triggerColor,
         animationSpec = if (reduced) snap() else tween(durationMillis = triggerTransitionDuration, easing = triggerTransitionTimingFunction.toCubicBezierEasing()),
         label = "triggerColor",
+    )
+    val animatedLeadingIconColor by animateColorAsState(
+        targetValue = leadingIconColor,
+        animationSpec = if (reduced) snap() else tween(durationMillis = triggerTransitionDuration, easing = triggerTransitionTimingFunction.toCubicBezierEasing()),
+        label = "leadingIconColor",
     )
     val animatedIconColor by animateColorAsState(
         targetValue = iconColor,
@@ -288,9 +350,10 @@ private fun WerewolfSelectTrigger(
                 .werewolfShadow(triggerBoxShadow, triggerShape)
                 .background(animatedTriggerBackgroundColor, triggerShape)
                 .werewolfInsetShadow(triggerBoxShadow, triggerShape, triggerBorderWidth)
-                .border(triggerBorderWidth, triggerBorderColor, triggerShape)
-                .werewolfFocusRing(
+                .werewolfBorder(triggerBorderWidth, triggerBorderColor, triggerShape, dashed = !enabled)
+                .werewolfRing(
                     triggerRingColor,
+                    triggerRingWidth,
                     triggerShape,
                 )
                 .padding(start = triggerPaddingInline, end = triggerPaddingInline)
@@ -299,7 +362,15 @@ private fun WerewolfSelectTrigger(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (leadingIcon != null) {
-                leadingIcon?.invoke()
+                Box(
+                    modifier = Modifier
+                        .width(leadingIconWidth)
+                        .height(leadingIconHeight),
+                ) {
+                    CompositionLocalProvider(LocalWerewolfContentColor provides animatedLeadingIconColor) {
+                        leadingIcon()
+                    }
+                }
             }
             BasicText(
                 text = valueText,

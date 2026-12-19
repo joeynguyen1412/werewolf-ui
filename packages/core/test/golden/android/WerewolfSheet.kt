@@ -183,6 +183,7 @@ fun WerewolfSheet(
                     if (description != null) {
                         CompositionLocalProvider(
                             LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = descriptionColor, fontSize = descriptionFontSize),
+                            LocalWerewolfContentColor provides descriptionColor,
                         ) {
                             description?.invoke()
                         }

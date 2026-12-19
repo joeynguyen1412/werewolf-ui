@@ -258,6 +258,15 @@
           "expr": "size-icon-md"
         }
       },
+      "leadingIcon": {
+        "color": "color-icon-secondary",
+        "width": {
+          "expr": "size-icon-md"
+        },
+        "height": {
+          "expr": "size-icon-md"
+        }
+      },
       "content": {
         "background-color": "color-background-raised",
         "ring-offset-color": "color-background-raised",
@@ -332,6 +341,22 @@
           "trigger": {
             "height": "size-element-xl",
             "padding-inline": "spacing-lg"
+          },
+          "icon": {
+            "width": {
+              "expr": "size-icon-lg"
+            },
+            "height": {
+              "expr": "size-icon-lg"
+            }
+          },
+          "leadingIcon": {
+            "width": {
+              "expr": "size-icon-lg"
+            },
+            "height": {
+              "expr": "size-icon-lg"
+            }
           }
         }
       }
@@ -346,6 +371,9 @@
         "trigger": {
           "border-color": "color-focus-ring",
           "ring-color": "color-border",
+          "ring-width": {
+            "expr": "outline-offset-focus-ring + outline-width-focus-ring"
+          },
           "background-color": "color-background-raised",
           "box-shadow": "shadow-glow-accent"
         }
@@ -384,6 +412,7 @@
       "align": "center",
       "children": [
         {
+          "part": "leadingIcon",
           "kind": "slot",
           "slot": "leadingIcon",
           "when": "leadingIcon"
@@ -420,6 +449,10 @@
       "ios": "stable",
       "android": "stable"
     },
+    "disabledDashed": ["trigger"],
+    "disabledDrops": [
+      { "when": {}, "part": "trigger", "properties": ["background-color"] }
+    ],
     "requires": [
       "sheet",
       "list"

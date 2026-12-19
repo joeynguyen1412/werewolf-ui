@@ -119,6 +119,7 @@ const TYPES = {
   'padding-inline': 'Dp',
   'padding-top': 'Dp',
   'ring-color': 'Color',
+  'ring-width': 'Dp',
   scale: 'Float',
   stroke: 'Color',
   'box-shadow': 'List<WerewolfShadowLayer>',
@@ -134,7 +135,9 @@ const STATE_CONDITIONS = {
   pressed: 'pressed',
   'focus-visible': 'focusVisible',
 };
-const STATE_WEIGHT = { disabled: 0, invalid: 1, pressed: 1, hover: 2, 'focus-visible': 3 };
+// The order a state's value wins in, as the web's variant order has it: pressed (active:) after focus-visible after
+// hover, so a focused field keeps its focus border under the pointer.
+const STATE_WEIGHT = { disabled: 0, invalid: 1, pressed: 1, 'focus-visible': 2, hover: 3 };
 const SUPPORTED_KINDS = new Set(['box', 'text', 'slot', 'shape', 'spinner', 'field', 'spacer', 'divider', 'icon', 'meter', 'calendar']);
 
 const ANY_TOKEN = new Proxy({}, {
@@ -2242,7 +2245,7 @@ function cellsLines(model, use, warnings) {
   const hasGroup = (part, property) => model.groups.some((entry) => entry.part === part && entry.property === property);
   const propVar = (part, property) => `${camel(part)}${pascal(property)}`;
   use('androidx.compose.foundation.background');
-  use('androidx.compose.foundation.border');
+  use(model.ir.disabledDashed?.includes(cell) ? 'dev.werewolfui.runtime.werewolfBorder' : 'androidx.compose.foundation.border');
   use('androidx.compose.foundation.interaction.MutableInteractionSource');
   use('androidx.compose.foundation.interaction.collectIsFocusedAsState');
   use('androidx.compose.foundation.layout.Arrangement');
@@ -2274,7 +2277,7 @@ function cellsLines(model, use, warnings) {
   use('dev.werewolfui.runtime.LocalWerewolfFonts');
   use('dev.werewolfui.runtime.LocalWerewolfStrings');
   use('dev.werewolfui.runtime.WerewolfFontRole');
-  use('dev.werewolfui.runtime.werewolfFocusRing');
+  if (hasGroup(cell, 'ring-color')) use(hasGroup(cell, 'ring-width') ? 'dev.werewolfui.runtime.werewolfRing' : 'dev.werewolfui.runtime.werewolfFocusRing');
   use('dev.werewolfui.runtime.werewolfHitArea');
   use('androidx.compose.ui.semantics.contentDescription');
   if (hasGroup(group, 'box-shadow')) use('dev.werewolfui.runtime.werewolfShadow');
@@ -2325,7 +2328,12 @@ function cellsLines(model, use, warnings) {
   const cellBorderWidth = hasGroup(cell, 'border-width') ? propVar(cell, 'border-width') : '0.dp';
   const cellRadius = hasGroup(cell, 'border-radius') ? propVar(cell, 'border-radius') : '0.dp';
   const cellBorder = hasGroup(cell, 'border-color') ? propVar(cell, 'border-color') : 't.colorBorderStrong';
-  const cellBg = hasGroup(cell, 'background-color') ? propVar(cell, 'background-color') : 't.colorBackgroundRaised';
+  const cellBgGroup = model.groups.find((entry) => entry.part === cell && entry.property === 'background-color');
+  const cellBg = !cellBgGroup
+    ? 't.colorBackgroundRaised'
+    : treeHasNull(groupTree(model, cellBgGroup))
+      ? `(${propVar(cell, 'background-color')} ?: Color.Transparent)`
+      : propVar(cell, 'background-color');
   const invalidCond = model.ir.props?.invalid ? ' || invalid' : '';
   const cellFontFamily = hasGroup(cell, 'font-family') ? fontFamilyExpression(model, cell) : 'LocalWerewolfFonts.current.resolve(WerewolfFontRole.Sans)';
   const fieldFontFamily = field && hasGroup(field, 'font-family') ? fontFamilyExpression(model, field) : cellFontFamily;
@@ -2364,10 +2372,14 @@ function cellsLines(model, use, warnings) {
     body.push(`${indent(7)}.defaultMinSize(minWidth = ${propVar(cell, 'width')}, minHeight = ${propVar(cell, 'height')})`);
   }
   if (hasGroup(cell, 'ring-color')) {
-    body.push(`${indent(7)}.werewolfFocusRing(if (isActive) ${propVar(cell, 'ring-color')} else null, cellShape)`);
+    body.push(hasGroup(cell, 'ring-width')
+      ? `${indent(7)}.werewolfRing(if (isActive) ${propVar(cell, 'ring-color')} else null, ${propVar(cell, 'ring-width')}, cellShape)`
+      : `${indent(7)}.werewolfFocusRing(if (isActive) ${propVar(cell, 'ring-color')} else null, cellShape)`);
   }
   body.push(`${indent(7)}.background(if (enabled) ${cellBg} else Color.Transparent, cellShape)`);
-  body.push(`${indent(7)}.border(${cellBorderWidth}, borderPaint, cellShape),`);
+  body.push(model.ir.disabledDashed?.includes(cell)
+    ? `${indent(7)}.werewolfBorder(${cellBorderWidth}, borderPaint, cellShape, dashed = !enabled),`
+    : `${indent(7)}.border(${cellBorderWidth}, borderPaint, cellShape),`);
   body.push(`${indent(6)}contentAlignment = Alignment.Center,`);
   body.push(`${indent(5)}) {`);
   body.push(`${indent(6)}if (index < current.length) {`);
@@ -5455,6 +5467,43 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
       add(`werewolfShadow(${value(part, 'box-shadow')}, ${shape})`);
     }
   }
+  // A part that clips its content draws its focus ring first: Compose draws every later modifier inside the clip, and
+  // the ring sits outside the box, as the web's outline and box-shadow halo sit outside overflow-hidden.
+  const ringBeforeClip = has(model, part, 'background-color')
+    && ((part === 'root' && clipsContent(model, part)) || (model.addons && part !== 'root' && part !== 'addon' && has(model, part, 'border-radius')));
+  const emitRing = () => {
+    if (has(model, part, 'ring-color') && has(model, part, 'ring-width')) {
+      // A spec that gives the ring its width draws it flush, as the web's ring-N; without one it is a focus ring.
+      use('dev.werewolfui.runtime.werewolfRing');
+      add('werewolfRing(');
+      lines.push(`${indent(1)}${value(part, 'ring-color')},`);
+      lines.push(`${indent(1)}${value(part, 'ring-width')},`);
+      lines.push(`${indent(1)}${shape},`);
+      lines.push(')');
+    } else if (has(model, part, 'ring-color')) {
+      use('dev.werewolfui.runtime.werewolfFocusRing');
+      add('werewolfFocusRing(');
+      lines.push(`${indent(1)}${value(part, 'ring-color')},`);
+      lines.push(`${indent(1)}${shape},`);
+      lines.push(')');
+    } else if (has(model, part, 'outline-color')) {
+      use('dev.werewolfui.runtime.werewolfFocusRing');
+      add('werewolfFocusRing(');
+      const grouped = joinsButtonGroup(model) && part === 'root';
+      lines.push(`${indent(1)}${value(part, 'outline-color')} != null${grouped ? ' && buttonGroup?.attached != true' : ''},`);
+      lines.push(`${indent(1)}${shape},`);
+      if (model.ir.itemsRole === 'item' && model.ir.props?.variant) {
+        const fallback = model.ir.props.variant.default ?? model.ir.props.variant.values[0];
+        lines.push(`${indent(1)}inside = variant == ${enumTypeName(model, 'variant')}.${kotlinEnumCase(String(fallback))},`);
+      }
+      lines.push(')');
+      if (grouped) {
+        use('dev.werewolfui.runtime.werewolfButtonGroupFocusBounds');
+        add(`werewolfButtonGroupFocusBounds(buttonGroup?.attached == true && ${value(part, 'outline-color')} != null)`);
+      }
+    }
+  };
+  if (ringBeforeClip) emitRing();
   const usesGlass = paintsGlass(model, part);
   if (has(model, part, 'background-color')) {
     use('androidx.compose.foundation.background');
@@ -5481,9 +5530,7 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
     } else add(`background(${color}, ${shape})`);
     for (const property of ['box-shadow', 'inset-shadow']) {
       if (!has(model, part, property)) continue;
-      const layers = model.ir.name === 'switch' && part === 'root' && property === 'inset-shadow'
-        ? 'if (enabled && !checked) rootInsetShadow else null'
-        : value(part, property);
+      const layers = value(part, property);
       use('dev.werewolfui.runtime.werewolfInsetShadow');
       const edge = has(model, part, 'border-width') ? `, ${guarded(model, part, 'border-width', '0.dp', use)}` : '';
       add(`werewolfInsetShadow(${layers}, ${shape}${edge})`);
@@ -5522,7 +5569,6 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
     lines.push('}');
   }
   if (has(model, part, 'border-width') && has(model, part, 'border-color')) {
-    use('androidx.compose.foundation.border');
     const width = paint(model, part, 'border-width', animated).replace('?: Color.Transparent', '?: 0.dp');
     const rawColor = paint(model, part, 'border-color', animated);
     const color = usesGlass && has(model, part, 'background-color')
@@ -5530,7 +5576,13 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
       : rawColor;
     if (width.includes('0.dp')) use('androidx.compose.ui.unit.dp');
     if (width.includes('Color.') || color.includes('Color.')) use('androidx.compose.ui.graphics.Color');
-    add(`border(${width}, ${color}, ${shape})`);
+    if (model.ir.disabledDashed?.includes(part)) {
+      use('dev.werewolfui.runtime.werewolfBorder');
+      add(`werewolfBorder(${width}, ${color}, ${shape}, dashed = !enabled)`);
+    } else {
+      use('androidx.compose.foundation.border');
+      add(`border(${width}, ${color}, ${shape})`);
+    }
   }
   if (has(model, part, 'overlay')) {
     use('dev.werewolfui.runtime.werewolfOverlay');
@@ -5560,28 +5612,7 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
     }
     lines.push('}');
   }
-  if (has(model, part, 'ring-color')) {
-    use('dev.werewolfui.runtime.werewolfFocusRing');
-    add('werewolfFocusRing(');
-    lines.push(`${indent(1)}${value(part, 'ring-color')},`);
-    lines.push(`${indent(1)}${shape},`);
-    lines.push(')');
-  } else if (has(model, part, 'outline-color')) {
-    use('dev.werewolfui.runtime.werewolfFocusRing');
-    add('werewolfFocusRing(');
-    const grouped = joinsButtonGroup(model) && part === 'root';
-    lines.push(`${indent(1)}${value(part, 'outline-color')} != null${grouped ? ' && buttonGroup?.attached != true' : ''},`);
-    lines.push(`${indent(1)}${shape},`);
-    if (model.ir.itemsRole === 'item' && model.ir.props?.variant) {
-      const fallback = model.ir.props.variant.default ?? model.ir.props.variant.values[0];
-      lines.push(`${indent(1)}inside = variant == ${enumTypeName(model, 'variant')}.${kotlinEnumCase(String(fallback))},`);
-    }
-    lines.push(')');
-    if (grouped) {
-      use('dev.werewolfui.runtime.werewolfButtonGroupFocusBounds');
-      add(`werewolfButtonGroupFocusBounds(buttonGroup?.attached == true && ${value(part, 'outline-color')} != null)`);
-    }
-  }
+  if (!ringBeforeClip) emitRing();
   if (has(model, part, 'opacity')) {
     use('androidx.compose.ui.draw.alpha');
     add(`alpha(${value(part, 'opacity')})`);
@@ -6113,9 +6144,11 @@ function textStyleProvider(part, model, use, animated, invoke, underline = false
   use('dev.werewolfui.runtime.LocalWerewolfTextStyle');
   use('androidx.compose.ui.text.TextStyle');
   const fields = [];
+  let contentColor = null;
   if (has(model, part, 'color')) {
     use('androidx.compose.ui.graphics.Color');
-    fields.push(`color = ${animated.get(`${part}\u0000color`) ?? value(part, 'color')}`);
+    contentColor = animated.get(`${part}\u0000color`) ?? value(part, 'color');
+    fields.push(`color = ${contentColor}`);
   }
   if (has(model, part, 'font-family')) {
     use('dev.werewolfui.runtime.LocalWerewolfFonts');
@@ -6140,9 +6173,12 @@ function textStyleProvider(part, model, use, animated, invoke, underline = false
     fields.push('textAlign = TextAlign.Center');
   }
   use('dev.werewolfui.runtime.LocalWerewolfTextStyle');
+  // WerewolfText paints LocalWerewolfContentColor over the style color, and the theme always provides one.
+  if (contentColor) use('dev.werewolfui.runtime.LocalWerewolfContentColor');
   return [
     'CompositionLocalProvider(',
     `${indent(1)}LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(${fields.join(', ')}),`,
+    ...(contentColor ? [`${indent(1)}LocalWerewolfContentColor provides ${contentColor},`] : []),
     ') {',
     `${indent(1)}${invoke}`,
     '}',
@@ -6477,7 +6513,7 @@ function shapeNodeLines(node, model, use, animated = new Map()) {
   const fillProperty = has(model, part, 'background-color') ? 'background-color' : has(model, part, 'color') ? 'color' : null;
   const color = fillProperty ? paint(model, part, fillProperty, model.ir.name === 'switch' ? animated : undefined) : 'Color.Transparent';
   if (color.includes('Color.')) use('androidx.compose.ui.graphics.Color');
-  const shadow = model.ir.name === 'switch' && part === 'thumb' ? 'if (enabled) thumbBoxShadow else null' : value(part, 'box-shadow');
+  const shadow = value(part, 'box-shadow');
   if (has(model, part, 'box-shadow')) {
     use('dev.werewolfui.runtime.werewolfShadow');
     chain.push(`.werewolfShadow(${shadow}, ${camel(part)}Shape)`);
@@ -6939,13 +6975,14 @@ function atomCondition(atom, ir) {
 function stateRank(state) {
   const atoms = state.split('+');
   const weight = Math.min(...atoms.map((atom) => STATE_WEIGHT[atom] ?? 4));
-  return [-atoms.length, weight, state];
+  const tier = atoms.includes('disabled') ? 0 : atoms.includes('invalid') ? 1 : 2;
+  return [tier, -atoms.length, weight, state];
 }
 
 function compareStates(left, right) {
   const a = stateRank(left);
   const b = stateRank(right);
-  return a[0] - b[0] || a[1] - b[1] || (a[2] < b[2] ? -1 : a[2] > b[2] ? 1 : 0);
+  return a[0] - b[0] || a[1] - b[1] || a[2] - b[2] || (a[3] < b[3] ? -1 : a[3] > b[3] ? 1 : 0);
 }
 
 function sizeCall(property, name, use) {

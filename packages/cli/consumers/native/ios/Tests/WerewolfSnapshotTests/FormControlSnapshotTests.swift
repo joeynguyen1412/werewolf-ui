@@ -226,6 +226,8 @@ extension WerewolfComponentSnapshotTests {
                 WerewolfSelect(options: roles, sheetTitle: "Role", placeholder: "Choose a role", invalid: true, size: .xl)
                 WerewolfSelect(options: roles, sheetTitle: "Role", value: "viewer")
                     .disabled(true)
+                WerewolfSelect(options: roles, sheetTitle: "Role", value: "admin", onValueChange: { _ in }, leadingIcon: AnyView(Image(systemName: "star").resizable().scaledToFit()), size: .md)
+                WerewolfSelect(options: roles, sheetTitle: "Role", value: "admin", onValueChange: { _ in }, leadingIcon: AnyView(Image(systemName: "star").resizable().scaledToFit()), size: .xl)
             }
         }
     }
@@ -280,6 +282,8 @@ extension WerewolfComponentSnapshotTests {
                 WerewolfColorPicker(label: "Accent color", value: "#7c5cff", onValueChange: { _ in }, variant: .input, size: .sm)
                 WerewolfColorPicker(label: "Medium color", value: "#7c5cff", onValueChange: { _ in }, variant: .swatch, size: .md)
                 WerewolfColorPicker(label: "Large color", value: "#7c5cff", onValueChange: { _ in }, variant: .input, size: .lg)
+                WerewolfColorPicker(label: "Invalid color", value: "#7c5cff", onValueChange: { _ in }, variant: .input, invalid: true)
+                WerewolfColorPicker(label: "Disabled color", value: "#7c5cff", onValueChange: { _ in }, variant: .input, disabled: true)
                 WerewolfColorPicker(label: "Inline color", value: "#7c5cff", onValueChange: { _ in }, variant: .inline, swatches: ["#d93a3a", "#2a9d5c", "#7c5cff"])
             }
         }
@@ -291,6 +295,8 @@ extension WerewolfComponentSnapshotTests {
                 WerewolfTokenizer(label: "Small tags", value: ["design", "tokens"], onValueChange: { _ in }, placeholder: "Add a tag", size: .sm)
                 WerewolfTokenizer(label: "Tags", value: ["design", "tokens"], onValueChange: { _ in }, placeholder: "Add a tag", size: .md)
                 WerewolfTokenizer(label: "Large tags", value: ["swiftui"], onValueChange: { _ in }, placeholder: "Add a tag", size: .lg)
+                WerewolfTokenizer(label: "Invalid tags", value: ["design"], onValueChange: { _ in }, placeholder: "Add a tag", invalid: true)
+                WerewolfTokenizer(label: "Disabled tags", value: ["design"], onValueChange: { _ in }, placeholder: "Add a tag", disabled: true)
             }
         }
     }

@@ -634,6 +634,20 @@ class WerewolfComponentSnapshotsTest {
                 size = WerewolfColorPickerSize.Md,
             )
             WerewolfColorPicker(
+                label = "Invalid color",
+                value = "#7c5cff",
+                onValueChange = {},
+                variant = WerewolfColorPickerVariant.Input,
+                invalid = true,
+            )
+            WerewolfColorPicker(
+                label = "Disabled color",
+                value = "#7c5cff",
+                onValueChange = {},
+                variant = WerewolfColorPickerVariant.Input,
+                enabled = false,
+            )
+            WerewolfColorPicker(
                 label = "Inline color",
                 value = "#7c5cff",
                 onValueChange = {},
@@ -1209,6 +1223,23 @@ class WerewolfComponentSnapshotsTest {
             }
             WerewolfSelect(options = roles, sheetTitle = "Role", placeholder = "Choose a role", invalid = true)
             WerewolfSelect(options = roles, sheetTitle = "Role", value = "viewer", enabled = false)
+            for (size in listOf(WerewolfSelectSize.Md, WerewolfSelectSize.Xl)) {
+                WerewolfSelect(
+                    options = roles,
+                    sheetTitle = "Role",
+                    value = "admin",
+                    onValueChange = {},
+                    size = size,
+                    leadingIcon = {
+                        Image(
+                            imageVector = LocalWerewolfIcons.current.star,
+                            contentDescription = null,
+                            colorFilter = ColorFilter.tint(LocalWerewolfContentColor.current),
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    },
+                )
+            }
         }
     }
 
@@ -1535,6 +1566,8 @@ class WerewolfComponentSnapshotsTest {
                     size = size,
                 )
             }
+            WerewolfTokenizer(label = "Invalid tags", value = tags, onValueChange = {}, placeholder = "Add a tag", invalid = true)
+            WerewolfTokenizer(label = "Disabled tags", value = tags, onValueChange = {}, placeholder = "Add a tag", enabled = false)
         }
     }
 

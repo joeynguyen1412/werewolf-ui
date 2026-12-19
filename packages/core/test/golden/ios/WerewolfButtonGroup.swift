@@ -64,7 +64,7 @@ private struct WerewolfButtonGroupRendering<ChildrenContent: View>: View {
 
     var body: some View {
         let isVertical = orientation == .vertical
-        let rootShape = RoundedRectangle(cornerRadius: attached ? (rootBorderRadius ?? t.radiusElement) : 0, theme: t)
+        let rootShape = WerewolfRoundedRectangle(cornerRadius: attached ? (rootBorderRadius ?? t.radiusElement) : 0, theme: t)
         Group {
             if isVertical {
                 VStack(alignment: .center, spacing: attached ? 0 : (columnGap ?? 0)) {

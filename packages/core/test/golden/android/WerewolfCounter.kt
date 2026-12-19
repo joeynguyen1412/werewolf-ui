@@ -7,7 +7,6 @@ import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.hoverable
@@ -56,12 +55,14 @@ import dev.werewolfui.runtime.LocalWerewolfTextStyle
 import dev.werewolfui.runtime.WerewolfFontRole
 import dev.werewolfui.runtime.rememberReduceMotion
 import dev.werewolfui.runtime.toCubicBezierEasing
+import dev.werewolfui.runtime.werewolfBorder
 import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFocusRing
 import dev.werewolfui.runtime.werewolfHitArea
 import dev.werewolfui.runtime.werewolfInsetShadow
 import dev.werewolfui.runtime.werewolfInvalid
 import dev.werewolfui.runtime.werewolfOverlay
+import dev.werewolfui.runtime.werewolfRing
 import dev.werewolfui.runtime.werewolfShadow
 import dev.werewolfui.tokens.WerewolfEasing
 import dev.werewolfui.tokens.WerewolfShadowLayer
@@ -103,7 +104,11 @@ fun WerewolfCounter(
     val hovered by interactionSource.collectIsHoveredAsState()
     val focusVisible by interactionSource.collectIsFocusedAsState()
     // werewolf:property=root.background-color
-    val rootBackgroundColor: Color = run {
+    val rootBackgroundColor: Color? = run {
+        // werewolf:state=disabled
+        if (!enabled) {
+            return@run null
+        }
         // werewolf:state=focus-visible
         if (focusVisible) {
             return@run t.colorBackgroundRaised
@@ -121,13 +126,13 @@ fun WerewolfCounter(
         if (invalid) {
             return@run t.colorBorderDanger
         }
-        // werewolf:state=hover
-        if (hovered) {
-            return@run t.colorBorderControl
-        }
         // werewolf:state=focus-visible
         if (focusVisible) {
             return@run t.colorFocusRing
+        }
+        // werewolf:state=hover
+        if (hovered) {
+            return@run t.colorBorderControl
         }
         // werewolf:state=default
         t.colorBorderStrong
@@ -178,6 +183,15 @@ fun WerewolfCounter(
         // werewolf:state=default
         null
     }
+    // werewolf:property=root.ring-width
+    val rootRingWidth: Dp? = run {
+        // werewolf:state=focus-visible
+        if (focusVisible) {
+            return@run t.outlineOffsetFocusRing + t.outlineWidthFocusRing
+        }
+        // werewolf:state=default
+        null
+    }
     // werewolf:property=root.transition-duration
     val rootTransitionDuration = t.durationFastMs
     // werewolf:property=root.transition-timing-function
@@ -201,7 +215,7 @@ fun WerewolfCounter(
     val inputFontSize = t.fontSizeInput
     val rootShape = werewolfCornerShape(rootBorderRadius)
     val animatedRootBackgroundColor by animateColorAsState(
-        targetValue = rootBackgroundColor,
+        targetValue = rootBackgroundColor ?: Color.Transparent,
         animationSpec = if (reduced) snap() else tween(durationMillis = rootTransitionDuration, easing = rootTransitionTimingFunction.toCubicBezierEasing()),
         label = "rootBackgroundColor",
     )
@@ -229,14 +243,15 @@ fun WerewolfCounter(
                 .werewolfHitArea()
                 .heightIn(min = rootHeight)
                 .werewolfShadow(rootBoxShadow, rootShape)
+                .werewolfRing(
+                    rootRingColor,
+                    rootRingWidth,
+                    rootShape,
+                )
                 .background(animatedRootBackgroundColor, rootShape)
                 .werewolfInsetShadow(rootBoxShadow, rootShape, rootBorderWidth)
                 .clip(rootShape)
-                .border(rootBorderWidth, rootBorderColor, rootShape)
-                .werewolfFocusRing(
-                    rootRingColor,
-                    rootShape,
-                ),
+                .werewolfBorder(rootBorderWidth, rootBorderColor, rootShape, dashed = !enabled),
             horizontalArrangement = Arrangement.Start,
             verticalAlignment = Alignment.CenterVertically,
         ) {

@@ -21,6 +21,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -55,10 +56,12 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.addOutline
@@ -231,6 +234,41 @@ fun Modifier.werewolfFocusRing(color: Color?, shape: Shape, inside: Boolean = fa
         translate(left = -grow, top = -grow) {
             drawOutline(outline, stroke, style = Stroke(width = width))
         }
+    }
+}
+
+/**
+ * The border of a field, drawn inside the shape. A disabled field dashes it, as the web's disabled:border-dashed, so the
+ * box reads as unavailable even where its color barely changes.
+ */
+fun Modifier.werewolfBorder(width: Dp, color: Color, shape: Shape, dashed: Boolean): Modifier {
+    if (!dashed) return this.border(width, color, shape)
+    return this.drawWithContent {
+        drawContent()
+        val stroke = width.toPx()
+        if (stroke <= 0f) return@drawWithContent
+        val outline = shape.createOutline(Size(size.width - stroke, size.height - stroke), layoutDirection, this)
+        translate(left = stroke / 2, top = stroke / 2) {
+            drawOutline(outline, color, style = Stroke(width = stroke, pathEffect = PathEffect.dashPathEffect(floatArrayOf(stroke * 4, stroke * 4))))
+        }
+    }
+}
+
+/**
+ * A ring drawn flush outside the shape, as the web's ring-N box-shadow: the soft halo of a focused field, or the
+ * one-dp edge of a raised surface. Unlike the focus ring it leaves no gap, so it reads as part of the box.
+ * A double-width stroke on the shape's own outline, with the inside clipped away, keeps the corners concentric like the
+ * web's spread; growing the outline would keep the inner radius and open a sliver at each corner.
+ */
+fun Modifier.werewolfRing(color: Color?, width: Dp?, shape: Shape): Modifier = this.drawWithContent {
+    drawContent()
+    val stroke = color ?: return@drawWithContent
+    val ring = width?.toPx() ?: return@drawWithContent
+    if (ring <= 0f) return@drawWithContent
+    val outline = shape.createOutline(size, layoutDirection, this)
+    val inside = Path().apply { addOutline(outline) }
+    clipPath(inside, clipOp = ClipOp.Difference) {
+        drawOutline(outline, stroke, style = Stroke(width = ring * 2))
     }
 }
 

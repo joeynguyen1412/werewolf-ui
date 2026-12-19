@@ -110,8 +110,8 @@ private struct WerewolfOtpInputRendering: View {
                                 .werewolfDynamicVerticalPadding()
                                 .frame(minWidth: slotWidth, minHeight: slotHeight)
                                 .background(isEnabled ? (slotBackgroundColor ?? .clear) : .clear, in: cellShape)
-                                .overlay { cellShape.strokeBorder(borderPaint, style: StrokeStyle(lineWidth: slotBorderWidth ?? 0, dash: isEnabled ? [] : [(slotBorderWidth ?? 0) * 4, (slotBorderWidth ?? 0) * 4])) }
-                                .werewolfFocusRing(isActive ? slotRingColor : nil, in: cellShape)
+                                .werewolfBorder(borderPaint, width: slotBorderWidth ?? 0, dashed: !isEnabled, in: cellShape)
+                                .werewolfRing(isActive ? slotRingColor : nil, width: slotRingWidth, in: cellShape)
                                 .zIndex(isActive ? 1 : 0)
                         }
                     }
@@ -168,6 +168,10 @@ private struct WerewolfOtpInputRendering: View {
 
     private var slotBackgroundColor: Color? {
         // werewolf:property=slot.background-color
+        // werewolf:state=disabled
+        if !isEnabled {
+            return nil
+        }
         // werewolf:state=focus-visible
         if isFocused {
             return t.colorBackgroundRaised
@@ -255,6 +259,16 @@ private struct WerewolfOtpInputRendering: View {
         return nil
     }
 
+    private var slotRingWidth: CGFloat? {
+        // werewolf:property=slot.ring-width
+        // werewolf:state=focus-visible
+        if isFocused {
+            return t.outlineOffsetFocusRing + t.outlineWidthFocusRing
+        }
+        // werewolf:state=default
+        return nil
+    }
+
     private var slotTransitionDuration: TimeInterval? {
         // werewolf:property=slot.transition-duration
         return t.durationFast
@@ -316,11 +330,11 @@ private struct WerewolfOtpInputRendering: View {
     }
 
     private var slotShape: some InsettableShape {
-        RoundedRectangle(cornerRadius: slotBorderRadius ?? 0, theme: t)
+        WerewolfRoundedRectangle(cornerRadius: slotBorderRadius ?? 0, theme: t)
     }
 
     private var caretShape: some InsettableShape {
-        RoundedRectangle(cornerRadius: caretBorderRadius ?? 0, theme: t)
+        WerewolfRoundedRectangle(cornerRadius: caretBorderRadius ?? 0, theme: t)
     }
 }
 

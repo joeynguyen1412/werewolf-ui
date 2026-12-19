@@ -278,6 +278,14 @@
             "height": "size-element-xl",
             "padding-inline": "spacing-lg",
             "gap": "spacing-sm"
+          },
+          "groupIcon": {
+            "width": {
+              "expr": "size-icon-lg"
+            },
+            "height": {
+              "expr": "size-icon-lg"
+            }
           }
         }
       }
@@ -287,6 +295,7 @@
         "group": {
           "border-color": "color-focus-ring",
           "ring-color": "color-border",
+          "ring-width": { "expr": "outline-offset-focus-ring + outline-width-focus-ring" },
           "background-color": "color-background-raised",
           "box-shadow": "shadow-glow-accent"
         }
@@ -361,6 +370,10 @@
       "ios": "stable",
       "android": "stable"
     },
+    "disabledDashed": ["group"],
+    "disabledDrops": [
+      { "when": {}, "part": "group", "properties": ["background-color"] }
+    ],
     "requires": [
       "sheet",
       "list",

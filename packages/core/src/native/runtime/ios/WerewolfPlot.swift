@@ -1168,7 +1168,7 @@ private struct WerewolfChartLegendButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .werewolfOverlay(overlay, in: RoundedRectangle(cornerRadius: radius, theme: t), active: configuration.isPressed)
+            .werewolfOverlay(overlay, in: WerewolfRoundedRectangle(cornerRadius: radius, theme: t), active: configuration.isPressed)
             .werewolfPressScale(configuration.isPressed)
     }
 }

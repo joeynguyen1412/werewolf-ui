@@ -149,7 +149,7 @@ public struct WerewolfTable<Content: View, EmptyContent: View, SelectionBarConte
     }
 
     private var selectionBarShape: some InsettableShape {
-        RoundedRectangle(cornerRadius: selectionBarBorderRadius ?? 0, theme: t)
+        WerewolfRoundedRectangle(cornerRadius: selectionBarBorderRadius ?? 0, theme: t)
     }
 }
 

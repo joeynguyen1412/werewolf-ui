@@ -223,7 +223,7 @@ struct WerewolfCalendarGrid: View {
                     .padding(.vertical, t.spacing2xs)
                     .background(dayBackground(state: state))
                     .overlay(
-                        RoundedRectangle(cornerRadius: style.itemRadius, theme: t)
+                        WerewolfRoundedRectangle(cornerRadius: style.itemRadius, theme: t)
                             .strokeBorder(isToday ? textColor : Color.clear, lineWidth: style.itemBorderWidth)
                     )
             }
@@ -387,7 +387,7 @@ struct WerewolfCalendarGrid: View {
     private func dayBackground(state: DaySelectionState) -> some View {
         let fill: Color = state.isSolidEnd ? style.selectedBackgroundColor : (state.isRangeMiddle ? style.rangeBackgroundColor : .clear)
         if state.roundLeading && state.roundTrailing {
-            RoundedRectangle(cornerRadius: style.itemRadius, theme: t).fill(fill)
+            WerewolfRoundedRectangle(cornerRadius: style.itemRadius, theme: t).fill(fill)
         } else {
             let leadingRadius = state.roundLeading ? style.itemRadius : 0
             let trailingRadius = state.roundTrailing ? style.itemRadius : 0
@@ -415,7 +415,7 @@ private struct WerewolfCalendarButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .background(
-                RoundedRectangle(cornerRadius: cornerRadius, theme: t)
+                WerewolfRoundedRectangle(cornerRadius: cornerRadius, theme: t)
                     .fill(configuration.isPressed && isEnabled ? pressedOverlay : .clear)
             )
             .werewolfPressScale(configuration.isPressed && isEnabled)
