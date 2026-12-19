@@ -28,6 +28,8 @@ const {
   class: className,
 } = defineProps<SheetContentProps>()
 const slots = defineSlots<{ default?: () => VNode[] }>()
+// Escape closes the sheet unless a handler prevents it, as a submenu inside it does to close itself first.
+const emit = defineEmits<{ escapeKeyDown: [event: KeyboardEvent] }>()
 const isBottom = () => side === "bottom"
 const swipe = useSheetSwipe(isBottom, () => swipeToDismiss, () => size)
 // The panel mounts only while open, so the keyboard inset and detent sizing follow the element.
@@ -76,6 +78,7 @@ const Footer = () => parts().footer
       :data-size="size"
       :data-detent="isBottom() ? swipe.detent.value : undefined"
       :class="cn(sheetContentVariants({ side, size }), className)"
+      @escape-key-down="emit('escapeKeyDown', $event)"
       @pointerdown="swipe.onPointerDown"
       @pointermove="swipe.onPointerMove"
       @pointerup="swipe.onPointerEnd"

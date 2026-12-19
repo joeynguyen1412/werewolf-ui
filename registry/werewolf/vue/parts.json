@@ -215,6 +215,16 @@
     "Metadata",
     "MetadataItem"
   ],
+  "navbar": [
+    "Navbar",
+    "NavbarActions",
+    "NavbarBrand",
+    "NavbarIndicatorList",
+    "NavbarLink",
+    "NavbarLinks",
+    "NavbarMenu",
+    "NavbarProvide"
+  ],
   "number-input": [
     "NumberInput"
   ],
@@ -229,6 +239,9 @@
     "PaginationLink",
     "PaginationNext",
     "PaginationPrevious"
+  ],
+  "phone-input": [
+    "PhoneInput"
   ],
   "popover": [
     "Popover",
@@ -361,5 +374,10 @@
   "tooltip": [
     "Tooltip",
     "TooltipGroup"
+  ],
+  "tree": [
+    "Tree",
+    "TreeBranch",
+    "TreeItem"
   ]
 }
