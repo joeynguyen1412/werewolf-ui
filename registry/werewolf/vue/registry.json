@@ -1450,6 +1450,35 @@
       ]
     },
     {
+      "name": "number-input",
+      "type": "registry:ui",
+      "title": "NumberInput",
+      "description": "A formatted numeric field with a ruled stepper. The value sits at the start. The stepper sits at the end, split from the value by a vertical line and split into up and down by a horizontal line. The lines use the same border as the field. An optional ruler handle drags the value. Supports locale-aware values and keyboard stepping. Sizes: sm, md, lg, xl.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "@tabler/icons-vue@^3.60.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/button",
+        "@werewolf/input"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/vue/ui/number-input/NumberInput.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/number-input/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "otp-input",
       "type": "registry:ui",
       "title": "OtpInput",

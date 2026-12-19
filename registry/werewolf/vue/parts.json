@@ -181,6 +181,9 @@
     "Metadata",
     "MetadataItem"
   ],
+  "number-input": [
+    "NumberInput"
+  ],
   "otp-input": [
     "OtpInput"
   ],
