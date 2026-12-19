@@ -42,7 +42,7 @@ export type TooltipProps = {
   /** How long the pointer rests on the trigger before the tooltip shows, in ms. Inside a TooltipGroup, the group's. */
   delayDuration?: number
   disabled?: boolean
-  /** Open state, with v-model:open. */
+  /** Controls the tooltip from outside: bind it with v-model:open. */
   open?: boolean
   defaultOpen?: boolean
   class?: import("vue").HTMLAttributes["class"]

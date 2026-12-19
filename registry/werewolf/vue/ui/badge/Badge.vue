@@ -7,7 +7,6 @@ import { badgeDotClassName, badgeDotColors, badgeDotRingClassName, badgeVariants
 const { variant = "default", size = "md", dot = false, ring = false, ariaLabel, class: className } = defineProps<BadgeProps>()
 const slots = defineSlots<{ default?(): VNode[] }>()
 
-// Called while rendering: a slot with only whitespace or comments is no label.
 function hasLabel() {
   return (slots.default?.() ?? []).some(
     (node) => node.type !== Comment && !(node.type === Text && String(node.children).trim() === ""),
