@@ -1,0 +1,51 @@
+<script setup lang="ts">
+import { computed, provide, ref } from "vue"
+import { ToggleGroupRoot } from "reka-ui"
+
+import { cn } from "@/registry/werewolf/lib/utils"
+import { indicatorStyle, useIndicatorBox } from "@/registry/werewolf/vue/lib/indicator"
+import { toggleGroupIndicatorClassName, toggleGroupKey, type ToggleGroupProps } from "."
+
+const { type, defaultValue, variant = "default", size = "md", orientation = "horizontal", loop = true, disabled, class: className } = defineProps<ToggleGroupProps>()
+/** The item or items that are on, with v-model:value. */
+const value = defineModel<string | string[] | undefined>("value", { default: undefined })
+const current = computed(() => value.value ?? defaultValue)
+provide(
+  toggleGroupKey,
+  computed(() => ({
+    variant,
+    size,
+    single: type === "single",
+    isOn: (item: string) => (Array.isArray(current.value) ? current.value.includes(item) : current.value === item),
+  })),
+)
+
+const root = ref<HTMLElement>()
+const indicator = useIndicatorBox(root, {
+  selected: '[data-slot="toggle-group-item"][data-state="on"]:not(:disabled)',
+  items: '[data-slot="toggle-group-item"]',
+})
+// A single-choice group in the default variant is a segmented control: one seat slides to the item turned on.
+const sliding = computed(() => type === "single" && variant === "default")
+const shown = computed(() => (sliding.value ? indicator.value.box : null))
+</script>
+
+<template>
+  <ToggleGroupRoot v-model="value" :type="type" :default-value="defaultValue" :orientation="orientation" :loop="loop" :disabled="disabled" as-child>
+    <!-- A single group is a radio group of radios; a multiple one a toolbar of toggle buttons. The element is ours, so
+         its role stays. -->
+    <div
+      ref="root"
+      data-slot="toggle-group"
+      :data-variant="variant"
+      :data-size="size"
+      :data-indicator="shown ? '' : undefined"
+      :role="type === 'single' ? 'radiogroup' : 'toolbar'"
+      :class="cn('relative flex w-fit items-center gap-xs data-[orientation=vertical]:flex-col', className)"
+    >
+      <!-- Once the seat is placed the item that is on stops drawing its own, so the selection never shows twice. -->
+      <span v-if="shown" data-slot="toggle-group-indicator" aria-hidden="true" :class="toggleGroupIndicatorClassName" :style="indicatorStyle(shown, indicator.slide, 'both')" />
+      <slot />
+    </div>
+  </ToggleGroupRoot>
+</template>

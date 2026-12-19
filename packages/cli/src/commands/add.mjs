@@ -3,7 +3,7 @@ import { WerewolfError } from '../../../core/src/errors.mjs';
 import { validateRelativePath } from '../../../core/src/path-policy.mjs';
 import { readPlanFile, preflightWritePlan, applyWritePlan } from '../write-plan.mjs';
 import { readManagedFiles, managedLedger } from '../managed-files.mjs';
-import { remapImports } from '../imports.mjs';
+import { remapImports, remapVueImports } from '../imports.mjs';
 import { RESERVED_PATHS } from '../rules.mjs';
 import { seedChoices } from '../seed.mjs';
 import { insertThemeImport } from '../css-imports.mjs';
@@ -13,6 +13,7 @@ import { parseItemName, resolveRemoteItems, remoteDestination, remoteWritable, v
 import { credentialsPath, readCredentials } from '../credentials.mjs';
 import { detectNativeProject } from '../native-project.mjs';
 import { projectError, readProjectJson } from '../project-config.mjs';
+import { webFramework } from '../project.mjs';
 
 const uninitialized = () => new WerewolfError('WW_NOT_INITIALIZED', 'Initialize the selected app first: npx werewolf-ui init --yes.');
 const guard = (file, bytes) => ({ path: file, before: bytes, after: bytes, ownership: 'user-managed-block' });
@@ -36,7 +37,8 @@ async function initializationFiles(project, core) {
 
 function destination(file, config) {
   const kind = file.type.replace(/^registry:/, '');
-  const prefix = `registry/werewolf/${kind}/`;
+  // Vue files sit under registry/werewolf/vue/ and install into the same folders as the React ones.
+  const prefix = file.path.startsWith('registry/werewolf/vue/') ? `registry/werewolf/vue/${kind}/` : `registry/werewolf/${kind}/`;
   if (!['ui', 'lib', 'hooks'].includes(kind) || !file.path.startsWith(prefix)) {
     throw new WerewolfError('WW_ASSETS', `Unsupported install source ${file.path} (${file.type}).`);
   }
@@ -78,11 +80,12 @@ export async function planAdd({ project, core, names }, io = {}) {
     ...Object.fromEntries(['css', 'seed', 'output'].map(key => [key, project.config[key].replaceAll('\\', '/')])) } };
   const parsed = names.map(parseItemName).map(name => bundledName(core, name) ? { namespace: null, item: name.item } : name);
   const localNames = parsed.filter(name => name.namespace === null).map(name => name.item);
-  if (localNames.length) core.resolveComponents({ names: localNames });
+  const framework = webFramework(project.config.framework);
+  if (localNames.length) core.resolveComponents({ names: localNames, framework });
   const { ledger, output, guards } = await initializationFiles(project, core);
   const remote = await remoteItems(project, core, parsed.filter(name => name.namespace !== null), io);
   const { items, componentNames } = localNames.length || remote.builtin.length
-    ? core.resolveComponents({ names: localNames, dependencies: remote.builtin }) : { items: [], componentNames: [] };
+    ? core.resolveComponents({ names: localNames, dependencies: remote.builtin, framework }) : { items: [], componentNames: [] };
   const files = new Map();
   const reserved = [...RESERVED_PATHS, project.config.seed, project.config.css, project.config.output];
   const sources = [
@@ -92,7 +95,9 @@ export async function planAdd({ project, core, names }, io = {}) {
   for (const { file, target, remote: fromRegistry, item } of sources) {
     if (reserved.includes(target)) throw new WerewolfError('WW_PROJECT_CONFIG', `Component target ${target} overlaps project configuration. Select separate install directories.`, { exitCode: 2 });
     if (fromRegistry && (PROTECTED.test(target) || !remoteWritable(target, project.config.directories))) throw new WerewolfError('WW_REGISTRY_RESPONSE', `${item.url ?? `${item.namespace}/${item.name}`} may not write ${target}.`);
-    const content = !fromRegistry || SCRIPT.test(target) ? remapImports({ source: file.content, aliases: project.config.aliases, fileName: fromRegistry ? target : file.path, remote: fromRegistry }) : file.content;
+    const content = !fromRegistry && target.endsWith('.vue')
+      ? remapVueImports({ source: file.content, aliases: project.config.aliases, fileName: file.path })
+      : !fromRegistry || SCRIPT.test(target) ? remapImports({ source: file.content, aliases: project.config.aliases, fileName: fromRegistry ? target : file.path, remote: fromRegistry }) : file.content;
     const after = Buffer.from(content);
     if (files.has(target)) {
       if (!files.get(target).after.equals(after)) throw new WerewolfError('WW_CONFLICT', `Catalog sources disagree on ${target}.`);

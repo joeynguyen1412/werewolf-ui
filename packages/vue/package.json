@@ -5,8 +5,9 @@
   "type": "module",
   "description": "Type checks and tests for the Vue registry components in registry/werewolf/vue, including parity with the React components.",
   "scripts": {
+    "registry": "node scripts/registry.mjs",
     "typecheck": "vue-tsc --noEmit -p tsconfig.json",
-    "test": "npm run typecheck && vitest run"
+    "test": "node scripts/registry.mjs --check && npm run typecheck && vitest run"
   },
   "devDependencies": {
     "@tabler/icons-vue": "^3.60.0",

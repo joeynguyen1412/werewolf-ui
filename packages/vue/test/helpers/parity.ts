@@ -22,7 +22,7 @@ export function dom(html: string) {
 
 // Attributes that both renderings must share. Ids and the attributes that point at them differ by design (each
 // framework makes its own ids), so they are checked by what they point at, not by value.
-const KEPT = /^(?:role|aria-(?!labelledby$|describedby$|controls$|owns$|activedescendant$)[\w-]+|data-(?!v-|allow-mismatch|grace-area-trigger)[\w-]+|type|disabled|tabindex|href|dir)$/
+const KEPT = /^(?:role|aria-(?!labelledby$|describedby$|controls$|owns$|activedescendant$)[\w-]+|data-(?!v-|allow-mismatch|grace-area-trigger|[a-z]+-collection-item$|[a-z]+-focus-guard$|[a-z]+-popper-[\w-]+$)[\w-]+|type|disabled|tabindex|href|dir)$/
 const FALSE_DEFAULTS = new Set(["aria-required", "aria-invalid", "aria-disabled", "aria-readonly", "aria-busy"])
 const POINTERS = ["aria-labelledby", "aria-describedby", "aria-controls"]
 
@@ -42,12 +42,13 @@ export function shape(html: string, options: { ignore?: RegExp } = {}): SlotShap
         .filter((a) => !(FALSE_DEFAULTS.has(a.name) && a.value === "false"))
         // aria-disabled next to the native disabled attribute repeats it.
         .filter((a) => !(a.name === "aria-disabled" && a.value === "true" && el.hasAttribute("disabled")))
-        .map((a) => [a.name, a.value] as const)
+        // data-disabled is a flag that styles match by presence, so "true" and "" mean the same.
+        .map((a) => [a.name, a.name === "data-disabled" && a.value === "true" ? "" : a.value] as const)
         .sort(([a], [b]) => a.localeCompare(b)),
     ),
     // An id reference is kept as the data-slot of the element it names.
     points: Object.fromEntries(
-      POINTERS.filter((name) => el.hasAttribute(name)).map((name) => [
+      POINTERS.filter((name) => el.hasAttribute(name) && !options.ignore?.test(name)).map((name) => [
         name,
         el
           .getAttribute(name)!
@@ -71,6 +72,45 @@ export async function expectParity(
 ) {
   const a = reactHtml(react)
   const b = await vueHtml(vue, props, slots)
+  expect(shape(b, options), `Vue markup:\n${b}\nReact markup:\n${a}`).toEqual(shape(a, options))
+  expect(text(b)).toBe(text(a))
+  return { react: a, vue: b }
+}
+
+/**
+ * The same check in the browser, for parts the server never renders (an open Dialog lives in a portal on the body).
+ * Both are mounted into the document in turn and the whole body is compared.
+ */
+export async function expectClientParity(
+  react: React.ReactElement,
+  vue: Component,
+  props: Record<string, unknown> = {},
+  slots: Slots = {},
+  options: { ignore?: RegExp } = {},
+) {
+  const { act } = await import("react")
+  const { createRoot } = await import("react-dom/client")
+  const { mount } = await import("@vue/test-utils")
+  ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+  const host = document.createElement("div")
+  document.body.append(host)
+  const root = createRoot(host)
+  await act(async () => root.render(react))
+  const a = document.body.innerHTML
+  await act(async () => root.unmount())
+  host.remove()
+  document.body.innerHTML = ""
+
+  const wrapper = mount(vue, { props, slots, attachTo: document.body })
+  // A portal can fill in a few ticks later on a slow machine: wait, up to a second, until as many parts are there.
+  const parts = shape(a, options).length
+  for (let waited = 0; waited < 1000; waited += 10) {
+    await new Promise((resolve) => setTimeout(resolve, 10))
+    if (shape(document.body.innerHTML, options).length >= parts) break
+  }
+  const b = document.body.innerHTML
+  wrapper.unmount()
+  document.body.innerHTML = ""
   expect(shape(b, options), `Vue markup:\n${b}\nReact markup:\n${a}`).toEqual(shape(a, options))
   expect(text(b)).toBe(text(a))
   return { react: a, vue: b }
