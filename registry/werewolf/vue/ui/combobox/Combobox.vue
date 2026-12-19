@@ -1,0 +1,304 @@
+<script setup lang="ts">
+import { Comment, Fragment, Text, computed, createTextVNode, h, onBeforeUnmount, ref, useId, watch, type VNode } from "vue"
+import { PopoverAnchor, PopoverContent, PopoverPortal, PopoverRoot } from "reka-ui"
+import { IconCheck, IconChevronDown } from "@tabler/icons-vue"
+
+import { cn } from "@/registry/werewolf/lib/utils"
+import { inputGroupVariants, inputInGroupClassName } from "@/registry/werewolf/vue/ui/input"
+import { selectIndicatorClassName, selectLabelClassName } from "@/registry/werewolf/vue/ui/select"
+import ComboboxGroup from "./ComboboxGroup.vue"
+import ComboboxItem from "./ComboboxItem.vue"
+import {
+  COMBOBOX_COLLISION_PADDING,
+  COMBOBOX_SIDE_OFFSET,
+  comboboxContentClassName,
+  comboboxEmptyClassName,
+  comboboxItemClassName,
+  comboboxListClassName,
+  type ComboboxOption,
+  type ComboboxProps,
+} from "."
+
+const {
+  value: valueProp,
+  defaultValue = "",
+  // No boolean casting: an absent open means the list keeps its own state.
+  open: openProp = undefined,
+  defaultOpen = false,
+  emptyText,
+  invalid = false,
+  size = "md",
+  name,
+  disabled = false,
+  class: className,
+} = defineProps<ComboboxProps>()
+defineOptions({ inheritAttrs: false })
+const emit = defineEmits<{ "update:value": [value: string]; "update:open": [open: boolean] }>()
+const slots = defineSlots<{ default?: () => VNode[] }>()
+
+function flatten(nodes: VNode[]): VNode[] {
+  return nodes.flatMap((node) =>
+    node.type === Fragment
+      ? flatten(node.children as VNode[])
+      : node.type === Comment || (node.type === Text && !String(node.children).trim())
+        ? []
+        : [node],
+  )
+}
+function textOf(nodes: VNode[]): string {
+  return nodes
+    .map((node) =>
+      node.type === Text
+        ? String(node.children)
+        : typeof node.children === "string"
+          ? node.children
+          : Array.isArray(node.children)
+            ? textOf(node.children as VNode[])
+            : "",
+    )
+    .join("")
+}
+// A slot written in a template returns vnodes; one passed to h() as a function can return plain text.
+function slotOf(node: VNode): VNode[] {
+  const content = (node.children as { default?: () => unknown } | null)?.default?.()
+  const list = Array.isArray(content) ? content : content == null ? [] : [content]
+  return list.map((entry) => (typeof entry === "string" || typeof entry === "number" ? createTextVNode(String(entry)) : (entry as VNode)))
+}
+const flag = (raw: unknown) => raw !== undefined && raw !== false
+function optionsIn(nodes: VNode[], group?: string): ComboboxOption[] {
+  return flatten(nodes).flatMap((node): ComboboxOption[] => {
+    if (node.type === ComboboxGroup) return optionsIn(slotOf(node), node.props?.heading as string)
+    if (node.type !== ComboboxItem) return []
+    const label = flatten(slotOf(node))
+    // Written text-value in a template, textValue in h(). The hyphen is a char code so the class scanner, which reads
+    // quoted strings, does not take the kebab name for a class.
+    const textValue = (node.props?.textValue ?? node.props?.[`text${String.fromCharCode(45)}value`]) as string | undefined
+    return [{ value: node.props!.value as string, label, text: textValue ?? textOf(label), disabled: flag(node.props?.disabled), group }]
+  })
+}
+const options = () => optionsIn(slots.default?.() ?? [])
+
+const uncontrolledValue = ref(defaultValue)
+const value = computed(() => (valueProp ?? uncontrolledValue.value) ?? "")
+const uncontrolledOpen = ref(defaultOpen)
+const open = computed(() => openProp ?? uncontrolledOpen.value)
+// The text the user typed; null while they haven't, so the field shows the picked option.
+const query = ref<string | null>(null)
+const highlighted = ref<string | null>(null)
+const width = ref<number>()
+const availableHeight = ref<number>()
+const box = ref<HTMLElement | null>(null)
+const input = ref<HTMLInputElement | null>(null)
+const listId = useId()
+
+const selected = computed(() => options().find((o) => o.value === value.value))
+const shown = computed(() => (query.value ? options().filter((o) => o.text.toLowerCase().includes(query.value!.toLowerCase())) : options()))
+const enabled = computed(() => shown.value.filter((o) => !o.disabled))
+const idOf = (v: string) => `${listId}${options().findIndex((o) => o.value === v)}`
+const groups = computed(() => [...new Set(shown.value.map((o) => o.group))])
+
+function updateHeight() {
+  const bounds = box.value?.getBoundingClientRect()
+  if (!bounds) return
+  const viewport = window.visualViewport
+  const top = viewport?.offsetTop ?? 0
+  const bottom = top + (viewport?.height ?? window.innerHeight)
+  const space = Math.max(bounds.top - top, bottom - bounds.bottom)
+  availableHeight.value = Math.max(0, space - COMBOBOX_SIDE_OFFSET - COMBOBOX_COLLISION_PADDING)
+}
+function listen(on: boolean) {
+  const method = on ? "addEventListener" : "removeEventListener"
+  window[method]("resize", updateHeight)
+  window[method]("scroll", updateHeight, true)
+  window.visualViewport?.[method]("resize", updateHeight)
+  window.visualViewport?.[method]("scroll", updateHeight)
+}
+watch(
+  open,
+  (now) => {
+    if (typeof window === "undefined") return
+    listen(false)
+    if (!now) return
+    updateHeight()
+    listen(true)
+  },
+  { flush: "post" },
+)
+onBeforeUnmount(() => {
+  if (typeof window !== "undefined") listen(false)
+})
+
+function setOpen(next: boolean) {
+  if (next === open.value) return
+  // The list is as wide as the field.
+  if (next) width.value = box.value?.offsetWidth
+  else query.value = null
+  if (openProp === undefined) uncontrolledOpen.value = next
+  emit("update:open", next)
+}
+
+function pick(option: ComboboxOption) {
+  query.value = null
+  if (valueProp === undefined) uncontrolledValue.value = option.value
+  emit("update:value", option.value)
+  setOpen(false)
+}
+
+function openAt(start: "selected" | "first" | "last") {
+  setOpen(true)
+  const first = start === "last" ? enabled.value[enabled.value.length - 1] : enabled.value[0]
+  highlighted.value = start === "selected" && selected.value && !selected.value.disabled ? selected.value.value : (first?.value ?? null)
+}
+
+function highlight(next: string) {
+  highlighted.value = next
+  document.getElementById(idOf(next))?.scrollIntoView?.({ block: "nearest" })
+}
+
+// Up and down move through the options that can be picked; with none highlighted, down starts at the first.
+function navigate(event: KeyboardEvent) {
+  if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return false
+  event.preventDefault()
+  const items = enabled.value
+  const current = items.findIndex((o) => o.value === highlighted.value)
+  const down = event.key === "ArrowDown"
+  const next = current < 0 ? (down ? 0 : items.length - 1) : Math.min(Math.max(current + (down ? 1 : -1), 0), items.length - 1)
+  if (items[next]) highlight(items[next].value)
+  return true
+}
+
+// A press on the box or the caret focuses the field and opens or closes the list.
+function onBoxMousedown(event: MouseEvent) {
+  if (disabled || event.target === input.value) return
+  event.preventDefault()
+  input.value?.focus()
+  if (open.value) setOpen(false)
+  else openAt("selected")
+}
+
+function onInput(event: Event) {
+  const text = (event.target as HTMLInputElement).value
+  query.value = text
+  setOpen(true)
+  highlighted.value = options().find((o) => !o.disabled && o.text.toLowerCase().includes(text.toLowerCase()))?.value ?? null
+}
+
+function onKeydown(event: KeyboardEvent) {
+  if (event.defaultPrevented) return
+  if (open.value && navigate(event)) return
+  if (event.key === "ArrowDown") {
+    event.preventDefault()
+    openAt("selected")
+  } else if (event.key === "ArrowUp") {
+    event.preventDefault()
+    openAt("last")
+  } else if (event.key === "Enter" && open.value) {
+    const option = enabled.value.find((o) => o.value === highlighted.value)
+    if (option) {
+      event.preventDefault()
+      pick(option)
+    }
+  } else if (event.key === "Escape" && open.value) {
+    event.preventDefault()
+    setOpen(false)
+  } else if (event.key === "Tab" && open.value) setOpen(false)
+}
+
+function onInteractOutside(event: Event) {
+  if (box.value?.contains(event.target as Node)) event.preventDefault()
+}
+
+// One option of the list. Its content comes from the ComboboxItem's slot.
+const Item = (props: { option: ComboboxOption }) => {
+  const { option } = props
+  return h(
+    "li",
+    {
+      key: option.value,
+      id: idOf(option.value),
+      role: "option",
+      "data-slot": "combobox-item",
+      "aria-selected": option.value === value.value,
+      "aria-disabled": option.disabled || undefined,
+      "data-disabled": option.disabled ? "" : undefined,
+      "data-highlighted": option.value === highlighted.value ? "" : undefined,
+      class: comboboxItemClassName,
+      // Keeps focus in the field, so typing goes on.
+      onMousedown: (event: MouseEvent) => event.preventDefault(),
+      onPointermove: () => option.disabled || (highlighted.value = option.value),
+      onClick: () => option.disabled || pick(option),
+    },
+    [
+      ...option.label,
+      option.value === value.value ? h("span", { "data-slot": "combobox-indicator", class: selectIndicatorClassName }, [h(IconCheck, { size: 16 })]) : null,
+    ],
+  )
+}
+</script>
+
+<template>
+  <PopoverRoot :open="open" @update:open="setOpen">
+    <PopoverAnchor as-child>
+      <div ref="box" data-slot="combobox" :data-size="size" :class="cn(inputGroupVariants({ size }), className)" @mousedown="onBoxMousedown">
+        <input
+          ref="input"
+          v-bind="$attrs"
+          role="combobox"
+          data-slot="combobox-input"
+          :aria-expanded="open"
+          :aria-controls="listId"
+          aria-autocomplete="list"
+          :aria-activedescendant="open && highlighted !== null ? idOf(highlighted) : undefined"
+          autocomplete="off"
+          :class="inputInGroupClassName"
+          :value="query ?? selected?.text ?? ''"
+          :disabled="disabled"
+          :aria-invalid="invalid ? true : ($attrs['aria-invalid'] as boolean | undefined)"
+          @input="onInput"
+          @click="open ? undefined : openAt('selected')"
+          @keydown="onKeydown"
+        />
+        <IconChevronDown :size="size === 'xl' ? 20 : 16" aria-hidden="true" />
+        <input v-if="name" type="hidden" :name="name" :value="value" />
+      </div>
+    </PopoverAnchor>
+    <PopoverPortal>
+      <!-- A layer around the listbox, not a dialog: focus never moves into it, and a press on the field doesn't count as
+           outside. -->
+      <PopoverContent
+        as-child
+        side="bottom"
+        align="start"
+        :side-offset="COMBOBOX_SIDE_OFFSET"
+        :collision-padding="COMBOBOX_COLLISION_PADDING"
+        @open-auto-focus.prevent
+        @close-auto-focus.prevent
+        @interact-outside="onInteractOutside"
+      >
+        <!-- Its own element, so the layer keeps role presentation and no dialog name. -->
+        <div
+          data-slot="combobox-content"
+          role="presentation"
+          :aria-labelledby="undefined"
+          :class="comboboxContentClassName"
+          :style="{ width: width === undefined ? undefined : `${width}px`, '--combobox-available-height': availableHeight === undefined ? undefined : `${availableHeight}px` }"
+        >
+          <ul :id="listId" role="listbox" :class="comboboxListClassName">
+            <template v-for="group in groups" :key="group ?? ''">
+              <template v-if="group === undefined">
+                <Item v-for="option in shown.filter((o) => o.group === undefined)" :key="option.value" :option="option" />
+              </template>
+              <li v-else role="presentation">
+                <ul role="group" :aria-label="group">
+                  <li role="presentation" aria-hidden="true" data-slot="combobox-label" :class="selectLabelClassName">{{ group }}</li>
+                  <Item v-for="option in shown.filter((o) => o.group === group)" :key="option.value" :option="option" />
+                </ul>
+              </li>
+            </template>
+          </ul>
+          <p v-if="shown.length === 0" data-slot="combobox-empty" role="status" :class="comboboxEmptyClassName">{{ emptyText }}</p>
+        </div>
+      </PopoverContent>
+    </PopoverPortal>
+  </PopoverRoot>
+</template>
