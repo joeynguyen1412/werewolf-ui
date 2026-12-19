@@ -40,6 +40,7 @@ export function buildVueRegistry(root = ROOT) {
   const uiRoot = path.join(root, VUE, 'ui');
   const names = fs.readdirSync(uiRoot, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort();
   const libNames = new Set();
+  const sharedLibs = new Map();
   const items = names.map((name) => {
     const twin = reactItems.get(name)
     if (!twin || twin.type !== 'registry:ui') throw new Error(`${VUE}/ui/${name} has no React component of the same name.`);
@@ -56,8 +57,11 @@ export function buildVueRegistry(root = ROOT) {
         else if (specifier.startsWith('@/registry/werewolf/lib/') && !LIB_ITEMS.utils.files.includes(`${specifier.slice(2)}.ts`)) {
           // A framework-free data file the React item ships as its own (Logo's brand and flag data) comes with the Vue item too.
           const shared = `${specifier.slice(2)}.ts`;
-          if (!twin.files.some((f) => f.path === shared)) throw new Error(`${file} imports ${specifier}, which is not shared with Vue.`);
-          libFiles.add(shared);
+          // A framework-free React lib item (material) is a lib item of the Vue registry too, under the same name.
+          const reactLib = react.items.find((item) => item.type === 'registry:lib' && item.files.some((f) => f.path === shared));
+          if (reactLib) { registryDependencies.add(`@werewolf/${reactLib.name}`); sharedLibs.set(reactLib.name, reactLib); }
+          else if (twin.files.some((f) => f.path === shared)) libFiles.add(shared);
+          else throw new Error(`${file} imports ${specifier}, which is not shared with Vue.`);
         }
         const pkg = packageOf(specifier);
         if (pkg && pkg !== 'vue') {
@@ -88,6 +92,9 @@ export function buildVueRegistry(root = ROOT) {
       ...(item.registryDependencies && { registryDependencies: item.registryDependencies }),
       files: item.files.map((file) => ({ path: file, type: 'registry:lib' })),
     }));
+  for (const [name, item] of [...sharedLibs].sort(([a], [b]) => a.localeCompare(b))) {
+    libs.push({ name, type: 'registry:lib', title: item.title, description: item.description, dependencies: item.dependencies ?? [], files: item.files });
+  }
   const tokens = reactItems.get('tokens');
   return {
     $schema: react.$schema,

@@ -51,6 +51,19 @@
       ]
     },
     {
+      "name": "material",
+      "type": "registry:lib",
+      "title": "Liquid glass optics for material-chrome, material-refract and material-clear",
+      "description": "enableMaterialRefraction(): detects Chromium and sets data-material-refract on the root. refractMaterial(element): paints a lit glass lip and inner glow (matching CSS superellipse corners) in every browser and builds a Snell-law curved bezel SVG refraction filter with chromatic dispersion in Chromium. observeMaterialRefraction(): auto-mounts optics on glass elements. No framework dependency.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "registry/werewolf/lib/material.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "tokens",
       "type": "registry:file",
       "title": "Tokens",
@@ -294,6 +307,37 @@
         },
         {
           "path": "registry/werewolf/vue/ui/badge/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "bottom-nav",
+      "type": "registry:ui",
+      "title": "BottomNav",
+      "description": "A named mobile navigation bar with links, optional counts, and the selected state.",
+      "categories": [
+        "Navigation"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/material",
+        "@werewolf/indicator",
+        "@werewolf/badge"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/vue/ui/bottom-nav/BottomNav.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/bottom-nav/BottomNavItem.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/bottom-nav/index.ts",
           "type": "registry:ui"
         }
       ]
@@ -578,6 +622,34 @@
         },
         {
           "path": "registry/werewolf/vue/ui/collapsible/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "conversation-list",
+      "type": "registry:ui",
+      "title": "ConversationList",
+      "description": "A list of conversations beside a chat: avatar, name, time, last message and an unread count. The open one is marked.",
+      "categories": [
+        "Chat"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/vue/ui/conversation-list/ConversationList.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/conversation-list/ConversationListItem.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/conversation-list/index.ts",
           "type": "registry:ui"
         }
       ]
@@ -1034,6 +1106,34 @@
         {
           "path": "registry/werewolf/lib/logo-data.ts",
           "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "message-bubble",
+      "type": "registry:ui",
+      "title": "MessageBubble",
+      "description": "One message: the bubble, avatar and author, a reply quote, reactions, a hover toolbar slot, selection, and the time, edited, pinned and delivery status (sending, sent, delivered, read, failed; read shows as Seen, failed offers a retry). Variants: default, accent, plain. Sides: start, end.",
+      "categories": [
+        "Chat"
+      ],
+      "dependencies": [
+        "@tabler/icons-vue@^3.60.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/checkbox"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/vue/ui/message-bubble/MessageBubble.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/message-bubble/index.ts",
+          "type": "registry:ui"
         }
       ]
     },
@@ -1535,6 +1635,36 @@
       ]
     },
     {
+      "name": "stepper",
+      "type": "registry:ui",
+      "title": "Stepper",
+      "description": "Shows progress through an ordered flow. Completed steps can be selected to go back; current and upcoming steps are not navigation targets. Orientations: horizontal, vertical. Sizes: sm, md, lg.",
+      "categories": [
+        "Navigation"
+      ],
+      "dependencies": [
+        "@tabler/icons-vue@^3.60.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/vue/ui/stepper/Stepper.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/stepper/StepperContent.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/stepper/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "switch",
       "type": "registry:ui",
       "title": "Switch",
@@ -1806,6 +1936,34 @@
         },
         {
           "path": "registry/werewolf/vue/ui/token/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tokenizer",
+      "type": "registry:ui",
+      "title": "Tokenizer",
+      "description": "A field that collects several short values as Tokens: Enter or a comma adds one, Backspace removes the last. value, defaultValue, onValueChange, max, name, size (sm, md, lg, xl), removeLabel.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/token",
+        "@werewolf/input"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/vue/ui/tokenizer/Tokenizer.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/tokenizer/index.ts",
           "type": "registry:ui"
         }
       ]
