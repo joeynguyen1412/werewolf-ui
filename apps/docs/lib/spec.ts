@@ -164,6 +164,8 @@ const PART_VARIANT: Record<string, string> = {
   // Input with an icon: the wrapper that draws the field box, and the icons inside it (classes land on the wrapper).
   group: "",
   groupIcon: "[&_svg]:",
+  // Select: the icon before the value (classes land on the trigger, whose svg rule colors it).
+  leadingIcon: "[&_svg]:",
   // Input: a clear, password toggle or InputGroupButton inside the group (classes land on the button).
   groupButton: "",
   copyIcon: "",
@@ -519,7 +521,7 @@ export function utilityFor(property: string, token: string): string {
 
 // The size token of an icon part is the default size of the icons inside it: a size-icon-* class that an icon can
 // override with its own size-* class.
-const ICON_PARTS = new Set(["icon", "groupIcon"])
+const ICON_PARTS = new Set(["icon", "groupIcon", "leadingIcon"])
 
 /**
  * Full class for one binding: motion-safe:, then the state, then the part. disabled:[&_svg]:text-icon-disabled.

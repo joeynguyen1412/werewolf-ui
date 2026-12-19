@@ -296,6 +296,7 @@ export {
   selectIndicatorClassName,
   selectItemClassName,
   selectLabelClassName,
+  selectLeadingIconSizes,
   selectScrollButtonClassName,
   selectSeparatorClassName,
   selectTriggerVariants,

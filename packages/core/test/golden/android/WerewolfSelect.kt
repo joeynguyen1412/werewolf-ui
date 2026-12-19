@@ -15,9 +15,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -256,6 +258,30 @@ private fun WerewolfSelectTrigger(
     val triggerTransitionDuration = t.durationFastMs
     // werewolf:property=trigger.transition-timing-function
     val triggerTransitionTimingFunction = t.easeStandard
+    // werewolf:property=leadingIcon.color
+    val leadingIconColor = t.colorIconSecondary
+    // werewolf:property=leadingIcon.height
+    val leadingIconHeight: Dp = when (size) {
+        // werewolf:size=sm
+        WerewolfSelectSize.Sm -> t.sizeIconMd
+        // werewolf:size=md
+        WerewolfSelectSize.Md -> t.sizeIconMd
+        // werewolf:size=lg
+        WerewolfSelectSize.Lg -> t.sizeIconMd
+        // werewolf:size=xl
+        WerewolfSelectSize.Xl -> t.sizeIconLg
+    }
+    // werewolf:property=leadingIcon.width
+    val leadingIconWidth: Dp = when (size) {
+        // werewolf:size=sm
+        WerewolfSelectSize.Sm -> t.sizeIconMd
+        // werewolf:size=md
+        WerewolfSelectSize.Md -> t.sizeIconMd
+        // werewolf:size=lg
+        WerewolfSelectSize.Lg -> t.sizeIconMd
+        // werewolf:size=xl
+        WerewolfSelectSize.Xl -> t.sizeIconLg
+    }
     // werewolf:property=icon.color
     val iconColor: Color = run {
         // werewolf:state=disabled
@@ -298,6 +324,11 @@ private fun WerewolfSelectTrigger(
         animationSpec = if (reduced) snap() else tween(durationMillis = triggerTransitionDuration, easing = triggerTransitionTimingFunction.toCubicBezierEasing()),
         label = "triggerColor",
     )
+    val animatedLeadingIconColor by animateColorAsState(
+        targetValue = leadingIconColor,
+        animationSpec = if (reduced) snap() else tween(durationMillis = triggerTransitionDuration, easing = triggerTransitionTimingFunction.toCubicBezierEasing()),
+        label = "leadingIconColor",
+    )
     val animatedIconColor by animateColorAsState(
         targetValue = iconColor,
         animationSpec = if (reduced) snap() else tween(durationMillis = triggerTransitionDuration, easing = triggerTransitionTimingFunction.toCubicBezierEasing()),
@@ -331,7 +362,15 @@ private fun WerewolfSelectTrigger(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (leadingIcon != null) {
-                leadingIcon?.invoke()
+                Box(
+                    modifier = Modifier
+                        .width(leadingIconWidth)
+                        .height(leadingIconHeight),
+                ) {
+                    CompositionLocalProvider(LocalWerewolfContentColor provides animatedLeadingIconColor) {
+                        leadingIcon()
+                    }
+                }
             }
             BasicText(
                 text = valueText,

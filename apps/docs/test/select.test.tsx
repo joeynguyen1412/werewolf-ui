@@ -20,6 +20,7 @@ import {
   selectIndicatorClassName,
   selectItemClassName,
   selectLabelClassName,
+  selectLeadingIconSizes,
   selectScrollButtonClassName,
   selectSeparatorClassName,
   selectTriggerVariants,
@@ -106,6 +107,7 @@ describe("Select markup", () => {
 const PART_CLASSES: Record<string, (size: (typeof sizes)[number]) => string> = {
   trigger: (size) => selectTriggerVariants({ size }),
   icon: (size) => selectTriggerVariants({ size }),
+  leadingIcon: (size) => `${selectTriggerVariants({ size })} ${selectLeadingIconSizes[size]}`,
   hitArea: (size) => selectTriggerVariants({ size }),
   content: () => selectContentClassName,
   item: () => selectItemClassName,

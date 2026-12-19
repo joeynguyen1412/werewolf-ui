@@ -186,6 +186,9 @@ private struct WerewolfSelectTriggerRendering: View {
         HStack(alignment: .center, spacing: triggerGap ?? 0) {
             if let leadingIcon {
                 leadingIcon
+                    .applying(leadingIconColor) { $0.foregroundStyle($1) }
+                    .applying(leadingIconWidth) { $0.frame(width: $1) }
+                    .applying(leadingIconHeight) { $0.frame(height: $1) }
             }
             Text(valueText)
             Spacer()
@@ -360,6 +363,47 @@ private struct WerewolfSelectTriggerRendering: View {
     private var triggerTransitionTimingFunction: WerewolfEasing? {
         // werewolf:property=trigger.transition-timing-function
         return t.easeStandard
+    }
+
+    private var leadingIconColor: Color? {
+        // werewolf:property=leadingIcon.color
+        return t.colorIconSecondary
+    }
+
+    private var leadingIconHeight: CGFloat? {
+        // werewolf:property=leadingIcon.height
+        switch size {
+        // werewolf:size=sm
+        case .sm:
+            return t.sizeIconMd
+        // werewolf:size=md
+        case .md:
+            return t.sizeIconMd
+        // werewolf:size=lg
+        case .lg:
+            return t.sizeIconMd
+        // werewolf:size=xl
+        case .xl:
+            return t.sizeIconLg
+        }
+    }
+
+    private var leadingIconWidth: CGFloat? {
+        // werewolf:property=leadingIcon.width
+        switch size {
+        // werewolf:size=sm
+        case .sm:
+            return t.sizeIconMd
+        // werewolf:size=md
+        case .md:
+            return t.sizeIconMd
+        // werewolf:size=lg
+        case .lg:
+            return t.sizeIconMd
+        // werewolf:size=xl
+        case .xl:
+            return t.sizeIconLg
+        }
     }
 
     private var iconColor: Color? {
