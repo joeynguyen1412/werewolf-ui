@@ -230,6 +230,9 @@
     "PaginationNext",
     "PaginationPrevious"
   ],
+  "phone-input": [
+    "PhoneInput"
+  ],
   "popover": [
     "Popover",
     "PopoverAnchor",
