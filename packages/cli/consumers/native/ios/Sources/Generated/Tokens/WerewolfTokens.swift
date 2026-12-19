@@ -282,6 +282,7 @@ private final class WerewolfTokensStorage: Sendable {
     let sizePanelSm: CGFloat
     let sizePanelMd: CGFloat
     let sizePanelLg: CGFloat
+    let sizePanelXl: CGFloat
     let spacing2xs: CGFloat
     let spacingXs: CGFloat
     let spacingSm: CGFloat
@@ -557,6 +558,7 @@ private final class WerewolfTokensStorage: Sendable {
         sizePanelSm = isDark ? WerewolfDark.sizePanelSm : WerewolfLight.sizePanelSm
         sizePanelMd = isDark ? WerewolfDark.sizePanelMd : WerewolfLight.sizePanelMd
         sizePanelLg = isDark ? WerewolfDark.sizePanelLg : WerewolfLight.sizePanelLg
+        sizePanelXl = isDark ? WerewolfDark.sizePanelXl : WerewolfLight.sizePanelXl
         spacing2xs = isDark ? WerewolfDark.spacing2xs : WerewolfLight.spacing2xs
         spacingXs = isDark ? WerewolfDark.spacingXs : WerewolfLight.spacingXs
         spacingSm = isDark ? WerewolfDark.spacingSm : WerewolfLight.spacingSm
@@ -834,6 +836,7 @@ public struct WerewolfTokens: Equatable, Sendable {
     public var sizePanelSm: CGFloat { storage.sizePanelSm }
     public var sizePanelMd: CGFloat { storage.sizePanelMd }
     public var sizePanelLg: CGFloat { storage.sizePanelLg }
+    public var sizePanelXl: CGFloat { storage.sizePanelXl }
     public var spacing2xs: CGFloat { storage.spacing2xs }
     public var spacingXs: CGFloat { storage.spacingXs }
     public var spacingSm: CGFloat { storage.spacingSm }

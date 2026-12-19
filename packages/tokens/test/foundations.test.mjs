@@ -43,7 +43,7 @@ test('z-index has six steps, 10 apart, in stacking order', () => {
 
 test('panel widths are named by role', () => {
   const panels = Object.entries(theme.dark).filter(([name]) => name.startsWith('size-panel-'));
-  assert.deepEqual(panels, [['size-panel-sidebar', '256px'], ['size-panel-popover', '288px'], ['size-panel-sm', '320px'], ['size-panel-md', '384px'], ['size-panel-lg', '448px']]);
+  assert.deepEqual(panels, [['size-panel-sidebar', '256px'], ['size-panel-popover', '288px'], ['size-panel-sm', '320px'], ['size-panel-md', '384px'], ['size-panel-lg', '448px'], ['size-panel-xl', '640px']]);
 });
 
 test('inline sizes are named by step and shared by both modes', () => {

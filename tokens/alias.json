@@ -953,6 +953,11 @@
         "$type": "dimension",
         "$value": "{_derived.size.panel-lg}",
         "$description": "Large panel: medium Sheet."
+      },
+      "xl": {
+        "$type": "dimension",
+        "$value": "{_derived.size.panel-xl}",
+        "$description": "Extra-large panel: maximum width of a bottom Sheet on wide screens."
       }
     }
   },

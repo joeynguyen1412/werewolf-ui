@@ -198,6 +198,7 @@ object WerewolfLight {
     val sizePanelSm = 320.dp
     val sizePanelMd = 384.dp
     val sizePanelLg = 448.dp
+    val sizePanelXl = 640.dp
     val spacing2xs = 2.dp
     val spacingXs = 4.dp
     val spacingSm = 8.dp

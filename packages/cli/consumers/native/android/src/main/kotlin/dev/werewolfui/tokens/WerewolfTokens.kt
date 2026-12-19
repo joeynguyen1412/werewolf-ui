@@ -234,6 +234,7 @@ class WerewolfTokens internal constructor(val isDark: Boolean, radius: WerewolfR
     val sizePanelSm: Dp = if (isDark) WerewolfDark.sizePanelSm else WerewolfLight.sizePanelSm
     val sizePanelMd: Dp = if (isDark) WerewolfDark.sizePanelMd else WerewolfLight.sizePanelMd
     val sizePanelLg: Dp = if (isDark) WerewolfDark.sizePanelLg else WerewolfLight.sizePanelLg
+    val sizePanelXl: Dp = if (isDark) WerewolfDark.sizePanelXl else WerewolfLight.sizePanelXl
     val spacing2xs: Dp = if (isDark) WerewolfDark.spacing2xs else WerewolfLight.spacing2xs
     val spacingXs: Dp = if (isDark) WerewolfDark.spacingXs else WerewolfLight.spacingXs
     val spacingSm: Dp = if (isDark) WerewolfDark.spacingSm else WerewolfLight.spacingSm
