@@ -8,9 +8,9 @@ import { ComponentDoc } from "@/app/[lang]/(library)/components/component-doc"
 import { resetFrameworkChoice } from "@/lib/frameworks"
 import { SPECS } from "@/lib/specs"
 import { hasNative } from "@/lib/native-page"
+import { hasVue } from "@/lib/vue-code"
 import { getDictionary } from "@/lib/dictionaries"
 import { navFor } from "@/lib/nav"
-import { withNativeLabels } from "@/lib/native-nav"
 
 (
   globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
@@ -28,7 +28,7 @@ function row(html: string, prop: string) {
 
 // Which components ship native code changes as native PRs land, so these tests read it from the specs.
 const nativeNames = Object.values(SPECS).filter(hasNative).map((spec) => spec.name).sort()
-const plain = Object.values(SPECS).find((spec) => !hasNative(spec) && (spec.guidelines?.do?.length ?? 0) > 0)!.name
+const plain = Object.values(SPECS).find((spec) => !hasNative(spec) && !hasVue(spec) && (spec.guidelines?.do?.length ?? 0) > 0)!.name
 
 describe("framework switch", () => {
   test("a component page has no platform bar: the Preview renders React and native lives in the Code tab", () => {
@@ -101,9 +101,19 @@ describe("native code in the Code tab", () => {
     expect(section(host, "install").textContent).not.toContain("--platform")
     const preview = await code()
     const names = [...preview.querySelectorAll('[data-slot="framework-switch"] [role="tab"]')].map((n) => n.textContent)
-    expect(names).toEqual(["React", "SwiftUI", "Compose"])
+    expect(names).toEqual(["React", "Vue", "SwiftUI", "Compose"])
     expect(preview.querySelector('[data-slot="framework-switch"]')?.getAttribute("aria-label")).toBe("Framework")
     expect(preview.querySelector('[data-slot="framework-code"]')?.getAttribute("data-framework")).toBe("react")
+  })
+
+  test("Vue shows the component as a Vue template, with the web install command", async () => {
+    const { host, pick } = await open("button")
+    const preview = await pick("Vue")
+    expect(preview.querySelector('[data-slot="framework-code"]')?.getAttribute("data-framework")).toBe("vue")
+    expect(preview.textContent).toContain('import { Button } from "@/components/ui/button"')
+    expect(preview.textContent).toContain("<template>")
+    expect(preview.querySelector('[data-slot="native-code-footer"]')).toBeNull()
+    expect(section(host, "install").textContent).toContain("npx werewolf-ui add button")
   })
 
   test("a web-only component names React in its Code tab instead of a switch", async () => {
@@ -672,13 +682,11 @@ describe("props table", () => {
 })
 
 describe("components sidebar", () => {
-  test("only components with native support carry the Native label, in both languages", () => {
+  test("no entry carries a label after its title, native or not", () => {
     for (const lang of ["en", "vi"] as const) {
-      const dict = getDictionary(lang)
-      const items = withNativeLabels(navFor(lang, dict, "components"), lang, dict.componentDoc.nativeLabel).flatMap((g) => g.items)
-      const labelled = items.filter((i) => i.trailing).map((i) => i.href.split("/").pop())
-      expect(labelled.sort()).toEqual(nativeNames)
-      expect(items.find((i) => i.href.endsWith(`/${plain}`))?.trailing).toBeUndefined()
+      const items = navFor(lang, getDictionary(lang), "components").flatMap((g) => g.items)
+      expect(items.some((i) => "trailing" in i)).toBe(false)
+      expect(items.some((i) => i.href.endsWith(`/${nativeNames[0]}`))).toBe(true)
     }
   })
 })

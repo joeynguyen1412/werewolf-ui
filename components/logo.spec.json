@@ -105,7 +105,8 @@
         "vite",
         "firefox",
         "swift",
-        "jetpackcompose"
+        "jetpackcompose",
+        "vuedotjs"
       ],
       "description": "A product: werewolf (the default), github, claude, google and so on. Use name or country, not both.",
       "default": "werewolf"

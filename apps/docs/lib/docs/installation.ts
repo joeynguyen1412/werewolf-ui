@@ -4,20 +4,21 @@ import type { Lang } from "@/lib/i18n"
 import { format } from "@/lib/dictionaries"
 import { nativeComponentTitles } from "@/lib/native-page"
 import { SPECS } from "@/lib/specs"
+import { hasVue } from "@/lib/vue-code"
 import { CLI_VERSION } from "./release"
 import type { Doc, Translated } from "./types"
 
 const en = {
   title: "Installation",
   description:
-    "Set up Werewolf UI in a React and Tailwind CSS v4 app: run init for tokens and agent rules, then add components with npx werewolf-ui add.",
+    "Set up Werewolf UI in a React or Vue app with Tailwind CSS v4: run init for tokens and agent rules, then add components with npx werewolf-ui add.",
   intro: `Werewolf installs with one CLI, published on npm as \`werewolf-ui@${CLI_VERSION}\`. \`init\` sets up your app once, \`add\` copies the components you need into it, and \`theme\` changes the look.`,
   requirements: {
     title: "1. Requirements",
     text: "Init checks all of these and lists every one your app misses.",
     items: [
-      "React 19, declared in `package.json` and installed, in a Next.js, Vite or other React TypeScript app (not Next.js and Vite in one `package.json`).",
-      "Tailwind CSS v4, declared and installed, and one app CSS file with a single `@import \"tailwindcss\";` (`app/globals.css` or `src/app/globals.css` in Next.js, `src/index.css` in Vite), or pass `--css <file>`.",
+      "React 19, declared in `package.json` and installed, in a Next.js, Vite or other React TypeScript app (not Next.js and Vite in one `package.json`). A Vue or Nuxt app needs Vue 3 instead, and a CLI newer than 0.1.0.",
+      "Tailwind CSS v4, declared and installed, and one app CSS file with a single `@import \"tailwindcss\";` (`app/globals.css` or `src/app/globals.css` in Next.js, `src/index.css` in Vite, `src/style.css` or `src/assets/main.css` in Vue, `app/assets/css/main.css` or `assets/css/main.css` in Nuxt), or pass `--css <file>`.",
       "TypeScript with an import alias for your components, for example `\"@/*\": [\"./src/*\"]` in `tsconfig.json`.",
       "Run the commands in the app root, not a workspace root, or select the app with `--cwd`.",
       "Node 20+, and one lockfile from npm, pnpm, yarn or bun, or pass `--package-manager`.",
@@ -32,6 +33,7 @@ const en = {
   add: {
     title: "3. Add components",
     text: "After init, add one or more components by name. Add installs their component and package dependencies, maps imports to your app's compiler aliases (by default `@/components/ui/<name>`) and preserves your seed and generated theme. Identical files are skipped.",
+    vue: "In a Vue or Nuxt app, `add` installs the Vue version of each component: a folder with one `.vue` file per part and an `index.ts` (`@/components/ui/button`), with the same names and props as React, and slots where React takes an element. {n} components have a Vue version, and their pages show it in the Code tab. A component without one returns `WW_COMPONENT`.",
     newer: "The CLI carries its own copy of the catalog. A component that is newer than your CLI version returns `WW_COMPONENT`; install it from the registry instead, as shown in [Troubleshooting](/docs/troubleshooting).",
   },
   native: {
@@ -79,14 +81,14 @@ const en = {
 const vi: typeof en = {
   title: "Cài đặt",
   description:
-    "Cài Werewolf UI vào app React dùng Tailwind CSS v4: chạy init để có token và luật cho agent, rồi thêm component bằng npx werewolf-ui add.",
+    "Cài Werewolf UI vào app React hoặc Vue dùng Tailwind CSS v4: chạy init để có token và luật cho agent, rồi thêm component bằng npx werewolf-ui add.",
   intro: `Werewolf cài bằng một CLI, đã có trên npm với tên \`werewolf-ui@${CLI_VERSION}\`. \`init\` thiết lập app một lần, \`add\` copy các component bạn cần vào app, còn \`theme\` đổi giao diện.`,
   requirements: {
     title: "1. Yêu cầu",
     text: "Init kiểm tra tất cả các mục này và liệt kê mọi mục app còn thiếu.",
     items: [
-      "React 19, khai báo trong `package.json` và đã cài, trong app Next.js, Vite hoặc React TypeScript khác (không có cả Next.js và Vite trong một `package.json`).",
-      "Tailwind CSS v4, đã khai báo và đã cài, cùng một file CSS của app có đúng một `@import \"tailwindcss\";` (`app/globals.css` hoặc `src/app/globals.css` với Next.js, `src/index.css` với Vite), hoặc truyền `--css <file>`.",
+      "React 19, khai báo trong `package.json` và đã cài, trong app Next.js, Vite hoặc React TypeScript khác (không có cả Next.js và Vite trong một `package.json`). App Vue hoặc Nuxt cần Vue 3 thay cho React, và CLI mới hơn 0.1.0.",
+      "Tailwind CSS v4, đã khai báo và đã cài, cùng một file CSS của app có đúng một `@import \"tailwindcss\";` (`app/globals.css` hoặc `src/app/globals.css` với Next.js, `src/index.css` với Vite, `src/style.css` hoặc `src/assets/main.css` với Vue, `app/assets/css/main.css` hoặc `assets/css/main.css` với Nuxt), hoặc truyền `--css <file>`.",
       "TypeScript với import alias cho component, ví dụ `\"@/*\": [\"./src/*\"]` trong `tsconfig.json`.",
       "Chạy lệnh ở thư mục gốc của app, không phải workspace root, hoặc chọn app bằng `--cwd`.",
       "Node 20+, và một lockfile của npm, pnpm, yarn hoặc bun, hoặc truyền `--package-manager`.",
@@ -101,6 +103,7 @@ const vi: typeof en = {
   add: {
     title: "3. Thêm component",
     text: "Sau init, thêm một hoặc nhiều component theo tên. `add` cài component cùng các package nó cần, ánh xạ import theo compiler alias của app (mặc định `@/components/ui/<name>`) và giữ nguyên seed cùng theme đã tạo. File có nội dung giống nhau được bỏ qua.",
+    vue: "Trong app Vue hoặc Nuxt, `add` cài bản Vue của từng component: một thư mục với mỗi phần là một file `.vue` và một `index.ts` (`@/components/ui/button`), cùng tên và prop như bản React, còn chỗ React nhận một element thì Vue dùng slot. {n} component đã có bản Vue, và trang của chúng hiện code Vue trong tab Code. Component chưa có bản Vue sẽ báo `WW_COMPONENT`.",
     newer: "CLI mang theo bản catalog của riêng nó. Component mới hơn phiên bản CLI của bạn sẽ báo `WW_COMPONENT`; khi đó cài qua registry như hướng dẫn ở [Xử lý sự cố](/docs/troubleshooting).",
   },
   native: {
@@ -174,6 +177,7 @@ export function installationDoc(lang: Lang): Doc {
       { id: "add-a-component", title: c.add.title, blocks: [
         { type: "code", lang: "bash", code: "npx werewolf-ui add button\nnpx werewolf-ui add button input dialog" },
         { type: "p", text: c.add.text },
+        { type: "p", text: format(c.add.vue, { n: String(Object.values(SPECS).filter(hasVue).length) }) },
         { type: "p", text: c.add.newer },
       ] },
       { id: "native-apps", title: c.native.title, blocks: [

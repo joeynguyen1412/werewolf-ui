@@ -3,6 +3,7 @@ import { computed, provide, ref } from "vue"
 import { ToggleGroupRoot } from "reka-ui"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { useInsideCompositeFocus } from "@/registry/werewolf/vue/lib/composite-focus"
 import { indicatorStyle, useIndicatorBox } from "@/registry/werewolf/vue/lib/indicator"
 import { toggleGroupIndicatorClassName, toggleGroupKey, type ToggleGroupProps } from "."
 
@@ -10,6 +11,8 @@ const { type, defaultValue, variant = "default", size = "md", orientation = "hor
 /** The item or items that are on, with v-model:value. */
 const value = defineModel<string | string[] | undefined>("value", { default: undefined })
 const current = computed(() => value.value ?? defaultValue)
+// Inside a Toolbar the toolbar moves focus, so the row keeps one Tab stop instead of one per group.
+const insideComposite = useInsideCompositeFocus()
 provide(
   toggleGroupKey,
   computed(() => ({
@@ -31,7 +34,7 @@ const shown = computed(() => (sliding.value ? indicator.value.box : null))
 </script>
 
 <template>
-  <ToggleGroupRoot v-model="value" :type="type" :default-value="defaultValue" :orientation="orientation" :loop="loop" :disabled="disabled" as-child>
+  <ToggleGroupRoot v-model="value" :type="type" :default-value="defaultValue" :orientation="orientation" :loop="loop" :roving-focus="!insideComposite" :disabled="disabled" as-child>
     <!-- A single group is a radio group of radios; a multiple one a toolbar of toggle buttons. The element is ours, so
          its role stays. -->
     <div

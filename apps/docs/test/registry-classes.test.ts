@@ -272,7 +272,8 @@ function vueCandidates(dir: string): string[] {
       .replace(/define(?:Slots|Emits)<[\s\S]*?>\(\)/g, "")
       .replace(/\b(?:slots|attrs)\[["'][^"']*["']\]/g, "")
       .replace(/\bemit\(["'][^"']*["']/g, "")
-      .replace(/"(?:data|aria)-[\w-]+"\s*:/g, "")
+      // A data or ARIA attribute in a render function, with its value when it is written out.
+      .replace(/"(?:data|aria)-[\w-]+"\s*:\s*(?:"[^"]*"|'[^']*')?/g, "")
       // Inline styles hold token values, and a slot field names a data-slot.
       .replace(/\bstyle\s*:\s*\{[^}]*\}/g, "")
       .replace(/\bslot\s*:\s*"[^"]*"/g, "")

@@ -259,7 +259,6 @@ export const vi: Dictionary = {
     installNoteNativeBoth:
       "Với iOS và Android, chạy `npx werewolf-ui init --platform ios` hoặc `npx werewolf-ui init --platform android` một lần, rồi thêm bằng `--platform`. File native được sinh từ spec và đánh dấu không sửa tay; hãy tùy biến qua token, prop, theme runtime và `WerewolfStrings`, hoặc bọc chúng trong view của bạn. Xem [Cài đặt](/docs/installation).",
     nativeExamplesTitle: "Native",
-    nativeLabel: "Native",
     coverage: "{props} trên {webProps} prop web, {variants} trên {allVariants} biến thể.",
     coverageProps: "{props} trên {webProps} prop web.",
     coverageLink: "Hỗ trợ nền tảng",

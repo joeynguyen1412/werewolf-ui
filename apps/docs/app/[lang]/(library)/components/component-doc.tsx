@@ -16,7 +16,8 @@ import { exampleId, sectionsFor, variantId, type SectionId } from "@/lib/doc-sec
 import { usage } from "@/lib/usage"
 import { localizeCode, localizeData, localizeValues, sampleText } from "@/lib/dictionaries/samples"
 import { responsiveExamples } from "@/lib/responsive-examples"
-import { parseJsx, renderJsx } from "@/lib/jsx-lite"
+import { parseJsx, renderJsx, type JsxNode } from "@/lib/jsx-lite"
+import { vueCode } from "@/lib/vue-code"
 import { exampleHandlers, scopeComponents } from "@/lib/example-scope"
 import { useExampleValues } from "@/lib/example-state"
 import { belongsToOtherType, chartPropGroups } from "@/lib/chart-docs"
@@ -216,9 +217,10 @@ function VariantGroup({
   const t = useText()
   const previewLabel = usePreviewLabel()
   const lang = React.useContext(DocLang)
+  const { available } = React.useContext(DocFramework)
   const variants = React.useMemo(() => variantTrees(spec, prop, lang), [spec, prop, lang])
   const all = variants.flatMap((v) => v.tree)
-  const code = previewCode(all, lang)
+  const code = cellCode(all, lang, () => undefined, available)
   const id = variantId(prop)
   return (
     <section aria-labelledby={id} className="flex flex-col gap-md">
@@ -229,7 +231,7 @@ function VariantGroup({
         <p className="text-sm text-text-secondary">{description}</p>
       </div>
       {/* All values of the prop in one cell, so they compare side by side. */}
-      <DemoCell code={{ react: code }} labelledBy={id}>
+      <DemoCell code={code} labelledBy={id}>
         {/* Each value takes its own width (at least 7rem, so short ones line up in columns) and the row wraps only
             when the next one does not fit: a size set stays on one row, a wide preview moves down whole instead
             of being cut. Items in a row stretch to the tallest, so previews center on one line and labels share
@@ -338,8 +340,9 @@ function FrameworkSwitch({ listed, shown }: { listed: FrameworkId[]; shown: Fram
     )
   }
   return (
-    <Tabs value={shown} onValueChange={(value) => setFramework(value as FrameworkId)}>
-      <TabsList size="sm" aria-label={t.framework} data-slot="framework-switch" className="overflow-x-auto px-md pt-sm">
+    // The top gap sits on the root, not the list: the list has a fixed height, so padding on it would shrink the tabs.
+    <Tabs value={shown} onValueChange={(value) => setFramework(value as FrameworkId)} className="pt-sm">
+      <TabsList size="sm" aria-label={t.framework} data-slot="framework-switch" className="overflow-x-auto px-md">
         {listed.map((id) => (
           <TabsTrigger key={id} value={id}>
             <Logo name={frameworkById(id).logo} size="sm" />
@@ -399,17 +402,20 @@ function NativeCodeFooter({ spec, platform, size, detail = false }: { spec: Comp
 function nativeFooters(spec: ComponentSpec, code: FrameworkCode, options: { size?: unknown; detail?: boolean } = {}): Partial<Record<FrameworkId, React.ReactNode>> {
   return Object.fromEntries(
     frameworksIn(code)
-      .filter((id) => id !== "react")
+      .filter((id) => frameworkById(id).platform !== "web")
       .map((id) => [id, <NativeCodeFooter key={id} spec={spec} platform={frameworkById(id).platform as NativePlatform} {...options} />]),
   )
 }
 
-/** The code of one cell per framework: React from the rendered tree, native from the spec when it has some. */
-function cellCode(react: string, native: (platform: NativePlatform) => string | undefined, available: FrameworkId[]): FrameworkCode {
-  const code: FrameworkCode = { react }
+/**
+ * The code of one cell per framework: React and Vue printed from the rendered tree (Vue only where the tree needs no
+ * script of its own), native from the spec when it has some.
+ */
+function cellCode(tree: JsxNode[], lang: Lang, native: (platform: NativePlatform) => string | undefined, available: FrameworkId[]): FrameworkCode {
+  const code: FrameworkCode = { react: previewCode(tree, lang) }
   for (const id of available) {
     if (id === "react") continue
-    const value = native(frameworkById(id).platform as NativePlatform)
+    const value = id === "vue" ? vueCode(tree, lang) : native(frameworkById(id).platform as NativePlatform)
     if (value) code[id] = value
   }
   return code
@@ -433,7 +439,7 @@ function PreviewSection({ spec }: { spec: ComponentSpec }) {
   }, [chart, chartContext.type])
   const inactive = inactiveControls(spec.name, values)
   const tree = previewTree(spec, values, lang)
-  const code = cellCode(previewCode(tree, lang), (platform) => defaultNativeCode(spec, platform), available)
+  const code = cellCode(tree, lang, (platform) => defaultNativeCode(spec, platform), available)
   const example = useExampleValues(true, lang)
   // Something shown by state (a toast that closed on its own) shows again when a control changes.
   React.useEffect(() => {
@@ -654,7 +660,7 @@ function ExampleCard({ title, anchor, description, code, spec }: { title: string
   const fits = React.useMemo(() => tree.some((n) => n.type === "element" && n.props["data-slot"] === "bottom-nav-preview"), [tree])
   const example = useExampleValues(true, lang)
   const id = exampleId(anchor ?? title)
-  const cells = cellCode(previewCode(tree, lang), (platform) => nativeExampleFor(spec, title, platform), available)
+  const cells = cellCode(tree, lang, (platform) => nativeExampleFor(spec, title, platform), available)
   return (
     <div className="flex flex-col gap-md">
       <div className="flex flex-col gap-xs">

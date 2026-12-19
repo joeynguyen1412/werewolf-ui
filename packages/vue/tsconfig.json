@@ -1,5 +1,5 @@
 {
-  "$comment": "Type checks the Vue registry components and their tests with vue-tsc.",
+  "$comment": "Type checks the Vue registry components and their tests with vue-tsc. test/docs-code.test.ts imports the docs app, which the docs typecheck covers.",
   "compilerOptions": {
     "target": "ES2022",
     "lib": ["dom", "dom.iterable", "ES2022"],
@@ -16,5 +16,6 @@
       "@/registry/*": ["../../registry/*"]
     }
   },
-  "include": ["../../registry/werewolf/vue/**/*.ts", "../../registry/werewolf/vue/**/*.vue", "test/**/*.ts", "test/**/*.tsx"]
+  "include": ["../../registry/werewolf/vue/**/*.ts", "../../registry/werewolf/vue/**/*.vue", "test/**/*.ts", "test/**/*.tsx"],
+  "exclude": ["test/docs-code.test.ts"]
 }

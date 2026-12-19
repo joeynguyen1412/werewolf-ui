@@ -60,10 +60,10 @@ export function shape(html: string, options: { ignore?: RegExp } = {}): SlotShap
   }))
 }
 
-/** The text a reader gets: style sheets a primitive puts on the page are left out. */
+/** The text a reader gets: style sheets a primitive puts on the page, and fallbacks for no JavaScript, are left out. */
 export function text(html: string) {
   const host = dom(html)
-  for (const style of host.querySelectorAll("style")) style.remove()
+  for (const node of host.querySelectorAll("style, noscript")) node.remove()
   return host.textContent!.replace(/\s+/g, " ").trim()
 }
 
@@ -91,7 +91,7 @@ export async function expectClientParity(
   vue: Component,
   props: Record<string, unknown> = {},
   slots: Slots = {},
-  options: { ignore?: RegExp } = {},
+  options: { ignore?: RegExp; normalize?: (html: string) => string } = {},
 ) {
   const { act } = await import("react")
   const { createRoot } = await import("react-dom/client")
@@ -101,7 +101,7 @@ export async function expectClientParity(
   document.body.append(host)
   const root = createRoot(host)
   await act(async () => root.render(react))
-  const a = document.body.innerHTML
+  const a = (options.normalize ?? String)(document.body.innerHTML)
   await act(async () => root.unmount())
   host.remove()
   document.body.innerHTML = ""
@@ -120,3 +120,15 @@ export async function expectClientParity(
   expect(text(b)).toBe(text(a))
   return { react: a, vue: b }
 }
+
+/**
+ * The Vue Slider places the thumb itself, with no wrapper, so the glide that React puts on the wrapper goes on the
+ * thumb (the same transition, written for that structure). This writes React's classes the Vue way.
+ */
+export const thumbGlide = (html: string) =>
+  html
+    // React's server markup writes the > as &gt;, the browser's as >.
+    .replace(/\[&amp;(?:>|&gt;)span:has\((?:>|&gt;)\[role=slider\]\)\]/g, "[&amp;>span:has(>[role=slider])]")
+    .replaceAll("[&amp;>span:has(>[role=slider])]:motion-safe:transition-[left,right,bottom]", "[&amp;>[role=slider]]:motion-safe:transition-[left,right,bottom,color,background-color,border-color,box-shadow,scale,--werewolf-overlay]")
+    .replaceAll("[&amp;>span:has(>[role=slider])]:motion-safe:transition-[left]", "[&amp;>[role=slider]]:motion-safe:transition-[left,color,box-shadow]")
+    .replaceAll("[&amp;>span:has(>[role=slider])]", "[&amp;>[role=slider]]")

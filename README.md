@@ -6,7 +6,7 @@
   <h1>Werewolf UI</h1>
 
   <p>
-    An agent-ready design system built for Agent Experience (AX). Role-based tokens, JSON component specs, React, SwiftUI and Jetpack Compose components, written rules, an offline MCP server and deterministic checks.
+    An agent-ready design system built for Agent Experience (AX). Role-based tokens, JSON component specs, React, Vue, SwiftUI and Jetpack Compose components, written rules, an offline MCP server and deterministic checks.
   </p>
 
   <p>
@@ -42,6 +42,15 @@ The CLI and offline MCP server are published on npm as `werewolf-ui@0.1.0` (dist
 ## Quick start
 
 ### Web (React 19, Tailwind CSS v4, Node 20+)
+
+```bash
+npx werewolf-ui init
+npx werewolf-ui add button input dialog
+```
+
+### Vue (Vue 3 or Nuxt, Tailwind CSS v4, Node 20+)
+
+The same commands in a Vue or Nuxt app install the Vue version of each component. This needs a CLI newer than 0.1.0.
 
 ```bash
 npx werewolf-ui init
@@ -104,6 +113,8 @@ Components are also served as a registry under the `@werewolf` namespace (`https
 ## Components
 
 **85 React components** ship in `registry/werewolf/ui/`, each paired with a JSON spec in `components/<name>.spec.json`, alongside 5 support registry items (`tokens`, `utils`, `material`, `behaviors`, `agent-bridge`).
+
+**47 Vue components** ship in `registry/werewolf/vue/ui/`, one folder per component with a `.vue` file per part, written against the same specs with the same props and classes as React. `add` installs them in a Vue 3 or Nuxt app, and each component page on the docs site shows their code in the Code tab. [packages/vue](packages/vue/README.md) explains how they are laid out and tested.
 
 **69 native components** are generated from the same JSON specs for SwiftUI (iOS 16+) and Jetpack Compose (minSdk 24+). Each component page on the docs site lists its native support status and any platform differences; requesting an unsupported native component returns `WW_NATIVE_UNSUPPORTED`.
 
