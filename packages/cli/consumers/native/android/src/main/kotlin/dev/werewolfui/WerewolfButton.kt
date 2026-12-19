@@ -753,6 +753,7 @@ fun WerewolfButton(
                         modifier = Modifier
                             .width(iconWidth)
                             .height(iconHeight),
+                        contentAlignment = Alignment.Center,
                     ) {
                         CompositionLocalProvider(LocalWerewolfContentColor provides animatedIconColor) {
                             leadingIcon()
@@ -799,6 +800,7 @@ fun WerewolfButton(
                         modifier = Modifier
                             .width(iconWidth)
                             .height(iconHeight),
+                        contentAlignment = Alignment.Center,
                     ) {
                         CompositionLocalProvider(LocalWerewolfContentColor provides animatedIconColor) {
                             trailingIcon()

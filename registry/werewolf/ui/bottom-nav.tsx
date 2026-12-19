@@ -32,7 +32,7 @@ const bottomNavMaterialClassNames = {
 } as const
 type BottomNavMaterial = keyof typeof bottomNavMaterialClassNames
 const bottomNavIndicatorClassName = "pointer-events-none absolute left-0 top-xs bottom-xs rounded-full overlay-pressed transition-none motion-safe:transition-[translate,width] duration-seat ease-seat"
-const bottomNavBadgeClassName = "absolute -end-xs -top-xs h-4 min-w-4 rounded-full bg-danger px-xs text-text-on-danger leading-none"
+const bottomNavBadgeClassName = "absolute -end-xs -top-xs h-inline-xs min-h-inline-xs min-w-inline-xs rounded-full bg-danger px-xs text-text-on-danger leading-none"
 const bottomNavDotClassName = "absolute -end-2xs -top-2xs"
 
 type BottomNavContextValue = {

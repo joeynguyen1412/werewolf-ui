@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -81,7 +80,7 @@ internal fun WerewolfPaginationControl(
     val fonts = LocalWerewolfFonts.current
     val icons = LocalWerewolfIcons.current
     val strings = LocalWerewolfStrings.current
-    val shape = RoundedCornerShape(t.radiusElement)
+    val shape = werewolfCornerShape(t.radiusElement)
     val items = remember(page, pageCount, siblingCount) {
         paginationRange(page, pageCount, siblingCount)
     }
@@ -145,7 +144,7 @@ internal fun WerewolfPaginationControl(
                                 Modifier
                                     .werewolfShadow(t.shadowSeat, shape)
                                     .clip(shape)
-                                    .background(t.colorBackgroundSeatTop, shape)
+                                    .werewolfSeatBackground(t.colorBackgroundSeatTop, seated = true, tokens = t, shape = shape)
                                     .werewolfInsetShadow(t.shadowSeat, shape)
                             } else {
                                 Modifier.clip(shape)
@@ -183,6 +182,7 @@ internal fun WerewolfPaginationControl(
                 is PaginationSegment.Ellipsis -> {
                     Box(
                         modifier = Modifier
+                            .align(Alignment.CenterVertically)
                             .defaultMinSize(minWidth = t.sizeElementSm, minHeight = t.sizeElementSm)
                             .clearAndSetSemantics {},
                         contentAlignment = Alignment.Center,

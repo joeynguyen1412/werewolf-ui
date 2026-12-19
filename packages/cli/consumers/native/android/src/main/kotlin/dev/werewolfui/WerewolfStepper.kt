@@ -41,6 +41,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
 import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfContentColor
 import dev.werewolfui.runtime.LocalWerewolfFonts
@@ -122,8 +123,10 @@ fun WerewolfStepper(
             }
             if (orientation == WerewolfStepperOrientation.Vertical) {
                 Column(
+                    modifier = Modifier
+                        .fillMaxWidth(),
                     verticalArrangement = Arrangement.Top,
-                    horizontalAlignment = Alignment.CenterHorizontally,
+                    horizontalAlignment = Alignment.Start,
                 ) {
                     items()
                 }
@@ -468,6 +471,7 @@ fun WerewolfStepperItem(
                                             modifier = Modifier
                                                 .width(iconWidth)
                                                 .height(iconHeight),
+                                            contentAlignment = Alignment.Center,
                                         ) {
                                             CompositionLocalProvider(LocalWerewolfContentColor provides iconColor) {
                                                 icon()
@@ -497,6 +501,7 @@ fun WerewolfStepperItem(
                                             modifier = Modifier
                                                 .width(iconWidth)
                                                 .height(iconHeight),
+                                            contentAlignment = Alignment.Center,
                                         ) {
                                             CompositionLocalProvider(LocalWerewolfContentColor provides iconColor) {
                                                 icon()
@@ -558,12 +563,12 @@ fun WerewolfStepperItem(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(IntrinsicSize.Min),
-                horizontalArrangement = Arrangement.spacedBy(verticalStepGap, Alignment.CenterHorizontally),
+                horizontalArrangement = Arrangement.spacedBy(verticalStepGap, Alignment.Start),
                 verticalAlignment = Alignment.Top,
             ) {
                 Column(
                     modifier = Modifier
-                        .padding(bottom = railPaddingBottom)
+                        .padding(bottom = if (last) 0.dp else railPaddingBottom)
                         .clearAndSetSemantics {},
                     verticalArrangement = Arrangement.spacedBy(railGap, Alignment.CenterVertically),
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -602,6 +607,7 @@ fun WerewolfStepperItem(
                                             modifier = Modifier
                                                 .width(iconWidth)
                                                 .height(iconHeight),
+                                            contentAlignment = Alignment.Center,
                                         ) {
                                             CompositionLocalProvider(LocalWerewolfContentColor provides iconColor) {
                                                 icon()
@@ -631,6 +637,7 @@ fun WerewolfStepperItem(
                                             modifier = Modifier
                                                 .width(iconWidth)
                                                 .height(iconHeight),
+                                            contentAlignment = Alignment.Center,
                                         ) {
                                             CompositionLocalProvider(LocalWerewolfContentColor provides iconColor) {
                                                 icon()
@@ -663,7 +670,7 @@ fun WerewolfStepperItem(
                 }
                 Column(
                     modifier = Modifier
-                        .padding(bottom = bodyPaddingBottom),
+                        .padding(bottom = if (last) 0.dp else bodyPaddingBottom),
                     verticalArrangement = Arrangement.Top,
                     horizontalAlignment = Alignment.Start,
                 ) {

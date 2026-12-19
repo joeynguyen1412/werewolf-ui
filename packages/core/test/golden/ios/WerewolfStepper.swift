@@ -84,9 +84,10 @@ private struct WerewolfStepperRendering<ItemsContent: View>: View {
                 .frame(maxWidth: .infinity)
             }
             if orientation == .vertical {
-                VStack(alignment: .center, spacing: 0) {
+                VStack(alignment: .leading, spacing: 0) {
                     items
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -357,7 +358,7 @@ private struct WerewolfStepperItemRendering<TitleContent: View>: View {
                                 .frame(maxHeight: .infinity)
                         }
                     }
-                    .applying(railPaddingBottom) { $0.padding(.bottom, $1) }
+                    .applying(last ? nil : railPaddingBottom) { $0.padding(.bottom, $1) }
                     .accessibilityHidden(true)
                     .multilineTextAlignment(.center)
                     VStack(alignment: .leading, spacing: 0) {
@@ -373,7 +374,8 @@ private struct WerewolfStepperItemRendering<TitleContent: View>: View {
                                 .applying(descriptionColor) { $0.foregroundStyle($1) }
                         }
                     }
-                    .applying(bodyPaddingBottom) { $0.padding(.bottom, $1) }
+                    .applying(last ? nil : bodyPaddingBottom) { $0.padding(.bottom, $1) }
+                    Spacer(minLength: 0)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .fixedSize(horizontal: false, vertical: true)

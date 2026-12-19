@@ -20,10 +20,11 @@ fileprivate struct WerewolfTabsSelection {
     let size: WerewolfTabsSize
     let variant: WerewolfTabsVariant
     let markNamespace: Namespace.ID?
+    var markOffsetY: CGFloat
 }
 
 private struct WerewolfTabsKey: EnvironmentKey {
-    static let defaultValue = WerewolfTabsSelection(value: nil, select: { _ in }, fullWidth: false, size: .md, variant: .underline, markNamespace: nil)
+    static let defaultValue = WerewolfTabsSelection(value: nil, select: { _ in }, fullWidth: false, size: .md, variant: .underline, markNamespace: nil, markOffsetY: 0)
 }
 
 private extension EnvironmentValues {
@@ -93,7 +94,7 @@ public struct WerewolfTabs<ListContent: View, ContentContent: View>: View {
 
     public var body: some View {
         WerewolfTabsRendering(fullWidth: fullWidth, size: size, variant: variant, isPressed: false, list: list, content: content)
-            .environment(\.werewolfTabs, WerewolfTabsSelection(value: resolvedValue, select: select, fullWidth: fullWidth, size: size, variant: variant, markNamespace: markNamespace))
+            .environment(\.werewolfTabs, WerewolfTabsSelection(value: resolvedValue, select: select, fullWidth: fullWidth, size: size, variant: variant, markNamespace: markNamespace, markOffsetY: 0))
             .accessibilityElement(children: .contain)
     }
 }
@@ -121,6 +122,7 @@ private struct WerewolfTabsRendering<ListContent: View, ContentContent: View>: V
             .background(listShape.fill(listBackgroundColor ?? .clear))
             .overlay(listShape.strokeBorder(listBorderColor ?? .clear, lineWidth: listBorderWidth ?? 0))
             .overlay(alignment: .bottom) { Rectangle().fill(listBorderColor ?? .clear).frame(height: listBorderBottomWidth ?? 0) }
+            .transformEnvironment(\.werewolfTabs) { $0.markOffsetY = listPaddingBottom ?? 0 }
             content
         }
     }
@@ -278,7 +280,7 @@ public struct WerewolfTabsTrigger: View {
 
     public var body: some View {
         Toggle(isOn: Binding(get: { checked }, set: { _ in selection.select(value) })) {
-            WerewolfTabsTriggerRendering(fullWidth: selection.fullWidth, selected: checked, size: selection.size, variant: selection.variant, icon: icon, label: label, isFocused: isFocused, onToggle: { selection.select(value) }, markNamespace: selection.markNamespace)
+            WerewolfTabsTriggerRendering(fullWidth: selection.fullWidth, selected: checked, size: selection.size, variant: selection.variant, icon: icon, label: label, isFocused: isFocused, onToggle: { selection.select(value) }, markNamespace: selection.markNamespace, markOffsetY: selection.markOffsetY)
         }
         .toggleStyle(WerewolfTabsTriggerToggleStyle())
         .focused($isFocused)
@@ -304,6 +306,7 @@ private struct WerewolfTabsTriggerRendering: View {
     let isFocused: Bool
     let onToggle: () -> Void
     let markNamespace: Namespace.ID?
+    let markOffsetY: CGFloat
 
     var body: some View {
         HStack(alignment: .center, spacing: triggerGap ?? 0) {
@@ -336,13 +339,14 @@ private struct WerewolfTabsTriggerRendering: View {
                         .applying(markBoxShadow) { $0.werewolfInsetShadow($1, in: markShape, edge: 0) }
                         .applying(markHeight) { $0.frame(height: $1) }
                         .applying(markBoxShadow) { $0.applyingShadows($1) }
+                        .offset(y: markHeight == nil ? 0 : markOffsetY)
                         .applying(markNamespace) { $0.matchedGeometryEffect(id: "mark", in: $1) }
                 }
             }
             .animation(indicatorTransitionTimingFunction.flatMap { easing in indicatorTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: selected)
         }
         .onHover { isHovered = $0 }
-        .werewolfHitArea()
+        .werewolfHitArea(horizontal: true, vertical: false)
         .werewolfToggleTap(isPressed: $isPressed, perform: onToggle)
     }
 

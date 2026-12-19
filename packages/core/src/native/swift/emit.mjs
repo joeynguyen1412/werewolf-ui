@@ -1736,6 +1736,7 @@ function emitBarItemRendering(writer, model, select, dot) {
               writer.line('.applying(labelFontSize) { $0.werewolfFont(.sans, size: $1, weight: labelFontWeight.map(WerewolfFonts.weight(forToken:)) ?? .regular) }');
               writer.line('.applying(badgeColor) { $0.foregroundStyle($1) }');
               writer.line('.applying(badgePaddingInline) { $0.padding(.horizontal, $1) }');
+              writer.line('.frame(minWidth: badgeMinWidth ?? 0, minHeight: badgeMinHeight ?? 0)');
               writer.line('.background(badgeShape.fill(badgeBackgroundColor ?? .clear))');
               writer.line('.offset(x: layoutDirection == .rightToLeft ? -t.spacingXs : t.spacingXs, y: -t.spacingXs)');
               writer.line('.accessibilityHidden(true)');
@@ -1806,6 +1807,9 @@ function emitSelect(source, version) {
   const { select, group, item } = splitSelect(source);
   const groupModel = buildModel(group);
   const itemModel = buildModel(item);
+  const baselineMarkOffset = slidesMark(groupModel) && has(groupModel, 'list', 'padding-bottom') && has(groupModel, 'list', 'border-bottom-width');
+  groupModel.baselineMarkOffset = baselineMarkOffset;
+  itemModel.baselineMarkOffset = baselineMarkOffset;
   const writer = new SwiftWriter();
   writer.line(`// Generated file, must not be edited by hand. Source: components/${source.name}.spec.json (werewolf-ui ${version}).`);
   writer.line('import SwiftUI');
@@ -3576,11 +3580,13 @@ function emitSelectContext(writer, model) {
     writer.line('let select: (String) -> Void');
     for (const prop of inherited) writer.line(`let ${prop}: ${inheritedType(model, prop)}`);
     if (slidesMark(model)) writer.line('let markNamespace: Namespace.ID?');
+    if (model.baselineMarkOffset) writer.line('var markOffsetY: CGFloat');
   });
   writer.blank();
   writer.block(`private struct ${model.typeName}Key: EnvironmentKey {`, () => {
     const defaults = inherited.map(prop => `${prop}: ${inheritedDefault(model, prop)}`);
-    writer.line(`static let defaultValue = ${name}(${['value: nil', 'select: { _ in }', ...defaults, ...(slidesMark(model) ? ['markNamespace: nil'] : [])].join(', ')})`);
+    const markDefaults = [...(slidesMark(model) ? ['markNamespace: nil'] : []), ...(model.baselineMarkOffset ? ['markOffsetY: 0'] : [])];
+    writer.line(`static let defaultValue = ${name}(${['value: nil', 'select: { _ in }', ...defaults, ...markDefaults].join(', ')})`);
   });
   writer.blank();
   writer.block('private extension EnvironmentValues {', () => {
@@ -3669,7 +3675,7 @@ function emitSelectGroupView(writer, model, select) {
     writer.block('public var body: some View {', () => {
       writer.line(`${model.typeName}Rendering(${renderingArguments(model, members).join(', ')})`);
       writer.indent(() => {
-        const inheritedArgs = (model.ir.selectInherited ?? []).map(prop => `, ${prop}: ${prop}`).join('') + (slidesMark(model) ? ', markNamespace: markNamespace' : '');
+        const inheritedArgs = (model.ir.selectInherited ?? []).map(prop => `, ${prop}: ${prop}`).join('') + (slidesMark(model) ? ', markNamespace: markNamespace' : '') + (model.baselineMarkOffset ? ', markOffsetY: 0' : '');
         writer.line(`.environment(\\.${environment}, ${model.typeName}Selection(value: resolved${pascal(select.prop)}, select: select${inheritedArgs}))`);
         writer.line('.accessibilityElement(children: .contain)');
       });
@@ -3732,6 +3738,7 @@ function emitSelectItemView(writer, model, select) {
       if (hasExternalFocus) args.push('isFocused: isFocused');
       args.push(`onToggle: { selection.select(${select.prop}) }`);
       if (slidesMark(model)) args.push('markNamespace: selection.markNamespace');
+      if (model.baselineMarkOffset) args.push('markOffsetY: selection.markOffsetY');
       writer.line(`Toggle(isOn: Binding(get: { checked }, set: { _ in selection.select(${select.prop}) })) {`);
       writer.indent(() => writer.line(`${model.typeName}Rendering(${args.join(', ')})`));
       writer.line('}');
@@ -4583,6 +4590,7 @@ function emitRendering(writer, model) {
     if (model.toggle) {
       writer.line('let onToggle: () -> Void');
       if (slidesMark(model)) writer.line('let markNamespace: Namespace.ID?');
+      if (model.baselineMarkOffset) writer.line('let markOffsetY: CGFloat');
     } else if (model.step) {
       writer.line(`let current: ${model.step.nullable ? 'Double?' : 'Double'}`);
       writer.line('let atMin: Bool');
@@ -4846,7 +4854,13 @@ function partModifiers(model, part, { isShape = false, textOnly = false, filled 
   }
   if (has(model, part, 'padding-block')) apply('padding-block', '$0.padding(.vertical, $1)');
   if (has(model, part, 'padding-top')) apply('padding-top', '$0.padding(.top, $1)');
-  if (has(model, part, 'padding-bottom')) apply('padding-bottom', '$0.padding(.bottom, $1)');
+  if (has(model, part, 'padding-bottom')) {
+    if (model.ir.staticRole === 'item' && model.ir.props?.last && (part === 'body' || part === 'rail')) {
+      out.push(`.applying(last ? nil : ${value(part, 'padding-bottom')}) { $0.padding(.bottom, $1) }`);
+    } else {
+      apply('padding-bottom', '$0.padding(.bottom, $1)');
+    }
+  }
   if (has(model, part, 'width')) {
     if (part === 'icon' && !isShape) out.push(`.applying(${value(part, 'width')}) { $0.font(.system(size: $1)).frame(width: $1) }`);
     else apply('width', model.ir.name === 'switch' && part === 'root' ? '$0.frame(width: $1, alignment: .leading)' : '$0.frame(width: $1)');
@@ -4934,6 +4948,9 @@ function partModifiers(model, part, { isShape = false, textOnly = false, filled 
   }
   if (has(model, part, 'border-bottom-width') && has(model, part, 'border-color')) {
     out.push(`.overlay(alignment: .bottom) { Rectangle().fill(${value(part, 'border-color')} ?? .clear).frame(height: ${value(part, 'border-bottom-width')} ?? 0) }`);
+    if (model.baselineMarkOffset && part === 'list') {
+      out.push(`.transformEnvironment(\\.${selectEnvironment(model)}) { $0.markOffsetY = ${value(part, 'padding-bottom')} ?? 0 }`);
+    }
   }
   if (has(model, part, 'overlay')) {
     out.push(`.werewolfOverlay(${value(part, 'overlay')} ?? .clear, in: ${shape}, active: ${value(part, 'overlay')} != nil)`);
@@ -4998,6 +5015,9 @@ function rootModifiers(model, part) {
   if (joinsButtonGroup(model)) {
     out.push('.applying(buttonGroup?.attached == true ? buttonGroup : nil) { $0.werewolfHitArea(horizontal: $1.isVertical, vertical: !$1.isVertical) }');
     out.push('.applying(buttonGroup?.attached == true ? nil : true) { view, _ in view.werewolfHitArea() }');
+  } else if (model.ir.selectRole === 'item' && model.baselineMarkOffset) {
+    // Vertical 44pt minimum would inflate the enclosing list and separate the mark from the track or baseline.
+    out.push('.werewolfHitArea(horizontal: true, vertical: false)');
   } else if (((model.pressable && model.ir.itemsRole !== 'item') || model.toggle || model.field) && !model.ir.stepInField) {
     out.push('.werewolfHitArea()');
   }
@@ -5155,7 +5175,12 @@ function emitNode(writer, model, node, isRoot, unwrapped = new Set(), stretched 
   if (node.tabular) modifiers.push('.monospacedDigit()');
   if (node.speak) modifiers.push('.accessibilityElement(children: .ignore)', `.accessibilityLabel([${node.speak.join(', ')}].joined(separator: " "))`);
   if (node.accessibilityHidden) modifiers.push('.accessibilityHidden(true)');
-  if (node.slides) modifiers.push('.applying(markNamespace) { $0.matchedGeometryEffect(id: "mark", in: $1) }');
+  if (node.slides) {
+    if (model.baselineMarkOffset && part && has(model, part, 'height')) {
+      modifiers.push(`.offset(y: ${value(part, 'height')} == nil ? 0 : markOffsetY)`);
+    }
+    modifiers.push('.applying(markNamespace) { $0.matchedGeometryEffect(id: "mark", in: $1) }');
+  }
   if (node.initialFocus) modifiers.push('.accessibilityFocused($initialFocus)', '.onAppear { DispatchQueue.main.async { initialFocus = true } }');
   switch (node.kind) {
     case 'box':

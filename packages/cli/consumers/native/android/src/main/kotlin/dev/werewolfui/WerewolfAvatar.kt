@@ -379,6 +379,7 @@ fun WerewolfAvatar(
                     modifier = Modifier
                         .width(iconWidth)
                         .height(iconHeight),
+                    contentAlignment = Alignment.Center,
                 ) {
                     CompositionLocalProvider(LocalWerewolfContentColor provides (iconColor ?: Color.Transparent)) {
                         icon()

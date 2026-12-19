@@ -56,7 +56,7 @@ test('swift: the list passes variant and size to its triggers, which are not tri
   const { swift } = emitted();
   assert.match(swift, /public struct WerewolfTabs<ListContent: View, ContentContent: View>: View|public struct WerewolfTabs<[^>]+>: View \{/);
   assert.match(swift, /public struct WerewolfTabsTrigger: View \{/);
-  assert.match(swift, /WerewolfTabsSelection\(value: resolvedValue, select: select, fullWidth: fullWidth, size: size, variant: variant, markNamespace: markNamespace\)/);
+  assert.match(swift, /WerewolfTabsSelection\(value: resolvedValue, select: select, fullWidth: fullWidth, size: size, variant: variant, markNamespace: markNamespace, markOffsetY: 0\)/);
   assert.match(swift, /size: selection\.size, variant: selection\.variant/);
   const trigger = swift.slice(swift.indexOf('public struct WerewolfTabsTrigger'), swift.indexOf('private struct WerewolfTabsTriggerRendering'));
   assert.doesNotMatch(trigger, /size: WerewolfTabsSize|variant: WerewolfTabsVariant/);

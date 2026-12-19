@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
@@ -44,13 +45,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfContentColor
+import dev.werewolfui.runtime.LocalWerewolfFonts
+import dev.werewolfui.runtime.LocalWerewolfTextStyle
 import dev.werewolfui.runtime.WerewolfEqualRow
+import dev.werewolfui.runtime.WerewolfFontRole
 import dev.werewolfui.runtime.WerewolfMarkSlide
 import dev.werewolfui.runtime.rememberReduceMotion
 import dev.werewolfui.runtime.rememberWerewolfMarkSlide
 import dev.werewolfui.runtime.toCubicBezierEasing
 import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFocusRing
+import dev.werewolfui.runtime.werewolfFontWeight
 import dev.werewolfui.runtime.werewolfInsetShadow
 import dev.werewolfui.runtime.werewolfMarkBounds
 import dev.werewolfui.runtime.werewolfOverlay
@@ -81,6 +86,7 @@ internal class WerewolfTabsSelection(
     val size: WerewolfTabsSize,
     val variant: WerewolfTabsVariant,
     val markSlide: WerewolfMarkSlide?,
+    val markOffsetY: Dp = 0.dp,
 )
 
 internal val LocalWerewolfTabs = staticCompositionLocalOf { WerewolfTabsSelection(null, {}, true, false, WerewolfTabsSize.Md, WerewolfTabsVariant.Underline, null) }
@@ -170,7 +176,7 @@ fun WerewolfTabs(
         WerewolfTabsVariant.Segmented -> null
     }
     val listShape = werewolfCornerShape(listBorderRadius ?: 0.dp)
-    CompositionLocalProvider(LocalWerewolfTabs provides WerewolfTabsSelection(value, onValueChange, enabled, fullWidth, size, variant, rememberWerewolfMarkSlide())) {
+    CompositionLocalProvider(LocalWerewolfTabs provides WerewolfTabsSelection(value, onValueChange, enabled, fullWidth, size, variant, rememberWerewolfMarkSlide(), if (listBorderBottomWidth != null) (listPaddingBottom ?: 0.dp) else 0.dp)) {
         Column(
             modifier = modifier
                 .selectableGroup(),
@@ -185,9 +191,9 @@ fun WerewolfTabs(
                         .werewolfInsetShadow(listInsetShadow, listShape, (listBorderWidth ?: 0.dp))
                         .drawBehind {
                             val edge = (listBorderBottomWidth ?: 0.dp).toPx()
-                            drawRect(color = listBorderColor, topLeft = Offset(0f, this.size.height - edge), size = Size(this.size.width, edge))
+                            if (edge > 0f) drawRect(color = listBorderColor, topLeft = Offset(0f, this.size.height - edge), size = Size(this.size.width, edge))
                         }
-                        .border(listBorderWidth ?: 0.dp, listBorderColor, listShape)
+                        .then(if (listBorderWidth != null) Modifier.border(listBorderWidth, listBorderColor, listShape) else Modifier)
                         .padding(listPadding ?: 0.dp)
                         .padding(bottom = listPaddingBottom ?: 0.dp)
                         .fillMaxWidth(),
@@ -204,9 +210,9 @@ fun WerewolfTabs(
                         .werewolfInsetShadow(listInsetShadow, listShape, (listBorderWidth ?: 0.dp))
                         .drawBehind {
                             val edge = (listBorderBottomWidth ?: 0.dp).toPx()
-                            drawRect(color = listBorderColor, topLeft = Offset(0f, this.size.height - edge), size = Size(this.size.width, edge))
+                            if (edge > 0f) drawRect(color = listBorderColor, topLeft = Offset(0f, this.size.height - edge), size = Size(this.size.width, edge))
                         }
-                        .border(listBorderWidth ?: 0.dp, listBorderColor, listShape)
+                        .then(if (listBorderWidth != null) Modifier.border(listBorderWidth, listBorderColor, listShape) else Modifier)
                         .padding(listPadding ?: 0.dp)
                         .padding(bottom = listPaddingBottom ?: 0.dp),
                     horizontalArrangement = Arrangement.spacedBy(listGap, Alignment.CenterHorizontally),
@@ -571,6 +577,7 @@ fun WerewolfTabsTrigger(
                         .matchParentSize()
                         .werewolfSlidingMark(group.markSlide, value, if (reduced) null else indicatorTransitionDuration, indicatorTransitionTimingFunction.toCubicBezierEasing())
                         .then(if (markHeight != null) Modifier.wrapContentHeight(Alignment.Bottom).height(markHeight) else Modifier)
+                        .then(if (markHeight != null) Modifier.offset(y = group.markOffsetY) else Modifier)
                         .werewolfShadow(markBoxShadow, markShape)
                         .werewolfSeatBackground(markBackgroundColor ?: Color.Transparent, markBackgroundColor == t.colorBackgroundSeatTop, t, markShape)
                         .werewolfInsetShadow(markBoxShadow, markShape),
@@ -594,18 +601,21 @@ fun WerewolfTabsTrigger(
                 horizontalArrangement = Arrangement.spacedBy(triggerGap, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (icon != null) {
-                    Box(
-                        modifier = Modifier
-                            .width(iconWidth)
-                            .height(iconHeight),
-                    ) {
-                        CompositionLocalProvider(LocalWerewolfContentColor provides iconColor) {
-                            icon()
+                CompositionLocalProvider(LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(fontFamily = LocalWerewolfFonts.current.resolve(when (triggerFontFamily) { t.fontFamilySans -> WerewolfFontRole.Sans; else -> WerewolfFontRole.Mono }), fontSize = triggerFontSize, fontWeight = werewolfFontWeight(triggerFontWeight))) {
+                    if (icon != null) {
+                        Box(
+                            modifier = Modifier
+                                .width(iconWidth)
+                                .height(iconHeight),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            CompositionLocalProvider(LocalWerewolfContentColor provides iconColor) {
+                                icon()
+                            }
                         }
                     }
+                    label?.invoke()
                 }
-                label?.invoke()
             }
         }
     }
