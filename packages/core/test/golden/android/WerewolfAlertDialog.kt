@@ -9,7 +9,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -115,7 +117,8 @@ fun WerewolfAlertDialog(
                     .background(contentBackgroundColor, contentShape)
                     .werewolfInsetShadow(contentBoxShadow, contentShape, contentBorderWidth)
                     .border(contentBorderWidth, contentBorderColor, contentShape)
-                    .padding(contentPadding),
+                    .padding(contentPadding)
+                    .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(contentGap, Alignment.CenterVertically),
                 horizontalAlignment = Alignment.Start,
             ) {

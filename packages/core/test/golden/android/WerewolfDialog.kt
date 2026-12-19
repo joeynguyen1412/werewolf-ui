@@ -128,7 +128,7 @@ fun WerewolfDialog(
                     }
                 }
                 if (content != null) {
-                    Box(modifier = Modifier.fillMaxWidth()) {
+                    Box(modifier = Modifier.fillMaxWidth().weight(1f, fill = false)) {
                         content?.invoke()
                     }
                 }

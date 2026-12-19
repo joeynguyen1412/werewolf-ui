@@ -260,6 +260,17 @@ extension EnvironmentValues {
     }
 }
 
+private struct WerewolfDialogScrollBehavior: ViewModifier {
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if #available(iOS 16.4, *) {
+            content.scrollBounceBehavior(.basedOnSize)
+        } else {
+            content
+        }
+    }
+}
+
 private struct WerewolfDialogLayer: View {
     @Environment(\.werewolfTheme) private var theme
     @State private var appeared = false
@@ -283,19 +294,33 @@ private struct WerewolfDialogLayer: View {
                 .accessibilityHidden(!entry.dismissOnScrim)
                 .accessibilityLabel(entry.dismissLabel)
                 .accessibilityAddTraits(.isButton)
-            ViewThatFits(in: .vertical) {
-                live.view
+            GeometryReader { proxy in
                 ScrollView(.vertical) {
                     live.view
+                        .background(
+                            Color.clear
+                                .contentShape(Rectangle())
+                                .onTapGesture {}
+                                .accessibilityHidden(true)
+                        )
+                        .frame(maxWidth: theme.sizePanelLg)
+                        .padding(theme.spacingLg)
+                        .frame(width: proxy.size.width)
+                        .frame(minHeight: proxy.size.height, alignment: .center)
+                        .background(
+                            Color.clear
+                                .contentShape(Rectangle())
+                                .onTapGesture { if entry.dismissOnScrim { entry.dismiss() } }
+                                .accessibilityHidden(true)
+                        )
                 }
+                .modifier(WerewolfDialogScrollBehavior())
+                .modifier(WerewolfLayerAppearance(surface: .dialog, shown: shown))
+                .accessibilityElement(children: .contain)
+                .accessibilityLabel(live.title)
+                .accessibilityAddTraits(.isModal)
+                .accessibilityAction(.escape) { entry.dismiss() }
             }
-            .frame(maxWidth: theme.sizePanelLg)
-            .padding(theme.spacingLg)
-            .modifier(WerewolfLayerAppearance(surface: .dialog, shown: shown))
-            .accessibilityElement(children: .contain)
-            .accessibilityLabel(live.title)
-            .accessibilityAddTraits(.isModal)
-            .accessibilityAction(.escape) { entry.dismiss() }
         }
         .onAppear { appeared = true }
     }
