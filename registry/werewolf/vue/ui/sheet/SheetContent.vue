@@ -82,8 +82,6 @@ const Footer = () => parts().footer
       @pointercancel="swipe.onPointerEnd"
     >
       <div v-if="showHandle()" data-slot="sheet-handle-row" :class="cn('shrink-0', sheetHandleRowClassName)">
-        <!-- With two detents the handle acts like an adjustable system grabber: tapping or pressing Arrow/Enter/Space
-             toggles resting and expanded. Closing goes through the corner Close button, Escape or the scrim. -->
         <div
           v-if="swipe.canExpand.value"
           data-slot="sheet-handle"

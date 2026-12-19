@@ -627,8 +627,6 @@ function SheetContent({
         {showHandle && (
           <div data-slot="sheet-handle-row" className={cn("shrink-0", sheetHandleRowClassName)}>
             {swipe.canExpand ? (
-              // With two detents the handle acts like an adjustable system grabber: tapping or pressing Arrow/Enter/Space
-              // toggles resting and expanded. Closing goes through the corner Close button, Escape or the scrim.
               <div
                 data-slot="sheet-handle"
                 role="slider"

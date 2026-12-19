@@ -517,7 +517,6 @@ public struct WerewolfLayerHost<Content: View>: View {
             WerewolfToastStack(toaster: toaster, bottomInset: resolvedBottomInset)
                 .zIndex(Double(WerewolfLayerOrder.toast))
         }
-        // Resolve tooltip bounds through anchorPreference so placement is exact on the first frame.
         .overlayPreferenceValue(WerewolfTooltipAnchorKey.self) { anchors in
             GeometryReader { proxy in
                 if let tip = center.tooltip, let anchor = anchors[tip.id] {
