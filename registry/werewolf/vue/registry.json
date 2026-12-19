@@ -485,6 +485,59 @@
       ]
     },
     {
+      "name": "copy-button",
+      "type": "registry:ui",
+      "title": "CopyButton",
+      "description": "Copies a text value to the clipboard with an in-place icon cross-fade and polite status announcement. Variants: ghost, secondary, soft. Sizes: sm, md, lg, xl. iconOnly by default with label, copiedLabel, timeout and onCopy.",
+      "categories": [
+        "Actions"
+      ],
+      "dependencies": [
+        "@tabler/icons-vue@^3.60.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/vue/ui/copy-button/CopyButton.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/copy-button/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "data-trend",
+      "type": "registry:ui",
+      "title": "DataTrend",
+      "description": "A metric block with a label, current value and change. An optional metric icon and comparison text provide context. Trend sets the tone automatically: up is success, down is danger and flat is neutral. Sizes: sm, md, lg.",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [
+        "@tabler/icons-vue@^3.60.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/vue/ui/data-trend/DataTrend.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/data-trend/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "dialog",
       "type": "registry:ui",
       "title": "Dialog",
@@ -610,6 +663,31 @@
         },
         {
           "path": "registry/werewolf/vue/ui/field/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "group-avatar",
+      "type": "registry:ui",
+      "title": "GroupAvatar",
+      "description": "One circle for a group, split into tiles instead of stacked: two halves, a half and two quarters, or four quarters with +N. Sizes: sm, md, lg.",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/avatar"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/vue/ui/group-avatar/GroupAvatar.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/group-avatar/index.ts",
           "type": "registry:ui"
         }
       ]
@@ -772,6 +850,36 @@
         },
         {
           "path": "registry/werewolf/vue/ui/link/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "metadata",
+      "type": "registry:ui",
+      "title": "Metadata",
+      "description": "Read-only label and value pairs in a description list: <MetadataItem label=\"Owner\">. The value is a slot for text or any component; leadingIcon puts an icon before the label. Orientations: horizontal, vertical.",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/vue/ui/metadata/Metadata.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/metadata/MetadataItem.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/metadata/index.ts",
           "type": "registry:ui"
         }
       ]

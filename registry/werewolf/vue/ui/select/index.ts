@@ -1,4 +1,5 @@
 import type { HTMLAttributes } from "vue"
+import type { SelectContentProps as PrimitiveContentProps } from "reka-ui"
 import { cva } from "class-variance-authority"
 
 import {
@@ -118,7 +119,8 @@ export interface SelectValueProps {
 }
 
 export interface SelectContentProps {
-  position?: "item-aligned" | "popper"
+  /** Over the trigger with the current option aligned to it (the default), or below it like a popover. */
+  position?: PrimitiveContentProps["position"]
   side?: "top" | "right" | "bottom" | "left"
   align?: "start" | "center" | "end"
   sideOffset?: number

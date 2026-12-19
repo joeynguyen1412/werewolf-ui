@@ -6,7 +6,7 @@ import { cn } from "@/registry/werewolf/lib/utils"
 import { selectContentClassName, selectScrollButtonClassName, type SelectContentProps } from "."
 
 // The list opens over the trigger with the current option aligned to it, at least as wide as the trigger.
-const { position = "item-aligned", side, align, sideOffset, class: className } = defineProps<SelectContentProps>()
+const { position, side, align, sideOffset, class: className } = defineProps<SelectContentProps>()
 </script>
 
 <template>
