@@ -5,6 +5,8 @@ import { IconX } from "@tabler/icons-vue"
 import { cn } from "@/registry/werewolf/lib/utils"
 import { dialogCloseClassName, dialogContentVariants, dialogOverlayClassName, type DialogContentProps } from "."
 
+// Attributes (aria-describedby, focus and dismiss handlers) go on the panel, not on the portal around it.
+defineOptions({ inheritAttrs: false })
 const { size = "md", showCloseButton = true, overlayClass, dismissible = true, closeLabel = "Close", class: className } = defineProps<DialogContentProps>()
 
 function onInteractOutside(event: Event) {
@@ -16,6 +18,7 @@ function onInteractOutside(event: Event) {
   <DialogPortal>
     <DialogOverlay data-slot="dialog-overlay" :class="cn(dialogOverlayClassName, overlayClass)" />
     <DialogContent
+      v-bind="$attrs"
       data-slot="dialog-content"
       :data-size="size"
       :data-dismissible="dismissible ? undefined : 'false'"
