@@ -123,6 +123,10 @@
     "FieldError",
     "FieldLabel"
   ],
+  "file-upload": [
+    "FileUpload",
+    "FileUploadRow"
+  ],
   "group-avatar": [
     "GroupAvatar"
   ],
@@ -243,6 +247,10 @@
     "SliderGroup",
     "SliderThumb"
   ],
+  "sortable-list": [
+    "SortableList",
+    "SortableListItem"
+  ],
   "spinner": [
     "Spinner"
   ],
@@ -278,6 +286,10 @@
   ],
   "textarea": [
     "Textarea"
+  ],
+  "time-picker": [
+    "TimePicker",
+    "TimePickerColumn"
   ],
   "timeline": [
     "Timeline",
