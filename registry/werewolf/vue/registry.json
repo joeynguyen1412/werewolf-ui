@@ -1522,6 +1522,34 @@
       ]
     },
     {
+      "name": "timeline",
+      "type": "registry:ui",
+      "title": "Timeline",
+      "description": "An ordered list of events with dot, icon or avatar markers colored by status, a connector line, title, time, description and content; vertical or horizontal. Sizes: sm, md, lg. Marker status: default, success, warning, danger, info.",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/vue/ui/timeline/Timeline.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/timeline/TimelineItem.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/timeline/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "toggle",
       "type": "registry:ui",
       "title": "Toggle",
