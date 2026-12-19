@@ -53,7 +53,7 @@ Shipped, pending and planned state lives in [docs/STATUS.md](docs/STATUS.md). If
 | `registry.json`, `registry/werewolf/` | Registry source: `lib/utils.ts` (`cn`), `ui/<name>.tsx` |
 | `registry/werewolf/ui/<name>.tsx`, `registry/werewolf/lib/`, `components/<name>.spec.json` | One component and one draft spec per registry component, with EN and VI docs and tests. Per-component details: [docs/STATUS.md](docs/STATUS.md) |
 | `apps/docs/` | Next.js docs (`/components/<name>`, `/tokens`), serves the registry at `/r/<name>.json`, registry and spec tests |
-| `apps/docs/app/[lang]/(library)/components/component-doc.tsx`, `apps/docs/lib/native-page.ts`, `apps/docs/lib/native-nav.ts` | Component page platform mode for components with native support: platform bar, native preview and code, platform support table, native examples |
+| `apps/docs/app/[lang]/(library)/components/component-doc.tsx`, `apps/docs/lib/frameworks.ts`, `apps/docs/lib/native-page.ts`, `apps/docs/lib/native-nav.ts` | Component pages: every demo is a Preview tab that renders React and a Code tab with a framework switch (React, then SwiftUI and Compose for native components; a new web framework is one entry in `lib/frameworks.ts` plus its code). The framework picked in any Code tab drives every cell, Install and Accessibility, and is kept for the next page. Platform support table, native examples |
 | `apps/docs/lib/docs/` | Written docs pages as data (EN and VI). `release.ts` holds the published CLI version and its packed catalog; update it in the PR that publishes a new version |
 
 ## Commands

@@ -98,11 +98,9 @@ describe.each(specs.map((s) => [s.name, s] as const))("%s page", (_name, spec) =
       const tabs = [...row.matchAll(/<button[^>]*role="tab"[^>]*>([^<]*)<\/button>/g)].map((m) => m[1])
       expect(tabs, id).toEqual(["Preview", "Code"])
       expect(row, id).toContain("Copy</button>")
-      // The cell root, two divs above the tab list (row div in between), clips the sunken code panel
-      // to the rounded corners.
-      const rowStart = markup.slice(0, start).lastIndexOf("<div")
-      const cellStart = markup.slice(0, rowStart).lastIndexOf("<div")
-      expect(markup.slice(cellStart, rowStart), id).toContain("overflow-hidden")
+      // The cell root, the tabs root above the tab list, clips the sunken code panel to the rounded corners.
+      const cellStart = markup.slice(0, start).lastIndexOf('data-slot="tabs"')
+      expect(markup.slice(cellStart, markup.indexOf(">", cellStart)), id).toContain("overflow-hidden")
     }
   })
 
