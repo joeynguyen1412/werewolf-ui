@@ -285,22 +285,25 @@ extension WerewolfComponentSnapshotTests {
     }
 
     func testSheet() {
-        assertWerewolfSnapshot {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 8) {
-                    WerewolfButton(variant: .secondary, action: {}) { Text("Small") }
-                    WerewolfButton(variant: .secondary, action: {}) { Text("Medium") }
-                    WerewolfButton(variant: .secondary, action: {}) { Text("Large") }
+        assertWerewolfSnapshot(fixedHeight: 600, inWindow: true, settleDuration: 0.7) {
+            AutoPresentedHost { presented in
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(spacing: 8) {
+                        WerewolfButton(variant: .secondary, action: {}) { Text("Small") }
+                        WerewolfButton(variant: .secondary, action: {}) { Text("Medium") }
+                        WerewolfButton(variant: .secondary, action: {}) { Text("Large") }
+                    }
+                    WerewolfSheet(
+                        isPresented: presented,
+                        title: "Edit project",
+                        description: AnyView(Text("Changes are visible to everyone on your team.")),
+                        footer: AnyView(WerewolfButton(fullWidth: true, action: {}) { Text("Save") }),
+                        size: .md
+                    ) {
+                        WerewolfInput(value: "Werewolf", onValueChange: { _ in })
+                    }
                 }
-                WerewolfSheet(
-                    isPresented: .constant(false),
-                    title: "Edit project",
-                    description: AnyView(Text("Changes are visible to everyone on your team.")),
-                    footer: AnyView(WerewolfButton(action: {}) { Text("Save") }),
-                    size: .md
-                ) {
-                    WerewolfInput(value: "Werewolf", onValueChange: { _ in })
-                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             }
         }
     }
