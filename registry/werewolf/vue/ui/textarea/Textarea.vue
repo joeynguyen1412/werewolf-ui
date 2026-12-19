@@ -29,6 +29,7 @@ const {
   countLabel = defaultCountLabel,
   disabled,
   ariaDescribedby,
+  ariaInvalid,
   class: className,
 } = defineProps<TextareaProps>()
 const emit = defineEmits<{ "update:modelValue": [value: string]; "update:value": [value: string] }>()
@@ -70,7 +71,7 @@ const fieldBindings = computed(() => ({
   maxlength,
   value: current.value,
   disabled,
-  "aria-invalid": invalid || undefined,
+  "aria-invalid": invalid || ariaInvalid || undefined,
 }))
 </script>
 
