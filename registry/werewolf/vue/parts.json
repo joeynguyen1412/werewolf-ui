@@ -215,6 +215,16 @@
     "Metadata",
     "MetadataItem"
   ],
+  "navbar": [
+    "Navbar",
+    "NavbarActions",
+    "NavbarBrand",
+    "NavbarIndicatorList",
+    "NavbarLink",
+    "NavbarLinks",
+    "NavbarMenu",
+    "NavbarProvide"
+  ],
   "number-input": [
     "NumberInput"
   ],
