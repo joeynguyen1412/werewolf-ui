@@ -32,6 +32,10 @@
   "badge": [
     "Badge"
   ],
+  "bottom-nav": [
+    "BottomNav",
+    "BottomNavItem"
+  ],
   "breadcrumb": [
     "Breadcrumb",
     "BreadcrumbEllipsis",
@@ -72,6 +76,10 @@
     "Collapsible",
     "CollapsibleContent",
     "CollapsibleTrigger"
+  ],
+  "conversation-list": [
+    "ConversationList",
+    "ConversationListItem"
   ],
   "copy-button": [
     "CopyButton"
@@ -133,6 +141,9 @@
   ],
   "logo": [
     "Logo"
+  ],
+  "message-bubble": [
+    "MessageBubble"
   ],
   "metadata": [
     "Metadata",
@@ -207,6 +218,10 @@
   "spinner": [
     "Spinner"
   ],
+  "stepper": [
+    "Stepper",
+    "StepperContent"
+  ],
   "switch": [
     "Switch"
   ],
@@ -245,6 +260,9 @@
   ],
   "token": [
     "Token"
+  ],
+  "tokenizer": [
+    "Tokenizer"
   ],
   "tool-call": [
     "ToolCall"
