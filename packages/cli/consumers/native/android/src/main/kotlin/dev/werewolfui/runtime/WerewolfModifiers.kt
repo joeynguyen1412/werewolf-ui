@@ -421,7 +421,7 @@ fun Modifier.werewolfBarInsets(): Modifier {
     val theme = LocalWerewolf.current
     return this
         .windowInsetsPadding(WindowInsets.navigationBars)
-        .padding(horizontal = theme.spacingLg)
+        .padding(horizontal = theme.spacingMd)
 }
 
 @Composable

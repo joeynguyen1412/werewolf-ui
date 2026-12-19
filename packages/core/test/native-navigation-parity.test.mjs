@@ -20,12 +20,16 @@ function emit(name) {
   };
 }
 
-test('BottomNav spans phones with spacing-lg margins and caps at size-panel-lg on tablets', () => {
+test('BottomNav spans phones with spacing-md margins and caps at size-panel-lg on web and native', () => {
   const iosModifiers = readRuntime('ios', 'WerewolfModifiers.swift');
   const androidModifiers = readRuntime('android', 'WerewolfModifiers.kt');
+  const webBottomNav = readFileSync(new URL('../../../registry/werewolf/ui/bottom-nav.tsx', import.meta.url), 'utf8');
 
-  assert.match(iosModifiers, /struct WerewolfBarWidthModifier[\s\S]*?\.frame\(maxWidth: theme\.sizePanelLg\)\n\s+\.padding\(\.horizontal, theme\.spacingLg\)\n\s+\.frame\(maxWidth: \.infinity\)/);
-  assert.match(androidModifiers, /fun Modifier\.werewolfBarInsets\(\): Modifier[\s\S]*?\.padding\(horizontal = theme\.spacingLg\)/);
+  assert.match(webBottomNav, /calc\(var\(--spacing-md\)\+var\(--spacing-safe-left\)\)/);
+  assert.match(webBottomNav, /calc\(var\(--spacing-md\)\+var\(--spacing-safe-right\)\)/);
+  assert.match(webBottomNav, /max-w-panel-lg/);
+  assert.match(iosModifiers, /struct WerewolfBarWidthModifier[\s\S]*?\.frame\(maxWidth: theme\.sizePanelLg\)\n\s+\.padding\(\.horizontal, theme\.spacingMd\)\n\s+\.frame\(maxWidth: \.infinity\)/);
+  assert.match(androidModifiers, /fun Modifier\.werewolfBarInsets\(\): Modifier[\s\S]*?\.padding\(horizontal = theme\.spacingMd\)/);
   assert.match(androidModifiers, /fun Modifier\.werewolfBarWidth\(\): Modifier[\s\S]*?widthIn\(max = theme\.sizePanelLg\)\.fillMaxWidth\(\)/);
 });
 
