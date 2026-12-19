@@ -1,0 +1,77 @@
+import type * as React from "react"
+import { renderToStaticMarkup } from "react-dom/server"
+import { createSSRApp, h, type Component } from "vue"
+import { renderToString } from "vue/server-renderer"
+import { expect } from "vitest"
+
+export type Slots = Record<string, () => unknown>
+
+/** The markup a Vue component renders on the server, with the props and slots given. */
+export async function vueHtml(component: Component, props: Record<string, unknown> = {}, slots: Slots = {}) {
+  const app = createSSRApp({ render: () => h(component, props, slots) })
+  return renderToString(app)
+}
+
+export const reactHtml = (node: React.ReactElement) => renderToStaticMarkup(node)
+
+export function dom(html: string) {
+  const host = document.createElement("div")
+  host.innerHTML = html
+  return host
+}
+
+// Attributes that both renderings must share. Ids and the attributes that point at them differ by design (each
+// framework makes its own ids), so they are checked by what they point at, not by value.
+const KEPT = /^(?:role|aria-(?!labelledby$|describedby$|controls$|owns$|activedescendant$)[\w-]+|data-(?!v-|allow-mismatch|grace-area-trigger)[\w-]+|type|disabled|tabindex|href|dir)$/
+const FALSE_DEFAULTS = new Set(["aria-required", "aria-invalid", "aria-disabled", "aria-readonly", "aria-busy"])
+const POINTERS = ["aria-labelledby", "aria-describedby", "aria-controls"]
+
+export type SlotShape = { slot: string; tag: string; classes: string[]; attrs: Record<string, string>; points: Record<string, string> }
+
+/** Every element with a data-slot, in document order: its tag, its classes and the attributes in KEPT. */
+export function shape(html: string, options: { ignore?: RegExp } = {}): SlotShape[] {
+  const host = dom(html)
+  return [...host.querySelectorAll<HTMLElement>("[data-slot]")].map((el) => ({
+    slot: el.dataset.slot!,
+    tag: el.tagName.toLowerCase(),
+    classes: [...el.classList].sort(),
+    attrs: Object.fromEntries(
+      [...el.attributes]
+        .filter((a) => KEPT.test(a.name) && !options.ignore?.test(a.name))
+        // "false" is the default of these states, so writing it out means the same as leaving it out.
+        .filter((a) => !(FALSE_DEFAULTS.has(a.name) && a.value === "false"))
+        // aria-disabled next to the native disabled attribute repeats it.
+        .filter((a) => !(a.name === "aria-disabled" && a.value === "true" && el.hasAttribute("disabled")))
+        .map((a) => [a.name, a.value] as const)
+        .sort(([a], [b]) => a.localeCompare(b)),
+    ),
+    // An id reference is kept as the data-slot of the element it names.
+    points: Object.fromEntries(
+      POINTERS.filter((name) => el.hasAttribute(name)).map((name) => [
+        name,
+        el
+          .getAttribute(name)!
+          .split(/\s+/)
+          .map((id) => host.querySelector<HTMLElement>(`[id="${id}"]`)?.dataset.slot ?? `missing:${id}`)
+          .join(" "),
+      ]),
+    ),
+  }))
+}
+
+export const text = (html: string) => dom(html).textContent!.replace(/\s+/g, " ").trim()
+
+/** The Vue component draws the same data-slot elements, classes, ARIA and text as the React one. */
+export async function expectParity(
+  react: React.ReactElement,
+  vue: Component,
+  props: Record<string, unknown> = {},
+  slots: Slots = {},
+  options: { ignore?: RegExp } = {},
+) {
+  const a = reactHtml(react)
+  const b = await vueHtml(vue, props, slots)
+  expect(shape(b, options), `Vue markup:\n${b}\nReact markup:\n${a}`).toEqual(shape(a, options))
+  expect(text(b)).toBe(text(a))
+  return { react: a, vue: b }
+}
