@@ -61,7 +61,7 @@ struct WerewolfBreadcrumbControl: View {
                     if isCurrent || item.onPress == nil {
                         Text(item.label)
                             .werewolfFont(.sans, size: t.fontSizeSm, weight: WerewolfFonts.weight(forToken: t.fontWeightRegular))
-                            .foregroundStyle(t.colorTextPrimary)
+                            .foregroundStyle(isCurrent ? t.colorTextPrimary : t.colorTextSecondary)
                             .accessibilityAddTraits(isCurrent ? .isHeader : [])
                     } else if let action = item.onPress {
                         Button(action: action) {
@@ -82,7 +82,9 @@ struct WerewolfBreadcrumbControl: View {
                             }
                         }
                     } label: {
-                        Image(systemName: "ellipsis")
+                        werewolfIcons.ellipsis
+                            .resizable()
+                            .scaledToFit()
                             .frame(width: t.sizeIconMd, height: t.sizeIconMd)
                             .foregroundStyle(t.colorIconSecondary)
                             .werewolfHitArea()

@@ -179,7 +179,7 @@ private struct WerewolfTimelineItemRendering<TitleContent: View>: View {
                         .frame(maxHeight: .infinity)
                 }
             }
-            .applying(railPaddingBottom) { $0.padding(.bottom, $1) }
+            .applying(last ? nil : railPaddingBottom) { $0.padding(.bottom, $1) }
             .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .center, spacing: headerGap ?? 0) {
@@ -202,7 +202,7 @@ private struct WerewolfTimelineItemRendering<TitleContent: View>: View {
                     content
                 }
             }
-            .applying(bodyPaddingBottom) { $0.padding(.bottom, $1) }
+            .applying(last ? nil : bodyPaddingBottom) { $0.padding(.bottom, $1) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .fixedSize(horizontal: false, vertical: true)

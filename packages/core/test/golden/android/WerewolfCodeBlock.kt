@@ -205,7 +205,7 @@ fun WerewolfCodeBlock(
         modifier = modifier
             .fillMaxWidth()
             .background(rootBackgroundColor ?: Color.Transparent, rootShape)
-            .border(rootBorderWidth ?: 0.dp, rootBorderColor ?: Color.Transparent, rootShape),
+            .then(if (rootBorderWidth != null) Modifier.border(rootBorderWidth, rootBorderColor ?: Color.Transparent, rootShape) else Modifier),
     ) {
         if (hasHeader) {
             Row(

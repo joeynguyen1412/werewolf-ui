@@ -285,7 +285,7 @@ private struct WerewolfBarWidthModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .frame(maxWidth: theme.sizePanelSm)
+            .frame(maxWidth: theme.sizePanelLg)
             .padding(.horizontal, theme.spacingMd)
             .frame(maxWidth: .infinity)
     }

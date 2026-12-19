@@ -183,7 +183,7 @@ test('the indicator slides over durationSeat and is dropped under reduce motion'
   assert.match(swift, /indicatorTransitionDuration\.flatMap \{ motion\.animation\(easing, duration: \$0\) \}/);
   assert.match(swift, /return t\.durationSeat/);
   assert.match(swiftModifiers, /reduced \? nil : \.timingCurve/);
-  assert.match(kotlin.content, /animationSpec = if \(reduced\) snap\(\) else tween\(durationMillis = indicatorTransitionDuration, easing = indicatorTransitionTimingFunction\.toCubicBezierEasing\(\)\)/);
+  assert.match(kotlin.content, /animationSpec = if \(reduced \|\| !placed\) snap\(\) else tween\(durationMillis = indicatorTransitionDuration, easing = indicatorTransitionTimingFunction\.toCubicBezierEasing\(\)\)/);
   assert.match(kotlin.content, /val indicatorTransitionDuration = t\.durationSeatMs/);
 });
 

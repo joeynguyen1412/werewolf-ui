@@ -337,6 +337,7 @@ fun WerewolfBadge(
                     modifier = Modifier
                         .width(iconWidth)
                         .height(iconHeight),
+                    contentAlignment = Alignment.Center,
                 ) {
                     CompositionLocalProvider(LocalWerewolfContentColor provides iconColor) {
                         icon()

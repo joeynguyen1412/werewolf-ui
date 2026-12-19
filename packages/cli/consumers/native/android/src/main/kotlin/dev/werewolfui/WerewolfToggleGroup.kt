@@ -52,6 +52,7 @@ import dev.werewolfui.runtime.rememberWerewolfMarkSlide
 import dev.werewolfui.runtime.toCubicBezierEasing
 import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFocusRing
+import dev.werewolfui.runtime.werewolfFontWeight
 import dev.werewolfui.runtime.werewolfInsetShadow
 import dev.werewolfui.runtime.werewolfMarkBounds
 import dev.werewolfui.runtime.werewolfOverlay
@@ -552,25 +553,28 @@ fun WerewolfToggleGroupItem(
                 horizontalArrangement = Arrangement.spacedBy(rootGap, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (icon != null) {
-                    Box(
-                        modifier = Modifier
-                            .width(iconWidth)
-                            .height(iconHeight),
-                    ) {
+                CompositionLocalProvider(LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(fontFamily = LocalWerewolfFonts.current.resolve(when (rootFontFamily) { t.fontFamilySans -> WerewolfFontRole.Sans; else -> WerewolfFontRole.Mono }), fontSize = rootFontSize, fontWeight = werewolfFontWeight(rootFontWeight))) {
+                    if (icon != null) {
+                        Box(
+                            modifier = Modifier
+                                .width(iconWidth)
+                                .height(iconHeight),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            CompositionLocalProvider(LocalWerewolfContentColor provides animatedIconColor) {
+                                icon()
+                            }
+                        }
+                    }
+                    if (iconOnly) {
                         CompositionLocalProvider(LocalWerewolfContentColor provides animatedIconColor) {
-                            icon()
+                            Box(modifier = Modifier.size(width = iconWidth, height = iconHeight), contentAlignment = Alignment.Center) {
+                                label?.invoke()
+                            }
                         }
+                    } else {
+                        label?.invoke()
                     }
-                }
-                if (iconOnly) {
-                    CompositionLocalProvider(LocalWerewolfContentColor provides animatedIconColor) {
-                        Box(modifier = Modifier.size(width = iconWidth, height = iconHeight), contentAlignment = Alignment.Center) {
-                            label?.invoke()
-                        }
-                    }
-                } else {
-                    label?.invoke()
                 }
             }
         }

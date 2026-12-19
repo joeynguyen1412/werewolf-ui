@@ -427,7 +427,7 @@ fun Modifier.werewolfBarInsets(): Modifier {
 @Composable
 fun Modifier.werewolfBarWidth(): Modifier {
     val theme = LocalWerewolf.current
-    return this.widthIn(max = theme.sizePanelSm).fillMaxWidth()
+    return this.widthIn(max = theme.sizePanelLg).fillMaxWidth()
 }
 
 @Composable

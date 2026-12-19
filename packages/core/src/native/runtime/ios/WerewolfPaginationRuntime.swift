@@ -1,14 +1,6 @@
 // Werewolf native runtime. Hand-written, independent of the seed.
 import SwiftUI
 
-private extension View {
-    func werewolfPaginationShadow(_ layers: [WerewolfShadowLayer]) -> some View {
-        layers.reduce(AnyView(self)) { view, layer in
-            AnyView(view.shadow(color: layer.color, radius: layer.blur / 2, x: layer.x, y: layer.y))
-        }
-    }
-}
-
 struct WerewolfPaginationControl: View {
     @Environment(\.werewolfTheme) private var t
     @Environment(\.werewolfIcons) private var werewolfIcons
@@ -65,6 +57,7 @@ struct WerewolfPaginationControl: View {
     }
 
     var body: some View {
+        let shape = WerewolfRoundedRectangle(cornerRadius: t.radiusElement, theme: t)
         WerewolfFlowLayout(spacing: t.spacingXs) {
             Button {
                 if canGoPrevious {
@@ -85,7 +78,7 @@ struct WerewolfPaginationControl: View {
                 .frame(minWidth: t.sizeElementSm, minHeight: t.sizeElementSm)
                 .background(
                     canGoPrevious ? Color.clear : t.colorBackgroundDisabled,
-                    in: RoundedRectangle(cornerRadius: t.radiusElement, style: .continuous)
+                    in: shape
                 )
             }
             .buttonStyle(.plain)
@@ -107,12 +100,9 @@ struct WerewolfPaginationControl: View {
                             .padding(.horizontal, t.spacingSm)
                             .padding(.vertical, t.spacing2xs)
                             .frame(minWidth: t.sizeElementSm, minHeight: t.sizeElementSm)
-                            .werewolfInsetShadow(isCurrent ? t.shadowSeat : [], in: RoundedRectangle(cornerRadius: t.radiusElement, style: .continuous))
-                            .background(
-                                isCurrent ? t.colorBackgroundSeatTop : Color.clear,
-                                in: RoundedRectangle(cornerRadius: t.radiusElement, style: .continuous)
-                            )
-                            .werewolfPaginationShadow(isCurrent ? t.shadowSeat : [])
+                            .werewolfInsetShadow(isCurrent ? t.shadowSeat : [], in: shape)
+                            .werewolfSeatBackground(shape, color: isCurrent ? t.colorBackgroundSeatTop : .clear, seated: isCurrent, theme: t)
+                            .werewolfOuterShadows(isCurrent ? t.shadowSeat : nil)
                     }
                     .buttonStyle(.plain)
                     .werewolfHitArea()
@@ -148,7 +138,7 @@ struct WerewolfPaginationControl: View {
                 .frame(minWidth: t.sizeElementSm, minHeight: t.sizeElementSm)
                 .background(
                     canGoNext ? Color.clear : t.colorBackgroundDisabled,
-                    in: RoundedRectangle(cornerRadius: t.radiusElement, style: .continuous)
+                    in: shape
                 )
             }
             .buttonStyle(.plain)

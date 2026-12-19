@@ -197,7 +197,7 @@
           "part": "column",
           "kind": "box",
           "axis": "vertical",
-          "align": "stretch",
+          "align": "start",
           "when": "orientation=vertical",
           "children": [
             {
@@ -338,6 +338,7 @@
           "kind": "box",
           "axis": "horizontal",
           "align": "start",
+          "justify": "start",
           "when": "orientation=vertical",
           "children": [
             {

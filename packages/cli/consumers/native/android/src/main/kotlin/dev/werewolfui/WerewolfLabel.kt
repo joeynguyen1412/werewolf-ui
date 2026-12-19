@@ -185,6 +185,7 @@ fun WerewolfLabel(
                         .width(iconWidth)
                         .height(iconHeight)
                         .clearAndSetSemantics {},
+                    contentAlignment = Alignment.Center,
                 ) {
                     CompositionLocalProvider(LocalWerewolfContentColor provides iconColor) {
                         leadingIcon()

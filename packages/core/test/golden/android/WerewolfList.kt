@@ -147,7 +147,7 @@ fun WerewolfList(
                     }
                     .background(rootBackgroundColor ?: Color.Transparent, rootShape)
                     .clip(rootShape)
-                    .border(rootBorderWidth ?: 0.dp, rootBorderColor ?: Color.Transparent, rootShape),
+                    .then(if (rootBorderWidth != null) Modifier.border(rootBorderWidth, rootBorderColor ?: Color.Transparent, rootShape) else Modifier),
                 verticalArrangement = Arrangement.spacedBy((rootGap ?: 0.dp), Alignment.CenterVertically),
                 horizontalAlignment = Alignment.Start,
             ) {
@@ -463,7 +463,7 @@ fun WerewolfListItem(
                         .werewolfShadow(listItemBoxShadow, listItemShape)
                         .werewolfSeatBackground(animatedListItemBackgroundColor, listItemBackgroundColor == t.colorBackgroundSeatTop, t, listItemShape)
                         .werewolfInsetShadow(listItemBoxShadow, listItemShape, (listItemBorderWidth ?: 0.dp))
-                        .border(listItemBorderWidth ?: 0.dp, listItemBorderColor ?: Color.Transparent, listItemShape)
+                        .then(if (listItemBorderWidth != null) Modifier.border(listItemBorderWidth, listItemBorderColor ?: Color.Transparent, listItemShape) else Modifier)
                         .werewolfOverlay(listItemOverlay ?: Color.Transparent, listItemShape, listItemOverlay != null)
                         .werewolfFocusRing(
                             listItemOutlineColor != null,

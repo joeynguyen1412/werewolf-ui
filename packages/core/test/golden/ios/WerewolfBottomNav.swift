@@ -213,6 +213,7 @@ private struct WerewolfBottomNavItemRendering: View {
                         .applying(labelFontSize) { $0.werewolfFont(.sans, size: $1, weight: labelFontWeight.map(WerewolfFonts.weight(forToken:)) ?? .regular) }
                         .applying(badgeColor) { $0.foregroundStyle($1) }
                         .applying(badgePaddingInline) { $0.padding(.horizontal, $1) }
+                        .frame(minWidth: badgeMinWidth ?? 0, minHeight: badgeMinHeight ?? 0)
                         .background(badgeShape.fill(badgeBackgroundColor ?? .clear))
                         .offset(x: layoutDirection == .rightToLeft ? -t.spacingXs : t.spacingXs, y: -t.spacingXs)
                         .accessibilityHidden(true)
@@ -367,6 +368,16 @@ private struct WerewolfBottomNavItemRendering: View {
     private var badgeColor: Color? {
         // werewolf:property=badge.color
         return t.colorTextOnDanger
+    }
+
+    private var badgeMinHeight: CGFloat? {
+        // werewolf:property=badge.min-height
+        return t.sizeInlineXs
+    }
+
+    private var badgeMinWidth: CGFloat? {
+        // werewolf:property=badge.min-width
+        return t.sizeInlineXs
     }
 
     private var badgePaddingInline: CGFloat? {

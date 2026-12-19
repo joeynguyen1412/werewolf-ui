@@ -93,7 +93,7 @@ internal fun WerewolfBreadcrumbControl(
                         BasicText(
                             text = item.label,
                             style = TextStyle(
-                                color = t.colorTextPrimary,
+                                color = if (segment.isCurrent) t.colorTextPrimary else t.colorTextSecondary,
                                 fontFamily = fonts.resolve(WerewolfFontRole.Sans),
                                 fontSize = t.fontSizeSm,
                             ),
@@ -143,6 +143,7 @@ internal fun WerewolfBreadcrumbControl(
                     val strings = LocalWerewolfStrings.current
                     WerewolfMenuTrigger(
                         sections = sections,
+                        modifier = Modifier.align(Alignment.CenterVertically),
                         open = menuOpen,
                         onOpenChange = { menuOpen = it },
                         side = WerewolfOverlaySide.Bottom,
@@ -160,13 +161,11 @@ internal fun WerewolfBreadcrumbControl(
                                     .semantics { contentDescription = strings.showFullPath },
                                 contentAlignment = Alignment.Center,
                             ) {
-                                BasicText(
-                                    text = "...",
-                                    style = TextStyle(
-                                        color = t.colorIconSecondary,
-                                        fontFamily = fonts.resolve(WerewolfFontRole.Sans),
-                                        fontSize = t.fontSizeSm,
-                                    ),
+                                Image(
+                                    imageVector = icons.ellipsis,
+                                    contentDescription = null,
+                                    colorFilter = ColorFilter.tint(t.colorIconSecondary),
+                                    modifier = Modifier.size(t.sizeIconMd),
                                 )
                             }
                         },

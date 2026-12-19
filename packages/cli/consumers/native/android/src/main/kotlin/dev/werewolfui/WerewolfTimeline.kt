@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
 import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfContentColor
 import dev.werewolfui.runtime.LocalWerewolfFonts
@@ -295,7 +296,7 @@ fun WerewolfTimelineItem(
     ) {
         Column(
             modifier = Modifier
-                .padding(bottom = railPaddingBottom)
+                .padding(bottom = if (last) 0.dp else railPaddingBottom)
                 .clearAndSetSemantics {},
             verticalArrangement = Arrangement.spacedBy(railGap, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -353,7 +354,7 @@ fun WerewolfTimelineItem(
         }
         Column(
             modifier = Modifier
-                .padding(bottom = bodyPaddingBottom),
+                .padding(bottom = if (last) 0.dp else bodyPaddingBottom),
             verticalArrangement = Arrangement.Top,
             horizontalAlignment = Alignment.Start,
         ) {

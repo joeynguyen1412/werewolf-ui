@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
@@ -30,7 +31,9 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -118,16 +121,22 @@ fun WerewolfBottomNav(
     val listShape = CircleShape
     val indicatorShape = CircleShape
     val indicatorBounds = selectedValue?.let { bounds[it] }
-    val indicatorX by animateFloatAsState(
-        targetValue = (indicatorBounds?.left ?: 0).toFloat(),
-        animationSpec = if (reduced) snap() else tween(durationMillis = indicatorTransitionDuration, easing = indicatorTransitionTimingFunction.toCubicBezierEasing()),
+    var placed by remember { mutableStateOf(false) }
+    val targetX = (indicatorBounds?.left ?: 0).toFloat()
+    val targetWidth = (indicatorBounds?.width ?: 0).toFloat()
+    val animatedX by animateFloatAsState(
+        targetValue = targetX,
+        animationSpec = if (reduced || !placed) snap() else tween(durationMillis = indicatorTransitionDuration, easing = indicatorTransitionTimingFunction.toCubicBezierEasing()),
         label = "indicatorX",
     )
-    val indicatorWidth by animateFloatAsState(
-        targetValue = (indicatorBounds?.width ?: 0).toFloat(),
-        animationSpec = if (reduced) snap() else tween(durationMillis = indicatorTransitionDuration, easing = indicatorTransitionTimingFunction.toCubicBezierEasing()),
+    val animatedWidth by animateFloatAsState(
+        targetValue = targetWidth,
+        animationSpec = if (reduced || !placed) snap() else tween(durationMillis = indicatorTransitionDuration, easing = indicatorTransitionTimingFunction.toCubicBezierEasing()),
         label = "indicatorWidth",
     )
+    val indicatorX = if (placed) animatedX else targetX
+    val indicatorWidth = if (placed) animatedWidth else targetWidth
+    SideEffect { if (indicatorBounds != null) placed = true }
     CompositionLocalProvider(LocalWerewolfBottomNav provides WerewolfBottomNavSelection(selectedValue, onSelect, showLabels, countLabel, dotLabel, bounds, destinations)) {
         Box(
             modifier = modifier.fillMaxWidth().werewolfBarInsets(),
@@ -263,6 +272,10 @@ fun RowScope.WerewolfBottomNavItem(
     val badgeBorderRadius = t.radiusFull
     // werewolf:property=badge.color
     val badgeColor = t.colorTextOnDanger
+    // werewolf:property=badge.min-height
+    val badgeMinHeight = t.sizeInlineXs
+    // werewolf:property=badge.min-width
+    val badgeMinWidth = t.sizeInlineXs
     // werewolf:property=badge.padding-inline
     val badgePaddingInline = t.spacingXs
     // werewolf:property=dot.background-color
@@ -327,20 +340,26 @@ fun RowScope.WerewolfBottomNavItem(
     ) {
         Box(contentAlignment = Alignment.TopEnd) {
             CompositionLocalProvider(LocalWerewolfContentColor provides iconColor) {
-                Box(modifier = Modifier.werewolfIconFrame().clearAndSetSemantics {}) {
+                Box(modifier = Modifier.werewolfIconFrame().clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
                     if (selected) activeIcon() else icon()
                 }
             }
             if (count > 0) {
-                BasicText(
-                    text = count.toString(),
+                Box(
                     modifier = Modifier
                         .offset(x = t.spacingXs, y = -t.spacingXs)
+                        .widthIn(min = badgeMinWidth)
+                        .heightIn(min = badgeMinHeight)
                         .background(badgeBackgroundColor, badgeShape)
                         .padding(horizontal = badgePaddingInline)
                         .clearAndSetSemantics {},
-                    style = TextStyle(color = badgeColor, fontFamily = LocalWerewolfFonts.current.resolve(when (labelFontFamily) { t.fontFamilySans -> WerewolfFontRole.Sans; else -> WerewolfFontRole.Mono }), fontSize = labelFontSize, fontWeight = werewolfFontWeight(labelFontWeight)),
-                )
+                    contentAlignment = Alignment.Center,
+                ) {
+                    BasicText(
+                        text = count.toString(),
+                        style = TextStyle(color = badgeColor, fontFamily = LocalWerewolfFonts.current.resolve(when (labelFontFamily) { t.fontFamilySans -> WerewolfFontRole.Sans; else -> WerewolfFontRole.Mono }), fontSize = labelFontSize, fontWeight = werewolfFontWeight(labelFontWeight)),
+                    )
+                }
             } else if (dot) {
                 Box(
                     modifier = Modifier
