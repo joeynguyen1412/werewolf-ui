@@ -64,6 +64,11 @@ const remoteFilter = remote => remote.length ? { remote: remoteFingerprint(remot
 
 export function createCatalog(manifest) {
   const byName = new Map(manifest.items.map(item => [item.name, item]));
+  // A Vue app installs the Vue items, which share the React items' names (button is ui/button/ in Vue).
+  const byFramework = {
+    react: byName,
+    ...Object.fromEntries(Object.entries(manifest.frameworks ?? {}).map(([framework, group]) => [framework, new Map(group.items.map(item => [item.name, item]))])),
+  };
   const counts = dependencyCounts(manifest.items);
   const components = manifest.items.filter(item => item.type === 'registry:ui')
     .map(item => ({ ...item, dependencyCount: counts.get(item.name) }));
@@ -85,12 +90,20 @@ export function createCatalog(manifest) {
     /** True when the bundled catalog has an item of any type with this name. */
     hasItem: name => byName.has(name),
     /** `dependencies` are catalog items a remote registry item needs ({ name, requiredBy }); any item type may be named. */
-    resolveComponents({ names, dependencies = [] }) {
+    /** The web frameworks with their own items, besides React. */
+    frameworks: Object.keys(manifest.frameworks ?? {}),
+    resolveComponents({ names, dependencies = [], framework = 'react' }) {
+      const byName = byFramework[framework];
+      if (!byName) throw new WerewolfError('WW_ARGUMENT', `Unknown framework: ${framework}.`, { exitCode: 2 });
       if (!Array.isArray(names) || (!names.length && !dependencies.length) || names.some(name => typeof name !== 'string' || !name)) {
         throw new WerewolfError('WW_ARGUMENT', 'Choose one or more component names: npx werewolf-ui add button input.', { exitCode: 2 });
       }
       for (const name of names) {
-        if (!addable(byName.get(name))) throw new WerewolfError('WW_COMPONENT', `Unknown component: ${name}.`, { exitCode: 2 });
+        if (addable(byName.get(name))) continue;
+        if (framework !== 'react' && addable(byFramework.react.get(name))) {
+          throw new WerewolfError('WW_COMPONENT', `${name} has no ${framework === 'vue' ? 'Vue' : framework} version yet.`, { exitCode: 2, details: { name, framework } });
+        }
+        throw new WerewolfError('WW_COMPONENT', `Unknown component: ${name}.`, { exitCode: 2 });
       }
       for (const { name, requiredBy } of dependencies) {
         if (!byName.has(name)) throw new WerewolfError('WW_COMPONENT', `Unknown component: ${name} (needed by ${requiredBy}).`, { exitCode: 2 });

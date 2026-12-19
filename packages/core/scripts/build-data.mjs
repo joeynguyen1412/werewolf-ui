@@ -67,6 +67,18 @@ export async function buildData({ root = ROOT, joinSkill: oneFile = false } = {}
     };
   });
   if (specs.size > 0) throw new WerewolfError('WW_ASSETS', `Specs have no registry component: ${[...specs.keys()].join(', ')}`);
+  // A Vue component carries the spec, usage and docs metadata of the React component it mirrors.
+  const reactRecords = new Map(records.map(record => [record.name, record]));
+  const vue = buildRegistry({ root, framework: 'vue' }).items.map(item => {
+    const twin = item.type === 'registry:ui' ? reactRecords.get(item.name) : undefined;
+    return {
+      ...item,
+      registryDependencies: (item.registryDependencies ?? []).map(dependency => dependency.replace(/^@werewolf\//, '')),
+      dependencies: item.dependencies ?? [],
+      categories: item.categories ?? [],
+      ...(twin && { title: twin.title, description: twin.description, status: twin.status, spec: twin.spec, usage: twin.usage }),
+    };
+  });
   const files = loadSkillFiles(root);
   const skill = { files: oneFile ? { 'SKILL.md': joinSkill(files) } : files };
   const manifest = validateAssets({
@@ -77,6 +89,7 @@ export async function buildData({ root = ROOT, joinSkill: oneFile = false } = {}
     tokens: { seed, alias, chart, utilityTheme: await fs.readFile(fileURLToPath(import.meta.resolve('tailwindcss/theme.css')), 'utf8'), defaults: { dark, light, touch } },
     skill,
     bindingProperties,
+    frameworks: { vue: { items: vue } },
   });
   manifest.native = await collectNative(manifest);
   return validateAssets(manifest);

@@ -1,0 +1,106 @@
+#!/usr/bin/env node
+// Writes registry/werewolf/vue/registry.json from the Vue component folders. Usage: node scripts/registry.mjs [--check]
+// Each folder under registry/werewolf/vue/ui is one item with every file in it. Its registry dependencies and npm
+// dependencies come from its imports; its title, description and categories from the React item of the same name.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
+const VUE = 'registry/werewolf/vue';
+const OUT = `${VUE}/registry.json`;
+
+// The versions an app gets. vue itself is the app's own dependency and is never added.
+const PACKAGES = {
+  'reka-ui': 'reka-ui@^2.12.0',
+  '@tabler/icons-vue': '@tabler/icons-vue@^3.60.0',
+  'class-variance-authority': 'class-variance-authority@^0.7.1',
+};
+// Framework-free support files React and Vue share, installed under the same names.
+const LIB_ITEMS = {
+  utils: { title: 'cn', description: 'Class joining and Tailwind conflict resolution, configured with every class Werewolf generates from its tokens, and the shared class constants of the raised field box (field-surface).', dependencies: ['cn@0.4.0'], files: ['registry/werewolf/lib/utils.ts', 'registry/werewolf/lib/field-surface.ts'] },
+  indicator: { title: 'Sliding indicator', description: 'useIndicatorBox and indicatorStyle for Vue: one mark that slides to the selected tab or item.', dependencies: [], files: [`${VUE}/lib/indicator.ts`], registryDependencies: [] },
+};
+
+const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
+const imports = (source) => [...source.matchAll(/\bfrom\s+["']([^"']+)["']/g)].map((m) => m[1]);
+
+function packageOf(specifier) {
+  if (specifier.startsWith('.') || specifier.startsWith('@/')) return null;
+  const parts = specifier.split('/');
+  return specifier.startsWith('@') ? parts.slice(0, 2).join('/') : parts[0];
+}
+
+export function buildVueRegistry(root = ROOT) {
+  const react = JSON.parse(fs.readFileSync(path.join(root, 'registry.json'), 'utf8'));
+  const reactItems = new Map(react.items.map((item) => [item.name, item]));
+  const uiRoot = path.join(root, VUE, 'ui');
+  const names = fs.readdirSync(uiRoot, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort();
+  const libNames = new Set();
+  const items = names.map((name) => {
+    const twin = reactItems.get(name)
+    if (!twin || twin.type !== 'registry:ui') throw new Error(`${VUE}/ui/${name} has no React component of the same name.`);
+    const files = fs.readdirSync(path.join(uiRoot, name)).sort().map((file) => `${VUE}/ui/${name}/${file}`);
+    const registryDependencies = new Set(['@werewolf/utils', '@werewolf/tokens']);
+    const dependencies = new Set();
+    for (const file of files) {
+      for (const specifier of imports(read(file))) {
+        const ui = /^@\/registry\/werewolf\/vue\/ui\/([a-z0-9-]+)$/.exec(specifier);
+        const lib = /^@\/registry\/werewolf\/vue\/lib\/([a-z0-9-]+)$/.exec(specifier);
+        if (ui && ui[1] !== name) registryDependencies.add(`@werewolf/${ui[1]}`);
+        else if (lib) { registryDependencies.add(`@werewolf/${lib[1]}`); libNames.add(lib[1]); }
+        else if (specifier.startsWith('@/registry/werewolf/lib/') && !LIB_ITEMS.utils.files.includes(`${specifier.slice(2)}.ts`)) {
+          throw new Error(`${file} imports ${specifier}, which is not shared with Vue.`);
+        }
+        const pkg = packageOf(specifier);
+        if (pkg && pkg !== 'vue') {
+          if (!PACKAGES[pkg]) throw new Error(`${file} imports ${pkg}; add its version to PACKAGES in packages/vue/scripts/registry.mjs.`);
+          dependencies.add(PACKAGES[pkg]);
+        }
+      }
+    }
+    return {
+      name,
+      type: 'registry:ui',
+      title: twin.title,
+      description: twin.description,
+      ...(twin.categories && { categories: twin.categories }),
+      dependencies: [...dependencies].sort(),
+      registryDependencies: [...registryDependencies],
+      files: files.map((file) => ({ path: file, type: 'registry:ui' })),
+    };
+  });
+  const libs = Object.entries(LIB_ITEMS)
+    .filter(([name]) => name === 'utils' || libNames.has(name))
+    .map(([name, item]) => ({
+      name,
+      type: 'registry:lib',
+      title: item.title,
+      description: item.description,
+      dependencies: item.dependencies,
+      ...(item.registryDependencies && { registryDependencies: item.registryDependencies }),
+      files: item.files.map((file) => ({ path: file, type: 'registry:lib' })),
+    }));
+  const tokens = reactItems.get('tokens');
+  return {
+    $schema: react.$schema,
+    name: 'werewolf-vue',
+    homepage: react.homepage,
+    items: [...libs, { ...tokens }, ...items],
+  };
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const next = JSON.stringify(buildVueRegistry(), null, 2) + '\n';
+  const file = path.join(ROOT, OUT);
+  if (process.argv.includes('--check')) {
+    const current = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+    if (current !== next) {
+      console.error(`${OUT} is out of date. Run npm run registry -w @werewolf-ui/vue and commit it.`);
+      process.exit(1);
+    }
+  } else {
+    fs.writeFileSync(file, next);
+    console.log(`Wrote ${OUT}`);
+  }
+}
