@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Writes registry/werewolf/vue/registry.json from the Vue component folders. Usage: node scripts/registry.mjs [--check]
+// Writes registry/werewolf/vue/registry.json from the Vue component folders, and parts.json beside it: the parts
+// each folder ships, which the docs read to print Vue code. Usage: node scripts/registry.mjs [--check]
 // Each folder under registry/werewolf/vue/ui is one item with every file in it. Its registry dependencies and npm
 // dependencies come from its imports; its title, description and categories from the React item of the same name.
 import fs from 'node:fs';
@@ -9,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const VUE = 'registry/werewolf/vue';
 const OUT = `${VUE}/registry.json`;
+const PARTS = `${VUE}/parts.json`;
 
 // The versions an app gets. vue itself is the app's own dependency and is never added.
 const PACKAGES = {
@@ -91,17 +93,32 @@ export function buildVueRegistry(root = ROOT) {
   };
 }
 
+/** The parts of each Vue component, by folder: { "button-group": ["ButtonGroup", "ButtonGroupItem"] }. */
+export function buildVueParts(registry) {
+  return Object.fromEntries(
+    registry.items
+      .filter((item) => item.type === 'registry:ui')
+      .map((item) => [item.name, item.files.map((file) => path.basename(file.path)).filter((file) => file.endsWith('.vue')).map((file) => file.slice(0, -4)).sort()]),
+  );
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const next = JSON.stringify(buildVueRegistry(), null, 2) + '\n';
-  const file = path.join(ROOT, OUT);
+  const registry = buildVueRegistry();
+  const outputs = [
+    [OUT, JSON.stringify(registry, null, 2) + '\n'],
+    [PARTS, JSON.stringify(buildVueParts(registry), null, 2) + '\n'],
+  ];
   if (process.argv.includes('--check')) {
-    const current = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
-    if (current !== next) {
-      console.error(`${OUT} is out of date. Run npm run registry -w @werewolf-ui/vue and commit it.`);
-      process.exit(1);
-    }
+    const stale = outputs.filter(([out, next]) => {
+      const file = path.join(ROOT, out);
+      return (fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '') !== next;
+    });
+    for (const [out] of stale) console.error(`${out} is out of date. Run npm run registry -w @werewolf-ui/vue and commit it.`);
+    if (stale.length) process.exit(1);
   } else {
-    fs.writeFileSync(file, next);
-    console.log(`Wrote ${OUT}`);
+    for (const [out, next] of outputs) {
+      fs.writeFileSync(path.join(ROOT, out), next);
+      console.log(`Wrote ${out}`);
+    }
   }
 }

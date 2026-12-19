@@ -24,6 +24,10 @@ Private workspace that type checks and tests the Vue components in `registry/wer
 
 `apps/docs/test/registry-classes.test.ts` checks the Vue folders like the React files: every class resolves against the Werewolf Tailwind theme, and spacing, opacity and z-index come only from their tokens.
 
+## On the docs pages
+
+The Code tab of a component page prints the Vue code from the same tree as the React code (`apps/docs/lib/vue-code.ts`), using the part names in `registry/werewolf/vue/parts.json`, which `npm run registry` writes beside `registry.json`. A cell that needs a script of its own (state, handlers, sample data) shows React. `test/docs-code.test.ts` renders every printed cell with the real Vue components and compares it with the React render.
+
 ## Installing
 
 `npx werewolf-ui add <name>` in a Vue 3 or Nuxt app installs the Vue folder and the shared files it needs, with imports rewritten to the app's aliases. `npm run registry -w @werewolf-ui/vue` rebuilds `registry/werewolf/vue/registry.json` from the folders; the tests fail while it is out of date.
@@ -31,4 +35,3 @@ Private workspace that type checks and tests the Vue components in `registry/wer
 ## Not in Vue yet
 
 - AgentBridge registration (the React components register through `lib/agent-control.ts`).
-- The Vue code on the docs pages.

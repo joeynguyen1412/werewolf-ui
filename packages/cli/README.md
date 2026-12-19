@@ -4,13 +4,13 @@ Werewolf UI is a design system for apps built with coding agents like Cursor and
 
 ## What is Werewolf UI
 
-Werewolf UI gives you semantic design tokens, JSON component specs, React components (many with SwiftUI and Jetpack Compose versions), design rules your agent reads before it writes UI, and an MCP server that runs on your computer.
+Werewolf UI gives you semantic design tokens, JSON component specs, React components (many with Vue, SwiftUI and Jetpack Compose versions), design rules your agent reads before it writes UI, and an MCP server that runs on your computer.
 
 You can run the CLI as `werewolf-ui` or `wolf`.
 
 ## Quick start
 
-In a React app (Node 20 or newer, React 19, Tailwind CSS v4):
+In a React app (Node 20 or newer, React 19, Tailwind CSS v4), or a Vue or Nuxt app with Vue 3, where `add` installs the Vue version:
 
 ```bash
 npx werewolf-ui init

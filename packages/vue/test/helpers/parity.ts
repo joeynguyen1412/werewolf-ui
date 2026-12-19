@@ -120,3 +120,15 @@ export async function expectClientParity(
   expect(text(b)).toBe(text(a))
   return { react: a, vue: b }
 }
+
+/**
+ * The Vue Slider places the thumb itself, with no wrapper, so the glide that React puts on the wrapper goes on the
+ * thumb (the same transition, written for that structure). This writes React's classes the Vue way.
+ */
+export const thumbGlide = (html: string) =>
+  html
+    // React's server markup writes the > as &gt;, the browser's as >.
+    .replace(/\[&amp;(?:>|&gt;)span:has\((?:>|&gt;)\[role=slider\]\)\]/g, "[&amp;>span:has(>[role=slider])]")
+    .replaceAll("[&amp;>span:has(>[role=slider])]:motion-safe:transition-[left,right,bottom]", "[&amp;>[role=slider]]:motion-safe:transition-[left,right,bottom,color,background-color,border-color,box-shadow,scale,--werewolf-overlay]")
+    .replaceAll("[&amp;>span:has(>[role=slider])]:motion-safe:transition-[left]", "[&amp;>[role=slider]]:motion-safe:transition-[left,color,box-shadow]")
+    .replaceAll("[&amp;>span:has(>[role=slider])]", "[&amp;>[role=slider]]")

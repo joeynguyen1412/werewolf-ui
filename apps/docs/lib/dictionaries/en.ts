@@ -260,7 +260,6 @@ export const en = {
     installNoteNativeBoth:
       "For iOS and Android, run `npx werewolf-ui init --platform ios` or `npx werewolf-ui init --platform android` once, then add with `--platform`. Native files are generated from specs and marked not to edit by hand; customize them through tokens, props, theme runtime and `WerewolfStrings`, or wrap them in your own view. See [Installation](/docs/installation).",
     nativeExamplesTitle: "Native",
-    nativeLabel: "Native",
     coverage: "{props} of {webProps} web props, {variants} of {allVariants} variants.",
     coverageProps: "{props} of {webProps} web props.",
     coverageLink: "Platform support",

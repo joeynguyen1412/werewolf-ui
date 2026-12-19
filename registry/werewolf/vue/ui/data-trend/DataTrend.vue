@@ -17,8 +17,7 @@ const DirectionIcon = computed(() => directionIcons[trend])
     <div data-slot="data-trend-label" class="flex items-start gap-sm text-sm text-text-secondary wrap-anywhere">
       <span v-if="slots['leading-icon']" data-slot="data-trend-icon" aria-hidden="true" class="flex h-lh shrink-0 items-center [&_svg]:text-icon-secondary">
         <slot name="leading-icon" />
-      </span>
-      {{ label }}
+      </span>{{ label }}
     </div>
     <div class="flex min-w-0 items-end justify-between gap-md">
       <div data-slot="data-trend-value" :class="cn('min-w-0 font-sans text-text-primary tabular-nums wrap-anywhere', valueSizes[size])">{{ value }}</div>

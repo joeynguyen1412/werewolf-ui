@@ -4,7 +4,7 @@ import { flushPromises, mount } from "@vue/test-utils"
 
 import * as RS from "@/registry/werewolf/ui/slider"
 import * as VS from "@/registry/werewolf/vue/ui/slider"
-import { expectClientParity } from "./helpers/parity"
+import { expectClientParity, thumbGlide } from "./helpers/parity"
 
 // jsdom has no ResizeObserver; both primitives measure the thumb with one.
 globalThis.ResizeObserver ||= class {
@@ -13,17 +13,11 @@ globalThis.ResizeObserver ||= class {
   disconnect() {}
 } as unknown as typeof ResizeObserver
 
-// The Vue primitive places the thumb itself, with no wrapper, so the glide that React puts on the wrapper goes on the
-// thumb (the same transition, written for that structure). Positions are inline styles, and dir is each primitive's own.
-const glide = (html: string) =>
-  html
-    .replaceAll("[&amp;>span:has(>[role=slider])]:motion-safe:transition-[left,right,bottom]", "[&amp;>[role=slider]]:motion-safe:transition-[left,right,bottom,color,background-color,border-color,box-shadow,scale,--werewolf-overlay]")
-    .replaceAll("[&amp;>span:has(>[role=slider])]:motion-safe:transition-[left]", "[&amp;>[role=slider]]:motion-safe:transition-[left,color,box-shadow]")
-    .replaceAll("[&amp;>span:has(>[role=slider])]", "[&amp;>[role=slider]]")
+// Positions are inline styles, and dir is each primitive's own.
 const IGNORE = /^(?:data-slider-impl|style|dir|data-orientation|tabindex|aria-orientation|aria-disabled|data-disabled)$/
 
 async function same(react: React.ReactElement, props: Record<string, unknown>, slots = {}) {
-  const { react: a, vue: b } = await expectClientParity(react, VS.Slider, props, slots, { ignore: IGNORE, normalize: glide })
+  const { react: a, vue: b } = await expectClientParity(react, VS.Slider, props, slots, { ignore: IGNORE, normalize: thumbGlide })
   return { a, b }
 }
 
@@ -59,7 +53,7 @@ describe("Slider", () => {
           h(VS.Slider, { variant: "inline", ariaLabel: "Contrast", defaultValue: [70], formatValue: (v: number) => `${v}%` }),
         ],
       },
-      { ignore: IGNORE, normalize: glide },
+      { ignore: IGNORE, normalize: thumbGlide },
     )
   })
   test("arrow keys move the value", async () => {

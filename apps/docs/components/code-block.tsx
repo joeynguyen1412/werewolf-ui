@@ -177,7 +177,7 @@ const GRAMMARS: Record<string, Rule[]> = {
   ],
 }
 
-const LANG_ALIASES: Record<string, string> = { jsx: "tsx", ts: "tsx", js: "tsx", mjs: "tsx", sh: "bash", shell: "bash", zsh: "bash" }
+const LANG_ALIASES: Record<string, string> = { jsx: "tsx", vue: "tsx", ts: "tsx", js: "tsx", mjs: "tsx", sh: "bash", shell: "bash", zsh: "bash" }
 
 const grammarFor = (lang?: string): Rule[] | undefined => GRAMMARS[(lang && LANG_ALIASES[lang]) || (lang ?? "")]
 

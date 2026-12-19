@@ -8,7 +8,12 @@ export default defineConfig({
   plugins: [vue()],
   resolve: {
     // The registry's own import paths, as the root tsconfig.json maps them.
-    alias: [{ find: /^@\/registry\//, replacement: `${root}/registry/` }],
+    // The docs app's own paths too, for the test that renders the Vue code its pages print.
+    alias: [
+      { find: /^@\/registry\//, replacement: `${root}/registry/` },
+      { find: /^@\/specs\//, replacement: `${root}/components/` },
+      { find: /^@\//, replacement: `${root}/apps/docs/` },
+    ],
   },
   oxc: {
     jsx: { runtime: "automatic" },

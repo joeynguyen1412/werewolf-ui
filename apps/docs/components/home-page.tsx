@@ -7,6 +7,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { BlogPostRow } from "@/components/blog-view"
 import { Inline } from "@/components/doc-view"
 import { BLOG_PATH, type BlogPost } from "@/lib/blog"
+import { hasVue } from "@/lib/vue-code"
 import { getDictionary } from "@/lib/dictionaries"
 import { homeCopy } from "@/lib/docs/home"
 import { localePath, type Lang } from "@/lib/i18n"
@@ -101,6 +102,7 @@ export function HomePage({
   const c = homeCopy(lang)
   const count = Object.keys(SPECS).length
   const nativeCount = Object.values(SPECS).filter((spec) => spec.native).length
+  const vueCount = Object.values(SPECS).filter(hasVue).length
   const facts = buttonFacts()
   const inline = (text: string) => <Inline text={text} lang={lang} tokenNames={tokenNames} />
   return (
@@ -136,7 +138,7 @@ export function HomePage({
 
       <Platforms
         copy={c.platforms}
-        counts={{ components: count, native: nativeCount }}
+        counts={{ components: count, vue: vueCount, native: nativeCount }}
         variants={facts.variants}
         installs={{
           web: "npx werewolf-ui add button",
