@@ -116,7 +116,24 @@ export function validateAssets(manifest) {
   for (const item of manifest.items) checkItem(item, names);
   checkGraph(manifest.items);
   checkNativeCatalog(manifest.native);
+  checkFrameworks(manifest);
   return manifest;
+}
+
+// Other web frameworks bring their own items under the same names as the React ones (frameworks.vue.items).
+function checkFrameworks(manifest) {
+  if (manifest.frameworks === undefined) return;
+  requireAsset(object(manifest.frameworks) && Object.keys(manifest.frameworks).every(key => key === 'vue'), 'Invalid framework catalog.');
+  const names = new Set(Object.keys(manifest.tokens.defaults.dark));
+  const react = new Map(manifest.items.map(item => [item.name, item]));
+  for (const [framework, group] of Object.entries(manifest.frameworks)) {
+    requireAsset(object(group) && Array.isArray(group.items) && group.items.length > 0, `Missing ${framework} items.`);
+    for (const item of group.items) {
+      checkItem(item, names);
+      requireAsset(item.type !== 'registry:ui' || react.get(item.name)?.type === 'registry:ui', `${framework} item ${item.name} has no React component.`);
+    }
+    checkGraph(group.items);
+  }
 }
 
 function checkNativeCatalog(native) {

@@ -22,15 +22,22 @@ function sourceContent(root, file) {
   }
 }
 
-export function buildRegistry({ root, base } = {}) {
-  const registry = JSON.parse(fs.readFileSync(path.join(root, 'registry.json'), 'utf8'));
+/**
+ * The React registry (registry.json, served at /r/{name}.json) or, with framework "vue", the Vue one
+ * (registry/werewolf/vue/registry.json, served at /r/vue/{name}.json).
+ */
+export const REGISTRY_FILES = { react: 'registry.json', vue: 'registry/werewolf/vue/registry.json' };
+
+export function buildRegistry({ root, base, framework = 'react' } = {}) {
+  const registry = JSON.parse(fs.readFileSync(path.join(root, REGISTRY_FILES[framework]), 'utf8'));
+  const folder = framework === 'react' ? '' : `/${framework}`;
   const schema = registry.$schema.replace(/registry\.json$/, 'registry-item.json');
   const items = registry.items.map(item => ({
     $schema: schema,
     ...item,
     ...(item.registryDependencies && {
       registryDependencies: item.registryDependencies.map(dependency =>
-        base === undefined ? dependency : dependency.replace(/^@werewolf\/(.+)$/, (_, name) => `${base}/r/${name}.json`)),
+        base === undefined ? dependency : dependency.replace(/^@werewolf\/(.+)$/, (_, name) => `${base}/r${folder}/${name}.json`)),
     }),
     files: item.files.map(file => ({ ...file, content: sourceContent(root, file) })),
   }));

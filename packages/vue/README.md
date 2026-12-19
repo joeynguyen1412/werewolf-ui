@@ -1,0 +1,34 @@
+# @werewolf-ui/vue
+
+Private workspace that type checks and tests the Vue components in `registry/werewolf/vue/`. It is not published: like the React components, the Vue ones are copied into an app.
+
+## How a Vue component is laid out
+
+- One folder per component under `registry/werewolf/vue/ui/<name>/`, named like the React file (`ui/button.tsx` becomes `vue/ui/button/`).
+- `index.ts` exports every part (`Button`, `CardHeader`), its class recipes (`buttonVariants`, `cardHeaderClassName`) and its prop types. The classes are the React component's classes, copied with their comments. Each part is one `.vue` file (`Button.vue`, `CardHeader.vue`) that imports them from `.`.
+- `cn` and the field classes come from `registry/werewolf/lib/utils.ts` and `lib/field-surface.ts`, which import no framework, so React and Vue share them.
+- Focus, ARIA, portals and dismissal for interactive parts come from the `reka-ui` primitives, as the React parts use their own primitives.
+
+## The Vue API follows the React one
+
+- Props keep the React names and values (`variant`, `size`, `iconOnly`, `loadingText`), written in kebab case in templates. The spec in `components/<name>.spec.json` and the props table on the docs page describe both.
+- `className` is `class`. It merges through `cn`, so a class passed in replaces the conflicting default instead of stacking.
+- A React prop that takes a node (`leadingIcon`, `title`, `description`, `action`) is a slot with the same name in kebab case (`#leading-icon`, `#title`). When React also takes plain text there (`title`, `label`, `description`), the Vue component takes it as a string prop too.
+- Controlled state uses `v-model:<prop>` with the React prop name: `v-model:checked` (Switch, Checkbox), `v-model:pressed` (Toggle), `v-model:open` (Tooltip, Dialog, AlertDialog, Popover, Collapsible, HoverCard, Sheet, Select), `v-model:value` (Tabs, RadioGroup, ToggleGroup, Accordion, Select), `v-model:page` (Pagination). The React `default<Prop>` props stay (`default-checked`). Input and Textarea also take a plain `v-model`, as Vue forms expect.
+- A callback prop is an event: `onDismiss` is `@dismiss`, `onClear` is `@clear`, `onCopy` is `@copy`. Token shows its remove button when it has a `remove-label`, and emits `@remove`.
+- `aria-label`, `aria-labelledby` and `aria-describedby` work as attributes, as in React.
+
+## Tests
+
+`npm test -w @werewolf-ui/vue` runs `vue-tsc` and Vitest. Each test renders the React component and the Vue one with the same props on the server and compares every element that has a `data-slot`: its tag, its classes, its ARIA and data attributes, and the text. Ids differ by design, so `aria-labelledby` and `aria-describedby` are compared by the part they point at. A change to a React component's classes fails here until the Vue copy matches.
+
+`apps/docs/test/registry-classes.test.ts` checks the Vue folders like the React files: every class resolves against the Werewolf Tailwind theme, and spacing, opacity and z-index come only from their tokens.
+
+## Installing
+
+`npx werewolf-ui add <name>` in a Vue 3 or Nuxt app installs the Vue folder and the shared files it needs, with imports rewritten to the app's aliases. `npm run registry -w @werewolf-ui/vue` rebuilds `registry/werewolf/vue/registry.json` from the folders; the tests fail while it is out of date.
+
+## Not in Vue yet
+
+- AgentBridge registration (the React components register through `lib/agent-control.ts`).
+- The Vue code on the docs pages.

@@ -11,7 +11,7 @@ function sourceFiles(dir: string): string[] {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
     const p = path.join(dir, e.name)
     if (e.isDirectory()) return sourceFiles(p)
-    return /\.(tsx?|css)$/.test(e.name) ? [p] : []
+    return /\.(tsx?|vue|css)$/.test(e.name) ? [p] : []
   })
 }
 
@@ -237,4 +237,68 @@ describe.each(registryFiles.filter((f) => f.endsWith(".tsx")))("%s", (file) => {
 test("the z-index check catches numeric and arbitrary values", () => {
   for (const bad of ["z-50", "z-10", "data-[state=open]:z-40", "z-[60]", "z-(--layer)", "-z-10"]) expect(NUMERIC_Z.test(bad), bad).toBe(true)
   for (const good of ["z-overlay", "z-popover", "z-tooltip", "focus-visible:z-tooltip", "size-4"]) expect(NUMERIC_Z.test(good), good).toBe(false)
+})
+
+// A Vue component is a folder: its classes live in index.ts (cva calls and class constants) and in its templates, as
+// static class attributes and as the quoted strings inside :class bindings. Every check above runs on them too.
+const vueRoot = path.join(repoRoot, "registry/werewolf/vue/ui")
+const vueComponents = fs.existsSync(vueRoot)
+  ? fs.readdirSync(vueRoot, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => path.join(vueRoot, e.name))
+  : []
+
+export function vueTemplateCandidates(source: string): string[] {
+  const template = source.slice(source.indexOf("<template>"))
+    .replace(/<!--[\s\S]*?-->/g, "")
+  const strings = [...template.matchAll(/(?<![:\w-])class="([^"]*)"/g)].map((m) => m[1])
+  for (const binding of template.matchAll(/(?::class|v-bind)="([^"]*)"/g)) {
+    // Object keys and data-slot values in a v-bind object are names, not classes.
+    const code = binding[1].replace(/'data-slot'\s*:\s*'[^']*'/g, "").replace(/'[^'\n]*'\s*:/g, "")
+    for (const m of code.matchAll(/'([^'\n]*)'/g)) strings.push(m[1])
+  }
+  return [...new Set(strings.flatMap((s) => s.split(/\s+/)))].filter((w) => /[-:]/.test(w) && !/^[@./]/.test(w))
+}
+
+function vueCandidates(dir: string): string[] {
+  const files = fs.readdirSync(dir).map((name) => path.join(dir, name))
+  const scripts = files
+    .filter((f) => f.endsWith(".ts"))
+    .flatMap((f) => classCandidates(fs.readFileSync(f, "utf8").replace(/Symbol\("[^"]*"\)/g, "")))
+  const sfcs = files.filter((f) => f.endsWith(".vue")).flatMap((f) => {
+    const source = fs.readFileSync(f, "utf8")
+    const script = [...source.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)]
+      .map((m) => m[1])
+      .join("\n")
+      // Slot and event names, injection keys and attribute names are names, not classes.
+      .replace(/define(?:Slots|Emits)<[\s\S]*?>\(\)/g, "")
+      .replace(/\b(?:slots|attrs)\[["'][^"']*["']\]/g, "")
+      .replace(/\bemit\(["'][^"']*["']/g, "")
+      .replace(/"(?:data|aria)-[\w-]+"\s*:/g, "")
+      // Inline styles hold token values, and a slot field names a data-slot.
+      .replace(/\bstyle\s*:\s*\{[^}]*\}/g, "")
+      .replace(/\bslot\s*:\s*"[^"]*"/g, "")
+    return [...classCandidates(script), ...vueTemplateCandidates(source)]
+  })
+  return [...new Set([...scripts, ...sfcs])]
+}
+
+test("the Vue template reader finds static classes and the strings in class bindings", () => {
+  const source = `<template>\n  <div data-slot="x" class="flex gap-sm" :class="cn('p-md', open && 'opacity-0', className)" :data-size="size" />\n</template>`
+  expect(vueTemplateCandidates(source).sort()).toEqual(["gap-sm", "opacity-0", "p-md"])
+})
+
+describe.each(vueComponents)("%s", (dir) => {
+  test("every class resolves against the Werewolf Tailwind theme", async () => {
+    const candidates = vueCandidates(dir)
+    expect(candidates.length).toBeGreaterThan(0)
+    const unknown: string[] = []
+    for (const c of candidates) if (!(await generates(c))) unknown.push(c)
+    expect(unknown, `${rel(dir)}: classes with no CSS (typo, removed Tailwind default, or wrong property for the token)`).toEqual([])
+  }, 120_000)
+
+  test("uses spacing, opacity and z-index tokens", () => {
+    const candidates = vueCandidates(dir)
+    expect(candidates.filter((c) => NUMERIC_SPACING.test(c) && !safePaddingEdgeMatches(c)), `${rel(dir)}: spacing`).toEqual([])
+    expect(candidates.filter((c) => rawOpacity(c, opacityRoles)), `${rel(dir)}: opacity`).toEqual([])
+    expect(candidates.filter((c) => NUMERIC_Z.test(c) && !LOCAL_Z.has(c)), `${rel(dir)}: z-index`).toEqual([])
+  })
 })

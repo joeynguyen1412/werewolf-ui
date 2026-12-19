@@ -90,10 +90,15 @@ describe.each(items)("@werewolf/$name", (item) => {
   }
 })
 
-test("writeRegistry writes one JSON per item plus the index", () => {
+test("writeRegistry writes one JSON per item plus the index, and the Vue items under vue/", () => {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), "ww-r-"))
-  writeRegistry({ out })
-  expect(fs.readdirSync(out).sort()).toEqual(["registry.json", ...items.map((i) => `${i.name}.json`)].sort())
+  const { vueNames } = writeRegistry({ out })
+  expect(fs.readdirSync(out).sort()).toEqual(["registry.json", "vue", ...items.map((i) => `${i.name}.json`)].sort())
+  expect(fs.readdirSync(path.join(out, "vue")).sort()).toEqual(["registry.json", ...vueNames.map((name: string) => `${name}.json`)].sort())
+  const button = JSON.parse(fs.readFileSync(path.join(out, "vue", "button.json"), "utf8"))
+  expect(button.files.map((f: { path: string }) => f.path)).toContain("registry/werewolf/vue/ui/button/Button.vue")
+  expect(button.registryDependencies).toEqual(expect.arrayContaining([expect.stringMatching(/\/r\/vue\/utils\.json$/)]))
+  expect(button.files.every((f: { content: string }) => f.content.length > 0)).toBe(true)
 })
 
 describe("one-step install", () => {
