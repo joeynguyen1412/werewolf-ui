@@ -60,7 +60,12 @@ export function shape(html: string, options: { ignore?: RegExp } = {}): SlotShap
   }))
 }
 
-export const text = (html: string) => dom(html).textContent!.replace(/\s+/g, " ").trim()
+/** The text a reader gets: style sheets a primitive puts on the page are left out. */
+export function text(html: string) {
+  const host = dom(html)
+  for (const style of host.querySelectorAll("style")) style.remove()
+  return host.textContent!.replace(/\s+/g, " ").trim()
+}
 
 /** The Vue component draws the same data-slot elements, classes, ARIA and text as the React one. */
 export async function expectParity(
