@@ -30,6 +30,9 @@ const POINTERS = ["aria-labelledby", "aria-describedby", "aria-controls"]
 export type SlotShape = { slot: string; tag: string; classes: string[]; attrs: Record<string, string>; points: Record<string, string> }
 
 /** Every element with a data-slot, in document order: its tag, its classes and the attributes in KEPT. */
+// Ids React and Vue make up (useId) differ by design, so a pointer at an element with no data-slot compares by kind.
+const GENERATED_ID = /^(?:_R_\w+_|«r\w+»|:r\w+:|v-\d+(?:-\d+)*)$/
+
 export function shape(html: string, options: { ignore?: RegExp } = {}): SlotShape[] {
   const host = dom(html)
   return [...host.querySelectorAll<HTMLElement>("[data-slot]")].map((el) => ({
@@ -54,7 +57,7 @@ export function shape(html: string, options: { ignore?: RegExp } = {}): SlotShap
         el
           .getAttribute(name)!
           .split(/\s+/)
-          .map((id) => host.querySelector<HTMLElement>(`[id="${id}"]`)?.dataset.slot ?? `missing:${id}`)
+          .map((id) => host.querySelector<HTMLElement>(`[id="${id}"]`)?.dataset.slot ?? `missing:${GENERATED_ID.test(id) ? "generated" : id}`)
           .join(" "),
       ]),
     ),

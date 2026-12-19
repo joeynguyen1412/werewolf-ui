@@ -1,0 +1,232 @@
+<script setup lang="ts">
+import { computed, ref, useId } from "vue"
+import { IconUpload } from "@tabler/icons-vue"
+
+import { cn } from "@/registry/werewolf/lib/utils"
+import { formatFileSize } from "@/registry/werewolf/vue/ui/attachment-preview"
+import { buttonVariants } from "@/registry/werewolf/vue/ui/button"
+import FileUploadRow from "./FileUploadRow.vue"
+import {
+  FILE_UPLOAD_BUTTON_SIZES,
+  defaultFileUploadLabels,
+  fileMatchesAccept,
+  fileUploadBrowseDisabledClassName,
+  fileUploadDropzoneVariants,
+  fileUploadErrorClassName,
+  fileUploadHintClassName,
+  fileUploadIconVariants,
+  fileUploadInputClassName,
+  fileUploadLabelVariants,
+  fileUploadListClassName,
+  fileUploadRootClassName,
+  fillFileUploadLabel,
+  newFileUploadId,
+  type FileUploadItem,
+  type FileUploadProps,
+} from "."
+
+const {
+  value,
+  defaultValue,
+  onRetry,
+  accept,
+  maxSize,
+  maxFiles,
+  multiple = false,
+  disabled = false,
+  invalid = false,
+  error,
+  hint,
+  size = "md",
+  name,
+  inputId,
+  formatSize = formatFileSize,
+  labels,
+  ariaDescribedby,
+  class: className,
+} = defineProps<FileUploadProps>()
+const emit = defineEmits<{
+  "update:value": [items: FileUploadItem[]]
+  filesAdd: [items: FileUploadItem[]]
+  remove: [item: FileUploadItem]
+}>()
+const slots = defineSlots<{ hint?(): unknown; error?(): unknown }>()
+
+const words = computed(() => ({ ...defaultFileUploadLabels, ...labels }))
+const inner = ref<FileUploadItem[]>(defaultValue ?? [])
+const items = computed(() => value ?? inner.value)
+const dragging = ref(false)
+const notice = ref<string | null>(null)
+let dragDepth = 0
+const input = ref<HTMLInputElement | null>(null)
+const hintId = useId()
+const errorId = useId()
+const listId = useId()
+// Turned-down files are announced here, since their error only shows inside the list.
+const announcement = ref("")
+
+function commit(next: FileUploadItem[]) {
+  if (value === undefined) inner.value = next
+  emit("update:value", next)
+}
+
+function addFiles(files: File[]) {
+  if (disabled || files.length === 0) return
+  const picked = multiple ? files : files.slice(0, 1)
+  const room = maxFiles === undefined ? Infinity : Math.max(0, maxFiles - (multiple ? items.value.length : 0))
+  const kept = picked.slice(0, room)
+  notice.value = kept.length < picked.length && maxFiles !== undefined ? fillFileUploadLabel(words.value.tooMany, { max: maxFiles }) : null
+  const added: FileUploadItem[] = kept.map((file) => {
+    const base = { id: newFileUploadId(), file, name: file.name, type: file.type || undefined, size: file.size }
+    if (!fileMatchesAccept(file, accept))
+      return { ...base, status: "error", rejected: true, error: fillFileUploadLabel(words.value.wrongType, { name: file.name, accept: accept ?? "" }) }
+    if (maxSize !== undefined && file.size > maxSize)
+      return { ...base, status: "error", rejected: true, error: fillFileUploadLabel(words.value.tooLarge, { name: file.name, size: formatSize(maxSize) }) }
+    return base
+  })
+  const message = added
+    .filter((item) => item.rejected)
+    .map((item) => fillFileUploadLabel(words.value.rejected, { name: item.name, error: item.error ?? "" }))
+    .join(". ")
+  // The same words again would not change the status, so readers would stay silent. A trailing no-break space,
+  // toggled on each repeat, changes the text without changing what is read.
+  announcement.value = message && announcement.value === message ? `${message}\u00a0` : message
+  if (added.length === 0) return
+  commit(multiple ? [...items.value, ...added] : added)
+  const accepted = added.filter((item) => !item.rejected)
+  if (accepted.length > 0) emit("filesAdd", accepted)
+}
+
+function remove(item: FileUploadItem) {
+  announcement.value = ""
+  emit("remove", item)
+  commit(items.value.filter((other) => other.id !== item.id))
+  notice.value = null
+  input.value?.focus()
+}
+
+function onDragenter(event: DragEvent) {
+  if (disabled || !event.dataTransfer?.types.includes("Files")) return
+  event.preventDefault()
+  dragDepth += 1
+  dragging.value = true
+}
+function onDragover(event: DragEvent) {
+  if (disabled) return
+  event.preventDefault()
+  if (event.dataTransfer) event.dataTransfer.dropEffect = "copy"
+}
+function onDragleave() {
+  dragDepth = Math.max(0, dragDepth - 1)
+  if (dragDepth === 0) dragging.value = false
+}
+function onDrop(event: DragEvent) {
+  event.preventDefault()
+  dragDepth = 0
+  dragging.value = false
+  addFiles(Array.from(event.dataTransfer?.files ?? []))
+}
+
+// The padding and the hint open the picker too; the label already does on its own.
+function onZoneClick(event: MouseEvent) {
+  if (!(event.target as Element).closest("label")) input.value?.click()
+}
+// Enter on a file input does not open the picker in every browser; Space does.
+function onInputKeydown(event: KeyboardEvent) {
+  if (event.key !== "Enter") return
+  event.preventDefault()
+  input.value?.click()
+}
+function onChange(event: Event) {
+  const target = event.currentTarget as HTMLInputElement
+  addFiles(Array.from(target.files ?? []))
+  // Cleared because the input ignores a second pick of the same file, which must work again after a removal.
+  target.value = ""
+}
+
+const prompt = computed(() => {
+  const [before, after = ""] = words.value.prompt.includes("{browse}") ? words.value.prompt.split("{browse}", 2) : [words.value.prompt]
+  return { before, after }
+})
+const hasHint = computed(() => Boolean(hint) || Boolean(slots.hint))
+const hasError = computed(() => Boolean(error) || Boolean(slots.error))
+const showError = computed(() => hasError.value || Boolean(notice.value))
+const described = computed(
+  () =>
+    [ariaDescribedby, hasHint.value ? hintId : null, showError.value ? errorId : null, items.value.length > 0 ? listId : null]
+      .filter(Boolean)
+      .join(" ") || undefined,
+)
+</script>
+
+<template>
+  <div
+    data-slot="file-upload"
+    :data-size="size"
+    :data-dragging="dragging || undefined"
+    :data-disabled="disabled || undefined"
+    :data-invalid="invalid || undefined"
+    :class="cn(fileUploadRootClassName, className)"
+  >
+    <div
+      data-slot="file-upload-dropzone"
+      :data-dragging="dragging || undefined"
+      :data-invalid="invalid || undefined"
+      :data-disabled="disabled || undefined"
+      :class="fileUploadDropzoneVariants({ size })"
+      @click="onZoneClick"
+      @dragenter="onDragenter"
+      @dragover="onDragover"
+      @dragleave="onDragleave"
+      @drop="onDrop"
+    >
+      <label data-slot="file-upload-label" :class="fileUploadLabelVariants({ size })">
+        <input
+          ref="input"
+          data-slot="file-upload-input"
+          type="file"
+          :id="inputId"
+          :name="name"
+          :accept="accept"
+          :multiple="multiple"
+          :disabled="disabled"
+          :aria-invalid="invalid || undefined"
+          :aria-describedby="described"
+          :class="fileUploadInputClassName"
+          @keydown="onInputKeydown"
+          @change="onChange"
+        />
+        <span data-slot="file-upload-icon" aria-hidden="true" :class="fileUploadIconVariants({ size })"><IconUpload :size="16" /></span>
+        <span data-slot="file-upload-prompt" class="flex flex-wrap items-center justify-center gap-xs">
+          <span v-if="prompt.before">{{ prompt.before }}</span>
+          <!-- Styled as a Button, but a span: the whole label opens the picker and holds the input's name. It is not a
+               control, so it carries data-disabled (not aria-disabled) and takes Button's disabled look. -->
+          <span
+            data-slot="file-upload-browse"
+            :data-disabled="disabled || undefined"
+            :class="cn(buttonVariants({ variant: 'secondary', size: FILE_UPLOAD_BUTTON_SIZES[size] }), disabled && fileUploadBrowseDisabledClassName)"
+            >{{ words.browse }}</span
+          >
+          <span v-if="prompt.after">{{ prompt.after }}</span>
+        </span>
+      </label>
+      <span v-if="hasHint" :id="hintId" data-slot="file-upload-hint" :class="fileUploadHintClassName"><slot name="hint">{{ hint }}</slot></span>
+    </div>
+    <p v-if="showError" :id="errorId" data-slot="file-upload-error" :role="notice && !hasError ? 'alert' : undefined" :class="fileUploadErrorClassName">
+      <slot name="error">{{ error ?? notice }}</slot>
+    </p>
+    <ul v-if="items.length > 0" :id="listId" data-slot="file-upload-list" :aria-label="words.list" :class="fileUploadListClassName">
+      <FileUploadRow
+        v-for="item in items"
+        :key="item.id"
+        :item="item"
+        :words="words"
+        :disabled="disabled"
+        :format-size="formatSize"
+        :on-retry="onRetry && !item.rejected ? () => onRetry!(item) : undefined"
+        @remove="remove(item)"
+      />
+    </ul>
+    <span data-slot="file-upload-status" role="status" class="sr-only">{{ announcement }}</span>
+  </div>
+</template>
