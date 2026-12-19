@@ -45,6 +45,7 @@ export function buildVueRegistry(root = ROOT) {
     if (!twin || twin.type !== 'registry:ui') throw new Error(`${VUE}/ui/${name} has no React component of the same name.`);
     const files = fs.readdirSync(path.join(uiRoot, name)).sort().map((file) => `${VUE}/ui/${name}/${file}`);
     const registryDependencies = new Set(['@werewolf/utils', '@werewolf/tokens']);
+    const libFiles = new Set();
     const dependencies = new Set();
     for (const file of files) {
       for (const specifier of imports(read(file))) {
@@ -53,7 +54,10 @@ export function buildVueRegistry(root = ROOT) {
         if (ui && ui[1] !== name) registryDependencies.add(`@werewolf/${ui[1]}`);
         else if (lib) { registryDependencies.add(`@werewolf/${lib[1]}`); libNames.add(lib[1]); }
         else if (specifier.startsWith('@/registry/werewolf/lib/') && !LIB_ITEMS.utils.files.includes(`${specifier.slice(2)}.ts`)) {
-          throw new Error(`${file} imports ${specifier}, which is not shared with Vue.`);
+          // A framework-free data file the React item ships as its own (Logo's brand and flag data) comes with the Vue item too.
+          const shared = `${specifier.slice(2)}.ts`;
+          if (!twin.files.some((f) => f.path === shared)) throw new Error(`${file} imports ${specifier}, which is not shared with Vue.`);
+          libFiles.add(shared);
         }
         const pkg = packageOf(specifier);
         if (pkg && pkg !== 'vue') {
@@ -70,7 +74,7 @@ export function buildVueRegistry(root = ROOT) {
       ...(twin.categories && { categories: twin.categories }),
       dependencies: [...dependencies].sort(),
       registryDependencies: [...registryDependencies],
-      files: files.map((file) => ({ path: file, type: 'registry:ui' })),
+      files: [...files.map((file) => ({ path: file, type: 'registry:ui' })), ...[...libFiles].sort().map((file) => ({ path: file, type: 'registry:lib' }))],
     };
   });
   const libs = Object.entries(LIB_ITEMS)

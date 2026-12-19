@@ -28,6 +28,7 @@ describe("vueCode", () => {
   test("props in kebab case, values bound unless they are strings, React's DOM names as HTML spells them", () => {
     const code = vueCode([el("Input", { className: "w-64", readOnly: true, defaultValue: "a\"b", maxLength: 40, disabled: false, tabIndex: 0 })])!
     expect(code).toContain('<Input class="w-64" readonly default-value="a&quot;b" :maxlength="40" :disabled="false" :tabindex="0" />')
+    expect(vueCode([el("Rating", { readOnly: true, value: 4 })])).toContain('<Rating read-only :value="4" />')
     expect(vueCode([el("Slider", { defaultValue: [20, 80], thumbLabels: ["Min", "Max's"] })])).toContain(`:default-value="[20, 80]" :thumb-labels="['Min', 'Max\\'s']"`)
   })
 

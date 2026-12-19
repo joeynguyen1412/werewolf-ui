@@ -193,6 +193,34 @@
       ]
     },
     {
+      "name": "attachment-preview",
+      "type": "registry:ui",
+      "title": "AttachmentPreview",
+      "description": "A file attached to a message: thumbnail or type icon, name, then size, upload progress or error, and a remove button.",
+      "categories": [
+        "Chat"
+      ],
+      "dependencies": [
+        "@tabler/icons-vue@^3.60.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/button",
+        "@werewolf/progress"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/vue/ui/attachment-preview/AttachmentPreview.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/attachment-preview/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "avatar",
       "type": "registry:ui",
       "title": "Avatar",
@@ -465,6 +493,34 @@
       ]
     },
     {
+      "name": "checklist",
+      "type": "registry:ui",
+      "title": "Checklist",
+      "description": "A titled list of tasks with a progress bar, such as getting started steps. Each task has a checkbox, or a status icon when the app decides what is done.",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [
+        "@tabler/icons-vue@^3.60.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/checkbox",
+        "@werewolf/progress"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/vue/ui/checklist/Checklist.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/checklist/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "citation",
       "type": "registry:ui",
       "title": "Citation",
@@ -549,6 +605,33 @@
         },
         {
           "path": "registry/werewolf/vue/ui/copy-button/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "counter",
+      "type": "registry:ui",
+      "title": "Counter",
+      "description": "A compact whole-number count: a minus button, the value, and a plus button. For guests, seats and items. Sizes: sm, md, lg, xl.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "@tabler/icons-vue@^3.60.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/vue/ui/counter/Counter.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/counter/index.ts",
           "type": "registry:ui"
         }
       ]
@@ -921,6 +1004,40 @@
       ]
     },
     {
+      "name": "logo",
+      "type": "registry:ui",
+      "title": "Logo",
+      "description": "The mark of another product (AI agents, Google services, social networks, developer tools) or the flag of a country, at icon sizes, in the icon color or its own colors. Sizes: sm, md, lg, xl.",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/vue/ui/logo/Logo.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/logo/index.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/lib/flag-data.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/werewolf/lib/logo-data.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "metadata",
       "type": "registry:ui",
       "title": "Metadata",
@@ -946,6 +1063,32 @@
         },
         {
           "path": "registry/werewolf/vue/ui/metadata/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "otp-input",
+      "type": "registry:ui",
+      "title": "OtpInput",
+      "description": "A one-time code field shown as equal slots: one real input with autocomplete one-time-code over a visual slot layer. Variants: joined, split. Sizes: md, lg, xl. Props: length, pattern (numeric, alphanumeric), onComplete.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/vue/ui/otp-input/OtpInput.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/otp-input/index.ts",
           "type": "registry:ui"
         }
       ]
@@ -1101,6 +1244,37 @@
         },
         {
           "path": "registry/werewolf/vue/ui/radio-group/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "rating",
+      "type": "registry:ui",
+      "title": "Rating",
+      "description": "Picks or shows a score on a short scale of stars. Supports whole or half steps, locale-aware labels, and read-only display. Sizes: sm, md, lg.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "@tabler/icons-vue@^3.60.0",
+        "reka-ui@^2.12.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/vue/ui/rating/Rating.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/rating/RatingStar.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/rating/index.ts",
           "type": "registry:ui"
         }
       ]
@@ -1632,6 +1806,34 @@
         },
         {
           "path": "registry/werewolf/vue/ui/token/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tool-call",
+      "type": "registry:ui",
+      "title": "ToolCall",
+      "description": "Compact, expandable step for tool and function invocations in chat and agent streams. Shows a status mark (running, success, error), title, optional tool identifier and duration, and expands to reveal input, output or custom details.",
+      "categories": [
+        "Chat"
+      ],
+      "dependencies": [
+        "@tabler/icons-vue@^3.60.0",
+        "reka-ui@^2.12.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/spinner"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/vue/ui/tool-call/ToolCall.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/tool-call/index.ts",
           "type": "registry:ui"
         }
       ]

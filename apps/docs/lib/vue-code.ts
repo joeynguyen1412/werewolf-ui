@@ -13,7 +13,6 @@ const INTRINSIC = new Set(["a", "span", "div", "p", "h1", "h2", "h3", "label", "
 const RENAMED: Record<string, string> = {
   className: "class",
   htmlFor: "for",
-  readOnly: "readonly",
   autoFocus: "autofocus",
   autoComplete: "autocomplete",
   tabIndex: "tabindex",
@@ -33,6 +32,12 @@ export function hasVue(spec: ComponentSpec): boolean {
   return spec.name in vueParts
 }
 
+/**
+ * readOnly is a prop of many Vue components (Rating, Counter, Checklist) and the HTML attribute of a native field, which
+ * the Vue Input takes under its HTML name.
+ */
+const HTML_READONLY = new Set(["Input", ...INTRINSIC])
+
 const kebab = (name: string) => (/^(?:aria|data)-/.test(name) ? name : name.replace(/[A-Z]/g, (char) => `-${char.toLowerCase()}`))
 const quoteAttr = (value: string) => value.replace(/&/g, "&amp;").replace(/"/g, "&quot;")
 const quoteText = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/\{\{/g, "{{ '{{' }}")
@@ -42,8 +47,8 @@ const literal = (item: string | number) => (typeof item === "string" ? `'${item.
 /** Thrown inside the printer when the tree uses something the Vue code cannot show without its own script. */
 class NotPrintable extends Error {}
 
-function attribute(key: string, value: AttrValue): string {
-  const name = RENAMED[key] ?? kebab(key)
+function attribute(element: string, key: string, value: AttrValue): string {
+  const name = key === "readOnly" && HTML_READONLY.has(element) ? "readonly" : (RENAMED[key] ?? kebab(key))
   if (value === true) return name
   if (value === false) return `:${name}="false"`
   if (typeof value === "string") return `${name}="${quoteAttr(value)}"`
@@ -63,7 +68,7 @@ function printNode(node: JsxNode, depth: number, names: Set<string>, inline: boo
   const entries = Object.entries(node.props)
   // A React prop that takes a node is a slot of the same name in Vue.
   const slots = entries.filter(([, value]) => isElement(value)) as [string, JsxElement][]
-  const open = [node.name, ...entries.filter(([, value]) => !isElement(value)).map(([key, value]) => attribute(key, value))].join(" ")
+  const open = [node.name, ...entries.filter(([, value]) => !isElement(value)).map(([key, value]) => attribute(node.name, key, value))].join(" ")
   if (!slots.length && !node.children.length) return `${pad}<${open} />`
   // Text beside other content goes on one line: JSX drops the line breaks around it, a Vue template would keep a space.
   const textual = node.children.some((child) => child.type === "text")

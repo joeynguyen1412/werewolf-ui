@@ -1,0 +1,141 @@
+<script setup lang="ts">
+import { computed, ref, useId } from "vue"
+import { Presence } from "reka-ui"
+import { IconAlertTriangle, IconChevronRight, IconCircleCheck } from "@tabler/icons-vue"
+
+import { cn } from "@/registry/werewolf/lib/utils"
+import { Spinner } from "@/registry/werewolf/vue/ui/spinner"
+import {
+  defaultToolCallLabels,
+  toolCallBodyClassName,
+  toolCallChevronClassName,
+  toolCallContentClassName,
+  toolCallDurationClassName,
+  toolCallHeaderBaseClassName,
+  toolCallLabelClassName,
+  toolCallPayloadClassName,
+  toolCallPayloadErrorClassName,
+  toolCallRootClassName,
+  toolCallStatusClassNames,
+  toolCallTitleClassName,
+  toolCallToolClassName,
+  toolCallTriggerClassName,
+  type ToolCallProps,
+} from "."
+
+const { title, tool, status = "success", duration, input, output, defaultOpen = false, labels, class: className } = defineProps<ToolCallProps>()
+const slots = defineSlots<{
+  title?(): unknown
+  input?(): unknown
+  output?(): unknown
+  /** A custom detail body shown when expanded. */
+  default?(): unknown
+}>()
+/** Whether the details show, with v-model:open. */
+const open = defineModel<boolean | undefined>("open", { default: undefined })
+const inner = ref(defaultOpen)
+
+const hasInput = computed(() => Boolean(slots.input) || (input !== undefined && input !== ""))
+const hasOutput = computed(() => Boolean(slots.output) || (output !== undefined && output !== ""))
+const expandable = computed(() => hasInput.value || hasOutput.value || Boolean(slots.default))
+const isOpen = computed(() => expandable.value && (open.value ?? inner.value))
+const state = computed(() => (isOpen.value ? "open" : "closed"))
+const triggerId = useId()
+const contentId = useId()
+const words = computed(() => ({ ...defaultToolCallLabels, ...labels }))
+
+function toggle() {
+  const next = !(open.value ?? inner.value)
+  inner.value = next
+  open.value = next
+}
+</script>
+
+<template>
+  <div
+    data-slot="tool-call"
+    :data-status="status"
+    :data-state="expandable ? state : undefined"
+    :class="cn(toolCallRootClassName, className)"
+  >
+    <!-- Two elements, not a dynamic one: a dynamic "button" would resolve to an app's own Button component. -->
+    <button
+      v-if="expandable"
+      :id="triggerId"
+      type="button"
+      data-slot="tool-call-header"
+      :data-state="state"
+      :aria-expanded="isOpen"
+      :aria-controls="contentId"
+      :class="toolCallTriggerClassName"
+      @click="toggle"
+    >
+      <span data-slot="tool-call-status" :data-status="status" :class="toolCallStatusClassNames[status]">
+        <Spinner v-if="status === 'running'" size="sm" :label="words.running" />
+        <template v-else-if="status === 'error'">
+          <IconAlertTriangle :size="16" aria-hidden="true" />
+          <span class="sr-only">{{ words.error }}</span>
+        </template>
+        <template v-else>
+          <IconCircleCheck :size="16" aria-hidden="true" />
+          <span class="sr-only">{{ words.success }}</span>
+        </template>
+      </span>
+      <span class="flex min-w-0 flex-1 items-baseline gap-sm">
+        <span data-slot="tool-call-title" :class="toolCallTitleClassName"><slot name="title">{{ title }}</slot></span>
+        <span v-if="tool" data-slot="tool-call-tool" :class="toolCallToolClassName">{{ tool }}</span>
+      </span>
+      <span v-if="duration || expandable" class="ms-auto flex shrink-0 items-center gap-sm">
+        <span v-if="duration" data-slot="tool-call-duration" :class="toolCallDurationClassName">{{ duration }}</span>
+        <span v-if="expandable" data-slot="tool-call-chevron" :data-state="state" aria-hidden="true" :class="toolCallChevronClassName">
+          <IconChevronRight :size="16" aria-hidden="true" />
+        </span>
+      </span>
+    </button>
+    <div v-else data-slot="tool-call-header" :class="toolCallHeaderBaseClassName">
+      <span data-slot="tool-call-status" :data-status="status" :class="toolCallStatusClassNames[status]">
+        <Spinner v-if="status === 'running'" size="sm" :label="words.running" />
+        <template v-else-if="status === 'error'">
+          <IconAlertTriangle :size="16" aria-hidden="true" />
+          <span class="sr-only">{{ words.error }}</span>
+        </template>
+        <template v-else>
+          <IconCircleCheck :size="16" aria-hidden="true" />
+          <span class="sr-only">{{ words.success }}</span>
+        </template>
+      </span>
+      <span class="flex min-w-0 flex-1 items-baseline gap-sm">
+        <span data-slot="tool-call-title" :class="toolCallTitleClassName"><slot name="title">{{ title }}</slot></span>
+        <span v-if="tool" data-slot="tool-call-tool" :class="toolCallToolClassName">{{ tool }}</span>
+      </span>
+      <span v-if="duration || expandable" class="ms-auto flex shrink-0 items-center gap-sm">
+        <span v-if="duration" data-slot="tool-call-duration" :class="toolCallDurationClassName">{{ duration }}</span>
+        <span v-if="expandable" data-slot="tool-call-chevron" :data-state="state" aria-hidden="true" :class="toolCallChevronClassName">
+          <IconChevronRight :size="16" aria-hidden="true" />
+        </span>
+      </span>
+    </div>
+    <!-- Stays on the page until its closing animation ends. -->
+    <Presence v-if="expandable" :present="isOpen">
+      <div :id="contentId" role="region" :aria-labelledby="triggerId" data-slot="tool-call-content" :data-state="state" :class="toolCallContentClassName">
+        <div data-slot="tool-call-body" :class="toolCallBodyClassName">
+          <div v-if="hasInput" data-slot="tool-call-section" class="flex flex-col gap-xs">
+            <span data-slot="tool-call-label" :class="toolCallLabelClassName">{{ words.input }}</span>
+            <div data-slot="tool-call-payload" :class="toolCallPayloadClassName"><slot name="input">{{ input }}</slot></div>
+          </div>
+          <div v-if="hasOutput" data-slot="tool-call-section" class="flex flex-col gap-xs">
+            <span data-slot="tool-call-label" :class="toolCallLabelClassName">{{ words.output }}</span>
+            <div
+              data-slot="tool-call-payload"
+              :data-status="status === 'error' ? 'error' : undefined"
+              :class="cn(toolCallPayloadClassName, status === 'error' && toolCallPayloadErrorClassName)"
+            >
+              <slot name="output">{{ output }}</slot>
+            </div>
+          </div>
+          <div v-if="slots.default" data-slot="tool-call-custom" class="min-w-0 text-sm text-text-secondary"><slot /></div>
+        </div>
+      </div>
+    </Presence>
+  </div>
+</template>
