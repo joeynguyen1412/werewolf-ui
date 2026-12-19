@@ -162,3 +162,70 @@ test('an xl field trigger icon is size-icon-lg on iOS and Android', async () => 
     }
   }
 });
+
+// The web sizes a Select leading icon like the trigger icon and paints it icon-secondary through [&_svg].
+test('a Select leading icon is size-icon-md, size-icon-lg at xl, in color-icon-secondary', async () => {
+  for (const file of ['ios/WerewolfSelect.swift', 'android/WerewolfSelect.kt']) {
+    const source = await read(file);
+    for (const axis of ['width', 'height']) {
+      const start = source.indexOf(`werewolf:property=leadingIcon.${axis}\n`);
+      assert.ok(start > 0, `${file} leadingIcon.${axis}`);
+      const block = source.slice(start, source.indexOf('werewolf:property=', start + 1));
+      assert.match(block, /werewolf:size=xl\n\s+(case \.xl:\n\s+return |\w+Size\.Xl -> )t\.sizeIconLg/, `${file} xl`);
+      assert.match(block, /werewolf:size=sm\n\s+(case \.sm:\n\s+return |\w+Size\.Sm -> )t\.sizeIconMd/, `${file} sm`);
+    }
+    assert.match(source, /leadingIconColor[^}]*t\.colorIconSecondary/, `${file} color`);
+  }
+  assert.match(await read('android/WerewolfSelect.kt'), /\.width\(leadingIconWidth\)\n\s+\.height\(leadingIconHeight\)/);
+});
+
+// On the web aria-invalid: comes after aria-checked: and hover:, so a checked box that is invalid keeps the danger
+// border under the pointer and while pressed.
+test('an invalid checked box keeps its danger border under the pointer', async () => {
+  for (const name of ['Checkbox', 'Switch']) {
+    for (const file of [`ios/Werewolf${name}.swift`, `android/Werewolf${name}.kt`]) {
+      const states = chain(await read(file), 'root.border-color').map(([state]) => state);
+      const invalid = states.indexOf('invalid');
+      assert.ok(invalid >= 0, `${file} has an invalid border`);
+      for (const [index, state] of states.entries()) {
+        if (/hover|pressed|checked|indeterminate|focus/.test(state) && !state.includes('disabled')) assert.ok(index > invalid, `${file}: invalid before ${state}`);
+      }
+    }
+  }
+});
+
+// The ColorPicker trigger and the Tokenizer field are drawn by the runtime, not generated, so this holds each runtime
+// to its spec: every token the spec gives the field in a state appears in the runtime on iOS and Android, the halo
+// shows on focus (and while a ColorPicker is open), a disabled field dashes, and invalid outranks focus and hover.
+test('runtime-drawn fields follow the spec field states', async () => {
+  const camel = token => `t.${token.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase())}`;
+  const runtime = new URL('../src/native/runtime/', import.meta.url);
+  for (const [name, file, part, prefix, ringWhen] of [
+    ['color-picker', 'ColorPicker', 'trigger', 'trigger', /triggerFocused \|\| isOpen/],
+    ['tokenizer', 'Tokenizer', 'group', 'group', /werewolfRing\(\s*(\n\s*)?if \(groupFocusVisible\)|werewolfRing\(groupFocusVisible \?/],
+  ]) {
+    const found = await spec(name);
+    assert.deepEqual(found.native.disabledDashed, [part], name);
+    const sources = {
+      iOS: await fs.readFile(new URL(`ios/Werewolf${file}Runtime.swift`, runtime), 'utf8'),
+      Android: await fs.readFile(new URL(`android/Werewolf${file}Runtime.kt`, runtime), 'utf8'),
+    };
+    for (const [platform, source] of Object.entries(sources)) {
+      for (const [state, bindings] of Object.entries(found.tokens.states)) {
+        for (const [property, token] of Object.entries(bindings[part] ?? {})) {
+          if (property === 'ring-width') {
+            assert.deepEqual(token, { expr: 'outline-offset-focus-ring + outline-width-focus-ring' });
+            assert.ok(source.includes('t.outlineOffsetFocusRing + t.outlineWidthFocusRing'), `${platform} ${name} ring width`);
+          } else {
+            assert.ok(source.includes(camel(token)), `${platform} ${name} ${state} ${part}.${property} = ${token}`);
+          }
+        }
+      }
+      assert.match(source, ringWhen, `${platform} ${name} halo`);
+      assert.match(source, platform === 'iOS' ? /dashed: effectiveDisabled/ : /dashed = !enabled/, `${platform} ${name} dashed when disabled`);
+      const border = source.slice(source.indexOf(platform === 'iOS' ? `var ${prefix}Border` : `val ${prefix}Border`));
+      const order = ['colorBorderDanger', 'colorFocusRing', 'colorBorderControl'].map(token => border.indexOf(token));
+      assert.ok(order.every((at, index) => at > 0 && (index === 0 || at > order[index - 1])), `${platform} ${name}: invalid, then focus, then hover`);
+    }
+  }
+});
