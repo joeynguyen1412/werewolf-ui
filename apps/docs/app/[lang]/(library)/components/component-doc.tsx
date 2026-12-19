@@ -6,6 +6,7 @@ import { IconCircleCheck, IconCircleX } from "@tabler/icons-react"
 import { Badge } from "@/registry/werewolf/ui/badge"
 import { Button } from "@/registry/werewolf/ui/button"
 import { Input } from "@/registry/werewolf/ui/input"
+import { Logo } from "@/registry/werewolf/ui/logo"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/registry/werewolf/ui/select"
 import { Switch } from "@/registry/werewolf/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/werewolf/ui/tabs"
@@ -328,13 +329,19 @@ function DemoCell({
 function FrameworkSwitch({ listed, shown }: { listed: FrameworkId[]; shown: FrameworkId }) {
   const t = useText()
   if (listed.length < 2) {
-    return <span data-slot="framework-name" className="text-sm text-text-secondary">{frameworkById(shown).name}</span>
+    return (
+      <span data-slot="framework-name" className="inline-flex items-center gap-xs text-sm text-text-secondary">
+        <Logo name={frameworkById(shown).logo} size="sm" />
+        {frameworkById(shown).name}
+      </span>
+    )
   }
   return (
     <Tabs value={shown} onValueChange={(value) => setFramework(value as FrameworkId)} className="max-w-full">
       <TabsList variant="segmented" size="sm" aria-label={t.framework} data-slot="framework-switch" className="max-w-full overflow-x-auto">
         {listed.map((id) => (
           <TabsTrigger key={id} value={id}>
+            <Logo name={frameworkById(id).logo} size="sm" />
             {frameworkById(id).name}
           </TabsTrigger>
         ))}
