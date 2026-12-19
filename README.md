@@ -114,7 +114,7 @@ Components are also served as a registry under the `@werewolf` namespace (`https
 
 **85 React components** ship in `registry/werewolf/ui/`, each paired with a JSON spec in `components/<name>.spec.json`, alongside 5 support registry items (`tokens`, `utils`, `material`, `behaviors`, `agent-bridge`).
 
-**63 Vue components** ship in `registry/werewolf/vue/ui/`, one folder per component with a `.vue` file per part, written against the same specs with the same props and classes as React. `add` installs them in a Vue 3 or Nuxt app, and each component page on the docs site shows their code in the Code tab. [packages/vue](packages/vue/README.md) explains how they are laid out and tested.
+**67 Vue components** ship in `registry/werewolf/vue/ui/`, one folder per component with a `.vue` file per part, written against the same specs with the same props and classes as React. `add` installs them in a Vue 3 or Nuxt app, and each component page on the docs site shows their code in the Code tab. [packages/vue](packages/vue/README.md) explains how they are laid out and tested.
 
 **69 native components** are generated from the same JSON specs for SwiftUI (iOS 16+) and Jetpack Compose (minSdk 24+). Each component page on the docs site lists its native support status and any platform differences; requesting an unsupported native component returns `WW_NATIVE_UNSUPPORTED`.
 

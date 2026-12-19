@@ -63,6 +63,9 @@
     "CardMedia",
     "CardTitle"
   ],
+  "carousel": [
+    "Carousel"
+  ],
   "checkbox": [
     "Checkbox"
   ],
@@ -106,6 +109,9 @@
     "DialogHeader",
     "DialogTitle",
     "DialogTrigger"
+  ],
+  "emoji-picker": [
+    "EmojiPicker"
   ],
   "empty-state": [
     "EmptyState"
@@ -153,6 +159,9 @@
   "logo": [
     "Logo"
   ],
+  "message-actions": [
+    "MessageActions"
+  ],
   "message-bubble": [
     "MessageBubble"
   ],
@@ -193,6 +202,11 @@
   "rating": [
     "Rating",
     "RatingStar"
+  ],
+  "resizable-panels": [
+    "ResizableHandle",
+    "ResizablePanel",
+    "ResizablePanelGroup"
   ],
   "scroll-area": [
     "ScrollArea"
@@ -250,6 +264,10 @@
     "TableHead",
     "TableHeader",
     "TableRow",
+    "TableRowSelect",
+    "TableSelectAll",
+    "TableSelection",
+    "TableSelectionBar",
     "TableToolbar"
   ],
   "tabs": [

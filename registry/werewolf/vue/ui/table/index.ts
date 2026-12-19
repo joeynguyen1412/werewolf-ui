@@ -1,4 +1,4 @@
-import type { HTMLAttributes } from "vue"
+import type { HTMLAttributes, InjectionKey, Ref } from "vue"
 import { cva } from "class-variance-authority"
 import { IconArrowsUpDown, IconChevronDown, IconChevronUp } from "@tabler/icons-vue"
 
@@ -15,6 +15,10 @@ export { default as TableCaption } from "./TableCaption.vue"
 export { default as TableEmpty } from "./TableEmpty.vue"
 export { default as TableToolbar } from "./TableToolbar.vue"
 export { default as TableActions } from "./TableActions.vue"
+export { default as TableSelection } from "./TableSelection.vue"
+export { default as TableSelectAll } from "./TableSelectAll.vue"
+export { default as TableRowSelect } from "./TableRowSelect.vue"
+export { default as TableSelectionBar } from "./TableSelectionBar.vue"
 
 // Token bindings mirror components/table.spec.json. Rows of data edge to edge: a divider under each row, secondary
 // header text, the neutral hover overlay on body rows. No outer border or corners; put it on a surface that has them.
@@ -133,5 +137,59 @@ export interface TableEmptyProps {
 }
 
 export interface TablePartProps {
+  class?: HTMLAttributes["class"]
+}
+
+
+// Token bindings mirror the selection parts of components/table.spec.json. Picking rows of a Table: TableSelection
+// holds the picked values, each TableRowSelect registers its row's value and label, TableSelectAll follows them, and
+// TableSelectionBar counts and names them.
+export const tableSelectionClassName = "flex w-full flex-col gap-md"
+
+// A page surface like Card: border, no shadow. One step less padding top and bottom (DESIGN.md 15, rule 7).
+export const tableSelectionBarClassName =
+  "flex flex-wrap items-center gap-md rounded-container border border-border bg-background-surface [--ring-offset-color:var(--color-background-surface)] px-lg py-md font-sans shadow-panel"
+// The count and names keep at least 16rem; on a narrow screen the buttons wrap under them instead of squeezing them.
+export const tableSelectionSummaryClassName = "flex min-w-0 grow basis-64 flex-col gap-xs"
+export const tableSelectionCountClassName = "text-sm font-medium text-text-primary"
+// The names stay on one line: the list truncates, the count after it never does.
+export const tableSelectionNamesClassName = "flex min-w-0 gap-xs text-sm text-text-secondary"
+export const tableSelectionActionsClassName = "ms-auto flex flex-wrap items-center gap-sm"
+
+export const tableSelectionCountText = (picked: number, total: number) =>
+  `${picked} of ${total} ${total === 1 ? "row" : "rows"} selected`
+
+export type TableSelectionContext = {
+  value: Ref<string[]>
+  setValue: (next: string[]) => void
+  /** Rows on screen, in the order they registered: value -> label. */
+  rows: Ref<Map<string, string>>
+  register: (value: string, label: string) => () => void
+  selectAll: Ref<HTMLElement | null>
+}
+
+export const tableSelectionKey: InjectionKey<TableSelectionContext> = Symbol("table-selection")
+
+export type TableSelectionProps = {
+  /** Values of the rows picked on first render, when you don't control them; v-model:value controls them. */
+  defaultValue?: string[]
+  class?: HTMLAttributes["class"]
+}
+
+export type TableSelectCheckboxProps = {
+  disabled?: boolean
+  class?: HTMLAttributes["class"]
+}
+
+export type TableRowSelectProps = TableSelectCheckboxProps & {
+  /** The row's id; it is what TableSelection's value holds. */
+  value: string
+  /** The row's name, shown in TableSelectionBar. Also names the checkbox: "Select <label>". */
+  label: string
+}
+
+export type TableSelectionBarProps = {
+  /** How many names show before the rest becomes "+N". */
+  max?: number
   class?: HTMLAttributes["class"]
 }
