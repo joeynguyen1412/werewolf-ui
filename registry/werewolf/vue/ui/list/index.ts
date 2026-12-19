@@ -1,0 +1,81 @@
+import type { Component, ComputedRef, HTMLAttributes, InjectionKey } from "vue"
+
+import { cn } from "@/registry/werewolf/lib/utils"
+
+export { default as List } from "./List.vue"
+export { default as ListItem } from "./ListItem.vue"
+
+// Token bindings mirror components/list.spec.json. A ul of rows: grouped is one Card box with a Separator line between
+// rows, cards is one Card box per row with spacing-sm between them. A row is at least size-target-min tall and grows
+// with its second line, so it never has a fixed height.
+export const listRootClassName = "flex min-w-0 list-none flex-col p-0 font-sans"
+export const listVariantClassNames = {
+  grouped: "rounded-container border border-transparent bg-background-surface [--ring-offset-color:var(--color-background-surface)] shadow-panel",
+  cards: "gap-sm",
+} as const
+export const listCardRowClassName =
+  "rounded-container border border-transparent bg-background-surface [--ring-offset-color:var(--color-background-surface)] shadow-panel"
+// In a grouped list the first and last rows follow the panel's concentric corners.
+export const listGroupedEdgeClassName =
+  "first:rounded-t-[calc(var(--radius-container)-1px)] last:rounded-b-[calc(var(--radius-container)-1px)]"
+export const listItemClassName = cn(
+  "relative flex w-full min-w-0 min-h-(--size-target-min) items-center gap-md rounded-[inherit] px-lg py-sm text-start font-sans tracking-body",
+  "outline-hidden transition-control duration-fast ease-standard",
+  "data-selected:surface-seat",
+)
+export const listItemInteractiveClassName = "cursor-pointer pointer-fine:hover:overlay-hover active:overlay-pressed focus-visible:focus-ring"
+export const listLeadingClassName = "flex shrink-0 items-center text-icon-secondary in-data-disabled:text-icon-disabled"
+export const listMainClassName = "flex min-w-0 flex-1 flex-col"
+export const listTitleClassName = "truncate text-sm font-medium text-text-primary in-data-disabled:text-text-disabled"
+export const listSupportingClassName = "truncate text-xs text-text-secondary in-data-disabled:text-text-disabled"
+export const listTrailingClassName = "flex shrink-0 items-center gap-sm text-sm text-text-secondary in-data-disabled:text-text-disabled"
+export const listChevronClassName = "shrink-0 text-icon-secondary in-data-disabled:text-icon-disabled rtl:-scale-x-100"
+export const listSwipeActionClassName =
+  "flex min-w-(--size-target-min) flex-col items-center justify-center gap-2xs px-md text-xs font-medium outline-hidden focus-visible:focus-ring"
+export const listSwipeActionToneClassNames = { default: "bg-accent text-text-on-accent", danger: "bg-danger text-text-on-danger" } as const
+
+export const LIST_SWIPE_ACTION_WIDTH = 76
+
+export type ListVariant = keyof typeof listVariantClassNames
+
+export const listKey: InjectionKey<ComputedRef<{ selectionMode: boolean }>> = Symbol("list")
+
+export type ListProps = {
+  /** Names the list for screen readers: "Customers". */
+  label: string
+  /** grouped: one Card with a divider between rows. cards: one Card per row. */
+  variant?: ListVariant
+  /** Every row shows a checkbox named by its title. */
+  selectionMode?: boolean
+  class?: HTMLAttributes["class"]
+}
+
+export type ListSwipeAction = {
+  label: string
+  /** An icon component, such as IconTrash from @tabler/icons-vue. */
+  icon?: Component
+  tone?: "default" | "danger"
+  onPress: () => void
+}
+
+// #leading, #title, #supporting and #trailing take richer content than the props.
+export type ListItemProps = {
+  /** The main text: "Acme Inc". */
+  title?: string
+  /** A second line under the title. */
+  supporting?: string
+  /** Text at the end: a figure. The #trailing slot takes a Badge or other content. */
+  trailing?: string
+  /** With it the row is a link. */
+  href?: string
+  /** With it (@press), and no href, the row is a button. */
+  onPress?: (event: MouseEvent) => void
+  disabled?: boolean
+  /** Shows the chevron at the end, for a row that opens something. */
+  chevron?: boolean
+  /** Swipe actions revealed by dragging toward the end. */
+  leadingActions?: ListSwipeAction[]
+  /** Swipe actions revealed by dragging toward the start. */
+  trailingActions?: ListSwipeAction[]
+  class?: HTMLAttributes["class"]
+}
