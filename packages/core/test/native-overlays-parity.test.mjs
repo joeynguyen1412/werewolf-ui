@@ -102,11 +102,12 @@ test('Sheet clips its Android top border to rounded corners and fills full-heigh
 
   assert.doesNotMatch(sheet.swift, /\.werewolfHitArea\(\)/);
   assert.doesNotMatch(sheet.kotlin, /\.werewolfHitArea\(\)/);
-  assert.match(sheet.kotlin, /\.werewolfTopBorder\(contentBorderTopWidth, contentBorderColor, contentShape, \(contentBorderTopRadius \?: 0\.dp\)\)/);
+  assert.match(sheet.kotlin, /\.werewolfTopBorder\(contentBorderTopWidth, contentBorderColor, contentShape, contentBorderTopRadius\)/);
   assert.match(androidModifiers, /fun Modifier\.werewolfTopBorder\(/);
   assert.match(androidModifiers, /clipPath\(clip\)/);
   assert.match(androidModifiers, /drawOutline\(outline, color = color, style = Stroke\(width = edge \* 2f\)\)/);
   assert.match(sheet.kotlin, /Arrangement\.spacedBy\(contentGap, Alignment\.Top\)/);
+  assert.match(androidLayers, /if \(full\) Modifier\.height\(currentMaxDp\) else Modifier\.heightIn\(max = currentMaxDp\)/);
   assert.match(androidLayers, /if \(full\) Modifier\.fillMaxHeight\(\)\.background\(theme\.colorBackgroundRaised\) else Modifier/);
 });
 

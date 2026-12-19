@@ -238,6 +238,7 @@ export function runtimeOwned(ir, binding, platform) {
     if (present.layer === 'menu') return true;
     if (binding.property.startsWith('transition-')) return true;
     if (platform !== 'swift' || present.layer !== 'sheet') return false;
+    if (binding.part === 'handle') return true;
     return binding.part === (ir.structure.root.part ?? 'root') && SYSTEM_SHEET_EDGE.has(binding.property);
   }
   if ((ir.behavior?.tip || ir.behavior?.range || ir.behavior?.records) && binding.property.startsWith('transition-')) return true;

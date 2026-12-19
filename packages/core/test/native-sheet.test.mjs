@@ -23,11 +23,11 @@ test('the Sheet spec passes the native completeness checks and is stable on both
   assert.deepEqual(spec.native.status, { ios: 'stable', android: 'stable' });
 });
 
-test('the deferred list is the one the overlay addendum names: a side other than bottom and the close button', () => {
+test('the deferred list leaves out sides other than bottom and runtime-owned overlay/close parts', () => {
   const { deferred } = spec.native;
-  assert.deepEqual(deferred.props, ['showCloseButton']);
+  assert.equal(deferred.props, undefined);
   assert.deepEqual(deferred.side, ['top', 'right', 'left']);
-  assert.deepEqual(Object.keys(deferred).sort(), ['bindings', 'parts', 'props', 'side', 'states']);
+  assert.deepEqual(Object.keys(deferred).sort(), ['bindings', 'parts', 'side', 'states']);
   assert.deepEqual(deferred.parts, ['overlay', 'close', 'icon', 'hitArea']);
   assert.deepEqual(deferred.states, ['hover', 'pressed', 'focus-visible']);
 });
@@ -40,17 +40,20 @@ test('the spec presents on the sheet layer with open, onOpenChange, the swipe pr
   assert.deepEqual(spec.props.size.values, ['sm', 'md', 'lg', 'full']);
 });
 
-test('swift: each size maps to its WerewolfDetent and the call is the sheet layer with the title', () => {
+test('swift: each size maps to its WerewolfDetent and the call is the sheet layer with the title and close button', () => {
   const { swift } = emitted();
   assert.match(swift, /public struct WerewolfSheet<ContentContent: View>: View \{/);
   for (const size of ['sm', 'md', 'lg', 'full']) assert.match(swift, new RegExp(`case \\.${size}: return \\.${size}`), size);
-  assert.match(swift, /\.werewolfPresent\(isPresented, layer: \.sheet, title: title, detent: detent, dismissOnScrim: true, swipeToDismiss: swipeToDismiss, dismissLabel: handleLabel\) \{/);
+  assert.match(swift, /\.werewolfPresent\(isPresented, layer: \.sheet, title: title, detent: detent, dismissOnScrim: true, swipeToDismiss: swipeToDismiss\) \{/);
+  assert.match(swift, /showCloseButton: Bool = true/);
+  assert.match(swift, /WerewolfSheetCloseButton \{ dismiss\(\) \}/);
   assert.match(swift, /isPresented: Binding<Bool>,\n\s+title: String,/);
   assert.match(swift, /size: WerewolfSheetSize = \.md/);
   assert.doesNotMatch(swift, /defaultOpen|onOpenChange/);
+  assert.doesNotMatch(swift, /handleShape/);
 });
 
-test('compose: each size maps to its WerewolfDetent and WerewolfPresent wraps the surface', () => {
+test('compose: each size maps to its WerewolfDetent and WerewolfPresent wraps the surface with close button', () => {
   const { kotlin } = emitted();
   assert.deepEqual(kotlin.warnings, []);
   const code = kotlin.content;
@@ -58,12 +61,14 @@ test('compose: each size maps to its WerewolfDetent and WerewolfPresent wraps th
     assert.match(code, new RegExp(`WerewolfSheetSize\\.${size} -> WerewolfDetent\\.${detent}`), size);
   }
   assert.match(code, /fun WerewolfSheet\(\n\s+open: Boolean,\n\s+onOpenChange: \(Boolean\) -> Unit,\n\s+title: String,/);
+  assert.match(code, /showCloseButton: Boolean = true,/);
+  assert.match(code, /WerewolfSheetCloseButton\(onClick = \{ onOpenChange\(false\) \}\)/);
   assert.match(code, /layer = WerewolfLayer\.Sheet,/);
   assert.match(code, /detent = detent,/);
   assert.match(code, /onDismissRequest = \{ onOpenChange\(false\) \},/);
   assert.match(code, /dismissOnScrim = true,/);
   assert.match(code, /swipeToDismiss = swipeToDismiss,/);
-  assert.match(code, /dismissLabel = handleLabel,/);
+  assert.doesNotMatch(code, /dismissLabel = handleLabel/);
 });
 
 test('the title is the modal name and the description and footer are optional', () => {
@@ -76,24 +81,19 @@ test('the title is the modal name and the description and footer are optional', 
   assert.match(swift, /Text\(title\)/);
 });
 
-test('the handle is a shape with the addendum tokens, shown with swipeToDismiss, and one named button that closes', () => {
+test('Android draws the adjustable handle when swipeToDismiss or expandable; iOS uses the system drag indicator', () => {
   const { swift, kotlin } = emitted();
   const ir = resolveSpec(spec, options);
   const handle = ir.combinations[0].bindings.filter(binding => binding.part === 'handle').map(binding => `${binding.property}=${binding.token ?? binding.expr}`).sort();
   assert.deepEqual(handle, ['background-color=color-border-strong', 'border-radius=radius-full', 'height=spacing-xs', 'width=size-element-xl']);
-  for (const [name, code] of [['swift', swift], ['kotlin', kotlin.content]]) {
-    assert.match(code, /colorBorderStrong/, name);
-    assert.match(code, /radiusFull/, name);
-    assert.match(code, /sizeElementXl/, name);
-    assert.match(code, /spacingXs/, name);
+  assert.doesNotMatch(swift, /colorBorderStrong|sizeElementXl/);
+  assert.match(swift, /\.werewolfSheetMeasuredHeight\(/);
+  for (const token of ['colorBorderStrong', 'radiusFull', 'sizeElementXl', 'spacingXs']) {
+    assert.match(kotlin.content, new RegExp(token), token);
   }
-  assert.match(swift, /if swipeToDismiss \{/);
-  assert.match(swift, /\.accessibilityLabel\(handleLabel\)/);
-  assert.match(swift, /\.accessibilityAddTraits\(\.isButton\)/);
-  assert.match(swift, /\.accessibilityAction \{ dismiss\(\) \}/);
-  assert.match(kotlin.content, /if \(swipeToDismiss\) \{/);
-  assert.match(kotlin.content, /contentDescription = handleLabel/);
-  assert.match(kotlin.content, /onClick\(label = handleLabel\) \{ onOpenChange\(false\); true \}/);
+  assert.match(kotlin.content, /if \(swipeToDismiss \|\| sheetController\?\.canExpand == true\) \{/);
+  assert.match(kotlin.content, /\.werewolfSheetHandleSemantics\(label = handleLabel, swipeToDismiss = swipeToDismiss\)/);
+  assert.match(kotlin.content, /LaunchedEffect\(sheetBodyScroll\.maxValue\) \{ sheetController\?\.reportBodyOverflow\(sheetBodyScroll\.maxValue\) \}/);
 });
 
 test('the height is never fixed on the surface or its content, only the handle has one', () => {

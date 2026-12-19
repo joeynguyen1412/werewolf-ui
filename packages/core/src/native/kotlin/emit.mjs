@@ -19,6 +19,7 @@ const STRING_KEYS = {
   Loading: 'loading',
   Close: 'close',
   Dismiss: 'dismiss',
+  'Resize sheet': 'sheetHandle',
   Clear: 'clear',
   Done: 'done',
   'Not done': 'notDone',
@@ -4333,7 +4334,6 @@ function presentLines(model, use, warnings) {
     ...(detents ? [`${indent(1)}detent = detent,`] : []),
     `${indent(1)}dismissOnScrim = ${dismissOnScrim},`,
     ...(swipe ? [`${indent(1)}swipeToDismiss = ${swipe},`] : []),
-    ...(hasHandleLabel(model) ? [`${indent(1)}dismissLabel = handleLabel,`] : []),
     ') {',
     ...functionBody(model, use, warnings).map((line) => `${indent(1)}${line}`),
     '}',
@@ -4353,6 +4353,10 @@ function detentValues(model) {
 
 function hasHandleLabel(model) {
   return model.present?.layer === 'sheet' && model.ir.props?.handleLabel?.type === 'string';
+}
+
+function hasShowCloseButton(model) {
+  return model.present?.layer === 'sheet' && model.ir.props?.showCloseButton?.type === 'boolean';
 }
 
 function composable(model, params, body) {
@@ -4472,6 +4476,10 @@ function iconOnlyWrapper(model, params) {
 
 function functionBody(model, use, warnings) {
   const lines = ['val t = LocalWerewolf.current'];
+  if (model.present?.layer === 'sheet') {
+    use('dev.werewolfui.runtime.LocalWerewolfSheetController');
+    lines.push('val sheetController = LocalWerewolfSheetController.current');
+  }
   if (joinsButtonGroup(model)) {
     use('dev.werewolfui.runtime.LocalWerewolfButtonGroup');
     use('dev.werewolfui.runtime.WerewolfGroupButtonSize');
@@ -6030,6 +6038,9 @@ function childLines(node, model, use, warnings, animated, provided, leading, cen
   if (model.step && model.field && (part === 'stepButtons' || part === 'stepDivider')) {
     condition = condition ? `${condition} && !readOnly` : '!readOnly';
   }
+  if (model.present?.layer === 'sheet' && part === 'handleRow') {
+    condition = 'swipeToDismiss || sheetController?.canExpand == true';
+  }
   if (!condition) return inner;
   return [`if (${condition}) {`, ...inner.map((line) => `${indent(1)}${line}`), '}'];
 }
@@ -6445,12 +6456,15 @@ function slotLines(node, model, use, parentPart = null, animated = new Map()) {
     use('androidx.compose.foundation.layout.Box');
     use('androidx.compose.foundation.rememberScrollState');
     use('androidx.compose.foundation.verticalScroll');
+    use('androidx.compose.runtime.LaunchedEffect');
     use('androidx.compose.ui.Modifier');
     return [
+      'val sheetBodyScroll = rememberScrollState()',
+      'LaunchedEffect(sheetBodyScroll.maxValue) { sheetController?.reportBodyOverflow(sheetBodyScroll.maxValue) }',
       'Box(',
       `${indent(1)}modifier = Modifier`,
       `${indent(2)}.weight(1f, fill = false)`,
-      `${indent(2)}.verticalScroll(rememberScrollState()),`,
+      `${indent(2)}.verticalScroll(sheetBodyScroll),`,
       ') {',
       `${indent(1)}${invoke}`,
       '}',
@@ -6603,12 +6617,8 @@ function shapeNodeLines(node, model, use, animated = new Map()) {
     chain.push(`.werewolfInsetShadow(${shadow}, ${camel(part)}Shape${edge})`);
   }
   if (part === 'handle' && hasHandleLabel(model)) {
-    use('androidx.compose.ui.semantics.Role');
-    use('androidx.compose.ui.semantics.contentDescription');
-    use('androidx.compose.ui.semantics.onClick');
-    use('androidx.compose.ui.semantics.role');
-    use('androidx.compose.ui.semantics.semantics');
-    chain.push(`.semantics { contentDescription = handleLabel; role = Role.Button; onClick(label = handleLabel) { ${model.present.event}(false); true } }`);
+    use('dev.werewolfui.runtime.werewolfSheetHandleSemantics');
+    chain.push('.werewolfSheetHandleSemantics(label = handleLabel, swipeToDismiss = swipeToDismiss)');
   }
   const lines = ['Box(', `${indent(1)}modifier = Modifier`];
   chain.forEach((item, index) => lines.push(`${indent(2)}${item}${index === chain.length - 1 ? ',' : ''}`));
@@ -6746,6 +6756,28 @@ function nestedBoxLines(node, model, use, warnings, animated, provided, centered
   });
   if (hasProvider) lines.push(`${indent(1)}}`);
   lines.push('}');
+  if (model.present?.layer === 'sheet' && part === 'header' && hasShowCloseButton(model)) {
+    use('androidx.compose.foundation.layout.Arrangement');
+    use('androidx.compose.foundation.layout.Row');
+    use('androidx.compose.foundation.layout.fillMaxWidth');
+    use('androidx.compose.ui.Alignment');
+    use('androidx.compose.ui.Modifier');
+    use('dev.werewolfui.runtime.WerewolfSheetCloseButton');
+    const column = [...lines];
+    column.splice(1, 0, `${indent(1)}modifier = Modifier.weight(1f),`);
+    return [
+      'Row(',
+      `${indent(1)}modifier = Modifier.fillMaxWidth(),`,
+      `${indent(1)}horizontalArrangement = Arrangement.spacedBy(${value('header', 'gap')}),`,
+      `${indent(1)}verticalAlignment = Alignment.Top,`,
+      ') {',
+      ...column.map((line) => `${indent(1)}${line}`),
+      `${indent(1)}if (showCloseButton) {`,
+      `${indent(2)}WerewolfSheetCloseButton(onClick = { ${model.present.event}(false) })`,
+      `${indent(1)}}`,
+      '}',
+    ];
+  }
   if (fills && kind === 'Row' && model.ir.selectRole === 'group') return fillRowLines(model, node, use, chain, lines, fills);
   return lines;
 }

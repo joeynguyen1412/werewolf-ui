@@ -18,6 +18,7 @@ const STRING_KEY_BY_ENGLISH = {
   Loading: 'loading',
   Close: 'close',
   Dismiss: 'dismiss',
+  'Resize sheet': 'sheetHandle',
   Clear: 'clear',
   Done: 'done',
   'Not done': 'notDone',
@@ -4217,6 +4218,10 @@ function hasHandleLabel(model) {
   return model.present?.layer === 'sheet' && model.ir.props?.handleLabel?.type === 'string';
 }
 
+function hasShowCloseButton(model) {
+  return model.present?.layer === 'sheet' && model.ir.props?.showCloseButton?.type === 'boolean';
+}
+
 function emitMenu(ir, version) {
   const typeName = publicType(ir.name);
   const writer = new SwiftWriter();
@@ -4338,7 +4343,6 @@ function emitPresentView(writer, model) {
         if (detents) options.push('detent: detent');
         options.push(`dismissOnScrim: ${present.dismissOnScrim}`);
         if (present.swipe) options.push(`swipeToDismiss: ${present.swipe}`);
-        if (hasHandleLabel(model)) options.push('dismissLabel: handleLabel');
         const layer = present.layer === 'dialog' ? '.dialog' : '.sheet';
         writer.line('EmptyView()');
         writer.indent(() => {
@@ -4692,7 +4696,12 @@ function renderingFlags(model) {
   if (hasInitialFocus(model.ir.structure?.root)) state.push('@AccessibilityFocusState private var initialFocus: Bool');
   if (model.clear || model.reveal || model.icons) environment.push('@Environment(\\.werewolfIcons) private var werewolfIcons');
   if (renderingNeedsStrings(model)) environment.push('@Environment(\\.werewolfStrings) private var strings');
-  if (hasHandleLabel(model)) environment.push('@Environment(\\.dismiss) private var dismiss');
+  if (hasHandleLabel(model) || hasShowCloseButton(model)) environment.push('@Environment(\\.dismiss) private var dismiss');
+  if (model.present?.layer === 'sheet') {
+    state.push('@State private var headerHeight: CGFloat = 0');
+    state.push('@State private var bodyHeight: CGFloat = 0');
+    state.push('@State private var footerHeight: CGFloat = 0');
+  }
   return { environment, state, motion };
 }
 
@@ -5101,6 +5110,7 @@ function usesSlot(node, name) {
 
 function emitChild(writer, model, node, { leading = false, unwrapped = new Set(), stretched = false } = {}) {
   if (whenIsDeferred(model, node.when)) return;
+  if (model.present?.layer === 'sheet' && node.part === 'handleRow') return;
   let open = node.when ? whenOpen(model, node.when) : null;
   const next = new Set(unwrapped);
   const whenProp = whenName(node.when);
@@ -5170,6 +5180,9 @@ function emitNode(writer, model, node, isRoot, unwrapped = new Set(), stretched 
   if (isRoot && !isSlidingWrapper && clipsContent(model, node, part ?? 'root')) modifiers.push('.clipShape(rootShape)');
   if (isRoot) modifiers.push(...rootModifiers(model, isSlidingWrapper ? null : (part ?? 'root')));
   if (isRoot && model.present) modifiers.unshift('.frame(maxWidth: .infinity, alignment: .leading)');
+  if (isRoot && model.present?.layer === 'sheet') {
+    modifiers.push('.werewolfSheetMeasuredHeight(header: headerHeight, body: bodyHeight, footer: footerHeight, hasFooter: footer != nil, gap: contentGap ?? 0, padding: contentPadding ?? 0)');
+  }
   if (stretched && node.kind === 'box' && node.axis === 'vertical' && node.align === 'start') modifiers.push('.frame(maxWidth: .infinity, alignment: .leading)');
   if (node.underline) modifiers.push('.underline()');
   if (node.tabular) modifiers.push('.monospacedDigit()');
@@ -5229,7 +5242,11 @@ function emitNode(writer, model, node, isRoot, unwrapped = new Set(), stretched 
       }
       if (model.present?.layer === 'sheet' && node.kind === 'slot' && node.slot === 'content') {
         writer.block('ScrollView(.vertical) {', () => {
-          emitContent(writer, node.slot, [...modifiers, '.frame(maxWidth: .infinity, alignment: .leading)']);
+          emitContent(writer, node.slot, [
+            ...modifiers,
+            '.frame(maxWidth: .infinity, alignment: .leading)',
+            '.werewolfMeasureHeight { bodyHeight = $0 }',
+          ]);
         });
         return;
       }
@@ -5795,8 +5812,22 @@ function emitBox(writer, model, node, part, modifiers, unwrapped = new Set()) {
       writer.line('.aspectRatio(rootAspectRatio, contentMode: .fit)');
       writer.block('.overlay {', emitStack);
     });
+  } else if (model.present?.layer === 'sheet' && part === 'header' && hasShowCloseButton(model)) {
+    writer.block(`HStack(alignment: .top, spacing: ${value('header', 'gap')} ?? 0) {`, () => {
+      emitStack();
+      writer.line('Spacer(minLength: 0)');
+      writer.block('if showCloseButton {', () => {
+        writer.line('WerewolfSheetCloseButton { dismiss() }');
+      });
+    });
+    writer.line('.werewolfMeasureHeight { headerHeight = $0 }');
   } else {
     emitStack();
+    if (model.present?.layer === 'sheet' && part === 'header') {
+      writer.line('.werewolfMeasureHeight { headerHeight = $0 }');
+    } else if (model.present?.layer === 'sheet' && part === 'footer') {
+      writer.line('.werewolfMeasureHeight { footerHeight = $0 }');
+    }
   }
   for (const modifier of modifiers) writer.line(modifier);
   if (model.ir.staticRole && model.ir.props?.orientation) {

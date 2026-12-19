@@ -21,6 +21,7 @@ const EXPECTED_STRINGS = {
   loading: 'Loading',
   close: 'Close',
   dismiss: 'Dismiss',
+  sheetHandle: 'Resize sheet',
   clear: 'Clear',
   done: 'Done',
   notDone: 'Not done',

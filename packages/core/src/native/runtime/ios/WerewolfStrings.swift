@@ -8,6 +8,7 @@ public struct WerewolfStrings: Equatable, Sendable {
     public var loading: String
     public var close: String
     public var dismiss: String
+    public var sheetHandle: String
     public var clear: String
     public var done: String
     public var notDone: String
@@ -147,6 +148,7 @@ public struct WerewolfStrings: Equatable, Sendable {
         loading: String = "Loading",
         close: String = "Close",
         dismiss: String = "Dismiss",
+        sheetHandle: String = "Resize sheet",
         clear: String = "Clear",
         done: String = "Done",
         notDone: String = "Not done",
@@ -280,6 +282,7 @@ public struct WerewolfStrings: Equatable, Sendable {
         self.loading = loading
         self.close = close
         self.dismiss = dismiss
+        self.sheetHandle = sheetHandle
         self.clear = clear
         self.done = done
         self.notDone = notDone

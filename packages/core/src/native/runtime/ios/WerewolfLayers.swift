@@ -561,8 +561,81 @@ private struct WerewolfPresentModifier<Surface: View>: ViewModifier {
     }
 }
 
+public struct WerewolfSheetHeightKey: PreferenceKey {
+    public static let defaultValue: CGFloat = 0
+    public static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        let next = nextValue()
+        if next > 0 { value = next }
+    }
+}
+
+private struct WerewolfSheetPartHeightKey: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = nextValue() }
+}
+
+extension View {
+    public func werewolfSheetHeight(_ height: CGFloat) -> some View {
+        preference(key: WerewolfSheetHeightKey.self, value: height)
+    }
+
+    public func werewolfSheetMeasuredHeight(
+        header: CGFloat,
+        body: CGFloat,
+        footer: CGFloat,
+        hasFooter: Bool,
+        gap: CGFloat,
+        padding: CGFloat
+    ) -> some View {
+        let total: CGFloat
+        if header > 0 {
+            let gaps: CGFloat = hasFooter ? 2 : 1
+            total = header + body + footer + gap * gaps + padding * 2
+        } else {
+            total = 0
+        }
+        return preference(key: WerewolfSheetHeightKey.self, value: total)
+    }
+
+    public func werewolfMeasureHeight(_ onChange: @escaping (CGFloat) -> Void) -> some View {
+        background(
+            GeometryReader { proxy in
+                Color.clear.preference(key: WerewolfSheetPartHeightKey.self, value: proxy.size.height)
+            }
+        )
+        .onPreferenceChange(WerewolfSheetPartHeightKey.self, perform: onChange)
+    }
+}
+
+public struct WerewolfSheetCloseButton: View {
+    @Environment(\.werewolfTheme) private var t
+    @Environment(\.werewolfIcons) private var werewolfIcons
+    @Environment(\.werewolfStrings) private var strings
+    private let action: () -> Void
+
+    public init(action: @escaping () -> Void) {
+        self.action = action
+    }
+
+    public var body: some View {
+        Button(action: action) {
+            werewolfIcons.x
+                .resizable()
+                .scaledToFit()
+                .frame(width: t.sizeIconMd, height: t.sizeIconMd)
+                .foregroundStyle(t.colorIconSecondary)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(strings.close)
+        .werewolfHitArea()
+        .padding(.vertical, -max(0, t.sizeTargetMin - t.sizeIconMd) / 2)
+        .padding(.horizontal, -max(0, t.sizeTargetMin - t.sizeIconMd) / 2)
+    }
+}
+
 private struct WerewolfSystemSheet<Surface: View>: ViewModifier {
     @Environment(\.werewolfTheme) private var theme
+    @State private var measuredHeight: CGFloat = 0
     let isPresented: Binding<Bool>
     let title: String
     let detent: WerewolfDetent
@@ -572,40 +645,77 @@ private struct WerewolfSystemSheet<Surface: View>: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .sheet(isPresented: isPresented, onDismiss: onDismiss) {
+            .sheet(
+                isPresented: isPresented,
+                onDismiss: {
+                    measuredHeight = 0
+                    onDismiss?()
+                }
+            ) {
                 WerewolfLayerHost {
                     surface()
                         .accessibilityLabel(title)
                 }
-                .modifier(WerewolfSheetPresentation(detent: detent, swipeToDismiss: swipeToDismiss, background: theme.colorBackgroundRaised, cornerRadius: theme.radiusShell))
+                .onPreferenceChange(WerewolfSheetHeightKey.self) { height in
+                    if height > 0 { measuredHeight = height }
+                }
+                .modifier(
+                    WerewolfSheetPresentation(
+                        detent: detent,
+                        measuredHeight: measuredHeight,
+                        swipeToDismiss: swipeToDismiss,
+                        background: theme.colorBackgroundRaised,
+                        cornerRadius: theme.radiusShell
+                    )
+                )
             }
     }
 }
 
 private struct WerewolfSheetPresentation: ViewModifier {
     let detent: WerewolfDetent
+    let measuredHeight: CGFloat
     let swipeToDismiss: Bool
     let background: Color
     let cornerRadius: CGFloat
 
-    /// Deterministic fractional detents prevent jumping from `.medium` on first frame and allow smooth expansion to `.large`.
-    private var detents: Set<PresentationDetent> {
-        switch detent {
-        case .full: return [.large]
-        case .sm, .md, .lg: return [.fraction(detent.fraction), .large]
+    private static func containerHeight() -> CGFloat {
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        let window = scenes.flatMap(\.windows).first { $0.isKeyWindow } ?? scenes.flatMap(\.windows).first
+        if let window, window.safeAreaLayoutGuide.layoutFrame.height > 1 {
+            return window.safeAreaLayoutGuide.layoutFrame.height
         }
+        return UIScreen.main.bounds.height
+    }
+
+    /// Hug content up to the size cap; add `.large` only when content exceeds that resting height.
+    private var detents: Set<PresentationDetent> {
+        if detent == .full { return [.large] }
+        let container = Self.containerHeight()
+        let cap = container * detent.fraction
+        guard measuredHeight > 0, cap > 1 else {
+            return [.fraction(detent.fraction)]
+        }
+        let resting = min(measuredHeight, cap)
+        if measuredHeight > cap + 1 {
+            return [.height(resting), .large]
+        }
+        return [.height(resting)]
     }
 
     @ViewBuilder
     func body(content: Content) -> some View {
+        let availableDetents = detents
+        let showIndicator = availableDetents.count > 1 || swipeToDismiss
         let base = content
-            .presentationDetents(detents)
-            .presentationDragIndicator(.hidden)
+            .presentationDetents(availableDetents)
+            .presentationDragIndicator(showIndicator ? .visible : .hidden)
             .interactiveDismissDisabled(!swipeToDismiss)
         if #available(iOS 16.4, *) {
             base
                 .presentationBackground(background)
-                .presentationCornerRadius(detent == .full ? 0 : cornerRadius)
+                .presentationCornerRadius(detent == .full ? nil : cornerRadius)
+                .presentationContentInteraction(.resizes)
         } else {
             // iOS 16.0 to 16.3 have no presentationBackground: the themed color fills the sheet behind
             // the content instead of the system's own white or black. The corner radius stays the system's.
