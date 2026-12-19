@@ -2,12 +2,16 @@
 package dev.werewolfui.runtime
 
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.AnimationVector1D
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -36,6 +40,7 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -64,6 +69,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
@@ -89,14 +95,18 @@ import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalViewConfiguration
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.dismiss
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
@@ -107,6 +117,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import dev.werewolfui.tokens.WerewolfTokens
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -416,7 +427,26 @@ private fun WerewolfLayerView(entry: WerewolfLayerEntry, center: WerewolfLayerCe
         }
     }
 
-    BackHandler(enabled = !entry.closing) { spec.onDismissRequest() }
+    val sheetSpring = remember {
+        spring<Float>(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow)
+    }
+
+    if (spec.layer == WerewolfLayer.Sheet) {
+        PredictiveBackHandler(enabled = !entry.closing) { progressFlow ->
+            try {
+                progressFlow.collect { backEvent ->
+                    if (!reduced && sheetHeight > 0) {
+                        dragged.snapTo(backEvent.progress * sheetHeight * WerewolfSheetDismiss.HeightFraction)
+                    }
+                }
+                spec.onDismissRequest()
+            } catch (_: CancellationException) {
+                if (reduced) dragged.snapTo(0f) else dragged.animateTo(0f, sheetSpring)
+            }
+        }
+    } else {
+        BackHandler(enabled = !entry.closing) { spec.onDismissRequest() }
+    }
 
     val scrimProgress by animateFloatAsState(
         targetValue = if (shown) 1f else 0f,
@@ -661,6 +691,74 @@ private fun WerewolfPopoverSurface(
     }
 }
 
+class WerewolfSheetController internal constructor(
+    private val canExpandProvider: () -> Boolean,
+    private val isExpandedProvider: () -> Boolean,
+    private val onSetExpanded: (Boolean) -> Unit,
+    private val onReportOverflow: (Int) -> Unit,
+) {
+    val canExpand: Boolean get() = canExpandProvider()
+    val isExpanded: Boolean get() = isExpandedProvider()
+
+    fun toggleDetent() = onSetExpanded(!isExpanded)
+    fun setExpanded(expanded: Boolean) = onSetExpanded(expanded)
+    fun reportBodyOverflow(overflowPx: Int) = onReportOverflow(overflowPx)
+}
+
+val LocalWerewolfSheetController = compositionLocalOf<WerewolfSheetController?> { null }
+
+@Composable
+fun WerewolfSheetCloseButton(onClick: () -> Unit) {
+    val theme = LocalWerewolf.current
+    val icons = LocalWerewolfIcons.current
+    val strings = LocalWerewolfStrings.current
+    Box(
+        modifier = Modifier
+            .werewolfHitArea()
+            .clickable(role = Role.Button, onClickLabel = strings.close, onClick = onClick)
+            .semantics { contentDescription = strings.close },
+        contentAlignment = Alignment.Center,
+    ) {
+        Image(
+            imageVector = icons.x,
+            contentDescription = null,
+            colorFilter = ColorFilter.tint(theme.colorIconSecondary),
+            modifier = Modifier.size(theme.sizeIconMd),
+        )
+    }
+}
+
+@Composable
+fun Modifier.werewolfSheetHandleSemantics(label: String, swipeToDismiss: Boolean): Modifier {
+    val controller = LocalWerewolfSheetController.current
+    val strings = LocalWerewolfStrings.current
+    val canExpand = controller?.canExpand == true
+    val expanded = controller?.isExpanded == true
+    if (!canExpand) {
+        return this.then(if (swipeToDismiss) Modifier.clearAndSetSemantics { } else Modifier)
+    }
+    return this
+        .werewolfHitArea()
+        .clickable(
+            interactionSource = remember { MutableInteractionSource() },
+            indication = null,
+            onClickLabel = label,
+        ) { controller.toggleDetent() }
+        .semantics {
+            contentDescription = label
+            stateDescription = if (expanded) strings.expanded else strings.collapsed
+            progressBarRangeInfo = ProgressBarRangeInfo(if (expanded) 1f else 0f, 0f..1f, 0)
+            setProgress { target ->
+                controller.setExpanded(target >= 0.5f)
+                true
+            }
+            onClick(label = label) {
+                controller.toggleDetent()
+                true
+            }
+        }
+}
+
 @Composable
 private fun WerewolfSheetSurface(
     spec: WerewolfLayerSpec,
@@ -671,113 +769,233 @@ private fun WerewolfSheetSurface(
     onHeight: (Int) -> Unit,
 ) {
     val theme = LocalWerewolf.current
+    val density = LocalDensity.current
     val scope = rememberCoroutineScope()
     val tracker = remember { VelocityTracker() }
+    val expandOffset = remember { Animatable(0f) }
+    var targetExpanded by remember { mutableStateOf(false) }
     var height by remember { mutableStateOf(0) }
-    val distancePx = with(LocalDensity.current) { WerewolfSheetDismiss.Distance.toPx() }
-    val velocityPx = with(LocalDensity.current) { WerewolfSheetDismiss.Velocity.toPx() }
+    var bodyOverflowPx by remember { mutableStateOf(0) }
+    val sheetSpring = remember {
+        spring<Float>(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow)
+    }
+    val distancePx = with(density) { WerewolfSheetDismiss.Distance.toPx() }
+    val velocityPx = with(density) { WerewolfSheetDismiss.Velocity.toPx() }
+    val topGapPx = with(density) { theme.spacingLg.toPx() }
     val inset = WindowInsets.navigationBars.union(WindowInsets.ime)
+    val statusBarTopPx = WindowInsets.statusBars.getTop(density)
+    val bottomInsetPx = inset.getBottom(density)
     val full = spec.detent == WerewolfDetent.Full
 
-    val currentSpec by rememberUpdatedState(spec)
-    val currentHeight by rememberUpdatedState(height)
+    BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+        val availableHeightPx = (with(density) { maxHeight.toPx() } - bottomInsetPx).coerceAtLeast(0f)
+        val expandedCapPx = (availableHeightPx - statusBarTopPx - topGapPx).coerceAtLeast(0f)
+        val restingCapPx = if (full) expandedCapPx else availableHeightPx * spec.detent.fraction
+        val naturalHeightPx = (height + bodyOverflowPx).toFloat()
+        val canExpand = !full && naturalHeightPx > restingCapPx + 1f
+        val expandedHeightPx = if (canExpand) minOf(naturalHeightPx, expandedCapPx) else restingCapPx
+        val expandSpanPx = (expandedHeightPx - restingCapPx).coerceAtLeast(0f)
 
-    fun settleOrDismiss(velocityY: Float) {
-        val offset = dragged.value
-        val closes = offset >= WerewolfSheetDismiss.HeightFraction * currentHeight ||
-            offset >= distancePx ||
-            velocityY >= velocityPx
-        scope.launch {
-            if (closes) {
-                currentSpec.onDismissRequest()
-            } else if (reduced) {
-                dragged.snapTo(0f)
-            } else {
-                dragged.animateTo(
-                    0f,
-                    tween(durationMillis = theme.durationMediumMs, easing = theme.easeStandard.toCubicBezierEasing()),
+        val currentSpec by rememberUpdatedState(spec)
+        val currentHeight by rememberUpdatedState(height)
+        val currentCanExpand by rememberUpdatedState(canExpand)
+        val currentExpandSpan by rememberUpdatedState(expandSpanPx)
+        val currentExpanded by rememberUpdatedState(targetExpanded)
+
+        LaunchedEffect(canExpand, expandSpanPx) {
+            if (!canExpand) {
+                targetExpanded = false
+                expandOffset.snapTo(0f)
+            } else if (targetExpanded) {
+                if (reduced) expandOffset.snapTo(expandSpanPx) else expandOffset.animateTo(expandSpanPx, sheetSpring)
+            } else if (expandOffset.value > expandSpanPx) {
+                expandOffset.snapTo(expandSpanPx)
+            }
+        }
+
+        fun animateDetent(expanded: Boolean) {
+            targetExpanded = expanded
+            val destination = if (expanded) currentExpandSpan else 0f
+            scope.launch {
+                if (reduced) expandOffset.snapTo(destination)
+                else expandOffset.animateTo(destination, sheetSpring)
+            }
+        }
+
+        fun settleAfterGesture(velocityY: Float) {
+            val dismissValue = dragged.value
+            val expandValue = expandOffset.value
+            val span = currentExpandSpan
+            scope.launch {
+                if (dismissValue > 0f && currentSpec.swipeToDismiss) {
+                    val closes = dismissValue >= WerewolfSheetDismiss.HeightFraction * currentHeight ||
+                        dismissValue >= distancePx ||
+                        velocityY >= velocityPx
+                    if (closes) {
+                        currentSpec.onDismissRequest()
+                    } else if (reduced) {
+                        dragged.snapTo(0f)
+                    } else {
+                        dragged.animateTo(0f, sheetSpring)
+                    }
+                    return@launch
+                }
+                if (currentCanExpand && span > 0f && expandValue > 0f && expandValue < span) {
+                    val nextExpanded = if (currentExpanded) {
+                        val shrunk = span - expandValue
+                        val collapse = shrunk >= WerewolfSheetDismiss.HeightFraction * span ||
+                            shrunk >= distancePx ||
+                            velocityY >= velocityPx
+                        !collapse
+                    } else {
+                        expandValue >= WerewolfSheetDismiss.HeightFraction * span ||
+                            expandValue >= distancePx ||
+                            velocityY <= -velocityPx
+                    }
+                    animateDetent(nextExpanded)
+                }
+            }
+        }
+
+        // Cooperates with the scrollable body: dragging up at resting expands before the body scrolls; pulling down at
+        // scroll top collapses to resting and then dismisses.
+        val sheetNestedScroll = remember(distancePx, velocityPx, reduced) {
+            object : NestedScrollConnection {
+                override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                    if (source != NestedScrollSource.UserInput) return Offset.Zero
+                    var remainingY = available.y
+                    var consumedY = 0f
+                    if (remainingY < 0f && dragged.value > 0f && currentSpec.swipeToDismiss) {
+                        val used = maxOf(remainingY, -dragged.value)
+                        scope.launch { dragged.snapTo((dragged.value + used).coerceAtLeast(0f)) }
+                        remainingY -= used
+                        consumedY += used
+                    }
+                    if (remainingY < 0f && currentCanExpand && expandOffset.value < currentExpandSpan) {
+                        val room = currentExpandSpan - expandOffset.value
+                        val used = maxOf(remainingY, -room)
+                        scope.launch { expandOffset.snapTo((expandOffset.value - used).coerceIn(0f, currentExpandSpan)) }
+                        consumedY += used
+                    }
+                    return Offset(0f, consumedY)
+                }
+
+                override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                    if (source != NestedScrollSource.UserInput) return Offset.Zero
+                    var remainingY = available.y
+                    var consumedY = 0f
+                    if (remainingY > 0f && currentCanExpand && expandOffset.value > 0f) {
+                        val used = minOf(remainingY, expandOffset.value)
+                        scope.launch { expandOffset.snapTo((expandOffset.value - used).coerceIn(0f, currentExpandSpan)) }
+                        remainingY -= used
+                        consumedY += used
+                    }
+                    if (remainingY > 0f && currentSpec.swipeToDismiss) {
+                        scope.launch { dragged.snapTo((dragged.value + remainingY).coerceAtLeast(0f)) }
+                        consumedY += remainingY
+                    }
+                    return Offset(0f, consumedY)
+                }
+
+                override suspend fun onPreFling(available: Velocity): Velocity {
+                    val midExpand = currentCanExpand && expandOffset.value > 0f && expandOffset.value < currentExpandSpan
+                    if (dragged.value <= 0f && !midExpand) return Velocity.Zero
+                    settleAfterGesture(available.y)
+                    return available
+                }
+            }
+        }
+
+        val controller = remember {
+            WerewolfSheetController(
+                canExpandProvider = { currentCanExpand },
+                isExpandedProvider = { currentExpanded },
+                onSetExpanded = { next ->
+                    if (currentCanExpand) animateDetent(next)
+                },
+                onReportOverflow = { overflow ->
+                    if (overflow != Int.MAX_VALUE && overflow >= 0) bodyOverflowPx = overflow
+                },
+            )
+        }
+
+        val currentMaxDp = with(density) { (if (full) expandedCapPx else restingCapPx + expandOffset.value).coerceAtLeast(0f).toDp() }
+        val gestureEnabled = spec.swipeToDismiss || canExpand
+
+        CompositionLocalProvider(LocalWerewolfSheetController provides controller) {
+            Column(
+                Modifier
+                    .widthIn(max = theme.sizePanelXl)
+                    .fillMaxWidth()
+                    .then(if (full) Modifier.height(currentMaxDp) else Modifier.heightIn(max = currentMaxDp))
+                    .onSizeChanged {
+                        height = it.height
+                        onHeight(it.height)
+                    }
+                    .graphicsLayer {
+                        // Slide without fading on Android; keep the fade under reduce motion.
+                        alpha = if (reduced) progress else 1f
+                        translationY = dragged.value + (1f - progress) * hiddenOffset * height
+                    }
+                    .nestedScroll(sheetNestedScroll)
+                    .pointerInput(gestureEnabled) {
+                        detectTapGestures { }
+                    }
+                    .pointerInput(gestureEnabled) {
+                        if (!gestureEnabled) return@pointerInput
+                        detectVerticalDragGestures(
+                            onDragStart = { tracker.resetTracking() },
+                            onDragEnd = { settleAfterGesture(tracker.calculateVelocity().y) },
+                            onDragCancel = {
+                                scope.launch {
+                                    dragged.snapTo(0f)
+                                    expandOffset.snapTo(if (currentExpanded) currentExpandSpan else 0f)
+                                }
+                            },
+                            onVerticalDrag = { change, amount ->
+                                tracker.addPosition(change.uptimeMillis, change.position)
+                                if (amount < 0f) {
+                                    var remaining = amount
+                                    if (dragged.value > 0f && currentSpec.swipeToDismiss) {
+                                        val used = maxOf(remaining, -dragged.value)
+                                        scope.launch { dragged.snapTo((dragged.value + used).coerceAtLeast(0f)) }
+                                        remaining -= used
+                                    }
+                                    if (remaining < 0f && currentCanExpand && expandOffset.value < currentExpandSpan) {
+                                        scope.launch { expandOffset.snapTo((expandOffset.value - remaining).coerceIn(0f, currentExpandSpan)) }
+                                    }
+                                } else if (amount > 0f) {
+                                    var remaining = amount
+                                    if (currentCanExpand && expandOffset.value > 0f) {
+                                        val used = minOf(remaining, expandOffset.value)
+                                        scope.launch { expandOffset.snapTo((expandOffset.value - used).coerceIn(0f, currentExpandSpan)) }
+                                        remaining -= used
+                                    }
+                                    if (remaining > 0f && currentSpec.swipeToDismiss) {
+                                        scope.launch { dragged.snapTo((dragged.value + remaining).coerceAtLeast(0f)) }
+                                    }
+                                }
+                            },
+                        )
+                    }
+                    .semantics {
+                        paneTitle = spec.title
+                        isTraversalGroup = true
+                        dismiss { spec.onDismissRequest(); true }
+                    },
+            ) {
+                Box(
+                    Modifier
+                        .weight(1f, fill = full)
+                        .then(if (full) Modifier.fillMaxHeight().background(theme.colorBackgroundRaised) else Modifier),
+                ) { spec.content() }
+                Spacer(
+                    Modifier
+                        .fillMaxWidth()
+                        .windowInsetsBottomHeight(inset)
+                        .background(theme.colorBackgroundRaised),
                 )
             }
-        }
-    }
-
-    // Cooperates with the sheet's scrollable body so pulling down at scroll top drags the sheet smoothly.
-    val sheetNestedScroll = remember(distancePx, velocityPx, reduced) {
-        object : NestedScrollConnection {
-            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                if (!currentSpec.swipeToDismiss || source != NestedScrollSource.UserInput) return Offset.Zero
-                if (available.y < 0f && dragged.value > 0f) {
-                    val consumed = maxOf(available.y, -dragged.value)
-                    scope.launch { dragged.snapTo((dragged.value + consumed).coerceAtLeast(0f)) }
-                    return Offset(0f, consumed)
-                }
-                return Offset.Zero
-            }
-
-            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
-                if (!currentSpec.swipeToDismiss || source != NestedScrollSource.UserInput) return Offset.Zero
-                if (available.y > 0f) {
-                    scope.launch { dragged.snapTo((dragged.value + available.y).coerceAtLeast(0f)) }
-                    return Offset(0f, available.y)
-                }
-                return Offset.Zero
-            }
-
-            override suspend fun onPreFling(available: Velocity): Velocity {
-                if (!currentSpec.swipeToDismiss || dragged.value <= 0f) return Velocity.Zero
-                settleOrDismiss(available.y)
-                return available
-            }
-        }
-    }
-
-    BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
-        val cap = if (full) maxHeight else maxHeight * spec.detent.fraction
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .then(if (full) Modifier.fillMaxHeight() else Modifier.heightIn(max = cap))
-                .onSizeChanged {
-                    height = it.height
-                    onHeight(it.height)
-                }
-                .graphicsLayer {
-                    alpha = progress
-                    translationY = dragged.value + (1f - progress) * hiddenOffset * height
-                }
-                .nestedScroll(sheetNestedScroll)
-                .pointerInput(spec.swipeToDismiss) {
-                    detectTapGestures { }
-                }
-                .pointerInput(spec.swipeToDismiss) {
-                    if (!spec.swipeToDismiss) return@pointerInput
-                    detectVerticalDragGestures(
-                        onDragStart = { tracker.resetTracking() },
-                        onDragEnd = { settleOrDismiss(tracker.calculateVelocity().y) },
-                        onDragCancel = { scope.launch { dragged.snapTo(0f) } },
-                        onVerticalDrag = { change, amount ->
-                            tracker.addPosition(change.uptimeMillis, change.position)
-                            scope.launch { dragged.snapTo((dragged.value + amount).coerceAtLeast(0f)) }
-                        },
-                    )
-                }
-                .semantics {
-                    paneTitle = spec.title
-                    isTraversalGroup = true
-                    dismiss { spec.onDismissRequest(); true }
-                },
-        ) {
-            Box(
-                Modifier
-                    .weight(1f, fill = full)
-                    .then(if (full) Modifier.fillMaxHeight().background(theme.colorBackgroundRaised) else Modifier),
-            ) { spec.content() }
-            Spacer(
-                Modifier
-                    .fillMaxWidth()
-                    .windowInsetsBottomHeight(inset)
-                    .background(theme.colorBackgroundRaised),
-            )
         }
     }
 }

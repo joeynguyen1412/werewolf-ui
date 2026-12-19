@@ -18,13 +18,21 @@ import {
   type SheetContentProps,
 } from "."
 
-const { side = "right", size = "md", showCloseButton = true, swipeToDismiss = true, closeLabel = "Close", class: className } = defineProps<SheetContentProps>()
+const {
+  side = "right",
+  size = "md",
+  showCloseButton = true,
+  swipeToDismiss = true,
+  handleLabel = "Resize sheet",
+  closeLabel = "Close",
+  class: className,
+} = defineProps<SheetContentProps>()
 const slots = defineSlots<{ default?: () => VNode[] }>()
-// Only a bottom sheet has a handle and a swipe, like the iOS system sheet; other sides ignore swipeToDismiss.
-const swipeable = () => side === "bottom" && swipeToDismiss
-const swipe = useSheetSwipe(swipeable)
-// The panel mounts only while open, so the keyboard inset follows the element.
-useKeyboardInset(() => side === "bottom", swipe.content)
+const isBottom = () => side === "bottom"
+const swipe = useSheetSwipe(isBottom, () => swipeToDismiss, () => size)
+// The panel mounts only while open, so the keyboard inset and detent sizing follow the element.
+useKeyboardInset(isBottom, swipe.content)
+const showHandle = () => isBottom() && (swipeToDismiss || swipe.canExpand.value)
 const root = injectDialogRootContext()
 const descriptions = ref(0)
 provide(sheetDescriptionKey, () => {
@@ -66,26 +74,54 @@ const Footer = () => parts().footer
       :aria-describedby="descriptions > 0 ? root.descriptionId : undefined"
       :data-side="side"
       :data-size="size"
+      :data-detent="isBottom() ? swipe.detent.value : undefined"
       :class="cn(sheetContentVariants({ side, size }), className)"
       @pointerdown="swipe.onPointerDown"
       @pointermove="swipe.onPointerMove"
       @pointerup="swipe.onPointerEnd"
       @pointercancel="swipe.onPointerEnd"
     >
-      <div v-if="swipeable()" data-slot="sheet-handle-row" :class="cn('shrink-0', sheetHandleRowClassName)">
-        <!-- Decorative, like the iOS grabber: a drag starts here, a tap does nothing. Escape, the corner close button and
-             the scrim are the other ways to close. -->
-        <div data-slot="sheet-handle" aria-hidden="true" :class="sheetHandleClassName" />
+      <div v-if="showHandle()" data-slot="sheet-handle-row" :class="cn('shrink-0', sheetHandleRowClassName)">
+        <div
+          v-if="swipe.canExpand.value"
+          data-slot="sheet-handle"
+          role="slider"
+          tabindex="0"
+          aria-orientation="vertical"
+          :aria-label="handleLabel"
+          :aria-valuemin="0"
+          :aria-valuemax="1"
+          :aria-valuenow="swipe.detent.value === 'expanded' ? 1 : 0"
+          :aria-valuetext="swipe.detent.value === 'expanded' ? 'Expanded' : 'Collapsed'"
+          :class="cn(sheetHandleClassName, 'cursor-pointer outline-hidden transition-control duration-fast ease-standard focus-visible:focus-ring')"
+          @click="swipe.onHandleClick"
+          @keydown="swipe.onHandleKeyDown"
+        />
+        <!-- Single-detent sheets keep the handle as a decorative drag cue only; a tap does nothing. -->
+        <div v-else data-slot="sheet-handle" aria-hidden="true" :class="sheetHandleClassName" />
         <!-- Not rendered and not in the accessibility tree: a swipe past the release rule clicks it, so the close goes
              through the primitive. -->
-        <DialogClose :ref="(node) => (swipe.close.value = element(node))" hidden :tabindex="-1" data-slot="sheet-swipe-close" />
+        <DialogClose
+          v-if="swipeToDismiss"
+          :ref="(node) => (swipe.close.value = element(node))"
+          hidden
+          :tabindex="-1"
+          data-slot="sheet-swipe-close"
+        />
       </div>
       <Header />
       <div
         v-if="parts().body.length > 0"
         :ref="(node) => (swipe.body.value = element(node))"
         data-slot="sheet-body"
-        class="flex min-h-0 flex-1 flex-col gap-lg overflow-y-auto overscroll-y-contain motion-safe:scroll-smooth"
+        :class="
+          cn(
+            'flex min-h-0 flex-1 flex-col gap-lg overscroll-y-contain motion-safe:scroll-smooth',
+            isBottom() && swipe.canExpand.value && swipe.detent.value === 'resting' ? 'overflow-y-hidden touch-none' : 'overflow-y-auto',
+          )
+        "
+        @wheel="swipe.onBodyWheel"
+        @focusin="swipe.onBodyFocus"
       >
         <Body />
       </div>

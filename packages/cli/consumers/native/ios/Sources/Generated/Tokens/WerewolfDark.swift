@@ -194,6 +194,7 @@ public enum WerewolfDark {
     public static let sizePanelSm: CGFloat = 320
     public static let sizePanelMd: CGFloat = 384
     public static let sizePanelLg: CGFloat = 448
+    public static let sizePanelXl: CGFloat = 640
     public static let spacing2xs: CGFloat = 2
     public static let spacingXs: CGFloat = 4
     public static let spacingSm: CGFloat = 8

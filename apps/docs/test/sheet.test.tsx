@@ -67,10 +67,18 @@ describe("Sheet markup", () => {
     expect(classes.filter((c) => /^border-[tbse]$/.test(c))).toEqual([border])
   })
 
-  test("size sets the width on the sides and the height on the top and bottom; full has no corners", () => {
+  test("size sets the width on the sides and the height on the top and bottom; bottom full keeps top shell corners", () => {
     expect(sizes.map((size) => classesOf("right", size).filter((c) => c.startsWith("max-w-")))).toEqual([["max-w-panel-sm"], ["max-w-panel-lg"], ["max-w-2xl"], []])
-    expect(sizes.map((size) => classesOf("bottom", size).filter((c) => /^(max-)?h-/.test(c)))).toEqual([["max-h-1/3"], ["max-h-1/2"], ["max-h-3/4"], ["h-dvh"]])
-    for (const side of sides) expect(classesOf(side, "full").filter((c) => c.startsWith("rounded-")), side).toEqual([])
+    expect(sizes.map((size) => classesOf("bottom", size).filter((c) => /^(max-)?h-/.test(c)))).toEqual([
+      ["max-h-1/3"],
+      ["max-h-1/2"],
+      ["max-h-3/4"],
+      ["h-[calc(100dvh-var(--spacing-safe-top)-var(--spacing-lg))]"],
+    ])
+    expect(classesOf("bottom", "md")).toEqual(expect.arrayContaining(["mx-auto", "w-full", "max-w-panel-xl"]))
+    expect(classesOf("bottom", "md")).toContain("data-[detent=expanded]:max-h-[calc(100dvh-var(--spacing-safe-top)-var(--spacing-lg))]")
+    for (const side of ["top", "right", "left"] as const) expect(classesOf(side, "full").filter((c) => c.startsWith("rounded-")), side).toEqual([])
+    expect(classesOf("bottom", "full").filter((c) => c.startsWith("rounded-"))).toEqual(["rounded-t-shell"])
   })
 
   test("it slides in only when the user allows motion; otherwise it fades in", () => {
@@ -111,7 +119,7 @@ describe("Sheet markup", () => {
     expect(bottom).toEqual(
       expect.arrayContaining([
         "motion-safe:starting:translate-y-full",
-        "motion-safe:transition-[translate]",
+        "motion-safe:transition-[translate,height,max-height]",
         "motion-safe:duration-spring",
         "motion-safe:ease-spring",
         "data-[state=closed]:animate-exit-spring-bottom",
@@ -144,8 +152,8 @@ describe("Sheet markup", () => {
 
   test("the release rule equals the numbers in the spec's swipeToDismiss text", () => {
     const text = sheetSpec.props.swipeToDismiss.description as string
-    expect(text).toContain(`${sheetSwipeDismiss.fraction * 100} percent of the sheet height or ${sheetSwipeDismiss.distance}px`)
-    expect(text).toContain(`at least ${sheetSwipeDismiss.velocity} px/ms downward`)
+    expect(text).toContain(`${sheetSwipeDismiss.fraction * 100} percent of the travel distance or ${sheetSwipeDismiss.distance}px`)
+    expect(text).toContain(`at least ${sheetSwipeDismiss.velocity} px/ms in the travel direction`)
   })
 })
 
@@ -319,6 +327,113 @@ describe("Sheet in the browser", () => {
     await pointer(footer, "pointerup", 200, 100)
     expect(content()).not.toBeNull()
   })
+
+  test("an expandable bottom sheet exposes an adjustable handle, expands on tap/ArrowUp/wheel, and collapses on ArrowDown without closing", async () => {
+    const changes: boolean[] = []
+    await act(async () =>
+      root.render(
+        <Sheet onOpenChange={(open) => changes.push(open)}>
+          <SheetTrigger id="trigger">Filters</SheetTrigger>
+          <SheetContent side="bottom" size="sm">
+            <SheetHeader>
+              <SheetTitle>Filters</SheetTitle>
+            </SheetHeader>
+            <div id="tall-content">Lots of filters</div>
+          </SheetContent>
+        </Sheet>
+      )
+    )
+    const originalInnerHeight = window.innerHeight
+    Object.defineProperty(window, "innerHeight", { configurable: true, value: 800 })
+    try {
+      await act(async () => (document.getElementById("trigger") as HTMLButtonElement).click())
+      changes.length = 0
+      const panel = content()!
+      const body = panel.querySelector<HTMLElement>('[data-slot="sheet-body"]')!
+      panel.getBoundingClientRect = () => ({ height: 267, width: 360, top: 533, left: 0, right: 360, bottom: 800, x: 0, y: 533, toJSON: () => ({}) })
+      Object.defineProperty(body, "scrollHeight", { configurable: true, value: 600 })
+      Object.defineProperty(body, "clientHeight", { configurable: true, value: 180 })
+      await act(async () => {
+        window.dispatchEvent(new Event("resize"))
+      })
+      expect(panel.getAttribute("data-detent")).toBe("resting")
+      const bar = handle()!
+      expect(bar.getAttribute("role")).toBe("slider")
+      expect(bar.getAttribute("aria-label")).toBe("Resize sheet")
+      expect(bar.getAttribute("aria-valuenow")).toBe("0")
+      expect(bar.getAttribute("aria-valuetext")).toBe("Collapsed")
+
+      // Tap toggles resting -> expanded.
+      await act(async () => bar.click())
+      expect(panel.getAttribute("data-detent")).toBe("expanded")
+      expect(bar.getAttribute("aria-valuenow")).toBe("1")
+      expect(bar.getAttribute("aria-valuetext")).toBe("Expanded")
+      expect(changes).toEqual([])
+
+      // ArrowDown collapses back to resting without closing.
+      await act(async () => {
+        bar.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }))
+      })
+      expect(panel.getAttribute("data-detent")).toBe("resting")
+      expect(changes).toEqual([])
+
+      // Scrolling down (wheel deltaY > 0) in the resting body expands first.
+      await act(async () => {
+        body.dispatchEvent(new WheelEvent("wheel", { deltaY: 120, bubbles: true, cancelable: true }))
+      })
+      expect(panel.getAttribute("data-detent")).toBe("expanded")
+      expect(changes).toEqual([])
+    } finally {
+      Object.defineProperty(window, "innerHeight", { configurable: true, value: originalInnerHeight })
+    }
+  })
+
+  test("an expandable bottom sheet drags up to expand, drags down to collapse, then closes past resting", async () => {
+    const changes: boolean[] = []
+    await act(async () =>
+      root.render(
+        <Sheet onOpenChange={(open) => changes.push(open)}>
+          <SheetTrigger id="trigger">Filters</SheetTrigger>
+          <SheetContent side="bottom" size="sm">
+            <SheetHeader>
+              <SheetTitle>Filters</SheetTitle>
+            </SheetHeader>
+            <div>Lots of filters</div>
+          </SheetContent>
+        </Sheet>
+      )
+    )
+    const originalInnerHeight = window.innerHeight
+    Object.defineProperty(window, "innerHeight", { configurable: true, value: 800 })
+    try {
+      await act(async () => (document.getElementById("trigger") as HTMLButtonElement).click())
+      changes.length = 0
+      const panel = content()!
+      const body = panel.querySelector<HTMLElement>('[data-slot="sheet-body"]')!
+      panel.getBoundingClientRect = () => ({ height: 267, width: 360, top: 533, left: 0, right: 360, bottom: 800, x: 0, y: 533, toJSON: () => ({}) })
+      Object.defineProperty(body, "scrollHeight", { configurable: true, value: 600 })
+      Object.defineProperty(body, "clientHeight", { configurable: true, value: 180 })
+      await act(async () => {
+        window.dispatchEvent(new Event("resize"))
+      })
+      const header = panel.querySelector('[data-slot="sheet-header"]')!
+      await pointer(header, "pointerdown", 500, 0)
+      await pointer(header, "pointermove", 360, 400)
+      await pointer(header, "pointerup", 360, 400)
+      expect(panel.getAttribute("data-detent")).toBe("expanded")
+      expect(changes).toEqual([])
+
+      // Drag down from expanded to collapse to resting.
+      panel.getBoundingClientRect = () => ({ height: 687, width: 360, top: 113, left: 0, right: 360, bottom: 800, x: 0, y: 113, toJSON: () => ({}) })
+      await pointer(header, "pointerdown", 200, 0)
+      await pointer(header, "pointermove", 340, 400)
+      await pointer(header, "pointerup", 340, 400)
+      expect(panel.getAttribute("data-detent")).toBe("resting")
+      expect(changes).toEqual([])
+    } finally {
+      Object.defineProperty(window, "innerHeight", { configurable: true, value: originalInnerHeight })
+    }
+  })
 })
 
 describe("Sheet matches components/sheet.spec.json", () => {
@@ -455,11 +570,17 @@ describe("a bottom Sheet stays above the on-screen keyboard", () => {
     expect(panel.hasAttribute("data-keyboard")).toBe(false)
   })
 
-  test("the classes read the inset and the cap; a full sheet takes the visible height", () => {
+  test("the classes read the inset and the cap; a full sheet takes the visible height minus the top safe area", () => {
     const classes = classesOf("bottom", "md")
-    expect(classes).toEqual(expect.arrayContaining(["bottom-[var(--sheet-keyboard-inset,0)]", "data-[keyboard=open]:max-h-[var(--sheet-visible-height)]", "data-[keyboard=open]:pb-xl"]))
+    expect(classes).toEqual(
+      expect.arrayContaining([
+        "bottom-[var(--sheet-keyboard-inset,0)]",
+        "data-[keyboard=open]:max-h-[calc(var(--sheet-visible-height)-var(--spacing-safe-top)-var(--spacing-lg))]",
+        "data-[keyboard=open]:pb-xl",
+      ])
+    )
     expect(classes).not.toContain("bottom-0")
-    expect(classesOf("bottom", "full")).toContain("data-[keyboard=open]:h-[var(--sheet-visible-height)]")
+    expect(classesOf("bottom", "full")).toContain("data-[keyboard=open]:h-[calc(var(--sheet-visible-height)-var(--spacing-safe-top)-var(--spacing-lg))]")
     expect(classesOf("right", "md").some((c) => c.includes("keyboard"))).toBe(false)
   })
 

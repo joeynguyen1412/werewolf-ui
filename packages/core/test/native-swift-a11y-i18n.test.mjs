@@ -41,6 +41,7 @@ const EXPECTED_STRINGS = {
   loading: 'Loading',
   close: 'Close',
   dismiss: 'Dismiss',
+  sheetHandle: 'Resize sheet',
   clear: 'Clear',
   done: 'Done',
   notDone: 'Not done',
@@ -246,7 +247,6 @@ test('Dynamic Type: pure geometric non-text shapes keep fixed height', () => {
   assert.match(emittedByName.get('radio-group').content, /itemHeight\) \{ \$0\.frame\(height: \$1\) \}/);
   assert.match(emittedByName.get('radio-group').content, /indicatorHeight\) \{ \$0\.frame\(height: \$1\) \}/);
   assert.match(emittedByName.get('avatar').content, /rootHeight\) \{ \$0\.frame\(height: \$1\) \}/);
-  assert.match(emittedByName.get('sheet').content, /handleHeight\) \{ \$0\.frame\(height: \$1\) \}/);
 });
 
 test('Dynamic Type: runtime text-bearing controls use minHeight', () => {

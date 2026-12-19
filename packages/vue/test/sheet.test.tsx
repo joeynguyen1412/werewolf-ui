@@ -96,4 +96,88 @@ describe("Sheet swipe", () => {
     wrapper.unmount()
     box.mockRestore()
   })
+
+  describe("an expandable bottom sheet", () => {
+    const mountExpandable = async () => {
+      const originalInnerHeight = window.innerHeight
+      Object.defineProperty(window, "innerHeight", { configurable: true, value: 800 })
+      const wrapper = mount(VS.Sheet, {
+        props: { open: true },
+        slots: {
+          default: () =>
+            h(VS.SheetContent, { side: "bottom", size: "sm" }, () => [
+              h(VS.SheetHeader, null, () => h(VS.SheetTitle, null, () => "Filters")),
+              h("div", "Lots of filters"),
+            ]),
+        },
+        attachTo: document.body,
+      })
+      await flushPromises()
+      const panel = document.querySelector<HTMLElement>('[data-slot="sheet-content"]')!
+      const body = panel.querySelector<HTMLElement>('[data-slot="sheet-body"]')!
+      const setHeight = (height: number) => {
+        panel.getBoundingClientRect = () => ({ height, width: 360, top: 800 - height, left: 0, right: 360, bottom: 800, x: 0, y: 800 - height, toJSON: () => ({}) })
+      }
+      setHeight(267)
+      Object.defineProperty(body, "scrollHeight", { configurable: true, value: 600 })
+      Object.defineProperty(body, "clientHeight", { configurable: true, value: 180 })
+      window.dispatchEvent(new Event("resize"))
+      await flushPromises()
+      return {
+        wrapper,
+        panel,
+        body,
+        setHeight,
+        restore: () => {
+          wrapper.unmount()
+          Object.defineProperty(window, "innerHeight", { configurable: true, value: originalInnerHeight })
+        },
+      }
+    }
+
+    test("the handle is an adjustable slider: tap and ArrowUp expand, ArrowDown and wheel behave, none of them closes", async () => {
+      const { wrapper, panel, body, restore } = await mountExpandable()
+      expect(panel.getAttribute("data-detent")).toBe("resting")
+      const bar = document.querySelector<HTMLElement>('[data-slot="sheet-handle"]')!
+      expect(bar.getAttribute("role")).toBe("slider")
+      expect(bar.getAttribute("aria-label")).toBe("Resize sheet")
+      expect(bar.getAttribute("aria-valuenow")).toBe("0")
+      expect(bar.getAttribute("aria-valuetext")).toBe("Collapsed")
+
+      bar.click()
+      await flushPromises()
+      expect(panel.getAttribute("data-detent")).toBe("expanded")
+      expect(bar.getAttribute("aria-valuenow")).toBe("1")
+      expect(bar.getAttribute("aria-valuetext")).toBe("Expanded")
+
+      bar.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }))
+      await flushPromises()
+      expect(panel.getAttribute("data-detent")).toBe("resting")
+
+      body.dispatchEvent(new WheelEvent("wheel", { deltaY: 120, bubbles: true, cancelable: true }))
+      await flushPromises()
+      expect(panel.getAttribute("data-detent")).toBe("expanded")
+      expect(wrapper.emitted("update:open")).toBeUndefined()
+      restore()
+    })
+
+    test("a drag up expands, a drag down collapses, and neither closes the sheet", async () => {
+      const { wrapper, panel, setHeight, restore } = await mountExpandable()
+      const header = panel.querySelector('[data-slot="sheet-header"]')!
+      header.dispatchEvent(pointer("pointerdown", 500, 0))
+      header.dispatchEvent(pointer("pointermove", 360, 400))
+      header.dispatchEvent(pointer("pointerup", 360, 400))
+      await flushPromises()
+      expect(panel.getAttribute("data-detent")).toBe("expanded")
+
+      setHeight(687)
+      header.dispatchEvent(pointer("pointerdown", 200, 0))
+      header.dispatchEvent(pointer("pointermove", 340, 400))
+      header.dispatchEvent(pointer("pointerup", 340, 400))
+      await flushPromises()
+      expect(panel.getAttribute("data-detent")).toBe("resting")
+      expect(wrapper.emitted("update:open")).toBeUndefined()
+      restore()
+    })
+  })
 })

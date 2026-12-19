@@ -42,7 +42,7 @@ const inlines = ["inline-xs", "inline-sm", "inline-md"]
 // Icon sizes: size-icon-md, h-icon-md, w-icon-md. The same on touch.
 const iconSizes = ["icon-sm", "icon-md", "icon-lg"]
 // Panel widths by role: w-panel-sidebar, max-w-panel-sm, min-w-panel-md.
-const panels = ["sidebar", "popover", "sm", "md", "lg"].map((n) => `panel-${n}`)
+const panels = ["sidebar", "popover", "sm", "md", "lg", "xl"].map((n) => `panel-${n}`)
 // Stacking order, six steps: z-sticky, z-overlay, z-popover, z-toast, z-tooltip.
 const layers = ["base", "sticky", "overlay", "popover", "toast", "tooltip"]
 // Exits for layers that unmount on close: data-[state=closed]:animate-exit-scale. Fade only under reduced motion.

@@ -590,6 +590,7 @@ Fixed-width panels use role tokens (Joey, 2026-10-15), as `w-panel-*`, `max-w-pa
 | `size-panel-sm` | 320px | Tooltip maximum, HoverCard, small Sheet, the docs Theme panel |
 | `size-panel-md` | 384px | Toast viewport |
 | `size-panel-lg` | 448px | Medium Sheet |
+| `size-panel-xl` | 640px | Bottom Sheet maximum width on wide screens |
 
 Panel widths ship to Swift and Kotlin with the other sizes.
 

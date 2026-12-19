@@ -16,14 +16,10 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.onClick
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
@@ -31,16 +27,19 @@ import androidx.compose.ui.unit.dp
 import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfContentColor
 import dev.werewolfui.runtime.LocalWerewolfFonts
+import dev.werewolfui.runtime.LocalWerewolfSheetController
 import dev.werewolfui.runtime.LocalWerewolfStrings
 import dev.werewolfui.runtime.LocalWerewolfTextStyle
 import dev.werewolfui.runtime.WerewolfDetent
 import dev.werewolfui.runtime.WerewolfFontRole
 import dev.werewolfui.runtime.WerewolfLayer
 import dev.werewolfui.runtime.WerewolfPresent
+import dev.werewolfui.runtime.WerewolfSheetCloseButton
 import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFontWeight
 import dev.werewolfui.runtime.werewolfInsetShadow
 import dev.werewolfui.runtime.werewolfShadow
+import dev.werewolfui.runtime.werewolfSheetHandleSemantics
 import dev.werewolfui.runtime.werewolfTopBorder
 import dev.werewolfui.tokens.WerewolfShadowLayer
 
@@ -57,7 +56,8 @@ fun WerewolfSheet(
     onOpenChange: (Boolean) -> Unit,
     title: String,
     modifier: Modifier = Modifier,
-    handleLabel: String = LocalWerewolfStrings.current.close,
+    handleLabel: String = LocalWerewolfStrings.current.sheetHandle,
+    showCloseButton: Boolean = true,
     size: WerewolfSheetSize = WerewolfSheetSize.Md,
     swipeToDismiss: Boolean = true,
     description: (@Composable () -> Unit)? = null,
@@ -78,24 +78,15 @@ fun WerewolfSheet(
         detent = detent,
         dismissOnScrim = true,
         swipeToDismiss = swipeToDismiss,
-        dismissLabel = handleLabel,
     ) {
         val t = LocalWerewolf.current
+        val sheetController = LocalWerewolfSheetController.current
         // werewolf:property=content.background-color
         val contentBackgroundColor = t.colorBackgroundRaised
         // werewolf:property=content.border-color
         val contentBorderColor = t.colorBorder
         // werewolf:property=content.border-top-radius
-        val contentBorderTopRadius: Dp? = when (size) {
-            // werewolf:size=sm
-            WerewolfSheetSize.Sm -> t.radiusShell
-            // werewolf:size=md
-            WerewolfSheetSize.Md -> t.radiusShell
-            // werewolf:size=lg
-            WerewolfSheetSize.Lg -> t.radiusShell
-            // werewolf:size=full
-            WerewolfSheetSize.Full -> null
-        }
+        val contentBorderTopRadius = t.radiusShell
         // werewolf:property=content.border-top-width
         val contentBorderTopWidth = t.borderWidth
         // werewolf:property=content.box-shadow
@@ -132,7 +123,7 @@ fun WerewolfSheet(
         val descriptionFontSize = t.fontSizeSm
         // werewolf:property=footer.gap
         val footerGap = t.spacingSm
-        val contentShape = werewolfCornerShape(topStart = (contentBorderTopRadius ?: 0.dp), topEnd = (contentBorderTopRadius ?: 0.dp), bottomEnd = 0.dp, bottomStart = 0.dp)
+        val contentShape = werewolfCornerShape(topStart = contentBorderTopRadius, topEnd = contentBorderTopRadius, bottomEnd = 0.dp, bottomStart = 0.dp)
         val handleShape = CircleShape
         val rootTextStyle = LocalWerewolfTextStyle.current.copy(
             fontFamily = LocalWerewolfFonts.current.resolve(when (contentFontFamily) {     t.fontFamilySans -> WerewolfFontRole.Sans     else -> WerewolfFontRole.Mono }),
@@ -147,12 +138,12 @@ fun WerewolfSheet(
                     .werewolfShadow(contentBoxShadow, contentShape)
                     .background(contentBackgroundColor, contentShape)
                     .werewolfInsetShadow(contentBoxShadow, contentShape)
-                    .werewolfTopBorder(contentBorderTopWidth, contentBorderColor, contentShape, (contentBorderTopRadius ?: 0.dp))
+                    .werewolfTopBorder(contentBorderTopWidth, contentBorderColor, contentShape, contentBorderTopRadius)
                     .padding(contentPadding),
                 verticalArrangement = Arrangement.spacedBy(contentGap, Alignment.Top),
                 horizontalAlignment = Alignment.Start,
             ) {
-                if (swipeToDismiss) {
+                if (swipeToDismiss || sheetController?.canExpand == true) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth(),
@@ -164,36 +155,48 @@ fun WerewolfSheet(
                                 .width(handleWidth)
                                 .height(handleHeight)
                                 .background(handleBackgroundColor, handleShape)
-                                .semantics { contentDescription = handleLabel; role = Role.Button; onClick(label = handleLabel) { onOpenChange(false); true } },
+                                .werewolfSheetHandleSemantics(label = handleLabel, swipeToDismiss = swipeToDismiss),
                         )
                     }
                 }
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(headerGap, Alignment.Top),
-                    horizontalAlignment = Alignment.Start,
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(headerGap),
+                    verticalAlignment = Alignment.Top,
                 ) {
-                    BasicText(
-                        text = title,
-                        style = TextStyle(
-                            color = titleColor,
-                            fontSize = titleFontSize,
-                            fontWeight = werewolfFontWeight(titleFontWeight),
-                            lineHeight = titleLineHeight,
-                        ),
-                    )
-                    if (description != null) {
-                        CompositionLocalProvider(
-                            LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = descriptionColor, fontSize = descriptionFontSize),
-                            LocalWerewolfContentColor provides descriptionColor,
-                        ) {
-                            description?.invoke()
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(headerGap, Alignment.Top),
+                        horizontalAlignment = Alignment.Start,
+                    ) {
+                        BasicText(
+                            text = title,
+                            style = TextStyle(
+                                color = titleColor,
+                                fontSize = titleFontSize,
+                                fontWeight = werewolfFontWeight(titleFontWeight),
+                                lineHeight = titleLineHeight,
+                            ),
+                        )
+                        if (description != null) {
+                            CompositionLocalProvider(
+                                LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = descriptionColor, fontSize = descriptionFontSize),
+                                LocalWerewolfContentColor provides descriptionColor,
+                            ) {
+                                description?.invoke()
+                            }
                         }
                     }
+                    if (showCloseButton) {
+                        WerewolfSheetCloseButton(onClick = { onOpenChange(false) })
+                    }
                 }
+                val sheetBodyScroll = rememberScrollState()
+                LaunchedEffect(sheetBodyScroll.maxValue) { sheetController?.reportBodyOverflow(sheetBodyScroll.maxValue) }
                 Box(
                     modifier = Modifier
                         .weight(1f, fill = false)
-                        .verticalScroll(rememberScrollState()),
+                        .verticalScroll(sheetBodyScroll),
                 ) {
                     content()
                 }

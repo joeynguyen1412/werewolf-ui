@@ -14,6 +14,7 @@ public struct WerewolfSheet<ContentContent: View>: View {
     private let description: AnyView?
     private let footer: AnyView?
     private let handleLabel: String?
+    private let showCloseButton: Bool
     private let size: WerewolfSheetSize
     private let swipeToDismiss: Bool
     private let title: String
@@ -25,6 +26,7 @@ public struct WerewolfSheet<ContentContent: View>: View {
         description: AnyView? = nil,
         footer: AnyView? = nil,
         handleLabel: String? = nil,
+        showCloseButton: Bool = true,
         size: WerewolfSheetSize = .md,
         swipeToDismiss: Bool = true,
         @ViewBuilder content: () -> ContentContent
@@ -33,6 +35,7 @@ public struct WerewolfSheet<ContentContent: View>: View {
         self.description = description
         self.footer = footer
         self.handleLabel = handleLabel
+        self.showCloseButton = showCloseButton
         self.size = size
         self.swipeToDismiss = swipeToDismiss
         self.title = title
@@ -50,8 +53,8 @@ public struct WerewolfSheet<ContentContent: View>: View {
 
     public var body: some View {
         EmptyView()
-            .werewolfPresent(isPresented, layer: .sheet, title: title, detent: detent, dismissOnScrim: true, swipeToDismiss: swipeToDismiss, dismissLabel: handleLabel) {
-                WerewolfSheetRendering(description: description, footer: footer, handleLabel: handleLabel ?? strings.close, size: size, swipeToDismiss: swipeToDismiss, title: title, isPressed: false, content: content)
+            .werewolfPresent(isPresented, layer: .sheet, title: title, detent: detent, dismissOnScrim: true, swipeToDismiss: swipeToDismiss) {
+                WerewolfSheetRendering(description: description, footer: footer, handleLabel: handleLabel ?? strings.sheetHandle, showCloseButton: showCloseButton, size: size, swipeToDismiss: swipeToDismiss, title: title, isPressed: false, content: content)
             }
     }
 }
@@ -59,10 +62,14 @@ public struct WerewolfSheet<ContentContent: View>: View {
 private struct WerewolfSheetRendering<ContentContent: View>: View {
     @Environment(\.werewolfTheme) private var t
     @Environment(\.dismiss) private var dismiss
+    @State private var headerHeight: CGFloat = 0
+    @State private var bodyHeight: CGFloat = 0
+    @State private var footerHeight: CGFloat = 0
 
     let description: AnyView?
     let footer: AnyView?
     let handleLabel: String
+    let showCloseButton: Bool
     let size: WerewolfSheetSize
     let swipeToDismiss: Bool
     let title: String
@@ -71,44 +78,41 @@ private struct WerewolfSheetRendering<ContentContent: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: contentGap ?? 0) {
-            if swipeToDismiss {
-                HStack(alignment: .center) {
-                    Spacer(minLength: 0)
-                    handleShape
-                        .fill(handleBackgroundColor ?? .clear)
-                        .applying(handleWidth) { $0.frame(width: $1) }
-                        .applying(handleHeight) { $0.frame(height: $1) }
-                        .accessibilityLabel(handleLabel)
-                        .accessibilityAddTraits(.isButton)
-                        .accessibilityAction { dismiss() }
-                    Spacer(minLength: 0)
+            HStack(alignment: .top, spacing: headerGap ?? 0) {
+                VStack(alignment: .leading, spacing: headerGap ?? 0) {
+                    Text(title)
+                        .applying(titleFontSize) { $0.werewolfFont(.sans, size: $1, weight: titleFontWeight.map(WerewolfFonts.weight(forToken:)) ?? .regular, lineHeight: titleLineHeight) }
+                        .applying(titleColor) { $0.foregroundStyle($1) }
+                    if let description {
+                        description
+                            .applying(descriptionFontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular) }
+                            .applying(descriptionColor) { $0.foregroundStyle($1) }
+                    }
+                }
+                Spacer(minLength: 0)
+                if showCloseButton {
+                    WerewolfSheetCloseButton { dismiss() }
                 }
             }
-            VStack(alignment: .leading, spacing: headerGap ?? 0) {
-                Text(title)
-                    .applying(titleFontSize) { $0.werewolfFont(.sans, size: $1, weight: titleFontWeight.map(WerewolfFonts.weight(forToken:)) ?? .regular, lineHeight: titleLineHeight) }
-                    .applying(titleColor) { $0.foregroundStyle($1) }
-                if let description {
-                    description
-                        .applying(descriptionFontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular) }
-                        .applying(descriptionColor) { $0.foregroundStyle($1) }
-                }
-            }
+            .werewolfMeasureHeight { headerHeight = $0 }
             ScrollView(.vertical) {
                 content
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .werewolfMeasureHeight { bodyHeight = $0 }
             }
             if let footer {
                 HStack(alignment: .center, spacing: footerGap ?? 0) {
                     Spacer(minLength: 0)
                     footer
                 }
+                .werewolfMeasureHeight { footerHeight = $0 }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .applying(contentColor) { $0.foregroundStyle($1) }
         .applying(contentPadding) { $0.padding($1) }
         .background(contentShape.fill(contentBackgroundColor ?? .clear))
+        .werewolfSheetMeasuredHeight(header: headerHeight, body: bodyHeight, footer: footerHeight, hasFooter: footer != nil, gap: contentGap ?? 0, padding: contentPadding ?? 0)
     }
 
     private var contentBackgroundColor: Color? {
@@ -134,26 +138,6 @@ private struct WerewolfSheetRendering<ContentContent: View>: View {
     private var contentPadding: CGFloat? {
         // werewolf:property=content.padding
         return t.spacingXl
-    }
-
-    private var handleBackgroundColor: Color? {
-        // werewolf:property=handle.background-color
-        return t.colorBorderStrong
-    }
-
-    private var handleBorderRadius: CGFloat? {
-        // werewolf:property=handle.border-radius
-        return t.radiusFull
-    }
-
-    private var handleHeight: CGFloat? {
-        // werewolf:property=handle.height
-        return t.spacingXs
-    }
-
-    private var handleWidth: CGFloat? {
-        // werewolf:property=handle.width
-        return t.sizeElementXl
     }
 
     private var headerGap: CGFloat? {
@@ -198,10 +182,6 @@ private struct WerewolfSheetRendering<ContentContent: View>: View {
 
     private var contentShape: some InsettableShape {
         RoundedRectangle(cornerRadius: 0)
-    }
-
-    private var handleShape: some InsettableShape {
-        Capsule()
     }
 }
 

@@ -76,7 +76,7 @@ test('detent fractions equal the caps of the bottom Sheet on the web', () => {
   const web = {};
   for (const m of sheetTsx.matchAll(/side: \["top", "bottom"\], size: "(sm|md|lg)", className: "max-h-(\d)\/(\d)"/g)) web[m[1]] = [Number(m[2]), Number(m[3])];
   assert.deepEqual(web, { sm: [1, 3], md: [1, 2], lg: [3, 4] });
-  assert.match(sheetTsx, /size: "full", className: "h-dvh"/);
+  assert.match(sheetTsx, /side: "bottom",\s+size: "full",\s+className:\s+"h-\[calc\(100dvh-var\(--spacing-safe-top\)-var\(--spacing-lg\)\)\]/);
   assert.match(swift.layers, /case \.sm: return 1\.0 \/ 3\.0/);
   assert.match(swift.layers, /case \.md: return 1\.0 \/ 2\.0/);
   assert.match(swift.layers, /case \.lg: return 3\.0 \/ 4\.0/);
@@ -89,15 +89,17 @@ test('detent fractions equal the caps of the bottom Sheet on the web', () => {
 
 test('the Android swipe thresholds equal the numbers in the Sheet spec', () => {
   const text = sheetSpec.props.swipeToDismiss.description;
-  assert.match(text, /25 percent of the sheet height or 80px/);
-  assert.match(text, /at least 0\.5 px\/ms downward/);
-  assert.match(text, /duration-medium and ease-standard/);
+  assert.match(text, /25 percent of the travel distance or 80px/);
+  assert.match(text, /at least 0\.5 px\/ms in the travel direction/);
   assert.match(kotlin.layers, /object WerewolfSheetDismiss/);
   assert.match(kotlin.layers, /const val HeightFraction = 0\.25f/);
   assert.match(kotlin.layers, /val Distance = 80\.dp/);
   assert.match(kotlin.layers, /val Velocity = 500\.dp/);
-  assert.match(kotlin.layers, /theme\.durationMediumMs/);
-  assert.match(kotlin.layers, /theme\.easeStandard/);
+  assert.match(kotlin.layers, /spring<Float>\(dampingRatio = Spring\.DampingRatioNoBouncy/);
+  assert.match(kotlin.layers, /alpha = if \(reduced\) progress else 1f/);
+  assert.match(kotlin.layers, /PredictiveBackHandler/);
+  assert.match(kotlin.layers, /theme\.sizePanelXl/);
+  assert.match(kotlin.layers, /WindowInsets\.statusBars/);
 });
 
 test('enter durations equal the transition classes of dialog, sheet and toast', () => {
@@ -134,18 +136,21 @@ test('every layer motion reads reduce motion and drops movement and scale but ke
   assert.match(kotlin.toaster, /rememberReduceMotion\(\)/);
 });
 
-test('the iOS Sheet is the system sheet with detents, and the Werewolf surface behind #available', () => {
+test('the iOS Sheet is the system sheet with content-hugging detents, system grabber, and the Werewolf surface behind #available', () => {
   const code = swift.layers;
-  assert.match(code, /\.sheet\(isPresented: isPresented, onDismiss: onDismiss\)/);
+  assert.match(code, /\.sheet\(\s+isPresented: isPresented,/);
   assert.match(code, /\.presentationDetents\(/);
-  assert.match(code, /\.presentationDragIndicator\(\.hidden\)/);
+  assert.match(code, /\.presentationDragIndicator\(showIndicator \? \.visible : \.hidden\)/);
   assert.match(code, /\.interactiveDismissDisabled\(!swipeToDismiss\)/);
+  assert.match(code, /return \[\.height\(resting\), \.large\]/);
+  assert.match(code, /return \[\.height\(resting\)\]/);
   const after = code.slice(code.indexOf('#available(iOS 16.4, *)'));
   assert.ok(code.includes('#available(iOS 16.4, *)'), 'availability check');
   assert.match(after, /\.presentationBackground\(/);
-  assert.match(after, /\.presentationCornerRadius\(/);
+  assert.match(after, /\.presentationCornerRadius\(detent == \.full \? nil : cornerRadius\)/);
+  assert.match(after, /\.presentationContentInteraction\(\.resizes\)/);
   const before = code.slice(0, code.indexOf('#available(iOS 16.4, *)'));
-  assert.doesNotMatch(before, /presentationBackground|presentationCornerRadius/);
+  assert.doesNotMatch(before, /presentationBackground|presentationCornerRadius|presentationContentInteraction/);
   assert.match(after, /\} else \{[^}]*base\s+\.background\(background\.ignoresSafeArea\(\)\)/, 'iOS 16.0 to 16.3 still get the themed sheet color');
   assert.match(code, /WerewolfLayerHost \{/, 'a nested host inside every system sheet');
 });

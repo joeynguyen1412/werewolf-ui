@@ -10,6 +10,7 @@ data class WerewolfStrings(
     val loading: String = "Loading",
     val close: String = "Close",
     val dismiss: String = "Dismiss",
+    val sheetHandle: String = "Resize sheet",
     val clear: String = "Clear",
     val done: String = "Done",
     val notDone: String = "Not done",

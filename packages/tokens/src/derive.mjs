@@ -175,7 +175,7 @@ export function deriveScales(seed) {
       // Icon sizes (Joey, 2026-11-09): the box of an icon a component draws. They do not change on touch; the target does.
       'icon-sm': '12px', 'icon-md': '16px', 'icon-lg': '20px',
       // Panel widths by role (Joey, 2026-10-15): fixed-width panels, not containers. Dialog keeps max-w-* containers.
-      'panel-sidebar': '256px', 'panel-popover': '288px', 'panel-sm': '320px', 'panel-md': '384px', 'panel-lg': '448px' },
+      'panel-sidebar': '256px', 'panel-popover': '288px', 'panel-sm': '320px', 'panel-md': '384px', 'panel-lg': '448px', 'panel-xl': '640px' },
     // Padding, gaps and margins: a 2px compact step, then the 4px grid.
     spacing: { '2xs': '2px', xs: '4px', sm: '8px', md: '12px', lg: '16px', xl: '24px', '2xl': '32px', '3xl': '48px', '4xl': '64px', '5xl': '96px',
       // Safe area insets (Joey, 2026-10-15): web only, added to a component's own padding, never max(). They are 0
