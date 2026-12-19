@@ -23,6 +23,20 @@
       ]
     },
     {
+      "name": "composite-focus",
+      "type": "registry:lib",
+      "title": "Composite focus",
+      "description": "useCompositeFocus for Vue: one Tab stop for a row of controls, moved through with the arrow keys.",
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "registry/werewolf/vue/lib/composite-focus.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "indicator",
       "type": "registry:lib",
       "title": "Sliding indicator",
@@ -1429,6 +1443,7 @@
       "registryDependencies": [
         "@werewolf/utils",
         "@werewolf/tokens",
+        "@werewolf/composite-focus",
         "@werewolf/indicator",
         "@werewolf/toggle"
       ],
@@ -1470,6 +1485,39 @@
         },
         {
           "path": "registry/werewolf/vue/ui/token/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "toolbar",
+      "type": "registry:ui",
+      "title": "Toolbar",
+      "description": "A row or column of Buttons, Toggles and ToggleGroups that takes one Tab stop; the arrow keys, Home and End move between its controls. Groups and separators. Orientations: horizontal, vertical.",
+      "categories": [
+        "Actions"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/composite-focus"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/vue/ui/toolbar/Toolbar.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/toolbar/ToolbarGroup.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/toolbar/ToolbarSeparator.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/toolbar/index.ts",
           "type": "registry:ui"
         }
       ]

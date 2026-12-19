@@ -19,6 +19,7 @@ const PACKAGES = {
 // Framework-free support files React and Vue share, installed under the same names.
 const LIB_ITEMS = {
   utils: { title: 'cn', description: 'Class joining and Tailwind conflict resolution, configured with every class Werewolf generates from its tokens, and the shared class constants of the raised field box (field-surface).', dependencies: ['cn@0.4.0'], files: ['registry/werewolf/lib/utils.ts', 'registry/werewolf/lib/field-surface.ts'] },
+  'composite-focus': { title: 'Composite focus', description: 'useCompositeFocus for Vue: one Tab stop for a row of controls, moved through with the arrow keys.', dependencies: [], files: [`${VUE}/lib/composite-focus.ts`], registryDependencies: [] },
   indicator: { title: 'Sliding indicator', description: 'useIndicatorBox and indicatorStyle for Vue: one mark that slides to the selected tab or item.', dependencies: [], files: [`${VUE}/lib/indicator.ts`], registryDependencies: [] },
 };
 
