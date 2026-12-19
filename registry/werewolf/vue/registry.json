@@ -1233,6 +1233,41 @@
       ]
     },
     {
+      "name": "slider",
+      "type": "registry:ui",
+      "title": "Slider",
+      "description": "Picks a number, or a range of two, by dragging a handle along a split track: one handle per value. Orientations: horizontal, vertical. Needs aria-label or aria-labelledby; thumbLabels names each thumb of a range. variant: default, steps, inline. A tooltip always shows the value while dragging. showValue prints it beside the track (formatValue). inline prints label and the value inside the track; SliderGroup lines up a group of them.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "reka-ui@^2.12.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/tooltip"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/vue/ui/slider/Slider.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/slider/SliderGroup.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/slider/SliderThumb.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/slider/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "spinner",
       "type": "registry:ui",
       "title": "Spinner",

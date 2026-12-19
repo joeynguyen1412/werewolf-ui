@@ -91,7 +91,7 @@ export async function expectClientParity(
   vue: Component,
   props: Record<string, unknown> = {},
   slots: Slots = {},
-  options: { ignore?: RegExp } = {},
+  options: { ignore?: RegExp; normalize?: (html: string) => string } = {},
 ) {
   const { act } = await import("react")
   const { createRoot } = await import("react-dom/client")
@@ -101,7 +101,7 @@ export async function expectClientParity(
   document.body.append(host)
   const root = createRoot(host)
   await act(async () => root.render(react))
-  const a = document.body.innerHTML
+  const a = (options.normalize ?? String)(document.body.innerHTML)
   await act(async () => root.unmount())
   host.remove()
   document.body.innerHTML = ""
