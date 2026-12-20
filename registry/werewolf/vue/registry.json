@@ -681,6 +681,54 @@
       ]
     },
     {
+      "name": "color-picker",
+      "type": "registry:ui",
+      "title": "ColorPicker",
+      "description": "Picks a color from a 2D saturation and brightness area, a hue bar and a hex field, in a Popover. value is a hex string; onValueChange fires while dragging, onValueCommit on release. Variants: input, swatch, inline. Sizes: sm, md, lg, xl.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/popover",
+        "@werewolf/sheet",
+        "@werewolf/input",
+        "@werewolf/label"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/vue/ui/color-picker/ColorPicker.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/color-picker/ColorPickerArea.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/color-picker/ColorPickerHue.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/color-picker/ColorPickerInput.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/color-picker/ColorPickerSwatch.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/color-picker/ColorPickerSwatches.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/color-picker/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "combobox",
       "type": "registry:ui",
       "title": "Combobox",
