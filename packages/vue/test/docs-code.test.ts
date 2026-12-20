@@ -11,6 +11,7 @@ import { parseJsx, renderJsx, type JsxNode } from "@/lib/jsx-lite"
 import { responsiveExamples } from "@/lib/responsive-examples"
 import { scopeComponents } from "@/lib/example-scope"
 import { hasVue, vueCode } from "@/lib/vue-code"
+import { chartSamples } from "@/lib/chart-samples"
 import { reactHtml, shape, text, thumbGlide } from "./helpers/parity"
 
 // Every part of every Vue folder, by its export name, as an app that installed them all would import them.
@@ -20,13 +21,16 @@ const vueParts = Object.fromEntries(
 )
 const iconParts = Object.fromEntries(Object.entries(icons).filter(([name]) => /^Icon[A-Z]/.test(name)))
 
-/** The markup of the code a docs cell prints for Vue: its template compiled and rendered with the real components. */
+/**
+ * The markup of the code a docs cell prints for Vue: its template compiled and rendered with the real components, and
+ * the sample data its script declares.
+ */
 async function renderVue(code: string) {
   const template = /<template>\n([\s\S]*)\n<\/template>$/.exec(code)![1]
   const compiled = compileTemplate({ source: template, filename: "Example.vue", id: "example", compilerOptions: { mode: "function" } })
   expect(compiled.errors).toEqual([])
   const render = new Function("Vue", compiled.code)(Vue) as Vue.ComponentOptions["render"]
-  const app = Vue.createSSRApp({ render })
+  const app = Vue.createSSRApp({ setup: () => chartSamples, render })
   for (const [name, component] of Object.entries({ ...vueParts, ...iconParts })) app.component(name, component as Vue.Component)
   return renderToString(app)
 }
@@ -59,7 +63,7 @@ describe("the Vue code on the docs pages", () => {
       const code = vueCode(tree)
       if (!code) continue
       printedCells++
-      const react = thumbGlide(reactHtml(React.createElement(React.Fragment, null, ...renderJsx(tree, { components: scopeComponents }))))
+      const react = thumbGlide(reactHtml(React.createElement(React.Fragment, null, ...renderJsx(tree, { components: scopeComponents, values: chartSamples }))))
       const vue = await renderVue(code)
       expect(slotsOf(vue), `${label}\n${code}\nVue markup:\n${vue}\nReact markup:\n${react}`).toEqual(slotsOf(react))
       expect(text(vue), label).toBe(text(react))

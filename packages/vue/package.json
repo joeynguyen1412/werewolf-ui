@@ -7,7 +7,8 @@
   "scripts": {
     "registry": "node scripts/registry.mjs",
     "typecheck": "vue-tsc --noEmit -p tsconfig.json",
-    "test": "node scripts/registry.mjs --check && npm run typecheck && vitest run"
+    "chart-lib": "node scripts/chart-lib.mjs",
+    "test": "node scripts/registry.mjs --check && node scripts/chart-lib.mjs --check && npm run typecheck && vitest run"
   },
   "devDependencies": {
     "@tabler/icons-vue": "^3.60.0",

@@ -53,8 +53,13 @@ export function buildVueRegistry(root = ROOT) {
       for (const specifier of imports(read(file))) {
         const ui = /^@\/registry\/werewolf\/vue\/ui\/([a-z0-9-]+)$/.exec(specifier);
         const lib = /^@\/registry\/werewolf\/vue\/lib\/([a-z0-9-]+)$/.exec(specifier);
+        // A lib folder (vue/lib/chart) belongs to the one component that draws with it, as React's lib/chart does.
+        const libFolder = /^@\/registry\/werewolf\/vue\/lib\/([a-z0-9-]+)\/[a-z0-9-]+$/.exec(specifier);
         if (ui && ui[1] !== name) registryDependencies.add(`@werewolf/${ui[1]}`);
         else if (lib) { registryDependencies.add(`@werewolf/${lib[1]}`); libNames.add(lib[1]); }
+        else if (libFolder) {
+          for (const entry of fs.readdirSync(path.join(root, VUE, 'lib', libFolder[1])).sort()) libFiles.add(`${VUE}/lib/${libFolder[1]}/${entry}`);
+        }
         else if (specifier.startsWith('@/registry/werewolf/lib/') && !LIB_ITEMS.utils.files.includes(`${specifier.slice(2)}.ts`)) {
           // A framework-free data file the React item ships as its own (Logo's brand and flag data) comes with the Vue item too.
           const shared = `${specifier.slice(2)}.ts`;

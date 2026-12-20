@@ -562,6 +562,80 @@
       ]
     },
     {
+      "name": "chart",
+      "type": "registry:ui",
+      "title": "Chart",
+      "description": "Eleven typed chart forms with responsive geometry, inspection and an accessible data table.",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/button",
+        "@werewolf/table"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/vue/ui/chart/Chart.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/chart/index.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/lib/chart/cartesian.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/werewolf/vue/lib/chart/geometry.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/werewolf/vue/lib/chart/h.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/werewolf/vue/lib/chart/interaction.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/werewolf/vue/lib/chart/matrices.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/werewolf/vue/lib/chart/model-validation.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/werewolf/vue/lib/chart/model.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/werewolf/vue/lib/chart/parts.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/werewolf/vue/lib/chart/plot-shared.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/werewolf/vue/lib/chart/plot.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/werewolf/vue/lib/chart/timeline.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/werewolf/vue/lib/chart/types.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "checkbox",
       "type": "registry:ui",
       "title": "Checkbox",
