@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test } from "vitest"
+import { afterEach, describe, expect, test, vi } from "vitest"
 import { nextTick } from "vue"
 import { flushPromises, mount } from "@vue/test-utils"
 
@@ -39,19 +39,19 @@ describe("DatePicker behavior", () => {
   test("a picked date closes the popover and shows in the trigger", async () => {
     const wrapper = mount(VD.DatePicker, { props: { defaultValue: DAY }, attachTo: document.body })
     trigger().click()
-    await flushPromises()
-    expect(document.activeElement).toBe(day("2026-12-09"))
+    // The popover content mounts on a later tick on some Node versions.
+    await vi.waitFor(() => expect(document.activeElement).toBe(day("2026-12-09")))
     day("2026-12-15").click()
     await flushPromises()
     expect(wrapper.emitted("update:value")?.at(-1)).toEqual([new Date(2026, 11, 15)])
     expect(trigger().textContent?.trim()).toBe("December 15th, 2026")
-    expect(document.querySelector('[data-slot="calendar"]')).toBeNull()
+    await vi.waitFor(() => expect(document.querySelector('[data-slot="calendar"]')).toBeNull())
     wrapper.unmount()
   })
   test("a range reaches the app once it is complete", async () => {
     const wrapper = mount(VD.DatePicker, { props: { mode: "range", defaultValue: { from: DAY, to: DAY } }, attachTo: document.body })
     trigger().click()
-    await flushPromises()
+    await vi.waitFor(() => expect(day("2026-12-03")).not.toBeNull())
     day("2026-12-03").click()
     await nextTick()
     expect(wrapper.emitted("update:value")).toBeUndefined()
