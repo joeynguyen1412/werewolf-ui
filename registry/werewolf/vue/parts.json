@@ -53,6 +53,9 @@
     "ButtonGroup",
     "ButtonGroupSeparator"
   ],
+  "calendar": [
+    "Calendar"
+  ],
   "card": [
     "Card",
     "CardAction",
@@ -136,6 +139,9 @@
   ],
   "data-trend": [
     "DataTrend"
+  ],
+  "date-picker": [
+    "DatePicker"
   ],
   "dialog": [
     "Dialog",

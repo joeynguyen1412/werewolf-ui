@@ -17,6 +17,7 @@ const PACKAGES = {
   'reka-ui': 'reka-ui@^2.12.0',
   '@tabler/icons-vue': '@tabler/icons-vue@^3.60.0',
   'class-variance-authority': 'class-variance-authority@^0.7.1',
+  'date-fns': 'date-fns@^4',
 };
 // Framework-free support files React and Vue share, installed under the same names.
 const LIB_ITEMS = {
