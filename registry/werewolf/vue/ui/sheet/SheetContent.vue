@@ -18,6 +18,8 @@ import {
   type SheetContentProps,
 } from "."
 
+// Attributes (a style, an aria-label, a handler) go on the panel, not on the portal around it.
+defineOptions({ inheritAttrs: false })
 const {
   side = "right",
   size = "md",
@@ -71,6 +73,7 @@ const Footer = () => parts().footer
   <DialogPortal>
     <DialogOverlay :ref="(node) => (swipe.overlay.value = element(node))" data-slot="sheet-overlay" :data-side="side" :class="sheetOverlayClassName" />
     <DialogContent
+      v-bind="$attrs"
       :ref="(node) => (swipe.content.value = element(node))"
       data-slot="sheet-content"
       :aria-describedby="descriptions > 0 ? root.descriptionId : undefined"
