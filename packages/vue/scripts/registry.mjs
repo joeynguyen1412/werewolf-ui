@@ -24,8 +24,15 @@ const PACKAGES = {
 };
 // Framework-free support files React and Vue share, installed under the same names.
 const LIB_ITEMS = {
-  utils: { title: 'cn', description: 'Class joining and Tailwind conflict resolution, configured with every class Werewolf generates from its tokens, and the shared class constants of the raised field box (field-surface).', dependencies: ['cn@0.4.0'], files: ['registry/werewolf/lib/utils.ts', 'registry/werewolf/lib/field-surface.ts'] },
+  utils: {
+    title: 'cn',
+    description: 'Class joining and Tailwind conflict resolution, configured with every class Werewolf generates from its tokens, and the shared class constants of the raised field box (field-surface). And agent-control: what components use to register with an AgentBridge, on agent-core, the framework-free part React and Vue share; without a bridge on the page they register nothing.',
+    dependencies: ['cn@0.4.0'],
+    files: ['registry/werewolf/lib/utils.ts', 'registry/werewolf/lib/field-surface.ts', 'registry/werewolf/lib/agent-core.ts', `${VUE}/lib/agent-control.ts`],
+  },
   'composite-focus': { title: 'Composite focus', description: 'useCompositeFocus for Vue: one Tab stop for a row of controls, moved through with the arrow keys.', dependencies: [], files: [`${VUE}/lib/composite-focus.ts`], registryDependencies: [] },
+  // Added by the app, not by a component, so it is listed whether or not a component imports it.
+  'agent-bridge': { from: 'agent-bridge', dependencies: [], files: [`${VUE}/lib/agent-bridge.ts`], registryDependencies: ['@werewolf/utils'], always: true },
   indicator: { title: 'Sliding indicator', description: 'useIndicatorBox and indicatorStyle for Vue: one mark that slides to the selected tab or item.', dependencies: [], files: [`${VUE}/lib/indicator.ts`], registryDependencies: [] },
 };
 
@@ -59,6 +66,7 @@ export function buildVueRegistry(root = ROOT) {
         // A lib folder (vue/lib/chart) belongs to the one component that draws with it, as React's lib/chart does.
         const libFolder = /^@\/registry\/werewolf\/vue\/lib\/([a-z0-9-]+)\/[a-z0-9-]+$/.exec(specifier);
         if (ui && ui[1] !== name) registryDependencies.add(`@werewolf/${ui[1]}`);
+        else if (lib && LIB_ITEMS.utils.files.includes(`${VUE}/lib/${lib[1]}.ts`)) continue;
         else if (lib) { registryDependencies.add(`@werewolf/${lib[1]}`); libNames.add(lib[1]); }
         else if (libFolder) {
           for (const entry of fs.readdirSync(path.join(root, VUE, 'lib', libFolder[1])).sort()) libFiles.add(`${VUE}/lib/${libFolder[1]}/${entry}`);
@@ -91,12 +99,13 @@ export function buildVueRegistry(root = ROOT) {
     };
   });
   const libs = Object.entries(LIB_ITEMS)
-    .filter(([name]) => name === 'utils' || libNames.has(name))
+    .filter(([name, item]) => name === 'utils' || item.always || libNames.has(name))
     .map(([name, item]) => ({
       name,
       type: 'registry:lib',
-      title: item.title,
-      description: item.description,
+      // An item that mirrors a React lib item takes its title and description.
+      title: item.from ? reactItems.get(item.from).title : item.title,
+      description: item.from ? reactItems.get(item.from).description : item.description,
       dependencies: item.dependencies,
       ...(item.registryDependencies && { registryDependencies: item.registryDependencies }),
       files: item.files.map((file) => ({ path: file, type: 'registry:lib' })),

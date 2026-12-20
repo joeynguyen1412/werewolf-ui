@@ -3,6 +3,7 @@ import { computed, nextTick, onBeforeUnmount, ref, useAttrs, useId, watch } from
 import { IconCheck, IconChevronDown, IconSearch } from "@tabler/icons-vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { fieldControl, useAgentControl } from "@/registry/werewolf/vue/lib/agent-control"
 import { Logo } from "@/registry/werewolf/vue/ui/logo"
 import {
   DEFAULT_LABELS,
@@ -63,6 +64,7 @@ const innerCountry = ref<PhoneCountryCode>(resolveCountry(defaultCountry, availa
 const selected = computed(() => resolveCountry(country ?? innerCountry.value, available.value))
 
 const input = ref<HTMLInputElement>()
+useAgentControl(() => fieldControl(() => input.value ?? null, { kind: "input" }))
 const group = ref<HTMLDivElement>()
 const trigger = ref<HTMLButtonElement>()
 const popup = ref<HTMLDivElement>()

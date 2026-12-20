@@ -3,6 +3,7 @@ import { computed, ref, useId } from "vue"
 import { IconClock } from "@tabler/icons-vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { useAgentControl } from "@/registry/werewolf/vue/lib/agent-control"
 import { Popover, PopoverContent, PopoverTrigger } from "@/registry/werewolf/vue/ui/popover"
 import TimePickerColumn from "./TimePickerColumn.vue"
 import { MINUTE_STEPS, formatTime, minuteSteps, parseTime, timePickerTriggerClassNames, type TimePickerParts, type TimePickerProps } from "."
@@ -56,12 +57,29 @@ function pick(part: "hour" | "minute", picked: number) {
   commit(formatTime(next.hour, next.minute))
   if (part === "minute") open.value = false
 }
+
+const trigger = ref<HTMLButtonElement | null>(null)
+useAgentControl(() => ({
+  kind: "timepicker",
+  element: () => trigger.value,
+  state: () => ({ value: current.value ? formatTime(current.value.hour, current.value.minute) : null, minuteStep: Number(minuteStep) }),
+  actions: {
+    // The same value a person's hour and minute picks commit, so the time has to fall on the minute step.
+    setValue: ({ value: next }) => {
+      const parts = typeof next === "string" ? parseTime(next.trim()) : undefined
+      if (!parts) throw new Error(`${String(next)} is not a time of day in hours and minutes.`)
+      if (parts.minute % Number(minuteStep) !== 0) throw new Error(`Minutes go in steps of ${Number(minuteStep)}.`)
+      commit(formatTime(parts.hour, parts.minute))
+    },
+  },
+}))
 </script>
 
 <template>
   <Popover :open="open" :modal="modal" @update:open="onOpenChange">
     <PopoverTrigger as-child>
       <button
+        ref="trigger"
         v-bind="$attrs"
         :id="id"
         type="button"

@@ -4,6 +4,7 @@ import { PopoverAnchor, PopoverContent, PopoverPortal, PopoverRoot } from "reka-
 import { IconCheck, IconChevronDown } from "@tabler/icons-vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { comboboxControl, useAgentControl } from "@/registry/werewolf/vue/lib/agent-control"
 import { inputGroupVariants, inputInGroupClassName } from "@/registry/werewolf/vue/ui/input"
 import { selectIndicatorClassName, selectLabelClassName } from "@/registry/werewolf/vue/ui/select"
 import ComboboxGroup from "./ComboboxGroup.vue"
@@ -76,7 +77,9 @@ function optionsIn(nodes: VNode[], group?: string): ComboboxOption[] {
     return [{ value: node.props!.value as string, label, text: textValue ?? textOf(label), disabled: flag(node.props?.disabled), group }]
   })
 }
-const options = () => optionsIn(slots.default?.() ?? [])
+// Kept from the last render, where the slot may be read, for the AgentBridge to list between renders.
+let renderedOptions: ComboboxOption[] = []
+const options = () => (renderedOptions = optionsIn(slots.default?.() ?? []))
 
 const uncontrolledValue = ref(defaultValue)
 const value = computed(() => (valueProp ?? uncontrolledValue.value) ?? "")
@@ -234,6 +237,25 @@ const Item = (props: { option: ComboboxOption }) => {
     ],
   )
 }
+
+function clear() {
+  query.value = null
+  if (valueProp === undefined) uncontrolledValue.value = ""
+  if (value.value !== "") emit("update:value", "")
+  setOpen(false)
+}
+useAgentControl(() =>
+  comboboxControl({
+    input: () => input.value,
+    value: value.value,
+    options: renderedOptions.map((option) => ({ value: option.value, label: option.text.replace(/\s+/g, " ").trim(), disabled: option.disabled })),
+    onSelect: (picked) => {
+      const target = renderedOptions.find((option) => option.value === picked.value)
+      if (target) pick(target)
+    },
+    onClear: clear,
+  }),
+)
 </script>
 
 <template>

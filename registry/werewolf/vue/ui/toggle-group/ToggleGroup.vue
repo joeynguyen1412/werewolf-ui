@@ -3,6 +3,7 @@ import { computed, provide, ref } from "vue"
 import { ToggleGroupRoot } from "reka-ui"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { toggleGroupControl, useAgentControl } from "@/registry/werewolf/vue/lib/agent-control"
 import { useInsideCompositeFocus } from "@/registry/werewolf/vue/lib/composite-focus"
 import { indicatorStyle, useIndicatorBox } from "@/registry/werewolf/vue/lib/indicator"
 import { toggleGroupIndicatorClassName, toggleGroupKey, type ToggleGroupProps } from "."
@@ -24,6 +25,7 @@ provide(
 )
 
 const root = ref<HTMLElement>()
+useAgentControl(() => toggleGroupControl(() => root.value ?? null, { type }))
 const indicator = useIndicatorBox(root, {
   selected: '[data-slot="toggle-group-item"][data-state="on"]:not(:disabled)',
   items: '[data-slot="toggle-group-item"]',

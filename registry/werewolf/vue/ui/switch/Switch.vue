@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, useId } from "vue"
+import { computed, ref, useId } from "vue"
 import { SwitchRoot, SwitchThumb } from "reka-ui"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { elementOf, toggleControl, useAgentControl } from "@/registry/werewolf/vue/lib/agent-control"
 import { LabelRow } from "@/registry/werewolf/vue/ui/label"
 import { switchThumbVariants, switchVariants, type SwitchProps } from "."
 
@@ -30,6 +31,8 @@ const labelled = computed(() => Boolean(label) || Boolean(slots.label))
 const described = computed(() => labelled.value && (Boolean(description) || Boolean(slots.description)))
 const id = computed(() => idProp ?? (labelled.value ? generatedId : undefined))
 const describedBy = computed(() => [ariaDescribedby, described.value ? descriptionId : undefined].filter(Boolean).join(" ") || undefined)
+const track = ref()
+useAgentControl(() => toggleControl(() => elementOf(track.value), { kind: "switch" }))
 </script>
 
 <template>
@@ -48,6 +51,7 @@ const describedBy = computed(() => [ariaDescribedby, described.value ? descripti
     <template v-if="slots.label" #label><slot name="label" /></template>
     <template v-if="slots.description" #description><slot name="description" /></template>
     <SwitchRoot
+      ref="track"
       :id="id"
       v-model="checked"
       data-slot="switch"
@@ -64,6 +68,7 @@ const describedBy = computed(() => [ariaDescribedby, described.value ? descripti
     </SwitchRoot>
   </LabelRow>
   <SwitchRoot
+    ref="track"
     v-else
     :id="id"
     v-model="checked"

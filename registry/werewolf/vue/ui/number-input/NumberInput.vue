@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from "vue"
 import { IconChevronDown, IconChevronUp, IconRuler3 } from "@tabler/icons-vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { numberControl, useAgentControl } from "@/registry/werewolf/vue/lib/agent-control"
 import { Button } from "@/registry/werewolf/vue/ui/button"
 import { inputTextDisabledClassName, inputTextVariants } from "@/registry/werewolf/vue/ui/input"
 import {
@@ -376,10 +377,40 @@ function onPointerdownCapture(event: PointerEvent) {
   event.preventDefault()
   input.value?.focus()
 }
+
+const root = ref<HTMLElement | null>(null)
+useAgentControl(() =>
+  numberControl({
+    kind: "numberinput",
+    element: () => root.value,
+    input: () => input.value,
+    value: currentValue.value,
+    min,
+    max,
+    step: actualStep.value,
+    readOnly,
+    // The value an agent gives lands as a typed value followed by Enter: clamped and rounded to the step.
+    set: (next) => {
+      if (next === null) {
+        commit("", "enter")
+        return
+      }
+      const normalized = normalize(next, true)
+      setValue(normalized)
+      draft.value = formatEditingNumber(normalized, locale.value, formatOptions)
+      parseInvalid.value = false
+      rangeInvalid.value = false
+      wasCleared = false
+    },
+    stepBy: (direction) => stepValue(direction),
+    clearable: true,
+  }),
+)
 </script>
 
 <template>
   <div
+    ref="root"
     data-slot="number-input"
     :data-size="size"
     :data-disabled="disabled || undefined"

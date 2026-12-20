@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, ref, useId, watch } from "vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { fieldControl, useAgentControl } from "@/registry/werewolf/vue/lib/agent-control"
 import {
   ANNOUNCE_DELAY_MS,
   announceFrom,
@@ -73,11 +74,14 @@ const fieldBindings = computed(() => ({
   disabled,
   "aria-invalid": invalid || ariaInvalid || undefined,
 }))
+const field = ref<HTMLTextAreaElement | null>(null)
+useAgentControl(() => fieldControl(() => field.value, { kind: "textarea" }))
 </script>
 
 <template>
   <textarea
     v-if="!showCount"
+    ref="field"
     v-bind="{ ...$attrs, ...fieldBindings }"
     :aria-describedby="ariaDescribedby"
     :class="cn(textareaVariants({ size, resize }), className)"
@@ -85,6 +89,7 @@ const fieldBindings = computed(() => ({
   />
   <div v-else data-slot="textarea-group" :data-size="size" :class="cn(textareaGroupVariants({ size }), className)" @pointerdown="focusTextarea">
     <textarea
+      ref="field"
       v-bind="{ ...$attrs, ...fieldBindings }"
       :aria-describedby="[ariaDescribedby, countId].filter(Boolean).join(' ')"
       :class="textareaInGroupCva({ resize })"

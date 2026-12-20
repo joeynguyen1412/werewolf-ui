@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from "vue"
 import { RadioGroupItem, RadioGroupRoot } from "reka-ui"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { useAgentControl, type AgentControl } from "@/registry/werewolf/vue/lib/agent-control"
 import RatingStar from "./RatingStar.vue"
 import { defaultItemLabel, defaultValueText, ratingItemClassName, ratingOptionClassName, ratingRootClassName, type RatingProps } from "."
 
@@ -80,6 +81,22 @@ function commit(next: number) {
   inner.value = next
   value.value = next
 }
+
+useAgentControl((): AgentControl => ({
+  kind: "rating",
+  element: () => rootElement() ?? null,
+  state: () => ({ value: selected.value, max, step: stepSize.value, ...(readOnly ? { readOnly: true } : {}) }),
+  actions: readOnly
+    ? {}
+    : {
+        setValue: ({ value: next }) => {
+          if (typeof next !== "number" || !isStepValid(next)) {
+            throw new Error(`Expected a number from 0 to ${max} in ${allowHalf ? "half" : "whole"} steps.`)
+          }
+          commit(next)
+        },
+      },
+}))
 
 function onKeydown(event: KeyboardEvent) {
   if (event.defaultPrevented) return

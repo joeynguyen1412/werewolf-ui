@@ -2,6 +2,7 @@
 import { computed, inject, nextTick, onBeforeUnmount, onMounted, provide, ref, watch } from "vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { useAgentControl } from "@/registry/werewolf/vue/lib/agent-control"
 import ToastClose from "./ToastClose.vue"
 import ToastDescription from "./ToastDescription.vue"
 import ToastTitle from "./ToastTitle.vue"
@@ -38,6 +39,18 @@ const direction = computed(() => SWIPE_DIRECTIONS[position.value])
 const vertical = computed(() => position.value.endsWith("center"))
 const Icon = computed(() => (variant === "default" ? undefined : STATUS_ICONS[variant]))
 const root = ref<HTMLLIElement | null>(null)
+// Read-only for an agent: the feedback a person reads after an action. Its action Button is listed on its own.
+const slotText = (selector: string) => (root.value?.querySelector(selector)?.textContent ?? "").replace(/\s+/g, " ").trim()
+useAgentControl(() => ({
+  kind: "toast",
+  name: () => slotText('[data-slot="toast-title"]'),
+  element: () => (root.value?.getAttribute("data-state") === "closed" ? null : root.value),
+  state: () => {
+    const text = slotText('[data-slot="toast-description"]')
+    return { variant, title: slotText('[data-slot="toast-title"]'), ...(text ? { description: text } : {}) }
+  },
+  actions: {},
+}))
 
 // Stays in the list with data-state closed until its exit animation has played.
 const present = ref(open.value)

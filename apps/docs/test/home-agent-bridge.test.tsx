@@ -51,7 +51,7 @@ describe("agent bridge coverage in the copy", () => {
   })
 
   test("every component found in the page draws a slot the bridge looks for", () => {
-    const bridge = fs.readFileSync(path.join(repoRoot, "registry/werewolf/lib/agent-bridge.ts"), "utf8")
+    const bridge = fs.readFileSync(path.join(repoRoot, "registry/werewolf/lib/agent-core.ts"), "utf8")
     const slots = new Set([...bridge.matchAll(/data-slot="([a-z-]+)"/g)].map((match) => match[1]))
     for (const name of AGENT_BRIDGE_FOUND_IN_PAGE) {
       const source = fs.readFileSync(path.join(uiDir, `${kebab(name)}.tsx`), "utf8")

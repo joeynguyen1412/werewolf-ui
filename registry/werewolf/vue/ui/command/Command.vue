@@ -2,6 +2,7 @@
 import { Comment, Fragment, Text, computed, defineComponent, h, inject, mergeProps, nextTick, onBeforeUnmount, ref, shallowRef, useId, watch, type HTMLAttributes, type PropType, type VNode } from "vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { setFieldValue, useAgentControl, type AgentControl } from "@/registry/werewolf/vue/lib/agent-control"
 import { comboboxEmptyClassName, comboboxListClassName } from "@/registry/werewolf/vue/ui/combobox"
 import { selectLabelClassName } from "@/registry/werewolf/vue/ui/select"
 import CommandGroup from "./CommandGroup.vue"
@@ -171,6 +172,10 @@ export default defineComponent({
       rowObserver.observe(element)
     }
 
+    // Built on each render, so the bridge lists the options a person sees for the current search.
+    let agentControl: AgentControl | null = null
+    useAgentControl(() => agentControl!)
+
     const activeId = ref<string>()
     watch(activeId, async (id) => {
       await nextTick()
@@ -196,6 +201,27 @@ export default defineComponent({
         if (option.disabled || composing) return
         option.onSelect?.(option.value)
         closeDialog?.()
+      }
+      // select takes any option, as Enter on a search for it would.
+      const allOptions = () => optionsIn(entriesIn(slots.default?.()))
+      agentControl = {
+        kind: "command",
+        element: () => input.value ?? null,
+        state: () => ({
+          search: query.value,
+          options: options.map((option) => ({ value: option.value, label: option.text, disabled: Boolean(option.disabled) })),
+        }),
+        actions: {
+          search: ({ value }) => {
+            if (input.value) setFieldValue(input.value, String(value ?? ""))
+          },
+          select: ({ value }) => {
+            const option = allOptions().find((item) => item.value === String(value))
+            if (!option) throw new Error(`No option ${String(value)}.`)
+            if (option.disabled) throw new Error(`${String(value)} is disabled.`)
+            activate(option)
+          },
+        },
       }
       const onKeyDown = (event: KeyboardEvent) => {
         if (event.target !== input.value) return

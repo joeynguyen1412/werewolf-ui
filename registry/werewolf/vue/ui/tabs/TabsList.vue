@@ -3,6 +3,7 @@ import { computed, inject, provide, ref } from "vue"
 import { TabsList } from "reka-ui"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { choiceControl, useAgentControl } from "@/registry/werewolf/vue/lib/agent-control"
 import { indicatorStyle, useIndicatorBox } from "@/registry/werewolf/vue/lib/indicator"
 import {
   tabsIndicatorHorizontalClassName,
@@ -20,6 +21,14 @@ provide(tabsListKey, context)
 
 const list = ref<{ $el: HTMLElement }>()
 const element = computed(() => list.value?.$el)
+useAgentControl(() =>
+  choiceControl(() => element.value ?? null, {
+    kind: "tabs",
+    option: '[role="tab"]',
+    selected: (tab) => tab.getAttribute("aria-selected") === "true",
+    valueOf: (tab) => tab.getAttribute("data-value") ?? "",
+  }),
+)
 // Null until measured, and wherever there is no layout, so the selected tab keeps drawing its own mark.
 const indicator = useIndicatorBox(element, { selected: "[role=tab][data-state=active]", items: "[role=tab]" })
 const orientation = inject(

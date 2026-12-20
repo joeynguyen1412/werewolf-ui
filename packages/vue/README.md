@@ -33,7 +33,10 @@ The Code tab of a component page prints the Vue code from the same tree as the R
 
 `npx werewolf-ui add <name>` in a Vue 3 or Nuxt app installs the Vue folder and the shared files it needs, with imports rewritten to the app's aliases. `npm run registry -w @werewolf-ui/vue` rebuilds `registry/werewolf/vue/registry.json` from the folders; the tests fail while it is out of date.
 
+## AgentBridge
+
+`vue/lib/agent-bridge.ts` is the Vue `AgentBridge`: the same `allow` and `expose` props, `@request` in place of `onRequest`, and `useAgentBridge()`. The 30 components that register in React register in Vue through `vue/lib/agent-control.ts`. What they register comes from `lib/agent-core.ts`, which imports no framework, so React and Vue list the same name, kind, state and actions, and the bridge itself (the page scan, `snapshot()` and `invoke()`) is the same code. A Vue component passes its reactive state and its own commit; the bridge waits a frame after an action, so the entry it returns shows the new state. `test/agent-bridge.test.tsx` mounts each component in both bridges and compares the snapshots, then runs the actions through the Vue `v-model`.
+
 ## Not in Vue yet
 
-- AgentBridge registration (the React components register through `lib/agent-control.ts`).
 - `asChild` on BottomNavItem and ConversationListItem, which React uses for router links. In Vue they render a plain `a` with `href`.

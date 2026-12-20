@@ -3,6 +3,7 @@ import { computed, ref, useId } from "vue"
 import { IconCalendar } from "@tabler/icons-vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { datePickerControl, useAgentControl } from "@/registry/werewolf/vue/lib/agent-control"
 import { Calendar, type DateRange } from "@/registry/werewolf/vue/ui/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "@/registry/werewolf/vue/ui/popover"
 import { datePickerTriggerClassNames, formatValue, isEmpty, type DatePickerProps } from "."
@@ -77,12 +78,31 @@ function onSingleChange(next: Date | DateRange | undefined) {
 }
 
 const calendarShared = computed(() => ({ autoFocus: true, disabled, minDate, maxDate, locale, weekStartsOn, numberOfMonths, captionLayout }))
+
+const trigger = ref<HTMLButtonElement | null>(null)
+useAgentControl(() =>
+  datePickerControl({
+    trigger: () => trigger.value,
+    mode,
+    value: current.value,
+    placeholder,
+    minDate,
+    maxDate,
+    disabled,
+    onCommit: (next) => {
+      commit(next)
+      draft.value = next instanceof Date ? undefined : next
+      if (open.value) open.value = false
+    },
+  }),
+)
 </script>
 
 <template>
   <Popover :open="open" :modal="modal" @update:open="onOpenChange">
     <PopoverTrigger as-child>
       <button
+        ref="trigger"
         v-bind="$attrs"
         :id="id"
         type="button"
