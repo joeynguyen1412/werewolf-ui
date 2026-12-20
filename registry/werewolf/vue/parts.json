@@ -301,6 +301,22 @@
     "SheetTitle",
     "SheetTrigger"
   ],
+  "sidebar": [
+    "Sidebar",
+    "SidebarBrand",
+    "SidebarContent",
+    "SidebarFooter",
+    "SidebarGroup",
+    "SidebarGroupContent",
+    "SidebarGroupFlyout",
+    "SidebarHeader",
+    "SidebarInset",
+    "SidebarItem",
+    "SidebarProvider",
+    "SidebarScope",
+    "SidebarSection",
+    "SidebarTrigger"
+  ],
   "skeleton": [
     "Skeleton",
     "SkeletonGroup"
