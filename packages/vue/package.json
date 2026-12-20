@@ -12,6 +12,7 @@
   },
   "devDependencies": {
     "@tabler/icons-vue": "^3.60.0",
+    "@tiptap/vue-3": "3.32.0",
     "@vitejs/plugin-vue": "^6.1.2",
     "@vue/test-utils": "^2.6.0",
     "reka-ui": "^2.12.0",

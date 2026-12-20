@@ -1,3 +1,7 @@
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { consumer } from './helpers/consumer.mjs';
@@ -83,5 +87,12 @@ for (const framework of ['vue', 'nuxt']) {
 
 test('a component with no Vue version yet says so', async t => {
   const { project } = await initialized(t, 'vue');
-  await assert.rejects(planAdd({ project, core, names: ['rich-text-editor'] }), { code: 'WW_COMPONENT', message: 'rich-text-editor has no Vue version yet.' });
+  // Every component has a Vue version, so this catalog leaves one out.
+  const manifest = JSON.parse(await fs.readFile(new URL('../../core/data/manifest.json', import.meta.url), 'utf8'));
+  manifest.frameworks.vue.items = manifest.frameworks.vue.items.filter(item => item.name !== 'chart');
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'werewolf-catalog-'));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+  await fs.writeFile(path.join(dir, 'manifest.json'), JSON.stringify(manifest));
+  const partial = await createCore({ dataUrl: pathToFileURL(path.join(dir, 'manifest.json')) });
+  await assert.rejects(planAdd({ project, core: partial, names: ['chart'] }), { code: 'WW_COMPONENT', message: 'chart has no Vue version yet.' });
 });

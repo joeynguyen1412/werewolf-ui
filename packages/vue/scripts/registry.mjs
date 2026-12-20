@@ -18,6 +18,9 @@ const PACKAGES = {
   '@tabler/icons-vue': '@tabler/icons-vue@^3.60.0',
   'class-variance-authority': 'class-variance-authority@^0.7.1',
   'date-fns': 'date-fns@^4',
+  '@tiptap/vue-3': '@tiptap/vue-3@3.32.0',
+  '@tiptap/pm': '@tiptap/pm@3.32.0',
+  '@tiptap/starter-kit': '@tiptap/starter-kit@3.32.0',
 };
 // Framework-free support files React and Vue share, installed under the same names.
 const LIB_ITEMS = {
