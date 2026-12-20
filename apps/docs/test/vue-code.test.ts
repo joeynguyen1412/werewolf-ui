@@ -40,7 +40,7 @@ describe("vueCode", () => {
   test("nothing when the cell needs a script of its own or a part with no Vue version", () => {
     expect(vueCode([el("Button", { onClick: { ref: "save" } }, "Save")])).toBeUndefined()
     expect(vueCode([el("Button", { onClick: { call: "toast", args: { title: "Saved" } } }, "Save")])).toBeUndefined()
-    expect(vueCode([el("RichTextEditor", {})])).toBeUndefined()
+    expect(vueCode([el("Calendarium", {})])).toBeUndefined()
   })
 
   test("Vietnamese pages get the same sample text as the React code", () => {
@@ -52,7 +52,8 @@ describe("the Vue framework on a component page", () => {
   test("offered only for a component with a Vue folder, after React", () => {
     expect(hasVue(SPECS.button)).toBe(true)
     expect(frameworksFor(SPECS.button).slice(0, 2)).toEqual(["react", "vue"])
-    const without = Object.values(SPECS).find((spec) => !hasVue(spec))!
+    // Every component has a Vue folder, so a spec under a name with none stands in for one without.
+    const without = { ...SPECS.button, name: "no-vue-folder" }
     expect(frameworksFor(without)).not.toContain("vue")
   })
 })
