@@ -83,5 +83,5 @@ for (const framework of ['vue', 'nuxt']) {
 
 test('a component with no Vue version yet says so', async t => {
   const { project } = await initialized(t, 'vue');
-  await assert.rejects(planAdd({ project, core, names: ['calendar'] }), { code: 'WW_COMPONENT', message: 'calendar has no Vue version yet.' });
+  await assert.rejects(planAdd({ project, core, names: ['rich-text-editor'] }), { code: 'WW_COMPONENT', message: 'rich-text-editor has no Vue version yet.' });
 });
