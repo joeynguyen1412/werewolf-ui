@@ -3,6 +3,7 @@ import { computed, h, onBeforeUnmount, provide, ref, watch, type FunctionalCompo
 import { SliderRoot } from "reka-ui"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { elementOf, sliderControl, useAgentControl } from "@/registry/werewolf/vue/lib/agent-control"
 import SliderThumb from "./SliderThumb.vue"
 import {
   rangeClassName,
@@ -139,11 +140,28 @@ function onPointerDown() {
   pressed.value = true
   pressing.value = true
 }
+const root = ref()
+useAgentControl(() =>
+  sliderControl({
+    element: () => elementOf(root.value),
+    values: values.value,
+    min,
+    max,
+    step: resolvedStep.value ?? 1,
+    orientation: orientation.value,
+    minStepsBetweenThumbs,
+    onCommit: (next) => {
+      change(next)
+      emit("commit", next)
+    },
+  }),
+)
 </script>
 
 <template>
   <component :is="Wrapper">
     <SliderRoot
+      ref="root"
       v-bind="$attrs"
       data-slot="slider"
       :data-pressing="pressing ? '' : undefined"

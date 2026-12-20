@@ -1,8 +1,9 @@
 <script lang="ts">
-import { Comment, Fragment, Text, computed, defineComponent, h, ref, useId, type HTMLAttributes, type PropType, type VNode } from "vue"
+import { Comment, Fragment, Text, computed, defineComponent, getCurrentInstance, h, ref, useId, type HTMLAttributes, type PropType, type VNode } from "vue"
 import { IconCheck, IconChevronRight, IconMinus } from "@tabler/icons-vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { labelledName, useAgentControl, type AgentControl } from "@/registry/werewolf/vue/lib/agent-control"
 import TreeBranch from "./TreeBranch.vue"
 import TreeItem from "./TreeItem.vue"
 import {
@@ -129,6 +130,11 @@ export default defineComponent({
     const rows = new Map<string, HTMLElement>()
     let anchor: string | null = null
     let typeahead = { buffer: "", at: 0 }
+    const root = ref<HTMLElement | null>(null)
+    const instance = getCurrentInstance()
+    // Built on each render from what that render read, so the bridge sees the rows as they are on screen.
+    let agentControl: AgentControl | null = null
+    useAgentControl(() => agentControl!)
 
     return () => {
       const { nodes, roots } = collectTree(slots.default?.())
@@ -320,6 +326,75 @@ export default defineComponent({
           ],
         )
       }
+      // An item an agent names by value or by label. Like a person, it reaches only the rows on screen.
+      const agentItem = (name: unknown) => {
+        const key = String(name)
+        const item = nodes.has(key) ? key : keys.find((entry) => labelOf(entry) === key)
+        if (item === undefined) throw new Error(`No item ${key}.`)
+        if (!visible.includes(item)) throw new Error(`${key} is in a closed branch. Expand the branch first.`)
+        if (isDisabled(item)) throw new Error(`${key} is disabled.`)
+        return item
+      }
+      const agentBranch = (name: unknown) => {
+        const item = agentItem(name)
+        if (!nodes.get(item)!.children.length) throw new Error(`${String(name)} has no items under it.`)
+        return item
+      }
+      const hasAction = Boolean(instance?.vnode.props?.onAction)
+      agentControl = {
+        kind: "tree",
+        name: () => (root.value ? labelledName(root.value) : "") || "tree",
+        element: () => root.value,
+        state: () => ({
+          selectionMode: mode.value,
+          ...(props.checkboxes ? { checkboxes: true } : {}),
+          value: [...selected.value],
+          expanded: [...expandedList.value],
+          items: visible.map((item) => {
+            const node = nodes.get(item)!
+            return {
+              value: item,
+              label: labelOf(item),
+              level: node.depth + 1,
+              ...(node.children.length ? { expanded: expanded.has(item) } : {}),
+              ...(props.checkboxes ? { checked: checkState(nodes, item, selectedSet) } : mode.value !== "none" ? { selected: selectedSet.has(item) } : {}),
+              disabled: isDisabled(item),
+            }
+          }),
+        }),
+        actions: {
+          expand: ({ value: name }) => setOpen(agentBranch(name), true),
+          collapse: ({ value: name }) => setOpen(agentBranch(name), false),
+          ...(mode.value === "none"
+            ? {}
+            : {
+                select: ({ value: name }) => {
+                  const item = agentItem(name)
+                  if (!props.checkboxes) return select(item)
+                  if (checkState(nodes, item, selectedSet) !== true) setSelected(toggleChecked(nodes, selected.value, item))
+                },
+                deselect: ({ value: name }) => {
+                  const item = agentItem(name)
+                  if (!props.checkboxes) return setSelected(selected.value.filter((entry) => entry !== item))
+                  const state = checkState(nodes, item, selectedSet)
+                  if (state === false) return
+                  // A mixed branch checks everything on the first toggle, so it takes two to clear it.
+                  const all = state === "mixed" ? toggleChecked(nodes, selected.value, item) : selected.value
+                  setSelected(toggleChecked(nodes, all, item))
+                },
+              }),
+          ...(hasAction
+            ? {
+                activate: ({ value: name }) => {
+                  const item = agentItem(name)
+                  if (!props.checkboxes && mode.value !== "none") select(item)
+                  emit("action", item)
+                },
+              }
+            : {}),
+        },
+      }
+
       // Rows render in written order; the rows of each branch follow it inside a TreeBranch, which stays mounted while it closes.
       const renderLevel = (items: readonly string[]): VNode[] =>
         items.flatMap((item) => {
@@ -331,6 +406,7 @@ export default defineComponent({
       return h(
         "div",
         {
+          ref: root,
           role: "tree",
           "aria-multiselectable": mode.value === "multiple" || undefined,
           "data-slot": "tree",

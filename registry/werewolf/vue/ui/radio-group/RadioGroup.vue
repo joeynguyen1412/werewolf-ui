@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, provide } from "vue"
+import { computed, provide, ref } from "vue"
 import { RadioGroupRoot } from "reka-ui"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { choiceControl, elementOf, useAgentControl } from "@/registry/werewolf/vue/lib/agent-control"
 import { radioGroupKey, radioGroupVariants, type RadioGroupProps } from "."
 
 const { defaultValue, orientation = "vertical", variant = "default", disabled = false, required, name, loop = true, class: className } = defineProps<RadioGroupProps>()
@@ -12,10 +13,20 @@ provide(
   radioGroupKey,
   computed(() => ({ disabled, variant })),
 )
+const group = ref()
+useAgentControl(() =>
+  choiceControl(() => elementOf(group.value), {
+    kind: "radiogroup",
+    option: '[role="radio"]',
+    selected: (element) => element.getAttribute("aria-checked") === "true",
+    valueOf: (element) => (element as HTMLButtonElement).value,
+  }),
+)
 </script>
 
 <template>
   <RadioGroupRoot
+    ref="group"
     v-model="value"
     data-slot="radio-group"
     :data-variant="variant"

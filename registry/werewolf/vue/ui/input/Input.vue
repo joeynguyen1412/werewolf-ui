@@ -3,6 +3,7 @@ import { computed, inject, ref, useId, type FunctionalComponent } from "vue"
 import { IconEye, IconEyeOff, IconLoader2, IconX } from "@tabler/icons-vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { fieldControl, useAgentControl } from "@/registry/werewolf/vue/lib/agent-control"
 import {
   focusInput,
   inputGroupButtonClassName,
@@ -52,6 +53,7 @@ const fieldSize = computed(() => group?.size.value ?? size)
 const leadingTextId = useId()
 const trailingTextId = useId()
 const input = ref<HTMLInputElement>()
+useAgentControl(() => fieldControl(() => input.value ?? null, { kind: "input", sensitive: type === "password" }))
 
 const typed = ref(String(defaultValue ?? ""))
 const current = computed(() => modelValue ?? value ?? typed.value)

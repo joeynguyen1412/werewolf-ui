@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from "vue"
 import { IconArrowBackUp, IconPlayerStop, IconSend, IconX } from "@tabler/icons-vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { fieldControl, useAgentControl } from "@/registry/werewolf/vue/lib/agent-control"
 import { Button } from "@/registry/werewolf/vue/ui/button"
 import {
   composerActionsClassName,
@@ -57,6 +58,7 @@ const attachments = ref<HTMLElement | null>(null)
 const replyId = useId()
 const words = computed(() => ({ ...defaultComposerLabels, ...labels }))
 const sendable = computed(() => !disabled && !pending && (canSubmit ?? text.value.trim().length > 0))
+useAgentControl(() => fieldControl(() => textarea.value, { kind: "composer", extra: () => ({ canSend: sendable.value, ...(pending ? { pending: true } : {}) }) }))
 const stoppable = computed(() => pending && onStop !== undefined && !disabled)
 
 // Typing is reported once when it starts and once when it stops, never on every key.

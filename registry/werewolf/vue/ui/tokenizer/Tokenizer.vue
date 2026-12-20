@@ -2,6 +2,7 @@
 import { computed, ref } from "vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { tokensControl, useAgentControl } from "@/registry/werewolf/vue/lib/agent-control"
 import { Token } from "@/registry/werewolf/vue/ui/token"
 import { TOKENIZER_SEPARATORS, tokenizerInputClassName, tokenizerVariants, type TokenizerProps } from "."
 
@@ -54,6 +55,7 @@ function onMousedown(event: MouseEvent) {
     input.value?.focus()
   }
 }
+useAgentControl(() => tokensControl({ input: () => input.value ?? null, values: values.value, max, change }))
 </script>
 
 <template>

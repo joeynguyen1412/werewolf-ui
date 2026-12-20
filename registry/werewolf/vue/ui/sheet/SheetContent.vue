@@ -4,6 +4,7 @@ import { DialogClose, DialogContent, DialogOverlay, DialogPortal, injectDialogRo
 import { IconX } from "@tabler/icons-vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { layerControl, useAgentControl } from "@/registry/werewolf/vue/lib/agent-control"
 import { dialogCloseClassName } from "@/registry/werewolf/vue/ui/dialog"
 import {
   SheetFooter,
@@ -64,6 +65,7 @@ function parts() {
     footer: nodes.filter((node) => node.type === SheetFooter),
   }
 }
+useAgentControl(() => layerControl(() => swipe.content.value, { kind: "sheet" }))
 const Header = () => parts().header
 const Body = () => parts().body
 const Footer = () => parts().footer

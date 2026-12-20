@@ -2,6 +2,7 @@
 import { Comment, Fragment, Text, computed, onUpdated, provide, ref, useId, type VNode } from "vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { useAgentControl, type AgentControl } from "@/registry/werewolf/vue/lib/agent-control"
 import SortableListItem from "./SortableListItem.vue"
 import {
   defaultSortableListLabels,
@@ -209,6 +210,56 @@ provide(
   })),
 )
 
+const list = ref<HTMLUListElement | null>(null)
+const itemProps = () => new Map(itemNodes().map((node) => [node.props!.value as string, node.props!]))
+useAgentControl((): AgentControl => {
+  const current = order()
+  const byValue = itemProps()
+  const labelOf = (itemValue: string) => (byValue.get(itemValue)?.label as string | undefined) ?? itemValue
+  const isItemDisabled = (itemValue: string) => {
+    const raw = byValue.get(itemValue)?.disabled
+    return disabled || (raw !== undefined && raw !== false)
+  }
+  // A person moves only items whose handle is enabled, so disabled items can be passed but keep their order.
+  const keepsDisabledOrder = (next: readonly string[]) => {
+    const before = current.filter(isItemDisabled)
+    const after = next.filter(isItemDisabled)
+    return before.every((itemValue, index) => after[index] === itemValue)
+  }
+  const step = (name: unknown, by: -1 | 1) => {
+    const key = String(name)
+    const itemValue = current.includes(key) ? key : current.find((entry) => labelOf(entry) === key)
+    if (itemValue === undefined) throw new Error(`No item ${key}.`)
+    if (isItemDisabled(itemValue)) throw new Error(`${key} is disabled.`)
+    const from = current.indexOf(itemValue)
+    const to = from + by
+    if (to < 0 || to >= current.length) throw new Error(`${key} is already ${by < 0 ? "first" : "last"}.`)
+    commit(moveValue(current, from, to))
+  }
+  return {
+    kind: "sortablelist",
+    element: () => list.value,
+    state: () => ({
+      value: [...current],
+      items: current.map((itemValue) => ({ value: itemValue, label: labelOf(itemValue), disabled: isItemDisabled(itemValue) })),
+    }),
+    actions: disabled
+      ? {}
+      : {
+          moveUp: ({ value: name }) => step(name, -1),
+          moveDown: ({ value: name }) => step(name, 1),
+          setValue: ({ value: next }) => {
+            if (!Array.isArray(next)) throw new Error("Give the order as a list of values.")
+            const wanted = next.map(String)
+            const complete = wanted.length === current.length && new Set(wanted).size === wanted.length && wanted.every((entry) => current.includes(entry))
+            if (!complete) throw new Error(`Give each of the ${current.length} values once.`)
+            if (!keepsDisabledOrder(wanted)) throw new Error("Disabled items keep their order.")
+            commit(wanted)
+          },
+        },
+  }
+})
+
 // The rows in the current order.
 const Rows = () => {
   const byValue = new Map(itemNodes().map((node) => [node.props!.value as string, node]))
@@ -218,7 +269,7 @@ const Rows = () => {
 
 <template>
   <div data-slot="sortable-list" :data-size="size" :class="cn(sortableListRootClassName, className)">
-    <ul :aria-label="label" data-slot="sortable-list-list" :data-disabled="disabled || undefined" :data-sorting="drag ? true : undefined" :class="sortableListListClassName">
+    <ul ref="list" :aria-label="label" data-slot="sortable-list-list" :data-disabled="disabled || undefined" :data-sorting="drag ? true : undefined" :class="sortableListListClassName">
       <Rows />
     </ul>
     <span :id="instructionsId" hidden>{{ words.instructions }}</span>

@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed, useId } from "vue"
+import { computed, ref, useId } from "vue"
 import { CheckboxIndicator, CheckboxRoot } from "reka-ui"
 import { IconCheck, IconMinus } from "@tabler/icons-vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { elementOf, toggleControl, useAgentControl } from "@/registry/werewolf/vue/lib/agent-control"
 import { LabelRow } from "@/registry/werewolf/vue/ui/label"
 import { checkboxClassName, checkboxIndicatorClassName, type CheckboxChecked, type CheckboxProps } from "."
 
@@ -31,6 +32,8 @@ const labelled = computed(() => Boolean(label) || Boolean(slots.label))
 const described = computed(() => labelled.value && (Boolean(description) || Boolean(slots.description)))
 const id = computed(() => idProp ?? (labelled.value ? generatedId : undefined))
 const describedBy = computed(() => [ariaDescribedby, described.value ? descriptionId : undefined].filter(Boolean).join(" ") || undefined)
+const box = ref()
+useAgentControl(() => toggleControl(() => elementOf(box.value), { kind: "checkbox" }))
 </script>
 
 <template>
@@ -48,6 +51,7 @@ const describedBy = computed(() => [ariaDescribedby, described.value ? descripti
     <template v-if="slots.label" #label><slot name="label" /></template>
     <template v-if="slots.description" #description><slot name="description" /></template>
     <CheckboxRoot
+      ref="box"
       :id="id"
       v-model="checked"
       data-slot="checkbox"
@@ -68,6 +72,7 @@ const describedBy = computed(() => [ariaDescribedby, described.value ? descripti
     </CheckboxRoot>
   </LabelRow>
   <CheckboxRoot
+    ref="box"
     v-else
     :id="id"
     v-model="checked"

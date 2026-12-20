@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, provide, ref } from "vue"
 
+import { agentMenuOwnerKey, labelledName } from "@/registry/werewolf/vue/lib/agent-control"
 import { DropdownMenu, DropdownMenuTrigger } from "@/registry/werewolf/vue/ui/dropdown-menu"
 import { contextMenuKey, type ContextMenuProps } from "."
 
@@ -24,6 +25,22 @@ provide(contextMenuKey, {
   },
   longPressDelay: () => longPressDelay,
   trigger,
+})
+
+// For an agent the menu stands for ContextMenuTrigger, named by its aria-label, and opens by a right click on it, so
+// the trigger's own handlers decide as they do for a person.
+provide(agentMenuOwnerKey, {
+  kind: "contextmenu",
+  name: () => (trigger.value ? labelledName(trigger.value) : "") || "context menu",
+  trigger: () => trigger.value ?? null,
+  open: () => {
+    const element = trigger.value
+    if (!element) return
+    const rect = element.getBoundingClientRect()
+    element.dispatchEvent(
+      new MouseEvent("contextmenu", { bubbles: true, cancelable: true, button: 2, clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2 }),
+    )
+  },
 })
 
 // The point the menu opens from lives in document.body, not beside the trigger, so the trigger can be any element,

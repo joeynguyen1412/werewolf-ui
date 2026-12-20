@@ -71,6 +71,7 @@ test('five tools return core data inside one versioned envelope', async () => {
         destinations: [
           { sourcePath: 'registry/werewolf/lib/utils.ts', target: 'lib/utils.ts' },
           { sourcePath: 'registry/werewolf/lib/field-surface.ts', target: 'lib/field-surface.ts' },
+          { sourcePath: 'registry/werewolf/lib/agent-core.ts', target: 'lib/agent-core.ts' },
           { sourcePath: 'registry/werewolf/lib/agent-control.ts', target: 'lib/agent-control.ts' },
           { sourcePath: 'registry/werewolf/lib/indicator.ts', target: 'lib/indicator.ts' },
           { sourcePath: 'dist/tokens/web/tailwind.css', target: 'styles/werewolf.css' },

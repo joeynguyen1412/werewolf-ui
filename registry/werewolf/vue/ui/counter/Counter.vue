@@ -3,6 +3,7 @@ import { computed, ref, useId } from "vue"
 import { IconMinus, IconPlus } from "@tabler/icons-vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { numberControl, useAgentControl } from "@/registry/werewolf/vue/lib/agent-control"
 import { counterStepButtonClassName, counterValueClassName, counterVariants, formatCount, parseCount, roundedToStep, type CounterProps } from "."
 
 const {
@@ -40,7 +41,9 @@ const clamp = (next: number) => {
 const inner = ref(clamp(defaultValue))
 const current = computed(() => clamp(value.value ?? inner.value))
 const draft = ref<string | null>(null)
-const input = ref<HTMLInputElement>()
+// The input sits inside the v-for over the steps, so its template ref is a list of one.
+const inputs = ref<HTMLInputElement[]>([])
+const input = computed(() => inputs.value[0])
 
 const iconSize = computed(() => (size === "xl" ? 20 : 16))
 const iconClassName = computed(() => (size === "xl" ? "size-icon-lg" : "size-icon-md"))
@@ -98,6 +101,23 @@ const steps = computed(() =>
     edge: direction < 0 ? "rounded-s-inner" : "rounded-e-inner",
   })),
 )
+useAgentControl(() =>
+  numberControl({
+    kind: "counter",
+    element: () => input.value ?? null,
+    input: () => input.value ?? null,
+    value: current.value,
+    min,
+    max,
+    step,
+    readOnly,
+    set: (next) => {
+      if (next !== null) apply(next)
+    },
+    stepBy,
+    clearable: false,
+  }),
+)
 </script>
 
 <template>
@@ -112,7 +132,7 @@ const steps = computed(() =>
       <input
         v-if="index === 1"
         :id="id"
-        ref="input"
+        ref="inputs"
         data-slot="counter-value"
         :data-size="size"
         type="text"

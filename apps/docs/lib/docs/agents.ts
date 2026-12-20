@@ -36,6 +36,19 @@ export function Providers({ children }: { children: React.ReactNode }) {
   )
 }`
 
+const VUE_BRIDGE_SETUP = `<script setup lang="ts">
+import { AgentBridge, type AgentRequest } from "@/lib/agent-bridge"
+
+const allow = (request: AgentRequest) => request.risk === undefined
+const expose = import.meta.env.DEV
+</script>
+
+<template>
+  <AgentBridge :allow="allow" :expose="expose">
+    <RouterView />
+  </AgentBridge>
+</template>`
+
 const names = (list: readonly string[], and: string) => `${list.slice(0, -1).join(", ")} ${and} ${list[list.length - 1]}`
 
 const AGENT_FILE_ROWS = [
@@ -94,6 +107,8 @@ const en = {
     seen: "The bridge lists what a person can reach: while a Dialog, AlertDialog or Sheet is open the page behind it is left out, and elements CSS does not draw are skipped. A Toast is listed with no actions. OtpInput and FileUpload are never listed. Before each read `operate_page` waits up to 5 seconds for anything `aria-busy` to finish loading.",
     safety: "Without `allow` every action returns `read-only`. A Button that submits or resets a form or uses a destructive variant, a destructive menu item and a danger swipe action reach `allow` with a `risk`. Mark the rest yourself with `data-agent-risk` (`submit`, `reset`, `destructive`, `payment` or `approval`; any other value reads as `destructive`), for example `data-agent-risk=\"payment\"` on a Pay button. An `allow` that approves everything also lets an agent press submit and delete buttons, so check `request.risk` there. Password, payment and one-time-code fields, and anything inside `data-agent-sensitive`, are never listed.",
     expose: "`expose` publishes the bridge on `window.__werewolfAgentBridge`, where `operate_page` and any script on the page find it. With `expose={process.env.NODE_ENV !== \"production\"}`, as above, `operate_page` works only against the development server. Inside the app, `useAgentBridge()` gives an in-app assistant the same snapshot and actions, and `currentAgentRequest()` tells an agent's change from a person's inside a change handler.",
+
+    vue: "In a Vue or Nuxt app the same command installs the Vue `AgentBridge`, with the same props, snapshot and actions. Wrap the app once, in `App.vue` or a Nuxt layout. `@request` takes the place of `onRequest`, and `useAgentBridge()` and `currentAgentRequest()` work as in React:",
   },
   markdown: {
     title: "Docs as Markdown",
@@ -151,6 +166,7 @@ const vi: typeof en = {
     seen: "Bridge chỉ liệt kê những gì người dùng chạm tới được: khi Dialog, AlertDialog hoặc Sheet đang mở, trang phía sau bị bỏ qua, và phần tử CSS không vẽ ra cũng bị bỏ qua. Toast được liệt kê nhưng không có hành động. OtpInput và FileUpload không bao giờ được liệt kê. Trước mỗi lần đọc, `operate_page` chờ tối đa 5 giây cho các phần đang `aria-busy` tải xong.",
     safety: "Không có `allow` thì mọi hành động trả về `read-only`. Button submit hoặc reset form hay dùng variant destructive, mục menu destructive và swipe action tone danger đến `allow` kèm `risk`. Những chỗ còn lại bạn tự đánh dấu bằng `data-agent-risk` (`submit`, `reset`, `destructive`, `payment` hoặc `approval`; giá trị khác được đọc là `destructive`), ví dụ `data-agent-risk=\"payment\"` trên nút Thanh toán. Một `allow` duyệt mọi thứ cũng cho agent bấm nút submit và nút xoá, nên hãy kiểm tra `request.risk` ở đó. Trường mật khẩu, thanh toán, mã OTP và mọi thứ nằm trong `data-agent-sensitive` không bao giờ được liệt kê.",
     expose: "`expose` công khai bridge ở `window.__werewolfAgentBridge`, nơi `operate_page` và mọi script trên trang tìm thấy nó. Với `expose={process.env.NODE_ENV !== \"production\"}` như trên, `operate_page` chỉ chạy với dev server. Trong app, `useAgentBridge()` cho trợ lý trong app cùng snapshot và hành động đó, còn `currentAgentRequest()` giúp phân biệt thay đổi của agent với thay đổi của người dùng trong change handler.",
+    vue: "Trong app Vue hoặc Nuxt, cùng lệnh đó cài `AgentBridge` cho Vue, với cùng props, snapshot và hành động. Bọc app một lần, trong `App.vue` hoặc một layout của Nuxt. `@request` thay cho `onRequest`, còn `useAgentBridge()` và `currentAgentRequest()` dùng như trong React:",
   },
   markdown: {
     title: "Tài liệu dạng Markdown",
@@ -199,6 +215,8 @@ export function agentsDoc(lang: Lang): Doc {
         { type: "p", text: c.bridge.seen },
         { type: "p", text: c.bridge.safety },
         { type: "p", text: c.bridge.expose },
+        { type: "p", text: c.bridge.vue },
+        { type: "code", lang: "vue", code: VUE_BRIDGE_SETUP },
       ] },
       { id: "discovery", title: c.discovery.title, blocks: [{ type: "p", text: c.discovery.text }] },
       { id: "markdown", title: c.markdown.title, blocks: [{ type: "p", text: c.markdown.text }] },

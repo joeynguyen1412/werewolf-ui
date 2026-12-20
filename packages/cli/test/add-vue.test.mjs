@@ -77,7 +77,13 @@ for (const framework of ['vue', 'nuxt']) {
     for (const file of ['components/ui/switch/Switch.vue', 'components/ui/switch/index.ts', 'components/ui/label/Label.vue', 'components/ui/tooltip/Tooltip.vue', 'lib/utils.ts', 'lib/field-surface.ts']) {
       assert.ok(files.includes(`${base}/${file}`), `${file} in ${files.join(', ')}`);
     }
-    assert.ok(!files.some(file => /agent-control|\.tsx$/.test(file)), files.join(', '));
+    assert.ok(!files.some(file => /\.tsx$/.test(file)), files.join(', '));
+    // The Vue agent-control, on the framework-free agent-core, never the React one.
+    const agentControl = await app.read(`${base}/lib/agent-control.ts`);
+    assert.match(agentControl, /from "vue"/);
+    assert.match(agentControl, /from "@\/lib\/agent-core"/);
+    assert.doesNotMatch(agentControl, /react/i);
+    assert.doesNotMatch(await app.read(`${base}/lib/agent-core.ts`), /from "(vue|react)/);
     const component = await app.read(`${base}/components/ui/switch/Switch.vue`);
     assert.match(component, /from "@\/lib\/utils"/);
     assert.match(component, /from "@\/components\/ui\/label"/);

@@ -1,6 +1,8 @@
-import type { HTMLAttributes } from "vue"
+import type { HTMLAttributes, InjectionKey, Ref } from "vue"
 import type { SelectContentProps as PrimitiveContentProps } from "reka-ui"
 import { cva } from "class-variance-authority"
+
+import type { selectParts } from "@/registry/werewolf/vue/lib/agent-control"
 
 import {
   fieldDisabledClassName,
@@ -19,6 +21,12 @@ export { default as SelectSeparator } from "./SelectSeparator.vue"
 export { default as SelectItem } from "./SelectItem.vue"
 
 // Token bindings mirror components/select.spec.json. The trigger shares Input's fill, border and sizes.
+/**
+ * What a Select's trigger, value and items register with, so the AgentBridge lists every option even while the list
+ * is closed. Provided only while an AgentBridge is mounted.
+ */
+export const selectAgentKey: InjectionKey<{ parts: ReturnType<typeof selectParts>; trigger: Ref<HTMLElement | null> }> = Symbol("werewolf-select-agent")
+
 export const selectTriggerVariants = cva(
   [
     "relative flex w-full min-w-0 items-center justify-between gap-sm",
