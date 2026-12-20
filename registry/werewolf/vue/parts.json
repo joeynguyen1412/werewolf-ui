@@ -358,6 +358,15 @@
     "Timeline",
     "TimelineItem"
   ],
+  "toast": [
+    "Toast",
+    "ToastAction",
+    "ToastClose",
+    "ToastDescription",
+    "ToastTitle",
+    "Toaster",
+    "ToasterGroup"
+  ],
   "toggle": [
     "Toggle"
   ],

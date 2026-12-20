@@ -88,7 +88,7 @@ export async function expectParity(
 
 /**
  * The same check in the browser, for parts the server never renders (an open Dialog lives in a portal on the body).
- * Both are mounted into the document in turn and the whole body is compared.
+ * Both are mounted into the document in turn and the whole body is compared, after normalize when one is given.
  */
 export async function expectClientParity(
   react: React.ReactElement,
@@ -117,7 +117,7 @@ export async function expectClientParity(
     await new Promise((resolve) => setTimeout(resolve, 10))
     if (shape(document.body.innerHTML, options).length >= parts) break
   }
-  const b = document.body.innerHTML
+  const b = (options.normalize ?? String)(document.body.innerHTML)
   wrapper.unmount()
   document.body.innerHTML = ""
   expect(shape(b, options), `Vue markup:\n${b}\nReact markup:\n${a}`).toEqual(shape(a, options))

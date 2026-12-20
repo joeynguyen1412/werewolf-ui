@@ -2584,6 +2584,58 @@
       ]
     },
     {
+      "name": "toast",
+      "type": "registry:ui",
+      "title": "Toast",
+      "description": "A short message after an action, in the corner of the screen: mount one Toaster at the root and call toast({ title, description, variant, action, duration }). Variants: default, success, danger, warning, info. Also Toast, ToastTitle, ToastDescription, ToastAction (altText required), ToastClose for toasts shown with state.",
+      "categories": [
+        "Overlays"
+      ],
+      "dependencies": [
+        "@tabler/icons-vue@^3.60.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/button"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/vue/ui/toast/Toast.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/toast/ToastAction.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/toast/ToastClose.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/toast/ToastDescription.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/toast/ToastTitle.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/toast/Toaster.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/toast/ToasterGroup.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/vue/ui/toast/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "toggle",
       "type": "registry:ui",
       "title": "Toggle",

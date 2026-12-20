@@ -1,0 +1,120 @@
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, provide, ref, toRef, watch } from "vue"
+
+import { cn } from "@/registry/werewolf/lib/utils"
+import Toast from "./Toast.vue"
+import {
+  SWIPE_THRESHOLD,
+  TOAST_DURATION,
+  closeToasts,
+  forgetToast,
+  layoutToastStack,
+  toastGroupKey,
+  toastPositionKey,
+  toastStackClassName,
+  toastStackTopClassName,
+  toastViewportBaseClassName,
+  toastViewportPositionClassNames,
+  type ToastPosition,
+  type ToastRecord,
+  type ToasterLabels,
+} from "."
+
+// The toasts of one position: its own list and stack, since a list sits in one place on the screen.
+const {
+  position,
+  stack = true,
+  maxVisible = 3,
+  words,
+  shown,
+  label,
+  class: className,
+} = defineProps<{
+  position: ToastPosition
+  stack?: boolean
+  maxVisible?: number
+  words: Required<ToasterLabels>
+  shown: ToastRecord[]
+  label?: string
+  class?: unknown
+}>()
+
+const viewport = ref<HTMLOListElement | null>(null)
+const hovered = ref(false)
+const focused = ref(false)
+const expanded = computed(() => stack && (hovered.value || focused.value))
+const edge = computed(() => (position.startsWith("top") ? "top" : "bottom"))
+// Every timer waits while the pointer is over the toasts, focus is in them or the window is in the background.
+const windowBlurred = ref(false)
+const paused = computed(() => hovered.value || focused.value || windowBlurred.value)
+
+provide(toastPositionKey, toRef(() => position))
+provide(toastGroupKey, { viewport, paused, region: toRef(() => words.region), duration: TOAST_DURATION, swipeThreshold: SWIPE_THRESHOLD })
+
+function focusOut(event: FocusEvent) {
+  if (!viewport.value?.contains(event.relatedTarget as Node | null)) focused.value = false
+}
+// F8 moves focus to the toasts.
+function hotkey(event: KeyboardEvent) {
+  if (event.key === "F8" && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) viewport.value?.focus()
+}
+const blur = () => (windowBlurred.value = true)
+const focus = () => (windowBlurred.value = false)
+onMounted(() => {
+  document.addEventListener("keydown", hotkey)
+  window.addEventListener("blur", blur)
+  window.addEventListener("focus", focus)
+})
+onBeforeUnmount(() => {
+  document.removeEventListener("keydown", hotkey)
+  window.removeEventListener("blur", blur)
+  window.removeEventListener("focus", focus)
+})
+
+watch(
+  () => [viewport.value, stack, expanded.value, Math.max(1, maxVisible), edge.value] as const,
+  ([list, enabled, open, visible, side], _, onCleanup) => {
+    if (list) onCleanup(layoutToastStack(list, enabled, open, visible, side))
+  },
+  { flush: "post", immediate: true },
+)
+
+const regionLabel = computed(() => (label ?? `${words.region} ({hotkey})`).replace("{hotkey}", "F8"))
+</script>
+
+<template>
+  <div role="region" :aria-label="regionLabel" tabindex="-1">
+    <ol
+      ref="viewport"
+      tabindex="-1"
+      data-slot="toast-viewport"
+      :data-position="position"
+      :data-stack="stack || undefined"
+      :data-expanded="expanded || undefined"
+      :class="
+        cn(
+          toastViewportBaseClassName,
+          toastViewportPositionClassNames[position],
+          stack ? (edge === 'top' ? toastStackTopClassName : toastStackClassName) : edge === 'top' && 'flex-col-reverse',
+          className as string,
+        )
+      "
+      @pointerenter="hovered = true"
+      @pointerleave="hovered = false"
+      @focusin="focused = true"
+      @focusout="focusOut"
+    >
+      <Toast
+        v-for="{ id: _id, key, open, position: _position, action, ...options } in shown"
+        :key="key"
+        v-bind="options"
+        :open="open"
+        @update:open="(next?: boolean) => (next ? undefined : closeToasts([key]))"
+        @exit="forgetToast(key)"
+      >
+        <template v-if="action" #action><component :is="action" /></template>
+      </Toast>
+      <slot />
+    </ol>
+  </div>
+</template>
