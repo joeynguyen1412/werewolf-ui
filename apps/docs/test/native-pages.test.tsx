@@ -28,7 +28,8 @@ function row(html: string, prop: string) {
 
 // Which components ship native code changes as native PRs land, so these tests read it from the specs.
 const nativeNames = Object.values(SPECS).filter(hasNative).map((spec) => spec.name).sort()
-const plain = Object.values(SPECS).find((spec) => !hasNative(spec) && !hasVue(spec) && (spec.guidelines?.do?.length ?? 0) > 0)!.name
+// A web component with no native code. Every component has a Vue version, so its page offers React and Vue.
+const plain = Object.values(SPECS).find((spec) => !hasNative(spec) && (spec.guidelines?.do?.length ?? 0) > 0)!.name
 
 describe("framework switch", () => {
   test("a component page has no platform bar: the Preview renders React and native lives in the Code tab", () => {
@@ -116,11 +117,12 @@ describe("native code in the Code tab", () => {
     expect(section(host, "install").textContent).toContain("npx werewolf-ui add button")
   })
 
-  test("a web-only component names React in its Code tab instead of a switch", async () => {
+  test("a web component with no native code offers React and Vue in its Code tab", async () => {
+    expect(hasVue(SPECS[plain])).toBe(true)
     const { code } = await open(plain)
     const preview = await code()
-    expect(preview.querySelector('[data-slot="framework-switch"]')).toBeNull()
-    expect(preview.querySelector('[data-slot="framework-name"]')?.textContent).toBe("React")
+    const names = [...preview.querySelectorAll('[data-slot="framework-switch"] [role="tab"]')].map((n) => n.textContent)
+    expect(names).toEqual(["React", "Vue"])
   })
 
   test("SwiftUI shows the Swift code, the size, the status and the coverage, while the Preview stays React", async () => {
