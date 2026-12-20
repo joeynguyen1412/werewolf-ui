@@ -8,7 +8,7 @@ import { expectClientParity } from "./helpers/parity"
 
 // React's primitive marks parts by its own attribute names; the live regions that read a toast out come and go on a
 // timer. Neither is part of what the two must share.
-const IGNORE = /^(?:style|data-(?:radix-)?toast-announce-[\w-]+|data-stack-[\w-]+)$/
+const IGNORE = /^(?:style|data-[a-z]*-?toast-announce-[\w-]+|data-stack-[\w-]+)$/
 const noLiveRegions = (html: string) => html.replace(/<span role="status"[^>]*>[^<]*<\/span>/g, "")
 const compare = { ignore: IGNORE, normalize: noLiveRegions }
 
