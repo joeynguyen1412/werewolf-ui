@@ -18,7 +18,7 @@ const SPARKLINE_HEIGHT = 48
 const COMPACT_HEIGHT = 32
 const chartPropNames = new Set([
   "type", "data", "series", "label", "description", "height", "legend", "interactive", "pending", "table", "emptyAction", "locale", "labels", "formatValue", "className",
-  "xScale", "formatX", "domain", "axes", "grid", "hiddenSeries", "defaultHiddenSeries", "onHiddenSeriesChange", "stack", "layout", "orientation", "compact", "range", "marker", "columns", "thresholds", "weekStartsOn",
+  "xScale", "formatX", "domain", "axes", "grid", "benchmark", "markers", "hiddenSeries", "defaultHiddenSeries", "onHiddenSeriesChange", "stack", "layout", "orientation", "compact", "range", "marker", "columns", "thresholds", "weekStartsOn",
 ])
 // An empty plot is the same hatch as an empty track, over the whole plot area, with its message and action on top.
 const hatchedAreaClassName = "flex items-center justify-center rounded-container border border-border bg-background-raised"

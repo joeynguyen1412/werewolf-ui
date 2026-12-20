@@ -32,6 +32,8 @@ export type SlotShape = { slot: string; tag: string; classes: string[]; attrs: R
 /** Every element with a data-slot, in document order: its tag, its classes and the attributes in KEPT. */
 // Ids React and Vue make up (useId) differ by design, so a pointer at an element with no data-slot compares by kind.
 const GENERATED_ID = /^(?:_R_\w+_|«r\w+»|:r\w+:|v-\d+(?:-\d+)*)$/
+// An id built from a generated one (chart_R_0_title, chartv-0title) keeps its own words around the generated part.
+const GENERATED_PART = /_R_[a-zA-Z0-9]+_|«r\w+»|:r\w+:|v-\d+(?:-\d+)*/g
 
 export function shape(html: string, options: { ignore?: RegExp } = {}): SlotShape[] {
   const host = dom(html)
@@ -57,7 +59,7 @@ export function shape(html: string, options: { ignore?: RegExp } = {}): SlotShap
         el
           .getAttribute(name)!
           .split(/\s+/)
-          .map((id) => host.querySelector<HTMLElement>(`[id="${id}"]`)?.dataset.slot ?? `missing:${GENERATED_ID.test(id) ? "generated" : id}`)
+          .map((id) => host.querySelector<HTMLElement>(`[id="${id}"]`)?.dataset.slot ?? `missing:${GENERATED_ID.test(id) ? "generated" : id.replace(GENERATED_PART, "ID")}`)
           .join(" "),
       ]),
     ),
