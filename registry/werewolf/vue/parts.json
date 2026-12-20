@@ -83,6 +83,14 @@
     "CollapsibleContent",
     "CollapsibleTrigger"
   ],
+  "color-picker": [
+    "ColorPicker",
+    "ColorPickerArea",
+    "ColorPickerHue",
+    "ColorPickerInput",
+    "ColorPickerSwatch",
+    "ColorPickerSwatches"
+  ],
   "combobox": [
     "Combobox",
     "ComboboxGroup",
