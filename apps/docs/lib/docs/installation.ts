@@ -17,7 +17,7 @@ const en = {
     title: "1. Requirements",
     text: "Init checks all of these and lists every one your app misses.",
     items: [
-      "React 19, declared in `package.json` and installed, in a Next.js, Vite or other React TypeScript app (not Next.js and Vite in one `package.json`). A Vue or Nuxt app needs Vue 3 instead, and a CLI newer than 0.1.0.",
+      "React 19, declared in `package.json` and installed, in a Next.js, Vite or other React TypeScript app (not Next.js and Vite in one `package.json`). A Vue or Nuxt app needs Vue 3 instead.",
       "Tailwind CSS v4, declared and installed, and one app CSS file with a single `@import \"tailwindcss\";` (`app/globals.css` or `src/app/globals.css` in Next.js, `src/index.css` in Vite, `src/style.css` or `src/assets/main.css` in Vue, `app/assets/css/main.css` or `assets/css/main.css` in Nuxt), or pass `--css <file>`.",
       "TypeScript with an import alias for your components, for example `\"@/*\": [\"./src/*\"]` in `tsconfig.json`.",
       "Run the commands in the app root, not a workspace root, or select the app with `--cwd`.",
@@ -87,7 +87,7 @@ const vi: typeof en = {
     title: "1. Yêu cầu",
     text: "Init kiểm tra tất cả các mục này và liệt kê mọi mục app còn thiếu.",
     items: [
-      "React 19, khai báo trong `package.json` và đã cài, trong app Next.js, Vite hoặc React TypeScript khác (không có cả Next.js và Vite trong một `package.json`). App Vue hoặc Nuxt cần Vue 3 thay cho React, và CLI mới hơn 0.1.0.",
+      "React 19, khai báo trong `package.json` và đã cài, trong app Next.js, Vite hoặc React TypeScript khác (không có cả Next.js và Vite trong một `package.json`). App Vue hoặc Nuxt cần Vue 3 thay cho React.",
       "Tailwind CSS v4, đã khai báo và đã cài, cùng một file CSS của app có đúng một `@import \"tailwindcss\";` (`app/globals.css` hoặc `src/app/globals.css` với Next.js, `src/index.css` với Vite, `src/style.css` hoặc `src/assets/main.css` với Vue, `app/assets/css/main.css` hoặc `assets/css/main.css` với Nuxt), hoặc truyền `--css <file>`.",
       "TypeScript với import alias cho component, ví dụ `\"@/*\": [\"./src/*\"]` trong `tsconfig.json`.",
       "Chạy lệnh ở thư mục gốc của app, không phải workspace root, hoặc chọn app bằng `--cwd`.",
