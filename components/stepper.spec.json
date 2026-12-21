@@ -44,9 +44,9 @@
     "icon": "Any icon in the indicator (the step's own, the check, the warning): 12, 16 or 20px by size, colored for the step's state.",
     "label": "The step title, medium weight on the current step. In a column, it sits on the indicator's center line.",
     "description": "Optional secondary line under the label.",
-    "beforeConnector": "The 2px leading horizontal line joining from the previous step's indicator. Square ended, so it meets the previous step's afterConnector as one line with no notch.",
-    "afterConnector": "The 2px trailing horizontal line joining to the next step's indicator. Square ended, so it meets the next step's beforeConnector as one line with no notch.",
-    "connector": "The 2px line between two indicators, with a gap at each end; accent once the earlier step is complete. Web: a horizontal line is two halves, one from each step, and their ends are square where they meet, so the line shows no joint.",
+    "beforeConnector": "The 2px leading horizontal line joining from the previous step's indicator. Round ended like the vertical line.",
+    "afterConnector": "The 2px trailing horizontal line joining to the next step's indicator. Round ended like the vertical line.",
+    "connector": "The 2px line between two indicators, with a gap at each end; accent once the earlier step is complete. Web: a horizontal line is two halves, one from each step, and every end is round, as the vertical line is.",
     "connectorCover": "Web: a gray cover over the connector that shrinks toward the line's far end when the line turns accent and grows back when the user returns, so the accent runs in the direction of travel (scale over duration-seat with ease-seat, only when the user allows motion). Across the two halves of a horizontal line, the half after a step moves first when filling and last when emptying. A new check, warning or number fades in over duration-fast."
   },
   "props": {
@@ -502,10 +502,12 @@
       },
       "beforeConnector": {
         "background-color": "color-background-gray",
+        "border-radius": "radius-full",
         "height": { "expr": "spacing-2xs" }
       },
       "afterConnector": {
         "background-color": "color-background-gray",
+        "border-radius": "radius-full",
         "height": { "expr": "spacing-2xs" }
       },
       "indicatorText": {

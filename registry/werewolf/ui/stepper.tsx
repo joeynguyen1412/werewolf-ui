@@ -183,9 +183,9 @@ const connectorDelayClassNames = {
 // they meet. Vertical: the line starts under the indicator and runs through the step's bottom space, to just above
 // the next indicator.
 const horizontalConnectorClassNames: Record<StepperSize, { before: string; after: string }> = {
-  sm: { before: "top-3 start-0 end-[calc(50%+var(--spacing-lg))] rounded-s-none", after: "top-3 start-[calc(50%+var(--spacing-lg))] end-0 rounded-e-none" },
-  md: { before: "top-4 start-0 end-[calc(50%+var(--spacing-xl))] rounded-s-none", after: "top-4 start-[calc(50%+var(--spacing-xl))] end-0 rounded-e-none" },
-  lg: { before: "top-5 start-0 end-[calc(50%+var(--spacing-2xl))] rounded-s-none", after: "top-5 start-[calc(50%+var(--spacing-2xl))] end-0 rounded-e-none" },
+  sm: { before: "top-3 start-0 end-[calc(50%+var(--spacing-lg))]", after: "top-3 start-[calc(50%+var(--spacing-lg))] end-0" },
+  md: { before: "top-4 start-0 end-[calc(50%+var(--spacing-xl))]", after: "top-4 start-[calc(50%+var(--spacing-xl))] end-0" },
+  lg: { before: "top-5 start-0 end-[calc(50%+var(--spacing-2xl))]", after: "top-5 start-[calc(50%+var(--spacing-2xl))] end-0" },
 }
 
 // start: the indicator's center. top: the indicator's size plus the gap.

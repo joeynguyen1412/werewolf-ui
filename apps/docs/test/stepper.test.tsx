@@ -209,9 +209,8 @@ describe("Stepper", () => {
         const [first, second] = [...item.querySelectorAll(':scope > [data-slot="stepper-connector"]')]
         const before = index > 0 ? first : undefined
         const after = index > 0 ? second : first
-        // The end at the indicator stays round; the end at the shared edge is square.
-        if (before) expect(classes(before)).toContain("rounded-s-none")
-        if (after) expect(classes(after)).toContain("rounded-e-none")
+        if (before) expect(classes(before)).toContain("rounded-full")
+        if (after) expect(classes(after)).toContain("rounded-full")
       }
       // The gray cover keeps its line's shape instead of rounding the square end back.
       for (const cover of container.querySelectorAll('[data-slot="stepper-connector-cover"]')) {

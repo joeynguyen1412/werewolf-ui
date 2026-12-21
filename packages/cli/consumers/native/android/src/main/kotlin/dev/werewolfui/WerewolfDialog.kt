@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.TextUnit
 import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfContentColor
 import dev.werewolfui.runtime.LocalWerewolfFonts
+import dev.werewolfui.runtime.LocalWerewolfFooter
 import dev.werewolfui.runtime.LocalWerewolfTextStyle
 import dev.werewolfui.runtime.WerewolfFontRole
 import dev.werewolfui.runtime.WerewolfLayer
@@ -132,7 +133,11 @@ fun WerewolfDialog(
                     }
                 }
                 if (footer != null) {
-                    footer?.invoke()
+                    Box(modifier = Modifier.fillMaxWidth()) {
+                        CompositionLocalProvider(LocalWerewolfFooter provides true) {
+                            footer?.invoke()
+                        }
+                    }
                 }
             }
         }

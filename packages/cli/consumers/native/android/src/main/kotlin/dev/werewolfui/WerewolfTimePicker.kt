@@ -122,7 +122,7 @@ fun WerewolfTimePicker(
             if (next) openSheet() else isOpen = false
         },
         title = sheetTitle.ifEmpty { placeholder },
-        size = WerewolfSheetSize.Sm,
+        size = WerewolfSheetSize.Md,
         footer = {
             WerewolfButton(
                 onClick = {

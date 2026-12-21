@@ -203,12 +203,12 @@ private struct WerewolfStepperItemRendering<TitleContent: View>: View {
                             Spacer()
                         }
                         if previousStep == .incomplete {
-                            Rectangle()
+                            beforeConnectorShape
                                 .fill(beforeConnectorBackgroundColor ?? .clear)
                                 .frame(height: beforeConnectorHeight)
                         }
                         if previousStep == .completed {
-                            Rectangle()
+                            beforeConnectorShape
                                 .fill(beforeConnectorBackgroundColor ?? .clear)
                                 .frame(height: beforeConnectorHeight)
                         }
@@ -268,7 +268,7 @@ private struct WerewolfStepperItemRendering<TitleContent: View>: View {
                         .frame(maxWidth: indicatorWidth == nil ? .infinity : nil)
                         .background(indicatorShape.fill(indicatorBackgroundColor ?? .clear))
                         if last == false {
-                            Rectangle()
+                            afterConnectorShape
                                 .fill(afterConnectorBackgroundColor ?? .clear)
                                 .frame(height: afterConnectorHeight)
                         }
@@ -416,6 +416,11 @@ private struct WerewolfStepperItemRendering<TitleContent: View>: View {
         case .completed:
             return t.colorAccent
         }
+    }
+
+    private var beforeConnectorBorderRadius: CGFloat? {
+        // werewolf:property=beforeConnector.border-radius
+        return t.radiusFull
     }
 
     private var beforeConnectorHeight: CGFloat? {
@@ -598,6 +603,11 @@ private struct WerewolfStepperItemRendering<TitleContent: View>: View {
         }
     }
 
+    private var afterConnectorBorderRadius: CGFloat? {
+        // werewolf:property=afterConnector.border-radius
+        return t.radiusFull
+    }
+
     private var afterConnectorHeight: CGFloat? {
         // werewolf:property=afterConnector.height
         return t.spacing2xs
@@ -767,7 +777,15 @@ private struct WerewolfStepperItemRendering<TitleContent: View>: View {
         }
     }
 
+    private var beforeConnectorShape: some InsettableShape {
+        Capsule()
+    }
+
     private var indicatorShape: some InsettableShape {
+        Capsule()
+    }
+
+    private var afterConnectorShape: some InsettableShape {
         Capsule()
     }
 

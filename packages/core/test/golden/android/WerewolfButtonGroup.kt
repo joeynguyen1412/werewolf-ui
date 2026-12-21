@@ -16,11 +16,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfButtonGroup
+import dev.werewolfui.runtime.LocalWerewolfFooter
 import dev.werewolfui.runtime.WerewolfButtonGroupContainer
 import dev.werewolfui.runtime.WerewolfButtonGroupContext
 import dev.werewolfui.runtime.WerewolfButtonGroupFocus
 import dev.werewolfui.runtime.WerewolfGroupButtonSize
 import dev.werewolfui.runtime.WerewolfGroupButtonVariant
+import dev.werewolfui.runtime.werewolfButtonGroupFinish
 import dev.werewolfui.runtime.werewolfButtonGroupFocusRing
 import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfShadow
@@ -102,13 +104,13 @@ fun WerewolfButtonGroup(
     val context = WerewolfButtonGroupContext(
         attached = attached,
         isVertical = isVertical,
-        fillsWidth = fullWidth,
+        fillsWidth = fullWidth || (isVertical && LocalWerewolfFooter.current),
         size = size.toGroupSize(),
         variant = variant.toGroupVariant(),
         focus = focus,
     )
     val groupModifier = if (attached) {
-        modifier.werewolfShadow(rootBoxShadow, rootShape).werewolfButtonGroupFocusRing(focus, rootBorderRadius).clip(rootShape)
+        modifier.werewolfShadow(rootBoxShadow, rootShape).werewolfButtonGroupFocusRing(focus, rootBorderRadius).clip(rootShape).werewolfButtonGroupFinish(rootBoxShadow, rootShape, context.variant)
     } else {
         modifier
     }
@@ -116,9 +118,10 @@ fun WerewolfButtonGroup(
         WerewolfButtonGroupContainer(
             attached = attached,
             isVertical = isVertical,
-            fullWidth = fullWidth,
+            fullWidth = context.fillsWidth,
             spacing = groupSpacing,
-            showSeam = attached && variant == WerewolfButtonGroupVariant.Secondary,
+            showSeam = attached && (variant == WerewolfButtonGroupVariant.Secondary || variant == WerewolfButtonGroupVariant.DestructiveSoft),
+            variant = context.variant,
             modifier = groupModifier,
             content = children,
         )

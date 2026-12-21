@@ -222,7 +222,7 @@ fun WerewolfOtpInput(
                         val isFirst = index == range.first
                         val isLast = index == range.last
                         val isActive = focusVisible && index == activeIndex
-                        val cellShape = RoundedCornerShape(topStart = if (isFirst) slotBorderRadius else 0.dp, bottomStart = if (isFirst) slotBorderRadius else 0.dp, topEnd = if (isLast) slotBorderRadius else 0.dp, bottomEnd = if (isLast) slotBorderRadius else 0.dp)
+                        val cellShape = werewolfCornerShape(topStart = if (isFirst) slotBorderRadius else 0.dp, topEnd = if (isLast) slotBorderRadius else 0.dp, bottomEnd = if (isLast) slotBorderRadius else 0.dp, bottomStart = if (isFirst) slotBorderRadius else 0.dp)
                         val borderPaint = if (isActive || !enabled || invalid) slotBorderColor else t.colorBorderStrong
                         Box(
                             modifier = Modifier

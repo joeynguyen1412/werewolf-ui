@@ -38,7 +38,7 @@ test('dialogs scroll inside spacing-lg viewport padding on iOS and Android witho
   assert.match(iosLayers, /private struct WerewolfDialogScrollBehavior: ViewModifier/);
   assert.match(iosLayers, /ScrollView\(\.vertical\) \{\s+live\.view/);
   assert.match(iosLayers, /\.frame\(maxWidth: theme\.sizePanelLg\)\n\s+\.padding\(theme\.spacingLg\)\n\s+\.frame\(width: proxy\.size\.width\)\n\s+\.frame\(minHeight: proxy\.size\.height, alignment: \.center\)/);
-  assert.match(androidLayers, /WerewolfLayer\.Dialog -> Box\(\s+Modifier\s+\.fillMaxSize\(\)\s+\.padding\(theme\.spacingLg\)/);
+  assert.match(androidLayers, /WerewolfLayer\.Dialog -> Box\(\s+Modifier\s+\.fillMaxSize\(\)\s+\.imePadding\(\)\s+\.padding\(theme\.spacingLg\)/);
   assert.doesNotMatch(androidLayers, /\.widthIn\(max = theme\.sizePanelLg\)\n\s+\.verticalScroll\(/);
   assert.doesNotMatch(dialog.kotlin, /\.verticalScroll\(/);
   assert.match(dialog.kotlin, /Box\(modifier = Modifier\.fillMaxWidth\(\)\.weight\(1f, fill = false\)\) \{\n\s+content\?\.invoke\(\)/);

@@ -49,8 +49,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.graphics.vector.PathBuilder
-import androidx.compose.ui.graphics.vector.path
+import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -201,7 +200,7 @@ internal fun WerewolfEmojiPickerView(
             horizontalArrangement = Arrangement.spacedBy(style.rootGap),
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = t.sizeElementSm)
+                .heightIn(min = t.sizeElementMd)
                 .clip(werewolfCornerShape(t.radiusElement))
                 .background(t.colorBackgroundSunken)
                 .border(
@@ -474,7 +473,7 @@ private fun matchesEmoji(item: WerewolfEmoji, parts: List<String>): Boolean {
 }
 
 private object EmojiCategoryIcons {
-    private fun icon(name: String, draw: PathBuilder.() -> Unit): ImageVector =
+    private fun icon(name: String, paths: List<String>): ImageVector =
         ImageVector.Builder(
             name = name,
             defaultWidth = 24.dp,
@@ -482,153 +481,95 @@ private object EmojiCategoryIcons {
             viewportWidth = 24f,
             viewportHeight = 24f,
         ).apply {
-            path(
-                stroke = SolidColor(Color.Black),
-                strokeLineWidth = 2f,
-                strokeLineCap = StrokeCap.Round,
-                strokeLineJoin = StrokeJoin.Round,
-                pathBuilder = draw,
-            )
+            for (data in paths) {
+                addPath(
+                    pathData = addPathNodes(data),
+                    stroke = SolidColor(Color.Black),
+                    strokeLineWidth = 2f,
+                    strokeLineCap = StrokeCap.Round,
+                    strokeLineJoin = StrokeJoin.Round,
+                )
+            }
         }.build()
 
-    private fun PathBuilder.circle(cx: Float, cy: Float, r: Float) {
-        moveTo(cx + r, cy)
-        arcTo(r, r, 0f, true, true, cx - r, cy)
-        arcTo(r, r, 0f, true, true, cx + r, cy)
-        close()
-    }
-
     val search: ImageVector by lazy {
-        icon("EmojiSearch") {
-            circle(10f, 10f, 7f)
-            moveTo(21f, 21f)
-            lineTo(15f, 15f)
-        }
+        icon("EmojiSearch", listOf(
+            "M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0",
+            "M21 21l-6 -6",
+        ))
     }
 
     private val smileys: ImageVector by lazy {
-        icon("EmojiSmileys") {
-            circle(12f, 12f, 9f)
-            moveTo(9f, 10f)
-            lineTo(9.01f, 10f)
-            moveTo(15f, 10f)
-            lineTo(15.01f, 10f)
-            moveTo(9.5f, 15f)
-            curveTo(10.5f, 16.2f, 13.5f, 16.2f, 14.5f, 15f)
-        }
+        icon("EmojiSmileys", listOf(
+            "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0",
+            "M9 10l.01 0",
+            "M15 10l.01 0",
+            "M9.5 15a3.5 3.5 0 0 0 5 0",
+        ))
     }
 
     private val people: ImageVector by lazy {
-        icon("EmojiPeople") {
-            moveTo(8f, 13f)
-            lineTo(8f, 5f)
-            moveTo(11f, 13f)
-            lineTo(11f, 3.5f)
-            moveTo(14f, 13f)
-            lineTo(14f, 4.5f)
-            moveTo(17f, 13f)
-            lineTo(17f, 7.5f)
-            moveTo(8f, 13f)
-            curveTo(8f, 17.5f, 9.5f, 20.5f, 12.5f, 20.5f)
-            curveTo(15.5f, 20.5f, 17f, 17.5f, 17f, 13f)
-        }
+        icon("EmojiPeople", listOf(
+            "M8 13v-7.5a1.5 1.5 0 0 1 3 0v6.5",
+            "M11 5.5v-2a1.5 1.5 0 1 1 3 0v8.5",
+            "M14 5.5a1.5 1.5 0 0 1 3 0v6.5",
+            "M17 7.5a1.5 1.5 0 0 1 3 0v8.5a6 6 0 0 1 -6 6h-2h.208a6 6 0 0 1 -5.012 -2.7a69.74 69.74 0 0 1 -.196 -.3c-.312 -.479 -1.407 -2.388 -3.286 -5.728a1.5 1.5 0 0 1 .536 -2.022a1.867 1.867 0 0 1 2.28 .28l1.47 1.47",
+        ))
     }
 
     private val animals: ImageVector by lazy {
-        icon("EmojiAnimals") {
-            circle(7f, 8f, 1.5f)
-            circle(11.5f, 5.5f, 1.5f)
-            circle(16.5f, 7.5f, 1.5f)
-            circle(18.5f, 12f, 1.5f)
-            moveTo(8f, 15f)
-            curveTo(8f, 12.5f, 10.5f, 11f, 12.5f, 11f)
-            curveTo(14.5f, 11f, 16f, 12.5f, 16f, 15f)
-            curveTo(16f, 17.5f, 14.5f, 19f, 12f, 19f)
-            curveTo(9.5f, 19f, 8f, 17.5f, 8f, 15f)
-            close()
-        }
+        icon("EmojiAnimals", listOf(
+            "M14.7 13.5c-1.1 -2 -1.441 -2.5 -2.7 -2.5c-1.259 0 -1.736 .755 -2.836 2.747c-.942 1.703 -2.846 1.845 -3.321 3.291c-.097 .265 -.145 .677 -.143 .962c0 1.176 .787 2 1.8 2c1.259 0 3 -1 4.5 -1s3.241 1 4.5 1c1.013 0 1.8 -.823 1.8 -2c0 -.285 -.049 -.697 -.146 -.962c-.475 -1.451 -2.512 -1.835 -3.454 -3.538",
+            "M20.188 8.082a1.039 1.039 0 0 0 -.406 -.082h-.015c-.735 .012 -1.56 .75 -1.993 1.866c-.519 1.335 -.28 2.7 .538 3.052c.129 .055 .267 .082 .406 .082c.739 0 1.575 -.742 2.011 -1.866c.516 -1.335 .273 -2.7 -.54 -3.052l-.001 0",
+            "M9.474 9c.055 0 .109 0 .163 -.011c.944 -.128 1.533 -1.346 1.32 -2.722c-.203 -1.297 -1.047 -2.267 -1.932 -2.267c-.055 0 -.109 0 -.163 .011c-.944 .128 -1.533 1.346 -1.32 2.722c.204 1.293 1.048 2.267 1.933 2.267",
+            "M16.456 6.733c.214 -1.376 -.375 -2.594 -1.32 -2.722a1.164 1.164 0 0 0 -.162 -.011c-.885 0 -1.728 .97 -1.93 2.267c-.214 1.376 .375 2.594 1.32 2.722c.054 .007 .108 .011 .162 .011c.885 0 1.73 -.974 1.93 -2.267",
+            "M5.69 12.918c.816 -.352 1.054 -1.719 .536 -3.052c-.436 -1.124 -1.271 -1.866 -2.009 -1.866c-.14 0 -.277 .027 -.407 .082c-.816 .352 -1.054 1.719 -.536 3.052c.436 1.124 1.271 1.866 2.009 1.866c.14 0 .277 -.027 .407 -.082",
+        ))
     }
 
     private val food: ImageVector by lazy {
-        icon("EmojiFood") {
-            moveTo(12f, 7f)
-            curveTo(14.5f, 7f, 18f, 8.5f, 18f, 13.5f)
-            curveTo(18f, 17.5f, 15.5f, 20.5f, 12f, 20.5f)
-            curveTo(8.5f, 20.5f, 6f, 17.5f, 6f, 13.5f)
-            curveTo(6f, 8.5f, 9.5f, 7f, 12f, 7f)
-            close()
-            moveTo(12f, 7f)
-            curveTo(12f, 4.5f, 13.5f, 3f, 15f, 3f)
-        }
+        icon("EmojiFood", listOf(
+            "M4 11.319c0 3.102 .444 5.319 2.222 7.978c1.351 1.797 3.156 2.247 5.08 .988c.426 -.268 .97 -.268 1.397 0c1.923 1.26 3.728 .809 5.079 -.988c1.778 -2.66 2.222 -4.876 2.222 -7.977c0 -2.661 -1.99 -5.32 -4.444 -5.32c-1.267 0 -2.41 .693 -3.22 1.44a.5 .5 0 0 1 -.672 0c-.809 -.746 -1.953 -1.44 -3.22 -1.44c-2.454 0 -4.444 2.66 -4.444 5.319",
+            "M7 12c0 -1.47 .454 -2.34 1.5 -3",
+            "M12 7c0 -1.2 .867 -4 3 -4",
+        ))
     }
 
     private val activities: ImageVector by lazy {
-        icon("EmojiActivities") {
-            circle(12f, 12f, 9f)
-            moveTo(12f, 8f)
-            lineTo(15.5f, 10.5f)
-            lineTo(14f, 14.5f)
-            lineTo(10f, 14.5f)
-            lineTo(8.5f, 10.5f)
-            close()
-        }
+        icon("EmojiActivities", listOf(
+            "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0",
+            "M12 7l4.76 3.45l-1.76 5.55h-6l-1.76 -5.55l4.76 -3.45",
+            "M12 7v-4m3 13l2.5 3m-.74 -8.55l3.74 -1.45m-11.44 7.05l-2.56 2.95m.74 -8.55l-3.74 -1.45",
+        ))
     }
 
     private val travel: ImageVector by lazy {
-        icon("EmojiTravel") {
-            moveTo(16f, 10f)
-            lineTo(20f, 10f)
-            curveTo(21f, 10f, 22f, 11f, 22f, 12f)
-            curveTo(22f, 13f, 21f, 14f, 20f, 14f)
-            lineTo(16f, 14f)
-            lineTo(12f, 20f)
-            lineTo(9.5f, 20f)
-            lineTo(12f, 14f)
-            lineTo(7f, 14f)
-            lineTo(5f, 17f)
-            lineTo(3f, 17f)
-            lineTo(5f, 12f)
-            lineTo(3f, 7f)
-            lineTo(5f, 7f)
-            lineTo(7f, 10f)
-            lineTo(12f, 10f)
-            lineTo(9.5f, 4f)
-            lineTo(12f, 4f)
-            close()
-        }
+        icon("EmojiTravel", listOf(
+            "M16 10h4a2 2 0 0 1 0 4h-4l-4 7h-3l2 -7h-4l-2 2h-3l2 -4l-2 -4h3l2 2h4l-2 -7h3l4 7",
+        ))
     }
 
     private val objects: ImageVector by lazy {
-        icon("EmojiObjects") {
-            moveTo(9f, 16f)
-            lineTo(15f, 16f)
-            moveTo(10f, 19f)
-            lineTo(14f, 19f)
-            moveTo(9f, 16f)
-            curveTo(7f, 14.5f, 6f, 12.5f, 6f, 10f)
-            curveTo(6f, 6.7f, 8.7f, 4f, 12f, 4f)
-            curveTo(15.3f, 4f, 18f, 6.7f, 18f, 10f)
-            curveTo(18f, 12.5f, 17f, 14.5f, 15f, 16f)
-        }
+        icon("EmojiObjects", listOf(
+            "M3 12h1m8 -9v1m8 8h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7",
+            "M9 16a5 5 0 1 1 6 0a3.5 3.5 0 0 0 -1 3a2 2 0 0 1 -4 0a3.5 3.5 0 0 0 -1 -3",
+            "M9.7 17l4.6 0",
+        ))
     }
 
     private val symbols: ImageVector by lazy {
-        icon("EmojiSymbols") {
-            moveTo(19.5f, 12.5f)
-            lineTo(12f, 20f)
-            lineTo(4.5f, 12.5f)
-            curveTo(2.5f, 10.5f, 2.5f, 7f, 4.5f, 5.5f)
-            curveTo(6.5f, 4f, 9.5f, 4.5f, 12f, 7f)
-            curveTo(14.5f, 4.5f, 17.5f, 4f, 19.5f, 5.5f)
-            curveTo(21.5f, 7f, 21.5f, 10.5f, 19.5f, 12.5f)
-            close()
-        }
+        icon("EmojiSymbols", listOf(
+            "M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572",
+        ))
     }
 
     private val fallback: ImageVector by lazy {
-        icon("EmojiFallback") {
-            circle(12f, 12f, 8f)
-        }
+        icon("EmojiFallback", listOf(
+            "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0",
+            "M9 10l.01 0",
+            "M15 10l.01 0",
+            "M9.5 15a3.5 3.5 0 0 0 5 0",
+        ))
     }
 
     fun forId(id: String): ImageVector = when (id) {

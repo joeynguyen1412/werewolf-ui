@@ -54,6 +54,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
 import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfContentColor
 import dev.werewolfui.runtime.LocalWerewolfFonts
@@ -336,8 +337,8 @@ fun WerewolfNumberInput(
                 .werewolfInsetShadow(rootBoxShadow, rootShape, rootBorderWidth)
                 .clip(rootShape)
                 .werewolfBorder(rootBorderWidth, rootBorderColor, rootShape, dashed = !enabled)
-                .padding(start = rootPaddingInline, end = rootPaddingInline),
-            horizontalArrangement = Arrangement.spacedBy(rootGap, Alignment.CenterHorizontally),
+                .padding(start = rootPaddingInline, end = if (showStepButtons && !readOnly) 0.dp else rootPaddingInline),
+            horizontalArrangement = Arrangement.spacedBy((if (showStepButtons && !readOnly) 0.dp else rootGap), Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             val fieldStyle = TextStyle(
@@ -351,6 +352,7 @@ fun WerewolfNumberInput(
                 modifier = Modifier
                     .werewolfInvalid(effectiveInvalid)
                     .weight(1f)
+                    .padding(start = inputPaddingInline, end = inputPaddingInline)
                     .werewolfVerticalControlPadding()
                     .focusRequester(fieldFocus)
                     .onFocusChanged { state -> if (wasFocused && !state.isFocused && !readOnly) commitDraft(); wasFocused = state.isFocused },

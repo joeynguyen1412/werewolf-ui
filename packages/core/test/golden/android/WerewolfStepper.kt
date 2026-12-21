@@ -184,6 +184,8 @@ fun WerewolfStepperItem(
         // werewolf:previousStep=completed
         WerewolfStepperItemPreviousStep.Completed -> t.colorAccent
     }
+    // werewolf:property=beforeConnector.border-radius
+    val beforeConnectorBorderRadius = t.radiusFull
     // werewolf:property=beforeConnector.height
     val beforeConnectorHeight = t.spacing2xs
     // werewolf:property=indicator.background-color
@@ -290,6 +292,8 @@ fun WerewolfStepperItem(
         // werewolf:status=error
         WerewolfStepperItemStatus.Error -> t.colorBackgroundGray
     }
+    // werewolf:property=afterConnector.border-radius
+    val afterConnectorBorderRadius = t.radiusFull
     // werewolf:property=afterConnector.height
     val afterConnectorHeight = t.spacing2xs
     // werewolf:property=horizontalBody.gap
@@ -384,7 +388,9 @@ fun WerewolfStepperItem(
         // werewolf:size=lg
         WerewolfStepperSize.Lg -> t.spacing2xl + t.spacingSm
     }
+    val beforeConnectorShape = CircleShape
     val indicatorShape = CircleShape
+    val afterConnectorShape = CircleShape
     val connectorShape = CircleShape
     Column(
         modifier = modifier
@@ -426,14 +432,14 @@ fun WerewolfStepperItem(
                         Box(
                             modifier = Modifier
                                 .weight(1f).height(beforeConnectorHeight)
-                                .background(beforeConnectorBackgroundColor),
+                                .background(beforeConnectorBackgroundColor, beforeConnectorShape),
                         )
                     }
                     if (previousStep == WerewolfStepperItemPreviousStep.Completed) {
                         Box(
                             modifier = Modifier
                                 .weight(1f).height(beforeConnectorHeight)
-                                .background(beforeConnectorBackgroundColor),
+                                .background(beforeConnectorBackgroundColor, beforeConnectorShape),
                         )
                     }
                     Box(
@@ -527,7 +533,7 @@ fun WerewolfStepperItem(
                         Box(
                             modifier = Modifier
                                 .weight(1f).height(afterConnectorHeight)
-                                .background(afterConnectorBackgroundColor),
+                                .background(afterConnectorBackgroundColor, afterConnectorShape),
                         )
                     }
                     if (last) {

@@ -51,7 +51,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -68,6 +67,7 @@ import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
@@ -76,7 +76,6 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativePaint
-import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInRoot
@@ -90,10 +89,10 @@ import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 import dev.werewolfui.tokens.WerewolfEasing
 import dev.werewolfui.tokens.WerewolfShadowLayer
 import dev.werewolfui.tokens.WerewolfTokens
@@ -108,62 +107,101 @@ import kotlinx.coroutines.launch
 fun WerewolfEasing.toCubicBezierEasing(): CubicBezierEasing = CubicBezierEasing(x1, y1, x2, y2)
 
 // Apply before background and padding so the shadow follows the outer edge of the shape. The first layer paints on top, as on the web.
+// Drawn here with a blur mask, not a clipped graphics layer: the soft edge has no rectangular cut, and the part under the
+// shape is left out, as a CSS box-shadow leaves it, so a translucent fill does not show it through.
 fun Modifier.werewolfShadow(layers: List<WerewolfShadowLayer>?, shape: Shape): Modifier {
-    if (layers.isNullOrEmpty()) return this
-    var modifier = this
-    for (layer in layers.asReversed()) {
-        if (layer.inset) continue
-        modifier = modifier.dropShadow(
-            shape,
-            Shadow(
-                radius = layer.blur,
-                color = layer.color,
-                spread = layer.spread,
-                offset = DpOffset(layer.x, layer.y),
-            ),
-        )
-    }
-    return modifier
-}
-
-// Apply right after the background so the inset layers sit over it and under the content. A layer with a blur is a soft inner shadow, as on the web.
-fun Modifier.werewolfInsetShadow(layers: List<WerewolfShadowLayer>?, shape: Shape, edge: Dp = 0.dp): Modifier {
-    val insets = layers?.filter { it.inset }.orEmpty()
-    if (insets.isEmpty()) return this
+    val outer = layers?.filter { !it.inset }.orEmpty()
+    if (outer.isEmpty()) return this
     return drawBehind {
-        val edgePx = edge.toPx()
-        val box = Size(size.width - edgePx * 2, size.height - edgePx * 2)
-        if (box.width <= 0f || box.height <= 0f) return@drawBehind
-        val outline = shape.createOutline(box, layoutDirection, this)
-        val clip = Path().apply {
-            addOutline(outline)
-            translate(Offset(edgePx, edgePx))
-        }
-        clipPath(clip) {
-            for (layer in insets.asReversed()) {
-                val blur = layer.blur.toPx()
-                val reach = blur * 3f
-                val hole = Path().apply {
-                    fillType = PathFillType.EvenOdd
-                    addRect(Rect(-reach, -reach, size.width + reach, size.height + reach))
-                    val shifted = Path().apply {
-                        addOutline(outline)
-                        translate(Offset(edgePx + layer.x.toPx(), edgePx + layer.y.toPx()))
-                    }
-                    addPath(shifted)
+        val own = shape.createOutline(size, layoutDirection, this)
+        val hole = Path().apply { addOutline(own) }
+        clipPath(hole, ClipOp.Difference) {
+            for (layer in outer.asReversed()) {
+                val spread = layer.spread.toPx()
+                val box = Size(size.width + spread * 2f, size.height + spread * 2f)
+                if (box.width <= 0f || box.height <= 0f) continue
+                val outline = shape.createOutline(box, layoutDirection, this)
+                val path = Path().apply {
+                    addOutline(outline)
+                    translate(Offset(layer.x.toPx() - spread, layer.y.toPx() - spread))
                 }
+                val blur = layer.blur.toPx()
                 if (blur <= 0f) {
-                    drawPath(hole, layer.color)
+                    drawPath(path, layer.color)
                 } else {
                     drawIntoCanvas { canvas ->
                         val paint = Paint().apply {
                             color = layer.color
                             nativePaint.maskFilter = BlurMaskFilter(softRadius(blur), BlurMaskFilter.Blur.NORMAL)
                         }
-                        canvas.drawPath(hole, paint)
+                        canvas.drawPath(path, paint)
                     }
                 }
             }
+        }
+    }
+}
+
+// Apply right after the background so the inset layers sit over it and under the content. A layer with a blur is a soft inner shadow, as on the web.
+fun Modifier.werewolfInsetShadow(layers: List<WerewolfShadowLayer>?, shape: Shape, edge: Dp = 0.dp): Modifier {
+    val insets = layers?.filter { it.inset }.orEmpty()
+    if (insets.isEmpty()) return this
+    return drawBehind { drawInsetLayers(insets, shape, edge.toPx()) }
+}
+
+private fun DrawScope.drawInsetLayers(insets: List<WerewolfShadowLayer>, shape: Shape, edgePx: Float) {
+    val box = Size(size.width - edgePx * 2, size.height - edgePx * 2)
+    if (box.width <= 0f || box.height <= 0f) return
+    val outline = shape.createOutline(box, layoutDirection, this)
+    val clip = Path().apply {
+        addOutline(outline)
+        translate(Offset(edgePx, edgePx))
+    }
+    clipPath(clip) {
+        for (layer in insets.asReversed()) {
+            val blur = layer.blur.toPx()
+            val reach = blur * 3f
+            val hole = Path().apply {
+                fillType = PathFillType.EvenOdd
+                addRect(Rect(-reach, -reach, size.width + reach, size.height + reach))
+                val shifted = Path().apply {
+                    addOutline(outline)
+                    translate(Offset(edgePx + layer.x.toPx(), edgePx + layer.y.toPx()))
+                }
+                addPath(shifted)
+            }
+            if (blur <= 0f) {
+                drawPath(hole, layer.color)
+            } else {
+                drawIntoCanvas { canvas ->
+                    val paint = Paint().apply {
+                        color = layer.color
+                        nativePaint.maskFilter = BlurMaskFilter(softRadius(blur), BlurMaskFilter.Blur.NORMAL)
+                    }
+                    canvas.drawPath(hole, paint)
+                }
+            }
+        }
+    }
+}
+
+// An attached ButtonGroup is one block: its lit top rim and its border follow the joined outline, over the Buttons,
+// instead of each Button drawing a rectangle edge that the group's rounded corners then cut off.
+@Composable
+fun Modifier.werewolfButtonGroupFinish(layers: List<WerewolfShadowLayer>?, shape: Shape, variant: WerewolfGroupButtonVariant): Modifier {
+    val theme = LocalWerewolf.current
+    val insets = layers?.filter { it.inset }.orEmpty()
+    val ring = if (variant == WerewolfGroupButtonVariant.DestructiveSoft) theme.colorBorderDanger else null
+    if (insets.isEmpty() && ring == null) return this
+    val width = theme.borderWidth
+    return drawWithContent {
+        drawContent()
+        if (insets.isNotEmpty()) drawInsetLayers(insets, shape, 0f)
+        if (ring != null) {
+            val edge = width.toPx()
+            val outline = shape.createOutline(size, layoutDirection, this)
+            val clip = Path().apply { addOutline(outline) }
+            clipPath(clip) { drawOutline(outline, ring, style = Stroke(width = edge * 2f)) }
         }
     }
 }
@@ -311,37 +349,13 @@ fun Modifier.werewolfInvalid(invalid: Boolean): Modifier {
 }
 
 /**
- * Gives a control at least a `size-target-min` square to take touches in, while the control keeps its own size.
- * Like SwiftUI's `frame(minWidth:minHeight:)`, the content is measured with the incoming constraints and centered in
- * the larger box, so a 28dp `sm` control still draws at 28dp (DESIGN.md, hit area).
+ * A control keeps its own size in the layout, as the web's `::before` hit area does. Compose already widens the touch
+ * target of every clickable, toggleable and gesture node to its minimum touch target (48dp), without moving neighbours,
+ * so nothing is added here: a 28dp `sm` control stays 28dp and its neighbours keep their spacing.
  */
-@Composable
-fun Modifier.werewolfHitArea(): Modifier {
-    val theme = LocalWerewolf.current
-    return this.layout { measurable, constraints ->
-        val target = theme.sizeTargetMin.roundToPx()
-        val placeable = measurable.measure(constraints)
-        val width = maxOf(placeable.width, minOf(target, constraints.maxWidth)).coerceIn(constraints.minWidth, constraints.maxWidth)
-        val height = maxOf(placeable.height, minOf(target, constraints.maxHeight)).coerceIn(constraints.minHeight, constraints.maxHeight)
-        layout(width, height) {
-            placeable.place((width - placeable.width) / 2, (height - placeable.height) / 2)
-        }
-    }
-}
+fun Modifier.werewolfHitArea(): Modifier = this
 
-@Composable
-fun Modifier.werewolfHitArea(horizontal: Boolean, vertical: Boolean): Modifier {
-    val theme = LocalWerewolf.current
-    return this.layout { measurable, constraints ->
-        val target = theme.sizeTargetMin.roundToPx()
-        val placeable = measurable.measure(constraints)
-        val width = if (horizontal) maxOf(placeable.width, minOf(target, constraints.maxWidth)).coerceIn(constraints.minWidth, constraints.maxWidth) else placeable.width
-        val height = if (vertical) maxOf(placeable.height, minOf(target, constraints.maxHeight)).coerceIn(constraints.minHeight, constraints.maxHeight) else placeable.height
-        layout(width, height) {
-            placeable.place((width - placeable.width) / 2, (height - placeable.height) / 2)
-        }
-    }
-}
+fun Modifier.werewolfHitArea(horizontal: Boolean, vertical: Boolean): Modifier = this
 
 @Composable
 fun Modifier.werewolfVerticalControlPadding(): Modifier {
@@ -443,23 +457,13 @@ fun Modifier.werewolfGlass(shape: Shape, fill: Color, control: Boolean = false):
         1f to theme.colorOverlayHighlightOnMaterial.copy(alpha = theme.colorOverlayHighlightOnMaterial.alpha * 0.7f),
     )
     val dropAlpha = if (isDark) (if (control) 0.28f else 0f) else 0.06f
+    val drop = if (dropAlpha > 0f) {
+        listOf(WerewolfShadowLayer(Color.Black.copy(alpha = dropAlpha), 0.dp, 1.dp, 3.dp, 0.dp, false))
+    } else {
+        null
+    }
     return this
-        .then(
-            if (dropAlpha > 0f) {
-                Modifier.dropShadow(
-                    shape,
-                    Shadow(
-                        radius = 3.dp,
-                        color = Color.Black.copy(alpha = dropAlpha),
-                        spread = 0.dp,
-                        offset = DpOffset(0.dp, 1.dp),
-                    ),
-                )
-            } else {
-                Modifier
-            },
-        )
-        .background(theme.colorBackgroundSurface, shape)
+        .werewolfShadow(drop, shape)
         .background(base, shape)
         .drawWithContent {
             drawContent()
@@ -820,6 +824,9 @@ fun Modifier.werewolfSlidingMark(slide: WerewolfMarkSlide?, key: String, duratio
 fun Modifier.werewolfTrackBackground(color: Color, heat: Boolean, tokens: WerewolfTokens, shape: Shape): Modifier =
     if (heat) background(Brush.horizontalGradient(listOf(color, tokens.colorAccent)), shape) else background(color, shape)
 
+/** True inside a Dialog footer: a vertical ButtonGroup there fills the width, as stacked actions do on the web. */
+val LocalWerewolfFooter = staticCompositionLocalOf { false }
+
 enum class WerewolfGroupButtonSize {
     Sm,
     Md,
@@ -910,6 +917,7 @@ fun WerewolfButtonGroupContainer(
     spacing: Dp,
     showSeam: Boolean,
     modifier: Modifier = Modifier,
+    variant: WerewolfGroupButtonVariant? = null,
     content: @Composable () -> Unit,
 ) {
     val theme = LocalWerewolf.current
@@ -920,13 +928,14 @@ fun WerewolfButtonGroupContainer(
             drawContent()
             if (attached && showSeam) {
                 val strokePx = theme.borderWidth.toPx()
+                val seamPaint = if (variant == WerewolfGroupButtonVariant.DestructiveSoft) theme.colorBorderDanger else theme.colorBorder
                 for ((pos, length) in seams) {
                     if (isVertical) {
-                        drawRect(theme.colorBorder, topLeft = Offset(0f, pos - strokePx / 2f), size = Size(length, strokePx))
+                        drawRect(seamPaint, topLeft = Offset(0f, pos - strokePx / 2f), size = Size(length, strokePx))
                     } else {
                         // Seams are measured left to right; placeRelative mirrors the buttons in RTL, so mirror the seam too.
                         val x = if (layoutDirection == LayoutDirection.Rtl) size.width - pos else pos
-                        drawRect(theme.colorBorder, topLeft = Offset(x - strokePx / 2f, 0f), size = Size(strokePx, length))
+                        drawRect(seamPaint, topLeft = Offset(x - strokePx / 2f, 0f), size = Size(strokePx, length))
                     }
                 }
             }
@@ -1013,4 +1022,31 @@ fun WerewolfButtonGroupContainer(
             }
         }
     }
+}
+
+/** The web's h-lh slot: a control sits centered on the first line of its label, even when it is taller than the line. */
+fun Modifier.werewolfFirstLineSlot(lineHeight: Dp): Modifier = this.layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints.copy(minWidth = 0, minHeight = 0))
+    val slot = lineHeight.roundToPx()
+    layout(placeable.width, slot) { placeable.placeRelative(0, (slot - placeable.height) / 2) }
+}
+
+fun werewolfLineHeightSp(fontSize: TextUnit, tokens: WerewolfTokens): TextUnit = when (fontSize) {
+    tokens.fontSizeXs -> tokens.lineHeightXs
+    tokens.fontSizeSm -> tokens.lineHeightSm
+    tokens.fontSizeMd -> tokens.lineHeightMd
+    tokens.fontSizeLg -> tokens.lineHeightLg
+    tokens.fontSizeXl -> tokens.lineHeightXl
+    else -> tokens.lineHeightSm
+}
+
+@Composable
+fun werewolfLineHeightFor(fontSize: TextUnit, tokens: WerewolfTokens): Dp =
+    with(LocalDensity.current) { werewolfLineHeightSp(fontSize, tokens).toDp() }
+
+/** Grows the box by amount on every side without moving its neighbours, so a scroll area keeps a ring or shadow just outside its content from being clipped. */
+fun Modifier.werewolfBleed(amount: Dp): Modifier = this.layout { measurable, constraints ->
+    val bleed = amount.roundToPx()
+    val placeable = measurable.measure(constraints.offset(horizontal = bleed * 2, vertical = bleed * 2))
+    layout(placeable.width - bleed * 2, placeable.height - bleed * 2) { placeable.place(-bleed, -bleed) }
 }

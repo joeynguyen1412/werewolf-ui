@@ -53,9 +53,9 @@ test('compose: emits WerewolfButtonGroup with WerewolfButtonGroupContainer, seam
   assert.match(code, /fun WerewolfButtonGroup\(/);
   assert.match(code, /fun WerewolfButtonGroupSeparator\(/);
   assert.match(code, /WerewolfButtonGroupContainer\(/);
-  assert.match(code, /showSeam = attached && variant == WerewolfButtonGroupVariant\.Secondary/);
+  assert.match(code, /showSeam = attached && \(variant == WerewolfButtonGroupVariant\.Secondary \|\| variant == WerewolfButtonGroupVariant\.DestructiveSoft\)/);
   assert.match(code, /LocalWerewolfButtonGroup provides context/);
-  assert.match(code, /modifier\.werewolfShadow\(rootBoxShadow, rootShape\)\.werewolfButtonGroupFocusRing\(focus, rootBorderRadius\)\.clip\(rootShape\)/);
+  assert.match(code, /modifier\.werewolfShadow\(rootBoxShadow, rootShape\)\.werewolfButtonGroupFocusRing\(focus, rootBorderRadius\)\.clip\(rootShape\)\.werewolfButtonGroupFinish\(rootBoxShadow, rootShape, context\.variant\)/);
   assert.match(code, /focus = focus,/);
   assert.doesNotMatch(code, /androidx\.compose\.material/);
 });

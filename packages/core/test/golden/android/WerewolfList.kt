@@ -470,7 +470,7 @@ fun WerewolfListItem(
                             inside = variant == WerewolfListVariant.Grouped,
                         )
                         .padding(start = listItemPaddingInline, end = listItemPaddingInline)
-                        .padding(top = listItemPaddingBlock, bottom = listItemPaddingBlock)
+                        .padding(top = if (supporting != null) t.spacingMd else listItemPaddingBlock, bottom = if (supporting != null) t.spacingMd else listItemPaddingBlock)
                         .fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(listItemGap, Alignment.Start),
                     verticalAlignment = Alignment.CenterVertically,

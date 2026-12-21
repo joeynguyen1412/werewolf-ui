@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.dp
 import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfContentColor
@@ -44,8 +45,11 @@ import dev.werewolfui.runtime.WerewolfText
 import dev.werewolfui.runtime.WerewolfTightColumn
 import dev.werewolfui.runtime.rememberReduceMotion
 import dev.werewolfui.runtime.toCubicBezierEasing
+import dev.werewolfui.runtime.werewolfFirstLineSlot
 import dev.werewolfui.runtime.werewolfFontWeight
 import dev.werewolfui.runtime.werewolfIconMdSize
+import dev.werewolfui.runtime.werewolfLineHeightFor
+import dev.werewolfui.runtime.werewolfLineHeightSp
 
 internal class WerewolfChecklistInherited(
     val readOnly: Boolean,
@@ -207,6 +211,8 @@ fun WerewolfChecklistItem(
             color = animatedLabelColor,
             fontFamily = fonts.resolve(WerewolfFontRole.Sans),
             fontSize = labelFontSize,
+            lineHeight = werewolfLineHeightSp(labelFontSize, t),
+            lineHeightStyle = LineHeightStyle(alignment = LineHeightStyle.Alignment.Center, trim = LineHeightStyle.Trim.None),
             fontWeight = werewolfFontWeight(labelFontWeight),
         )
     )
@@ -245,15 +251,17 @@ fun WerewolfChecklistItem(
                 horizontalArrangement = Arrangement.spacedBy(itemGap),
                 verticalAlignment = Alignment.Top,
             ) {
-                if (readOnly) {
-                    Image(
-                        imageVector = if (checked) LocalWerewolfIcons.current.circleCheckFilled else LocalWerewolfIcons.current.circleDashed,
-                        contentDescription = null,
-                        colorFilter = ColorFilter.tint(iconColor),
-                        modifier = Modifier.werewolfIconMdSize(),
-                    )
-                } else {
-                    WerewolfCheckbox(checked = checked, onCheckedChange = { onCheckedChange?.invoke(it) }, enabled = enabled, modifier = Modifier.clearAndSetSemantics {})
+                Box(modifier = Modifier.werewolfFirstLineSlot(werewolfLineHeightFor(labelFontSize, t))) {
+                    if (readOnly) {
+                        Image(
+                            imageVector = if (checked) LocalWerewolfIcons.current.circleCheckFilled else LocalWerewolfIcons.current.circleDashed,
+                            contentDescription = null,
+                            colorFilter = ColorFilter.tint(iconColor),
+                            modifier = Modifier.werewolfIconMdSize(),
+                        )
+                    } else {
+                        WerewolfCheckbox(checked = checked, onCheckedChange = { onCheckedChange?.invoke(it) }, enabled = enabled, modifier = Modifier.clearAndSetSemantics {})
+                    }
                 }
                 WerewolfTightColumn(compact = true) {
                     CompositionLocalProvider(
