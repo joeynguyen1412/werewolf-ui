@@ -70,7 +70,7 @@ class WerewolfListAction(
     val label: String,
     val onClick: () -> Unit,
     val tone: WerewolfListActionTone = WerewolfListActionTone.Default,
-    val icon: @Composable () -> Unit,
+    val icon: (@Composable () -> Unit)? = null,
 )
 
 object WerewolfSwipe {
@@ -236,7 +236,7 @@ private fun WerewolfSwipeTile(action: WerewolfListAction, close: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxHeight()
-            .widthIn(min = theme.sizeTargetMin + theme.spacingMd * 2)
+            .widthIn(min = theme.sizeTargetMin)
             .background(fill)
             .drawWithContent {
                 drawContent()
@@ -248,10 +248,12 @@ private fun WerewolfSwipeTile(action: WerewolfListAction, close: () -> Unit) {
             }
             .padding(horizontal = theme.spacingMd),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(theme.spacingXs, Alignment.CenterVertically),
+        verticalArrangement = Arrangement.spacedBy(theme.spacing2xs, Alignment.CenterVertically),
     ) {
-        CompositionLocalProvider(LocalWerewolfContentColor provides iconColor) {
-            Box(modifier = Modifier.size(theme.sizeIconMd), contentAlignment = Alignment.Center) { action.icon() }
+        if (action.icon != null) {
+            CompositionLocalProvider(LocalWerewolfContentColor provides iconColor) {
+                Box(modifier = Modifier.size(theme.sizeIconMd), contentAlignment = Alignment.Center) { action.icon.invoke() }
+            }
         }
         BasicText(
             text = action.label,
@@ -275,6 +277,7 @@ fun Modifier.werewolfSwipeActions(
 ): Modifier {
     if (leading.isEmpty() && trailing.isEmpty()) return this
     val theme = LocalWerewolf.current
+    val list = LocalWerewolfList.current
     val registry = LocalWerewolfListRegistry.current
     val scope = rememberCoroutineScope()
     val reduced = rememberReduceMotion()
@@ -282,6 +285,7 @@ fun Modifier.werewolfSwipeActions(
     val density = LocalDensity.current
     val screenWidth = with(density) { LocalConfiguration.current.screenWidthDp.dp.toPx() }
     val spec = settleSpec()
+    val shape = WerewolfCornerShape(if (list.cards) theme.radiusContainer else 0.dp, theme.cornerSmoothing)
     val open = registry.openRow === state
     var rootX by remember { mutableStateOf(0f) }
     var accumulated by remember { mutableStateOf(0f) }
@@ -315,7 +319,7 @@ fun Modifier.werewolfSwipeActions(
         .onGloballyPositioned { rootX = it.positionInRoot().x }
         // The swipe offset is in start-to-end terms, and offset {} already mirrors it in RTL.
         .offset { IntOffset((state.live ?: state.offset.value).roundToInt(), 0) }
-        .background(theme.colorBackgroundSurface)
+        .background(theme.colorBackgroundSurface, shape)
         .draggable(
             state = dragState,
             orientation = Orientation.Horizontal,
@@ -365,20 +369,27 @@ fun WerewolfSwipeRow(
     leading: List<WerewolfListAction>,
     trailing: List<WerewolfListAction>,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     content: @Composable (Modifier) -> Unit,
 ) {
     val theme = LocalWerewolf.current
     val list = LocalWerewolfList.current
     val registry = LocalWerewolfListRegistry.current
     val state = rememberWerewolfSwipeState()
-    val shape = WerewolfCornerShape(if (list.cards) theme.radiusContainer else 0.dp, theme.cornerSmoothing)
     val press: (() -> Unit) -> Unit = { perform -> registry.press(state, perform) }
-    Box(modifier = modifier.clip(shape)) {
-        if (leading.isNotEmpty() || trailing.isNotEmpty()) {
-            WerewolfSwipeTiles(leading, trailing, state, Modifier.matchParentSize())
-        }
+    val activeLeading = if (enabled) leading else emptyList()
+    val activeTrailing = if (enabled) trailing else emptyList()
+    if (activeLeading.isEmpty() && activeTrailing.isEmpty()) {
         CompositionLocalProvider(LocalWerewolfRowPress provides press) {
-            content(Modifier.werewolfSwipeActions(leading, trailing, state))
+            content(modifier)
+        }
+        return
+    }
+    val shape = WerewolfCornerShape(if (list.cards) theme.radiusContainer else 0.dp, theme.cornerSmoothing)
+    Box(modifier = modifier.clip(shape)) {
+        WerewolfSwipeTiles(activeLeading, activeTrailing, state, Modifier.matchParentSize())
+        CompositionLocalProvider(LocalWerewolfRowPress provides press) {
+            content(Modifier.werewolfSwipeActions(activeLeading, activeTrailing, state))
         }
     }
 }

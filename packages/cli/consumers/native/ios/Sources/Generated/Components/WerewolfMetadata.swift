@@ -45,9 +45,11 @@ private struct WerewolfMetadataRendering<ValueContent: View>: View {
                     if let leadingIcon {
                         leadingIcon
                             .applying(iconColor) { $0.foregroundStyle($1) }
+                            .accessibilityHidden(true)
                     }
                     if let label {
                         label
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 .applying(labelFontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular) }
@@ -57,6 +59,7 @@ private struct WerewolfMetadataRendering<ValueContent: View>: View {
             if orientation == .horizontal {
                 HStack(alignment: .center, spacing: valueGap ?? 0) {
                     value
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .applying(valueFontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular) }
                 .applying(valueColor) { $0.foregroundStyle($1) }
@@ -71,6 +74,7 @@ private struct WerewolfMetadataRendering<ValueContent: View>: View {
                         }
                         if let label {
                             label
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                     }
                     .applying(labelFontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular) }
@@ -78,6 +82,7 @@ private struct WerewolfMetadataRendering<ValueContent: View>: View {
                     .applying(labelMinHeight) { $0.frame(minHeight: $1) }
                     HStack(alignment: .center, spacing: valueGap ?? 0) {
                         value
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     .applying(valueFontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular) }
                     .applying(valueColor) { $0.foregroundStyle($1) }

@@ -43,7 +43,6 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import dev.werewolfui.runtime.LocalWerewolf
@@ -272,7 +271,7 @@ fun WerewolfCounter(
                         setProgress { target -> if (target > value && !atMax) onStep(1f) else if (target < value && !atMin) onStep(-1f); true }
                     }
                 },
-                style = TextStyle(
+                style = LocalWerewolfTextStyle.current.copy(
                     fontFeatureSettings = "tnum",
                     color = animatedInputColor,
                     fontFamily = LocalWerewolfFonts.current.resolve(

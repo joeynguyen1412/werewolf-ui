@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -18,18 +17,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.times
 import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfStrings
 import dev.werewolfui.runtime.WerewolfCarouselPager
 import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfGlass
-import dev.werewolfui.runtime.werewolfInsetShadow
 import dev.werewolfui.runtime.werewolfShadow
 import dev.werewolfui.tokens.WerewolfShadowLayer
 
@@ -71,8 +69,8 @@ fun WerewolfCarousel(
         if (value != shown) onIndexChange(value)
     }
     val viewportShape = werewolfCornerShape(viewportBorderRadius)
-    val pillShape = RoundedCornerShape(pillBorderRadius)
-    val dotShape = RoundedCornerShape(dotBorderRadius)
+    val pillShape = werewolfCornerShape(pillBorderRadius)
+    val dotShape = werewolfCornerShape(dotBorderRadius)
     Box(modifier = modifier.semantics { contentDescription = label }) {
         Box(modifier = Modifier.fillMaxWidth().clip(viewportShape)) {
             when {
@@ -97,7 +95,6 @@ fun WerewolfCarousel(
                     .padding(bottom = t.spacingSm)
                     .werewolfShadow(pillBoxShadow, pillShape)
                     .werewolfGlass(pillShape, pillBackgroundColor)
-                    .werewolfInsetShadow(pillBoxShadow, pillShape)
                     .padding(horizontal = pillPaddingInline, vertical = pillPaddingBlock),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -120,7 +117,7 @@ private fun WerewolfCarouselDot(
     current: Boolean,
     count: Int,
     dotIndex: Int,
-    dotShape: RoundedCornerShape,
+    dotShape: Shape,
     onSelect: () -> Unit,
 ) {
     val t = LocalWerewolf.current
@@ -136,9 +133,9 @@ private fun WerewolfCarouselDot(
     }
     Box(
         modifier = Modifier
-            .size(2 * t.spacingXs)
+            .size(t.spacingSm + t.spacingSm)
             .clip(dotShape)
-            .clickable(role = Role.Tab, onClick = onSelect)
+            .clickable(role = Role.Button, onClick = onSelect)
             .semantics {
                 selected = current
                 contentDescription = slideTemplate.replace("{current}", (dotIndex + 1).toString()).replace("{total}", count.toString())
@@ -147,7 +144,7 @@ private fun WerewolfCarouselDot(
     ) {
         Box(
             modifier = Modifier
-                .size(t.spacingXs)
+                .size(t.spacingSm)
                 .background(iconColor ?: Color.Transparent, dotShape),
         )
     }

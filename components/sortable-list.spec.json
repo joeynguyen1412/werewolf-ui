@@ -49,7 +49,7 @@
   "props": {
     "label": {
       "type": "string",
-      "platforms": ["ios", "android"],
+      "platforms": ["web", "ios", "android"],
       "description": "On SortableList: names the list for screen readers, such as Dashboard widgets. On SortableListItem: the row's name in its handle and in the announcements; also the row's content when it has no children.",
       "required": true
     },
@@ -60,25 +60,25 @@
     },
     "value": {
       "type": "object",
-      "platforms": ["ios", "android"],
+      "platforms": ["web", "ios", "android"],
       "tsType": "string[] on SortableList, string on SortableListItem",
       "description": "On SortableList: item values in their order, for a controlled list; items not named follow in written order. On SortableListItem: identifies the row in the order. Required on every item."
     },
     "defaultValue": {
       "type": "object",
-      "platforms": ["ios", "android"],
+      "platforms": ["web", "ios", "android"],
       "tsType": "string[]",
       "description": "The first order, for an uncontrolled list. Without it the rows start in written order."
     },
     "onValueChange": {
       "type": "function",
-      "platforms": ["ios", "android"],
+      "platforms": ["web", "ios", "android"],
       "tsType": "(value: string[]) => void",
       "description": "Called with the new order after a drop, and after each keyboard move."
     },
     "size": {
       "type": "enum",
-      "platforms": ["ios", "android"],
+      "platforms": ["web", "ios", "android"],
       "values": [
         "sm",
         "md"
@@ -88,7 +88,7 @@
     },
     "disabled": {
       "type": "boolean",
-      "platforms": ["ios", "android"],
+      "platforms": ["web", "ios", "android"],
       "default": false,
       "description": "Set on SortableList or SortableListItem. Turns the handles off; the content stays as it is."
     },

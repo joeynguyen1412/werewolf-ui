@@ -23,9 +23,10 @@ test('the SortableList spec passes the native completeness checks and lists what
   checkNativeSpec(spec, options);
   assert.deepEqual(spec.native.status, { ios: 'stable', android: 'stable' });
   assert.deepEqual(spec.native.deferred.props, ['labels']);
-  for (const prop of ['label', 'items', 'value', 'defaultValue', 'onValueChange', 'size', 'disabled']) {
-    assert.deepEqual(spec.props[prop].platforms, ['ios', 'android']);
+  for (const prop of ['label', 'value', 'defaultValue', 'onValueChange', 'size', 'disabled']) {
+    assert.deepEqual(spec.props[prop].platforms, ['web', 'ios', 'android']);
   }
+  assert.deepEqual(spec.props.items.platforms, ['ios', 'android']);
 });
 
 test('swift: emits WerewolfSortableList delegating to WerewolfSortableListControl with gripVertical, drag gesture, and Move up/down actions', () => {
@@ -36,8 +37,9 @@ test('swift: emits WerewolfSortableList delegating to WerewolfSortableListContro
   assert.match(swift, /WerewolfSortableListControl\(/);
   assert.match(iosRuntime, /werewolfIcons\.gripVertical/);
   assert.match(iosRuntime, /DragGesture\(/);
-  assert.match(iosRuntime, /\.accessibilityAction\(named: strings\.moveUp\)/);
-  assert.match(iosRuntime, /\.accessibilityAction\(named: strings\.moveDown\)/);
+  assert.match(iosRuntime, /strings\.moveUp/);
+  assert.match(iosRuntime, /strings\.moveDown/);
+  assert.match(iosRuntime, /WerewolfSortableAccessibilityActions/);
   assert.match(iosRuntime, /\.werewolfHitArea\(\)/);
 });
 

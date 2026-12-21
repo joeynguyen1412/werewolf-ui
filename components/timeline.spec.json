@@ -239,6 +239,11 @@
             "height": {
               "expr": "spacing-sm"
             }
+          },
+          "content": {
+            "padding-top": {
+              "expr": "spacing-xs"
+            }
           }
         },
         "md": {
@@ -285,6 +290,11 @@
             "height": {
               "expr": "spacing-sm + spacing-2xs"
             }
+          },
+          "content": {
+            "padding-top": {
+              "expr": "spacing-sm"
+            }
           }
         },
         "lg": {
@@ -329,6 +339,11 @@
               "expr": "spacing-md"
             },
             "height": {
+              "expr": "spacing-md"
+            }
+          },
+          "content": {
+            "padding-top": {
               "expr": "spacing-md"
             }
           }
@@ -532,9 +547,14 @@
                   "slot": "title"
                 },
                 {
+                  "kind": "spacer",
+                  "flush": true
+                },
+                {
                   "part": "time",
                   "kind": "text",
                   "slot": "time",
+                  "tabular": true,
                   "when": "time"
                 }
               ]
@@ -587,19 +607,19 @@
         "title": "Order history",
         "description": "Dots colored by status. The last event says last: true so its line stops there. The screen reader reads each event as one item: title, time, description, then the status word.",
         "swift": "WerewolfTimeline(label: \"Order history\") {\n    WerewolfTimelineItem(description: AnyView(Text(\"Left at the front desk.\")), status: .success, time: AnyView(Text(\"Oct 24\"))) { Text(\"Delivered\") }\n    WerewolfTimelineItem(description: AnyView(Text(\"Weather on the route.\")), status: .warning, time: AnyView(Text(\"Oct 23\"))) { Text(\"Delivery delayed\") }\n    WerewolfTimelineItem(last: true, time: AnyView(Text(\"Oct 20\"))) { Text(\"Order placed\") }\n}",
-        "kotlin": "WerewolfTimeline(label = \"Order history\") {\n    WerewolfTimelineItem(description = { Text(\"Left at the front desk.\") }, status = WerewolfTimelineItemStatus.Success, time = { Text(\"Oct 24\") }) { Text(\"Delivered\") }\n    WerewolfTimelineItem(description = { Text(\"Weather on the route.\") }, status = WerewolfTimelineItemStatus.Warning, time = { Text(\"Oct 23\") }) { Text(\"Delivery delayed\") }\n    WerewolfTimelineItem(last = true, time = { Text(\"Oct 20\") }) { Text(\"Order placed\") }\n}"
+        "kotlin": "WerewolfTimeline(label = \"Order history\") {\n    WerewolfTimelineItem(description = { WerewolfText(\"Left at the front desk.\") }, status = WerewolfTimelineItemStatus.Success, time = { WerewolfText(\"Oct 24\") }) { WerewolfText(\"Delivered\") }\n    WerewolfTimelineItem(description = { WerewolfText(\"Weather on the route.\") }, status = WerewolfTimelineItemStatus.Warning, time = { WerewolfText(\"Oct 23\") }) { WerewolfText(\"Delivery delayed\") }\n    WerewolfTimelineItem(last = true, time = { WerewolfText(\"Oct 20\") }) { WerewolfText(\"Order placed\") }\n}"
       },
       {
         "title": "Agent run with icons",
         "description": "An icon in a soft status circle, with anything under the description in content.",
-        "swift": "WerewolfTimeline(label: \"Agent run\", size: .lg) {\n    ForEach(steps) { step in\n        WerewolfTimelineItem(\n            content: step.failed ? AnyView(WerewolfButton(variant: .outline, size: .sm, onPress: { retry(step) }) { Text(\"Retry\") }) : nil,\n            icon: AnyView(Image(systemName: step.symbol)),\n            last: step.id == steps.last?.id,\n            status: step.failed ? .danger : .success,\n            time: AnyView(Text(step.duration))\n        ) { Text(step.name) }\n    }\n}",
-        "kotlin": "WerewolfTimeline(label = \"Agent run\", size = WerewolfTimelineSize.Lg) {\n    steps.forEachIndexed { index, step ->\n        WerewolfTimelineItem(\n            content = if (step.failed) ({ WerewolfButton(onPress = { retry(step) }, variant = WerewolfButtonVariant.Outline, size = WerewolfButtonSize.Sm) { Text(\"Retry\") } }) else null,\n            icon = { Icon(step.icon, contentDescription = null) },\n            last = index == steps.lastIndex,\n            status = if (step.failed) WerewolfTimelineItemStatus.Danger else WerewolfTimelineItemStatus.Success,\n            time = { Text(step.duration) },\n        ) { Text(step.name) }\n    }\n}"
+        "swift": "WerewolfTimeline(label: \"Agent run\", size: .lg) {\n    ForEach(steps) { step in\n        WerewolfTimelineItem(\n            content: step.failed ? AnyView(WerewolfButton(size: .sm, variant: .secondary, action: { retry(step) }) { Text(\"Retry\") }) : nil,\n            icon: AnyView(Image(systemName: step.symbol)),\n            last: step.id == steps.last?.id,\n            status: step.failed ? .danger : .success,\n            time: AnyView(Text(step.duration))\n        ) { Text(step.name) }\n    }\n}",
+        "kotlin": "WerewolfTimeline(label = \"Agent run\", size = WerewolfTimelineSize.Lg) {\n    steps.forEachIndexed { index, step ->\n        WerewolfTimelineItem(\n            content = if (step.failed) ({ WerewolfButton(onClick = { retry(step) }, size = WerewolfButtonSize.Sm, variant = WerewolfButtonVariant.Secondary) { WerewolfText(\"Retry\") } }) else null,\n            icon = { Icon(step.icon, contentDescription = null) },\n            last = index == steps.lastIndex,\n            status = if (step.failed) WerewolfTimelineItemStatus.Danger else WerewolfTimelineItemStatus.Success,\n            time = { WerewolfText(step.duration) },\n        ) { WerewolfText(step.name) }\n    }\n}"
       },
       {
         "title": "Translate the status word",
         "description": "The default words are English. statusLabel replaces the word for one event.",
         "swift": "WerewolfTimelineItem(status: .danger, statusLabel: \"thất bại\") { Text(\"Triển khai\") }",
-        "kotlin": "WerewolfTimelineItem(status = WerewolfTimelineItemStatus.Danger, statusLabel = \"thất bại\") { Text(\"Triển khai\") }"
+        "kotlin": "WerewolfTimelineItem(status = WerewolfTimelineItemStatus.Danger, statusLabel = \"thất bại\") { WerewolfText(\"Triển khai\") }"
       }
     ]
   }

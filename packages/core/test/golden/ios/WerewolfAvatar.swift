@@ -68,6 +68,7 @@ public struct WerewolfAvatar<FallbackContent: View>: View {
 
 private struct WerewolfAvatarRendering<FallbackContent: View>: View {
     @Environment(\.werewolfTheme) private var t
+    @Environment(\.werewolfAvatarOverride) private var avatarOverride
     private let motion = WerewolfMotion()
 
     let alt: String
@@ -82,7 +83,9 @@ private struct WerewolfAvatarRendering<FallbackContent: View>: View {
 
     var body: some View {
         ZStack(alignment: .center) {
-            fallback
+            if avatarOverride?.hideText != true {
+                fallback
+            }
             if let icon {
                 icon
                     .applying(iconColor) { $0.foregroundStyle($1) }
@@ -94,10 +97,10 @@ private struct WerewolfAvatarRendering<FallbackContent: View>: View {
                     .animation(imageTransitionTimingFunction.flatMap { easing in imageTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)
             }
         }
-        .applying(rootFontSize) { $0.werewolfFont(.sans, size: $1, weight: rootFontWeight.map(WerewolfFonts.weight(forToken:)) ?? .regular) }
+        .applying((avatarOverride?.fontSize ?? rootFontSize)) { $0.werewolfFont(.sans, size: $1, weight: rootFontWeight.map(WerewolfFonts.weight(forToken:)) ?? .regular) }
         .applying(rootColor) { $0.foregroundStyle($1) }
-        .applying(rootWidth) { $0.frame(width: $1) }
-        .applying(rootHeight) { $0.frame(height: $1) }
+        .applying(avatarOverride?.size ?? rootWidth) { $0.frame(width: $1) }
+        .applying(avatarOverride?.size ?? rootHeight) { $0.frame(height: $1) }
         .background(rootShape.fill(rootBackgroundColor ?? .clear))
         .clipShape(rootShape)
         .accessibilityElement(children: .ignore)

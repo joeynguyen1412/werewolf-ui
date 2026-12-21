@@ -13,7 +13,7 @@ public struct WerewolfListAction {
     public let label: String
     public let tone: WerewolfListActionTone
     public let action: () -> Void
-    public let icon: AnyView
+    public let icon: AnyView?
 
     public init<Icon: View>(
         label: String,
@@ -25,6 +25,17 @@ public struct WerewolfListAction {
         self.tone = tone
         self.action = action
         self.icon = AnyView(icon())
+    }
+
+    public init(
+        label: String,
+        tone: WerewolfListActionTone = .default,
+        action: @escaping () -> Void
+    ) {
+        self.label = label
+        self.tone = tone
+        self.action = action
+        self.icon = nil
     }
 }
 
@@ -211,17 +222,19 @@ private struct WerewolfSwipeTile: View {
             close()
             action.action()
         } label: {
-            VStack(spacing: theme.spacingXs) {
-                action.icon
-                    .frame(width: theme.sizeIconMd, height: theme.sizeIconMd)
-                    .foregroundStyle(danger ? theme.colorIconOnDanger : theme.colorIconOnAccent)
+            VStack(spacing: theme.spacing2xs) {
+                if let icon = action.icon {
+                    icon
+                        .frame(width: theme.sizeIconMd, height: theme.sizeIconMd)
+                        .foregroundStyle(danger ? theme.colorIconOnDanger : theme.colorIconOnAccent)
+                }
                 Text(action.label)
                     .werewolfFont(.sans, size: theme.fontSizeXs, weight: .medium)
                     .foregroundStyle(danger ? theme.colorTextOnDanger : theme.colorTextOnAccent)
                     .lineLimit(1)
             }
             .padding(.horizontal, theme.spacingMd)
-            .frame(minWidth: theme.sizeTargetMin + 2 * theme.spacingMd)
+            .frame(minWidth: theme.sizeTargetMin)
             .frame(maxHeight: .infinity)
             .background(danger ? theme.colorDanger : theme.colorAccent)
             .werewolfOverlay(danger ? theme.colorOverlayPressedOnDanger : theme.colorOverlayPressedOnAccent, in: Rectangle(), active: pressed)
@@ -270,7 +283,7 @@ private struct WerewolfSwipeRow<Content: View>: View {
 
     var body: some View {
         content
-            .background(theme.colorBackgroundSurface)
+            .background(clipShape.fill(theme.colorBackgroundSurface))
             .offset(x: (live ?? resting) * direction)
             .transaction { transaction in
                 if live != nil { transaction.animation = nil }
@@ -408,13 +421,14 @@ private struct WerewolfSwipeCustomActions: ViewModifier {
 }
 
 private struct WerewolfSwipeModifier: ViewModifier {
+    @Environment(\.isEnabled) private var isEnabled
     @Environment(\.werewolfListRegistry) private var registry
     let leading: [WerewolfListAction]
     let trailing: [WerewolfListAction]
 
     @ViewBuilder
     func body(content: Content) -> some View {
-        if leading.isEmpty && trailing.isEmpty {
+        if !isEnabled || (leading.isEmpty && trailing.isEmpty) {
             content
         } else {
             WerewolfSwipeRow(registry: registry, leading: leading, trailing: trailing, content: content)

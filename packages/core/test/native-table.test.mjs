@@ -91,16 +91,17 @@ test('the selection bar is pinned above the bottom inset and the safe area, with
   assert.match(swift, /\.werewolfMeasure\(\$barSize\)/);
   assert.match(swift, /\.padding\(\.bottom, showsBar \? barSize\.height \+ bottomInset \+ /);
   assert.match(kotlin.content, /val bottomInset = LocalWerewolfBottomInset\.current/);
-  assert.match(kotlin.content, /\.windowInsetsPadding\(WindowInsets\.navigationBars\)/);
-  assert.match(kotlin.content, /bottom = bottomInset \+ /);
+  assert.match(kotlin.content, /WindowInsets\.navigationBars\.getBottom\(this\)\.toDp\(\)/);
+  assert.match(kotlin.content, /val effectiveBottomInset = if \(bottomInset > 0\.dp\) bottomInset else navBarBottom/);
+  assert.match(kotlin.content, /bottom = effectiveBottomInset \+ /);
   assert.match(kotlin.content, /\.onSizeChanged \{ barHeight = with\(density\) \{ it\.height\.toDp\(\) \} \}/);
-  assert.match(kotlin.content, /\.padding\(bottom = if \(showsBar\) barHeight \+ bottomInset \+ /);
+  assert.match(kotlin.content, /\.padding\(bottom = if \(showsBar\) barHeight \+ effectiveBottomInset \+ /);
   assert.match(kotlin.content, /align\(Alignment\.BottomCenter\)/);
 });
 
 test('the bar arrives through the runtime, which is instant under reduce motion', () => {
   const { swift, kotlin } = emitted();
-  assert.match(swift, /\.werewolfBarArrival\(selectionMode\)/);
+  assert.match(swift, /\.werewolfBarArrival\(showsBar\)/);
   assert.match(kotlin.content, /WerewolfBarArrival\(shown = showsBar/);
   assert.match(iosRuntime, /public func werewolfBarArrival\(_ shown: Bool\) -> some View/);
   assert.match(iosRuntime, /motion\.animation\(theme\.easeEnter, duration: theme\.durationMedium\)/);

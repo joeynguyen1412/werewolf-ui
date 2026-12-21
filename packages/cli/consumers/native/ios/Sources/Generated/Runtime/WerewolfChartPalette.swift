@@ -31,6 +31,19 @@ public enum WerewolfChartPalette {
         }
     }
 
+    public static func strong(_ theme: WerewolfTokens, index: Int) -> Color {
+        switch ((index % count) + count) % count {
+        case 0: return theme.colorBackgroundChartStrong1
+        case 1: return theme.colorBackgroundChartStrong2
+        case 2: return theme.colorBackgroundChartStrong3
+        case 3: return theme.colorBackgroundChartStrong4
+        case 4: return theme.colorBackgroundChartStrong5
+        case 5: return theme.colorBackgroundChartStrong6
+        case 6: return theme.colorBackgroundChartStrong7
+        default: return theme.colorBackgroundChartStrong8
+        }
+    }
+
     public static func marker(_ theme: WerewolfTokens) -> Color {
         theme.colorBorderChartMarker
     }

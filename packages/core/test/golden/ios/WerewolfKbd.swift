@@ -32,7 +32,7 @@ private struct WerewolfKbdRendering<ChildrenContent: View>: View {
 
     var body: some View {
         HStack(alignment: .center, spacing: groupGap ?? 0) {
-            HStack(alignment: .center) {
+            HStack(alignment: .center, spacing: 0) {
                 children
             }
             .applying(rootFontSize) { $0.werewolfFont(.sans, size: $1, weight: rootFontWeight.map(WerewolfFonts.weight(forToken:)) ?? .regular) }

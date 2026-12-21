@@ -80,64 +80,82 @@ private struct WerewolfDataTrendRendering: View {
                         .accessibilityHidden(true)
                 }
                 Text(label)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .applying(labelFontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular) }
             .applying(labelColor) { $0.foregroundStyle($1) }
             Text(value)
                 .applying(valueFontSize) { $0.werewolfFont(.sans, size: $1, weight: valueFontWeight.map(WerewolfFonts.weight(forToken:)) ?? .regular, lineHeight: valueLineHeight) }
                 .applying(valueColor) { $0.foregroundStyle($1) }
+                .fixedSize(horizontal: false, vertical: true)
                 .monospacedDigit()
-            if trend == .up {
-                HStack(alignment: .center, spacing: contentGap ?? 0) {
-                    werewolfIcons.arrowUp
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: glyphWidth ?? 0, height: glyphHeight ?? 0)
-                        .foregroundStyle(glyphColor ?? .clear)
-                        .accessibilityHidden(true)
-                    Text(change)
+            WerewolfFlowLayout(spacing: t.spacingSm, verticalSpacing: t.spacingXs) {
+                if trend == .up {
+                    HStack(alignment: .center, spacing: contentGap ?? 0) {
+                        werewolfIcons.arrowUp
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: glyphWidth ?? 0, height: glyphHeight ?? 0)
+                            .foregroundStyle(glyphColor ?? .clear)
+                            .accessibilityHidden(true)
+                        Text(change)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .monospacedDigit()
+                    }
+                    .applying(contentFontSize) { $0.werewolfFont(.mono, size: $1, weight: .regular) }
+                    .applying(contentColor) { $0.foregroundStyle($1) }
+                    .applying(contentPaddingInline) { $0.padding(.horizontal, $1) }
+                    .background(contentShape.fill(contentBackgroundColor ?? .clear))
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel([upLabel, change].joined(separator: " "))
                 }
-                .applying(contentFontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular) }
-                .applying(contentColor) { $0.foregroundStyle($1) }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel([upLabel, change].joined(separator: " "))
-            }
-            if trend == .down {
-                HStack(alignment: .center, spacing: contentGap ?? 0) {
-                    werewolfIcons.arrowDown
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: glyphWidth ?? 0, height: glyphHeight ?? 0)
-                        .foregroundStyle(glyphColor ?? .clear)
-                        .accessibilityHidden(true)
-                    Text(change)
+                if trend == .down {
+                    HStack(alignment: .center, spacing: contentGap ?? 0) {
+                        werewolfIcons.arrowDown
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: glyphWidth ?? 0, height: glyphHeight ?? 0)
+                            .foregroundStyle(glyphColor ?? .clear)
+                            .accessibilityHidden(true)
+                        Text(change)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .monospacedDigit()
+                    }
+                    .applying(contentFontSize) { $0.werewolfFont(.mono, size: $1, weight: .regular) }
+                    .applying(contentColor) { $0.foregroundStyle($1) }
+                    .applying(contentPaddingInline) { $0.padding(.horizontal, $1) }
+                    .background(contentShape.fill(contentBackgroundColor ?? .clear))
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel([downLabel, change].joined(separator: " "))
                 }
-                .applying(contentFontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular) }
-                .applying(contentColor) { $0.foregroundStyle($1) }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel([downLabel, change].joined(separator: " "))
-            }
-            if trend == .flat {
-                HStack(alignment: .center, spacing: contentGap ?? 0) {
-                    werewolfIcons.minus
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: glyphWidth ?? 0, height: glyphHeight ?? 0)
-                        .foregroundStyle(glyphColor ?? .clear)
-                        .accessibilityHidden(true)
-                    Text(change)
+                if trend == .flat {
+                    HStack(alignment: .center, spacing: contentGap ?? 0) {
+                        werewolfIcons.minus
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: glyphWidth ?? 0, height: glyphHeight ?? 0)
+                            .foregroundStyle(glyphColor ?? .clear)
+                            .accessibilityHidden(true)
+                        Text(change)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .monospacedDigit()
+                    }
+                    .applying(contentFontSize) { $0.werewolfFont(.mono, size: $1, weight: .regular) }
+                    .applying(contentColor) { $0.foregroundStyle($1) }
+                    .applying(contentPaddingInline) { $0.padding(.horizontal, $1) }
+                    .background(contentShape.fill(contentBackgroundColor ?? .clear))
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel([flatLabel, change].joined(separator: " "))
                 }
-                .applying(contentFontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular) }
-                .applying(contentColor) { $0.foregroundStyle($1) }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel([flatLabel, change].joined(separator: " "))
-            }
-            if !comparison.isEmpty {
-                Text(comparison)
-                    .applying(descriptionFontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular) }
-                    .applying(descriptionColor) { $0.foregroundStyle($1) }
+                if !comparison.isEmpty {
+                    Text(comparison)
+                        .applying(descriptionFontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular) }
+                        .applying(descriptionColor) { $0.foregroundStyle($1) }
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
         }
+        .werewolfFont(.sans, weight: .regular)
     }
 
     private var rootFontFamily: String? {
@@ -195,7 +213,7 @@ private struct WerewolfDataTrendRendering: View {
         switch size {
         // werewolf:size=sm
         case .sm:
-            return t.heading2Weight
+            return t.fontWeightLight
         // werewolf:size=md
         case .md:
             return t.heading1Weight
@@ -220,6 +238,26 @@ private struct WerewolfDataTrendRendering: View {
         }
     }
 
+    private var contentBackgroundColor: Color? {
+        // werewolf:property=content.background-color
+        switch trend {
+        // werewolf:trend=up
+        case .up:
+            return t.colorBackgroundSuccess
+        // werewolf:trend=down
+        case .down:
+            return t.colorBackgroundDanger
+        // werewolf:trend=flat
+        case .flat:
+            return t.colorBackgroundSunken
+        }
+    }
+
+    private var contentBorderRadius: CGFloat? {
+        // werewolf:property=content.border-radius
+        return t.radiusFull
+    }
+
     private var contentColor: Color? {
         // werewolf:property=content.color
         switch trend {
@@ -235,6 +273,11 @@ private struct WerewolfDataTrendRendering: View {
         }
     }
 
+    private var contentFontFamily: String? {
+        // werewolf:property=content.font-family
+        return t.fontFamilyMono
+    }
+
     private var contentFontSize: CGFloat? {
         // werewolf:property=content.font-size
         return t.fontSizeSm
@@ -243,6 +286,11 @@ private struct WerewolfDataTrendRendering: View {
     private var contentGap: CGFloat? {
         // werewolf:property=content.gap
         return t.spacingXs
+    }
+
+    private var contentPaddingInline: CGFloat? {
+        // werewolf:property=content.padding-inline
+        return t.spacingSm
     }
 
     private var glyphColor: Color? {
@@ -262,12 +310,12 @@ private struct WerewolfDataTrendRendering: View {
 
     private var glyphHeight: CGFloat? {
         // werewolf:property=glyph.height
-        return t.sizeIconSm
+        return t.sizeIconMd
     }
 
     private var glyphWidth: CGFloat? {
         // werewolf:property=glyph.width
-        return t.sizeIconSm
+        return t.sizeIconMd
     }
 
     private var descriptionColor: Color? {
@@ -278,6 +326,10 @@ private struct WerewolfDataTrendRendering: View {
     private var descriptionFontSize: CGFloat? {
         // werewolf:property=description.font-size
         return t.fontSizeSm
+    }
+
+    private var contentShape: some InsettableShape {
+        Capsule()
     }
 }
 

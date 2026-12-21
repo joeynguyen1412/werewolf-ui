@@ -329,7 +329,8 @@
         {
           "part": "icon",
           "kind": "slot",
-          "slot": "icon"
+          "slot": "icon",
+          "accessibilityHidden": true
         },
         {
           "kind": "text",
@@ -355,12 +356,12 @@
       {
         "title": "Status",
         "swift": "WerewolfBadge(variant: .success, dot: true) { Text(\"Ready\") }",
-        "kotlin": "WerewolfBadge(variant = WerewolfBadgeVariant.Success, dot = true) { Text(\"Ready\") }"
+        "kotlin": "WerewolfBadge(variant = WerewolfBadgeVariant.Success, dot = true) { WerewolfText(\"Ready\") }"
       },
       {
         "title": "Small",
         "swift": "WerewolfBadge(size: .sm) { Text(\"New\") }",
-        "kotlin": "WerewolfBadge(size = WerewolfBadgeSize.Sm) { Text(\"New\") }"
+        "kotlin": "WerewolfBadge(size = WerewolfBadgeSize.Sm) { WerewolfText(\"New\") }"
       },
       {
         "title": "Dot only",

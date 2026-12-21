@@ -135,6 +135,7 @@ public struct WerewolfPlot: View {
                 summary: WerewolfChartModel.summary(label: label, type: .line, seriesCount: layout.visible.count, rowCount: rows.count, strings: strings),
                 readout: readoutText,
                 rowCount: rows.count,
+                interactive: interactive,
                 descriptor: descriptor(layout),
                 inspected: $inspected
             ))
@@ -312,6 +313,7 @@ public struct WerewolfChartStyle {
     public let readoutEasing: WerewolfEasing
     public let pendingDuration: Double
     public let pendingEasing: WerewolfEasing
+    public let invalidColor: Color
 
     public init(
         rootFontSize: CGFloat,
@@ -336,7 +338,8 @@ public struct WerewolfChartStyle {
         readoutDuration: Double = 0,
         readoutEasing: WerewolfEasing = WerewolfTokens.light.easeEnter,
         pendingDuration: Double = 0,
-        pendingEasing: WerewolfEasing = WerewolfTokens.light.easeStandard
+        pendingEasing: WerewolfEasing = WerewolfTokens.light.easeStandard,
+        invalidColor: Color = WerewolfTokens.light.colorTextDanger
     ) {
         self.rootFontSize = rootFontSize
         self.rootColor = rootColor
@@ -361,6 +364,7 @@ public struct WerewolfChartStyle {
         self.readoutEasing = readoutEasing
         self.pendingDuration = pendingDuration
         self.pendingEasing = pendingEasing
+        self.invalidColor = invalidColor
     }
 
     public static func resolve(
@@ -393,7 +397,8 @@ public struct WerewolfChartStyle {
             readoutDuration: theme.durationFast,
             readoutEasing: theme.easeEnter,
             pendingDuration: theme.durationMedium,
-            pendingEasing: theme.easeStandard
+            pendingEasing: theme.easeStandard,
+            invalidColor: theme.colorTextDanger
         )
     }
 }
@@ -428,21 +433,22 @@ public struct WerewolfChartKey: View {
     public var body: some View {
         let color = isOther ? theme.colorBackgroundGray : WerewolfChartPalette.fill(theme, index: paletteIndex)
         let muted = theme.colorTextTertiary
-        if type == .line || type == .sparkline {
+        if type == .line || type == .area || type == .sparkline {
             Canvas { context, size in
                 let y = size.height / 2
                 var stroke = Path()
                 stroke.move(to: CGPoint(x: 0, y: y))
                 stroke.addLine(to: CGPoint(x: size.width, y: y))
                 let dash = (WerewolfChartGeometry.seriesDash(index: paletteIndex, comparison: comparison, distinguish: distinguish) ?? []).map { CGFloat($0) }
-                context.stroke(stroke, with: .color(hidden ? muted : color), style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: hidden ? [2, 2] : dash))
+                let activeDash = hidden ? [CGFloat(2), CGFloat(2)] : dash
+                context.stroke(stroke, with: .color(hidden ? muted : color), style: StrokeStyle(lineWidth: 2, lineCap: activeDash.isEmpty ? .round : .butt, dash: activeDash))
             }
             .frame(width: 16, height: 10)
             .accessibilityHidden(true)
         } else if type == .composition || type == .donut {
             Circle()
                 .fill(hidden ? Color.clear : color)
-                .overlay(Circle().stroke(hidden ? muted : Color.clear, lineWidth: 1.5))
+                .overlay(Circle().stroke(hidden ? muted : (isOther ? theme.colorBorder : Color.clear), lineWidth: hidden ? 1.5 : 1))
                 .frame(width: 8, height: 8)
                 .accessibilityHidden(true)
         } else {
@@ -613,7 +619,7 @@ public struct WerewolfChartPlotView: View {
 
     private func resolvedHeight() -> CGFloat {
         if type == .composition {
-            return CGFloat(12 + WerewolfChartGeometry.activeGrowth * 2)
+            return CGFloat(14 + WerewolfChartGeometry.activeGrowth * 2)
         }
         return height
     }
@@ -640,18 +646,22 @@ public struct WerewolfChartPlotView: View {
             .modifier(WerewolfChartAccessibilityModifier(
                 label: label,
                 summary: WerewolfChartModel.summary(label: label, type: type, seriesCount: plan.visibleIndices.count, rowCount: rows.count, strings: strings),
-                readout: cartesianReadoutText(rows: rows, series: series),
+                readout: pending ? labels.loading : cartesianReadoutText(rows: rows, series: series),
                 rowCount: rows.count,
+                interactive: effectiveInteractive,
                 descriptor: cartesianDescriptor(rows: rows, series: series, plan: plan),
                 inspected: $inspected
             ))
-            .accessibilityValue(pending ? labels.loading : (cartesianReadoutText(rows: rows, series: series) ?? WerewolfChartModel.summary(label: label, type: type, seriesCount: plan.visibleIndices.count, rowCount: rows.count, strings: strings)))
         }
         .frame(height: resolvedHeight())
     }
 
     private func partsBody(items: [WerewolfChartItem]) -> some View {
-        GeometryReader { proxy in
+        let summary = WerewolfChartModel.summary(label: label, type: type, seriesCount: items.count, rowCount: items.count, strings: strings)
+        let partReadout = inspected != nil
+            ? WerewolfChartFormatting.partReadout(items: items, inspected: inspected, labels: labels, locale: locale, formatValue: formatValue).spoken()
+            : nil
+        return GeometryReader { proxy in
             let width = Double(proxy.size.width)
             let h = Double(proxy.size.height)
             let shares = WerewolfChartGeometry.normalizedShares(items.map { $0.value }).map { $0 ?? 0 }
@@ -665,7 +675,7 @@ public struct WerewolfChartPlotView: View {
             .modifier(WerewolfPartTapModifier(enabled: interactive) { point in
                 if type == .composition {
                     let x = direction == .rightToLeft ? width - Double(point.x) : Double(point.x)
-                    let segments = WerewolfChartGeometry.compositionSegments(shares: shares, width: width, inset: WerewolfChartGeometry.barGap)
+                    let segments = WerewolfChartGeometry.compositionSegments(shares: shares, width: width, inset: 0)
                     if let hit = segments.first(where: { x >= $0.x && x <= $0.x + $0.width }) {
                         inspected = inspected == hit.row ? nil : hit.row
                     } else {
@@ -692,7 +702,15 @@ public struct WerewolfChartPlotView: View {
                     }
                 }
             })
-            .accessibilityHidden(true)
+            .modifier(WerewolfChartAccessibilityModifier(
+                label: label,
+                summary: summary,
+                readout: pending ? labels.loading : partReadout,
+                rowCount: items.count,
+                interactive: interactive,
+                descriptor: nil,
+                inspected: $inspected
+            ))
         }
         .frame(height: resolvedHeight())
     }
@@ -744,7 +762,7 @@ public struct WerewolfChartPlotView: View {
         }
         let categoryBand = g.categoryGutter(width: width)
         let intervals = horizontal
-            ? g.tickIntervals(length: width - (axesOn ? 12 : 5) - (axesOn ? categoryBand : 5), spacing: 80)
+            ? g.tickIntervals(length: width - (axesOn ? 20 : 5) - (axesOn ? categoryBand : 5), spacing: 80)
             : g.tickIntervals(length: bare.bottom - bare.top, spacing: 48)
         let derived = g.valueDomain(flatValues, includeZero: type == .bar || type == .area)
         let resolvedDomain = domain ?? (percentage ? WerewolfChartSpan(from: 0, to: 100) : (axesOn ? g.niceDomain(derived, intervals: intervals) : derived))
@@ -827,7 +845,8 @@ public struct WerewolfChartPlotView: View {
             let axisLength = plan.horizontal ? (frame.bottom - frame.top) : (frame.right - frame.left)
             let capacity = dynamicTypeSize.isAccessibilitySize ? 2 : WerewolfChartGeometry.labelCapacity(length: axisLength, horizontal: plan.horizontal)
             for index in WerewolfChartGeometry.shownLabels(count: rows.count, capacity: capacity) {
-                let labelText = WerewolfChartFormatting.formatRowX(rows[index], xScale: xScale, formatX: formatX, locale: locale)
+                let rawLabel = WerewolfChartFormatting.formatRowX(rows[index], xScale: xScale, formatX: formatX, locale: locale)
+                let labelText = rawLabel.count > 12 ? "\(rawLabel.prefix(11))\u{2026}" : rawLabel
                 let text = Text(labelText).font(tickFont).monospacedDigit().foregroundColor(style.plotAxisColor)
                 if plan.horizontal {
                     context.draw(text, at: CGPoint(x: mx(frame.left - 6), y: my(plan.positions[index])), anchor: mirrored ? .leading : .trailing)
@@ -845,18 +864,17 @@ public struct WerewolfChartPlotView: View {
                     context.draw(text, at: CGPoint(x: mx(plan.positions[index]), y: my(frame.bottom + 8)), anchor: anchor)
                 }
             }
-            if plan.domain.from < 0 && plan.domain.to > 0 {
-                let zero = vPos(0)
-                var zeroLine = Path()
-                if plan.horizontal {
-                    zeroLine.move(to: CGPoint(x: mx(zero), y: my(frame.top)))
-                    zeroLine.addLine(to: CGPoint(x: mx(zero), y: my(frame.bottom)))
-                } else {
-                    zeroLine.move(to: CGPoint(x: mx(frame.left), y: my(zero)))
-                    zeroLine.addLine(to: CGPoint(x: mx(frame.right), y: my(zero)))
-                }
-                context.stroke(zeroLine, with: .color(theme.colorBorderStrong), lineWidth: 1)
+            let baseVal = (plan.domain.from <= 0 && plan.domain.to >= 0) ? 0.0 : plan.domain.from
+            let base = vPos(baseVal)
+            var baseLine = Path()
+            if plan.horizontal {
+                baseLine.move(to: CGPoint(x: mx(base), y: my(frame.top)))
+                baseLine.addLine(to: CGPoint(x: mx(base), y: my(frame.bottom)))
+            } else {
+                baseLine.move(to: CGPoint(x: mx(frame.left), y: my(base)))
+                baseLine.addLine(to: CGPoint(x: mx(frame.right), y: my(base)))
             }
+            context.stroke(baseLine, with: .color(theme.colorBorderStrong), lineWidth: 1)
         }
 
         var plot = context
@@ -870,7 +888,14 @@ public struct WerewolfChartPlotView: View {
 
         if type == .bar {
             let grouped = layout == .grouped
-            let step = (plan.horizontal ? (frame.bottom - frame.top) : (frame.right - frame.left)) / Double(max(1, rows.count))
+            let uniformStep = (plan.horizontal ? (frame.bottom - frame.top) : (frame.right - frame.left)) / Double(max(1, rows.count))
+            let step: Double
+            if xScale != .category && plan.positions.count > 1 {
+                let gaps = zip(plan.positions, plan.positions.dropFirst()).map { abs($1 - $0) }.filter { $0 > 0 }
+                step = gaps.min() ?? uniformStep
+            } else {
+                step = uniformStep
+            }
             let band = WerewolfChartGeometry.barBand(step: step, count: plan.visibleIndices.count, grouped: grouped)
             let breadthInfo = WerewolfChartGeometry.barBreadth(band: band, count: plan.visibleIndices.count, grouped: grouped)
             for (slot, seriesIndex) in plan.visibleIndices.enumerated() {
@@ -909,6 +934,7 @@ public struct WerewolfChartPlotView: View {
                 let item = series[seriesIndex]
                 let color = WerewolfChartPalette.fill(theme, index: seriesIndex)
                 let soft = WerewolfChartPalette.soft(theme, index: seriesIndex)
+                let strong = WerewolfChartPalette.strong(theme, index: seriesIndex)
                 let topPoints = rows.indices.map { row -> WerewolfChartPoint? in
                     guard let seg = plan.stacks[row][slot] else { return nil }
                     return WerewolfChartPoint(x: plan.positions[row], y: vPos(seg.end))
@@ -917,7 +943,7 @@ public struct WerewolfChartPlotView: View {
                     guard let seg = plan.stacks[row][slot] else { return nil }
                     return WerewolfChartPoint(x: plan.positions[row], y: vPos(seg.start))
                 }
-                if type == .area {
+                if (type == .area || type == .sparkline) && !item.comparison {
                     var run: [Int] = []
                     func flushArea() {
                         guard !run.isEmpty else { return }
@@ -936,7 +962,7 @@ public struct WerewolfChartPlotView: View {
                                 }
                             }
                             areaPath.closeSubpath()
-                            if distinguish {
+                            if distinguish && type == .area {
                                 plot.fill(areaPath, with: .color(soft))
                                 var layer = plot
                                 layer.clip(to: areaPath)
@@ -947,7 +973,8 @@ public struct WerewolfChartPlotView: View {
                                     layer.stroke(sp, with: .color(color), lineWidth: CGFloat(stripe.width))
                                 }
                             } else {
-                                let gradient = Gradient(colors: [soft, soft.opacity(0)])
+                                // Solid stops only (no color alpha), fading from the strong series tint into the surface.
+                                let gradient = Gradient(colors: [strong, theme.colorBackgroundSurface])
                                 plot.fill(areaPath, with: .linearGradient(gradient, startPoint: CGPoint(x: 0, y: CGFloat(frame.top)), endPoint: CGPoint(x: 0, y: CGFloat(frame.bottom))))
                             }
                         }
@@ -959,12 +986,16 @@ public struct WerewolfChartPlotView: View {
                     flushArea()
                 }
                 let dash = (WerewolfChartGeometry.seriesDash(index: seriesIndex, comparison: item.comparison, distinguish: distinguish) ?? []).map { CGFloat($0) }
-                for segment in WerewolfChartGeometry.lineSegments(topPoints) {
+                let segments = WerewolfChartGeometry.lineSegments(topPoints)
+                for segment in segments {
                     let outline = path(from: WerewolfChartGeometry.smoothPath(segment), width: width)
                     plot.stroke(outline, with: .color(color), style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round, dash: dash))
                     if segment.count == 1 {
                         drawMarker(&plot, at: CGPoint(x: mx(segment[0].x), y: my(segment[0].y)), fill: color)
                     }
+                }
+                if type == .sparkline, let lastPoint = segments.last?.last {
+                    drawMarker(&plot, at: CGPoint(x: mx(lastPoint.x), y: my(lastPoint.y)), fill: color)
                 }
             }
         }
@@ -996,7 +1027,7 @@ public struct WerewolfChartPlotView: View {
     private func drawComposition(_ context: inout GraphicsContext, size: CGSize, items: [WerewolfChartItem], shares: [Double]) {
         let width = Double(size.width)
         let mirrored = direction == .rightToLeft
-        let segments = WerewolfChartGeometry.compositionSegments(shares: shares, width: width, inset: WerewolfChartGeometry.barGap)
+        let segments = WerewolfChartGeometry.compositionSegments(shares: shares, width: width, inset: 0)
         let coloredCount = items.filter { $0.role != .other }.count
         let distinguish = coloredCount > 4 || differentiateWithoutColor
         var paletteSlot = 0
@@ -1009,14 +1040,24 @@ public struct WerewolfChartPlotView: View {
         for seg in segments {
             let isInspected = inspected == seg.row
             let barTop = isInspected ? 0.0 : WerewolfChartGeometry.activeGrowth
-            let barHeight = isInspected ? (12.0 + WerewolfChartGeometry.activeGrowth * 2) : 12.0
+            let barHeight = isInspected ? (14.0 + WerewolfChartGeometry.activeGrowth * 2) : 14.0
             let rx = mirrored ? width - (seg.x + seg.width) : seg.x
             let rect = CGRect(x: rx, y: barTop, width: seg.width, height: barHeight)
             let pIdx = paletteIndices[seg.row]
             let fillColor = pIdx == -1 ? theme.colorBackgroundGray : WerewolfChartPalette.fill(theme, index: pIdx)
-            let p = Path(roundedRect: rect, cornerRadius: min(theme.radiusInner, min(rect.width, rect.height) / 2))
+            let p = Path(roundedRect: rect, cornerRadius: min(rect.width, rect.height) / 2)
             context.fill(p, with: .color(fillColor))
-            if distinguish && pIdx >= 0 {
+            if pIdx == -1 {
+                var layer = context
+                layer.clip(to: p)
+                for stripe in WerewolfChartGeometry.patternLines(left: Double(rect.minX), top: Double(rect.minY), right: Double(rect.maxX), bottom: Double(rect.maxY), index: 0) {
+                    var sp = Path()
+                    sp.move(to: CGPoint(x: stripe.x1, y: stripe.y1))
+                    sp.addLine(to: CGPoint(x: stripe.x2, y: stripe.y2))
+                    layer.stroke(sp, with: .color(theme.colorBorder), lineWidth: CGFloat(stripe.width))
+                }
+                context.stroke(p, with: .color(theme.colorBorder), lineWidth: 1)
+            } else if distinguish {
                 var layer = context
                 layer.clip(to: p)
                 for stripe in WerewolfChartGeometry.patternLines(left: Double(rect.minX), top: Double(rect.minY), right: Double(rect.maxX), bottom: Double(rect.maxY), index: pIdx) {
@@ -1073,7 +1114,17 @@ public struct WerewolfChartPlotView: View {
             let pIdx = paletteIndices[sector.row]
             let fillColor = pIdx == -1 ? theme.colorBackgroundGray : WerewolfChartPalette.fill(theme, index: pIdx)
             context.fill(p, with: .color(fillColor))
-            if distinguish && pIdx >= 0 {
+            if pIdx == -1 {
+                var layer = context
+                layer.clip(to: p)
+                for stripe in WerewolfChartGeometry.patternLines(left: cx - outer, top: cy - outer, right: cx + outer, bottom: cy + outer, index: 0) {
+                    var sp = Path()
+                    sp.move(to: CGPoint(x: stripe.x1, y: stripe.y1))
+                    sp.addLine(to: CGPoint(x: stripe.x2, y: stripe.y2))
+                    layer.stroke(sp, with: .color(theme.colorBorder), lineWidth: CGFloat(stripe.width))
+                }
+                context.stroke(p, with: .color(theme.colorBorder), lineWidth: 1)
+            } else if distinguish {
                 var layer = context
                 layer.clip(to: p)
                 for stripe in WerewolfChartGeometry.patternLines(left: cx - outer, top: cy - outer, right: cx + outer, bottom: cy + outer, index: pIdx) {
@@ -1089,10 +1140,16 @@ public struct WerewolfChartPlotView: View {
         let compactTotal = WerewolfChartFormat.compact(total, locale: locale)
         let shownTotal = Double(formattedTotal.count * 12) <= dl.inner * 1.6 ? formattedTotal : (Double(compactTotal.count * 12) <= dl.inner * 1.6 ? compactTotal : "")
         if !shownTotal.isEmpty {
-            let totalFont = fonts.font(.sans, size: theme.fontSizeLg, weight: .semibold, theme: theme, dynamicTypeSize: dynamicTypeSize)
+            let totalFont = fonts.font(.sans, size: theme.fontSizeLg, weight: .medium, theme: theme, dynamicTypeSize: dynamicTypeSize)
             let subFont = fonts.font(.sans, size: style.plotAxisFontSize, weight: .regular, theme: theme, dynamicTypeSize: dynamicTypeSize)
-            context.draw(Text(shownTotal).font(totalFont).monospacedDigit().foregroundColor(style.rootColor), at: CGPoint(x: cx, y: cy - 6), anchor: .center)
-            context.draw(Text(labels.total).font(subFont).foregroundColor(style.plotAxisColor), at: CGPoint(x: cx, y: cy + 12), anchor: .center)
+            let totalResolved = context.resolve(Text(shownTotal).font(totalFont).monospacedDigit().foregroundColor(style.rootColor))
+            let subResolved = context.resolve(Text(labels.total).font(subFont).foregroundColor(style.plotAxisColor))
+            let totalHeight = totalResolved.measure(in: size).height
+            let subHeight = subResolved.measure(in: size).height
+            let gap = Double(theme.spacing2xs)
+            let blockTop = cy - (Double(totalHeight + subHeight) + gap) / 2
+            context.draw(totalResolved, at: CGPoint(x: cx, y: blockTop + Double(totalHeight) / 2), anchor: .center)
+            context.draw(subResolved, at: CGPoint(x: cx, y: blockTop + Double(totalHeight) + gap + Double(subHeight) / 2), anchor: .center)
         }
     }
 
@@ -1215,13 +1272,15 @@ public struct WerewolfChartLegendItem: View {
     }
 
     public var body: some View {
-        let labelColor = hidden ? t.colorTextTertiary : style.legendLabelColor
+        let labelColor = hidden ? t.colorTextTertiary : (onToggle != nil ? t.colorTextSecondary : style.legendLabelColor)
         let row = HStack(spacing: style.legendItemGap) {
             WerewolfChartKey(type: type, paletteIndex: paletteIndex, comparison: comparison, distinguish: distinguish, hidden: hidden, isOther: isOther)
             Text(label)
                 .werewolfFont(.sans, size: style.legendLabelFontSize, weight: .regular)
                 .foregroundStyle(labelColor)
+                .strikethrough(hidden)
                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+                .fixedSize(horizontal: false, vertical: true)
             if let valueText {
                 Spacer(minLength: style.legendItemGap)
                 Text(valueText)
@@ -1238,7 +1297,9 @@ public struct WerewolfChartLegendItem: View {
         }
         if let onToggle {
             Button(action: onToggle) {
-                row.frame(maxWidth: dynamicTypeSize.isAccessibilitySize ? .infinity : nil, minHeight: style.legendItemMinHeight, alignment: .leading)
+                row
+                    .padding(.horizontal, t.spacingSm)
+                    .frame(maxWidth: dynamicTypeSize.isAccessibilitySize ? .infinity : nil, minHeight: style.legendItemMinHeight, alignment: .leading)
             }
             .buttonStyle(WerewolfChartLegendButtonStyle(overlay: t.colorOverlayPressed, radius: style.legendItemRadius))
             .werewolfHitArea()

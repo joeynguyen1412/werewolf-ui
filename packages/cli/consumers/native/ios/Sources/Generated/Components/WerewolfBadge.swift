@@ -88,10 +88,13 @@ private struct WerewolfBadgeRendering<LabelContent: View>: View {
                 .fill(dotBackgroundColor ?? .clear)
                 .applying(dotWidth) { $0.frame(width: $1) }
                 .applying(dotHeight) { $0.frame(height: $1) }
+                .applying(dotBoxShadow) { $0.applyingShadows($1) }
                 .applying(ring ? ringPadding : nil) { $0.padding($1) }
                 .background(ringShape.fill((ring ? ringBackgroundColor : nil) ?? .clear))
                 .accessibilityElement()
                 .accessibilityLabel(accessibilityLabel)
+                .accessibilityHidden(accessibilityLabel.isEmpty)
+                .accessibilityAddTraits(.isImage)
         } else {
             HStack(alignment: .center, spacing: rootGap ?? 0) {
                 if dot {
@@ -106,6 +109,7 @@ private struct WerewolfBadgeRendering<LabelContent: View>: View {
                         .applying(iconColor) { $0.foregroundStyle($1) }
                         .applying(iconWidth) { $0.font(.system(size: $1)).frame(width: $1) }
                         .applying(iconHeight) { $0.frame(height: $1) }
+                        .accessibilityHidden(true)
                 }
                 label
             }

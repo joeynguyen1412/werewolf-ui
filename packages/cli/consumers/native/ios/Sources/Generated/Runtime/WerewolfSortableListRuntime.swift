@@ -20,14 +20,6 @@ public enum WerewolfSortableListStyleSize {
     case md
 }
 
-private extension View {
-    func werewolfSortableShadow(_ layers: [WerewolfShadowLayer]) -> some View {
-        layers.reduce(AnyView(self)) { view, layer in
-            AnyView(view.shadow(color: layer.color, radius: layer.blur / 2, x: layer.x, y: layer.y))
-        }
-    }
-}
-
 private func resolveSortableOrder(saved: [String], present: [String]) -> [String] {
     let known = Set(present)
     let kept = saved.filter { known.contains($0) }
@@ -147,7 +139,7 @@ struct WerewolfSortableListControl: View {
             ForEach(Array(orderedItems.enumerated()), id: \.element.value) { index, item in
                 let itemDisabled = disabled || item.disabled
                 let isDragging = drag?.value == item.value
-                let shape = RoundedRectangle(cornerRadius: t.radiusContainer, style: .continuous)
+                let shape = WerewolfRoundedRectangle(cornerRadius: t.radiusContainer, theme: t)
 
                 HStack(spacing: rowGap) {
                     werewolfIcons.gripVertical
@@ -160,6 +152,8 @@ struct WerewolfSortableListControl: View {
                                 : (isDragging ? t.colorIconPrimary : t.colorIconSecondary)
                         )
                         .werewolfHitArea()
+                        .padding(.vertical, -max(0, t.sizeTargetMin - t.spacingXl) / 2)
+                        .padding(.horizontal, -max(0, t.sizeTargetMin - t.spacingXl) / 2)
                         .gesture(
                             // Measured in the list's own space: the row moves under the finger, so its local space
                             // would shift with every frame and the drag would feed back on itself.
@@ -175,20 +169,22 @@ struct WerewolfSortableListControl: View {
                         )
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel(strings.format(strings.moveItem, ["label": item.label]))
-                        .accessibilityAddTraits(.isButton)
+                        .accessibilityAddTraits(itemDisabled ? [] : .isButton)
                         .accessibilityValue(strings.format(strings.positionOf, ["index": "\(index + 1)", "total": "\(orderedItems.count)"]))
-                        .accessibilityAction(named: strings.moveUp) {
-                            guard !itemDisabled, index > 0 else { return }
-                            moveItem(from: index, to: index - 1)
-                        }
-                        .accessibilityAction(named: strings.moveDown) {
-                            guard !itemDisabled, index < orderedItems.count - 1 else { return }
-                            moveItem(from: index, to: index + 1)
-                        }
+                        .modifier(WerewolfSortableAccessibilityActions(
+                            enabled: !itemDisabled,
+                            canMoveUp: index > 0,
+                            canMoveDown: index < orderedItems.count - 1,
+                            moveUpLabel: strings.moveUp,
+                            moveDownLabel: strings.moveDown,
+                            onMoveUp: { moveItem(from: index, to: index - 1) },
+                            onMoveDown: { moveItem(from: index, to: index + 1) }
+                        ))
 
                     Text(item.label)
                         .werewolfFont(.sans, size: t.fontSizeSm, weight: WerewolfFonts.weight(forToken: t.fontWeightRegular))
                         .foregroundStyle(t.colorTextPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .padding(.horizontal, rowHorizontalPadding)
@@ -196,8 +192,8 @@ struct WerewolfSortableListControl: View {
                 .frame(minHeight: rowMinHeight)
                 .werewolfInsetShadow(isDragging ? t.shadowMed : t.shadowPanel, in: shape, edge: t.borderWidth)
                 .background(isDragging ? t.colorBackgroundRaised : t.colorBackgroundSurface, in: shape)
-                .overlay(shape.stroke(isDragging ? t.colorBorder : Color.clear, lineWidth: t.borderWidth))
-                .werewolfSortableShadow(isDragging ? t.shadowMed : t.shadowPanel)
+                .werewolfRing(isDragging ? t.colorBorder : nil, width: t.borderWidth, in: shape)
+                .werewolfOuterShadows(isDragging ? t.shadowMed : t.shadowPanel)
                 .background(
                     GeometryReader { proxy in
                         Color.clear.preference(key: WerewolfSortableRowHeightsKey.self, value: [item.value: proxy.size.height])
@@ -275,5 +271,31 @@ struct WerewolfSortableListControl: View {
         let next = moveSortableValue(currentOrder, from: from, to: to)
         if value == nil { internalOrder = next }
         onValueChange?(next)
+    }
+}
+
+private struct WerewolfSortableAccessibilityActions: ViewModifier {
+    let enabled: Bool
+    let canMoveUp: Bool
+    let canMoveDown: Bool
+    let moveUpLabel: String
+    let moveDownLabel: String
+    let onMoveUp: () -> Void
+    let onMoveDown: () -> Void
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        let withUp = Group {
+            if enabled && canMoveUp {
+                content.accessibilityAction(named: moveUpLabel, onMoveUp)
+            } else {
+                content
+            }
+        }
+        if enabled && canMoveDown {
+            withUp.accessibilityAction(named: moveDownLabel, onMoveDown)
+        } else {
+            withUp
+        }
     }
 }

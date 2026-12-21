@@ -27,6 +27,7 @@ fun Modifier.werewolfChartSemantics(
     rowCount: Int,
     inspected: Int?,
     onInspect: (Int?) -> Unit,
+    interactive: Boolean = true,
     nextLabel: String = WerewolfStrings().chartNextRow,
     previousLabel: String = WerewolfStrings().chartPreviousRow,
     firstLabel: String = WerewolfStrings().chartFirstRow,
@@ -36,7 +37,7 @@ fun Modifier.werewolfChartSemantics(
     contentDescription = label
     stateDescription = readout ?: summary
     liveRegion = LiveRegionMode.Polite
-    if (rowCount > 0) {
+    if (interactive && rowCount > 0) {
         val last = rowCount - 1
         progressBarRangeInfo = ProgressBarRangeInfo(current = (inspected ?: 0).toFloat(), range = 0f..last.toFloat(), steps = max(0, rowCount - 2))
         setProgress { target ->

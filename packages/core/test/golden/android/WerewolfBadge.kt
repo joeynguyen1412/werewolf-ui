@@ -16,8 +16,11 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.hideFromAccessibility
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -336,7 +339,8 @@ fun WerewolfBadge(
                 Box(
                     modifier = Modifier
                         .width(iconWidth)
-                        .height(iconHeight),
+                        .height(iconHeight)
+                        .clearAndSetSemantics {},
                     contentAlignment = Alignment.Center,
                 ) {
                     CompositionLocalProvider(LocalWerewolfContentColor provides iconColor) {
@@ -439,10 +443,15 @@ fun WerewolfBadge(
     val ringShape = CircleShape
     Box(
         modifier = modifier
-            .clearAndSetSemantics { contentDescription = accessibilityLabel }
+            .clearAndSetSemantics {
+                if (accessibilityLabel.isEmpty()) hideFromAccessibility() else {
+                    role = Role.Image
+                    contentDescription = accessibilityLabel
+                }
+            }
             .background(if (ring) ringBackgroundColor else Color.Transparent, ringShape)
             .padding(if (ring) ringPadding else 0.dp),
     ) {
-        Box(modifier = Modifier.width(dotWidth).height(dotHeight).background(dotBackgroundColor, dotShape))
+        Box(modifier = Modifier.width(dotWidth).height(dotHeight).werewolfShadow(dotBoxShadow, dotShape).background(dotBackgroundColor, dotShape))
     }
 }

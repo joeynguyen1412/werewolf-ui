@@ -13,12 +13,12 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfContentColor
 import dev.werewolfui.runtime.LocalWerewolfFonts
+import dev.werewolfui.runtime.LocalWerewolfTextStyle
 import dev.werewolfui.runtime.WerewolfFontRole
 import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFontWeight
@@ -78,7 +78,7 @@ fun WerewolfStaticBox(
         ) {
             BasicText(
                 text = label,
-                style = TextStyle(
+                style = LocalWerewolfTextStyle.current.copy(
                     color = LocalWerewolfContentColor.current,
                     fontFamily = LocalWerewolfFonts.current.resolve(
                         when (labelFontFamily) {

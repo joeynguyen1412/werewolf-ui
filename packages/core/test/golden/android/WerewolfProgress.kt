@@ -231,7 +231,7 @@ fun WerewolfProgress(
                                 BasicText(
                                     text = WerewolfMeterText.percent(progressFraction),
                                     modifier = Modifier.semantics { hideFromAccessibility() },
-                                    style = TextStyle(
+                                    style = LocalWerewolfTextStyle.current.copy(
                                         fontFeatureSettings = "tnum",
                                         color = valueColor,
                                         fontFamily = LocalWerewolfFonts.current.resolve(
@@ -287,7 +287,7 @@ fun WerewolfProgress(
                         BasicText(
                             text = WerewolfMeterText.percent(progressFraction),
                             modifier = Modifier.semantics { hideFromAccessibility() },
-                            style = TextStyle(
+                            style = LocalWerewolfTextStyle.current.copy(
                                 fontFeatureSettings = "tnum",
                                 color = valueColor,
                                 fontFamily = LocalWerewolfFonts.current.resolve(
@@ -324,7 +324,7 @@ fun WerewolfProgress(
                         BasicText(
                             text = WerewolfMeterText.percent(progressFraction),
                             modifier = Modifier.semantics { hideFromAccessibility() },
-                            style = TextStyle(
+                            style = LocalWerewolfTextStyle.current.copy(
                                 fontFeatureSettings = "tnum",
                                 color = valueColor,
                                 fontFamily = LocalWerewolfFonts.current.resolve(

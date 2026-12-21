@@ -33,9 +33,9 @@ fun Modifier.werewolfPending(pending: Boolean, label: String): Modifier {
     return this
         .graphicsLayer { this.alpha = alpha }
         .semantics {
-            // Only a pending row says so; an empty description would wipe the row's own state, such as selected.
+            // Only a pending table says so; attaching a polite live region only while pending avoids announcing normal row updates.
             if (pending) stateDescription = label
-            liveRegion = LiveRegionMode.Polite
+            if (pending) liveRegion = LiveRegionMode.Polite
         }
 }
 
@@ -43,13 +43,15 @@ fun Modifier.werewolfPending(pending: Boolean, label: String): Modifier {
 fun WerewolfBarArrival(shown: Boolean, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     val theme = LocalWerewolf.current
     val reduced = rememberReduceMotion()
-    val spec = tween<Float>(durationMillis = theme.durationMediumMs, easing = theme.easeEnter.toCubicBezierEasing())
-    val slide = tween<IntOffset>(durationMillis = theme.durationMediumMs, easing = theme.easeEnter.toCubicBezierEasing())
+    val enterSpec = tween<Float>(durationMillis = theme.durationMediumMs, easing = theme.easeEnter.toCubicBezierEasing())
+    val enterSlide = tween<IntOffset>(durationMillis = theme.durationMediumMs, easing = theme.easeEnter.toCubicBezierEasing())
+    val exitSpec = rememberWerewolfExitSpec<Float>(reduced, theme.durationMediumMs)
+    val exitSlide = rememberWerewolfExitSpec<IntOffset>(reduced, theme.durationMediumMs)
     AnimatedVisibility(
         visible = shown,
         modifier = modifier,
-        enter = if (reduced) EnterTransition.None else fadeIn(spec) + slideInVertically(slide) { it },
-        exit = if (reduced) ExitTransition.None else fadeOut(spec) + slideOutVertically(slide) { it },
+        enter = if (reduced) EnterTransition.None else fadeIn(enterSpec) + slideInVertically(enterSlide) { it },
+        exit = if (reduced) ExitTransition.None else fadeOut(exitSpec) + slideOutVertically(exitSlide) { it },
     ) {
         content()
     }

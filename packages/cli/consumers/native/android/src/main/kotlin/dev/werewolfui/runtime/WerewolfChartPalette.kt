@@ -30,5 +30,16 @@ object WerewolfChartPalette {
         else -> tokens.colorBackgroundChart8
     }
 
+    fun strong(tokens: WerewolfTokens, index: Int): Color = when (index.mod(COUNT)) {
+        0 -> tokens.colorBackgroundChartStrong1
+        1 -> tokens.colorBackgroundChartStrong2
+        2 -> tokens.colorBackgroundChartStrong3
+        3 -> tokens.colorBackgroundChartStrong4
+        4 -> tokens.colorBackgroundChartStrong5
+        5 -> tokens.colorBackgroundChartStrong6
+        6 -> tokens.colorBackgroundChartStrong7
+        else -> tokens.colorBackgroundChartStrong8
+    }
+
     fun marker(tokens: WerewolfTokens): Color = tokens.colorBorderChartMarker
 }

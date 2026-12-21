@@ -39,7 +39,8 @@
               "part": "icon",
               "kind": "slot",
               "slot": "leadingIcon",
-              "when": "leadingIcon"
+              "when": "leadingIcon",
+              "accessibilityHidden": true
             },
             {
               "kind": "text",
@@ -237,12 +238,12 @@
       {
         "title": "Default",
         "swift": "WerewolfMetadata(label: AnyView(Text(\"Status\"))) { Text(\"Active\") }",
-        "kotlin": "WerewolfMetadata(label = { Text(\"Status\") }) { Text(\"Active\") }"
+        "kotlin": "WerewolfMetadata(label = { WerewolfText(\"Status\") }) { WerewolfText(\"Active\") }"
       },
       {
         "title": "Vertical",
         "swift": "WerewolfMetadata(label: AnyView(Text(\"Owner\")), orientation: .vertical) { Text(\"Mira Chen\") }",
-        "kotlin": "WerewolfMetadata(label = { Text(\"Owner\") }, orientation = WerewolfMetadataOrientation.Vertical) { Text(\"Mira Chen\") }"
+        "kotlin": "WerewolfMetadata(label = { WerewolfText(\"Owner\") }, orientation = WerewolfMetadataOrientation.Vertical) { WerewolfText(\"Mira Chen\") }"
       }
     ]
   }

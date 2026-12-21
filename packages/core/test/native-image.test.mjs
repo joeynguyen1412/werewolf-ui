@@ -21,7 +21,7 @@ test('the Image spec passes the native completeness checks and lists what is def
   checkNativeSpec(spec, options);
   assert.deepEqual(spec.native.status, { ios: 'stable', android: 'stable' });
   assert.deepEqual([...spec.native.deferred.props].sort(), ['placeholderSrc', 'src']);
-  assert.deepEqual(spec.native.deferred.bindings, ['filter-blur']);
+  assert.equal(spec.native.deferred.bindings, undefined);
   assert.deepEqual(spec.props.placeholder.platforms, ['ios', 'android']);
 });
 
@@ -65,8 +65,7 @@ test('compose: alt is required, ratio and radius enums are emitted, and aspectRa
   assert.match(code, /import androidx\.compose\.foundation\.layout\.aspectRatio/);
   assert.match(code, /\.aspectRatio\(rootAspectRatio\)/);
   assert.match(code, /\.clip\(rootShape\)/);
-  assert.match(code, /if \(alt\.isEmpty\(\)\) hideFromAccessibility\(\) else contentDescription = alt/);
-  assert.match(code, /role = Role\.Image/);
+  assert.match(code, /\.clearAndSetSemantics \{\n\s+if \(alt\.isEmpty\(\)\) hideFromAccessibility\(\) else \{\n\s+role = Role\.Image\n\s+contentDescription = alt\n\s+\}\n\s+\}/);
   assert.doesNotMatch(code, /androidx\.compose\.material/);
 });
 

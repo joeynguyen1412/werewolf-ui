@@ -34,11 +34,13 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -83,12 +85,14 @@ import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import dev.werewolfui.tokens.WerewolfEasing
 import dev.werewolfui.tokens.WerewolfShadowLayer
@@ -345,6 +349,54 @@ fun Modifier.werewolfVerticalControlPadding(): Modifier {
     return this.padding(vertical = theme.spacing2xs)
 }
 
+fun Modifier.werewolfStartPull(amount: Dp): Modifier = this.layout { measurable, constraints ->
+    val shift = amount.roundToPx()
+    val placeable = measurable.measure(constraints)
+    val width = (placeable.width - shift).coerceAtLeast(0)
+    layout(width, placeable.height) {
+        placeable.placeRelative(x = -shift, y = 0)
+    }
+}
+
+@Composable
+fun Modifier.werewolfIconMdSize(): Modifier {
+    val theme = LocalWerewolf.current
+    return this.size(theme.sizeIconMd)
+}
+
+@Composable
+fun WerewolfTokenAvatarSlot(content: @Composable () -> Unit) {
+    val theme = LocalWerewolf.current
+    Box(
+        modifier = Modifier
+            .werewolfStartPull(theme.spacingXs)
+            .size(theme.sizeInlineXs)
+            .clearAndSetSemantics {},
+        contentAlignment = Alignment.Center,
+    ) {
+        CompositionLocalProvider(
+            LocalWerewolfAvatarOverride provides WerewolfAvatarOverride(
+                size = theme.sizeInlineXs,
+                fontSize = theme.fontSizeXs,
+            ),
+        ) {
+            content()
+        }
+    }
+}
+
+@Composable
+fun WerewolfTightColumn(
+    compact: Boolean = false,
+    content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit,
+) {
+    val theme = LocalWerewolf.current
+    androidx.compose.foundation.layout.Column(
+        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(if (compact) theme.spacing2xs else theme.spacingXs),
+        content = content,
+    )
+}
+
 @Composable
 fun Modifier.werewolfPressScale(pressed: Boolean): Modifier {
     val theme = LocalWerewolf.current
@@ -513,6 +565,15 @@ fun WerewolfEqualRow(
     }
 }
 
+@Immutable
+data class WerewolfAvatarOverride(
+    val size: Dp,
+    val fontSize: TextUnit? = null,
+    val hideText: Boolean = false,
+)
+
+val LocalWerewolfAvatarOverride = compositionLocalOf<WerewolfAvatarOverride?> { null }
+
 fun werewolfClusterMoreText(rest: Int, showText: Boolean, showPlus: Boolean): String {
     if (!showText || rest <= 0) return ""
     if (showPlus) return if (rest > 9) "9+" else "+$rest"
@@ -526,27 +587,32 @@ fun WerewolfCluster(
     ringWidth: Dp,
     ringColor: Color,
     modifier: Modifier = Modifier,
+    showText: Boolean = true,
     tile: @Composable (Int) -> Unit,
     more: @Composable (Int) -> Unit,
 ) {
+    val theme = LocalWerewolf.current
     val many = count > 4
     val shownCount = minOf(maxOf(0, count), if (many) 3 else 4)
     val tileCount = shownCount + if (many) 1 else 0
     val rest = maxOf(0, count - 3)
     Box(modifier = modifier.size(rootSize)) {
         if (tileCount == 1) {
-            Box(
-                modifier = Modifier
-                    .size(rootSize)
-                    .clip(CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                tile(0)
+            CompositionLocalProvider(LocalWerewolfAvatarOverride provides WerewolfAvatarOverride(size = rootSize)) {
+                Box(
+                    modifier = Modifier
+                        .size(rootSize)
+                        .clip(CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    tile(0)
+                }
             }
         } else if (tileCount > 1) {
             val tileSize = rootSize * (if (tileCount == 2) 0.64f else 0.56f)
             val far = rootSize - tileSize
             val ringBoxSize = tileSize + ringWidth * 2
+            val tileOverride = WerewolfAvatarOverride(size = tileSize, fontSize = theme.fontSizeXs, hideText = !showText)
             fun place(index: Int): Pair<Dp, Dp> = when (tileCount to index) {
                 2 to 0 -> 0.dp to 0.dp
                 2 to 1 -> far to far
@@ -558,23 +624,25 @@ fun WerewolfCluster(
                 4 to 2 -> 0.dp to far
                 else -> far to far
             }
-            for (index in 0 until shownCount) {
-                val (x, y) = place(index)
-                Box(
-                    modifier = Modifier
-                        .offset(x = x - ringWidth, y = y - ringWidth)
-                        .size(ringBoxSize)
-                        .background(ringColor, CircleShape)
-                        .padding(ringWidth),
-                    contentAlignment = Alignment.Center,
-                ) {
+            CompositionLocalProvider(LocalWerewolfAvatarOverride provides tileOverride) {
+                for (index in 0 until shownCount) {
+                    val (x, y) = place(index)
                     Box(
                         modifier = Modifier
-                            .fillMaxSize()
-                            .clip(CircleShape),
+                            .offset(x = x - ringWidth, y = y - ringWidth)
+                            .size(ringBoxSize)
+                            .background(ringColor, CircleShape)
+                            .padding(ringWidth),
                         contentAlignment = Alignment.Center,
                     ) {
-                        tile(index)
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .clip(CircleShape),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            tile(index)
+                        }
                     }
                 }
             }

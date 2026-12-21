@@ -83,7 +83,6 @@ test("binding properties cover every spec key, with a closed role and a native f
   expect(flagged("deferred")).toEqual(["gloss-highlight", "gloss-shade"]);
   expect(flagged("skip")).toEqual([
     "animation-duration",
-    "filter-blur",
     "ring-offset-color",
     "row-gap",
     "scrollbar-color",

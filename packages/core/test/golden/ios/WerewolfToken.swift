@@ -54,9 +54,12 @@ private struct WerewolfTokenRendering<LabelContent: View>: View {
                     .applying(iconColor) { $0.foregroundStyle($1) }
                     .applying(iconWidth) { $0.font(.system(size: $1)).frame(width: $1) }
                     .applying(iconHeight) { $0.frame(height: $1) }
+                    .accessibilityHidden(true)
             }
             if let avatar {
                 avatar
+                    .werewolfTokenAvatar()
+                    .accessibilityHidden(true)
             }
             label
         }

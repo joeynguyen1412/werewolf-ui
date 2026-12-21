@@ -67,13 +67,13 @@ test('grouped draws the Card box and cards draw one box per row with the gap', (
     const grouped = { variant: 'grouped' };
     const cards = { variant: 'cards' };
     assert.equal(evaluate(blocks.get('root.background-color'), grouped, 'default'), 't.colorBackgroundSurface', platform);
-    assert.equal(evaluate(blocks.get('root.border-color'), grouped, 'default'), 't.colorBorder', platform);
+    assert.equal(evaluate(blocks.get('root.box-shadow'), grouped, 'default'), 't.shadowPanel', platform);
     assert.equal(evaluate(blocks.get('root.border-radius'), grouped, 'default'), 't.radiusContainer', platform);
-    assert.equal(evaluate(blocks.get('root.border-width'), grouped, 'default'), 't.borderWidth', platform);
     assert.equal(evaluate(blocks.get('root.background-color'), cards, 'default'), nil, platform);
     assert.equal(evaluate(blocks.get('root.gap'), cards, 'default'), 't.spacingSm', platform);
     assert.equal(evaluate(blocks.get('root.gap'), grouped, 'default'), nil, platform);
     assert.equal(evaluate(blocks.get('listItem.background-color'), cards, 'default'), 't.colorBackgroundSurface', platform);
+    assert.equal(evaluate(blocks.get('listItem.box-shadow'), cards, 'default'), 't.shadowPanel', platform);
     assert.equal(evaluate(blocks.get('listItem.border-radius'), cards, 'default'), 't.radiusContainer', platform);
     assert.equal(evaluate(blocks.get('listItem.background-color'), grouped, 'default'), nil, platform);
   }
@@ -90,11 +90,10 @@ test('every row draws its own divider on the top edge in grouped, and none in ca
   assert.match(kotlin, /if \(variant == WerewolfListVariant\.Grouped\)/);
 });
 
-test('the border is drawn after the rows, so the first divider lies under it', () => {
-  assert.ok(swift.indexOf('.background(rootShape.fill') < swift.indexOf('.overlay(rootShape.strokeBorder'));
-  assert.ok(swift.indexOf('.overlay(rootShape.strokeBorder') < swift.indexOf('.clipShape(rootShape)'));
-  const border = kotlin.indexOf('.border(');
-  assert.ok(border > kotlin.indexOf('.clip(rootShape)'), 'Modifier.border comes after clip');
+test('the outer panel shadow sits outside the clip so the grouped corners keep both the clip and the drop shadow', () => {
+  assert.ok(swift.indexOf('.background(rootShape.fill') < swift.indexOf('.clipShape(rootShape)'));
+  assert.ok(swift.indexOf('.clipShape(rootShape)') < swift.indexOf('.applying(rootBoxShadow) { $0.applyingShadows($1) }'));
+  assert.ok(kotlin.indexOf('.werewolfShadow(rootBoxShadow, rootShape)') < kotlin.indexOf('.clip(rootShape)'));
 });
 
 test('the row is at least the touch target tall and never a fixed height', () => {

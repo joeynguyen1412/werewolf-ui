@@ -48,6 +48,8 @@ public struct WerewolfTable<Content: View, EmptyContent: View, SelectionBarConte
                             .applying(emptyColor) { $0.foregroundStyle($1) }
                             .applying(emptyPaddingInline) { $0.padding(.horizontal, $1) }
                             .applying(emptyPaddingBlock) { $0.padding(.vertical, $1) }
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity)
                     } else {
                         content
@@ -57,14 +59,16 @@ public struct WerewolfTable<Content: View, EmptyContent: View, SelectionBarConte
                     .werewolfPending(pending, label: pendingLabel ?? strings.loading)
             }
             if selectionMode, let selectionBar {
-                HStack(alignment: .center, spacing: selectionBarGap ?? 0) {
+                WerewolfFlowLayout(spacing: selectionBarGap ?? 0) {
                     selectionBar
                 }
                     .applying(selectionBarPaddingInline) { $0.padding(.horizontal, $1) }
                     .applying(selectionBarPaddingBlock) { $0.padding(.vertical, $1) }
                     .frame(maxWidth: .infinity)
+                    .applying(selectionBarBoxShadow) { $0.werewolfInsetShadow($1, in: selectionBarShape, edge: selectionBarBorderWidth ?? 0) }
                     .background(selectionBarShape.fill(selectionBarBackgroundColor ?? .clear))
                     .overlay(selectionBarShape.strokeBorder(selectionBarBorderColor ?? .clear, lineWidth: selectionBarBorderWidth ?? 0))
+                    .applying(selectionBarBoxShadow) { $0.applyingShadows($1) }
                     .werewolfMeasure($barSize)
                     .padding(.horizontal, (selectionBarGap ?? 0))
                     .padding(.bottom, bottomInset + (selectionBarGap ?? 0))
@@ -73,9 +77,10 @@ public struct WerewolfTable<Content: View, EmptyContent: View, SelectionBarConte
         }
             .applying(rootFontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular) }
             .applying(rootColor) { $0.foregroundStyle($1) }
-            .werewolfBarArrival(selectionMode)
+            .werewolfBarArrival(showsBar)
             .accessibilityElement(children: .contain)
             .accessibilityLabel(label)
+            .accessibilityValue(pending ? (pendingLabel ?? strings.loading) : "")
     }
 
     private var rootColor: Color? {
@@ -133,6 +138,11 @@ public struct WerewolfTable<Content: View, EmptyContent: View, SelectionBarConte
         return t.borderWidth
     }
 
+    private var selectionBarBoxShadow: [WerewolfShadowLayer]? {
+        // werewolf:property=selectionBar.box-shadow
+        return t.shadowPanel
+    }
+
     private var selectionBarGap: CGFloat? {
         // werewolf:property=selectionBar.gap
         return t.spacingMd
@@ -181,6 +191,14 @@ private extension View {
             transform(self, value)
         } else {
             self
+        }
+    }
+
+    func applyingShadows(_ layers: [WerewolfShadowLayer]) -> some View {
+        let outer = layers.filter { !$0.inset }
+        guard !outer.isEmpty else { return AnyView(self) }
+        return outer.reduce(AnyView(self.compositingGroup())) { view, layer in
+            AnyView(view.shadow(color: layer.color, radius: layer.blur / 2, x: layer.x, y: layer.y))
         }
     }
 }

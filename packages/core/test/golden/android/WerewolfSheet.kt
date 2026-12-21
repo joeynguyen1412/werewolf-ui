@@ -171,7 +171,7 @@ fun WerewolfSheet(
                     ) {
                         BasicText(
                             text = title,
-                            style = TextStyle(
+                            style = LocalWerewolfTextStyle.current.copy(
                                 color = titleColor,
                                 fontSize = titleFontSize,
                                 fontWeight = werewolfFontWeight(titleFontWeight),

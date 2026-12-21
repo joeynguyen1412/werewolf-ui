@@ -64,7 +64,7 @@ public struct WerewolfCodeBlock: View {
                 HStack(alignment: .center, spacing: headerGap ?? t.spacingSm) {
                     if !filename.isEmpty {
                         Text(filename)
-                            .applying(nameFontSize) { $0.werewolfFont(.sans, size: $1, weight: nameFontWeight.map(WerewolfFonts.weight(forToken:)) ?? .regular) }
+                            .applying(nameFontSize) { $0.werewolfFont(.mono, size: $1, weight: nameFontWeight.map(WerewolfFonts.weight(forToken:)) ?? .regular) }
                             .applying(nameColor) { $0.foregroundStyle($1) }
                             .lineLimit(1)
                             .truncationMode(.tail)
@@ -74,6 +74,7 @@ public struct WerewolfCodeBlock: View {
                             .applying(labelFontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular) }
                             .applying(labelColor) { $0.foregroundStyle($1) }
                             .lineLimit(1)
+                            .layoutPriority(1)
                     }
                     Spacer(minLength: 0)
                     if showCopyButton && hasHeader {
@@ -88,15 +89,17 @@ public struct WerewolfCodeBlock: View {
                         .buttonStyle(.plain)
                         .accessibilityLabel((copyLabel ?? strings.copyCode))
                         .werewolfHitArea()
+                        .werewolfCompactVerticalHitArea(iconHeight: copyIconHeight ?? 0)
                     }
                 }
                 .padding(.vertical, headerPaddingBlock ?? 0)
                 .padding(.leading, linePaddingInline ?? 0)
-                .padding(.trailing, showCopyButton ? t.spacingXs : (linePaddingInline ?? 0))
+                .padding(.trailing, showCopyButton ? (size == .lg ? t.spacingSm : t.spacingXs) : (linePaddingInline ?? 0))
                 .overlay(alignment: .bottom) {
                     Rectangle()
                         .fill(headerBorderColor ?? .clear)
                         .frame(height: headerBorderBottomWidth ?? 0)
+                        .accessibilityHidden(true)
                 }
             }
             ZStack(alignment: .topTrailing) {
@@ -122,7 +125,7 @@ public struct WerewolfCodeBlock: View {
                         }
                     }
                     .padding(.vertical, contentPaddingBlock ?? 0)
-                    .padding(.trailing, !hasHeader && showCopyButton ? (t.sizeIconMd + t.spacingSm + t.spacingSm) : 0)
+                    .padding(.trailing, !hasHeader && showCopyButton ? (t.sizeIconMd + t.spacingLg + t.spacingLg) : 0)
                     .applying(rootFontSize) { $0.werewolfFont(.mono, size: $1, weight: .regular, lineHeight: rootLineHeight) }
                     .applying(rootColor) { $0.foregroundStyle($1) }
                 }
@@ -145,8 +148,8 @@ public struct WerewolfCodeBlock: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .applying(rootFontSize) { $0.werewolfFont(.mono, size: $1, weight: .regular, lineHeight: rootLineHeight) }
         .applying(rootColor) { $0.foregroundStyle($1) }
-        .frame(maxWidth: .infinity)
         .background(rootShape.fill(rootBackgroundColor ?? .clear))
+        .clipShape(rootShape)
         .overlay(rootShape.strokeBorder(rootBorderColor ?? .clear, lineWidth: rootBorderWidth ?? 0))
     }
 
@@ -288,6 +291,11 @@ public struct WerewolfCodeBlock: View {
     private var nameColor: Color? {
         // werewolf:property=name.color
         return t.colorTextPrimary
+    }
+
+    private var nameFontFamily: String? {
+        // werewolf:property=name.font-family
+        return t.fontFamilyMono
     }
 
     private var nameFontSize: CGFloat? {

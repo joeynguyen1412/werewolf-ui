@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -410,14 +409,14 @@ fun WerewolfStepperItem(
             Column(
                 modifier = Modifier
                     .fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(horizontalStepGap, Alignment.CenterVertically),
+                verticalArrangement = Arrangement.spacedBy(horizontalStepGap, Alignment.Top),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clearAndSetSemantics {},
-                    horizontalArrangement = Arrangement.spacedBy(horizontalRailGap, Alignment.CenterHorizontally),
+                    horizontalArrangement = Arrangement.spacedBy(horizontalRailGap, Alignment.Start),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (previousStep == WerewolfStepperItemPreviousStep.None) {
@@ -481,7 +480,7 @@ fun WerewolfStepperItem(
                                     if (icon == null) {
                                         BasicText(
                                             text = number,
-                                            style = TextStyle(
+                                            style = LocalWerewolfTextStyle.current.copy(
                                                 fontFeatureSettings = "tnum",
                                                 color = indicatorTextColor,
                                                 fontSize = indicatorTextFontSize,
@@ -511,7 +510,7 @@ fun WerewolfStepperItem(
                                     if (icon == null) {
                                         BasicText(
                                             text = number,
-                                            style = TextStyle(
+                                            style = LocalWerewolfTextStyle.current.copy(
                                                 fontFeatureSettings = "tnum",
                                                 color = indicatorTextColor,
                                                 fontSize = indicatorTextFontSize,
@@ -538,7 +537,7 @@ fun WerewolfStepperItem(
                 Column(
                     modifier = Modifier
                         .padding(start = horizontalBodyPaddingInline, end = horizontalBodyPaddingInline),
-                    verticalArrangement = Arrangement.spacedBy(horizontalBodyGap, Alignment.CenterVertically),
+                    verticalArrangement = Arrangement.spacedBy(horizontalBodyGap, Alignment.Top),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     CompositionLocalProvider(
@@ -570,7 +569,7 @@ fun WerewolfStepperItem(
                     modifier = Modifier
                         .padding(bottom = if (last) 0.dp else railPaddingBottom)
                         .clearAndSetSemantics {},
-                    verticalArrangement = Arrangement.spacedBy(railGap, Alignment.CenterVertically),
+                    verticalArrangement = Arrangement.spacedBy(railGap, Alignment.Top),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Box(
@@ -617,7 +616,7 @@ fun WerewolfStepperItem(
                                     if (icon == null) {
                                         BasicText(
                                             text = number,
-                                            style = TextStyle(
+                                            style = LocalWerewolfTextStyle.current.copy(
                                                 fontFeatureSettings = "tnum",
                                                 color = indicatorTextColor,
                                                 fontSize = indicatorTextFontSize,
@@ -647,7 +646,7 @@ fun WerewolfStepperItem(
                                     if (icon == null) {
                                         BasicText(
                                             text = number,
-                                            style = TextStyle(
+                                            style = LocalWerewolfTextStyle.current.copy(
                                                 fontFeatureSettings = "tnum",
                                                 color = indicatorTextColor,
                                                 fontSize = indicatorTextFontSize,

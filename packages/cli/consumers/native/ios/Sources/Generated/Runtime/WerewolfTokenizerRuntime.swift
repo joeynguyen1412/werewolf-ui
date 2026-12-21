@@ -3,9 +3,11 @@ import SwiftUI
 
 struct WerewolfFlowLayout: Layout {
     var spacing: CGFloat
+    var verticalSpacing: CGFloat
 
-    init(spacing: CGFloat = 0) {
+    init(spacing: CGFloat = 0, verticalSpacing: CGFloat? = nil) {
         self.spacing = spacing
+        self.verticalSpacing = verticalSpacing ?? spacing
     }
 
     private struct Row {
@@ -47,7 +49,7 @@ struct WerewolfFlowLayout: Layout {
         let maxWidth = limit(proposal)
         let laidOut = rows(for: subviews, maxWidth: maxWidth)
         let contentWidth = laidOut.map(\.width).max() ?? 0
-        let height = laidOut.map(\.height).reduce(0, +) + spacing * CGFloat(max(laidOut.count - 1, 0))
+        let height = laidOut.map(\.height).reduce(0, +) + verticalSpacing * CGFloat(max(laidOut.count - 1, 0))
         return CGSize(width: maxWidth.isFinite ? maxWidth : contentWidth, height: height)
     }
 
@@ -62,7 +64,7 @@ struct WerewolfFlowLayout: Layout {
                 )
                 x += item.size.width + spacing
             }
-            y += row.height + spacing
+            y += row.height + verticalSpacing
         }
     }
 }

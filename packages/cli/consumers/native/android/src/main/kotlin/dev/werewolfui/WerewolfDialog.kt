@@ -14,7 +14,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import dev.werewolfui.runtime.LocalWerewolf
@@ -110,7 +109,7 @@ fun WerewolfDialog(
                 ) {
                     BasicText(
                         text = title,
-                        style = TextStyle(
+                        style = LocalWerewolfTextStyle.current.copy(
                             color = titleColor,
                             fontSize = titleFontSize,
                             fontWeight = werewolfFontWeight(titleFontWeight),
@@ -120,7 +119,7 @@ fun WerewolfDialog(
                     if (description.isNotEmpty()) {
                         BasicText(
                             text = description,
-                            style = TextStyle(
+                            style = LocalWerewolfTextStyle.current.copy(
                                 color = descriptionColor,
                                 fontSize = descriptionFontSize,
                             ),

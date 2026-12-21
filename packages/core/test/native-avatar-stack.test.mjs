@@ -36,7 +36,7 @@ test('max counts the avatars drawn and not the +N circle, as on the web', () => 
   assert.match(swift, /Swift\.max\(0, count - shownCount\)/);
   assert.match(swift, /if overflow > 0 \{\n\s+Text\("\+\\\(overflow\)"\)/);
   assert.match(swift, /ForEach\(0\.\.<shownCount, id: \\\.self\)/);
-  assert.match(kotlin.content, /val shownCount = minOf\(maxOf\(1, max\), count\)/);
+  assert.match(kotlin.content, /val shownCount = maxOf\(0, minOf\(maxOf\(1, max\), count\)\)/);
   assert.match(kotlin.content, /val overflow = maxOf\(0, count - shownCount\)/);
   assert.match(kotlin.content, /if \(overflow > 0\) \{/);
   assert.match(kotlin.content, /text = "\+\$overflow"/);
@@ -86,7 +86,7 @@ test('swift: one accessibility element named by the label, a button with a hit a
   assert.match(swift, /\.werewolfHitArea\(\)/);
   assert.match(swift, /\.accessibilityLabel\(\$1\)/);
   assert.match(swift, /\} else \{\n\s+WerewolfAvatarStackRendering\([^\n]*\)\n\s+\.accessibilityElement\(children: \.ignore\)\n\s+\.accessibilityLabel\(label\)\n\s+\.accessibilityHidden\(label\.isEmpty\)\n\s+\.accessibilityAddTraits\(\.isImage\)/);
-  assert.match(swift, /configuration\.label\.werewolfPressScale\(configuration\.isPressed\)/);
+  assert.match(swift, /configuration\.label[\s\S]*?\.werewolfHitArea\(\)[\s\S]*?\.werewolfPressScale\(configuration\.isPressed\)/);
   assert.doesNotMatch(swift, /scaleEffect/);
 });
 
@@ -96,7 +96,7 @@ test('compose: one semantics node named by the label, clickable with the hit are
   const code = kotlin.content;
   assert.match(code, /onClick: \(\(\) -> Unit\)\? = null,/);
   assert.match(code, /avatar: @Composable \(Int\) -> Unit,\n\) \{/);
-  assert.match(code, /val stackModifier = if \(onClick != null\) \{\n\s+modifier\n\s+\.werewolfPressScale\(pressed\)\n\s+\.werewolfHitArea\(\)\n\s+\.clickable\([^\n]*role = Role\.Button, onClick = onClick\)/);
+  assert.match(code, /val stackModifier = if \(onClick != null\) \{\n\s+modifier[\s\S]*?\.clickable\([^\n]*role = Role\.Button, onClick = onClick\)\n\s+\.werewolfHitArea\(\)\n\s+\.werewolfFocusRing\(focusVisible, CircleShape\)\n\s+\.werewolfPressScale\(pressed\)/);
   assert.match(code, /\} else \{\n\s+modifier\.clearAndSetSemantics \{\n\s+if \(label\.isEmpty\(\)\) hideFromAccessibility\(\) else \{\n\s+contentDescription = label\n\s+role = Role\.Image/);
   assert.doesNotMatch(code, /androidx\.compose\.material/);
 });

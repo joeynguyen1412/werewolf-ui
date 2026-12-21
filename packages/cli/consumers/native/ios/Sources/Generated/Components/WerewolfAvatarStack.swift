@@ -8,6 +8,7 @@ public enum WerewolfAvatarStackSize {
 }
 
 public struct WerewolfAvatarStack<AvatarContent: View>: View {
+    @FocusState private var isFocused: Bool
     private let count: Int
     private let label: String
     private let max: Int
@@ -36,8 +37,8 @@ public struct WerewolfAvatarStack<AvatarContent: View>: View {
             Button(action: action) {
                 WerewolfAvatarStackRendering(count: count, max: max, size: size, avatar: avatar)
             }
-            .buttonStyle(WerewolfAvatarStackButtonStyle())
-            .werewolfHitArea()
+            .buttonStyle(WerewolfAvatarStackButtonStyle(isFocused: isFocused))
+            .focused($isFocused)
             .applying(label.isEmpty ? nil : label) { $0.accessibilityLabel($1) }
         } else {
             WerewolfAvatarStackRendering(count: count, max: max, size: size, avatar: avatar)
@@ -50,8 +51,13 @@ public struct WerewolfAvatarStack<AvatarContent: View>: View {
 }
 
 private struct WerewolfAvatarStackButtonStyle: ButtonStyle {
+    let isFocused: Bool
+
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label.werewolfPressScale(configuration.isPressed)
+        configuration.label
+            .werewolfFocusRing(isFocused, in: Capsule())
+            .werewolfHitArea()
+            .werewolfPressScale(configuration.isPressed)
     }
 }
 
@@ -74,11 +80,13 @@ private struct WerewolfAvatarStackRendering<AvatarContent: View>: View {
             if overflow > 0 {
                 Text("+\(overflow)")
                     .monospacedDigit()
+                    .lineLimit(1)
                     .applying(moreFontSize) { $0.werewolfFont(.sans, size: $1, weight: moreFontWeight.map(WerewolfFonts.weight(forToken:)) ?? .regular) }
                     .applying(moreColor) { $0.foregroundStyle($1) }
                     .applying(moreWidth) { $0.frame(width: $1) }
                     .applying(moreHeight) { $0.frame(height: $1) }
                     .background(moreShape.fill(moreBackgroundColor ?? .clear))
+                    .clipShape(moreShape)
                     .applying(ringPadding) { $0.padding($1) }
                     .background(ringShape.fill(ringBackgroundColor ?? .clear))
             }

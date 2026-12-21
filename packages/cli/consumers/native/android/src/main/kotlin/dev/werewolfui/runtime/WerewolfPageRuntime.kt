@@ -8,6 +8,11 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 
 @Composable
@@ -23,61 +28,66 @@ fun WerewolfCarouselPager(
 ) {
     val t = LocalWerewolf.current
     val reduced = rememberReduceMotion()
-    val virtualCount = if (loop && count > 1) Int.MAX_VALUE else count
-    val anchor = if (loop && count > 1) {
-        val mid = Int.MAX_VALUE / 2
-        mid - (mid % count)
-    } else {
-        0
-    }
-    val pagerState = rememberPagerState(
-        initialPage = anchor + currentIndex.coerceIn(0, maxOf(0, count - 1)),
-        pageCount = { virtualCount },
-    )
-
-    LaunchedEffect(pagerState.currentPage, count, loop) {
-        if (count <= 0) return@LaunchedEffect
-        val real = ((pagerState.currentPage % count) + count) % count
-        if (real != currentIndex) {
-            onIndexChange(real)
+    key(loop, count) {
+        val virtualCount = if (loop && count > 1) Int.MAX_VALUE else count
+        val anchor = if (loop && count > 1) {
+            val mid = Int.MAX_VALUE / 2
+            mid - (mid % count)
+        } else {
+            0
         }
-    }
+        val pagerState = rememberPagerState(
+            initialPage = anchor + currentIndex.coerceIn(0, maxOf(0, count - 1)),
+            pageCount = { virtualCount },
+        )
+        var handledRequestToken by remember { mutableIntStateOf(requestToken) }
 
-    LaunchedEffect(currentIndex) {
-        if (count <= 0) return@LaunchedEffect
-        val currentReal = ((pagerState.currentPage % count) + count) % count
-        if (currentReal != currentIndex) {
-            val delta = currentIndex - currentReal
-            pagerState.scrollToPage(pagerState.currentPage + delta)
-        }
-    }
-
-    LaunchedEffect(requestToken) {
-        if (requestToken == 0 || count <= 0) return@LaunchedEffect
-        val currentReal = ((pagerState.currentPage % count) + count) % count
-        if (currentReal != requestedIndex) {
-            val target = if (loop) {
-                pagerState.currentPage + (requestedIndex - currentReal)
-            } else {
-                requestedIndex.coerceIn(0, count - 1)
+        LaunchedEffect(pagerState.currentPage, count, loop) {
+            if (count <= 0) return@LaunchedEffect
+            val real = ((pagerState.currentPage % count) + count) % count
+            if (real != currentIndex) {
+                onIndexChange(real)
             }
-            val spec = if (reduced) {
-                snap<Float>()
-            } else {
-                tween<Float>(
-                    durationMillis = t.durationMediumMs,
-                    easing = t.easeEnter.toCubicBezierEasing(),
-                )
-            }
-            pagerState.animateScrollToPage(target, animationSpec = spec)
         }
-    }
 
-    HorizontalPager(
-        state = pagerState,
-        modifier = modifier,
-    ) { page ->
-        val realIndex = if (count > 0) ((page % count) + count) % count else 0
-        slide(realIndex)
+        LaunchedEffect(currentIndex) {
+            if (count <= 0) return@LaunchedEffect
+            if (requestToken != handledRequestToken && currentIndex == requestedIndex) return@LaunchedEffect
+            val currentReal = ((pagerState.currentPage % count) + count) % count
+            if (currentReal != currentIndex) {
+                val delta = currentIndex - currentReal
+                pagerState.scrollToPage(pagerState.currentPage + delta)
+            }
+        }
+
+        LaunchedEffect(requestToken) {
+            if (requestToken == 0 || count <= 0) return@LaunchedEffect
+            handledRequestToken = requestToken
+            val currentReal = ((pagerState.currentPage % count) + count) % count
+            if (currentReal != requestedIndex) {
+                val target = if (loop) {
+                    pagerState.currentPage + (requestedIndex - currentReal)
+                } else {
+                    requestedIndex.coerceIn(0, count - 1)
+                }
+                val spec = if (reduced) {
+                    snap<Float>()
+                } else {
+                    tween<Float>(
+                        durationMillis = t.durationMediumMs,
+                        easing = t.easeEnter.toCubicBezierEasing(),
+                    )
+                }
+                pagerState.animateScrollToPage(target, animationSpec = spec)
+            }
+        }
+
+        HorizontalPager(
+            state = pagerState,
+            modifier = modifier,
+        ) { page ->
+            val realIndex = if (count > 0) ((page % count) + count) % count else 0
+            slide(realIndex)
+        }
     }
 }

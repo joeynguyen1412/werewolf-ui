@@ -31,7 +31,7 @@ test('the square root size matches Avatar sm, md and lg, and uses cluster layout
     assert.deepEqual(spec.tokens.variants.size[size].root.height, avatar.tokens.variants.size[size].root.height, size);
   }
   const { ir, swift, kotlin } = emitted();
-  assert.match(swift, /WerewolfCluster\(count: count, rootSize: rootWidth \?\? t\.spacing2xl, ringWidth: t\.spacing2xs, ringColor: t\.colorBackgroundPage\)/);
+  assert.match(swift, /WerewolfCluster\(count: count, rootSize: rootWidth \?\? t\.spacing2xl, ringWidth: t\.spacing2xs, ringColor: t\.colorBackgroundPage, showText: size != \.sm\)/);
   assert.match(kotlin.content, /WerewolfCluster\(/);
   assert.match(kotlin.content, /ringWidth = t\.spacing2xs,/);
   assert.match(kotlin.content, /ringColor = t\.colorBackgroundPage,/);

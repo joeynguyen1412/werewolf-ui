@@ -236,19 +236,19 @@
       {
         "title": "Three people",
         "swift": "WerewolfAvatarStack(count: 3, label: \"Linh, An and Minh\") { index in\n    WerewolfAvatar(alt: \"\", color: [.blue, .green, .purple][index]) { Text([\"LT\", \"AP\", \"M\"][index]) }\n}",
-        "kotlin": "WerewolfAvatarStack(count = 3, label = \"Linh, An and Minh\") { index ->\n    WerewolfAvatar(alt = \"\", color = listOf(WerewolfAvatarColor.Blue, WerewolfAvatarColor.Green, WerewolfAvatarColor.Purple)[index]) { Text(listOf(\"LT\", \"AP\", \"M\")[index]) }\n}"
+        "kotlin": "WerewolfAvatarStack(count = 3, label = \"Linh, An and Minh\") { index ->\n    WerewolfAvatar(alt = \"\", color = listOf(WerewolfAvatarColor.Blue, WerewolfAvatarColor.Green, WerewolfAvatarColor.Purple)[index]) { WerewolfText(listOf(\"LT\", \"AP\", \"M\")[index]) }\n}"
       },
       {
         "title": "More than max",
         "description": "People past max fold into a +N circle.",
         "swift": "WerewolfAvatarStack(count: 5, max: 3, label: \"Linh, An, Minh and 2 others\") { index in\n    WerewolfAvatar(alt: \"\") { Text(initials[index]) }\n}",
-        "kotlin": "WerewolfAvatarStack(count = 5, max = 3, label = \"Linh, An, Minh and 2 others\") { index ->\n    WerewolfAvatar(alt = \"\") { Text(initials[index]) }\n}"
+        "kotlin": "WerewolfAvatarStack(count = 5, max = 3, label = \"Linh, An, Minh and 2 others\") { index ->\n    WerewolfAvatar(alt = \"\") { WerewolfText(initials[index]) }\n}"
       },
       {
         "title": "Opens the list",
-        "description": "With onPress the stack is one button; the app shows the full list in a Sheet.",
-        "swift": "WerewolfAvatarStack(count: 5, label: \"5 people on this file\", onPress: { showPeople = true }) { index in\n    WerewolfAvatar(alt: \"\") { Text(initials[index]) }\n}",
-        "kotlin": "WerewolfAvatarStack(count = 5, label = \"5 people on this file\", onPress = { showPeople = true }) { index ->\n    WerewolfAvatar(alt = \"\") { Text(initials[index]) }\n}"
+        "description": "With action or onClick the stack is one button; the app shows the full list in a Sheet.",
+        "swift": "WerewolfAvatarStack(count: 5, label: \"5 people on this file\", action: { showPeople = true }) { index in\n    WerewolfAvatar(alt: \"\") { Text(initials[index]) }\n}",
+        "kotlin": "WerewolfAvatarStack(count = 5, label = \"5 people on this file\", onClick = { showPeople = true }) { index ->\n    WerewolfAvatar(alt = \"\") { WerewolfText(initials[index]) }\n}"
       }
     ]
   }

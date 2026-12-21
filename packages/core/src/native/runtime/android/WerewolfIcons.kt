@@ -4,6 +4,7 @@ package dev.werewolfui.runtime
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -511,6 +512,33 @@ object WerewolfIconDefaults {
         }
     }
 
+    val circleCheckFilled: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "WerewolfCircleCheckFilled",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f,
+        ).apply {
+            path(
+                fill = SolidColor(Color.Black),
+                pathFillType = PathFillType.EvenOdd,
+            ) {
+                circle(12f, 12f, 10f)
+                moveTo(15.707f, 9.293f)
+                arcTo(1f, 1f, 0f, false, false, 14.293f, 9.293f)
+                lineTo(11f, 12.586f)
+                lineTo(9.707f, 11.293f)
+                arcTo(1f, 1f, 0f, false, false, 8.293f, 12.707f)
+                lineTo(10.293f, 14.707f)
+                arcTo(1f, 1f, 0f, false, false, 11.707f, 14.707f)
+                lineTo(15.707f, 10.707f)
+                arcTo(1f, 1f, 0f, false, false, 15.707f, 9.293f)
+                close()
+            }
+        }.build()
+    }
+
     val alertCircle: ImageVector by lazy {
         glyph("WerewolfAlertCircle") {
             circle(12f, 12f, 9f)
@@ -553,6 +581,7 @@ data class WerewolfIcons(
     val arrowDown: ImageVector = WerewolfIconDefaults.arrowDown,
     val alertTriangle: ImageVector = WerewolfIconDefaults.alertTriangle,
     val circleCheck: ImageVector = WerewolfIconDefaults.circleCheck,
+    val circleCheckFilled: ImageVector = WerewolfIconDefaults.circleCheckFilled,
     val alertCircle: ImageVector = WerewolfIconDefaults.alertCircle,
     val infoCircle: ImageVector = WerewolfIconDefaults.infoCircle,
     val circleDashed: ImageVector = WerewolfIconDefaults.circleDashed,

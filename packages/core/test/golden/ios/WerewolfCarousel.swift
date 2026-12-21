@@ -56,7 +56,6 @@ public struct WerewolfCarousel<SlideContent: View>: View {
                 }
                 .padding(.horizontal, pillPaddingInline ?? 0)
                 .padding(.vertical, pillPaddingBlock ?? 0)
-                .werewolfInsetShadow(pillBoxShadow ?? [], in: WerewolfRoundedRectangle(cornerRadius: pillBorderRadius ?? 0, theme: t))
                 .werewolfGlass(in: WerewolfRoundedRectangle(cornerRadius: pillBorderRadius ?? 0, theme: t), fill: pillBackgroundColor ?? .clear)
                 .compositingGroup()
                 .applyingShadows(pillBoxShadow ?? [])
@@ -139,8 +138,8 @@ private struct WerewolfCarouselDot: View {
         Button(action: onSelect) {
             WerewolfRoundedRectangle(cornerRadius: dotRadius, theme: t)
                 .fill(iconColor ?? .clear)
-                .frame(width: t.spacingXs, height: t.spacingXs)
-                .frame(width: 2 * t.spacingXs, height: 2 * t.spacingXs)
+                .frame(width: t.spacingSm, height: t.spacingSm)
+                .frame(width: t.spacingSm + t.spacingSm, height: t.spacingSm + t.spacingSm)
                 .contentShape(WerewolfRoundedRectangle(cornerRadius: dotRadius, theme: t))
         }
         .buttonStyle(.plain)

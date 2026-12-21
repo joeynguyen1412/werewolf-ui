@@ -1,5 +1,8 @@
 export const roles = {
-  blur: { native: 'skip' },
+  blur: {
+    swift: { modifier: 'blur', arguments: ['radius'] },
+    kotlin: { modifier: 'blur', arguments: ['radius'] },
+  },
   corner: {
     swift: { api: 'RoundedRectangle', arguments: ['cornerRadius', 'theme'], full: 'Capsule' },
     kotlin: { api: 'werewolfCornerShape', arguments: ['corner'], full: 'CircleShape' },

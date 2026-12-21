@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -23,20 +24,28 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.semantics.CollectionInfo
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.collectionInfo
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.dp
 import dev.werewolfui.runtime.LocalWerewolf
+import dev.werewolfui.runtime.LocalWerewolfContentColor
 import dev.werewolfui.runtime.LocalWerewolfFonts
 import dev.werewolfui.runtime.LocalWerewolfIcons
 import dev.werewolfui.runtime.LocalWerewolfStrings
 import dev.werewolfui.runtime.LocalWerewolfTextStyle
 import dev.werewolfui.runtime.WerewolfFontRole
 import dev.werewolfui.runtime.WerewolfText
+import dev.werewolfui.runtime.WerewolfTightColumn
 import dev.werewolfui.runtime.rememberReduceMotion
 import dev.werewolfui.runtime.toCubicBezierEasing
 import dev.werewolfui.runtime.werewolfFontWeight
+import dev.werewolfui.runtime.werewolfIconMdSize
 
 internal class WerewolfChecklistInherited(
     val readOnly: Boolean,
@@ -89,7 +98,11 @@ fun WerewolfChecklist(
             fontSize = descriptionFontSize,
         )
     )
-    CompositionLocalProvider(LocalWerewolfChecklistInherited provides WerewolfChecklistInherited(readOnly = readOnly)) {
+    val rootTextStyle = LocalWerewolfTextStyle.current.copy(fontFamily = fonts.resolve(WerewolfFontRole.Sans))
+    CompositionLocalProvider(
+        LocalWerewolfChecklistInherited provides WerewolfChecklistInherited(readOnly = readOnly),
+        LocalWerewolfTextStyle provides rootTextStyle,
+    ) {
         Column(
             modifier = modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(rootGap),
@@ -98,9 +111,12 @@ fun WerewolfChecklist(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(headerGap),
             ) {
-                Column {
+                WerewolfTightColumn {
                     Box(modifier = Modifier.semantics { heading() }) {
-                        CompositionLocalProvider(LocalWerewolfTextStyle provides titleStyle) {
+                        CompositionLocalProvider(
+                            LocalWerewolfTextStyle provides titleStyle,
+                            LocalWerewolfContentColor provides titleColor,
+                        ) {
                             title()
                         }
                     }
@@ -113,11 +129,13 @@ fun WerewolfChecklist(
                         max = totalCount.toFloat(),
                         size = WerewolfProgressSize.Sm,
                         value = completedCount.toFloat(),
-                        label = if (progressLabel.isNotEmpty()) { { WerewolfText(progressLabel) } } else null,
+                        label = { WerewolfText(if (progressLabel.isNotEmpty()) progressLabel else "$completedCount/$totalCount") },
                     )
                 }
             }
-            Column(modifier = Modifier.fillMaxWidth()) {
+            Column(
+                modifier = Modifier.fillMaxWidth().semantics { collectionInfo = CollectionInfo(rowCount = -1, columnCount = 1) },
+            ) {
                 items()
             }
         }
@@ -128,6 +146,7 @@ fun WerewolfChecklist(
 fun WerewolfChecklistItem(
     modifier: Modifier = Modifier,
     first: Boolean = false,
+    last: Boolean = false,
     checked: Boolean = false,
     onCheckedChange: ((Boolean) -> Unit)? = null,
     enabled: Boolean = true,
@@ -212,14 +231,14 @@ fun WerewolfChecklistItem(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = itemPaddingBlock),
+                .padding(top = if (first) 0.dp else itemPaddingBlock, bottom = if (last) 0.dp else itemPaddingBlock),
             horizontalArrangement = Arrangement.spacedBy(itemGap),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             val mainModifier = if (readOnly) {
                 Modifier.weight(1f).semantics(mergeDescendants = true) { stateDescription = statusWord }
             } else {
-                Modifier.weight(1f)
+                Modifier.weight(1f).toggleable(value = checked, enabled = enabled, role = Role.Checkbox, onValueChange = { onCheckedChange?.invoke(it) })
             }
             Row(
                 modifier = mainModifier,
@@ -228,15 +247,19 @@ fun WerewolfChecklistItem(
             ) {
                 if (readOnly) {
                     Image(
-                        imageVector = if (checked) LocalWerewolfIcons.current.check else LocalWerewolfIcons.current.circleDashed,
+                        imageVector = if (checked) LocalWerewolfIcons.current.circleCheckFilled else LocalWerewolfIcons.current.circleDashed,
                         contentDescription = null,
                         colorFilter = ColorFilter.tint(iconColor),
+                        modifier = Modifier.werewolfIconMdSize(),
                     )
                 } else {
-                    WerewolfCheckbox(checked = checked, onCheckedChange = { onCheckedChange?.invoke(it) }, enabled = enabled)
+                    WerewolfCheckbox(checked = checked, onCheckedChange = { onCheckedChange?.invoke(it) }, enabled = enabled, modifier = Modifier.clearAndSetSemantics {})
                 }
-                Column {
-                    CompositionLocalProvider(LocalWerewolfTextStyle provides labelStyle) {
+                WerewolfTightColumn(compact = true) {
+                    CompositionLocalProvider(
+                        LocalWerewolfTextStyle provides labelStyle,
+                        LocalWerewolfContentColor provides animatedLabelColor,
+                    ) {
                         label()
                     }
                     if (itemDescription.isNotEmpty()) {

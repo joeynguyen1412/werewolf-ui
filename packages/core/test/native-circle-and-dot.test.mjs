@@ -63,7 +63,7 @@ test('swift: a dot-only badge has its own init that requires an accessibility la
 test('compose: a dot-only badge is an overload that requires an accessibility label and draws only the dot', () => {
   const { kotlin } = emitted('badge');
   assert.match(kotlin, /fun WerewolfBadge\(\n\s+accessibilityLabel: String,\n\s+modifier: Modifier = Modifier,\n\s+ring: Boolean = false,\n\s+variant: WerewolfBadgeVariant = WerewolfBadgeVariant\.Default,\n\)/);
-  assert.match(kotlin, /\.clearAndSetSemantics \{ contentDescription = accessibilityLabel \}/);
+  assert.match(kotlin, /\.clearAndSetSemantics \{\n\s+if \(accessibilityLabel\.isEmpty\(\)\) hideFromAccessibility\(\) else \{\n\s+role = Role\.Image\n\s+contentDescription = accessibilityLabel\n\s+\}\n\s+\}/);
   assert.match(kotlin, /val ringBackgroundColor = t\.colorBackgroundPage/);
   const labelled = kotlin.slice(kotlin.indexOf('fun WerewolfBadge('), kotlin.lastIndexOf('fun WerewolfBadge('));
   assert.doesNotMatch(labelled, /accessibilityLabel|ring/);
