@@ -19,11 +19,13 @@ tags:
 
 # Werewolf design rules
 
-Tokens decide the values. These rules decide how to put them together. Each rule says what to do, why, and shows one thing to write and one to avoid. Class names are the Tailwind utilities that `werewolf-ui init` sets up; the token behind each class has the same name with its property prefix (`text-sm` is `font-size-sm`, `gap-sm` is `spacing-sm`). Those class names are the web platform. On iOS and Android the same tokens are members of `WerewolfTokens`, in the Native section. A component that has native status is installed with `npx werewolf-ui add <name> --platform ios` or `--platform android`, never written by hand.
+Tokens decide the values. These rules decide how to put them together. Each rule says what to do, why, and shows one thing to write and one to avoid. Class names are the Tailwind utilities that `werewolf-ui init` sets up; the token behind each class has the same name with its property prefix (`text-sm` is `font-size-sm`, `gap-sm` is `spacing-sm`). Those class names are the web platform. On iOS and Android the same tokens are members of `WerewolfTokens`, in the Native section. A component that has native status is installed with `npx werewolf-ui@latest add <name> --platform ios` or `--platform android`, never written by hand.
 
 If a rule and a component's own spec disagree, the spec wins for that component. If you need a value no token gives you, stop and say so instead of hardcoding one.
 
-If the project has no `.werewolf/managed.json`, Werewolf is not set up there yet: run `npx werewolf-ui init` first, so the tokens and classes these rules name exist.
+Run the CLI as `npx werewolf-ui@latest`, so every command uses the newest published version.
+
+If the project has no `.werewolf/managed.json`, Werewolf is not set up there yet: run `npx werewolf-ui@latest init` first, so the tokens and classes these rules name exist.
 
 Check `platforms` in `werewolf.json` first (default: web unless `Package.swift`, `*.xcodeproj`, or `build.gradle*` exist). If it includes `ios` or `android`, read `references/native.md` before writing native UI; if multiple platforms are listed, follow the one named in the request or ask.
 
@@ -69,7 +71,7 @@ Every component's examples are in its spec (`spec.examples` from the MCP `get_co
 
 ## Which file to read
 
-For a standard web screen built from Werewolf components (forms, tables, settings, dashboards), **`SKILL.md` plus `get_component` for the components you install is enough** — do not bulk-read every reference file up front. Only open a file below when your task actually needs that topic or when a lint/review finding names its rule.
+For a standard web screen built from Werewolf components (forms, tables, settings, dashboards), open `references/type.md`, `references/spacing.md` and `references/surfaces.md`, call `get_component` for each component you install, and open any other file whose row below matches what the task touches or a lint or review finding names. Skip the rows that do not apply, and do not bulk-read every reference file up front.
 
 Paths are relative to this folder.
 
