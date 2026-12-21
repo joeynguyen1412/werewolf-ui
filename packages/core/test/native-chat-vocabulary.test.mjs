@@ -48,7 +48,7 @@ test('check-double glyph exists in core and consumer WerewolfIcons on both platf
   assert.equal(kotlinCore, kotlinConsumer);
 
   assert.match(swiftCore, /public var checkDouble: Image/);
-  assert.ok(swiftCore.includes('checkDouble: Image = Image(systemName: "checkmark")'));
+  assert.ok(swiftCore.includes('checkDouble: Image = WerewolfTablerGlyph.image([[CGPoint(x: 7, y: 12), CGPoint(x: 12, y: 17), CGPoint(x: 22, y: 7)], [CGPoint(x: 2, y: 12), CGPoint(x: 7, y: 17)], [CGPoint(x: 12, y: 12), CGPoint(x: 17, y: 7)]])'));
   assert.match(kotlinCore, /val checkDouble: ImageVector by lazy/);
   assert.match(kotlinCore, /val checkDouble: ImageVector = WerewolfIconDefaults\.checkDouble/);
 });

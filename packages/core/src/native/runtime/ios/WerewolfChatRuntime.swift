@@ -6,9 +6,11 @@ public struct WerewolfTypingDots: View {
     @State private var pulsing = false
     private let motion = WerewolfMotion()
     private let spacing: CGFloat?
+    private let dotSize: CGFloat?
 
-    public init(spacing: CGFloat? = nil) {
+    public init(spacing: CGFloat? = nil, dotSize: CGFloat? = nil) {
         self.spacing = spacing
+        self.dotSize = dotSize
     }
 
     public var body: some View {
@@ -16,7 +18,7 @@ public struct WerewolfTypingDots: View {
             ForEach(0..<3, id: \.self) { index in
                 Circle()
                     .fill(.foreground)
-                    .frame(width: theme.spacingXs, height: theme.spacingXs)
+                    .frame(width: dotSize ?? theme.spacingXs, height: dotSize ?? theme.spacingXs)
                     .opacity(motion.reduced ? 1.0 : (pulsing ? 0.35 : 1.0))
                     .animation(
                         motion.reduced

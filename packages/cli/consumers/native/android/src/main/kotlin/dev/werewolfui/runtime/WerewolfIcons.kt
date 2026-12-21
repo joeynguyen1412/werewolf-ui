@@ -1,4 +1,28 @@
 // Werewolf native runtime. Hand-written, independent of the seed.
+//
+// The outline glyphs below trace the outline icons of Tabler Icons:
+//
+// MIT License
+//
+// Copyright (c) 2020-2026 Paweł Kuna
+//
+// Permission is hereby granted, free of charge, to any person obtaining a copy
+// of this software and associated documentation files (the "Software"), to deal
+// in the Software without restriction, including without limitation the rights
+// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+// copies of the Software, and to permit persons to whom the Software is
+// furnished to do so, subject to the following conditions:
+//
+// The above copyright notice and this permission notice shall be included in all
+// copies or substantial portions of the Software.
+//
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+// SOFTWARE.
 package dev.werewolfui.runtime
 
 import androidx.compose.runtime.Immutable
@@ -190,18 +214,17 @@ object WerewolfIconDefaults {
 
     val alertTriangle: ImageVector by lazy {
         glyph("WerewolfAlertTriangle") {
-            moveTo(10.29f, 3.86f)
-            lineTo(1.82f, 18f)
-            arcTo(2f, 2f, 0f, false, false, 3.53f, 21f)
-            lineTo(20.47f, 21f)
-            arcTo(2f, 2f, 0f, false, false, 22.18f, 18f)
-            lineTo(13.71f, 3.86f)
-            arcTo(2f, 2f, 0f, false, false, 10.29f, 3.86f)
-            close()
             moveTo(12f, 9f)
-            lineTo(12f, 13f)
-            moveTo(12f, 17f)
-            lineTo(12.01f, 17f)
+            verticalLineToRelative(4f)
+            moveTo(10.363f, 3.591f)
+            lineToRelative(-8.106f, 13.534f)
+            arcToRelative(1.914f, 1.914f, 0f, false, false, 1.636f, 2.871f)
+            horizontalLineToRelative(16.214f)
+            arcToRelative(1.914f, 1.914f, 0f, false, false, 1.636f, -2.87f)
+            lineToRelative(-8.106f, -13.536f)
+            arcToRelative(1.914f, 1.914f, 0f, false, false, -3.274f, 0f)
+            moveTo(12f, 16f)
+            horizontalLineToRelative(0.01f)
         }
     }
 
@@ -503,6 +526,35 @@ object WerewolfIconDefaults {
         }
     }
 
+    val arrowForwardUp: ImageVector by lazy {
+        glyph("WerewolfArrowForwardUp", autoMirror = true) {
+            moveTo(15f, 14f)
+            lineToRelative(4f, -4f)
+            lineToRelative(-4f, -4f)
+            moveTo(19f, 10f)
+            horizontalLineToRelative(-11f)
+            arcToRelative(4f, 4f, 0f, true, false, 0f, 8f)
+            horizontalLineToRelative(1f)
+        }
+    }
+
+    val pin: ImageVector by lazy {
+        glyph("WerewolfPin") {
+            moveTo(15f, 4.5f)
+            lineToRelative(-4f, 4f)
+            lineToRelative(-4f, 1.5f)
+            lineToRelative(-1.5f, 1.5f)
+            lineToRelative(7f, 7f)
+            lineToRelative(1.5f, -1.5f)
+            lineToRelative(1.5f, -4f)
+            lineToRelative(4f, -4f)
+            moveTo(9f, 15f)
+            lineToRelative(-4.5f, 4.5f)
+            moveTo(14.5f, 4f)
+            lineToRelative(5.5f, 5.5f)
+        }
+    }
+
     val circleCheck: ImageVector by lazy {
         glyph("WerewolfCircleCheck") {
             circle(12f, 12f, 9f)
@@ -599,6 +651,8 @@ data class WerewolfIcons(
     val photo: ImageVector = WerewolfIconDefaults.photo,
     val video: ImageVector = WerewolfIconDefaults.video,
     val arrowBackUp: ImageVector = WerewolfIconDefaults.arrowBackUp,
+    val arrowForwardUp: ImageVector = WerewolfIconDefaults.arrowForwardUp,
+    val pin: ImageVector = WerewolfIconDefaults.pin,
     val send: ImageVector = WerewolfIconDefaults.send,
     val stop: ImageVector = WerewolfIconDefaults.stop,
 ) {

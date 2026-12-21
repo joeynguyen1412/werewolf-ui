@@ -264,6 +264,7 @@ class WerewolfComponentSnapshotsTest {
                 children = { WerewolfText("Free up space soon.") },
             ) { WerewolfText("Storage almost full") }
             WerewolfAlert(variant = WerewolfAlertVariant.Danger) { WerewolfText("Payment failed") }
+            WerewolfAlert(variant = WerewolfAlertVariant.Info, iconHidden = true) { WerewolfText("Draft saved") }
         }
     }
 

@@ -473,6 +473,8 @@ export function utilityFor(property: string, token: string): string {
       return token.startsWith("size-inline-") ? `min-h-${strip(token, "size-")}` : `min-h-(--${token})`
     case "min-width":
       return token.startsWith("size-inline-") ? `min-w-${strip(token, "size-")}` : `min-w-(--${token})`
+    case "max-width":
+      return `max-w-${strip(token, "size-")}`
     case "padding":
       return `p-${strip(token, "spacing-")}`
     case "padding-inline":

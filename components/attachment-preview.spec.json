@@ -177,10 +177,10 @@
       },
       "icon": {
         "width": {
-          "expr": "size-icon-md"
+          "expr": "size-icon-lg"
         },
         "height": {
-          "expr": "size-icon-md"
+          "expr": "size-icon-lg"
         }
       },
       "image": {
@@ -188,10 +188,10 @@
       },
       "remove": {
         "width": {
-          "expr": "size-icon-sm"
+          "expr": "size-icon-md"
         },
         "height": {
-          "expr": "size-icon-sm"
+          "expr": "size-icon-md"
         }
       },
       "body": {

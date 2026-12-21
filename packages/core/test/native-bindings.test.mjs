@@ -190,7 +190,6 @@ for (const platform of PLATFORMS) {
         bound.add('t.colorTextTertiary');
         bound.add('t.colorIconSecondary');
         bound.add('t.fontWeightMedium');
-        bound.add('t.sizeIconSm');
         bound.add('t.easeEnter');
       }
       const referenced = tokenReferences(source, platform.id);

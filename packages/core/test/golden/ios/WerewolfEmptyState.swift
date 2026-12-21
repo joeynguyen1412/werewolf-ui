@@ -52,6 +52,7 @@ private struct WerewolfEmptyStateRendering: View {
                     .applying(descriptionFontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular) }
                     .applying(descriptionColor) { $0.foregroundStyle($1) }
                     .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: descriptionMaxWidth)
             }
             if let action {
                 HStack(alignment: .center, spacing: actionsGap ?? 0) {
@@ -107,6 +108,11 @@ private struct WerewolfEmptyStateRendering: View {
     private var descriptionFontSize: CGFloat? {
         // werewolf:property=description.font-size
         return t.fontSizeSm
+    }
+
+    private var descriptionMaxWidth: CGFloat? {
+        // werewolf:property=description.max-width
+        return t.sizePanelMd
     }
 
     private var actionsGap: CGFloat? {

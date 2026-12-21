@@ -30,7 +30,8 @@
     "typingBubble": "Một bong bóng trung tính cao một dòng với ba chấm; với typingVariant plain, chỉ có các chấm.",
     "typingText": "Ai đang soạn tin, bằng chữ, cạnh các chấm, bằng màu chữ phụ, khi typingUsers nêu tên họ. Chỉ được vẽ: vùng trạng thái đọc cùng chữ đó.",
     "dot": "Một chấm 6px. Ba chấm nhấp nháy lần lượt theo chu kỳ duration-loop và đứng yên khi giảm chuyển động.",
-    "jump": "Button icon secondary ở dưới cùng, cuộn về tin mới nhất, hiện khi người đọc rời khỏi cuối."
+    "jump": "Button icon secondary ở dưới cùng, cuộn về tin mới nhất, hiện khi người đọc rời khỏi cuối.",
+    "avatar": "Avatar cạnh các chấm đang gõ, trong một cột rộng bằng cột avatar của tin nhắn."
   },
   "guidelines": {
     "do": [

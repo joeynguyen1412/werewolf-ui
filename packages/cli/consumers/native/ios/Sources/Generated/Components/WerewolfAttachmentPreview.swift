@@ -74,7 +74,7 @@ public struct WerewolfAttachmentPreview: View {
                 fileTypeIcon
                     .resizable()
                     .scaledToFit()
-                    .frame(width: iconWidth ?? t.sizeIconMd, height: iconHeight ?? t.sizeIconMd)
+                    .frame(width: iconWidth ?? t.sizeIconLg, height: iconHeight ?? t.sizeIconLg)
                     .foregroundStyle(thumbnailColor ?? t.colorIconSecondary)
             }
         }
@@ -121,7 +121,7 @@ public struct WerewolfAttachmentPreview: View {
                     werewolfIcons.x
                         .resizable()
                         .scaledToFit()
-                        .frame(width: removeWidth ?? t.sizeIconSm, height: removeHeight ?? t.sizeIconSm)
+                        .frame(width: removeWidth ?? t.sizeIconMd, height: removeHeight ?? t.sizeIconMd)
                 }
             }
         }
@@ -252,12 +252,12 @@ public struct WerewolfAttachmentPreview: View {
 
     private var iconHeight: CGFloat? {
         // werewolf:property=icon.height
-        return t.sizeIconMd
+        return t.sizeIconLg
     }
 
     private var iconWidth: CGFloat? {
         // werewolf:property=icon.width
-        return t.sizeIconMd
+        return t.sizeIconLg
     }
 
     private var bodyGap: CGFloat? {
@@ -302,12 +302,12 @@ public struct WerewolfAttachmentPreview: View {
 
     private var removeHeight: CGFloat? {
         // werewolf:property=remove.height
-        return t.sizeIconSm
+        return t.sizeIconMd
     }
 
     private var removeWidth: CGFloat? {
         // werewolf:property=remove.width
-        return t.sizeIconSm
+        return t.sizeIconMd
     }
 
     private var rootShape: some InsettableShape {

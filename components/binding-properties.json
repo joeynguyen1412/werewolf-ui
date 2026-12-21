@@ -27,6 +27,7 @@
   "inset-shadow": { "role": "elevation" },
   "line-height": { "role": "type" },
   "margin-bottom": { "role": "margin" },
+  "max-width": { "role": "size" },
   "min-height": { "role": "minSize" },
   "min-width": { "role": "minSize" },
   "offset-inline-start": { "role": "offset" },

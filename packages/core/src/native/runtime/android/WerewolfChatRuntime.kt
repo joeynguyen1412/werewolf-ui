@@ -46,6 +46,7 @@ import kotlinx.coroutines.launch
 fun WerewolfTypingDots(
     modifier: Modifier = Modifier,
     spacing: androidx.compose.ui.unit.Dp? = null,
+    dotSize: androidx.compose.ui.unit.Dp? = null,
 ) {
     val theme = LocalWerewolf.current
     val color = LocalWerewolfContentColor.current
@@ -74,7 +75,7 @@ fun WerewolfTypingDots(
         alphas.forEach { dotAlpha ->
             Box(
                 modifier = Modifier
-                    .size(theme.spacingXs)
+                    .size(dotSize ?: theme.spacingXs)
                     .alpha(dotAlpha)
                     .background(color = color, shape = CircleShape),
             )

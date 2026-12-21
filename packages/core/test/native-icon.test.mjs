@@ -86,11 +86,11 @@ test('the arrow glyphs draw as SwiftUI symbols and as stroked vectors on Compose
   assert.match(kotlinOut.content, /imageVector = LocalWerewolfIcons\.current\.arrowDown/);
 });
 
-test('the alert-triangle glyph draws as a SwiftUI symbol and as a stroked vector on Compose', () => {
+test('the alert-triangle glyph draws as a stroked outline glyph on SwiftUI and Compose', () => {
   const swift = readFileSync(new URL('../src/native/runtime/ios/WerewolfIcons.swift', import.meta.url), 'utf8');
   const kotlin = readFileSync(new URL('../src/native/runtime/android/WerewolfIcons.kt', import.meta.url), 'utf8');
   assert.match(swift, /public var alertTriangle: Image/);
-  assert.ok(swift.includes('Image(systemName: "exclamationmark.triangle")'));
+  assert.ok(swift.includes('alertTriangle: Image = WerewolfTablerGlyph.alertTriangle'));
   assert.match(kotlin, /val alertTriangle: ImageVector by lazy/);
   assert.match(kotlin, /val alertTriangle: ImageVector = WerewolfIconDefaults\.alertTriangle/);
   const swiftOut = emitSwift(resolveSpec(probe({ glyph: 'alert-triangle' }), options), { version: VERSION }).content;

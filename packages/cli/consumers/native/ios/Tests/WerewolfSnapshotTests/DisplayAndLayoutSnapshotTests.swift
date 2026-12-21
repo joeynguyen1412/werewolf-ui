@@ -28,12 +28,13 @@ extension WerewolfComponentSnapshotTests {
                 WerewolfAlert(title: AnyView(Text("Saved")), variant: .success)
                 WerewolfAlert(title: AnyView(Text("Storage almost full")), variant: .warning, children: AnyView(Text("Free up space soon.")))
                 WerewolfAlert(title: AnyView(Text("Payment failed")), variant: .danger)
+                WerewolfAlert(iconHidden: true, title: AnyView(Text("Draft saved")), variant: .info)
             }
         }
     }
 
     func testAttachmentPreview() {
-        assertWerewolfSnapshot {
+        assertWerewolfSnapshot(inWindow: true, settleDuration: 0.6) {
             VStack(alignment: .leading, spacing: 10) {
                 WerewolfAttachmentPreview(name: "brief.pdf", type: "application/pdf", sizeLabel: "482 KB", onRemove: {})
                 WerewolfAttachmentPreview(name: "photo.jpg", type: "image/jpeg", progress: 40, onRemove: {})

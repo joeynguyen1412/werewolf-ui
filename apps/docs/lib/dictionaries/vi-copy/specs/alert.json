@@ -6,6 +6,7 @@
     "variant": "Loại thông báo. Mỗi giá trị dùng cặp soft của status tương ứng: info, success, warning hoặc danger.",
     "title": "Heading ngắn đặt tên cho banner.",
     "icon": "Icon trang trí thay icon của variant. null ẩn icon.",
+    "iconHidden": "Chỉ native: ẩn icon, cả icon của variant lẫn icon được truyền vào. Tương ứng với icon={null} trên web.",
     "action": "Một action như Button hoặc Link, do người gọi cung cấp.",
     "dismissible": "Hiện button bỏ qua. true bắt buộc có dismissLabel và onDismiss.",
     "dismissLabel": "Tên truy cập của button bỏ qua, bắt buộc khi dismissible là true.",

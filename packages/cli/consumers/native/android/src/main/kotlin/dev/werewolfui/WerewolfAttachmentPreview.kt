@@ -31,6 +31,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -127,9 +128,9 @@ fun WerewolfAttachmentPreview(
     // werewolf:property=image.transition-timing-function
     val imageTransitionTimingFunction = t.easeStandard
     // werewolf:property=icon.height
-    val iconHeight = t.sizeIconMd
+    val iconHeight = t.sizeIconLg
     // werewolf:property=icon.width
-    val iconWidth = t.sizeIconMd
+    val iconWidth = t.sizeIconLg
     // werewolf:property=body.gap
     val bodyGap = t.spacingXs
     // werewolf:property=name.color
@@ -147,12 +148,13 @@ fun WerewolfAttachmentPreview(
     // werewolf:property=meta.font-size
     val metaFontSize = t.fontSizeXs
     // werewolf:property=remove.height
-    val removeHeight = t.sizeIconSm
+    val removeHeight = t.sizeIconMd
     // werewolf:property=remove.width
-    val removeWidth = t.sizeIconSm
+    val removeWidth = t.sizeIconMd
     val rootShape = werewolfCornerShape(rootBorderRadius)
     val thumbnailShape = werewolfCornerShape(thumbnailBorderRadius)
-    var appeared by remember { mutableStateOf(false) }
+    val inspection = LocalInspectionMode.current
+    var appeared by remember { mutableStateOf(inspection) }
     LaunchedEffect(Unit) { appeared = true }
     val enterDuration = rootTransitionDuration ?: t.durationMediumMs
     val enterEasing = (rootTransitionTimingFunction ?: t.easeEnter).toCubicBezierEasing()
@@ -227,7 +229,7 @@ fun WerewolfAttachmentPreview(
                     imageVector = attachmentPreviewIconFor(icons, type, name),
                     contentDescription = null,
                     colorFilter = ColorFilter.tint(thumbnailColor ?: t.colorIconSecondary),
-                    modifier = Modifier.size(iconWidth ?: t.sizeIconMd, iconHeight ?: t.sizeIconMd),
+                    modifier = Modifier.size(iconWidth ?: t.sizeIconLg, iconHeight ?: t.sizeIconLg),
                 )
             }
         }
@@ -259,7 +261,7 @@ fun WerewolfAttachmentPreview(
                     imageVector = icons.x,
                     contentDescription = null,
                     colorFilter = ColorFilter.tint(LocalWerewolfTextStyle.current.color),
-                    modifier = Modifier.size(removeWidth ?: t.sizeIconSm, removeHeight ?: t.sizeIconSm),
+                    modifier = Modifier.size(removeWidth ?: t.sizeIconMd, removeHeight ?: t.sizeIconMd),
                 )
             }
         }

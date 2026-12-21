@@ -4,9 +4,11 @@ package dev.werewolfui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
@@ -27,6 +29,7 @@ import dev.werewolfui.runtime.WerewolfFontRole
 import dev.werewolfui.runtime.werewolfFontWeight
 
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun WerewolfEmptyState(
     modifier: Modifier = Modifier,
@@ -54,6 +57,8 @@ fun WerewolfEmptyState(
     val descriptionColor = t.colorTextSecondary
     // werewolf:property=description.font-size
     val descriptionFontSize = t.fontSizeSm
+    // werewolf:property=description.max-width
+    val descriptionMaxWidth = t.sizePanelMd
     // werewolf:property=actions.gap
     val actionsGap = t.spacingSm
     val rootTextStyle = LocalWerewolfTextStyle.current.copy(
@@ -89,17 +94,20 @@ fun WerewolfEmptyState(
                 }
             }
             if (description != null) {
-                CompositionLocalProvider(
-                    LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = descriptionColor, fontSize = descriptionFontSize, textAlign = TextAlign.Center),
-                    LocalWerewolfContentColor provides descriptionColor,
-                ) {
-                    description?.invoke()
+                Box(modifier = Modifier.widthIn(max = descriptionMaxWidth)) {
+                    CompositionLocalProvider(
+                        LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = descriptionColor, fontSize = descriptionFontSize, textAlign = TextAlign.Center),
+                        LocalWerewolfContentColor provides descriptionColor,
+                    ) {
+                        description?.invoke()
+                    }
                 }
             }
             if (action != null) {
-                Row(
+                FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(actionsGap, Alignment.CenterHorizontally),
-                    verticalAlignment = Alignment.CenterVertically,
+                    verticalArrangement = Arrangement.spacedBy(actionsGap),
+                    itemVerticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (action != null) {
                         action?.invoke()

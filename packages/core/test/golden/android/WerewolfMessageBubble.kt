@@ -33,9 +33,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -138,7 +139,8 @@ fun WerewolfMessageBubble(
     val fonts = LocalWerewolfFonts.current
     val icons = LocalWerewolfIcons.current
     val reduced = rememberReduceMotion()
-    val appearAlpha = remember { Animatable(if (reduced) 1f else 0f) }
+    val settled = reduced || LocalInspectionMode.current
+    val appearAlpha = remember { Animatable(if (settled) 1f else 0f) }
     LaunchedEffect(Unit) {
         appearAlpha.animateTo(1f, animationSpec = if (reduced) snap() else tween(durationMillis = t.durationMediumMs, easing = t.easeEnter.toCubicBezierEasing()))
     }
@@ -229,20 +231,31 @@ fun WerewolfMessageBubble(
             horizontalAlignment = if (isEnd) Alignment.End else Alignment.Start,
             verticalArrangement = Arrangement.spacedBy(t.spacingXs),
         ) {
-            if (forwarded) {
-                CompositionLocalProvider(
-                    LocalWerewolfContentColor provides t.colorTextTertiary,
-                    LocalWerewolfTextStyle provides TextStyle(fontFamily = sansFamily, fontSize = t.fontSizeXs),
-                ) {
-                    WerewolfText(labels.forwarded)
-                }
-            }
             if (author != null && !grouped) {
                 CompositionLocalProvider(
                     LocalWerewolfContentColor provides t.colorTextSecondary,
                     LocalWerewolfTextStyle provides TextStyle(fontFamily = sansFamily, fontSize = t.fontSizeXs, fontWeight = werewolfFontWeight(t.fontWeightMedium)),
                 ) {
                     author()
+                }
+            }
+            if (forwarded) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(t.spacing2xs),
+                ) {
+                    Image(
+                        imageVector = icons.arrowForwardUp,
+                        contentDescription = null,
+                        modifier = Modifier.size(t.sizeIconSm),
+                        colorFilter = ColorFilter.tint(t.colorIconSecondary),
+                    )
+                    CompositionLocalProvider(
+                        LocalWerewolfContentColor provides t.colorTextTertiary,
+                        LocalWerewolfTextStyle provides TextStyle(fontFamily = sansFamily, fontSize = t.fontSizeXs),
+                    ) {
+                        WerewolfText(labels.forwarded)
+                    }
                 }
             }
             var contentModifier: Modifier = Modifier
@@ -279,7 +292,6 @@ fun WerewolfMessageBubble(
                         var chipModifier: Modifier = Modifier
                         if (onReactionToggle != null) {
                             chipModifier = chipModifier
-                                .werewolfHitArea()
                                 .toggleable(
                                     value = reaction.reacted,
                                     interactionSource = interactionSource,
@@ -287,8 +299,9 @@ fun WerewolfMessageBubble(
                                     role = Role.Checkbox,
                                     onValueChange = { onReactionToggle(reaction.emoji) },
                                 )
-                                .werewolfPressScale(pressed)
+                                .werewolfHitArea()
                                 .werewolfFocusRing(focused, chipShape)
+                                .werewolfPressScale(pressed)
                         }
                         Box(modifier = chipModifier, contentAlignment = Alignment.Center) {
                             var pillModifier = Modifier
@@ -333,14 +346,21 @@ fun WerewolfMessageBubble(
                     ) {
                         if (time != null) time()
                         if (edited) WerewolfText(labels.edited)
-                        if (pinned) WerewolfText(labels.pinned)
+                        if (pinned) {
+                            Image(
+                                imageVector = icons.pin,
+                                contentDescription = labels.pinned,
+                                modifier = Modifier.size(t.sizeIconSm),
+                                colorFilter = ColorFilter.tint(t.colorIconSecondary),
+                            )
+                        }
                         if (status != null) {
                             val statusVector = when (status) {
                                 WerewolfMessageBubbleStatus.Sending -> icons.clock
                                 WerewolfMessageBubbleStatus.Sent -> icons.check
                                 WerewolfMessageBubbleStatus.Delivered -> icons.checkDouble
                                 WerewolfMessageBubbleStatus.Read -> icons.checkDouble
-                                WerewolfMessageBubbleStatus.Failed -> icons.alertTriangle
+                                WerewolfMessageBubbleStatus.Failed -> icons.alertCircle
                             }
                             val statusTint = when (status) {
                                 WerewolfMessageBubbleStatus.Read -> t.colorIconAccent
@@ -375,7 +395,7 @@ fun WerewolfMessageBubble(
                     }
                     if (status == WerewolfMessageBubbleStatus.Failed && onRetry != null) {
                         Box(
-                            modifier = Modifier.werewolfHitArea().clickable(role = Role.Button, onClick = onRetry),
+                            modifier = Modifier.clickable(role = Role.Button, onClick = onRetry).werewolfHitArea(),
                             contentAlignment = Alignment.Center,
                         ) {
                             CompositionLocalProvider(
@@ -397,7 +417,12 @@ fun WerewolfMessageBubble(
     }
 
     Row(
-        modifier = modifier.fillMaxWidth().alpha(appearAlpha.value),
+        modifier = modifier
+            .fillMaxWidth()
+            .graphicsLayer {
+                alpha = appearAlpha.value
+                translationY = (1f - appearAlpha.value) * t.spacingSm.toPx()
+            },
         horizontalArrangement = Arrangement.spacedBy(t.spacingSm, if (isEnd) Alignment.End else Alignment.Start),
         verticalAlignment = Alignment.Top,
     ) {

@@ -11,6 +11,7 @@ public enum WerewolfAlertVariant {
 public struct WerewolfAlert: View {
     private let action: AnyView?
     private let icon: AnyView?
+    private let iconHidden: Bool
     private let title: AnyView?
     private let variant: WerewolfAlertVariant
     private let children: AnyView?
@@ -18,19 +19,21 @@ public struct WerewolfAlert: View {
     public init(
         action: AnyView? = nil,
         icon: AnyView? = nil,
+        iconHidden: Bool = false,
         title: AnyView? = nil,
         variant: WerewolfAlertVariant = .info,
         children: AnyView? = nil
     ) {
         self.action = action
         self.icon = icon
+        self.iconHidden = iconHidden
         self.title = title
         self.variant = variant
         self.children = children
     }
 
     public var body: some View {
-        WerewolfAlertRendering(action: action, icon: icon, title: title, variant: variant, children: children, isPressed: false)
+        WerewolfAlertRendering(action: action, icon: icon, iconHidden: iconHidden, title: title, variant: variant, children: children, isPressed: false)
     }
 }
 
@@ -42,6 +45,7 @@ private struct WerewolfAlertRendering: View {
 
     let action: AnyView?
     let icon: AnyView?
+    let iconHidden: Bool
     let title: AnyView?
     let variant: WerewolfAlertVariant
     let children: AnyView?
@@ -49,46 +53,50 @@ private struct WerewolfAlertRendering: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: rootGap ?? 0) {
-            if let icon {
-                icon
-                    .applying(iconColor) { $0.foregroundStyle($1) }
-                    .applying(iconWidth) { $0.font(.system(size: $1)).frame(width: $1) }
-                    .applying(iconHeight) { $0.frame(height: $1) }
-                    .accessibilityHidden(true)
-            }
-            if icon == nil {
-                HStack(alignment: .center) {
-                    if variant == .info {
-                        werewolfIcons.infoCircle
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: iconWidth ?? 0, height: iconHeight ?? 0)
-                            .foregroundStyle(iconColor ?? .clear)
+            if !iconHidden {
+                HStack(alignment: .top) {
+                    if let icon {
+                        icon
+                            .applying(iconColor) { $0.foregroundStyle($1) }
+                            .applying(iconWidth) { $0.font(.system(size: $1)).frame(width: $1) }
+                            .applying(iconHeight) { $0.frame(height: $1) }
                             .accessibilityHidden(true)
                     }
-                    if variant == .success {
-                        werewolfIcons.circleCheck
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: iconWidth ?? 0, height: iconHeight ?? 0)
-                            .foregroundStyle(iconColor ?? .clear)
-                            .accessibilityHidden(true)
-                    }
-                    if variant == .warning {
-                        werewolfIcons.alertTriangle
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: iconWidth ?? 0, height: iconHeight ?? 0)
-                            .foregroundStyle(iconColor ?? .clear)
-                            .accessibilityHidden(true)
-                    }
-                    if variant == .danger {
-                        werewolfIcons.alertCircle
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: iconWidth ?? 0, height: iconHeight ?? 0)
-                            .foregroundStyle(iconColor ?? .clear)
-                            .accessibilityHidden(true)
+                    if icon == nil {
+                        HStack(alignment: .center) {
+                            if variant == .info {
+                                werewolfIcons.infoCircle
+                                    .resizable()
+                                    .scaledToFit()
+                                    .frame(width: iconWidth ?? 0, height: iconHeight ?? 0)
+                                    .foregroundStyle(iconColor ?? .clear)
+                                    .accessibilityHidden(true)
+                            }
+                            if variant == .success {
+                                werewolfIcons.circleCheck
+                                    .resizable()
+                                    .scaledToFit()
+                                    .frame(width: iconWidth ?? 0, height: iconHeight ?? 0)
+                                    .foregroundStyle(iconColor ?? .clear)
+                                    .accessibilityHidden(true)
+                            }
+                            if variant == .warning {
+                                werewolfIcons.alertTriangle
+                                    .resizable()
+                                    .scaledToFit()
+                                    .frame(width: iconWidth ?? 0, height: iconHeight ?? 0)
+                                    .foregroundStyle(iconColor ?? .clear)
+                                    .accessibilityHidden(true)
+                            }
+                            if variant == .danger {
+                                werewolfIcons.alertCircle
+                                    .resizable()
+                                    .scaledToFit()
+                                    .frame(width: iconWidth ?? 0, height: iconHeight ?? 0)
+                                    .foregroundStyle(iconColor ?? .clear)
+                                    .accessibilityHidden(true)
+                            }
+                        }
                     }
                 }
             }

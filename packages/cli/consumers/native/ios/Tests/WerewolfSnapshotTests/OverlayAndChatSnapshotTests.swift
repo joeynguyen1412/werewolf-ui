@@ -166,7 +166,7 @@ extension WerewolfComponentSnapshotTests {
     }
 
     func testMessageActions() {
-        assertWerewolfSnapshot {
+        assertWerewolfSnapshot(inWindow: true, settleDuration: 0.6) {
             WerewolfMessageActions(
                 onReact: { _ in },
                 onReply: {},
@@ -189,7 +189,7 @@ extension WerewolfComponentSnapshotTests {
     }
 
     func testMessageBubble() {
-        assertWerewolfSnapshot {
+        assertWerewolfSnapshot(inWindow: true, settleDuration: 0.6) {
             VStack(alignment: .leading, spacing: 10) {
                 WerewolfMessageBubble(
                     variant: .default,
@@ -226,7 +226,7 @@ extension WerewolfComponentSnapshotTests {
     }
 
     func testMessageList() {
-        assertWerewolfSnapshot {
+        assertWerewolfSnapshot(inWindow: true, settleDuration: 0.6) {
             WerewolfMessageList(
                 label: "Messages with Linh",
                 typing: true,

@@ -118,6 +118,7 @@ const PROPERTIES = {
   height: 'CGFloat',
   'line-height': 'CGFloat',
   'margin-bottom': 'CGFloat',
+  'max-width': 'CGFloat',
   'min-height': 'CGFloat',
   'min-width': 'CGFloat',
   'offset-inline-start': 'CGFloat',
@@ -2908,6 +2909,9 @@ function emitCluster(source, version) {
         });
       });
       writer.line('}');
+      if (has(model, root, 'font-weight') && !has(model, root, 'font-size')) {
+        writer.indent(() => writer.line(`.applying(${value(root, 'font-weight')}) { $0.werewolfFont(${fontRole(model, root)}, weight: WerewolfFonts.weight(forToken: $1)) }`));
+      }
     });
     emitGroups(writer, model);
     emitShapes(writer, model);
@@ -3208,7 +3212,7 @@ function emitAttachmentPreview(source, version) {
           writer.indent(() => {
             writer.line('.resizable()');
             writer.line('.scaledToFit()');
-            writer.line(`.frame(width: ${value('icon', 'width')} ?? t.sizeIconMd, height: ${value('icon', 'height')} ?? t.sizeIconMd)`);
+            writer.line(`.frame(width: ${value('icon', 'width')} ?? t.sizeIconLg, height: ${value('icon', 'height')} ?? t.sizeIconLg)`);
             writer.line(`.foregroundStyle(${value('thumbnail', 'color')} ?? t.colorIconSecondary)`);
           });
         });
@@ -3267,7 +3271,7 @@ function emitAttachmentPreview(source, version) {
             writer.indent(() => {
               writer.line('.resizable()');
               writer.line('.scaledToFit()');
-              writer.line(`.frame(width: ${value('remove', 'width')} ?? t.sizeIconSm, height: ${value('remove', 'height')} ?? t.sizeIconSm)`);
+              writer.line(`.frame(width: ${value('remove', 'width')} ?? t.sizeIconMd, height: ${value('remove', 'height')} ?? t.sizeIconMd)`);
             });
           });
         });
@@ -4876,6 +4880,8 @@ function partModifiers(model, part, { isShape = false, textOnly = false, filled 
   } else if ((model.ir.name === 'link' || model.ir.name === 'card' || model.ir.name === 'data-trend' || model.ir.name === 'list' || model.ir.name === 'timeline') && has(model, part, 'font-family')) {
     const weight = has(model, part, 'font-weight') ? `${value(part, 'font-weight')}.map(WerewolfFonts.weight(forToken:)) ?? .regular` : '.regular';
     out.push(`.werewolfFont(${fontRole(model, part)}, weight: ${weight})`);
+  } else if (has(model, part, 'font-weight')) {
+    apply('font-weight', `$0.werewolfFont(${fontRole(model, part)}, weight: WerewolfFonts.weight(forToken: $1))`);
   }
   if (has(model, part, 'color') && !(isShape && !has(model, part, 'background-color'))) apply('color', '$0.foregroundStyle($1)');
   if (model.ir.name === 'button' && part === 'labels') {
@@ -5249,6 +5255,7 @@ function emitNode(writer, model, node, isRoot, unwrapped = new Set(), stretched 
   if ((model.ir.name === 'alert' && (part === 'title' || part === 'body')) || (model.ir.name === 'empty-state' && (part === 'title' || part === 'description'))) {
     modifiers.push('.fixedSize(horizontal: false, vertical: true)');
   }
+  if (model.ir.name === 'empty-state' && part === 'description' && has(model, part, 'max-width')) modifiers.push(`.frame(maxWidth: ${value(part, 'max-width')})`);
   if (isRoot && !isSlidingWrapper && clipsContent(model, node, part ?? 'root')) modifiers.push('.clipShape(rootShape)');
   if (isRoot) modifiers.push(...rootModifiers(model, isSlidingWrapper ? null : (part ?? 'root')));
   if (isRoot && model.ir.name === 'empty-state') modifiers.push('.multilineTextAlignment(.center)', '.frame(maxWidth: .infinity)');
@@ -5845,7 +5852,8 @@ function emitBox(writer, model, node, part, modifiers, unwrapped = new Set()) {
   else if (axis !== 'overlay' && (model.ir.itemsRole || model.ir.staticRole || model.ir.name === 'card' || model.ir.name === 'kbd')) args.push('spacing: 0');
   const justify = node.justify;
   const emitStack = () => {
-    if (node.wrap === true && axis === 'horizontal') {
+    const singleSlot = (node.children ?? []).length === 1 && node.children[0].kind === 'slot';
+    if (node.wrap === true && axis === 'horizontal' && !singleSlot) {
       const flowGap = part && has(model, part, gapProperty) ? `${value(part, gapProperty)} ?? t.spacingSm` : 't.spacingSm';
       writer.block(`WerewolfFlowLayout(spacing: ${flowGap}, verticalSpacing: t.spacingXs) {`, () => {
         for (const child of node.children ?? []) {
@@ -7175,6 +7183,7 @@ function emitMessageBubble(ir, version) {
   const authorColor = messageBubbleToken(ir, 'author', 'color');
   const forwardedFontSize = messageBubbleToken(ir, 'forwarded', 'font-size');
   const forwardedColor = messageBubbleToken(ir, 'forwarded', 'color');
+  const forwardedGap = messageBubbleToken(ir, 'forwarded', 'gap');
   const bubbleFontSize = messageBubbleToken(ir, 'bubble', 'font-size');
   const reactionsGap = messageBubbleToken(ir, 'reactions', 'gap');
   const reactionRadius = messageBubbleToken(ir, 'reaction', 'border-radius');
@@ -7404,6 +7413,7 @@ function emitMessageBubble(ir, version) {
       });
       writer.line('.werewolfFont(.sans, size: t.fontSizeSm, weight: .regular)');
       writer.line('.opacity(appeared ? 1 : 0)');
+      writer.line('.offset(y: appeared || motion.reduced ? 0 : t.spacingSm)');
       writer.line(`.animation(motion.animation(${rootEasing}, duration: ${rootDuration}), value: appeared)`);
       writer.line('.onAppear { appeared = true }');
     });
@@ -7441,15 +7451,23 @@ function emitMessageBubble(ir, version) {
     writer.blank();
 
     writer.block('@ViewBuilder private var messageSummary: some View {', () => {
-      writer.block('if forwarded {', () => {
-        writer.line('Text(labels.forwarded)');
-        writer.line(`.werewolfFont(.sans, size: ${forwardedFontSize}, weight: .regular)`);
-        writer.line(`.foregroundStyle(${forwardedColor})`);
-      });
       writer.block('if let author, !grouped {', () => {
         writer.line('author');
         writer.line(`.werewolfFont(.sans, size: ${authorFontSize}, weight: WerewolfFonts.weight(forToken: ${authorFontWeight}))`);
         writer.line(`.foregroundStyle(${authorColor})`);
+      });
+      writer.block('if forwarded {', () => {
+        writer.block(`HStack(spacing: ${forwardedGap}) {`, () => {
+          writer.line('werewolfIcons.arrowForwardUp');
+          writer.line('.resizable()');
+          writer.line('.scaledToFit()');
+          writer.line('.frame(width: t.sizeIconSm, height: t.sizeIconSm)');
+          writer.line('.foregroundStyle(t.colorIconSecondary)');
+          writer.line('.accessibilityHidden(true)');
+          writer.line('Text(labels.forwarded)');
+        });
+        writer.line(`.werewolfFont(.sans, size: ${forwardedFontSize}, weight: .regular)`);
+        writer.line(`.foregroundStyle(${forwardedColor})`);
       });
       writer.line('let shape = WerewolfRoundedRectangle(cornerRadius: bubbleBorderRadius ?? 0, theme: t)');
       writer.line('content');
@@ -7509,7 +7527,12 @@ function emitMessageBubble(ir, version) {
               writer.line('Text(labels.edited)');
             });
             writer.block('if pinned {', () => {
-              writer.line('Text(labels.pinned)');
+              writer.line('werewolfIcons.pin');
+              writer.line('.resizable()');
+              writer.line('.scaledToFit()');
+              writer.line('.frame(width: t.sizeIconSm, height: t.sizeIconSm)');
+              writer.line('.foregroundStyle(t.colorIconSecondary)');
+              writer.line('.accessibilityLabel(labels.pinned)');
             });
             writer.block('if let status {', () => {
               writer.block(`HStack(spacing: ${statusGap}) {`, () => {
@@ -7551,7 +7574,7 @@ function emitMessageBubble(ir, version) {
       writer.line('case .sent: return werewolfIcons.check');
       writer.line('case .delivered: return werewolfIcons.checkDouble');
       writer.line('case .read: return werewolfIcons.checkDouble');
-      writer.line('case .failed: return werewolfIcons.alertTriangle');
+      writer.line('case .failed: return werewolfIcons.alertCircle');
       writer.line('}');
     });
     writer.blank();
@@ -7906,6 +7929,8 @@ function emitMessageList(ir, version) {
     writer.line('private var isTyping: Bool { typing || !typingUsers.isEmpty }');
     writer.line('private var typingNames: [String] { typingUsers.map(\\.name) }');
     writer.line('private var typingWords: String { typingLabel ?? resolvedLabels.typing(typingNames) }');
+    writer.line('private var hasTypingAvatar: Bool { typingAvatar != nil || typingUsers.contains { $0.avatar != nil } }');
+    writer.line('private var announcedTyping: String { isTyping ? typingWords : "" }');
     writer.blank();
     writer.block('@ViewBuilder private var resolvedTypingAvatar: some View {', () => {
       writer.block('if let typingAvatar {', () => {
@@ -7928,19 +7953,21 @@ function emitMessageList(ir, version) {
     writer.blank();
     writer.block('@ViewBuilder private var typingBubble: some View {', () => {
       writer.block('if typingVariant == .plain {', () => {
-        writer.line(`WerewolfTypingDots(spacing: ${bubbleGap})`);
+        writer.line(`WerewolfTypingDots(spacing: ${bubbleGap}, dotSize: t.spacingXs + t.spacing2xs)`);
+        writer.line('.frame(height: t.lineHeightSm)');
         writer.line(`.foregroundStyle(${bubbleColor})`);
         writer.line(`.padding(.vertical, ${bubblePaddingBlock})`);
       }, '} else {');
       writer.indent(() => {
-        writer.line(`WerewolfTypingDots(spacing: ${bubbleGap})`);
+        writer.line(`WerewolfTypingDots(spacing: ${bubbleGap}, dotSize: t.spacingXs + t.spacing2xs)`);
+        writer.line('.frame(height: t.lineHeightSm)');
         writer.line(`.foregroundStyle(${bubbleColor})`);
         writer.line(`.padding(.horizontal, ${bubblePaddingInline})`);
         writer.line(`.padding(.vertical, ${bubblePaddingBlock})`);
-        writer.line(`.background(${bubbleBackground}, in: RoundedRectangle(cornerRadius: ${bubbleRadius}))`);
+        writer.line(`.background(WerewolfRoundedRectangle(cornerRadius: ${bubbleRadius}, theme: t).fill(${bubbleBackground}))`);
         writer.block('.overlay {', () => {
-          writer.line(`RoundedRectangle(cornerRadius: ${bubbleRadius})`);
-          writer.line(`.stroke(${bubbleBorderColor}, lineWidth: ${bubbleBorderWidth})`);
+          writer.line(`WerewolfRoundedRectangle(cornerRadius: ${bubbleRadius}, theme: t)`);
+          writer.line(`.strokeBorder(${bubbleBorderColor}, lineWidth: ${bubbleBorderWidth})`);
         });
       });
       writer.line('}');
@@ -7959,14 +7986,19 @@ function emitMessageList(ir, version) {
         writer.block('content: {', () => {
           writer.line('content');
           writer.block('if isTyping {', () => {
-            writer.block(`HStack(alignment: .center, spacing: ${typingGap}) {`, () => {
-              writer.line('resolvedTypingAvatar');
-              writer.line('typingBubble');
-              writer.block('if !typingNames.isEmpty {', () => {
-                writer.line('Text(typingWords)');
-                writer.line(`.werewolfFont(.sans, size: ${typingTextFontSize}, weight: .regular)`);
-                writer.line(`.foregroundStyle(${typingTextColor})`);
-                writer.line('.lineLimit(1)');
+            writer.block(`HStack(alignment: .top, spacing: ${typingGap}) {`, () => {
+              writer.block('if hasTypingAvatar {', () => {
+                writer.line('resolvedTypingAvatar');
+                writer.line('.frame(minWidth: t.spacing2xl)');
+              });
+              writer.block(`HStack(alignment: .center, spacing: ${typingGap}) {`, () => {
+                writer.line('typingBubble');
+                writer.block('if !typingNames.isEmpty {', () => {
+                  writer.line('Text(typingWords)');
+                  writer.line(`.werewolfFont(.sans, size: ${typingTextFontSize}, weight: .regular)`);
+                  writer.line(`.foregroundStyle(${typingTextColor})`);
+                  writer.line('.lineLimit(1)');
+                });
               });
             });
             writer.line('.accessibilityElement(children: .ignore)');
@@ -7988,6 +8020,9 @@ function emitMessageList(ir, version) {
           writer.line('}');
         });
       }, ')');
+      writer.block('.onChange(of: announcedTyping) { words in', () => {
+        writer.line('if !words.isEmpty { UIAccessibility.post(notification: .announcement, argument: words) }');
+      });
     });
   });
   writer.blank();
@@ -8115,14 +8150,15 @@ function emitComposer(ir, version) {
       writer.line('return t.colorBorderStrong');
     });
     writer.blank();
-    writer.line('private var focusRingColor: Color? { isFocused && !effectiveDisabled ? t.colorBorder : nil }');
+    writer.line('private var ringColor: Color? { isFocused && !effectiveDisabled ? t.colorBorder : nil }');
+    writer.line('private var ringWidth: CGFloat? { isFocused && !effectiveDisabled ? t.outlineOffsetFocusRing + t.outlineWidthFocusRing : nil }');
     writer.line('private var rootFontFamily: String { t.fontFamilySans }');
     writer.line('private var inputColor: Color { effectiveDisabled ? t.colorTextDisabled : t.colorTextPrimary }');
     writer.line('private var placeholderColor: Color { effectiveDisabled ? t.colorTextDisabled : t.colorTextSecondary }');
     writer.line('private var stateKey: [Bool] { [isHovered, isFocused, effectiveDisabled] }');
     writer.line('private var rootDash: [CGFloat] { effectiveDisabled ? [t.spacing2xs, t.spacing2xs] : [] }');
-    writer.line('private var rootShadows: [WerewolfShadowLayer]? { nil }');
-    writer.line('private var rootFill: Color { effectiveDisabled ? .clear : t.colorBackgroundWell }');
+    writer.line('private var rootShadows: [WerewolfShadowLayer]? { isFocused && !effectiveDisabled ? t.shadowGlowAccent : nil }');
+    writer.line('private var rootFill: Color { effectiveDisabled ? .clear : (isFocused ? t.colorBackgroundRaised : t.colorBackgroundWell) }');
     writer.blank();
     writer.block('private func send() {', () => {
       writer.line('guard sendable else { return }');
@@ -8139,7 +8175,7 @@ function emitComposer(ir, version) {
         writer.indent(() => {
           writer.line('.resizable()');
           writer.line('.scaledToFit()');
-          writer.line('.frame(width: t.sizeIconSm, height: t.sizeIconSm)');
+          writer.line('.frame(width: t.sizeIconMd, height: t.sizeIconMd)');
           writer.line('.foregroundStyle(t.colorIconSecondary)');
           writer.line('.accessibilityHidden(true)');
         });
@@ -8164,7 +8200,7 @@ function emitComposer(ir, version) {
             writer.indent(() => {
               writer.line('.resizable()');
               writer.line('.scaledToFit()');
-              writer.line('.frame(width: t.sizeIconSm, height: t.sizeIconSm)');
+              writer.line('.frame(width: t.sizeIconMd, height: t.sizeIconMd)');
             });
           });
           writer.line('.disabled(effectiveDisabled)');
@@ -8214,7 +8250,7 @@ function emitComposer(ir, version) {
             writer.indent(() => {
               writer.line('.resizable()');
               writer.line('.scaledToFit()');
-              writer.line('.frame(width: t.sizeIconSm, height: t.sizeIconSm)');
+              writer.line('.frame(width: t.sizeIconMd, height: t.sizeIconMd)');
             });
           });
         }, '} else {');
@@ -8224,7 +8260,7 @@ function emitComposer(ir, version) {
             writer.indent(() => {
               writer.line('.resizable()');
               writer.line('.scaledToFit()');
-              writer.line('.frame(width: t.sizeIconSm, height: t.sizeIconSm)');
+              writer.line('.frame(width: t.sizeIconMd, height: t.sizeIconMd)');
             });
           });
           writer.line('.disabled(!sendable)');
@@ -8254,10 +8290,11 @@ function emitComposer(ir, version) {
         writer.line('.werewolfFont(.sans, size: t.fontSizeInput, weight: .regular)');
         writer.line('.padding(.horizontal, t.spacingMd)');
         writer.line('.padding(.vertical, t.spacingSm)');
+        writer.line('.applying(rootShadows) { $0.werewolfInsetShadow($1, in: rootShape, edge: t.borderWidth) }');
         writer.line('.background(rootShape.fill(rootFill))');
         writer.line('.overlay(rootShape.strokeBorder(rootBorderColor, style: StrokeStyle(lineWidth: t.borderWidth, dash: rootDash)))');
         writer.line('.applying(rootShadows) { $0.applyingShadows($1) }');
-        writer.line('.werewolfFocusRing(focusRingColor, in: rootShape)');
+        writer.line('.werewolfRing(ringColor, width: ringWidth, in: rootShape)');
       });
     });
     writer.blank();

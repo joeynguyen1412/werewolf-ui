@@ -12,6 +12,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.unit.dp
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
@@ -73,72 +74,74 @@ internal fun WerewolfSnapshotSurface(
             .heightIn(min = WerewolfSnapshotConfig.PIXEL_5_MIN_HEIGHT)
             .background(WerewolfTokens.dark.colorBackgroundPage),
     ) {
-        WerewolfTheme(darkTheme = true) {
-            val theme = LocalWerewolf.current
-            if (renderLayersSettled) {
-                // Paparazzi captures a single frame, so layers that animate in via LaunchedEffect
-                // are rendered directly in their settled state on top of the scrim.
-                val center = remember { WerewolfLayerCenter() }
-                CompositionLocalProvider(LocalWerewolfLayerCenter provides center) {
-                    Box(modifier = Modifier.fillMaxSize()) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(theme.spacingLg),
-                        ) {
-                            content()
-                        }
-                        for (entry in center.entries) {
-                            val spec = entry.spec.value
-                            val alignment = when (spec.layer) {
-                                WerewolfLayer.Sheet -> Alignment.BottomCenter
-                                WerewolfLayer.Dialog -> Alignment.Center
-                                WerewolfLayer.Popover, WerewolfLayer.Menu -> Alignment.TopStart
-                            }
-                            val layerPadding = when (spec.layer) {
-                                WerewolfLayer.Sheet -> Modifier
-                                WerewolfLayer.Dialog -> Modifier.padding(theme.spacingLg)
-                                WerewolfLayer.Popover, WerewolfLayer.Menu -> Modifier.padding(
-                                    start = theme.spacingLg,
-                                    top = theme.spacing4xl,
-                                    end = theme.spacingLg,
-                                )
-                            }
+        CompositionLocalProvider(LocalInspectionMode provides true) {
+            WerewolfTheme(darkTheme = true) {
+                val theme = LocalWerewolf.current
+                if (renderLayersSettled) {
+                    // Paparazzi captures a single frame, so layers that animate in via LaunchedEffect
+                    // are rendered directly in their settled state on top of the scrim.
+                    val center = remember { WerewolfLayerCenter() }
+                    CompositionLocalProvider(LocalWerewolfLayerCenter provides center) {
+                        Box(modifier = Modifier.fillMaxSize()) {
                             Box(
                                 modifier = Modifier
-                                    .fillMaxSize()
-                                    .then(if (spec.modal) Modifier.background(theme.colorOverlayScrim) else Modifier)
-                                    .then(layerPadding),
-                                contentAlignment = alignment,
+                                    .fillMaxWidth()
+                                    .padding(theme.spacingLg),
                             ) {
-                                if (spec.layer == WerewolfLayer.Sheet) {
-                                    Box(Modifier.widthIn(max = theme.sizePanelXl).fillMaxWidth()) {
+                                content()
+                            }
+                            for (entry in center.entries) {
+                                val spec = entry.spec.value
+                                val alignment = when (spec.layer) {
+                                    WerewolfLayer.Sheet -> Alignment.BottomCenter
+                                    WerewolfLayer.Dialog -> Alignment.Center
+                                    WerewolfLayer.Popover, WerewolfLayer.Menu -> Alignment.TopStart
+                                }
+                                val layerPadding = when (spec.layer) {
+                                    WerewolfLayer.Sheet -> Modifier
+                                    WerewolfLayer.Dialog -> Modifier.padding(theme.spacingLg)
+                                    WerewolfLayer.Popover, WerewolfLayer.Menu -> Modifier.padding(
+                                        start = theme.spacingLg,
+                                        top = theme.spacing4xl,
+                                        end = theme.spacingLg,
+                                    )
+                                }
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .then(if (spec.modal) Modifier.background(theme.colorOverlayScrim) else Modifier)
+                                        .then(layerPadding),
+                                    contentAlignment = alignment,
+                                ) {
+                                    if (spec.layer == WerewolfLayer.Sheet) {
+                                        Box(Modifier.widthIn(max = theme.sizePanelXl).fillMaxWidth()) {
+                                            spec.content()
+                                        }
+                                    } else {
                                         spec.content()
                                     }
-                                } else {
-                                    spec.content()
+                                }
+                            }
+                            center.tooltip?.let { tip ->
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .padding(top = theme.spacing4xl),
+                                    contentAlignment = Alignment.TopCenter,
+                                ) {
+                                    tip.content()
                                 }
                             }
                         }
-                        center.tooltip?.let { tip ->
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .padding(top = theme.spacing4xl),
-                                contentAlignment = Alignment.TopCenter,
-                            ) {
-                                tip.content()
-                            }
-                        }
                     }
-                }
-            } else {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(theme.spacingLg),
-                ) {
-                    content()
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(theme.spacingLg),
+                    ) {
+                        content()
+                    }
                 }
             }
         }

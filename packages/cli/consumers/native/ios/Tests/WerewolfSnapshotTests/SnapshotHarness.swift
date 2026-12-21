@@ -216,6 +216,9 @@ func assertWerewolfSnapshot<V: View>(
             let hosting = UIHostingController(rootView: root)
             hosting.overrideUserInterfaceStyle = appearance.interfaceStyle
             hosting.view.frame = bounds
+            if fixedHeight == nil, #available(iOS 16.4, *) {
+                hosting.safeAreaRegions = []
+            }
             window.rootViewController = hosting
             window.isHidden = false
             window.layoutIfNeeded()

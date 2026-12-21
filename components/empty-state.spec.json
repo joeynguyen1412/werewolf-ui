@@ -57,7 +57,10 @@
       },
       "description": {
         "color": "color-text-secondary",
-        "font-size": "font-size-sm"
+        "font-size": "font-size-sm",
+        "max-width": {
+          "expr": "size-panel-md"
+        }
       },
       "icon": {
         "color": "color-icon-secondary"
@@ -98,6 +101,7 @@
           "axis": "horizontal",
           "align": "center",
           "justify": "center",
+          "wrap": true,
           "when": "action",
           "children": [
             {

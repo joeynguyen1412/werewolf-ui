@@ -191,6 +191,7 @@ private struct WerewolfMessageBubbleRendering<Content: View>: View {
         }
         .werewolfFont(.sans, size: t.fontSizeSm, weight: .regular)
         .opacity(appeared ? 1 : 0)
+        .offset(y: appeared || motion.reduced ? 0 : t.spacingSm)
         .animation(motion.animation(t.easeEnter, duration: t.durationMedium), value: appeared)
         .onAppear { appeared = true }
     }
@@ -225,15 +226,23 @@ private struct WerewolfMessageBubbleRendering<Content: View>: View {
     }
 
     @ViewBuilder private var messageSummary: some View {
-        if forwarded {
-            Text(labels.forwarded)
-            .werewolfFont(.sans, size: t.fontSizeXs, weight: .regular)
-            .foregroundStyle(t.colorTextTertiary)
-        }
         if let author, !grouped {
             author
             .werewolfFont(.sans, size: t.fontSizeXs, weight: WerewolfFonts.weight(forToken: t.fontWeightMedium))
             .foregroundStyle(t.colorTextSecondary)
+        }
+        if forwarded {
+            HStack(spacing: t.spacing2xs) {
+                werewolfIcons.arrowForwardUp
+                .resizable()
+                .scaledToFit()
+                .frame(width: t.sizeIconSm, height: t.sizeIconSm)
+                .foregroundStyle(t.colorIconSecondary)
+                .accessibilityHidden(true)
+                Text(labels.forwarded)
+            }
+            .werewolfFont(.sans, size: t.fontSizeXs, weight: .regular)
+            .foregroundStyle(t.colorTextTertiary)
         }
         let shape = WerewolfRoundedRectangle(cornerRadius: bubbleBorderRadius ?? 0, theme: t)
         content
@@ -290,7 +299,12 @@ private struct WerewolfMessageBubbleRendering<Content: View>: View {
                         Text(labels.edited)
                     }
                     if pinned {
-                        Text(labels.pinned)
+                        werewolfIcons.pin
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: t.sizeIconSm, height: t.sizeIconSm)
+                        .foregroundStyle(t.colorIconSecondary)
+                        .accessibilityLabel(labels.pinned)
                     }
                     if let status {
                         HStack(spacing: t.spacing2xs) {
@@ -331,7 +345,7 @@ private struct WerewolfMessageBubbleRendering<Content: View>: View {
         case .sent: return werewolfIcons.check
         case .delivered: return werewolfIcons.checkDouble
         case .read: return werewolfIcons.checkDouble
-        case .failed: return werewolfIcons.alertTriangle
+        case .failed: return werewolfIcons.alertCircle
         }
     }
 
