@@ -27,7 +27,7 @@ function flatten(nodes: VNode[]): VNode[] {
   )
 }
 // Each row sits in its own list item.
-const Items = () => flatten(slots.default?.() ?? []).map((node) => h("li", { class: "flex" }, [node]))
+const Items = () => flatten(slots.default?.() ?? []).map((node, index) => h("li", { key: node.key ?? index, class: "flex" }, [node]))
 </script>
 
 <template>

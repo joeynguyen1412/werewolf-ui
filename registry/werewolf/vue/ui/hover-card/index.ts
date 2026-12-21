@@ -32,6 +32,8 @@ export type HoverCardContext = {
 export const hoverCardKey: InjectionKey<HoverCardContext> = Symbol("hover-card")
 
 export interface HoverCardProps {
+  /** Controlled open state, with v-model:open. */
+  open?: boolean
   /** Initial open state. */
   defaultOpen?: boolean
   /** Milliseconds before the card opens. */

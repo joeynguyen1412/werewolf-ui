@@ -235,7 +235,7 @@ export function useSheetSwipe(isBottom: () => boolean, swipeToDismiss: () => boo
 
   let stopObserving: (() => void) | undefined
   watch(
-    [isBottom, isFull, content, detent],
+    [isBottom, isFull, content, body, detent],
     ([bottom, full, panel]) => {
       stopObserving?.()
       stopObserving = undefined
@@ -283,6 +283,7 @@ export function useSheetSwipe(isBottom: () => boolean, swipeToDismiss: () => boo
   }
 
   const onPointerDown = (event: PointerEvent) => {
+    if (event.defaultPrevented) return
     const panel = content.value
     const active = isBottom() && (swipeToDismiss() || canExpand.value)
     if (!active || !panel || event.button !== 0 || !event.isPrimary) return
@@ -319,6 +320,7 @@ export function useSheetSwipe(isBottom: () => boolean, swipeToDismiss: () => boo
   }
 
   const onPointerMove = (event: PointerEvent) => {
+    if (event.defaultPrevented) return
     const s = swipe
     const panel = content.value
     if (!s || !panel || event.pointerId !== s.pointerId) return
@@ -347,7 +349,11 @@ export function useSheetSwipe(isBottom: () => boolean, swipeToDismiss: () => boo
     }
     if (dy === 0 && panel.dataset.swipe === undefined) return
     if (panel.dataset.swipe === undefined) {
-      panel.setPointerCapture?.(event.pointerId)
+      try {
+        panel.setPointerCapture?.(event.pointerId)
+      } catch {
+        // Synthetic pointer events may have no active pointer id to capture.
+      }
       setSwipe("dragging")
     }
     const elapsed = event.timeStamp - s.lastTime
@@ -390,12 +396,17 @@ export function useSheetSwipe(isBottom: () => boolean, swipeToDismiss: () => boo
   }
 
   const onPointerEnd = (event: PointerEvent) => {
+    if (event.defaultPrevented) return
     const s = swipe
     if (!s || event.pointerId !== s.pointerId) return
     swipe = null
     const panel = content.value
     if (!panel || panel.dataset.swipe === undefined) return
-    panel.releasePointerCapture?.(event.pointerId)
+    try {
+      panel.releasePointerCapture?.(event.pointerId)
+    } catch {
+      // Capture may already have been lost mid-gesture.
+    }
 
     const isUp = event.type === "pointerup"
     const closes =

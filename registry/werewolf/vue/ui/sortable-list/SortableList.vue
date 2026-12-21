@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Comment, Fragment, Text, computed, onUpdated, provide, ref, useId, type VNode } from "vue"
+import { Comment, Fragment, Text, cloneVNode, computed, onUpdated, provide, ref, useId, type VNode } from "vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { useAgentControl, type AgentControl } from "@/registry/werewolf/vue/lib/agent-control"
@@ -33,7 +33,8 @@ function flatten(nodes: VNode[]): VNode[] {
   )
 }
 const itemNodes = () => flatten(slots.default?.() ?? []).filter((node) => node.type === SortableListItem && typeof node.props?.value === "string")
-const inner = ref<readonly string[]>(defaultValue ?? itemNodes().map((node) => node.props!.value as string))
+// Avoid invoking slots.default during setup; resolveOrder appends any present items not in inner.
+const inner = ref<readonly string[]>(defaultValue ?? [])
 const words = computed(() => ({ ...defaultSortableListLabels, ...labels }))
 const announcement = ref("")
 const grab = ref<{ value: string; origin: string[] } | null>(null)
@@ -160,7 +161,11 @@ function onHandlePointerdown(itemValue: string, itemLabel: string, event: Pointe
   const targetFor = (delta: number) => sortableReorderTarget(centers, from, centers[from] + delta)
   const handle = event.currentTarget as HTMLElement
   const startY = event.clientY
-  handle.setPointerCapture?.(event.pointerId)
+  try {
+    handle.setPointerCapture?.(event.pointerId)
+  } catch {
+    // Synthetic pointer events in headless tests may have no active pointer id to capture.
+  }
   const move = (pointer: PointerEvent) => {
     const delta = pointer.clientY - startY
     drag.value = { from, to: targetFor(delta), delta }
@@ -260,10 +265,13 @@ useAgentControl((): AgentControl => {
   }
 })
 
-// The rows in the current order.
+// The rows in the current order, keyed by itemValue so reordering moves DOM nodes instead of patching props in place.
 const Rows = () => {
   const byValue = new Map(itemNodes().map((node) => [node.props!.value as string, node]))
-  return order().map((itemValue) => byValue.get(itemValue))
+  return order().map((itemValue) => {
+    const node = byValue.get(itemValue)
+    return node ? cloneVNode(node, { key: node.key ?? itemValue }) : undefined
+  })
 }
 </script>
 

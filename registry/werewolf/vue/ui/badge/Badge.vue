@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Comment, Text, type VNode } from "vue"
+import { Comment, Fragment, Text, type VNode } from "vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { badgeDotClassName, badgeDotColors, badgeDotRingClassName, badgeVariants, type BadgeProps } from "."
@@ -7,11 +7,13 @@ import { badgeDotClassName, badgeDotColors, badgeDotRingClassName, badgeVariants
 const { variant = "default", size = "md", dot = false, ring = false, ariaLabel, class: className } = defineProps<BadgeProps>()
 const slots = defineSlots<{ default?(): VNode[] }>()
 
-function hasLabel() {
-  return (slots.default?.() ?? []).some(
-    (node) => node.type !== Comment && !(node.type === Text && String(node.children).trim() === ""),
+function hasNodes(nodes: unknown): boolean {
+  if (!Array.isArray(nodes)) return nodes != null
+  return (nodes as VNode[]).some((node) =>
+    node.type === Fragment ? hasNodes(node.children) : node.type !== Comment && !(node.type === Text && String(node.children).trim() === ""),
   )
 }
+const hasLabel = () => hasNodes(slots.default?.() ?? [])
 </script>
 
 <!-- A dot with no label is the dot alone: no pill, padding or height. With aria-label it is an image with that name

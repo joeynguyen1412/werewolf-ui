@@ -1,4 +1,4 @@
-import { onBeforeUnmount, ref, toValue, watch, type HTMLAttributes, type MaybeRefOrGetter } from "vue"
+import { onScopeDispose, ref, toValue, watch, type HTMLAttributes, type MaybeRefOrGetter } from "vue"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -93,6 +93,7 @@ export function useSkeletonDelay(loading: MaybeRefOrGetter<boolean>, { delay = 1
     [() => toValue(loading), shown],
     ([isLoading, isShown]) => {
       clearTimeout(timer)
+      if (typeof window === "undefined") return
       if (isLoading && !isShown) {
         timer = setTimeout(() => {
           shownAt = Date.now()
@@ -104,6 +105,6 @@ export function useSkeletonDelay(loading: MaybeRefOrGetter<boolean>, { delay = 1
     },
     { immediate: true },
   )
-  onBeforeUnmount(() => clearTimeout(timer))
+  onScopeDispose(() => clearTimeout(timer), true)
   return shown
 }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue"
+import { computed, getCurrentInstance, onMounted, ref, watchEffect } from "vue"
 import { RadioGroupItem, RadioGroupRoot } from "reka-ui"
 
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -8,6 +8,7 @@ import RatingStar from "./RatingStar.vue"
 import { defaultItemLabel, defaultValueText, ratingItemClassName, ratingOptionClassName, ratingRootClassName, type RatingProps } from "."
 
 const {
+  value: valueProp,
   defaultValue = 0,
   max = 5,
   size = "md",
@@ -24,10 +25,16 @@ const {
   ariaLabelledby,
   class: className,
 } = defineProps<RatingProps>()
-/** The score, with v-model:value. 0 is no rating. */
-const value = defineModel<number | undefined>("value", { default: undefined })
+const emit = defineEmits<{ "update:value": [value: number] }>()
+const instance = getCurrentInstance()
+const isControlled = () => {
+  const raw = instance?.vnode.props
+  return raw != null && "value" in raw
+}
 
-if (!Number.isInteger(max) || max < 1 || max > 10) throw new RangeError("Rating max must be an integer from 1 to 10")
+watchEffect(() => {
+  if (!Number.isInteger(max) || max < 1 || max > 10) throw new RangeError("Rating max must be an integer from 1 to 10")
+})
 
 const inner = ref(defaultValue)
 const hoverValue = ref<number | null>(null)
@@ -37,8 +44,7 @@ const root = ref<HTMLElement | { $el: HTMLElement }>()
 const rootElement = () => (root.value && "$el" in root.value ? root.value.$el : root.value)
 
 onMounted(() => {
-  if (!locale && document.documentElement.lang) documentLocale.value = document.documentElement.lang
-  if (dir) return
+  if (document.documentElement.lang) documentLocale.value = document.documentElement.lang
   const parent = rootElement()?.parentElement
   const direction = parent ? window.getComputedStyle(parent).direction : document.documentElement.dir
   documentDirection.value = direction === "rtl" ? "rtl" : "ltr"
@@ -50,7 +56,7 @@ const stepSize = computed(() => (allowHalf ? 0.5 : 1))
 const isStepValid = (next: number) =>
   Number.isFinite(next) && next >= 0 && next <= max && Math.abs(next / stepSize.value - Math.round(next / stepSize.value)) < 1e-8
 const selected = computed(() => {
-  const current = value.value ?? inner.value
+  const current = isControlled() ? (valueProp ?? 0) : inner.value
   if (!isStepValid(current) && !readOnly) {
     throw new RangeError(`Rating value must be between 0 and ${max} in ${allowHalf ? "half" : "whole"} steps`)
   }
@@ -78,8 +84,8 @@ const stars = computed(() =>
 
 function commit(next: number) {
   if (next === selected.value) return
-  inner.value = next
-  value.value = next
+  if (!isControlled()) inner.value = next
+  emit("update:value", next)
 }
 
 useAgentControl((): AgentControl => ({

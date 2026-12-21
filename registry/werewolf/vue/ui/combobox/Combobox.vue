@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Comment, Fragment, Text, computed, createTextVNode, h, onBeforeUnmount, ref, useId, watch, type VNode } from "vue"
+import { Comment, Fragment, Text, computed, createTextVNode, getCurrentInstance, h, onBeforeUnmount, ref, useId, watch, type VNode } from "vue"
 import { PopoverAnchor, PopoverContent, PopoverPortal, PopoverRoot } from "reka-ui"
 import { IconCheck, IconChevronDown } from "@tabler/icons-vue"
 
@@ -48,15 +48,15 @@ function flatten(nodes: VNode[]): VNode[] {
 }
 function textOf(nodes: VNode[]): string {
   return nodes
-    .map((node) =>
-      node.type === Text
-        ? String(node.children)
-        : typeof node.children === "string"
-          ? node.children
-          : Array.isArray(node.children)
-            ? textOf(node.children as VNode[])
-            : "",
-    )
+    .map((node) => {
+      if (node.type === Text) return String(node.children)
+      if (typeof node.children === "string") return node.children
+      if (Array.isArray(node.children)) return textOf(node.children as VNode[])
+      if (node.children && typeof node.children === "object" && typeof (node.children as { default?: unknown }).default === "function") {
+        return textOf(slotOf(node))
+      }
+      return ""
+    })
     .join("")
 }
 // A slot written in a template returns vnodes; one passed to h() as a function can return plain text.
@@ -81,10 +81,15 @@ function optionsIn(nodes: VNode[], group?: string): ComboboxOption[] {
 let renderedOptions: ComboboxOption[] = []
 const options = () => (renderedOptions = optionsIn(slots.default?.() ?? []))
 
+const instance = getCurrentInstance()
+const isControlled = (prop: string) => {
+  const raw = instance?.vnode.props
+  return raw != null && prop in raw
+}
 const uncontrolledValue = ref(defaultValue)
-const value = computed(() => (valueProp ?? uncontrolledValue.value) ?? "")
+const value = computed(() => (isControlled("value") ? (valueProp ?? "") : uncontrolledValue.value))
 const uncontrolledOpen = ref(defaultOpen)
-const open = computed(() => openProp ?? uncontrolledOpen.value)
+const open = computed(() => (isControlled("open") ? Boolean(openProp) : uncontrolledOpen.value))
 // The text the user typed; null while they haven't, so the field shows the picked option.
 const query = ref<string | null>(null)
 const highlighted = ref<string | null>(null)
@@ -119,13 +124,15 @@ function listen(on: boolean) {
 watch(
   open,
   (now) => {
+    if (!now) query.value = null
     if (typeof window === "undefined") return
     listen(false)
     if (!now) return
+    width.value = box.value?.offsetWidth
     updateHeight()
     listen(true)
   },
-  { flush: "post" },
+  { immediate: true, flush: "post" },
 )
 onBeforeUnmount(() => {
   if (typeof window !== "undefined") listen(false)
@@ -136,13 +143,13 @@ function setOpen(next: boolean) {
   // The list is as wide as the field.
   if (next) width.value = box.value?.offsetWidth
   else query.value = null
-  if (openProp === undefined) uncontrolledOpen.value = next
+  if (!isControlled("open")) uncontrolledOpen.value = next
   emit("update:open", next)
 }
 
 function pick(option: ComboboxOption) {
   query.value = null
-  if (valueProp === undefined) uncontrolledValue.value = option.value
+  if (!isControlled("value")) uncontrolledValue.value = option.value
   emit("update:value", option.value)
   setOpen(false)
 }

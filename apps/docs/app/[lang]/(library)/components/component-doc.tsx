@@ -923,11 +923,12 @@ function InstallSection({ name }: { name: string }) {
   const t = useText()
   const lang = React.useContext(DocLang)
   const platform = React.useContext(DocPlatform)
+  const { shown } = React.useContext(DocFramework)
   const note = platform === "web" ? t.installNote : format(t.installNoteNative, { platform })
   return (
     <Section id="install" className="gap-sm">
       {platform === "web" ? (
-        <CodeBlock code={installCommand(name)} />
+        <CodeBlock code={installCommand(name, shown === "vue" ? "vue" : "react")} />
       ) : (
         <ol className="flex flex-col gap-md">
           {[

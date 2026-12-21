@@ -88,7 +88,7 @@ export function createCatalog(manifest) {
     dataVersion: manifest.dataVersion,
     siteUrl: manifest.siteUrl,
     /** True when the bundled catalog has an item of any type with this name. */
-    hasItem: name => byName.has(name),
+    hasItem: (name, framework = 'react') => Boolean(byFramework[framework]?.has(name) || (framework === 'react' && byName.has(name))),
     /** `dependencies` are catalog items a remote registry item needs ({ name, requiredBy }); any item type may be named. */
     /** The web frameworks with their own items, besides React. */
     frameworks: Object.keys(manifest.frameworks ?? {}),

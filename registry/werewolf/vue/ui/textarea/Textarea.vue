@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, useId, watch } from "vue"
+import { computed, getCurrentInstance, nextTick, onBeforeUnmount, ref, useId, watch } from "vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { fieldControl, useAgentControl } from "@/registry/werewolf/vue/lib/agent-control"
@@ -29,23 +29,42 @@ const {
   invalid = false,
   countLabel = defaultCountLabel,
   disabled,
+  readonly,
+  readOnly,
   ariaDescribedby,
   ariaInvalid,
   class: className,
 } = defineProps<TextareaProps>()
 const emit = defineEmits<{ "update:modelValue": [value: string]; "update:value": [value: string] }>()
 
+const instance = getCurrentInstance()
+const kebabModelValue = `model${String.fromCharCode(45)}value`
+const isModelControlled = () => {
+  const raw = instance?.vnode.props
+  return raw != null && ("modelValue" in raw || kebabModelValue in raw)
+}
+const isValueControlled = () => {
+  const raw = instance?.vnode.props
+  return raw != null && "value" in raw
+}
+
 const countId = useId()
 const typed = ref(String(defaultValue ?? ""))
-const current = computed(() => modelValue ?? value ?? typed.value)
+const current = computed(() =>
+  isModelControlled() ? String(modelValue ?? "") : isValueControlled() ? String(value ?? "") : typed.value,
+)
 const length = computed(() => String(current.value).length)
 const remaining = computed(() => (maxlength === undefined ? undefined : maxlength - length.value))
 
 function onInput(event: Event) {
-  const next = (event.target as HTMLTextAreaElement).value
-  typed.value = next
+  const target = event.target as HTMLTextAreaElement
+  const next = target.value
+  if (!isModelControlled() && !isValueControlled()) typed.value = next
   emit("update:modelValue", next)
   emit("update:value", next)
+  nextTick(() => {
+    if (target.value !== String(current.value)) target.value = String(current.value)
+  })
 }
 
 // Announced once typing pauses, and only near the limit, so a screen reader is not read a number on every key.
@@ -59,6 +78,7 @@ watch(
       announcement.value = ""
       return
     }
+    if (typeof window === "undefined") return
     timer = setTimeout(() => (announcement.value = countLabel(left)), ANNOUNCE_DELAY_MS)
   },
   { immediate: true },
@@ -72,6 +92,7 @@ const fieldBindings = computed(() => ({
   maxlength,
   value: current.value,
   disabled,
+  readonly: readonly || readOnly || undefined,
   "aria-invalid": invalid || ariaInvalid || undefined,
 }))
 const field = ref<HTMLTextAreaElement | null>(null)

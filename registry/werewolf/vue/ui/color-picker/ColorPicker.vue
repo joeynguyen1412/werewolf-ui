@@ -22,6 +22,7 @@ import {
   type ColorPickerProps,
 } from "."
 
+defineOptions({ inheritAttrs: false })
 const {
   defaultValue,
   defaultOpen = false,
@@ -106,6 +107,7 @@ function onEscapeKeyDown(e: KeyboardEvent) {
     <div
       v-if="variant === 'inline'"
       data-slot="color-picker-content"
+      v-bind="$attrs"
       data-variant="inline"
       role="group"
       :aria-label="ariaLabel"
@@ -126,6 +128,7 @@ function onEscapeKeyDown(e: KeyboardEvent) {
         <button
           type="button"
           data-slot="color-picker-trigger"
+          v-bind="$attrs"
           :data-variant="variant"
           :data-size="size"
           :disabled="disabled"

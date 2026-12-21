@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from "vue"
+import { computed, onBeforeUnmount, onMounted, ref, useAttrs, useId, watch } from "vue"
 import { IconChevronDown, IconChevronUp, IconRuler3 } from "@tabler/icons-vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -51,6 +51,7 @@ const {
   class: className,
 } = defineProps<NumberInputProps>()
 defineOptions({ inheritAttrs: false })
+const attrs = useAttrs()
 const emit = defineEmits<{ "update:value": [value: number | null] }>()
 const slots = defineSlots<{ "leading-text"?(): unknown; "trailing-text"?(): unknown }>()
 
@@ -79,7 +80,7 @@ const actualStep = computed(() => (step > 0 && Number.isFinite(step) ? step : 1)
 const actualLargeStep = computed(() => (largeStep !== undefined && largeStep > 0 && Number.isFinite(largeStep) ? largeStep : actualStep.value * 10))
 const formattedValue = computed(() => (currentValue.value == null ? "" : formatNumber(currentValue.value, locale.value, formatOptions)))
 const visibleValue = computed(() => (editing.value || parseInvalid.value || rangeInvalid.value ? draft.value : formattedValue.value))
-const isInvalid = computed(() => invalid || parseInvalid.value || rangeInvalid.value)
+const isInvalid = computed(() => invalid || attrs["aria-invalid"] === true || attrs["aria-invalid"] === "true" || parseInvalid.value || rangeInvalid.value)
 const inputMode = computed(() => (Number.isInteger(actualStep.value) && min !== undefined && min >= 0 ? "numeric" : "decimal"))
 const generatedId = useId()
 const leadingTextId = useId()

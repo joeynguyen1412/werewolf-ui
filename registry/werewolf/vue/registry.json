@@ -119,23 +119,28 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/accordion/Accordion.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/accordion/Accordion.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/accordion/AccordionContent.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/accordion/AccordionContent.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/accordion/AccordionItem.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/accordion/AccordionItem.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/accordion/AccordionTrigger.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/accordion/AccordionTrigger.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/accordion/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/accordion/index.ts"
         }
       ]
     },
@@ -157,11 +162,13 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/alert/Alert.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/alert/Alert.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/alert/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/alert/index.ts"
         }
       ]
     },
@@ -185,47 +192,58 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/alert-dialog/AlertDialog.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/alert-dialog/AlertDialog.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/alert-dialog/AlertDialogAction.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/alert-dialog/AlertDialogAction.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/alert-dialog/AlertDialogCancel.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/alert-dialog/AlertDialogCancel.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/alert-dialog/AlertDialogContent.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/alert-dialog/AlertDialogContent.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/alert-dialog/AlertDialogDescription.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/alert-dialog/AlertDialogDescription.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/alert-dialog/AlertDialogFooter.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/alert-dialog/AlertDialogFooter.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/alert-dialog/AlertDialogHeader.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/alert-dialog/AlertDialogHeader.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/alert-dialog/AlertDialogMedia.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/alert-dialog/AlertDialogMedia.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/alert-dialog/AlertDialogTitle.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/alert-dialog/AlertDialogTitle.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/alert-dialog/AlertDialogTrigger.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/alert-dialog/AlertDialogTrigger.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/alert-dialog/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/alert-dialog/index.ts"
         }
       ]
     },
@@ -249,11 +267,13 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/attachment-preview/AttachmentPreview.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/attachment-preview/AttachmentPreview.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/attachment-preview/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/attachment-preview/index.ts"
         }
       ]
     },
@@ -276,11 +296,13 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/avatar/Avatar.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/avatar/Avatar.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/avatar/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/avatar/index.ts"
         }
       ]
     },
@@ -301,11 +323,13 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/avatar-stack/AvatarStack.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/avatar-stack/AvatarStack.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/avatar-stack/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/avatar-stack/index.ts"
         }
       ]
     },
@@ -327,11 +351,13 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/badge/Badge.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/badge/Badge.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/badge/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/badge/index.ts"
         }
       ]
     },
@@ -354,15 +380,18 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/bottom-nav/BottomNav.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/bottom-nav/BottomNav.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/bottom-nav/BottomNavItem.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/bottom-nav/BottomNavItem.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/bottom-nav/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/bottom-nav/index.ts"
         }
       ]
     },
@@ -385,35 +414,43 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/breadcrumb/Breadcrumb.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/breadcrumb/Breadcrumb.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/breadcrumb/BreadcrumbEllipsis.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/breadcrumb/BreadcrumbEllipsis.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/breadcrumb/BreadcrumbItem.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/breadcrumb/BreadcrumbItem.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/breadcrumb/BreadcrumbLink.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/breadcrumb/BreadcrumbLink.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/breadcrumb/BreadcrumbList.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/breadcrumb/BreadcrumbList.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/breadcrumb/BreadcrumbPage.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/breadcrumb/BreadcrumbPage.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/breadcrumb/BreadcrumbSeparator.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/breadcrumb/BreadcrumbSeparator.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/breadcrumb/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/breadcrumb/index.ts"
         }
       ]
     },
@@ -437,15 +474,18 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/button/Button.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/button/Button.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/button/ButtonSpinner.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/button/ButtonSpinner.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/button/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/button/index.ts"
         }
       ]
     },
@@ -468,15 +508,18 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/button-group/ButtonGroup.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/button-group/ButtonGroup.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/button-group/ButtonGroupSeparator.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/button-group/ButtonGroupSeparator.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/button-group/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/button-group/index.ts"
         }
       ]
     },
@@ -499,11 +542,13 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/calendar/Calendar.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/calendar/Calendar.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/calendar/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/calendar/index.ts"
         }
       ]
     },
@@ -523,39 +568,48 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/card/Card.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/card/Card.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/card/CardAction.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/card/CardAction.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/card/CardContent.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/card/CardContent.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/card/CardDescription.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/card/CardDescription.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/card/CardFooter.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/card/CardFooter.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/card/CardHeader.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/card/CardHeader.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/card/CardMedia.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/card/CardMedia.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/card/CardTitle.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/card/CardTitle.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/card/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/card/index.ts"
         }
       ]
     },
@@ -577,11 +631,13 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/carousel/Carousel.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/carousel/Carousel.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/carousel/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/carousel/index.ts"
         }
       ]
     },
@@ -603,59 +659,73 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/chart/Chart.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/chart/Chart.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/chart/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/chart/index.ts"
         },
         {
           "path": "registry/werewolf/vue/lib/chart/cartesian.ts",
-          "type": "registry:lib"
+          "type": "registry:lib",
+          "target": "lib/chart/cartesian.ts"
         },
         {
           "path": "registry/werewolf/vue/lib/chart/geometry.ts",
-          "type": "registry:lib"
+          "type": "registry:lib",
+          "target": "lib/chart/geometry.ts"
         },
         {
           "path": "registry/werewolf/vue/lib/chart/h.ts",
-          "type": "registry:lib"
+          "type": "registry:lib",
+          "target": "lib/chart/h.ts"
         },
         {
           "path": "registry/werewolf/vue/lib/chart/interaction.ts",
-          "type": "registry:lib"
+          "type": "registry:lib",
+          "target": "lib/chart/interaction.ts"
         },
         {
           "path": "registry/werewolf/vue/lib/chart/matrices.ts",
-          "type": "registry:lib"
+          "type": "registry:lib",
+          "target": "lib/chart/matrices.ts"
         },
         {
           "path": "registry/werewolf/vue/lib/chart/model-validation.ts",
-          "type": "registry:lib"
+          "type": "registry:lib",
+          "target": "lib/chart/model-validation.ts"
         },
         {
           "path": "registry/werewolf/vue/lib/chart/model.ts",
-          "type": "registry:lib"
+          "type": "registry:lib",
+          "target": "lib/chart/model.ts"
         },
         {
           "path": "registry/werewolf/vue/lib/chart/parts.ts",
-          "type": "registry:lib"
+          "type": "registry:lib",
+          "target": "lib/chart/parts.ts"
         },
         {
           "path": "registry/werewolf/vue/lib/chart/plot-shared.ts",
-          "type": "registry:lib"
+          "type": "registry:lib",
+          "target": "lib/chart/plot-shared.ts"
         },
         {
           "path": "registry/werewolf/vue/lib/chart/plot.ts",
-          "type": "registry:lib"
+          "type": "registry:lib",
+          "target": "lib/chart/plot.ts"
         },
         {
           "path": "registry/werewolf/vue/lib/chart/timeline.ts",
-          "type": "registry:lib"
+          "type": "registry:lib",
+          "target": "lib/chart/timeline.ts"
         },
         {
           "path": "registry/werewolf/vue/lib/chart/types.ts",
-          "type": "registry:lib"
+          "type": "registry:lib",
+          "target": "lib/chart/types.ts"
         }
       ]
     },
@@ -679,11 +749,13 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/checkbox/Checkbox.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/checkbox/Checkbox.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/checkbox/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/checkbox/index.ts"
         }
       ]
     },
@@ -707,11 +779,13 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/checklist/Checklist.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/checklist/Checklist.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/checklist/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/checklist/index.ts"
         }
       ]
     },
@@ -735,11 +809,13 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/citation/Citation.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/citation/Citation.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/citation/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/citation/index.ts"
         }
       ]
     },
@@ -763,11 +839,13 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/code-block/CodeBlock.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/code-block/CodeBlock.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/code-block/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/code-block/index.ts"
         }
       ]
     },
@@ -789,19 +867,23 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/collapsible/Collapsible.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/collapsible/Collapsible.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/collapsible/CollapsibleContent.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/collapsible/CollapsibleContent.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/collapsible/CollapsibleTrigger.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/collapsible/CollapsibleTrigger.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/collapsible/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/collapsible/index.ts"
         }
       ]
     },
@@ -825,31 +907,38 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/color-picker/ColorPicker.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/color-picker/ColorPicker.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/color-picker/ColorPickerArea.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/color-picker/ColorPickerArea.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/color-picker/ColorPickerHue.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/color-picker/ColorPickerHue.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/color-picker/ColorPickerInput.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/color-picker/ColorPickerInput.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/color-picker/ColorPickerSwatch.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/color-picker/ColorPickerSwatch.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/color-picker/ColorPickerSwatches.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/color-picker/ColorPickerSwatches.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/color-picker/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/color-picker/index.ts"
         }
       ]
     },
@@ -874,19 +963,23 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/combobox/Combobox.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/combobox/Combobox.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/combobox/ComboboxGroup.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/combobox/ComboboxGroup.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/combobox/ComboboxItem.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/combobox/ComboboxItem.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/combobox/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/combobox/index.ts"
         }
       ]
     },
@@ -910,31 +1003,38 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/command/Command.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/command/Command.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/command/CommandDialog.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/command/CommandDialog.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/command/CommandGroup.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/command/CommandGroup.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/command/CommandItem.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/command/CommandItem.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/command/CommandSeparator.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/command/CommandSeparator.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/command/CommandShortcut.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/command/CommandShortcut.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/command/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/command/index.ts"
         }
       ]
     },
@@ -957,11 +1057,13 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/composer/Composer.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/composer/Composer.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/composer/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/composer/index.ts"
         }
       ]
     },
@@ -984,67 +1086,83 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/context-menu/ContextMenu.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/context-menu/ContextMenu.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/context-menu/ContextMenuCheckboxItem.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/context-menu/ContextMenuCheckboxItem.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/context-menu/ContextMenuContent.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/context-menu/ContextMenuContent.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/context-menu/ContextMenuGroup.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/context-menu/ContextMenuGroup.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/context-menu/ContextMenuItem.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/context-menu/ContextMenuItem.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/context-menu/ContextMenuLabel.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/context-menu/ContextMenuLabel.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/context-menu/ContextMenuPortal.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/context-menu/ContextMenuPortal.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/context-menu/ContextMenuRadioGroup.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/context-menu/ContextMenuRadioGroup.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/context-menu/ContextMenuRadioItem.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/context-menu/ContextMenuRadioItem.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/context-menu/ContextMenuSeparator.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/context-menu/ContextMenuSeparator.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/context-menu/ContextMenuShortcut.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/context-menu/ContextMenuShortcut.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/context-menu/ContextMenuSub.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/context-menu/ContextMenuSub.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/context-menu/ContextMenuSubContent.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/context-menu/ContextMenuSubContent.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/context-menu/ContextMenuSubTrigger.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/context-menu/ContextMenuSubTrigger.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/context-menu/ContextMenuTrigger.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/context-menu/ContextMenuTrigger.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/context-menu/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/context-menu/index.ts"
         }
       ]
     },
@@ -1064,15 +1182,18 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/conversation-list/ConversationList.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/conversation-list/ConversationList.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/conversation-list/ConversationListItem.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/conversation-list/ConversationListItem.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/conversation-list/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/conversation-list/index.ts"
         }
       ]
     },
@@ -1095,11 +1216,13 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/copy-button/CopyButton.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/copy-button/CopyButton.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/copy-button/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/copy-button/index.ts"
         }
       ]
     },
@@ -1122,11 +1245,13 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/counter/Counter.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/counter/Counter.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/counter/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/counter/index.ts"
         }
       ]
     },
@@ -1148,11 +1273,13 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/data-trend/DataTrend.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/data-trend/DataTrend.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/data-trend/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/data-trend/index.ts"
         }
       ]
     },
@@ -1177,11 +1304,13 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/date-picker/DatePicker.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/date-picker/DatePicker.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/date-picker/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/date-picker/index.ts"
         }
       ]
     },
@@ -1206,43 +1335,53 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/dialog/Dialog.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/dialog/Dialog.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/dialog/DialogBody.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/dialog/DialogBody.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/dialog/DialogClose.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/dialog/DialogClose.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/dialog/DialogContent.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/dialog/DialogContent.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/dialog/DialogDescription.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/dialog/DialogDescription.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/dialog/DialogFooter.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/dialog/DialogFooter.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/dialog/DialogHeader.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/dialog/DialogHeader.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/dialog/DialogTitle.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/dialog/DialogTitle.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/dialog/DialogTrigger.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/dialog/DialogTrigger.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/dialog/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/dialog/index.ts"
         }
       ]
     },
@@ -1266,67 +1405,83 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/dropdown-menu/DropdownMenu.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/dropdown-menu/DropdownMenu.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/dropdown-menu/DropdownMenuCheckboxItem.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/dropdown-menu/DropdownMenuCheckboxItem.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/dropdown-menu/DropdownMenuContent.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/dropdown-menu/DropdownMenuContent.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/dropdown-menu/DropdownMenuGroup.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/dropdown-menu/DropdownMenuGroup.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/dropdown-menu/DropdownMenuItem.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/dropdown-menu/DropdownMenuItem.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/dropdown-menu/DropdownMenuLabel.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/dropdown-menu/DropdownMenuLabel.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/dropdown-menu/DropdownMenuPortal.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/dropdown-menu/DropdownMenuPortal.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/dropdown-menu/DropdownMenuRadioGroup.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/dropdown-menu/DropdownMenuRadioGroup.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/dropdown-menu/DropdownMenuRadioItem.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/dropdown-menu/DropdownMenuRadioItem.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/dropdown-menu/DropdownMenuSeparator.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/dropdown-menu/DropdownMenuSeparator.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/dropdown-menu/DropdownMenuShortcut.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/dropdown-menu/DropdownMenuShortcut.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/dropdown-menu/DropdownMenuSub.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/dropdown-menu/DropdownMenuSub.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/dropdown-menu/DropdownMenuSubContent.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/dropdown-menu/DropdownMenuSubContent.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/dropdown-menu/DropdownMenuSubTrigger.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/dropdown-menu/DropdownMenuSubTrigger.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/dropdown-menu/DropdownMenuTrigger.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/dropdown-menu/DropdownMenuTrigger.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/dropdown-menu/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/dropdown-menu/index.ts"
         }
       ]
     },
@@ -1349,11 +1504,13 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/emoji-picker/EmojiPicker.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/emoji-picker/EmojiPicker.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/emoji-picker/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/emoji-picker/index.ts"
         },
         {
           "path": "registry/werewolf/lib/emoji-data.ts",
@@ -1377,11 +1534,13 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/empty-state/EmptyState.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/empty-state/EmptyState.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/empty-state/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/empty-state/index.ts"
         }
       ]
     },
@@ -1406,27 +1565,33 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/field/Field.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/field/Field.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/field/FieldControl.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/field/FieldControl.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/field/FieldDescription.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/field/FieldDescription.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/field/FieldError.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/field/FieldError.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/field/FieldLabel.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/field/FieldLabel.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/field/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/field/index.ts"
         }
       ]
     },
@@ -1452,15 +1617,18 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/file-upload/FileUpload.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/file-upload/FileUpload.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/file-upload/FileUploadRow.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/file-upload/FileUploadRow.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/file-upload/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/file-upload/index.ts"
         }
       ]
     },
@@ -1481,11 +1649,13 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/group-avatar/GroupAvatar.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/group-avatar/GroupAvatar.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/group-avatar/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/group-avatar/index.ts"
         }
       ]
     },
@@ -1508,19 +1678,23 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/hover-card/HoverCard.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/hover-card/HoverCard.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/hover-card/HoverCardContent.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/hover-card/HoverCardContent.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/hover-card/HoverCardTrigger.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/hover-card/HoverCardTrigger.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/hover-card/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/hover-card/index.ts"
         }
       ]
     },
@@ -1540,11 +1714,13 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/image/Image.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/image/Image.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/image/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/image/index.ts"
         }
       ]
     },
@@ -1567,23 +1743,28 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/input/Input.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/input/Input.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/input/InputGroup.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/input/InputGroup.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/input/InputGroupAddon.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/input/InputGroupAddon.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/input/InputGroupButton.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/input/InputGroupButton.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/input/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/input/index.ts"
         }
       ]
     },
@@ -1605,15 +1786,18 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/kbd/Kbd.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/kbd/Kbd.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/kbd/KbdGroup.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/kbd/KbdGroup.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/kbd/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/kbd/index.ts"
         }
       ]
     },
@@ -1636,15 +1820,18 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/label/Label.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/label/Label.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/label/LabelRow.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/label/LabelRow.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/label/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/label/index.ts"
         }
       ]
     },
@@ -1657,8 +1844,7 @@
         "Navigation"
       ],
       "dependencies": [
-        "@tabler/icons-vue@^3.60.0",
-        "reka-ui@^2.12.0"
+        "@tabler/icons-vue@^3.60.0"
       ],
       "registryDependencies": [
         "@werewolf/utils",
@@ -1667,11 +1853,13 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/link/Link.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/link/Link.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/link/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/link/index.ts"
         }
       ]
     },
@@ -1695,19 +1883,23 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/list/List.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/list/List.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/list/ListItem.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/list/ListItem.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/list/ListSwipeRow.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/list/ListSwipeRow.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/list/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/list/index.ts"
         }
       ]
     },
@@ -1729,11 +1921,13 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/logo/Logo.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/logo/Logo.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/logo/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/logo/index.ts"
         },
         {
           "path": "registry/werewolf/lib/flag-data.ts",
@@ -1767,11 +1961,13 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/message-actions/MessageActions.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/message-actions/MessageActions.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/message-actions/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/message-actions/index.ts"
         },
         {
           "path": "registry/werewolf/lib/emoji-data.ts",
@@ -1799,11 +1995,13 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/message-bubble/MessageBubble.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/message-bubble/MessageBubble.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/message-bubble/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/message-bubble/index.ts"
         }
       ]
     },
@@ -1828,11 +2026,13 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/message-list/MessageList.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/message-list/MessageList.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/message-list/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/message-list/index.ts"
         }
       ]
     },
@@ -1854,15 +2054,18 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/metadata/Metadata.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/metadata/Metadata.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/metadata/MetadataItem.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/metadata/MetadataItem.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/metadata/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/metadata/index.ts"
         }
       ]
     },
@@ -1889,39 +2092,48 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/navbar/Navbar.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/navbar/Navbar.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/navbar/NavbarActions.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/navbar/NavbarActions.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/navbar/NavbarBrand.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/navbar/NavbarBrand.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/navbar/NavbarIndicatorList.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/navbar/NavbarIndicatorList.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/navbar/NavbarLink.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/navbar/NavbarLink.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/navbar/NavbarLinks.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/navbar/NavbarLinks.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/navbar/NavbarMenu.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/navbar/NavbarMenu.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/navbar/NavbarProvide.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/navbar/NavbarProvide.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/navbar/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/navbar/index.ts"
         }
       ]
     },
@@ -1946,11 +2158,13 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/number-input/NumberInput.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/number-input/NumberInput.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/number-input/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/number-input/index.ts"
         }
       ]
     },
@@ -1972,11 +2186,13 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/otp-input/OtpInput.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/otp-input/OtpInput.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/otp-input/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/otp-input/index.ts"
         }
       ]
     },
@@ -1999,35 +2215,43 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/pagination/Pagination.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/pagination/Pagination.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/pagination/PaginationContent.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/pagination/PaginationContent.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/pagination/PaginationEllipsis.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/pagination/PaginationEllipsis.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/pagination/PaginationItem.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/pagination/PaginationItem.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/pagination/PaginationLink.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/pagination/PaginationLink.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/pagination/PaginationNext.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/pagination/PaginationNext.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/pagination/PaginationPrevious.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/pagination/PaginationPrevious.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/pagination/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/pagination/index.ts"
         }
       ]
     },
@@ -2051,11 +2275,13 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/phone-input/PhoneInput.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/phone-input/PhoneInput.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/phone-input/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/phone-input/index.ts"
         }
       ]
     },
@@ -2077,27 +2303,33 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/popover/Popover.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/popover/Popover.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/popover/PopoverAnchor.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/popover/PopoverAnchor.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/popover/PopoverClose.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/popover/PopoverClose.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/popover/PopoverContent.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/popover/PopoverContent.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/popover/PopoverTrigger.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/popover/PopoverTrigger.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/popover/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/popover/index.ts"
         }
       ]
     },
@@ -2119,15 +2351,18 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/progress/Progress.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/progress/Progress.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/progress/ProgressMeter.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/progress/ProgressMeter.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/progress/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/progress/index.ts"
         }
       ]
     },
@@ -2151,15 +2386,18 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/radio-group/RadioGroup.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/radio-group/RadioGroup.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/radio-group/RadioGroupItem.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/radio-group/RadioGroupItem.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/radio-group/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/radio-group/index.ts"
         }
       ]
     },
@@ -2182,15 +2420,18 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/rating/Rating.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/rating/Rating.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/rating/RatingStar.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/rating/RatingStar.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/rating/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/rating/index.ts"
         }
       ]
     },
@@ -2212,19 +2453,23 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/resizable-panels/ResizableHandle.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/resizable-panels/ResizableHandle.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/resizable-panels/ResizablePanel.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/resizable-panels/ResizablePanel.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/resizable-panels/ResizablePanelGroup.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/resizable-panels/ResizablePanelGroup.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/resizable-panels/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/resizable-panels/index.ts"
         }
       ]
     },
@@ -2253,11 +2498,13 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/rich-text-editor/RichTextEditor.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/rich-text-editor/RichTextEditor.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/rich-text-editor/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/rich-text-editor/index.ts"
         }
       ]
     },
@@ -2277,11 +2524,13 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/scroll-area/ScrollArea.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/scroll-area/ScrollArea.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/scroll-area/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/scroll-area/index.ts"
         }
       ]
     },
@@ -2305,39 +2554,48 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/select/Select.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/select/Select.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/select/SelectContent.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/select/SelectContent.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/select/SelectGroup.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/select/SelectGroup.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/select/SelectItem.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/select/SelectItem.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/select/SelectLabel.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/select/SelectLabel.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/select/SelectSeparator.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/select/SelectSeparator.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/select/SelectTrigger.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/select/SelectTrigger.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/select/SelectValue.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/select/SelectValue.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/select/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/select/index.ts"
         }
       ]
     },
@@ -2359,11 +2617,13 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/separator/Separator.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/separator/Separator.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/separator/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/separator/index.ts"
         }
       ]
     },
@@ -2388,39 +2648,48 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/sheet/Sheet.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/sheet/Sheet.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/sheet/SheetClose.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/sheet/SheetClose.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/sheet/SheetContent.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/sheet/SheetContent.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/sheet/SheetDescription.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/sheet/SheetDescription.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/sheet/SheetFooter.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/sheet/SheetFooter.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/sheet/SheetHeader.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/sheet/SheetHeader.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/sheet/SheetTitle.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/sheet/SheetTitle.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/sheet/SheetTrigger.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/sheet/SheetTrigger.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/sheet/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/sheet/index.ts"
         }
       ]
     },
@@ -2450,63 +2719,78 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/sidebar/Sidebar.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/sidebar/Sidebar.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/sidebar/SidebarBrand.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/sidebar/SidebarBrand.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/sidebar/SidebarContent.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/sidebar/SidebarContent.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/sidebar/SidebarFooter.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/sidebar/SidebarFooter.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/sidebar/SidebarGroup.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/sidebar/SidebarGroup.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/sidebar/SidebarGroupContent.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/sidebar/SidebarGroupContent.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/sidebar/SidebarGroupFlyout.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/sidebar/SidebarGroupFlyout.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/sidebar/SidebarHeader.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/sidebar/SidebarHeader.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/sidebar/SidebarInset.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/sidebar/SidebarInset.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/sidebar/SidebarItem.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/sidebar/SidebarItem.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/sidebar/SidebarProvider.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/sidebar/SidebarProvider.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/sidebar/SidebarScope.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/sidebar/SidebarScope.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/sidebar/SidebarSection.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/sidebar/SidebarSection.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/sidebar/SidebarTrigger.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/sidebar/SidebarTrigger.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/sidebar/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/sidebar/index.ts"
         }
       ]
     },
@@ -2528,15 +2812,18 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/skeleton/Skeleton.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/skeleton/Skeleton.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/skeleton/SkeletonGroup.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/skeleton/SkeletonGroup.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/skeleton/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/skeleton/index.ts"
         }
       ]
     },
@@ -2559,19 +2846,23 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/slider/Slider.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/slider/Slider.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/slider/SliderGroup.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/slider/SliderGroup.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/slider/SliderThumb.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/slider/SliderThumb.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/slider/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/slider/index.ts"
         }
       ]
     },
@@ -2593,15 +2884,18 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/sortable-list/SortableList.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/sortable-list/SortableList.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/sortable-list/SortableListItem.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/sortable-list/SortableListItem.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/sortable-list/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/sortable-list/index.ts"
         }
       ]
     },
@@ -2624,11 +2918,13 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/spinner/Spinner.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/spinner/Spinner.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/spinner/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/spinner/index.ts"
         }
       ]
     },
@@ -2650,15 +2946,18 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/stepper/Stepper.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/stepper/Stepper.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/stepper/StepperContent.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/stepper/StepperContent.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/stepper/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/stepper/index.ts"
         }
       ]
     },
@@ -2682,11 +2981,13 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/switch/Switch.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/switch/Switch.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/switch/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/switch/index.ts"
         }
       ]
     },
@@ -2711,71 +3012,88 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/table/Table.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/table/Table.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/table/TableActions.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/table/TableActions.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/table/TableBody.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/table/TableBody.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/table/TableCaption.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/table/TableCaption.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/table/TableCell.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/table/TableCell.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/table/TableEmpty.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/table/TableEmpty.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/table/TableFooter.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/table/TableFooter.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/table/TableHead.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/table/TableHead.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/table/TableHeader.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/table/TableHeader.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/table/TableRow.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/table/TableRow.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/table/TableRowSelect.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/table/TableRowSelect.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/table/TableSelectAll.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/table/TableSelectAll.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/table/TableSelection.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/table/TableSelection.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/table/TableSelectionBar.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/table/TableSelectionBar.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/table/TableToolbar.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/table/TableToolbar.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/table/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/table/index.ts"
         },
         {
           "path": "registry/werewolf/vue/ui/table/use-selection.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/table/use-selection.ts"
         }
       ]
     },
@@ -2799,23 +3117,28 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/tabs/Tabs.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/tabs/Tabs.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/tabs/TabsContent.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/tabs/TabsContent.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/tabs/TabsList.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/tabs/TabsList.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/tabs/TabsTrigger.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/tabs/TabsTrigger.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/tabs/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/tabs/index.ts"
         }
       ]
     },
@@ -2837,11 +3160,13 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/textarea/Textarea.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/textarea/Textarea.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/textarea/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/textarea/index.ts"
         }
       ]
     },
@@ -2864,15 +3189,18 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/time-picker/TimePicker.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/time-picker/TimePicker.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/time-picker/TimePickerColumn.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/time-picker/TimePickerColumn.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/time-picker/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/time-picker/index.ts"
         }
       ]
     },
@@ -2892,15 +3220,18 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/timeline/Timeline.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/timeline/Timeline.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/timeline/TimelineItem.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/timeline/TimelineItem.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/timeline/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/timeline/index.ts"
         }
       ]
     },
@@ -2924,35 +3255,43 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/toast/Toast.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/toast/Toast.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/toast/ToastAction.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/toast/ToastAction.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/toast/ToastClose.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/toast/ToastClose.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/toast/ToastDescription.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/toast/ToastDescription.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/toast/ToastTitle.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/toast/ToastTitle.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/toast/Toaster.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/toast/Toaster.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/toast/ToasterGroup.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/toast/ToasterGroup.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/toast/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/toast/index.ts"
         }
       ]
     },
@@ -2975,11 +3314,13 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/toggle/Toggle.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/toggle/Toggle.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/toggle/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/toggle/index.ts"
         }
       ]
     },
@@ -3004,15 +3345,18 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/toggle-group/ToggleGroup.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/toggle-group/ToggleGroup.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/toggle-group/ToggleGroupItem.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/toggle-group/ToggleGroupItem.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/toggle-group/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/toggle-group/index.ts"
         }
       ]
     },
@@ -3035,11 +3379,13 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/token/Token.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/token/Token.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/token/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/token/index.ts"
         }
       ]
     },
@@ -3063,11 +3409,13 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/tokenizer/Tokenizer.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/tokenizer/Tokenizer.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/tokenizer/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/tokenizer/index.ts"
         }
       ]
     },
@@ -3091,11 +3439,13 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/tool-call/ToolCall.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/tool-call/ToolCall.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/tool-call/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/tool-call/index.ts"
         }
       ]
     },
@@ -3116,19 +3466,23 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/toolbar/Toolbar.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/toolbar/Toolbar.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/toolbar/ToolbarGroup.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/toolbar/ToolbarGroup.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/toolbar/ToolbarSeparator.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/toolbar/ToolbarSeparator.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/toolbar/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/toolbar/index.ts"
         }
       ]
     },
@@ -3150,15 +3504,18 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/tooltip/Tooltip.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/tooltip/Tooltip.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/tooltip/TooltipGroup.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/tooltip/TooltipGroup.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/tooltip/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/tooltip/index.ts"
         }
       ]
     },
@@ -3180,19 +3537,23 @@
       "files": [
         {
           "path": "registry/werewolf/vue/ui/tree/Tree.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/tree/Tree.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/tree/TreeBranch.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/tree/TreeBranch.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/tree/TreeItem.vue",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/tree/TreeItem.vue"
         },
         {
           "path": "registry/werewolf/vue/ui/tree/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "components/ui/tree/index.ts"
         }
       ]
     }

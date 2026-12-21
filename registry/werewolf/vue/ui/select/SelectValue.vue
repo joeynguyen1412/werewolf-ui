@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { inject, onBeforeUnmount, onMounted } from "vue"
+import { inject, onBeforeUnmount, onMounted, watch } from "vue"
 import { SelectValue } from "reka-ui"
 
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -10,8 +10,16 @@ const { placeholder, class: className } = defineProps<SelectValueProps>()
 const agent = inject(selectAgentKey, null)
 let unregister: (() => void) | undefined
 onMounted(() => {
-  const text = (placeholder ?? "").replace(/\s+/g, " ").trim()
-  if (agent && text) unregister = agent.parts.bridge.registerPlaceholder(text)
+  watch(
+    () => placeholder,
+    (current) => {
+      unregister?.()
+      unregister = undefined
+      const text = (current ?? "").replace(/\s+/g, " ").trim()
+      if (agent && text) unregister = agent.parts.bridge.registerPlaceholder(text)
+    },
+    { immediate: true },
+  )
 })
 onBeforeUnmount(() => unregister?.())
 </script>

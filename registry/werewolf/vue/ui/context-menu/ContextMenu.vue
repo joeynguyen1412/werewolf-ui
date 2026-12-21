@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, provide, ref } from "vue"
+import { defineComponent, onMounted, provide, ref } from "vue"
 
 import { agentMenuOwnerKey, labelledName } from "@/registry/werewolf/vue/lib/agent-control"
 import { DropdownMenu, DropdownMenuTrigger } from "@/registry/werewolf/vue/ui/dropdown-menu"
@@ -27,10 +27,9 @@ provide(contextMenuKey, {
   trigger,
 })
 
-// For an agent the menu stands for ContextMenuTrigger, named by its aria-label, and opens by a right click on it, so
-// the trigger's own handlers decide as they do for a person.
-provide(agentMenuOwnerKey, {
-  kind: "contextmenu",
+// Scoped to the hidden anchor trigger only, so nested DropdownMenus inside <slot /> keep their own registration.
+const agentOwner = {
+  kind: "contextmenu" as const,
   name: () => (trigger.value ? labelledName(trigger.value) : "") || "context menu",
   trigger: () => trigger.value ?? null,
   open: () => {
@@ -40,6 +39,12 @@ provide(agentMenuOwnerKey, {
     element.dispatchEvent(
       new MouseEvent("contextmenu", { bubbles: true, cancelable: true, button: 2, clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2 }),
     )
+  },
+}
+const AnchorOwner = defineComponent({
+  setup(_, { slots }) {
+    provide(agentMenuOwnerKey, agentOwner)
+    return () => slots.default?.()
   },
 })
 
@@ -53,12 +58,14 @@ onMounted(() => (client.value = true))
 <template>
   <DropdownMenu :open="open" :modal="modal" @update:open="setOpen">
     <Teleport v-if="client" to="body">
-      <DropdownMenuTrigger as-child as="span" data-slot="context-menu-anchor" tabindex="-1" aria-hidden="true">
-        <span
-          aria-hidden="true"
-          :style="{ position: 'fixed', left: `${position.x}px`, top: `${position.y}px`, width: '1px', height: '1px', opacity: 0, pointerEvents: 'none' }"
-        />
-      </DropdownMenuTrigger>
+      <AnchorOwner>
+        <DropdownMenuTrigger as-child as="span" data-slot="context-menu-anchor" tabindex="-1" aria-hidden="true">
+          <span
+            aria-hidden="true"
+            :style="{ position: 'fixed', left: `${position.x}px`, top: `${position.y}px`, width: '1px', height: '1px', opacity: 0, pointerEvents: 'none' }"
+          />
+        </DropdownMenuTrigger>
+      </AnchorOwner>
     </Teleport>
     <slot />
   </DropdownMenu>

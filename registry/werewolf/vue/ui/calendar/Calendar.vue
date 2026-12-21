@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, type CSSProperties } from "vue"
+import { computed, getCurrentInstance, nextTick, onMounted, ref, type CSSProperties } from "vue"
 import { addMonths, differenceInCalendarDays, format, isSameDay, isSameMonth, isToday, setMonth, setYear, startOfMonth } from "date-fns"
 import { IconChevronDown, IconChevronLeft, IconChevronRight } from "@tabler/icons-vue"
 
@@ -52,6 +52,7 @@ import {
 
 const {
   mode = "single",
+  value: valueProp,
   defaultValue,
   disabled,
   minDate,
@@ -65,19 +66,29 @@ const {
   autoFocus = false,
   class: className,
 } = defineProps<CalendarProps>()
-// update:value sends the picked date, or in range mode { from } after the first click and { from, to } after the
-// second, in date order. A click after a complete range starts a new one; a second click on the picked day (or on the
-// day of a one-day range) sends undefined.
-const value = defineModel<Date | DateRange | undefined>("value", { default: undefined })
+const emit = defineEmits<{ "update:value": [value: Date | DateRange | undefined] }>()
+const instance = getCurrentInstance()
+const isControlled = () => {
+  const raw = instance?.vnode.props
+  return raw != null && "value" in raw
+}
 const internal = ref<Date | DateRange | undefined>(defaultValue)
-const selected = computed(() => value.value ?? internal.value)
+const selected = computed(() => (isControlled() ? valueProp : internal.value))
 const range = computed(() => (mode === "range" ? (selected.value as DateRange | undefined) : undefined))
 const single = computed(() => (mode === "single" ? (selected.value as Date | undefined) : undefined))
 
 const options = computed(() => dateOptions(locale, weekStartsOn))
 const nav = computed(() => captionNavigation(minDate, maxDate, captionLayout))
 const root = ref<HTMLElement | null>(null)
-const firstMonth = ref(initialMonth(mode === "range" ? (defaultValue as DateRange | undefined)?.from : (defaultValue as Date | undefined), nav.value.startMonth, nav.value.endMonth, numberOfMonths))
+const initialTarget = selected.value
+const firstMonth = ref(
+  initialMonth(
+    mode === "range" ? (initialTarget as DateRange | undefined)?.from : (initialTarget as Date | undefined),
+    nav.value.startMonth,
+    nav.value.endMonth,
+    numberOfMonths,
+  ),
+)
 const months = computed(() => buildMonths(firstMonth.value, numberOfMonths, options.value))
 const previous = computed(() => previousMonth(firstMonth.value, nav.value.startMonth))
 const next = computed(() => nextMonth(firstMonth.value, nav.value.endMonth, numberOfMonths))
@@ -209,8 +220,8 @@ function pick(date: Date) {
     // A range never spans a disabled day; such a second click starts a new range instead.
     if (picked?.from && picked.to && rangeHasDisabled(picked.from, picked.to)) picked = { from: date, to: undefined }
   }
-  internal.value = picked
-  value.value = picked
+  if (!isControlled()) internal.value = picked
+  emit("update:value", picked)
 }
 
 const KEYS: Record<string, [MoveBy, boolean, MoveBy?]> = {
@@ -229,7 +240,9 @@ function onDayKeyDown(event: KeyboardEvent, date: Date) {
   event.preventDefault()
   event.stopPropagation()
   const [by, after, withShift] = move
-  const target = nextFocus(event.shiftKey && withShift ? withShift : by, after, date, nav.value.startMonth, nav.value.endMonth, isDisabled, options.value)
+  const rtl = Boolean(root.value && typeof getComputedStyle !== "undefined" && getComputedStyle(root.value).direction === "rtl")
+  const flip = rtl && (event.key === "ArrowLeft" || event.key === "ArrowRight")
+  const target = nextFocus(event.shiftKey && withShift ? withShift : by, flip ? !after : after, date, nav.value.startMonth, nav.value.endMonth, isDisabled, options.value)
   if (!target) return
   const shown = months.value
   if (target < shown[0].date) goToMonth(target)

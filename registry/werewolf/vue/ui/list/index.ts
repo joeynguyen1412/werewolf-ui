@@ -71,6 +71,8 @@ export type ListItemProps = {
   href?: string
   /** With it (@press), and no href, the row is a button. */
   onPress?: (event: MouseEvent) => void
+  /** In selection mode the checkbox is on, with v-model:selected. Otherwise the row is the current one. */
+  selected?: boolean
   disabled?: boolean
   /** Shows the chevron at the end, for a row that opens something. */
   chevron?: boolean

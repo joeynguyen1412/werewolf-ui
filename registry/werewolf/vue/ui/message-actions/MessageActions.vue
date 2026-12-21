@@ -17,6 +17,7 @@ import {
   type MessageActionsProps,
 } from "."
 
+defineOptions({ inheritAttrs: false })
 const {
   onReact,
   quickReactions = QUICK_REACTIONS,
@@ -83,6 +84,7 @@ function onKeydown(event: KeyboardEvent) {
     <div
       ref="root"
       data-slot="message-actions"
+      v-bind="$attrs"
       role="toolbar"
       :aria-label="words.toolbar"
       :class="cn(messageActionsRootClassName, className)"

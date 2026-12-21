@@ -19,6 +19,7 @@ export type ChecklistProps = {
   title?: string
   description?: string
   items: readonly ChecklistItem[]
+  value?: readonly string[]
   defaultValue?: readonly string[]
   /** Completion comes from the app: each task shows a status icon instead of a checkbox. */
   readOnly?: boolean

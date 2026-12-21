@@ -60,7 +60,7 @@ export function remapImports({ source, aliases, fileName = 'component.tsx', remo
 }
 
 /** The imports in each <script> block of a Vue single-file component; the template and styles are left as they are. */
-export function remapVueImports({ source, aliases, fileName = 'component.vue' }) {
+export function remapVueImports({ source, aliases, fileName = 'component.vue', remote = false }) {
   return source.replace(/(<script\b[^>]*>)([\s\S]*?)(<\/script>)/g, (_, open, body, close) =>
-    open + remapImports({ source: body, aliases, fileName: `${fileName}.ts` }) + close);
+    open + remapImports({ source: body, aliases, fileName: `${fileName}.ts`, remote }) + close);
 }

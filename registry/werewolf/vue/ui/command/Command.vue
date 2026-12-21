@@ -60,9 +60,26 @@ function textOf(content: unknown): string {
   if (content && typeof content === "object") {
     const vnode = content as VNode
     if (vnode.type === Text) return String(vnode.children)
+    if (vnode.type === Comment) return ""
+    if (vnode.children && typeof vnode.children === "object" && !Array.isArray(vnode.children)) {
+      const defaultSlot = (vnode.children as { default?: () => unknown }).default
+      return typeof defaultSlot === "function" ? textOf(defaultSlot()) : ""
+    }
     return textOf(vnode.children)
   }
   return ""
+}
+
+function hasSlotNodes(nodes: unknown): boolean {
+  if (!Array.isArray(nodes)) return nodes != null
+  return (nodes as VNode[]).some((node) =>
+    node.type === Fragment ? hasSlotNodes(node.children) : node.type !== Comment && !(node.type === Text && String(node.children).trim() === ""),
+  )
+}
+
+function invokeSelect(handler: unknown, value: string) {
+  if (typeof handler === "function") handler(value)
+  else if (Array.isArray(handler)) for (const fn of handler) if (typeof fn === "function") fn(value)
 }
 
 function entriesIn(content: unknown): Entry[] {
@@ -83,7 +100,10 @@ function entriesIn(content: unknown): Entry[] {
             leadingIcon: slots["leading-icon"],
             shortcut: slots.shortcut,
             shortcutText,
-            onSelect: prop(vnode, "onSelect") as ((value: string) => void) | undefined,
+            onSelect: ((v: string) => {
+              invokeSelect(prop(vnode, "onSelect"), v)
+              invokeSelect(prop(vnode, "onSelectOnce"), v)
+            }) as (value: string) => void,
           },
         },
       ]
@@ -164,37 +184,49 @@ export default defineComponent({
       if (container && currentLayout.starts[index] < container.scrollTop && size !== previous) container.scrollTop += size - previous
       version.value += 1
     }
-    const measure = (element: unknown) => {
+    const observedRows = new Map<string, Element>()
+    const measureFor = (key: string) => (element: unknown) => {
+      const previous = observedRows.get(key)
+      if (previous && previous !== element) {
+        rowObserver?.unobserve(previous)
+        observedRows.delete(key)
+      }
       if (!(element instanceof Element)) return
       measureRow(element)
       if (typeof ResizeObserver === "undefined") return
       rowObserver ??= new ResizeObserver((entries) => entries.forEach((entry) => measureRow(entry.target)))
-      rowObserver.observe(element)
+      if (previous !== element) {
+        rowObserver.observe(element)
+        observedRows.set(key, element)
+      }
     }
 
     // Built on each render, so the bridge lists the options a person sees for the current search.
     let agentControl: AgentControl | null = null
     useAgentControl(() => agentControl!)
 
-    const activeId = ref<string>()
-    watch(activeId, async (id) => {
-      await nextTick()
-      const field = input.value
-      if (field && field.ownerDocument.activeElement === field && id) field.ownerDocument.getElementById(id)?.scrollIntoView?.({ block: "nearest" })
-    })
+    let lastActiveId: string | undefined
+    const scrollActiveIntoView = (id: string | undefined) => {
+      if (id === lastActiveId) return
+      lastActiveId = id
+      if (!id) return
+      nextTick(() => {
+        const field = input.value
+        if (field && field.ownerDocument.activeElement === field) field.ownerDocument.getElementById(id)?.scrollIntoView?.({ block: "nearest" })
+      })
+    }
 
     return () => {
       const entries = filterEntries(entriesIn(slots.default?.()), query.value)
       const options = optionsIn(entries)
       const enabled = options.filter((option) => !option.disabled)
       const activeValue = enabled.some((option) => option.value === highlighted.value) ? highlighted.value : enabled[0]?.value
-      activeId.value = activeValue === undefined ? undefined : optionId(listId, activeValue)
+      const currentActiveId = activeValue === undefined ? undefined : optionId(listId, activeValue)
+      scrollActiveIntoView(currentActiveId)
 
       const changeSearch = (value: string) => {
-        if (props.search === undefined) {
-          innerSearch.value = value
-          highlighted.value = undefined
-        }
+        highlighted.value = undefined
+        if (props.search === undefined) innerSearch.value = value
         emit("update:search", value)
       }
       const activate = (option: Option) => {
@@ -249,10 +281,16 @@ export default defineComponent({
         }
       }
 
-      const optionRow = (option: Option, place?: { index: number; start: number; posinset: number; setsize: number }) => {
+      const optionRow = (option: Option, place?: { key: string; index: number; start: number; posinset: number; setsize: number }) => {
         const active = option.value === activeValue
-        const shortcut = option.shortcut?.() ?? (option.shortcutText != null ? h(CommandShortcut, null, () => option.shortcutText) : null)
-        const icon = option.leadingIcon?.()
+        const slotShortcut = option.shortcut?.()
+        const shortcut = hasSlotNodes(slotShortcut)
+          ? slotShortcut
+          : option.shortcutText != null
+            ? h(CommandShortcut, null, () => option.shortcutText)
+            : null
+        const slotIcon = option.leadingIcon?.()
+        const icon = hasSlotNodes(slotIcon) ? slotIcon : null
         return h(
           "li",
           {
@@ -265,7 +303,7 @@ export default defineComponent({
             "data-disabled": option.disabled ? "" : undefined,
             "data-highlighted": active ? "" : undefined,
             class: cn(commandItemClassName, place && commandVirtualRowClassName),
-            ref: place ? measure : undefined,
+            ref: place ? measureFor(place.key) : undefined,
             "data-index": place?.index,
             style: place ? { top: place.start + "px" } : undefined,
             "aria-posinset": place?.posinset,
@@ -331,15 +369,15 @@ export default defineComponent({
         const place = (index: number) => ({ index, start: layout.starts[index] })
         const option = (index: number) => {
           const row = rows[index] as Extract<Row, { kind: "option" }>
-          return optionRow(row.option, { ...place(index), posinset: row.posinset, setsize })
+          return optionRow(row.option, { ...place(index), key: row.key, posinset: row.posinset, setsize })
         }
         const heading = (index: number, group: RowGroup, id?: string) =>
           h(
             "li",
             {
-              key: "label " + group.entry,
+              key: rows[index].key,
               id,
-              ref: measure,
+              ref: measureFor(rows[index].key),
               role: "presentation",
               "aria-hidden": "true",
               "data-index": index,
@@ -364,7 +402,7 @@ export default defineComponent({
                     "li",
                     {
                       key: row.key,
-                      ref: measure,
+                      ref: measureFor(row.key),
                       role: "presentation",
                       "aria-hidden": "true",
                       "data-index": index,
@@ -400,7 +438,7 @@ export default defineComponent({
             "aria-expanded": "true",
             "aria-controls": listId,
             "aria-autocomplete": "list",
-            "aria-activedescendant": activeId.value,
+            "aria-activedescendant": currentActiveId,
             autocomplete: "off",
             placeholder: props.placeholder,
             class: commandInputClassName,

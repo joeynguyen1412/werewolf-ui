@@ -9,16 +9,28 @@ const { class: className } = defineProps<{ class?: HTMLAttributes["class"] }>()
 const body = ref<HTMLDivElement>()
 const overflowing = ref(false)
 let observer: ResizeObserver | undefined
+let mutations: MutationObserver | undefined
 onMounted(() => {
   const el = body.value
   if (!el || typeof ResizeObserver === "undefined") return
   const update = () => (overflowing.value = el.scrollHeight > el.clientHeight + 1)
-  update()
   observer = new ResizeObserver(update)
-  observer.observe(el)
-  for (const child of el.children) observer.observe(child)
+  const watchChildren = () => {
+    observer?.disconnect()
+    observer?.observe(el)
+    for (const child of el.children) observer?.observe(child)
+    update()
+  }
+  watchChildren()
+  if (typeof MutationObserver !== "undefined") {
+    mutations = new MutationObserver(watchChildren)
+    mutations.observe(el, { childList: true })
+  }
 })
-onBeforeUnmount(() => observer?.disconnect())
+onBeforeUnmount(() => {
+  mutations?.disconnect()
+  observer?.disconnect()
+})
 </script>
 
 <template>

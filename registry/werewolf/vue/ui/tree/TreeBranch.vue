@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, ref, watch } from "vue"
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue"
 
 import { treeGroupClassName } from "."
 
@@ -10,16 +10,36 @@ const props = defineProps<{ open: boolean }>()
 const element = ref<HTMLDivElement>()
 const mounted = ref(props.open)
 const settled = ref(false)
+let cancelExit: (() => void) | undefined
+
+function checkSettled() {
+  const node = element.value
+  if (!node || !props.open) return
+  const duration = Number.parseFloat(getComputedStyle(node).transitionDuration) || 0
+  if (duration <= 0) settled.value = true
+}
+
+onMounted(checkSettled)
+onBeforeUnmount(() => cancelExit?.())
 
 watch(
   () => props.open,
   async (open) => {
+    cancelExit?.()
+    cancelExit = undefined
     if (open) {
+      const wasMounted = mounted.value
       mounted.value = true
+      if (wasMounted) settled.value = true
+      else {
+        await nextTick()
+        checkSettled()
+      }
       return
     }
     settled.value = false
     await nextTick()
+    if (props.open) return
     const node = element.value
     const animation = node ? getComputedStyle(node).animationName : ""
     if (!node || !animation || animation === "none") {
@@ -28,10 +48,15 @@ watch(
     }
     const done = (event: AnimationEvent) => {
       if (event.target !== node) return
-      node.removeEventListener("animationend", done)
-      node.removeEventListener("animationcancel", done)
+      cleanup()
       if (!props.open) mounted.value = false
     }
+    const cleanup = () => {
+      node.removeEventListener("animationend", done)
+      node.removeEventListener("animationcancel", done)
+      if (cancelExit === cleanup) cancelExit = undefined
+    }
+    cancelExit = cleanup
     node.addEventListener("animationend", done)
     node.addEventListener("animationcancel", done)
   },

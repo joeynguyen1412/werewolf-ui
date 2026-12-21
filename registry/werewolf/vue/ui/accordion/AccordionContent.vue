@@ -1,15 +1,18 @@
 <script setup lang="ts">
-import { useId } from "vue"
+import { useId, watchEffect } from "vue"
 import { Presence, injectAccordionItemContext, injectAccordionRootContext, injectCollapsibleRootContext } from "reka-ui"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { accordionBodyClassName, accordionContentClassName, type AccordionPartProps } from "."
 
-const { class: className } = defineProps<AccordionPartProps>()
+const { id: idProp, class: className } = defineProps<AccordionPartProps & { id?: string }>()
 const root = injectAccordionRootContext()
 const item = injectAccordionItemContext()
 const collapsible = injectCollapsibleRootContext()
-collapsible.contentId ||= useId()
+const generatedId = useId()
+watchEffect(() => {
+  collapsible.contentId = idProp ?? (collapsible.contentId || generatedId)
+})
 </script>
 
 <template>

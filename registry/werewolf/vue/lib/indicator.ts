@@ -1,4 +1,4 @@
-import { onBeforeUnmount, onMounted, shallowRef, type CSSProperties, type Ref } from "vue"
+import { onBeforeUnmount, onMounted, shallowRef, watch, type CSSProperties, type Ref } from "vue"
 
 /** Where the marked item sits in its container, in layout pixels from the container's padding edge. */
 export type IndicatorBox = { x: number; y: number; width: number; height: number }
@@ -60,24 +60,37 @@ export function useIndicatorBox(container: Ref<HTMLElement | undefined | null>, 
     for (const item of root.querySelectorAll(items)) resize.observe(item)
   }
 
-  onMounted(() => {
-    const root = container.value
-    if (!root) return
-    resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => measure())
-    mutation = new MutationObserver((records) => {
-      if (records.some((record) => record.type === "childList")) observeSizes()
-      measure()
-    })
-    measure()
-    observeSizes()
-    // Any attribute: the mark shows as aria-current, aria-selected or data-state. Measuring again with nothing moved
-    // changes nothing.
-    mutation.observe(root, { subtree: true, childList: true, attributes: true })
-  })
-  onBeforeUnmount(() => {
+  function detach() {
     resize?.disconnect()
     mutation?.disconnect()
+    resize = null
+    mutation = null
+  }
+
+  onMounted(() => {
+    watch(
+      container,
+      (root) => {
+        detach()
+        if (!root) return
+        resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => measure())
+        mutation =
+          typeof MutationObserver === "undefined"
+            ? null
+            : new MutationObserver((records) => {
+                if (records.some((record) => record.type === "childList")) observeSizes()
+                measure()
+              })
+        measure()
+        observeSizes()
+        // Any attribute: the mark shows as aria-current, aria-selected or data-state. Measuring again with nothing moved
+        // changes nothing.
+        mutation?.observe(root, { subtree: true, childList: true, attributes: true })
+      },
+      { immediate: true, flush: "post" },
+    )
   })
+  onBeforeUnmount(detach)
   return state
 }
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, inject, ref } from "vue"
+import { computed, inject, onBeforeUnmount, ref } from "vue"
 import { IconGripHorizontal, IconGripVertical } from "@tabler/icons-vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -22,9 +22,10 @@ if (!group.value.panels[index] || !group.value.panels[index + 1]) throw new Erro
 
 const horizontal = computed(() => group.value.orientation === "horizontal")
 const panel = computed(() => group.value.panels[index])
-const size = computed(() => group.value.sizes[index])
-const min = computed(() => Math.max(panel.value.minSize, size.value + group.value.sizes[index + 1] - group.value.panels[index + 1].maxSize))
-const max = computed(() => Math.min(panel.value.maxSize, size.value + group.value.sizes[index + 1] - group.value.panels[index + 1].minSize))
+const size = computed(() => group.value.sizes[index] ?? 50)
+const nextSize = computed(() => group.value.sizes[index + 1] ?? 50)
+const min = computed(() => Math.max(panel.value.minSize, size.value + nextSize.value - (group.value.panels[index + 1]?.maxSize ?? 100)))
+const max = computed(() => Math.min(panel.value.maxSize, size.value + nextSize.value - (group.value.panels[index + 1]?.minSize ?? 0)))
 const dragging = ref(false)
 const rtl = (element: Element) => typeof getComputedStyle !== "undefined" && getComputedStyle(element).direction === "rtl"
 
@@ -43,34 +44,64 @@ function onKeydown(event: KeyboardEvent) {
   group.value.commit()
 }
 
+let stopDrag: (() => void) | null = null
+onBeforeUnmount(() => stopDrag?.())
+
 // The line takes the focus color from data-dragging while it moves, not a focus ring.
 function onPointerdown(event: PointerEvent) {
   if (event.defaultPrevented || event.button !== 0) return
   const box = group.value.group()?.getBoundingClientRect()
   if (!box) return
+  stopDrag?.()
   const perPixel = 100 / ((horizontal.value ? box.width : box.height) || 1)
   // No text selection while the handle moves.
   event.preventDefault()
   const handle = event.currentTarget as HTMLElement
+  const pointerId = event.pointerId
   const sign = horizontal.value && rtl(handle) ? -1 : 1
   const start = size.value
   const startX = event.clientX
   const startY = event.clientY
   const clamp = (next: number) => Math.min(Math.max(next, min.value), max.value)
   dragging.value = true
-  handle.setPointerCapture?.(event.pointerId)
-  const move = (pointer: PointerEvent) =>
-    group.value.resize(index, clamp(start + (horizontal.value ? pointer.clientX - startX : pointer.clientY - startY) * sign * perPixel))
-  const end = () => {
-    handle.removeEventListener("pointermove", move)
-    handle.removeEventListener("pointerup", end)
-    handle.removeEventListener("pointercancel", end)
-    dragging.value = false
-    group.value.commit()
+  try {
+    handle.setPointerCapture?.(pointerId)
+  } catch {
+    // Synthetic pointer events in headless tests may have no active pointer id to capture.
   }
-  handle.addEventListener("pointermove", move)
-  handle.addEventListener("pointerup", end)
-  handle.addEventListener("pointercancel", end)
+  const move = (pointer: PointerEvent) => {
+    if (pointer.pointerId !== pointerId) return
+    group.value.resize(index, clamp(start + (horizontal.value ? pointer.clientX - startX : pointer.clientY - startY) * sign * perPixel))
+  }
+  const end = (pointer?: PointerEvent) => {
+    if (pointer && pointer.pointerId !== pointerId) return
+    window.removeEventListener("pointermove", move)
+    window.removeEventListener("pointerup", end)
+    window.removeEventListener("pointercancel", end)
+    handle.removeEventListener("lostpointercapture", onLostCapture)
+    try {
+      handle.releasePointerCapture?.(pointerId)
+    } catch {
+      // Already released when capture was lost or synthetic.
+    }
+    stopDrag = null
+    if (dragging.value) {
+      dragging.value = false
+      group.value.commit()
+    }
+  }
+  const onLostCapture = () => end()
+  window.addEventListener("pointermove", move)
+  window.addEventListener("pointerup", end)
+  window.addEventListener("pointercancel", end)
+  handle.addEventListener("lostpointercapture", onLostCapture)
+  stopDrag = () => {
+    window.removeEventListener("pointermove", move)
+    window.removeEventListener("pointerup", end)
+    window.removeEventListener("pointercancel", end)
+    handle.removeEventListener("lostpointercapture", onLostCapture)
+    stopDrag = null
+  }
 }
 </script>
 

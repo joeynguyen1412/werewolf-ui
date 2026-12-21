@@ -3,8 +3,9 @@ import { computed } from "vue"
 
 import { PaginationContent, PaginationEllipsis, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious, paginationRange, type PaginationProps } from "."
 
-const { pageCount, siblingCount = 1, getHref } = defineProps<PaginationProps>()
-const page = defineModel<number | undefined>("page", { default: undefined })
+const { pageCount, siblingCount = 1, getHref } = defineProps<Omit<PaginationProps, "page">>()
+/** The 1-based page on screen, with v-model:page. */
+const page = defineModel<number>("page")
 const items = computed(() => (page.value === undefined || pageCount === undefined ? [] : paginationRange(page.value, pageCount, siblingCount)))
 // With getHref every page is a link; without it each is a button that sets the page.
 const to = (target: number) => (getHref ? { href: getHref(target) } : { onClick: () => (page.value = target) })
