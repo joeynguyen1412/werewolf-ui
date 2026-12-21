@@ -114,9 +114,30 @@ function build() {
     },
     onUpdate: ({ editor: current }) => {
       const next = htmlOf(current)
-      lastEmitted = next
-      html.value = next
       emit("update:value", next)
+      if (props.value === undefined) {
+        lastEmitted = next
+        html.value = next
+        return
+      }
+      nextTick(() => {
+        const synced = props.value ?? ""
+        if (synced === htmlOf(current)) {
+          lastEmitted = synced
+          html.value = synced
+          return
+        }
+        current
+          .chain()
+          .command(({ tr }) => {
+            tr.setMeta(SYNC, true).setMeta("addToHistory", false)
+            return true
+          })
+          .setContent(synced, { emitUpdate: false })
+          .run()
+        lastEmitted = synced
+        html.value = synced
+      })
     },
   })
   editor.value = created
@@ -166,6 +187,7 @@ watch(
 )
 
 watch(editable, (value) => {
+  if (!value) linkOpen.value = false
   if (editor.value && editor.value.isEditable !== value) editor.value.setEditable(value, false)
 })
 
@@ -325,6 +347,7 @@ watch(
       announcement.value = ""
       return
     }
+    if (typeof window === "undefined") return
     announceTimer = setTimeout(() => (announcement.value = props.countLabel(left)), ANNOUNCE_DELAY_MS)
   },
   { immediate: true },

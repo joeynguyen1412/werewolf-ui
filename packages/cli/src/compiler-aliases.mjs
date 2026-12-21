@@ -2,6 +2,13 @@ import path from 'node:path';
 import { readProjectJson, object, projectError } from './project-config.mjs';
 import { resolveProjectPath, validateRelativePath } from '../../core/src/path-policy.mjs';
 
+const PACKAGE_CONFIG = /^(?:@[a-z0-9._-]+\/)?[a-z0-9._-]+(?:\/[a-z0-9._-]+)*$/i;
+
+function isPackageConfig(target) {
+  return typeof target === 'string' && !target.startsWith('.') && !/^[\\/]/.test(target) && !/[\0:]/.test(target)
+    && !target.split('/').includes('..') && PACKAGE_CONFIG.test(target);
+}
+
 function relativeConfigPath(from, target) {
   if (typeof target !== 'string' || !target.startsWith('.') || /^[\\/]/.test(target) || /[\0:]/.test(target)) {
     throw projectError('WW_PROJECT_ALIAS', 'Compiler config extends must reference a local relative config. Supply local alias mappings explicitly.');
@@ -12,22 +19,38 @@ function relativeConfigPath(from, target) {
 
 async function loadCompiler(root, file, ancestors = new Set()) {
   if (ancestors.has(file)) throw projectError('WW_PROJECT_ALIAS', `Compiler config cycle at ${file}.`);
-  const config = await readProjectJson(root, file, { comments: true });
+  let config;
+  try {
+    config = await readProjectJson(root, file, { comments: true });
+  } catch (cause) {
+    if (cause.code === 'WW_PATH' && cause.cause?.code === 'ENOENT' && /^\.nuxt(?:\/|$)/.test(file)) {
+      throw projectError('WW_PROJECT_ALIAS', `Generated Nuxt compiler config ${file} is missing. Run npx nuxt prepare before npx werewolf-ui init.`, cause);
+    }
+    throw cause;
+  }
   const chain = new Set([...ancestors, file]);
-  let inherited = { base: '.', mappings: [] };
-  if (config.extends) {
-    if (Array.isArray(config.extends)) throw projectError('WW_PROJECT_ALIAS', 'Use one local compiler base config for alias detection.');
-    inherited = await loadCompiler(root, relativeConfigPath(file, config.extends), chain);
+  let inherited = { base: '.', mappings: [], hasLocalBase: false };
+  if (config.extends !== undefined) {
+    if (typeof config.extends !== 'string' && (!Array.isArray(config.extends) || config.extends.some(entry => typeof entry !== 'string'))) {
+      throw projectError('WW_PROJECT_ALIAS', `${file} extends must be a string or array of strings.`);
+    }
+    const list = Array.isArray(config.extends) ? config.extends : [config.extends];
+    for (const entry of list) {
+      if (isPackageConfig(entry)) continue;
+      const loaded = await loadCompiler(root, relativeConfigPath(file, entry), chain);
+      inherited = { base: loaded.base, mappings: [...inherited.mappings, ...loaded.mappings], hasLocalBase: true };
+    }
   }
   const options = config.compilerOptions === undefined ? {} : object(config.compilerOptions, `${file} compilerOptions`);
   if (options.baseUrl !== undefined && (typeof options.baseUrl !== 'string' || /^[\\/]|[\0:]/.test(options.baseUrl))) throw projectError('WW_PROJECT_ALIAS', `${file} baseUrl must be a relative directory.`);
-  const base = options.baseUrl === undefined ? inherited.base : path.posix.normalize(path.posix.join(path.posix.dirname(file), options.baseUrl));
+  const base = options.baseUrl === undefined ? (inherited.hasLocalBase ? inherited.base : path.posix.dirname(file))
+    : path.posix.normalize(path.posix.join(path.posix.dirname(file), options.baseUrl));
   let mappings = inherited.mappings;
   if (options.paths !== undefined) {
     object(options.paths, `${file} paths`);
     mappings = Object.entries(options.paths).map(([pattern, targets]) => {
       if (!Array.isArray(targets) || !targets.length || targets.some(target => typeof target !== 'string')) throw projectError('WW_PROJECT_ALIAS', `Invalid compiler paths entry ${pattern}.`);
-      return { pattern, targets, base: options.baseUrl === undefined && !config.extends ? path.posix.dirname(file) : base };
+      return { pattern, targets, base: options.baseUrl === undefined && !inherited.hasLocalBase ? path.posix.dirname(file) : base };
     });
   }
   return { base, mappings, references: config.references ?? [] };
@@ -40,11 +63,18 @@ export async function compilerMappings(root) {
     const config = await loadCompiler(root, file);
     mappings.push(...config.mappings);
     if (!Array.isArray(config.references)) throw projectError('WW_PROJECT_ALIAS', `${file} references must be an array.`);
+    const referenced = [];
     for (const reference of config.references) {
+      if (!reference || typeof reference !== 'object' || typeof reference.path !== 'string') {
+        throw projectError('WW_PROJECT_ALIAS', `${file} reference entries must specify a relative path.`);
+      }
       const referencePath = relativeConfigPath(file, reference.path);
       const loaded = await loadCompiler(root, referencePath);
-      mappings.push(...loaded.mappings);
+      referenced.push({ path: referencePath, mappings: loaded.mappings });
     }
+    // Solution configs split the browser app from server and tooling references; UI aliases follow the app config.
+    const appReferences = referenced.filter(entry => /(?:^|\/)tsconfig\.app\.json$/.test(entry.path) && entry.mappings.length > 0);
+    for (const entry of (appReferences.length ? appReferences : referenced)) mappings.push(...entry.mappings);
   }
   if (!mappings.length) throw projectError('WW_PROJECT_ALIAS', 'No compiler import aliases found. Configure paths in tsconfig.json or jsconfig.json before npx werewolf-ui init.');
   return mappings;

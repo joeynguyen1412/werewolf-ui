@@ -22,6 +22,8 @@ export const ratingGlyphClassName = [
 ].join(" ")
 
 export type RatingProps = {
+  /** The score, with v-model:value. 0 is no rating. */
+  value?: number
   defaultValue?: number
   /** Stars, a whole number from 1 to 10. Default 5. */
   max?: number

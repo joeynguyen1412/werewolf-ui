@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useId } from "vue"
+import { computed, getCurrentInstance, ref, useId, watchEffect } from "vue"
 import { IconMinus, IconPlus } from "@tabler/icons-vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -9,6 +9,7 @@ import { counterStepButtonClassName, counterValueClassName, counterVariants, for
 const {
   size = "md",
   id: idProp,
+  value: valueProp,
   defaultValue = 0,
   min = 0,
   max,
@@ -26,11 +27,17 @@ const {
   ariaInvalid,
   class: className,
 } = defineProps<CounterProps>()
-/** The count, with v-model:value. */
-const value = defineModel<number | undefined>("value", { default: undefined })
+const emit = defineEmits<{ "update:value": [value: number] }>()
+const instance = getCurrentInstance()
+const isControlled = () => {
+  const raw = instance?.vnode.props
+  return raw != null && "value" in raw
+}
 
-if (step <= 0) throw new RangeError("Counter step must be greater than 0")
-if (max !== undefined && max <= min) throw new RangeError("Counter max must be greater than min")
+watchEffect(() => {
+  if (step <= 0) throw new RangeError("Counter step must be greater than 0")
+  if (max !== undefined && max <= min) throw new RangeError("Counter max must be greater than min")
+})
 
 const generatedId = useId()
 const id = computed(() => idProp ?? generatedId)
@@ -39,7 +46,7 @@ const clamp = (next: number) => {
   return max === undefined ? low : Math.min(max, low)
 }
 const inner = ref(clamp(defaultValue))
-const current = computed(() => clamp(value.value ?? inner.value))
+const current = computed(() => clamp(isControlled() ? (valueProp ?? defaultValue) : inner.value))
 const draft = ref<string | null>(null)
 // The input sits inside the v-for over the steps, so its template ref is a list of one.
 const inputs = ref<HTMLInputElement[]>([])
@@ -56,8 +63,8 @@ function apply(next: number) {
   const resolved = clamp(next)
   draft.value = null
   if (Object.is(resolved, current.value)) return
-  inner.value = resolved
-  value.value = resolved
+  if (!isControlled()) inner.value = resolved
+  emit("update:value", resolved)
 }
 
 function commit(text: string) {

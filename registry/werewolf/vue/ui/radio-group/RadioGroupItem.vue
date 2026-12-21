@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, inject, useId } from "vue"
+import { Comment, Fragment, Text, computed, inject, useId, type VNode } from "vue"
 import { RadioGroupIndicator, RadioGroupItem } from "reka-ui"
 
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -12,16 +12,27 @@ import {
   type RadioGroupItemProps,
 } from "."
 
+defineOptions({ inheritAttrs: false })
 const { value, label, description, disabled, id: idProp, ariaDescribedby, class: className } = defineProps<RadioGroupItemProps>()
 const slots = defineSlots<{ label?(): unknown; description?(): unknown }>()
 const group = inject(
   radioGroupKey,
   computed(() => ({ disabled: false, variant: "default" as const })),
 )
+
+function hasNodes(nodes: unknown): boolean {
+  if (!Array.isArray(nodes)) return nodes != null
+  return (nodes as VNode[]).some((node) =>
+    node.type === Fragment ? hasNodes(node.children) : node.type !== Comment && !(node.type === Text && String(node.children).trim() === ""),
+  )
+}
+
 const generatedId = useId()
 const descriptionId = useId()
-const labelled = computed(() => Boolean(label) || Boolean(slots.label))
-const described = computed(() => labelled.value && (Boolean(description) || Boolean(slots.description)))
+const hasLabelSlot = () => Boolean(slots.label && hasNodes(slots.label()))
+const hasDescriptionSlot = () => Boolean(slots.description && hasNodes(slots.description()))
+const labelled = computed(() => Boolean(label) || hasLabelSlot())
+const described = computed(() => labelled.value && (Boolean(description) || hasDescriptionSlot()))
 const id = computed(() => idProp ?? (labelled.value ? generatedId : undefined))
 const describedBy = computed(() => [ariaDescribedby, described.value ? descriptionId : undefined].filter(Boolean).join(" ") || undefined)
 </script>
@@ -36,13 +47,13 @@ const describedBy = computed(() => [ariaDescribedby, described.value ? descripti
     :disabled="group.disabled || disabled"
     :class="cn(group.variant === 'card' && radioGroupCardClassName, className)"
   >
-    <template v-if="slots.label" #label><slot name="label" /></template>
-    <template v-if="slots.description" #description><slot name="description" /></template>
-    <RadioGroupItem :id="id" data-slot="radio-group-item" :value="value" :disabled="disabled" :aria-describedby="describedBy" :class="radioGroupItemClassName">
+    <template v-if="hasLabelSlot()" #label><slot name="label" /></template>
+    <template v-if="hasDescriptionSlot()" #description><slot name="description" /></template>
+    <RadioGroupItem data-slot="radio-group-item" v-bind="$attrs" :id="id" :value="value" :disabled="disabled" :aria-describedby="describedBy" :class="radioGroupItemClassName">
       <RadioGroupIndicator data-slot="radio-group-indicator" :class="radioGroupIndicatorClassName" />
     </RadioGroupItem>
   </LabelRow>
-  <RadioGroupItem v-else :id="id" data-slot="radio-group-item" :value="value" :disabled="disabled" :aria-describedby="describedBy" :class="cn(radioGroupItemClassName, className)">
+  <RadioGroupItem v-else data-slot="radio-group-item" v-bind="$attrs" :id="id" :value="value" :disabled="disabled" :aria-describedby="describedBy" :class="cn(radioGroupItemClassName, className)">
     <RadioGroupIndicator data-slot="radio-group-indicator" :class="radioGroupIndicatorClassName" />
   </RadioGroupItem>
 </template>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useId } from "vue"
+import { computed, getCurrentInstance, ref, useId } from "vue"
 import { IconCalendar } from "@tabler/icons-vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -13,6 +13,7 @@ import { datePickerTriggerClassNames, formatValue, isEmpty, type DatePickerProps
 defineOptions({ inheritAttrs: false })
 const {
   mode = "single",
+  value: valueProp,
   defaultValue,
   disabled,
   minDate,
@@ -32,10 +33,14 @@ const {
   ariaDescribedby,
   class: className,
 } = defineProps<DatePickerProps>()
-// update:value sends the picked date, or a complete range, once it is picked; undefined when it is cleared.
-const value = defineModel<Date | DateRange | undefined>("value", { default: undefined })
+const emit = defineEmits<{ "update:value": [value: Date | DateRange | undefined] }>()
+const instance = getCurrentInstance()
+const isControlled = () => {
+  const raw = instance?.vnode.props
+  return raw != null && "value" in raw
+}
 const internal = ref<Date | DateRange | undefined>(defaultValue)
-const current = computed(() => value.value ?? internal.value)
+const current = computed(() => (isControlled() ? valueProp : internal.value))
 const open = ref(false)
 // Range mode only: the range being picked while the popover is open. The app hears about it once it is complete.
 const draft = ref<DateRange | undefined>(undefined)
@@ -47,8 +52,8 @@ const describedBy = computed(() => [labeled.value ? valueId : undefined, ariaDes
 const empty = computed(() => isEmpty(current.value))
 
 function commit(next: Date | DateRange | undefined) {
-  internal.value = next
-  value.value = next
+  if (!isControlled()) internal.value = next
+  emit("update:value", next)
 }
 
 // Opening starts the draft from the value; closing (Escape, an outside click) drops it, so a start without an end

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Comment, computed, ref, useId, type VNode } from "vue"
+import { Comment, Fragment, Text, computed, getCurrentInstance, ref, useId, type VNode } from "vue"
 import { IconCircleCheckFilled, IconCircleDashed } from "@tabler/icons-vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -28,6 +28,7 @@ const {
   title,
   description,
   items,
+  value: valueProp,
   defaultValue,
   readOnly = false,
   showProgress = true,
@@ -36,31 +37,42 @@ const {
   labels,
   class: className,
 } = defineProps<ChecklistProps>()
+const emit = defineEmits<{ "update:value": [value: string[]] }>()
 const slots = defineSlots<{
   title?(): unknown
   description?(): unknown
   /** A control that helps finish a task, such as a small Button or Link. Shown while the task is not done. */
   action?(props: { item: ChecklistItem }): unknown
 }>()
-/** Ids of the finished tasks, with v-model:value. */
-const value = defineModel<readonly string[] | undefined>("value", { default: undefined })
+const instance = getCurrentInstance()
+const isControlled = () => {
+  const raw = instance?.vnode.props
+  return raw != null && "value" in raw
+}
 const inner = ref<readonly string[]>(defaultValue ?? [])
 
 const titleId = useId()
 const baseId = useId()
-const done = computed(() => new Set(value.value ?? inner.value))
+const done = computed(() => new Set((isControlled() ? valueProp : inner.value) ?? []))
 const count = computed(() => items.filter((item) => done.value.has(item.id)).length)
 const progressLabel = computed(() => (progressText ?? defaultProgressText)(count.value, items.length))
 const words = computed(() => ({ ...defaultChecklistLabels, ...labels }))
 
+function hasNodes(nodes: unknown): boolean {
+  if (!Array.isArray(nodes)) return nodes != null
+  return (nodes as VNode[]).some((node) =>
+    node.type === Fragment ? hasNodes(node.children) : node.type !== Comment && !(node.type === Text && String(node.children).trim() === ""),
+  )
+}
+const hasDescription = () => Boolean(description) || Boolean(slots.description && hasNodes(slots.description()))
 // A task whose action slot renders nothing gets no action box, like a React item without action.
-const hasAction = (item: ChecklistItem) => ((slots.action?.({ item }) ?? []) as VNode[]).some((node) => node.type !== Comment)
+const hasAction = (item: ChecklistItem) => Boolean(slots.action && hasNodes(slots.action({ item })))
 
 function toggle(id: string, checked: boolean) {
   // The value follows the item order, because it must read the same whatever order the tasks were ticked in.
   const next = items.map((item) => item.id).filter((itemId) => (itemId === id ? checked : done.value.has(itemId)))
-  inner.value = next
-  value.value = next
+  if (!isControlled()) inner.value = next
+  emit("update:value", next)
 }
 </script>
 
@@ -71,7 +83,7 @@ function toggle(id: string, checked: boolean) {
         <component :is="`h${headingLevel}`" :id="titleId" data-slot="checklist-title" :class="checklistTitleClassName">
           <slot name="title">{{ title }}</slot>
         </component>
-        <p v-if="slots.description || description" data-slot="checklist-description" :class="checklistDescriptionClassName">
+        <p v-if="hasDescription()" data-slot="checklist-description" :class="checklistDescriptionClassName">
           <slot name="description">{{ description }}</slot>
         </p>
       </div>

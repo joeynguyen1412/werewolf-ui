@@ -1,4 +1,4 @@
-import { inject, onBeforeUnmount, onMounted, provide, type InjectionKey, type Ref } from "vue"
+import { inject, onBeforeUnmount, onMounted, provide, watch, type InjectionKey, type Ref } from "vue"
 
 /**
  * Lets a group that already moves focus with the arrow keys (Toolbar) tell a nested group (ToggleGroup) to leave the
@@ -85,10 +85,18 @@ export function useCompositeFocus(container: Ref<HTMLElement | null>, options: C
 
   let observer: MutationObserver | undefined
   onMounted(() => {
-    sync()
-    if (!container.value || typeof MutationObserver === "undefined") return
-    observer = new MutationObserver(sync)
-    observer.observe(container.value, { childList: true, subtree: true, attributes: true, attributeFilter: ["disabled", "aria-disabled"] })
+    watch(
+      container,
+      (root) => {
+        observer?.disconnect()
+        observer = undefined
+        sync()
+        if (!root || typeof MutationObserver === "undefined") return
+        observer = new MutationObserver(sync)
+        observer.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ["disabled", "aria-disabled"] })
+      },
+      { immediate: true, flush: "post" },
+    )
   })
   onBeforeUnmount(() => observer?.disconnect())
 

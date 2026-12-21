@@ -27,6 +27,11 @@ const uploading = computed(() => progress !== undefined && !error)
 const icon = computed(() => attachmentPreviewIconFor(type, name))
 const fill = (template: string) => template.replaceAll("{name}", name)
 const size = computed(() => (fileSize === undefined ? undefined : (formatSize ?? formatFileSize)(fileSize)))
+function handleRemove() {
+  for (const fn of [onRemove].flat()) {
+    if (typeof fn === "function") fn()
+  }
+}
 </script>
 
 <template>
@@ -59,7 +64,7 @@ const size = computed(() => (fileSize === undefined ? undefined : (formatSize ??
       :aria-label="fill(words.remove)"
       :aria-describedby="error ? errorId : undefined"
       class="shrink-0"
-      @click="onRemove"
+      @click="handleRemove"
     >
       <IconX :size="16" aria-hidden="true" />
     </Button>

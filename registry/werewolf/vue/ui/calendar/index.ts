@@ -155,6 +155,8 @@ export type DateRange = { from: Date | undefined; to?: Date | undefined }
 export type CalendarProps = {
   /** single picks one date; range picks a start and an end. */
   mode?: "single" | "range"
+  /** Controlled date or range, with v-model:value. */
+  value?: Date | DateRange
   /** The date, or the range, picked on first render. Bind v-model:value to control it. */
   defaultValue?: Date | DateRange
   /** true disables every day; a function receives a date and returns whether that day is disabled. */

@@ -1,13 +1,18 @@
 <script setup lang="ts">
-import { onBeforeUnmount, provide, ref } from "vue"
+import { getCurrentInstance, onBeforeUnmount, provide, ref } from "vue"
 import { PopoverRoot } from "reka-ui"
 
 import { HOVER_CARD_TOUCH_FOCUS_WINDOW, hoverCardKey, type HoverCardProps } from "."
 
-const { defaultOpen = false, openDelay = 600, closeDelay = 300 } = defineProps<HoverCardProps>()
-const openModel = defineModel<boolean | undefined>("open", { default: undefined })
+const { open: openProp = undefined, defaultOpen = false, openDelay = 600, closeDelay = 300 } = defineProps<HoverCardProps>()
+const emit = defineEmits<{ "update:open": [open: boolean] }>()
+const instance = getCurrentInstance()
+const isControlled = () => {
+  const raw = instance?.vnode.props
+  return raw != null && "open" in raw
+}
 const uncontrolled = ref(defaultOpen)
-const isOpen = () => openModel.value ?? uncontrolled.value
+const isOpen = () => (isControlled() ? Boolean(openProp) : uncontrolled.value)
 let timer: ReturnType<typeof setTimeout> | null = null
 let lastTouchAt: number | null = null
 let trigger: HTMLElement | null = null
@@ -19,8 +24,8 @@ function clearTimer() {
 }
 function setOpen(next: boolean) {
   if (next === isOpen()) return
-  uncontrolled.value = next
-  openModel.value = next
+  if (!isControlled()) uncontrolled.value = next
+  emit("update:open", next)
 }
 
 provide(hoverCardKey, {

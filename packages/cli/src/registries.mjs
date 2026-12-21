@@ -282,10 +282,15 @@ export function remoteDestination(file, directories) {
   const ui = directories.ui.replaceAll('\\', '/');
   const components = ui.endsWith('/ui') ? ui.slice(0, -3) : ui === 'ui' ? null : ui;
   const base = file.path.split('/').pop();
-  const target = file.target ?? {
-    'registry:ui': `components/ui/${base}`, 'registry:lib': `lib/${base}`, 'registry:hook': `hooks/${base}`,
-    'registry:block': `components/${base}`, 'registry:component': `components/${base}`,
-  }[file.type];
+  // Registry source files in subfolders (vue/ui/<folder>/, lib/chart/) keep their subfolder when no target is set.
+  const subpath = /^registry\/werewolf\/(?:vue\/)?(ui|lib|hooks)\/(.+)$/.exec(file.path);
+  const defaultTarget = subpath
+    ? `${subpath[1] === 'ui' ? 'components/ui' : subpath[1]}/${subpath[2]}`
+    : {
+      'registry:ui': `components/ui/${base}`, 'registry:lib': `lib/${base}`, 'registry:hook': `hooks/${base}`,
+      'registry:block': `components/${base}`, 'registry:component': `components/${base}`,
+    }[file.type];
+  const target = file.target ?? defaultTarget;
   if (!target) throw responseError(`${file.path} (${file.type}) needs a target.`);
   const mapped = [['~/', ''], ['components/ui/', `${ui}/`], ['components/', components === null ? null : `${components}/`],
     ['lib/', `${directories.lib.replaceAll('\\', '/')}/`], ['hooks/', `${directories.hooks.replaceAll('\\', '/')}/`]]

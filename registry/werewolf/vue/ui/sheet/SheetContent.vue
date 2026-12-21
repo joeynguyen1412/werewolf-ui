@@ -78,7 +78,7 @@ const Footer = () => parts().footer
       v-bind="$attrs"
       :ref="(node) => (swipe.content.value = element(node))"
       data-slot="sheet-content"
-      :aria-describedby="descriptions > 0 ? root.descriptionId : undefined"
+      :aria-describedby="descriptions > 0 ? root.descriptionId : ($attrs['aria-describedby'] as string | undefined)"
       :data-side="side"
       :data-size="size"
       :data-detent="isBottom() ? swipe.detent.value : undefined"

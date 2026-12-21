@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, provide, ref } from "vue"
+import { computed, getCurrentInstance, provide, ref } from "vue"
 import { ToggleGroupRoot } from "reka-ui"
 
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -8,10 +8,20 @@ import { useInsideCompositeFocus } from "@/registry/werewolf/vue/lib/composite-f
 import { indicatorStyle, useIndicatorBox } from "@/registry/werewolf/vue/lib/indicator"
 import { toggleGroupIndicatorClassName, toggleGroupKey, type ToggleGroupProps } from "."
 
-const { type, defaultValue, variant = "default", size = "md", orientation = "horizontal", loop = true, disabled, class: className } = defineProps<ToggleGroupProps>()
-/** The item or items that are on, with v-model:value. */
-const value = defineModel<string | string[] | undefined>("value", { default: undefined })
-const current = computed(() => value.value ?? defaultValue)
+const { type, value: valueProp, defaultValue, variant = "default", size = "md", orientation = "horizontal", loop = true, disabled, class: className } = defineProps<ToggleGroupProps>()
+const emit = defineEmits<{ "update:value": [value: string & string[]] }>()
+const instance = getCurrentInstance()
+const isControlled = () => {
+  const raw = instance?.vnode.props
+  return raw != null && "value" in raw
+}
+const inner = ref<string | string[] | undefined>(defaultValue)
+const current = computed(() => (isControlled() ? valueProp : inner.value))
+function onUpdate(next: unknown) {
+  const normalized = next === null ? undefined : (next as string | string[] | undefined)
+  if (!isControlled()) inner.value = normalized
+  emit("update:value", normalized as string & string[])
+}
 // Inside a Toolbar the toolbar moves focus, so the row keeps one Tab stop instead of one per group.
 const insideComposite = useInsideCompositeFocus()
 provide(
@@ -36,7 +46,7 @@ const shown = computed(() => (sliding.value ? indicator.value.box : null))
 </script>
 
 <template>
-  <ToggleGroupRoot v-model="value" :type="type" :default-value="defaultValue" :orientation="orientation" :loop="loop" :roving-focus="!insideComposite" :disabled="disabled" as-child>
+  <ToggleGroupRoot :model-value="current" :type="type" :default-value="defaultValue" :orientation="orientation" :loop="loop" :roving-focus="!insideComposite" :disabled="disabled" as-child @update:model-value="onUpdate">
     <!-- A single group is a radio group of radios; a multiple one a toolbar of toggle buttons. The element is ours, so
          its role stays. -->
     <div

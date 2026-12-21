@@ -6,7 +6,8 @@ import { STEP_KEYS, clamp, colorPickerHueClassName, colorPickerHueGripClassName,
 
 // The hue bar: drag along it, or move its thumb with the arrow keys.
 const { class: className } = defineProps<{ class?: HTMLAttributes["class"] }>()
-const picker = inject(colorPickerKey)!
+const picker = inject(colorPickerKey)
+if (!picker) throw new Error("ColorPicker parts must be used inside ColorPicker")
 const { hsv, hex, apply, commit } = picker.state
 const drag = useDrag(({ x }) => apply({ ...hsv.value, h: x * 359 }), commit)
 

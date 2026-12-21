@@ -9,6 +9,7 @@ import { isDesktopWidth, sidebarKey, useDesktop, type SidebarTriggerProps } from
 
 // Toggles the sidebar: collapse on md and up, the Sheet below it. One button, so the caller's id and other attributes
 // land on one element. On a fixed sidebar (collapsible none) it only shows below md.
+defineOptions({ inheritAttrs: false })
 const { label = "Toggle sidebar", class: className } = defineProps<SidebarTriggerProps>()
 const emit = defineEmits<{ click: [event: MouseEvent] }>()
 const sidebar = inject(sidebarKey)!
@@ -34,6 +35,7 @@ function press(event: MouseEvent) {
 <template>
   <Tooltip :content="label">
     <Button
+      v-bind="$attrs"
       variant="ghost"
       icon-only
       :aria-label="label"

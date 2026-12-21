@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, provide, reactive, ref, useId, type VNode } from "vue"
+import { Fragment, computed, onMounted, provide, reactive, ref, useId, type VNode } from "vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { FieldDescription, FieldError, fieldKey, fieldVariants, hasText, type FieldPart, type FieldProps } from "."
@@ -17,16 +17,22 @@ function register(part: FieldPart) {
   }
 }
 
-// Parts that are direct children are known before anything mounts, so server markup already links them. Once mounted,
-// the parts that show register themselves.
-const direct = (slots.default?.() ?? []).filter((node) => node.type === FieldDescription || node.type === FieldError)
-const directHas = (type: unknown) => direct.some((node) => node.type === type && hasText((node.children as { default?: () => unknown } | null)?.default?.()))
-const initial = { description: directHas(FieldDescription), error: directHas(FieldError) }
+function flatten(nodes: VNode[]): VNode[] {
+  return nodes.flatMap((node) => (node.type === Fragment ? flatten((node.children as VNode[]) ?? []) : [node]))
+}
+// Parts that are direct children (including inside conditional fragments) are read lazily during render before mount, so
+// server markup already links them without invoking the slot during setup. Once mounted, shown parts register themselves.
+function directHas(type: unknown) {
+  return flatten(slots.default?.() ?? []).some(
+    (node) => node.type === type && hasText((node.children as { default?: () => unknown } | null)?.default?.()),
+  )
+}
 const mounted = ref(false)
 onMounted(() => {
   mounted.value = true
 })
-const shows = (part: FieldPart) => (mounted.value ? counts[part] > 0 : initial[part])
+const shows = (part: FieldPart) =>
+  mounted.value ? counts[part] > 0 : directHas(part === "description" ? FieldDescription : FieldError)
 
 const field = computed(() => ({
   id: idProp ?? generatedId,

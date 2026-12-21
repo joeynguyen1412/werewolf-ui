@@ -54,6 +54,7 @@ export const counterStepButtonClassName = [
 export type CounterProps = {
   size?: "sm" | "md" | "lg" | "xl"
   id?: string
+  value?: number
   defaultValue?: number
   min?: number
   max?: number

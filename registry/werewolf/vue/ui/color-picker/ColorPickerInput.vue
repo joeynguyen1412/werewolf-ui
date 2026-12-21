@@ -7,7 +7,8 @@ import ColorPickerSwatch from "./ColorPickerSwatch.vue"
 import { colorPickerHexErrorClassName, colorPickerHexFieldClassName, colorPickerHexRowClassName, colorPickerKey, hexToHsv, normalizeHex } from "."
 
 // The hex field: the main way for screen reader users to pick a color. Typed text applies on Enter or blur.
-const picker = inject(colorPickerKey)!
+const picker = inject(colorPickerKey)
+if (!picker) throw new Error("ColorPicker parts must be used inside ColorPicker")
 const { hex, hsv, apply, commit } = picker.state
 const id = useId()
 const errorId = useId()

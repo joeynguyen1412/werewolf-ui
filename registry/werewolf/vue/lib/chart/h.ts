@@ -1,4 +1,4 @@
-import { h as vueH, type VNodeChild } from "vue"
+import { Fragment as VueFragment, cloneVNode, h as vueH, isVNode, type VNodeChild } from "vue"
 
 /**
  * The chart drawing code is shared with React and written against `createElement(type, props, ...children)`. This is
@@ -40,7 +40,12 @@ function styleOf(style: unknown) {
 
 function attributeName(name: string) {
   if (name in LOWER_ATTRIBUTES) return LOWER_ATTRIBUTES[name]
-  if (/^on[A-Z]/.test(name)) return name === "onDoubleClick" ? "onDblclick" : `on${name[2]}${name.slice(3).toLowerCase()}`
+  if (/^on[A-Z]/.test(name)) {
+    const modifier = /(Capture|Once|Passive)$/.exec(name)?.[1] ?? ""
+    const base = modifier ? name.slice(0, -modifier.length) : name
+    const event = base === "onDoubleClick" ? "onDblclick" : `on${base[2]}${base.slice(3).toLowerCase()}`
+    return event + modifier
+  }
   if (name.startsWith("aria") || name.startsWith("data") || CAMEL_ATTRIBUTES.has(name)) return name
   return dashed(name)
 }
@@ -73,12 +78,16 @@ export function createElement<P extends object>(type: (props: P) => VNodeChild, 
 export function createElement(type: string | typeof Fragment, props?: Props, ...children: unknown[]): VNodeChild
 export function createElement(type: string | Part | typeof Fragment, props?: Props, ...children: unknown[]): VNodeChild {
   const kids = flatten(children)
-  if (type === Fragment) return kids
+  const key = props?.key as Key | undefined
+  if (type === Fragment) return vueH(VueFragment, key !== undefined ? { key } : null, kids)
   if (typeof type === "function") {
     const own: Record<string, unknown> = { ...(props ?? {}) }
     delete own.key
     if (children.length > 0) own.children = children.length === 1 ? children[0] : children
-    return type(own)
+    const node = type(own)
+    if (key === undefined || node == null || typeof node === "boolean") return node
+    if (isVNode(node)) return cloneVNode(node, { key })
+    return Array.isArray(node) ? vueH(VueFragment, { key }, node) : node
   }
   return vueH(type, elementProps(props), kids)
 }

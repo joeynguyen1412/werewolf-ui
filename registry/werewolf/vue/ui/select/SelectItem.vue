@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { inject, onBeforeUnmount, onMounted, ref } from "vue"
+import { inject, onBeforeUnmount, onMounted, ref, watch } from "vue"
 import { SelectItem, SelectItemIndicator, SelectItemText } from "reka-ui"
 import { IconCheck } from "@tabler/icons-vue"
 
@@ -12,12 +12,19 @@ const agent = inject(selectAgentKey, null)
 const item = ref()
 let unregister: (() => void) | undefined
 onMounted(() => {
-  unregister = agent?.parts.bridge.registerItem({
-    value,
-    disabled: Boolean(disabled),
-    element: () => elementOf(item.value),
-    label: () => (textValue ?? elementOf(item.value)?.textContent ?? "").replace(/\s+/g, " ").trim(),
-  })
+  watch(
+    () => [value, disabled, textValue] as const,
+    ([currentValue, isDisabled, currentText]) => {
+      unregister?.()
+      unregister = agent?.parts.bridge.registerItem({
+        value: currentValue,
+        disabled: Boolean(isDisabled),
+        element: () => elementOf(item.value),
+        label: () => (currentText ?? elementOf(item.value)?.textContent ?? "").replace(/\s+/g, " ").trim(),
+      })
+    },
+    { immediate: true },
+  )
 })
 onBeforeUnmount(() => unregister?.())
 </script>

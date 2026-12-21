@@ -43,20 +43,25 @@ const panels = computed<ResizablePanelConfig[]>(() =>
     maxSize: read(panel, "maxSize") ?? RESIZABLE_DEFAULT_MAX,
   })),
 )
-const sizes = ref(initialSizes(panelNodes().map((panel) => read(panel, "defaultSize"))))
+const editedSizes = ref<number[] | null>(null)
+const currentSizes = computed(() => {
+  const nodes = panelNodes()
+  if (editedSizes.value && editedSizes.value.length === nodes.length) return editedSizes.value
+  return initialSizes(nodes.map((panel) => read(panel, "defaultSize")))
+})
 
 provide(
   resizableGroupKey,
   computed(() => ({
     orientation,
-    sizes: sizes.value,
+    sizes: currentSizes.value,
     panels: panels.value,
     keyboardStep,
     group: () => root.value,
     resize: (index: number, target: number) => {
-      sizes.value = resizePair(sizes.value, index, target, panels.value)
+      editedSizes.value = resizePair(currentSizes.value, index, target, panels.value)
     },
-    commit: () => emit("layout", [...sizes.value]),
+    commit: () => emit("layout", [...currentSizes.value]),
   })),
 )
 

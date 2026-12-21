@@ -1,13 +1,17 @@
 <script setup lang="ts">
 import { inject } from "vue"
 
-import { colorPickerKey, colorPickerPresetClassName, colorPickerSwatchesClassName, hexToHsv } from "."
+import { colorPickerKey, colorPickerPresetClassName, colorPickerSwatchesClassName, hexToHsv, normalizeHex } from "."
 
 // The presets: one press picks the color.
-const picker = inject(colorPickerKey)!
+const picker = inject(colorPickerKey)
+if (!picker) throw new Error("ColorPicker parts must be used inside ColorPicker")
 const { hex, hsv, apply, commit } = picker.state
+function canonical(preset: string) {
+  return normalizeHex(preset) ?? preset
+}
 function pick(preset: string) {
-  apply(hexToHsv(preset, hsv.value.h))
+  apply(hexToHsv(canonical(preset), hsv.value.h))
   commit()
 }
 </script>
@@ -19,9 +23,9 @@ function pick(preset: string) {
       :key="preset"
       type="button"
       :aria-label="preset"
-      :aria-pressed="preset === hex"
+      :aria-pressed="canonical(preset) === hex"
       :class="colorPickerPresetClassName"
-      :style="{ backgroundColor: preset }"
+      :style="{ backgroundColor: canonical(preset) }"
       @click="pick(preset)"
     />
   </div>

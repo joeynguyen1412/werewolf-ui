@@ -133,6 +133,8 @@ export type TextareaProps = {
   /** What a screen reader hears near the limit, for a translated page. Defaults to "12 characters left". */
   countLabel?: (remaining: number) => string
   disabled?: boolean
+  readonly?: boolean
+  readOnly?: boolean
   ariaDescribedby?: string
   /** Set by a Field with an error, the same as invalid. */
   ariaInvalid?: boolean | "true" | "false"

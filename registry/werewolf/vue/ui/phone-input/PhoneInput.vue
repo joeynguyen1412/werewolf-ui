@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref, useAttrs, useId, watch } from "vue"
+import { computed, getCurrentInstance, nextTick, onBeforeUnmount, ref, useAttrs, useId, watch } from "vue"
 import { IconCheck, IconChevronDown, IconSearch } from "@tabler/icons-vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -53,15 +53,27 @@ const attrs = useAttrs()
 const mergedLabels = computed(() => ({ ...DEFAULT_LABELS, ...labels }))
 const available = computed(() => normalizeCountryList(countries))
 
+const instance = getCurrentInstance()
+const isValueControlled = () => {
+  const raw = instance?.vnode.props
+  return raw != null && "value" in raw
+}
+const isCountryControlled = () => {
+  const raw = instance?.vnode.props
+  return raw != null && "country" in raw
+}
 const innerValue = ref(defaultValue)
-const currentValue = computed(() => value ?? innerValue.value)
+const currentValue = computed(() => (isValueControlled() ? String(value ?? "") : innerValue.value))
 function setValue(next: string) {
-  innerValue.value = next
+  if (!isValueControlled()) innerValue.value = next
   emit("update:value", next)
+  nextTick(() => {
+    if (input.value && input.value.value !== currentValue.value) input.value.value = currentValue.value
+  })
 }
 
 const innerCountry = ref<PhoneCountryCode>(resolveCountry(defaultCountry, available.value).code)
-const selected = computed(() => resolveCountry(country ?? innerCountry.value, available.value))
+const selected = computed(() => resolveCountry(isCountryControlled() ? (country ?? defaultCountry) : innerCountry.value, available.value))
 
 const input = ref<HTMLInputElement>()
 useAgentControl(() => fieldControl(() => input.value ?? null, { kind: "input" }))
@@ -78,6 +90,7 @@ const mounted = ref(false)
 const query = ref("")
 const highlighted = ref<string | null>(selected.value.code)
 const placement = ref<PhonePopupPlacement | null>(null)
+const portalTarget = ref<string | HTMLElement>("body")
 
 const matches = (trimmed: string) => {
   const normalizedDial = trimmed.replace(/^\+/, "")
@@ -107,12 +120,18 @@ const inputAttrs = computed(() => {
 // scrolls, the window resizes or the list changes size.
 let stopPlacement: (() => void) | undefined
 function startPlacement() {
+  stopPlacement?.()
   const update = () => {
     const node = popup.value
     const anchor = group.value
     if (!node || !anchor) return
     const rtl = getComputedStyle(anchor).direction === "rtl"
-    placement.value = placePhoneContent(anchor.getBoundingClientRect(), node.offsetWidth, node.offsetHeight, rtl)
+    const placed = placePhoneContent(anchor.getBoundingClientRect(), node.offsetWidth, node.offsetHeight, rtl)
+    // A modal ancestor with backdrop-filter or transform becomes the containing block for fixed positioning; subtract its origin.
+    const currentRect = node.getBoundingClientRect()
+    const offsetX = currentRect.left - (Number.parseFloat(node.style.left) || 0)
+    const offsetY = currentRect.top - (Number.parseFloat(node.style.top) || 0)
+    placement.value = { ...placed, x: placed.x - offsetX, y: placed.y - offsetY }
   }
   update()
   let frame = 0
@@ -149,24 +168,28 @@ function onDocumentPointerDown(event: PointerEvent) {
 function onDocumentKeyDown(event: KeyboardEvent) {
   if (event.key !== "Escape" || event.defaultPrevented) return
   event.preventDefault()
+  event.stopPropagation()
   open.value = false
   trigger.value?.focus()
 }
 
 watch(open, async (next) => {
   if (next) {
+    // Mounting inside an enclosing modal dialog keeps focus inside its trap and clicks inside its dismiss layer.
+    portalTarget.value = group.value?.closest<HTMLElement>('[role="dialog"], [role="alertdialog"]') ?? "body"
     mounted.value = true
     query.value = ""
     highlighted.value = selected.value.code
     document.addEventListener("pointerdown", onDocumentPointerDown)
-    document.addEventListener("keydown", onDocumentKeyDown)
+    document.addEventListener("keydown", onDocumentKeyDown, true)
     await nextTick()
+    if (!open.value) return
     startPlacement()
     search.value?.focus()
     return
   }
   document.removeEventListener("pointerdown", onDocumentPointerDown)
-  document.removeEventListener("keydown", onDocumentKeyDown)
+  document.removeEventListener("keydown", onDocumentKeyDown, true)
   // The list stays until its exit animation ends, so data-[state=closed]:animate-exit-scale can play.
   await nextTick()
   const node = popup.value
@@ -191,12 +214,12 @@ watch(open, async (next) => {
 onBeforeUnmount(() => {
   stopPlacement?.()
   document.removeEventListener("pointerdown", onDocumentPointerDown)
-  document.removeEventListener("keydown", onDocumentKeyDown)
+  document.removeEventListener("keydown", onDocumentKeyDown, true)
 })
 
 function selectCountry(code: PhoneCountryCode) {
   const changed = code !== selected.value.code
-  if (country === undefined) innerCountry.value = code
+  if (!isCountryControlled()) innerCountry.value = code
   if (changed) emit("update:country", code)
   open.value = false
   input.value?.focus()
@@ -310,7 +333,7 @@ function onSearchKeyDown(event: KeyboardEvent) {
       />
       <input v-if="name" type="hidden" :name="name" :value="submittedValue" :disabled="disabled" />
     </div>
-    <Teleport v-if="mounted" to="body">
+    <Teleport v-if="mounted" :to="portalTarget">
       <div
         :id="popupId"
         ref="popup"
@@ -319,7 +342,7 @@ function onSearchKeyDown(event: KeyboardEvent) {
         :data-state="open ? 'open' : 'closed'"
         :data-side="placement?.side ?? 'bottom'"
         :class="phoneCountryContentClassName"
-        :style="{ position: 'fixed', left: `${placement?.x ?? 0}px`, top: `${placement?.y ?? 0}px`, maxHeight: placement ? `${placement.maxHeight}px` : undefined }"
+        :style="{ position: 'fixed', left: `${placement?.x ?? 0}px`, top: `${placement?.y ?? 0}px`, maxHeight: placement ? `${placement.maxHeight}px` : undefined, pointerEvents: 'auto' }"
       >
         <div data-slot="phone-input-search" :class="phoneCountrySearchBoxClassName">
           <IconSearch :size="16" aria-hidden="true" class="shrink-0 text-icon-secondary" />

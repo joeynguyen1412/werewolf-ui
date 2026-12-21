@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, h, inject, useId, type FunctionalComponent } from "vue"
+import { Comment, Fragment, Text, computed, getCurrentInstance, h, inject, mergeProps, ref, useId, type FunctionalComponent, type VNode } from "vue"
 import { IconChevronRight } from "@tabler/icons-vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -24,16 +24,34 @@ const {
   trailing,
   href,
   onPress,
+  selected: selectedProp,
   disabled = false,
   chevron = false,
   leadingActions,
   trailingActions,
   class: className,
 } = defineProps<ListItemProps>()
+const emit = defineEmits<{ "update:selected": [selected: boolean] }>()
 defineOptions({ inheritAttrs: false })
 const slots = defineSlots<{ leading?(): unknown; title?(): unknown; supporting?(): unknown; trailing?(): unknown }>()
-/** In selection mode the checkbox is on, with v-model:selected. Otherwise the row is the current one. */
-const selected = defineModel<boolean>("selected", { default: false })
+const instance = getCurrentInstance()
+const isControlled = () => {
+  const raw = instance?.vnode.props
+  return raw != null && "selected" in raw
+}
+const inner = ref(false)
+const isSelected = computed(() => (isControlled() ? Boolean(selectedProp) : inner.value))
+function setSelected(next: boolean) {
+  if (!isControlled()) inner.value = next
+  emit("update:selected", next)
+}
+function hasNodes(nodes: unknown): boolean {
+  if (!Array.isArray(nodes)) return nodes != null
+  return (nodes as VNode[]).some((node) =>
+    node.type === Fragment ? hasNodes(node.children) : node.type !== Comment && !(node.type === Text && String(node.children).trim() === ""),
+  )
+}
+const hasSlot = (slot?: () => unknown) => Boolean(slot && hasNodes(slot()))
 const list = inject(
   listKey,
   computed(() => ({ selectionMode: false })),
@@ -46,26 +64,25 @@ const kind = computed(() => (selectionMode.value ? "select" : href !== undefined
 const classes = computed(() => cn(listItemClassName, interactive.value && listItemInteractiveClassName, disabled && "cursor-not-allowed", className))
 
 // The row's tag through h(), so a globally registered Button component never stands in for the button.
-const Row: FunctionalComponent = (_, { slots: inner, attrs }) => {
-  const state = {
-    ...attrs,
+const Row: FunctionalComponent = (_, { slots: innerSlots, attrs }) => {
+  const state = mergeProps(attrs, {
     "data-slot": "list-item",
-    "data-selected": selected.value ? "" : undefined,
+    "data-selected": isSelected.value ? "" : undefined,
     "data-disabled": disabled ? "" : undefined,
-    "aria-current": !selectionMode.value && selected.value ? "true" : undefined,
+    "aria-current": !selectionMode.value && isSelected.value ? "true" : undefined,
     class: classes.value,
-  }
+  })
   if (kind.value === "select")
-    return h("div", { ...state, onClick: () => !disabled && (selected.value = !selected.value) }, inner.default?.())
-  if (kind.value === "link") return h("a", { ...state, href }, inner.default?.())
-  if (kind.value === "button") return h("button", { ...state, type: "button", disabled, onClick: onPress }, inner.default?.())
-  return h("div", { ...state, "aria-disabled": disabled || undefined }, inner.default?.())
+    return h("div", mergeProps(state, { onClick: () => !disabled && setSelected(!isSelected.value) }), innerSlots.default?.())
+  if (kind.value === "link") return h("a", { ...state, href }, innerSlots.default?.())
+  if (kind.value === "button") return h("button", mergeProps(state, { type: "button", disabled, onClick: onPress }), innerSlots.default?.())
+  return h("div", { ...state, "aria-disabled": disabled || undefined }, innerSlots.default?.())
 }
 Row.inheritAttrs = false
-const Swipe: FunctionalComponent = (_, { slots: inner }) =>
+const Swipe: FunctionalComponent = (_, { slots: innerSlots }) =>
   hasSwipeActions.value
-    ? h(ListSwipeRow, { leadingActions, trailingActions, disabled }, () => inner.default?.())
-    : inner.default?.()
+    ? h(ListSwipeRow, { leadingActions, trailingActions, disabled }, () => innerSlots.default?.())
+    : innerSlots.default?.()
 </script>
 
 <template>
@@ -74,20 +91,20 @@ const Swipe: FunctionalComponent = (_, { slots: inner }) =>
       <!-- The box reports its own press through v-model, so the row must not toggle a second time. -->
       <Checkbox
         v-if="selectionMode"
-        :checked="selected"
+        :checked="isSelected"
         :disabled="disabled"
         :aria-labelledby="titleId"
-        @update:checked="(checked) => (selected = checked === true)"
+        @update:checked="(checked) => setSelected(checked === true)"
         @click.stop
       />
-      <span v-if="slots.leading" data-slot="list-leading" :class="listLeadingClassName"><slot name="leading" /></span>
+      <span v-if="hasSlot(slots.leading)" data-slot="list-leading" :class="listLeadingClassName"><slot name="leading" /></span>
       <span data-slot="list-main" :class="listMainClassName">
         <span :id="titleId" data-slot="list-title" :class="listTitleClassName"><slot name="title">{{ title }}</slot></span>
-        <span v-if="supporting !== undefined || slots.supporting" data-slot="list-supporting" :class="listSupportingClassName"
+        <span v-if="supporting !== undefined || hasSlot(slots.supporting)" data-slot="list-supporting" :class="listSupportingClassName"
           ><slot name="supporting">{{ supporting }}</slot></span
         >
       </span>
-      <span v-if="trailing !== undefined || slots.trailing" data-slot="list-trailing" :class="listTrailingClassName"><slot name="trailing">{{ trailing }}</slot></span>
+      <span v-if="trailing !== undefined || hasSlot(slots.trailing)" data-slot="list-trailing" :class="listTrailingClassName"><slot name="trailing">{{ trailing }}</slot></span>
       <IconChevronRight v-if="chevron && !selectionMode" data-slot="list-chevron" aria-hidden="true" :size="16" :class="listChevronClassName" />
     </Row>
   </Swipe>

@@ -95,6 +95,8 @@ export type OtpInputProps = {
   variant?: "joined" | "split"
   /** Digits only, or letters and digits. Sets the input mode and what is filtered on typing and paste. */
   pattern?: keyof typeof OTP_PATTERNS
+  /** The code, with v-model:value. */
+  value?: string
   /** Initial code value when nothing binds v-model:value. */
   defaultValue?: string
   /** Marks the field invalid: every cell takes the danger border, the input sets aria-invalid. */

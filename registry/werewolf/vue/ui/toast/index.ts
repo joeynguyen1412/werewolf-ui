@@ -181,6 +181,7 @@ let nextKey = 0
 
 /** Shows a toast in the Toaster and returns its id. Call it from an event handler, after the action it reports. */
 function showToast({ id = `toast${++nextId}`, ...options }: ToastOptions): string {
+  if (typeof window === "undefined") return id
   const key = String(++nextKey)
   toastRecords.value = [...toastRecords.value.filter((r) => r.id !== id), { id, key, open: true, ...options }]
   return id
@@ -190,7 +191,7 @@ function showToast({ id = `toast${++nextId}`, ...options }: ToastOptions): strin
 const FORGET_AFTER = 1000
 
 export function closeToasts(keys: string[]) {
-  if (keys.length === 0) return
+  if (keys.length === 0 || typeof window === "undefined") return
   toastRecords.value = toastRecords.value.map((r) => (keys.includes(r.key) ? { ...r, open: false } : r))
   for (const key of keys) setTimeout(() => forgetToast(key), FORGET_AFTER)
 }

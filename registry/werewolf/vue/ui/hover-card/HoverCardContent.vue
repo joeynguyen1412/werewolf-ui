@@ -6,6 +6,7 @@ import { cn } from "@/registry/werewolf/lib/utils"
 import { POPOVER_COLLISION_PADDING, POPOVER_SIDE_OFFSET, popoverContentClassName } from "@/registry/werewolf/vue/ui/popover"
 import { hoverCardContentClassName, hoverCardKey, type HoverCardContentProps } from "."
 
+defineOptions({ inheritAttrs: false })
 const {
   side = "bottom",
   align = "center",
@@ -49,6 +50,7 @@ function closeAutoFocus(event: Event) {
     >
       <div
         data-slot="hover-card-content"
+        v-bind="$attrs"
         :role="role"
         :tabindex="tabindex"
         :class="cn(popoverContentClassName, cn(hoverCardContentClassName, className))"

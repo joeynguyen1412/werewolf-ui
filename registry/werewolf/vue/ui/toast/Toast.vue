@@ -94,8 +94,9 @@ let remaining = 0
 function startTimer(ms: number) {
   clearTimeout(timer)
   if (!open.value || !Number.isFinite(ms)) return
-  startedAt = Date.now()
   remaining = ms
+  if (group?.paused.value) return
+  startedAt = Date.now()
   timer = setTimeout(close, ms)
 }
 watch(
@@ -115,6 +116,7 @@ watch(
 
 // What screen readers hear when it arrives: the region's name and the toast's text, an action by its altText. Read
 // from a live region for a second, then removed.
+const clientMounted = ref(false)
 const announcement = ref("")
 let announceTimer: ReturnType<typeof setTimeout> | undefined
 function announce() {
@@ -135,6 +137,7 @@ function announce() {
 }
 
 onMounted(() => {
+  clientMounted.value = true
   if (open.value) {
     startTimer(duration.value)
     requestAnimationFrame(announce)
@@ -174,12 +177,31 @@ function onPointerMove(event: PointerEvent) {
   if (swiping || Math.abs(horizontal ? along.x : along.y) > buffer) {
     if (!swiping) {
       swiping = true
-      element.setPointerCapture?.(event.pointerId)
+      try {
+        element.setPointerCapture?.(event.pointerId)
+      } catch {
+        // Synthetic pointer events may have no active pointer id to capture.
+      }
     }
     swipeDelta = along
     element.dataset.swipe = "move"
     element.style.translate = vertical.value ? `0 ${stackY() + along.y}px` : `${along.x}px ${stackY()}px`
   } else if (Math.abs(horizontal ? y : x) > buffer) swipeStart = null
+}
+function onPointerCancel(event: PointerEvent) {
+  const element = root.value
+  const wasSwiping = swiping
+  swipeStart = null
+  swiping = false
+  if (!element || !wasSwiping) return
+  try {
+    element.releasePointerCapture?.(event.pointerId)
+  } catch {
+    // Capture may already have been released.
+  }
+  element.dataset.swipe = "cancel"
+  const y = element.dataset.stackY
+  element.style.translate = y ? `0 ${y}px` : ""
 }
 function onPointerUp(event: PointerEvent) {
   const element = root.value
@@ -187,7 +209,11 @@ function onPointerUp(event: PointerEvent) {
   swipeStart = null
   swiping = false
   if (!element || !wasSwiping) return
-  element.releasePointerCapture?.(event.pointerId)
+  try {
+    element.releasePointerCapture?.(event.pointerId)
+  } catch {
+    // Capture may already have been released.
+  }
   const distance = Math.abs(swipeDelta.x) + Math.abs(swipeDelta.y)
   if (distance >= (group?.swipeThreshold ?? SWIPE_THRESHOLD)) {
     element.dataset.swipe = "end"
@@ -197,8 +223,10 @@ function onPointerUp(event: PointerEvent) {
     const y = element.dataset.stackY
     element.style.translate = y ? `0 ${y}px` : ""
   }
-  // The click that ends a swipe does not press a button inside.
-  element.addEventListener("click", (click) => click.preventDefault(), { once: true })
+  // The click synthesized right after pointerup does not press a button inside; expire immediately if no click follows.
+  const suppressClick = (click: MouseEvent) => click.preventDefault()
+  element.addEventListener("click", suppressClick, { once: true })
+  setTimeout(() => element.removeEventListener("click", suppressClick), 0)
 }
 
 function onKeyDown(event: KeyboardEvent) {
@@ -224,6 +252,7 @@ function onKeyDown(event: KeyboardEvent) {
     @pointerdown="onPointerDown"
     @pointermove="onPointerMove"
     @pointerup="onPointerUp"
+    @pointercancel="onPointerCancel"
     @animationend="onAnimationEnd"
   >
     <span v-if="Icon" data-slot="toast-icon" aria-hidden="true" :class="toastIconVariants({ variant })">
@@ -237,7 +266,7 @@ function onKeyDown(event: KeyboardEvent) {
     <slot name="action" />
     <ToastClose v-if="dismissible" />
   </li>
-  <Teleport v-if="announcement" to="body">
+  <Teleport v-if="clientMounted" to="body">
     <span role="status" aria-live="polite" class="sr-only">{{ announcement }}</span>
   </Teleport>
 </template>

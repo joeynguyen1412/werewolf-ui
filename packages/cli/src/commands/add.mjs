@@ -57,33 +57,35 @@ function mergeSpecs(specs) {
 }
 
 /**
- * A URL on the Werewolf site, such as https://www.werewolf-ui.dev/r/button.json, names an item this CLI bundles.
- * It installs from the bundled catalog, so the generated theme and tokens stay the ones init wrote.
+ * A URL on the Werewolf site, such as https://www.werewolf-ui.dev/r/button.json or /r/vue/button.json, names an item
+ * this CLI bundles. It installs from the bundled catalog, so the generated theme and tokens stay the ones init wrote.
  */
-function bundledName(core, { url, item }) {
-  if (!url || typeof core.siteUrl !== 'string' || !core.hasItem?.(item)) return null;
+function bundledName(core, { url, item }, framework = 'react') {
+  if (!url || typeof core.siteUrl !== 'string' || !core.hasItem?.(item, framework)) return null;
   const parsed = new URL(url);
-  return parsed.origin === new URL(core.siteUrl).origin && parsed.pathname === `/r/${item}.json` && !parsed.search ? item : null;
+  if (parsed.origin !== new URL(core.siteUrl).origin || parsed.search) return null;
+  const paths = framework === 'vue' ? [`/r/${item}.json`, `/r/vue/${item}.json`] : [`/r/${item}.json`];
+  return paths.includes(parsed.pathname) ? item : null;
 }
 
 /** Remote items are fetched before planning; io carries env, fetch, signal and the credentials file for tests. */
-async function remoteItems(project, core, requested, io) {
+async function remoteItems(project, core, requested, io, framework = 'react') {
   if (!requested.length) return { items: [], builtin: [] };
   const env = io.env ?? process.env;
   const credentials = await readCredentials(io.credentialsFile ?? credentialsPath({ env }));
   return resolveRemoteItems({ requested, registries: project.registries ?? {}, credentials, env, fetch: io.fetch, signal: io.signal,
-    builtinName: name => bundledName(core, name) });
+    builtinName: name => bundledName(core, name, framework) });
 }
 
 export async function planAdd({ project, core, names }, io = {}) {
   project = { ...project, config: { ...project.config,
     ...Object.fromEntries(['css', 'seed', 'output'].map(key => [key, project.config[key].replaceAll('\\', '/')])) } };
-  const parsed = names.map(parseItemName).map(name => bundledName(core, name) ? { namespace: null, item: name.item } : name);
-  const localNames = parsed.filter(name => name.namespace === null).map(name => name.item);
   const framework = webFramework(project.config.framework);
+  const parsed = names.map(parseItemName).map(name => bundledName(core, name, framework) ? { namespace: null, item: name.item } : name);
+  const localNames = parsed.filter(name => name.namespace === null).map(name => name.item);
   if (localNames.length) core.resolveComponents({ names: localNames, framework });
   const { ledger, output, guards } = await initializationFiles(project, core);
-  const remote = await remoteItems(project, core, parsed.filter(name => name.namespace !== null), io);
+  const remote = await remoteItems(project, core, parsed.filter(name => name.namespace !== null), io, framework);
   const { items, componentNames } = localNames.length || remote.builtin.length
     ? core.resolveComponents({ names: localNames, dependencies: remote.builtin, framework }) : { items: [], componentNames: [] };
   const files = new Map();
@@ -95,8 +97,8 @@ export async function planAdd({ project, core, names }, io = {}) {
   for (const { file, target, remote: fromRegistry, item } of sources) {
     if (reserved.includes(target)) throw new WerewolfError('WW_PROJECT_CONFIG', `Component target ${target} overlaps project configuration. Select separate install directories.`, { exitCode: 2 });
     if (fromRegistry && (PROTECTED.test(target) || !remoteWritable(target, project.config.directories))) throw new WerewolfError('WW_REGISTRY_RESPONSE', `${item.url ?? `${item.namespace}/${item.name}`} may not write ${target}.`);
-    const content = !fromRegistry && target.endsWith('.vue')
-      ? remapVueImports({ source: file.content, aliases: project.config.aliases, fileName: file.path })
+    const content = target.endsWith('.vue')
+      ? remapVueImports({ source: file.content, aliases: project.config.aliases, fileName: fromRegistry ? target : file.path, remote: fromRegistry })
       : !fromRegistry || SCRIPT.test(target) ? remapImports({ source: file.content, aliases: project.config.aliases, fileName: fromRegistry ? target : file.path, remote: fromRegistry }) : file.content;
     const after = Buffer.from(content);
     if (files.has(target)) {

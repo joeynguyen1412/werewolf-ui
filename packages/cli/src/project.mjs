@@ -57,18 +57,22 @@ function frameworkFor(manifest, overrides) {
   return detected;
 }
 
-async function compatibleVersion(root, manifest, name, major) {
-  const declared = manifest.dependencies?.[name] ?? manifest.devDependencies?.[name];
-  if (typeof declared !== 'string') throw projectError('WW_PROJECT_VERSION', `Declare ${name} version ${major} in the selected app package.json.`);
-  let installed;
-  try { installed = createRequire(path.join(root, 'package.json')).resolve(`${name}/package.json`); }
+async function installedPackage(root, name) {
+  try { return createRequire(path.join(root, 'package.json')).resolve(`${name}/package.json`); }
   catch (cause) {
     if (!['MODULE_NOT_FOUND', 'ERR_PACKAGE_PATH_NOT_EXPORTED'].includes(cause.code)) throw cause;
     // Some packages hide metadata through exports; their physical installation still takes precedence.
     const local = path.join(root, 'node_modules', name, 'package.json');
-    try { await fs.access(local); installed = local; } catch (error) { if (error.code !== 'ENOENT') throw error; }
+    try { await fs.access(local); return local; } catch (error) { if (error.code !== 'ENOENT') throw error; }
   }
-  const supported = `>=${major}.0.0 <${major + 1}.0.0`;
+  return undefined;
+}
+
+async function compatibleVersion(root, manifest, name, major, { maxMajor = major } = {}) {
+  const declared = manifest.dependencies?.[name] ?? manifest.devDependencies?.[name];
+  if (typeof declared !== 'string') throw projectError('WW_PROJECT_VERSION', `Declare ${name} version ${major} in the selected app package.json.`);
+  const installed = await installedPackage(root, name);
+  const supported = `>=${major}.0.0 <${maxMajor + 1}.0.0`;
   if (installed) {
     let metadata;
     try { metadata = JSON.parse(await fs.readFile(installed, 'utf8')); }
@@ -81,6 +85,16 @@ async function compatibleVersion(root, manifest, name, major) {
     throw projectError('WW_PROJECT_VERSION', `Cannot establish ${name} version ${major} compatibility from ${JSON.stringify(declared)}. Install dependencies or declare a range confined to major ${major}.`);
   }
   return declared;
+}
+
+// Nuxt supplies Vue 3 as a transitive dependency when package.json omits vue directly.
+async function compatibleVueVersion(root, manifest, framework) {
+  const declared = manifest.dependencies?.vue ?? manifest.devDependencies?.vue;
+  if (typeof declared === 'string' || framework !== 'nuxt') return compatibleVersion(root, manifest, 'vue', 3);
+  const installed = await installedPackage(root, 'vue');
+  if (installed) return compatibleVersion(root, { dependencies: { vue: '^3.0.0' } }, 'vue', 3);
+  await compatibleVersion(root, manifest, 'nuxt', 3, { maxMajor: 4 });
+  return '^3.0.0';
 }
 
 async function cssPath(root, framework, explicit) {
@@ -187,7 +201,7 @@ export async function detectProject({ cwd = process.cwd(), overrides = {}, requi
   // A Vue app needs Vue 3 instead of React 19.
   const vueApp = framework !== undefined && webFramework(framework) === 'vue';
   const reactVersion = vueApp ? null : await attempt(() => compatibleVersion(root, manifest, 'react', 19));
-  const vueVersion = vueApp ? await attempt(() => compatibleVersion(root, manifest, 'vue', 3)) : null;
+  const vueVersion = vueApp ? await attempt(() => compatibleVueVersion(root, manifest, framework)) : null;
   const tailwindVersion = await attempt(() => compatibleVersion(root, manifest, 'tailwindcss', 4));
   const css = merged && (framework || merged.css !== undefined) ? await attempt(() => cssPath(root, framework, merged.css)) : undefined;
   if (css && requireThemeImport) await attempt(() => themeImport(root, css, output));

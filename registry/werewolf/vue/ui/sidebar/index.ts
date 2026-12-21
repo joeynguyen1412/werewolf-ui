@@ -1,4 +1,4 @@
-import { Comment, Fragment, Text, computed, onBeforeUnmount, onMounted, ref, type ComputedRef, type HTMLAttributes, type InjectionKey, type VNode } from "vue"
+import { Comment, Fragment, Text, computed, inject, onBeforeUnmount, onMounted, ref, type ComputedRef, type HTMLAttributes, type InjectionKey, type VNode } from "vue"
 
 export { default as SidebarProvider } from "./SidebarProvider.vue"
 export { default as Sidebar } from "./Sidebar.vue"
@@ -232,8 +232,16 @@ export function useDesktop() {
   return computed(() => desktop.value)
 }
 
+/** Reads the nearest SidebarProvider's state and collapse controls. */
+export function useSidebar() {
+  const context = inject(sidebarKey, null)
+  if (!context) throw new Error("useSidebar must be used within a SidebarProvider")
+  return context
+}
+
 /** The element a component ref or an element ref points at. */
 export const elementOf = (node: unknown) => {
+  if (typeof HTMLElement === "undefined") return null
   const el = (node as { $el?: unknown } | null)?.$el ?? node
   return el instanceof HTMLElement ? el : null
 }

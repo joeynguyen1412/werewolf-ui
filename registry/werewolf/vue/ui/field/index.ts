@@ -82,9 +82,9 @@ export interface FieldTextProps {
 // An empty string counts as no text, so <FieldError>{{ error }}</FieldError> renders nothing while error is "".
 export function hasText(nodes: unknown): boolean {
   return (Array.isArray(nodes) ? nodes : [nodes]).some((node) => {
-    if (!isVNode(node)) return node !== "" && node !== null && node !== undefined && node !== false
+    if (!isVNode(node)) return typeof node === "string" ? node.trim() !== "" : node !== null && node !== undefined && node !== false
     if (node.type === Comment) return false
-    if (node.type === Text) return node.children !== ""
+    if (node.type === Text) return String(node.children).trim() !== ""
     if (node.type === Fragment) return hasText(node.children)
     return true
   })
