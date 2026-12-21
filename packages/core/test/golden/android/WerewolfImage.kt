@@ -7,13 +7,14 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.werewolfCornerShape
@@ -58,6 +59,8 @@ fun WerewolfImage(
         // werewolf:radius=full
         WerewolfImageRadius.Full -> t.radiusFull
     }
+    // werewolf:property=blurred.filter-blur
+    val blurredFilterBlur = t.blurLg
     // werewolf:property=image.transition-duration
     val imageTransitionDuration = t.durationMediumMs
     // werewolf:property=image.transition-timing-function
@@ -65,9 +68,11 @@ fun WerewolfImage(
     val rootShape = werewolfCornerShape(rootBorderRadius)
     Box(
         modifier = modifier
-            .semantics {
-                role = Role.Image
-                if (alt.isEmpty()) hideFromAccessibility() else contentDescription = alt
+            .clearAndSetSemantics {
+                if (alt.isEmpty()) hideFromAccessibility() else {
+                    role = Role.Image
+                    contentDescription = alt
+                }
             }
             .aspectRatio(rootAspectRatio)
             .background(rootBackgroundColor, rootShape)
@@ -75,7 +80,13 @@ fun WerewolfImage(
         contentAlignment = Alignment.Center,
     ) {
         if (placeholder != null) {
-            placeholder?.invoke()
+            Box(
+                modifier = Modifier
+                    .blur(blurredFilterBlur)
+                    .clearAndSetSemantics {},
+            ) {
+                placeholder?.invoke()
+            }
         }
         image()
     }

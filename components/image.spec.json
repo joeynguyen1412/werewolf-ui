@@ -16,7 +16,7 @@
     ]
   },
   "anatomy": {
-    "root": "The frame: element corners, the soft gray fill, clips what is inside. ratio sets its aspect ratio, so the space is kept before anything loads.",
+    "root": "The frame: container corners, the soft gray fill, clips what is inside. ratio sets its aspect ratio, so the space is kept before anything loads.",
     "blurred": "placeholderSrc: a few pixels of the same picture, scaled to the frame and blurred, shown at once.",
     "image": "The full image on top. Transparent until it has loaded, then it fades in with duration-medium."
   },
@@ -113,7 +113,8 @@
           "part": "blurred",
           "kind": "slot",
           "slot": "placeholder",
-          "when": "placeholder"
+          "when": "placeholder",
+          "accessibilityHidden": true
         },
         {
           "part": "image",
@@ -132,14 +133,13 @@
       "props": [
         "src",
         "placeholderSrc"
-      ],
-      "bindings": [
-        "filter-blur"
       ]
     },
     "a11y": {
       "ios": {
-        "traits": [],
+        "traits": [
+          "isImage"
+        ],
         "label": "alt",
         "hint": null
       }
@@ -163,7 +163,7 @@
       {
         "title": "Still loading",
         "swift": "WerewolfImage(alt: \"Waves breaking against coastal rocks at dusk\", ratio: .ratio16x9, placeholder: AnyView(Image(\"coast-blur\").resizable().scaledToFill())) {\n    EmptyView()\n}",
-        "kotlin": "WerewolfImage(alt = \"Waves breaking against coastal rocks at dusk\", ratio = WerewolfImageRatio.Ratio16x9, placeholder = { Image(painterResource(R.drawable.coast_blur), contentDescription = null, contentScale = ContentScale.Crop) }) {}"
+        "kotlin": "WerewolfImage(alt = \"Waves breaking against coastal rocks at dusk\", ratio = WerewolfImageRatio.Ratio16x9, placeholder = { Image(painterResource(R.drawable.coast_blur), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }) {}"
       }
     ]
   },

@@ -4,6 +4,7 @@ package dev.werewolfui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -12,13 +13,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import dev.werewolfui.runtime.LocalWerewolf
+import dev.werewolfui.runtime.LocalWerewolfAvatarOverride
 import dev.werewolfui.runtime.LocalWerewolfContentColor
 import dev.werewolfui.runtime.LocalWerewolfFonts
 import dev.werewolfui.runtime.LocalWerewolfTextStyle
@@ -69,6 +71,7 @@ fun WerewolfAvatar(
     fallback: @Composable () -> Unit,
 ) {
     val t = LocalWerewolf.current
+    val avatarOverride = LocalWerewolfAvatarOverride.current
     // werewolf:property=root.background-color
     val rootBackgroundColor: Color = when (color) {
         // werewolf:color=gray
@@ -353,7 +356,7 @@ fun WerewolfAvatar(
             t.fontFamilySans -> WerewolfFontRole.Sans
             else -> WerewolfFontRole.Mono
         },
-        rootFontSize,
+        avatarOverride?.fontSize ?: rootFontSize,
         rootFontWeight,
         TextUnit.Unspecified,
     )
@@ -363,17 +366,22 @@ fun WerewolfAvatar(
     ) {
         Box(
             modifier = modifier
-                .semantics {
-                    role = Role.Image
-                    if (alt.isEmpty()) hideFromAccessibility() else contentDescription = alt
+                .clearAndSetSemantics {
+                    if (alt.isEmpty()) hideFromAccessibility() else {
+                        role = Role.Image
+                        contentDescription = alt
+                    }
                 }
+                .then(if (avatarOverride != null) Modifier.size(avatarOverride.size) else Modifier)
                 .width(rootWidth)
                 .height(rootHeight)
                 .background(rootBackgroundColor, rootShape)
                 .clip(rootShape),
             contentAlignment = Alignment.Center,
         ) {
-            fallback()
+            if (avatarOverride?.hideText != true) {
+                fallback()
+            }
             if (icon != null) {
                 Box(
                     modifier = Modifier
@@ -381,7 +389,7 @@ fun WerewolfAvatar(
                         .height(iconHeight),
                     contentAlignment = Alignment.Center,
                 ) {
-                    CompositionLocalProvider(LocalWerewolfContentColor provides (iconColor ?: Color.Transparent)) {
+                    CompositionLocalProvider(LocalWerewolfContentColor provides (iconColor ?: LocalWerewolfContentColor.current)) {
                         icon()
                     }
                 }

@@ -6,7 +6,6 @@ import androidx.compose.ui.Modifier
 import dev.werewolfui.runtime.WerewolfSortableItem
 import dev.werewolfui.runtime.WerewolfSortableListControl
 import dev.werewolfui.runtime.WerewolfSortableListStyleSize
-import dev.werewolfui.runtime.werewolfHitArea
 
 enum class WerewolfSortableListSize { Sm, Md }
 
@@ -29,6 +28,6 @@ fun WerewolfSortableList(
         size = if (size == WerewolfSortableListSize.Sm) WerewolfSortableListStyleSize.Sm else WerewolfSortableListStyleSize.Md,
         disabled = disabled,
         label = label,
-        modifier = modifier.werewolfHitArea(),
+        modifier = modifier,
     )
 }

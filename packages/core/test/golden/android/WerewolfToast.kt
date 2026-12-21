@@ -221,9 +221,9 @@ fun WerewolfToast(
             if (dismissible) {
                 Box(
                     modifier = Modifier
-                        .werewolfHitArea()
                         .semantics { contentDescription = dismissLabel }
-                        .clickable(role = Role.Button, onClick = onDismiss),
+                        .clickable(role = Role.Button, onClick = onDismiss)
+                        .werewolfHitArea(),
                     contentAlignment = Alignment.Center,
                 ) {
                     Image(

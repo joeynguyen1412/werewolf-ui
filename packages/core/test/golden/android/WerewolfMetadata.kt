@@ -11,6 +11,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
@@ -91,57 +92,21 @@ fun WerewolfMetadata(
     CompositionLocalProvider(LocalWerewolfContentColor provides labelColor) {
         Row(
             modifier = modifier,
-            horizontalArrangement = Arrangement.spacedBy((rootColumnGap ?: 0.dp), Alignment.CenterHorizontally),
+            horizontalArrangement = Arrangement.spacedBy((rootColumnGap ?: 0.dp), Alignment.Start),
             verticalAlignment = Alignment.Top,
         ) {
             if (orientation == WerewolfMetadataOrientation.Horizontal) {
                 Row(
                     modifier = Modifier
                         .then(if (labelMinHeight != null) Modifier.heightIn(min = labelMinHeight) else Modifier),
-                    horizontalArrangement = Arrangement.spacedBy(labelGap, Alignment.CenterHorizontally),
+                    horizontalArrangement = Arrangement.spacedBy(labelGap, Alignment.Start),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    if (leadingIcon != null) {
-                        Box(
-                        ) {
-                            CompositionLocalProvider(LocalWerewolfContentColor provides iconColor) {
-                                leadingIcon()
-                            }
-                        }
-                    }
-                    CompositionLocalProvider(
-                        LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = labelColor, fontFamily = LocalWerewolfFonts.current.resolve(when (labelFontFamily) { t.fontFamilySans -> WerewolfFontRole.Sans; else -> WerewolfFontRole.Mono }), fontSize = labelFontSize),
-                        LocalWerewolfContentColor provides labelColor,
-                    ) {
-                        label()
-                    }
-                }
-            }
-            if (orientation == WerewolfMetadataOrientation.Horizontal) {
-                Row(
-                    modifier = Modifier
-                        .then(if (valueMinHeight != null) Modifier.heightIn(min = valueMinHeight) else Modifier),
-                    horizontalArrangement = Arrangement.spacedBy(valueGap, Alignment.CenterHorizontally),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    CompositionLocalProvider(LocalWerewolfContentColor provides valueColor) {
-                        value()
-                    }
-                }
-            }
-            if (orientation == WerewolfMetadataOrientation.Vertical) {
-                Column(
-                    verticalArrangement = Arrangement.spacedBy((itemGap ?: 0.dp), Alignment.CenterVertically),
-                    horizontalAlignment = Alignment.Start,
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .then(if (labelMinHeight != null) Modifier.heightIn(min = labelMinHeight) else Modifier),
-                        horizontalArrangement = Arrangement.spacedBy(labelGap, Alignment.CenterHorizontally),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
+                    CompositionLocalProvider(LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(fontFamily = LocalWerewolfFonts.current.resolve(when (labelFontFamily) { t.fontFamilySans -> WerewolfFontRole.Sans; else -> WerewolfFontRole.Mono }), fontSize = labelFontSize)) {
                         if (leadingIcon != null) {
                             Box(
+                                modifier = Modifier
+                                    .clearAndSetSemantics {},
                             ) {
                                 CompositionLocalProvider(LocalWerewolfContentColor provides iconColor) {
                                     leadingIcon()
@@ -155,13 +120,61 @@ fun WerewolfMetadata(
                             label()
                         }
                     }
+                }
+            }
+            if (orientation == WerewolfMetadataOrientation.Horizontal) {
+                Row(
+                    modifier = Modifier
+                        .then(if (valueMinHeight != null) Modifier.heightIn(min = valueMinHeight) else Modifier),
+                    horizontalArrangement = Arrangement.spacedBy(valueGap, Alignment.Start),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    CompositionLocalProvider(
+                        LocalWerewolfContentColor provides valueColor,
+                        LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(fontFamily = LocalWerewolfFonts.current.resolve(when (valueFontFamily) { t.fontFamilySans -> WerewolfFontRole.Sans; else -> WerewolfFontRole.Mono }), fontSize = valueFontSize),
+                    ) {
+                        value()
+                    }
+                }
+            }
+            if (orientation == WerewolfMetadataOrientation.Vertical) {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy((itemGap ?: 0.dp), Alignment.Top),
+                    horizontalAlignment = Alignment.Start,
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .then(if (labelMinHeight != null) Modifier.heightIn(min = labelMinHeight) else Modifier),
+                        horizontalArrangement = Arrangement.spacedBy(labelGap, Alignment.Start),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        CompositionLocalProvider(LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(fontFamily = LocalWerewolfFonts.current.resolve(when (labelFontFamily) { t.fontFamilySans -> WerewolfFontRole.Sans; else -> WerewolfFontRole.Mono }), fontSize = labelFontSize)) {
+                            if (leadingIcon != null) {
+                                Box(
+                                ) {
+                                    CompositionLocalProvider(LocalWerewolfContentColor provides iconColor) {
+                                        leadingIcon()
+                                    }
+                                }
+                            }
+                            CompositionLocalProvider(
+                                LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = labelColor, fontFamily = LocalWerewolfFonts.current.resolve(when (labelFontFamily) { t.fontFamilySans -> WerewolfFontRole.Sans; else -> WerewolfFontRole.Mono }), fontSize = labelFontSize),
+                                LocalWerewolfContentColor provides labelColor,
+                            ) {
+                                label()
+                            }
+                        }
+                    }
                     Row(
                         modifier = Modifier
                             .then(if (valueMinHeight != null) Modifier.heightIn(min = valueMinHeight) else Modifier),
-                        horizontalArrangement = Arrangement.spacedBy(valueGap, Alignment.CenterHorizontally),
+                        horizontalArrangement = Arrangement.spacedBy(valueGap, Alignment.Start),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        CompositionLocalProvider(LocalWerewolfContentColor provides valueColor) {
+                        CompositionLocalProvider(
+                            LocalWerewolfContentColor provides valueColor,
+                            LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(fontFamily = LocalWerewolfFonts.current.resolve(when (valueFontFamily) { t.fontFamilySans -> WerewolfFontRole.Sans; else -> WerewolfFontRole.Mono }), fontSize = valueFontSize),
+                        ) {
                             value()
                         }
                     }

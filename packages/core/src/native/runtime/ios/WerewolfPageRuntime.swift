@@ -15,6 +15,7 @@ public struct WerewolfCarouselPager<SlideContent: View>: View {
     private let slide: (Int) -> SlideContent
 
     @State private var selection: Int
+    @State private var handledRequestToken: Int
     @State private var settleTask: Task<Void, Never>?
 
     public init(
@@ -34,6 +35,7 @@ public struct WerewolfCarouselPager<SlideContent: View>: View {
         self.onIndexChange = onIndexChange
         self.slide = slide
         self._selection = State(initialValue: loop ? currentIndex + 1 : currentIndex)
+        self._handledRequestToken = State(initialValue: requestToken)
     }
 
     public var body: some View {
@@ -59,8 +61,9 @@ public struct WerewolfCarouselPager<SlideContent: View>: View {
             }
             guard loop, next == 0 || next == count + 1 else { return }
             let target = next == 0 ? count : 1
+            let settleDelay = UInt64(max(0, t.durationMedium) * 1_000_000_000)
             settleTask = Task { @MainActor in
-                try? await Task.sleep(nanoseconds: 280_000_000)
+                try? await Task.sleep(nanoseconds: settleDelay)
                 guard !Task.isCancelled, selection == next else { return }
                 var transaction = Transaction()
                 transaction.disablesAnimations = true
@@ -69,13 +72,25 @@ public struct WerewolfCarouselPager<SlideContent: View>: View {
                 }
             }
         }
+        .onChange(of: loop) { nextLoop in
+            settleTask?.cancel()
+            var transaction = Transaction()
+            transaction.disablesAnimations = true
+            withTransaction(transaction) {
+                selection = nextLoop ? currentIndex + 1 : currentIndex
+            }
+        }
         .onChange(of: currentIndex) { next in
+            if requestToken != handledRequestToken && next == requestedIndex {
+                return
+            }
             let target = loop ? next + 1 : next
             if mappedIndex(selection) != next {
                 selection = target
             }
         }
-        .onChange(of: requestToken) { _ in
+        .onChange(of: requestToken) { token in
+            handledRequestToken = token
             let target = loop ? requestedIndex + 1 : requestedIndex
             if selection != target {
                 withAnimation(motion.animation(t.easeEnter, duration: t.durationMedium)) {

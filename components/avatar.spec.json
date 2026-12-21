@@ -18,10 +18,10 @@
     ]
   },
   "anatomy": {
-    "root": "The circle: radius-full, the hue fill, and the name of the avatar. 24, 32 or 40px.",
+    "root": "The circle: radius-full, the hue fill, and the name of the avatar. 20, 24, 32, 40 or 48px.",
     "image": "The photo, cropped to fill the circle. Rendered only once it has loaded, then it fades in with duration-medium (no fade under reduced motion).",
     "fallback": "The children: one or two initials in medium weight, shown until the photo loads and when it fails or is missing.",
-    "icon": "Optional Tabler icon as the fallback on the soft variant, 12px in sm, 16px in md, 20px in lg.",
+    "icon": "Optional Tabler icon as the fallback on the soft variant, 12px in xs and sm, 16px in md, 20px in lg and xl.",
     "status": "Optional presence dot, data-slot avatar-status, aria-hidden, on a background-surface rim; the status is in the root's name, or in visually hidden text when alt is \"\"."
   },
   "props": {
@@ -523,7 +523,9 @@
     },
     "a11y": {
       "ios": {
-        "traits": [],
+        "traits": [
+          "isImage"
+        ],
         "label": "alt",
         "hint": null
       }
@@ -532,22 +534,22 @@
       {
         "title": "Default",
         "swift": "WerewolfAvatar(alt: \"Ada Lovelace\", color: .blue) {\n    Text(\"AL\")\n}",
-        "kotlin": "WerewolfAvatar(alt = \"Ada Lovelace\", color = WerewolfAvatarColor.Blue) {\n    Text(\"AL\")\n}"
+        "kotlin": "WerewolfAvatar(alt = \"Ada Lovelace\", color = WerewolfAvatarColor.Blue) {\n    WerewolfText(\"AL\")\n}"
       },
       {
         "title": "With photo",
         "swift": "WerewolfAvatar(alt: \"Ada Lovelace\", image: AnyView(Image(\"ada\").resizable().scaledToFill())) {\n    Text(\"AL\")\n}",
-        "kotlin": "WerewolfAvatar(alt = \"Ada Lovelace\", image = { Image(painterResource(R.drawable.ada), contentDescription = null, contentScale = ContentScale.Crop) }) {\n    Text(\"AL\")\n}"
+        "kotlin": "WerewolfAvatar(alt = \"Ada Lovelace\", image = { Image(painterResource(R.drawable.ada), contentDescription = null, contentScale = ContentScale.Crop) }) {\n    WerewolfText(\"AL\")\n}"
       },
       {
         "title": "Next to a name",
         "swift": "WerewolfAvatar(alt: \"\", color: .green) {\n    Text(\"MK\")\n}",
-        "kotlin": "WerewolfAvatar(alt = \"\", color = WerewolfAvatarColor.Green) {\n    Text(\"MK\")\n}"
+        "kotlin": "WerewolfAvatar(alt = \"\", color = WerewolfAvatarColor.Green) {\n    WerewolfText(\"MK\")\n}"
       },
       {
         "title": "Square",
         "swift": "WerewolfAvatar(alt: \"Acme\", color: .purple, shape: .square, variant: .solid) {\n    Text(\"AC\")\n}",
-        "kotlin": "WerewolfAvatar(alt = \"Acme\", color = WerewolfAvatarColor.Purple, shape = WerewolfAvatarShape.Square, variant = WerewolfAvatarVariant.Solid) {\n    Text(\"AC\")\n}"
+        "kotlin": "WerewolfAvatar(alt = \"Acme\", color = WerewolfAvatarColor.Purple, shape = WerewolfAvatarShape.Square, variant = WerewolfAvatarVariant.Solid) {\n    WerewolfText(\"AC\")\n}"
       }
     ]
   },

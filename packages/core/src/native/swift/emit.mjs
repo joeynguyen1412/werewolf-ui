@@ -109,6 +109,7 @@ const PROPERTIES = {
   'box-shadow': '[WerewolfShadowLayer]',
   'inset-shadow': '[WerewolfShadowLayer]',
   color: 'Color',
+  'filter-blur': 'CGFloat',
   'font-family': 'String',
   'font-size': 'CGFloat',
   'font-weight': 'Double',
@@ -432,6 +433,8 @@ function emitRecords(source, version) {
               writer.line(emptySlot);
               writer.indent(() => {
                 for (const modifier of partModifiers(model, empty)) writer.line(modifier);
+                writer.line('.multilineTextAlignment(.center)');
+                writer.line('.fixedSize(horizontal: false, vertical: true)');
                 writer.line('.frame(maxWidth: .infinity)');
               });
             }, '} else {');
@@ -444,7 +447,7 @@ function emitRecords(source, version) {
           });
         });
         writer.block(`if ${records.selecting}, let ${barSlot} {`, () => {
-          writer.block(`HStack(alignment: .center, spacing: ${has(model, bar, 'gap') ? `${value(bar, 'gap')} ?? 0` : '0'}) {`, () => writer.line(barSlot));
+          writer.block(`WerewolfFlowLayout(spacing: ${has(model, bar, 'gap') ? `${value(bar, 'gap')} ?? 0` : '0'}) {`, () => writer.line(barSlot));
           writer.indent(() => {
             for (const modifier of partModifiers(model, bar, { filled: true })) writer.line(modifier);
             writer.line('.werewolfMeasure($barSize)');
@@ -456,9 +459,10 @@ function emitRecords(source, version) {
       });
       writer.indent(() => {
         for (const modifier of partModifiers(model, 'root')) writer.line(modifier);
-        writer.line(`.werewolfBarArrival(${records.selecting})`);
+        writer.line('.werewolfBarArrival(showsBar)');
         writer.line('.accessibilityElement(children: .contain)');
         writer.line(`.accessibilityLabel(${records.label})`);
+        writer.line(`.accessibilityValue(${records.pending} ? (${records.pendingLabel} ?? strings.${pendingLabelKey}) : "")`);
       });
     });
     emitGroups(writer, model);
@@ -669,7 +673,6 @@ function emitSort(ir, version) {
     writer.blank();
     writer.block('public var body: some View {', () => {
       writer.line(`WerewolfSortableListControl(items: ${sort.items}, value: ${sort.prop}, defaultValue: ${sort.default}, onValueChange: ${sort.event}, size: ${sort.size} == .sm ? .sm : .md, disabled: ${sort.disabled}, label: ${sort.label})`);
-      writer.line('    .werewolfHitArea()');
     });
   });
   writer.blank();
@@ -2647,7 +2650,6 @@ function emitPage(source, version) {
           });
           writer.line(`.padding(.horizontal, ${pillPaddingInline} ?? 0)`);
           writer.line(`.padding(.vertical, ${pillPaddingBlock} ?? 0)`);
-          writer.line(`.werewolfInsetShadow(${pillShadow} ?? [], in: WerewolfRoundedRectangle(cornerRadius: ${pillRadius} ?? 0, theme: t))`);
           writer.line(`.werewolfGlass(in: WerewolfRoundedRectangle(cornerRadius: ${pillRadius} ?? 0, theme: t), fill: ${pillFill} ?? .clear)`);
           writer.line('.compositingGroup()');
           writer.line(`.applyingShadows(${pillShadow} ?? [])`);
@@ -2697,8 +2699,8 @@ function emitPage(source, version) {
         writer.line('WerewolfRoundedRectangle(cornerRadius: dotRadius, theme: t)');
         writer.indent(() => {
           writer.line(`.fill(${iconColor} ?? .clear)`);
-          writer.line('.frame(width: t.spacingXs, height: t.spacingXs)');
-          writer.line('.frame(width: 2 * t.spacingXs, height: 2 * t.spacingXs)');
+          writer.line('.frame(width: t.spacingSm, height: t.spacingSm)');
+          writer.line('.frame(width: t.spacingSm + t.spacingSm, height: t.spacingSm + t.spacingSm)');
           writer.line('.contentShape(WerewolfRoundedRectangle(cornerRadius: dotRadius, theme: t))');
         });
       });
@@ -2736,6 +2738,7 @@ function emitStack(source, version) {
   ];
   const all = [...front, ...members].sort((left, right) => (right.required === true) - (left.required === true));
   writer.block(`public struct ${model.typeName}<${slot}Content: View>: View {`, () => {
+    if (press) writer.line('@FocusState private var isFocused: Bool');
     for (const member of all) writer.line(`private let ${member.name}: ${member.type}`);
     if (press) writer.line(`private let ${swiftProp(press)}: (() -> Void)?`);
     writer.line(`private let ${stack.slot}: (Int) -> ${slot}Content`);
@@ -2759,8 +2762,8 @@ function emitStack(source, version) {
       if (press) {
         writer.block(`if let ${swiftProp(press)} {`, () => {
           writer.block(`Button(action: ${swiftProp(press)}) {`, () => writer.line(rendering));
-          writer.line(`.buttonStyle(${model.typeName}ButtonStyle())`);
-          writer.line('.werewolfHitArea()');
+          writer.line(`.buttonStyle(${model.typeName}ButtonStyle(isFocused: isFocused))`);
+          writer.line('.focused($isFocused)');
           writer.line(`.applying(${stack.label}.isEmpty ? nil : ${stack.label}) { $0.accessibilityLabel($1) }`);
         }, '} else {');
         writer.indent(() => emitStackStatic(writer, stack, rendering));
@@ -2773,8 +2776,15 @@ function emitStack(source, version) {
   writer.blank();
   if (press) {
     writer.block(`private struct ${model.typeName}ButtonStyle: ButtonStyle {`, () => {
+      writer.line('let isFocused: Bool');
+      writer.blank();
       writer.block('func makeBody(configuration: Configuration) -> some View {', () => {
-        writer.line('configuration.label.werewolfPressScale(configuration.isPressed)');
+        writer.line('configuration.label');
+        writer.indent(() => {
+          writer.line('.werewolfFocusRing(isFocused, in: Capsule())');
+          writer.line('.werewolfHitArea()');
+          writer.line('.werewolfPressScale(configuration.isPressed)');
+        });
       });
     });
     writer.blank();
@@ -2799,7 +2809,9 @@ function emitStack(source, version) {
           writer.line('Text("+\\(overflow)")');
           writer.indent(() => {
             writer.line('.monospacedDigit()');
+            writer.line('.lineLimit(1)');
             for (const modifier of partModifiers(model, stack.more)) writer.line(modifier);
+            writer.line(`.clipShape(${camel(stack.more)}Shape)`);
             for (const modifier of partModifiers(model, stack.item)) writer.line(modifier);
           });
         });
@@ -2883,13 +2895,14 @@ function emitCluster(source, version) {
       const hasLg = source.props?.size?.values?.includes('lg');
       const showText = hasSm ? 'size != .sm' : 'true';
       const showPlus = hasLg ? 'size == .lg' : 'true';
-      writer.block(`WerewolfCluster(count: ${cluster.count}, rootSize: ${rootSize}, ringWidth: t.spacing2xs, ringColor: t.colorBackgroundPage) { index in`, () => {
+      writer.block(`WerewolfCluster(count: ${cluster.count}, rootSize: ${rootSize}, ringWidth: t.spacing2xs, ringColor: t.colorBackgroundPage, showText: ${showText}) { index in`, () => {
         writer.line(`${cluster.slot}(index)`);
       }, '} more: { rest in');
       writer.indent(() => {
         writer.line(`Text(werewolfClusterMoreText(rest, showText: ${showText}, showPlus: ${showPlus}))`);
         writer.indent(() => {
           writer.line('.monospacedDigit()');
+          writer.line('.lineLimit(1)');
           writer.line('.frame(maxWidth: .infinity, maxHeight: .infinity)');
           for (const modifier of partModifiers(model, cluster.more)) writer.line(modifier);
         });
@@ -3372,21 +3385,24 @@ function emitCode(source, version) {
               writer.indent(() => {
                 for (const modifier of partModifiers(model, 'label', { textOnly: true })) writer.line(modifier);
                 writer.line('.lineLimit(1)');
+                writer.line('.layoutPriority(1)');
               });
             });
             writer.line('Spacer(minLength: 0)');
             writer.block('if showCopyButton && hasHeader {', () => {
-              emitCodeCopyButton(writer, model, copyIcon, copyPress, copyLabel);
+              emitCodeCopyButton(writer, model, copyIcon, copyPress, copyLabel, { compactVertical: true });
             });
           });
           writer.line(`.padding(.vertical, ${value('header', 'padding-block')} ?? 0)`);
           writer.line(`.padding(.leading, ${value(linePart, 'padding-inline')} ?? 0)`);
-          writer.line(`.padding(.trailing, showCopyButton ? t.spacingXs : (${value(linePart, 'padding-inline')} ?? 0))`);
+          const hasLgSize = model.props.some(([name, prop]) => name === 'size' && prop.type === 'enum' && prop.values?.includes('lg'));
+          writer.line(`.padding(.trailing, showCopyButton ? ${hasLgSize ? '(size == .lg ? t.spacingSm : t.spacingXs)' : 't.spacingXs'} : (${value(linePart, 'padding-inline')} ?? 0))`);
           writer.block('.overlay(alignment: .bottom) {', () => {
             writer.line('Rectangle()');
             writer.indent(() => {
               writer.line(`.fill(${value('header', 'border-color')} ?? .clear)`);
               writer.line(`.frame(height: ${value('header', 'border-bottom-width')} ?? 0)`);
+              writer.line('.accessibilityHidden(true)');
             });
           });
         });
@@ -3419,7 +3435,7 @@ function emitCode(source, version) {
               });
             });
             writer.line(`.padding(.vertical, ${value('content', 'padding-block')} ?? 0)`);
-            writer.line('.padding(.trailing, !hasHeader && showCopyButton ? (t.sizeIconMd + t.spacingSm + t.spacingSm) : 0)');
+            writer.line('.padding(.trailing, !hasHeader && showCopyButton ? (t.sizeIconMd + t.spacingLg + t.spacingLg) : 0)');
             for (const modifier of partModifiers(model, 'root', { textOnly: true })) writer.line(modifier);
           });
           writer.block('if showCopyButton && !hasHeader {', () => {
@@ -3429,7 +3445,7 @@ function emitCode(source, version) {
         });
       });
       writer.line('.frame(maxWidth: .infinity, alignment: .leading)');
-      for (const modifier of partModifiers(model, 'root', { filled: true })) writer.line(modifier);
+      for (const modifier of partModifiers(model, 'root', { filled: false })) writer.line(modifier);
     });
     emitGroups(writer, model);
     emitShapes(writer, model);
@@ -3440,13 +3456,16 @@ function emitCode(source, version) {
   return { path: `${model.typeName}.swift`, content: writer.toString() };
 }
 
-function emitCodeCopyButton(writer, model, copyIcon, press, label) {
+function emitCodeCopyButton(writer, model, copyIcon, press, label, { compactVertical = false } = {}) {
   writer.block(`Button(action: ${press}) {`, () => {
     if (copyIcon) emitIconNode(writer, model, copyIcon, copyIcon.part);
   });
   writer.line('.buttonStyle(.plain)');
   writer.line(`.accessibilityLabel(${label})`);
   writer.line('.werewolfHitArea()');
+  if (compactVertical && copyIcon) {
+    writer.line(`.werewolfCompactVerticalHitArea(iconHeight: ${value(copyIcon.part, 'height')} ?? 0)`);
+  }
 }
 
 const STEP_FIRST = ['min', 'max', 'step'];
@@ -4501,6 +4520,7 @@ function emitMarkBody(writer, model) {
     writer.line(`.fill(${value(part, 'background-color')} ?? .clear)`);
     if (has(model, part, 'width')) writer.line(`.applying(${value(part, 'width')}) { $0.frame(width: $1) }`);
     if (has(model, part, 'height')) writer.line(`.applying(${value(part, 'height')}) { $0.frame(height: $1) }`);
+    if (has(model, part, 'box-shadow')) writer.line(`.applying(${value(part, 'box-shadow')}) { $0.applyingShadows($1) }`);
     if (mark.ring) {
       const ring = mark.ringPart;
       if (has(model, ring, 'padding')) writer.line(`.applying(${mark.ring} ? ${value(ring, 'padding')} : nil) { $0.padding($1) }`);
@@ -4508,6 +4528,8 @@ function emitMarkBody(writer, model) {
     }
     writer.line('.accessibilityElement()');
     writer.line(`.accessibilityLabel(${mark.label})`);
+    writer.line(`.accessibilityHidden(${mark.label}.isEmpty)`);
+    writer.line('.accessibilityAddTraits(.isImage)');
   });
 }
 
@@ -4573,6 +4595,7 @@ function emitButtonStyle(writer, model) {
     writer.block('func makeBody(configuration: Configuration) -> some View {', () => {
       const args = members.map(member => `${member.name}: ${member.name}`);
       if (hasExternalFocus) args.push('isFocused: isFocused');
+      if (model.ir.itemsRole === 'item') args.push('isInteractive: true');
       args.push('isPressed: configuration.isPressed');
       if (model.slots.length > 0) {
         const [first, ...others] = model.slots;
@@ -4603,6 +4626,7 @@ function emitRendering(writer, model) {
     writer.blank();
     for (const member of members) writer.line(`let ${member.name}: ${member.type}`);
     if (externalFocus(model)) writer.line('let isFocused: Bool');
+    if (model.ir.itemsRole === 'item') writer.line('let isInteractive: Bool');
     if (model.toggle) {
       writer.line('let onToggle: () -> Void');
       if (slidesMark(model)) writer.line('let markNamespace: Namespace.ID?');
@@ -4690,6 +4714,7 @@ function renderingFlags(model) {
   const state = [];
   const motion = model.groups.some(group => model.emitted.has(group.part) && (group.property === 'transition-duration' || group.property === 'transition-timing-function'));
   if (joinsButtonGroup(model)) environment.push('@Environment(\\.werewolfButtonGroup) private var buttonGroup');
+  if (model.ir.name === 'avatar') environment.push('@Environment(\\.werewolfAvatarOverride) private var avatarOverride');
   if (states.has('disabled')) environment.push('@Environment(\\.isEnabled) private var isEnabled');
   if (model.ir.itemsRole === 'item') environment.push('@Environment(\\.werewolfLargeText) private var largeText');
   if (model.groups.some(group => group.property === 'offset-inline-start')) {
@@ -4842,11 +4867,13 @@ function fontRole(model, part) {
 function partModifiers(model, part, { isShape = false, textOnly = false, filled = false, fills = null } = {}) {
   const out = [];
   const apply = (property, body) => out.push(`.applying(${value(part, property)}) { ${body} }`);
+  const avatarRoot = model.ir.name === 'avatar' && part === 'root';
   if (has(model, part, 'font-size')) {
     const weight = has(model, part, 'font-weight') ? `${value(part, 'font-weight')}.map(WerewolfFonts.weight(forToken:)) ?? .regular` : '.regular';
     const lineHeight = has(model, part, 'line-height') ? `, lineHeight: ${value(part, 'line-height')}` : '';
-    out.push(`.applying(${value(part, 'font-size')}) { $0.werewolfFont(${fontRole(model, part)}, size: $1, weight: ${weight}${lineHeight}) }`);
-  } else if ((model.ir.name === 'link' || model.ir.name === 'card') && has(model, part, 'font-family')) {
+    const sizeExpr = avatarRoot ? `(avatarOverride?.fontSize ?? ${value(part, 'font-size')})` : value(part, 'font-size');
+    out.push(`.applying(${sizeExpr}) { $0.werewolfFont(${fontRole(model, part)}, size: $1, weight: ${weight}${lineHeight}) }`);
+  } else if ((model.ir.name === 'link' || model.ir.name === 'card' || model.ir.name === 'data-trend' || model.ir.name === 'list' || model.ir.name === 'timeline') && has(model, part, 'font-family')) {
     const weight = has(model, part, 'font-weight') ? `${value(part, 'font-weight')}.map(WerewolfFonts.weight(forToken:)) ?? .regular` : '.regular';
     out.push(`.werewolfFont(${fontRole(model, part)}, weight: ${weight})`);
   }
@@ -4884,6 +4911,7 @@ function partModifiers(model, part, { isShape = false, textOnly = false, filled 
   }
   if (has(model, part, 'width')) {
     if (part === 'icon' && !isShape) out.push(`.applying(${value(part, 'width')}) { $0.font(.system(size: $1)).frame(width: $1) }`);
+    else if (avatarRoot) out.push(`.applying(avatarOverride?.size ?? ${value(part, 'width')}) { $0.frame(width: $1) }`);
     else apply('width', model.ir.name === 'switch' && part === 'root' ? '$0.frame(width: $1, alignment: .leading)' : '$0.frame(width: $1)');
   }
   const flexibleHeight = has(model, part, 'height') && !isShape && !model.pulse && !has(model, part, 'width');
@@ -4904,7 +4932,8 @@ function partModifiers(model, part, { isShape = false, textOnly = false, filled 
     }
     if (model.addons || (model.step && model.field)) out.push('.fixedSize(horizontal: false, vertical: true)');
   } else if (has(model, part, 'height')) {
-    apply('height', '$0.frame(height: $1)');
+    if (avatarRoot) out.push(`.applying(avatarOverride?.size ?? ${value(part, 'height')}) { $0.frame(height: $1) }`);
+    else apply('height', '$0.frame(height: $1)');
   }
   if (filled && has(model, part, 'background-color')) {
     out.push(has(model, part, 'width') ? `.frame(maxWidth: ${value(part, 'width')} == nil ? .infinity : nil)` : '.frame(maxWidth: .infinity)');
@@ -4954,7 +4983,7 @@ function partModifiers(model, part, { isShape = false, textOnly = false, filled 
     if (model.addons && part !== 'root' && part !== 'addon') out.push(`.clipShape(${shape})`);
     // A field with step buttons clips them to its corners right after its fill, before the border, the glow and the
     // focus halo, which sit outside the box as the web's box-shadow does past overflow-hidden.
-    if (model.step && part === 'root' && has(model, part, 'border-radius')) out.push(`.clipShape(${shape})`);
+    if ((model.step || model.ir.itemsRole === 'group' || model.ir.name === 'code-block') && part === 'root' && has(model, part, 'border-radius')) out.push(`.clipShape(${shape})`);
   }
   if (has(model, part, 'border-width') || has(model, part, 'border-color')) {
     const color = has(model, part, 'border-color') ? `${value(part, 'border-color')} ?? .clear` : '.clear';
@@ -4994,6 +5023,7 @@ function partModifiers(model, part, { isShape = false, textOnly = false, filled 
   if (has(model, part, 'offset-inline-start')) {
     apply('offset-inline-start', '$0.offset(x: layoutDirection == .rightToLeft ? -$1 : $1)');
   }
+  if (has(model, part, 'filter-blur')) apply('filter-blur', '$0.blur(radius: $1)');
   if (has(model, part, 'opacity')) apply('opacity', '$0.opacity($1)');
   if (has(model, part, 'scale')) out.push(`.werewolfPressScale(${value(part, 'scale')} != nil)`);
   if (has(model, part, 'outline-color')) {
@@ -5020,7 +5050,9 @@ function animationExpression(part) {
 
 function rootModifiers(model, part) {
   const out = [];
-  if (model.tracked.has('hover')) out.push('.onHover { isHovered = $0 }');
+  if (model.tracked.has('hover')) {
+    out.push(model.ir.itemsRole === 'item' ? '.onHover { isHovered = isInteractive && isEnabled ? $0 : false }' : '.onHover { isHovered = $0 }');
+  }
   if (model.tracked.has('focus-visible') && !model.field && !externalFocus(model)) out.push('.keyboardFocus($isFocused)');
   if (part && has(model, part, 'transition-duration') && has(model, part, 'transition-timing-function')) {
     out.push(`.animation(${animationExpression(part)}, value: stateKey)`);
@@ -5143,6 +5175,9 @@ function emitChild(writer, model, node, { leading = false, unwrapped = new Set()
   if (model.ir.name === 'separator' && node.when === 'label') {
     open = open ? joinCondition(open, 'orientation == .horizontal') : 'if orientation == .horizontal {';
   }
+  if (model.ir.name === 'avatar' && node.slot === 'fallback') {
+    open = open ? joinCondition(open, 'avatarOverride?.hideText != true') : 'if avatarOverride?.hideText != true {';
+  }
   if (open) {
     writer.block(open, () => emitNode(writer, model, node, false, next, stretched));
   } else {
@@ -5194,6 +5229,17 @@ function emitNode(writer, model, node, isRoot, unwrapped = new Set(), stretched 
   }
   if (model.ir.itemsRole === 'item' && node.kind === 'text') modifiers.push('.lineLimit(largeText ? nil : 1)');
   if (model.ir.name === 'card' && (part === 'title' || part === 'description')) modifiers.push('.fixedSize(horizontal: false, vertical: true)');
+  if (model.ir.name === 'data-trend' && node.kind === 'text') modifiers.push('.fixedSize(horizontal: false, vertical: true)');
+  if (model.ir.name === 'metadata' && (node.kind === 'text' || (node.kind === 'slot' && node.slot !== 'leadingIcon'))) {
+    modifiers.push('.fixedSize(horizontal: false, vertical: true)');
+  }
+  if (model.ir.staticRole === 'item' && model.ir.itemsBase === 'timeline' && part === 'time') modifiers.push('.layoutPriority(1)');
+  if (model.ir.staticRole === 'item' && model.ir.itemsBase === 'timeline' && node.kind === 'slot' && node.slot === 'icon') {
+    modifiers.push('.werewolfIconMdFrame()');
+  }
+  if (model.ir.name === 'token' && node.kind === 'slot' && node.slot === 'avatar') {
+    modifiers.push('.werewolfTokenAvatar()');
+  }
   if (model.ir.name === 'separator' && part === 'label') modifiers.push('.layoutPriority(1)');
   if (isRoot && !isSlidingWrapper && clipsContent(model, node, part ?? 'root')) modifiers.push('.clipShape(rootShape)');
   if (isRoot) modifiers.push(...rootModifiers(model, isSlidingWrapper ? null : (part ?? 'root')));
@@ -5419,8 +5465,7 @@ function emitMeter(writer, model, node, part) {
 }
 
 function clipsContent(model, node, part) {
-  if (model.ir.itemsRole === 'group' && node.kind === 'box') return has(model, part, 'border-radius') && has(model, part, 'background-color');
-  // The step field clips right after its fill (partModifiers), so its focus halo and glow stay outside the clip.
+  // The step field and grouped list clip right after their fill (partModifiers), so their outer shadow stays outside the clip.
   if (model.step && node.kind === 'box') return has(model, part, 'border-radius') && !has(model, part, 'background-color');
   return node.kind === 'box' && node.axis === 'overlay' && (node.children ?? []).some(child => child.kind === 'slot') && has(model, part, 'border-radius') && has(model, part, 'background-color');
 }
@@ -5440,7 +5485,7 @@ function emitDivider(writer, model, part) {
     writer.line(`.fill(${value(part, color)} ?? .clear)`);
     writer.line(`.frame(${frame.join(', ')})`);
     if (frame.length === 1 && frame[0].startsWith('width:')) writer.line('.frame(maxHeight: .infinity)');
-    if (model.ir.name === 'separator') writer.line('.accessibilityHidden(true)');
+    if (model.ir.name === 'separator' || model.ir.itemsRole === 'item') writer.line('.accessibilityHidden(true)');
   });
 }
 
@@ -5786,9 +5831,18 @@ function emitBox(writer, model, node, part, modifiers, unwrapped = new Set()) {
   if (axis === 'overlay') args.push(`alignment: ${node.align === 'end' ? '.bottom' : offsetInside(node, model) ? '.leading' : '.center'}`);
   const gapProperty = axis === 'horizontal' && part && has(model, part, 'column-gap') ? 'column-gap' : 'gap';
   if (axis !== 'overlay' && part && has(model, part, gapProperty)) args.push(`spacing: ${value(part, gapProperty)} ?? 0`);
-  else if (axis !== 'overlay' && (model.ir.itemsRole || model.ir.staticRole || model.ir.name === 'card')) args.push('spacing: 0');
+  else if (axis !== 'overlay' && (model.ir.itemsRole || model.ir.staticRole || model.ir.name === 'card' || model.ir.name === 'kbd')) args.push('spacing: 0');
   const justify = node.justify;
   const emitStack = () => {
+    if (node.wrap === true && axis === 'horizontal') {
+      const flowGap = part && has(model, part, gapProperty) ? `${value(part, gapProperty)} ?? t.spacingSm` : 't.spacingSm';
+      writer.block(`WerewolfFlowLayout(spacing: ${flowGap}, verticalSpacing: t.spacingXs) {`, () => {
+        for (const child of node.children ?? []) {
+          emitChild(writer, model, child, { leading: false, unwrapped, stretched: false });
+        }
+      });
+      return;
+    }
     writer.block(`${stack}(${args.join(', ')}) {`, () => {
       if (axis !== 'overlay' && (justify === 'end' || (justify === 'center' && model.present))) writer.line('Spacer(minLength: 0)');
       const children = node.children ?? [];
@@ -6427,6 +6481,7 @@ function emitItemsRowView(writer, model) {
         writer.indent(() => {
           writer.line('.allowsHitTesting(false)');
           writer.line('.accessibilityHidden(true)');
+          writer.line('.werewolfCompactCheckbox()');
         });
         writer.line('if let leading { leading }');
       }, '})');
@@ -6452,7 +6507,7 @@ function emitItemsRowView(writer, model) {
         writer.line('.accessibilityAddTraits(selected ? .isSelected : [])');
       });
       writer.block('} else {', () => {
-        const args = [...members.map(member => member.name === 'leading' ? 'leading: markedLeading' : `${member.name}: ${member.name}`), ...inherited.map(prop => `${prop}: inherited.${prop}`), ...(hasExternalFocus ? ['isFocused: false'] : []), 'isPressed: false', `${slot}: ${slot}`];
+        const args = [...members.map(member => member.name === 'leading' ? 'leading: markedLeading' : `${member.name}: ${member.name}`), ...inherited.map(prop => `${prop}: inherited.${prop}`), ...(hasExternalFocus ? ['isFocused: false'] : []), 'isInteractive: false', 'isPressed: false', `${slot}: ${slot}`];
         writer.line(`${model.typeName}Rendering(${args.join(', ')})`);
         writer.indent(() => {
           writer.line('.accessibilityElement(children: .combine)');
@@ -6636,11 +6691,12 @@ function emitChecklist(ir, version) {
     writer.block('public var body: some View {', () => {
       writer.block('VStack(alignment: .leading, spacing: rootGap) {', () => {
         writer.block('VStack(alignment: .leading, spacing: headerGap) {', () => {
-          writer.block('VStack(alignment: .leading, spacing: 0) {', () => {
+          writer.block('WerewolfTightVStack {', () => {
             writer.line('title');
             writer.indent(() => {
               writer.line('.werewolfFont(.sans, size: titleFontSize, weight: WerewolfFonts.weight(forToken: titleFontWeight))');
               writer.line('.foregroundStyle(titleColor)');
+              writer.line('.fixedSize(horizontal: false, vertical: true)');
               writer.line('.accessibilityAddTraits(.isHeader)');
             });
             writer.block('if !description.isEmpty {', () => {
@@ -6648,17 +6704,19 @@ function emitChecklist(ir, version) {
               writer.indent(() => {
                 writer.line('.werewolfFont(.sans, size: descriptionFontSize, weight: .regular)');
                 writer.line('.foregroundStyle(descriptionColor)');
+                writer.line('.fixedSize(horizontal: false, vertical: true)');
               });
             });
           });
           writer.block('if showProgress && totalCount > 0 {', () => {
-            writer.line('WerewolfProgress(value: Double(completedCount), label: progressLabel.isEmpty ? nil : AnyView(Text(progressLabel)), max: Double(totalCount), size: .sm)');
+            writer.line('WerewolfProgress(value: Double(completedCount), label: AnyView(Text(progressLabel.isEmpty ? "\\(completedCount)/\\(totalCount)" : progressLabel)), max: Double(totalCount), size: .sm)');
           });
         });
         writer.block('VStack(alignment: .leading, spacing: 0) {', () => {
           writer.line('items');
         });
       });
+      writer.line('.werewolfFont(.sans, weight: .regular)');
       writer.line('.environment(\\.werewolfChecklistInherited, WerewolfChecklistInherited(readOnly: readOnly))');
       writer.line('.accessibilityElement(children: .contain)');
     });
@@ -6672,6 +6730,7 @@ function emitChecklist(ir, version) {
     writer.line('@Environment(\\.werewolfChecklistInherited) private var inherited');
     writer.line('private let motion = WerewolfMotion()');
     writer.line('private let first: Bool');
+    writer.line('private let last: Bool');
     writer.line('private let checked: Bool');
     writer.line('private let onCheckedChange: ((Bool) -> Void)?');
     writer.line('private let disabled: Bool');
@@ -6682,6 +6741,7 @@ function emitChecklist(ir, version) {
     writer.blank();
     writer.block('public init(', () => {
       writer.line('first: Bool = false,');
+      writer.line('last: Bool = false,');
       writer.line('checked: Bool = false,');
       writer.line('onCheckedChange: ((Bool) -> Void)? = nil,');
       writer.line('disabled: Bool = false,');
@@ -6692,6 +6752,7 @@ function emitChecklist(ir, version) {
     }, ') {');
     writer.indent(() => {
       writer.line('self.first = first');
+      writer.line('self.last = last');
       writer.line('self.checked = checked');
       writer.line('self.onCheckedChange = onCheckedChange');
       writer.line('self.disabled = disabled');
@@ -6780,7 +6841,7 @@ function emitChecklist(ir, version) {
     writer.block('public var body: some View {', () => {
       writer.block('VStack(alignment: .leading, spacing: 0) {', () => {
         writer.block('if !first {', () => {
-          writer.line('Rectangle().fill(itemBorderColor).frame(height: itemBorderTopWidth)');
+          writer.line('Rectangle().fill(itemBorderColor).frame(height: itemBorderTopWidth).accessibilityHidden(true)');
         });
         writer.block('HStack(alignment: .center, spacing: itemGap) {', () => {
           writer.block('if inherited.readOnly {', () => {
@@ -6791,7 +6852,15 @@ function emitChecklist(ir, version) {
             });
           }, '} else {');
           writer.indent(() => {
-            writer.line('mainContent');
+            writer.block('Button(action: { onCheckedChange?(!checked) }) {', () => {
+              writer.line('mainContent');
+            });
+            writer.line('.buttonStyle(.plain)');
+            writer.line('.disabled(disabled)');
+            writer.line('.werewolfRowHitArea()');
+            writer.line('.accessibilityElement(children: .combine)');
+            writer.line('.accessibilityValue(Text(checked ? strings.checked : strings.unchecked))');
+            writer.line('.werewolfToggleTrait()');
           });
           writer.line('}');
           writer.line('Spacer(minLength: 0)');
@@ -6799,7 +6868,8 @@ function emitChecklist(ir, version) {
             writer.line('action');
           });
         });
-        writer.line('.padding(.vertical, itemPaddingBlock)');
+        writer.line('.padding(.top, first ? 0 : itemPaddingBlock)');
+        writer.line('.padding(.bottom, last ? 0 : itemPaddingBlock)');
       });
     });
     writer.blank();
@@ -6808,10 +6878,10 @@ function emitChecklist(ir, version) {
         writer.block('if inherited.readOnly {', () => {
           writer.block('Group {', () => {
             writer.block('if checked {', () => {
-              writer.line('werewolfIcons.check.foregroundStyle(iconColor)');
+              writer.line('werewolfIcons.circleCheckFilled.resizable().scaledToFit().werewolfIconMdFrame().foregroundStyle(iconColor)');
             }, '} else {');
             writer.indent(() => {
-              writer.line('werewolfIcons.circleDashed.foregroundStyle(iconColor)');
+              writer.line('werewolfIcons.circleDashed.resizable().scaledToFit().werewolfIconMdFrame().foregroundStyle(iconColor)');
             });
             writer.line('}');
           });
@@ -6821,14 +6891,18 @@ function emitChecklist(ir, version) {
           writer.line('WerewolfCheckbox(checked: checked, onCheckedChange: { onCheckedChange?($0) })');
           writer.indent(() => {
             writer.line('.disabled(disabled)');
+            writer.line('.allowsHitTesting(false)');
+            writer.line('.accessibilityHidden(true)');
+            writer.line('.werewolfCompactCheckbox()');
           });
         });
         writer.line('}');
-        writer.block('VStack(alignment: .leading, spacing: 0) {', () => {
+        writer.block('WerewolfTightVStack(compact: true) {', () => {
           writer.line('label');
           writer.indent(() => {
             writer.line('.werewolfFont(.sans, size: labelFontSize, weight: WerewolfFonts.weight(forToken: labelFontWeight))');
             writer.line('.foregroundStyle(labelColor)');
+            writer.line('.fixedSize(horizontal: false, vertical: true)');
             writer.line('.animation(motion.animation(labelTransitionTimingFunction, duration: labelTransitionDuration), value: checked)');
           });
           writer.block('if !itemDescription.isEmpty {', () => {
@@ -6836,6 +6910,7 @@ function emitChecklist(ir, version) {
             writer.indent(() => {
               writer.line('.werewolfFont(.sans, size: itemDescriptionFontSize, weight: .regular)');
               writer.line('.foregroundStyle(itemDescriptionColor)');
+              writer.line('.fixedSize(horizontal: false, vertical: true)');
             });
           });
         });
@@ -6843,6 +6918,7 @@ function emitChecklist(ir, version) {
     });
   });
   writer.blank();
+  emitHelpers(writer, writer.toString());
   return { path: 'WerewolfChecklist.swift', content: writer.toString() };
 }
 
@@ -6884,7 +6960,7 @@ function emitChart(ir, version) {
     writer.line('private let formatX: ((Double) -> String)?');
     writer.line('private let domain: WerewolfChartSpan?');
     writer.line('private let axes: Bool');
-    writer.line('private let grid: Bool');
+    writer.line('private let grid: Bool?');
     writer.line('private let stack: WerewolfChartStack');
     writer.line('private let orientation: WerewolfChartOrientation');
     writer.line('private let layout: WerewolfChartLayout');
@@ -6911,7 +6987,7 @@ function emitChart(ir, version) {
       writer.line('formatX: ((Double) -> String)? = nil,');
       writer.line('domain: WerewolfChartSpan? = nil,');
       writer.line('axes: Bool = true,');
-      writer.line('grid: Bool = true,');
+      writer.line('grid: Bool? = nil,');
       writer.line('stack: WerewolfChartStack = .none,');
       writer.line('orientation: WerewolfChartOrientation = .vertical,');
       writer.line('layout: WerewolfChartLayout = .grouped');
@@ -6929,6 +7005,7 @@ function emitChart(ir, version) {
     writer.line('private var hiddenSet: Set<String> { Set(currentHidden) }');
     writer.line('private var resolvedHeight: CGFloat { height ?? CGFloat(WerewolfChartModel.defaultHeight(type)) }');
     writer.line('private var resolvedInteractive: Bool { interactive ?? (type != .sparkline) }');
+    writer.line('private var resolvedGrid: Bool { grid ?? axes }');
     writer.block('private var resolvedLegend: Bool {', () => {
       writer.line('if let legend { return legend }');
       writer.line('if type == .sparkline { return false }');
@@ -6985,13 +7062,14 @@ function emitChart(ir, version) {
                 writer.line('.foregroundStyle(s.readoutLabelColor)');
                 writer.line('.lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)');
               });
-              writer.block('HStack(spacing: s.legendGap) {', () => {
+              writer.block('WerewolfFlowLayout(spacing: s.legendGap, verticalSpacing: s.legendItemGap) {', () => {
                 writer.block('ForEach(readout.entries, id: \\.id) { entry in', () => {
                   writer.line('Text("\\(entry.label): \\(entry.value)")');
                   writer.indent(() => {
-                    writer.line('.werewolfFont(.sans, size: s.readoutValueFontSize, weight: .medium)');
+                    writer.line('.werewolfFont(.mono, size: s.readoutValueFontSize, weight: .medium)');
                     writer.line('.monospacedDigit()');
                     writer.line('.foregroundStyle(s.readoutValueColor)');
+                    writer.line('.fixedSize(horizontal: false, vertical: true)');
                   });
                 });
               });
@@ -7004,7 +7082,7 @@ function emitChart(ir, version) {
               });
               writer.line('Text(" ")');
               writer.indent(() => {
-                writer.line('.werewolfFont(.sans, size: s.readoutValueFontSize, weight: .medium)');
+                writer.line('.werewolfFont(.mono, size: s.readoutValueFontSize, weight: .medium)');
                 writer.line('.accessibilityHidden(true)');
               });
             });
@@ -7013,11 +7091,14 @@ function emitChart(ir, version) {
           writer.line('.animation(motion.animation(s.readoutEasing, duration: s.readoutDuration), value: inspected)');
         });
         writer.block('Group {', () => {
-          writer.block('if let message = WerewolfChartModel.emptyMessage(state, labels: resolvedLabels) {', () => {
-            writer.line('Text(message).werewolfFont(.sans, size: s.rootFontSize, weight: .regular).foregroundStyle(s.plotAxisColor).frame(maxWidth: .infinity, minHeight: resolvedHeight)');
+          writer.block('if case let .invalid(detail) = state {', () => {
+            writer.line('Text("\\(resolvedLabels.invalid): \\(detail)").werewolfFont(.sans, size: s.rootFontSize, weight: .regular).foregroundStyle(s.invalidColor).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, minHeight: resolvedHeight)');
+          });
+          writer.block('else if let message = WerewolfChartModel.emptyMessage(state, labels: resolvedLabels) {', () => {
+            writer.line('Text(message).werewolfFont(.sans, size: s.rootFontSize, weight: .regular).foregroundStyle(s.plotAxisColor).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, minHeight: resolvedHeight)');
           });
           writer.block('else {', () => {
-            writer.line('WerewolfChartPlotView(type: type, label: label, data: data, hidden: hiddenSet, height: resolvedHeight, interactive: resolvedInteractive, haptics: haptics, pending: pending, locale: locale, labels: resolvedLabels, formatValue: formatValue, xScale: xScale, formatX: formatX, domain: domain, axes: axes, grid: grid, stack: stack, orientation: orientation, layout: layout, style: s, inspected: $inspected)');
+            writer.line('WerewolfChartPlotView(type: type, label: label, data: data, hidden: hiddenSet, height: resolvedHeight, interactive: resolvedInteractive, haptics: haptics, pending: pending, locale: locale, labels: resolvedLabels, formatValue: formatValue, xScale: xScale, formatX: formatX, domain: domain, axes: axes, grid: resolvedGrid, stack: stack, orientation: orientation, layout: layout, style: s, inspected: $inspected)');
           });
         });
         writer.line('.opacity(pending ? s.plotPendingOpacity : 1)');
@@ -7040,17 +7121,17 @@ function emitChart(ir, version) {
               });
             });
           });
-          writer.block('if case let .parts(items) = data {', () => {
-            writer.line('let coloredCount = items.filter { $0.role != .other }.count');
-            writer.line('let distinguish = coloredCount > WerewolfChartModel.patternThreshold || differentiateWithoutColor');
-            writer.line('let shares = WerewolfChartGeometry.normalizedShares(items.map { $0.value })');
-            writer.block('VStack(alignment: .leading, spacing: s.legendGap) {', () => {
-              writer.block('ForEach(Array(items.enumerated()), id: \\.element.id) { index, item in', () => {
-                writer.line('let pIndex = item.role == .other ? -1 : items.prefix(index).filter { $0.role != .other }.count');
-                writer.line('let valueStr = WerewolfChartFormatting.formatNumber(item.value, id: item.id, formatValue: formatValue, locale: locale)');
-                writer.line('let shareStr = WerewolfChartFormatting.formatPercent((shares[index] ?? 0) / 100.0, locale: locale)');
-                writer.line('WerewolfChartLegendItem(type: type, label: item.label, valueText: valueStr, shareText: shareStr, paletteIndex: max(0, pIndex), distinguish: distinguish, isOther: item.role == .other, style: s)');
-              });
+        });
+        writer.block('if case let .parts(items) = data {', () => {
+          writer.line('let coloredCount = items.filter { $0.role != .other }.count');
+          writer.line('let distinguish = coloredCount > WerewolfChartModel.patternThreshold || differentiateWithoutColor');
+          writer.line('let shares = WerewolfChartGeometry.normalizedShares(items.map { $0.value })');
+          writer.block('VStack(alignment: .leading, spacing: s.legendGap) {', () => {
+            writer.block('ForEach(Array(items.enumerated()), id: \\.element.id) { index, item in', () => {
+              writer.line('let pIndex = item.role == .other ? -1 : items.prefix(index).filter { $0.role != .other }.count');
+              writer.line('let valueStr = WerewolfChartFormatting.formatNumber(item.value, id: item.id, formatValue: formatValue, locale: locale)');
+              writer.line('let shareStr = WerewolfChartFormatting.formatPercent((shares[index] ?? 0) / 100.0, locale: locale)');
+              writer.line('WerewolfChartLegendItem(type: type, label: item.label, valueText: valueStr, shareText: shareStr, paletteIndex: max(0, pIndex), distinguish: distinguish, isOther: item.role == .other, style: s)');
             });
           });
         });

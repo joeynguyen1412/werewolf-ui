@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -38,6 +37,7 @@ import dev.werewolfui.runtime.LocalWerewolfStrings
 import dev.werewolfui.runtime.LocalWerewolfTextStyle
 import dev.werewolfui.runtime.WerewolfFontRole
 import dev.werewolfui.runtime.werewolfFontWeight
+import dev.werewolfui.runtime.werewolfIconMdSize
 
 enum class WerewolfTimelineSize {
     Sm,
@@ -282,6 +282,15 @@ fun WerewolfTimelineItem(
         // werewolf:size=lg
         WerewolfTimelineSize.Lg -> t.fontSizeMd
     }
+    // werewolf:property=content.padding-top
+    val contentPaddingTop: Dp = when (size) {
+        // werewolf:size=sm
+        WerewolfTimelineSize.Sm -> t.spacingXs
+        // werewolf:size=md
+        WerewolfTimelineSize.Md -> t.spacingSm
+        // werewolf:size=lg
+        WerewolfTimelineSize.Lg -> t.spacingMd
+    }
     val markerIconShape = CircleShape
     val dotShape = CircleShape
     Row(
@@ -291,14 +300,14 @@ fun WerewolfTimelineItem(
             .semantics(mergeDescendants = true) {
                 if (statusWord.isNotEmpty()) stateDescription = statusWord
             },
-        horizontalArrangement = Arrangement.spacedBy(itemGap, Alignment.CenterHorizontally),
+        horizontalArrangement = Arrangement.spacedBy(itemGap, Alignment.Start),
         verticalAlignment = Alignment.Top,
     ) {
         Column(
             modifier = Modifier
                 .padding(bottom = if (last) 0.dp else railPaddingBottom)
                 .clearAndSetSemantics {},
-            verticalArrangement = Arrangement.spacedBy(railGap, Alignment.CenterVertically),
+            verticalArrangement = Arrangement.spacedBy(railGap, Alignment.Top),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Box(
@@ -324,7 +333,13 @@ fun WerewolfTimelineItem(
                             ) {
                                 CompositionLocalProvider(LocalWerewolfContentColor provides markerIconColor) {
                                     if (icon != null) {
-                                        icon?.invoke()
+                                        Box(
+                                            modifier = Modifier
+                                                .werewolfIconMdSize(),
+                                            contentAlignment = Alignment.Center,
+                                        ) {
+                                            icon?.invoke()
+                                        }
                                     }
                                 }
                             }
@@ -354,21 +369,25 @@ fun WerewolfTimelineItem(
         }
         Column(
             modifier = Modifier
-                .padding(bottom = if (last) 0.dp else bodyPaddingBottom),
+                .padding(bottom = if (last) 0.dp else bodyPaddingBottom)
+                .weight(1f),
             verticalArrangement = Arrangement.Top,
             horizontalAlignment = Alignment.Start,
         ) {
             Row(
                 modifier = Modifier
-                    .heightIn(min = headerMinHeight),
-                horizontalArrangement = Arrangement.spacedBy(headerGap, Alignment.CenterHorizontally),
+                    .heightIn(min = headerMinHeight)
+                    .fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(headerGap, Alignment.Start),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                CompositionLocalProvider(
-                    LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = titleColor, fontSize = titleFontSize, fontWeight = werewolfFontWeight(titleFontWeight)),
-                    LocalWerewolfContentColor provides titleColor,
-                ) {
-                    title()
+                Box(Modifier.weight(1f)) {
+                    CompositionLocalProvider(
+                        LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = titleColor, fontSize = titleFontSize, fontWeight = werewolfFontWeight(titleFontWeight)),
+                        LocalWerewolfContentColor provides titleColor,
+                    ) {
+                        title()
+                    }
                 }
                 if (time != null) {
                     CompositionLocalProvider(

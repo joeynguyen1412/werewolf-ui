@@ -16,11 +16,11 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.role
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfFonts
+import dev.werewolfui.runtime.LocalWerewolfTextStyle
 import dev.werewolfui.runtime.WerewolfCluster
 import dev.werewolfui.runtime.WerewolfFontRole
 import dev.werewolfui.runtime.werewolfClusterMoreText
@@ -96,6 +96,7 @@ fun WerewolfGroupAvatar(
         rootSize = rootWidth,
         ringWidth = t.spacing2xs,
         ringColor = t.colorBackgroundPage,
+        showText = size != WerewolfGroupAvatarSize.Sm,
         modifier = clusterModifier,
         tile = tile,
         more = { rest ->
@@ -107,7 +108,8 @@ fun WerewolfGroupAvatar(
             ) {
                 BasicText(
                     text = werewolfClusterMoreText(rest, showText = size != WerewolfGroupAvatarSize.Sm, showPlus = size == WerewolfGroupAvatarSize.Lg),
-                    style = TextStyle(
+                    maxLines = 1,
+                    style = LocalWerewolfTextStyle.current.copy(
                         fontFeatureSettings = "tnum",
                         color = moreColor,
                         fontFamily = LocalWerewolfFonts.current.resolve(

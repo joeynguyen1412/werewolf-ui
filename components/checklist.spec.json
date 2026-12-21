@@ -345,7 +345,7 @@
                 {
                   "part": "icon",
                   "kind": "icon",
-                  "glyph": "check",
+                  "glyph": "circle-check-filled",
                   "when": "checked"
                 }
               ]
@@ -420,6 +420,10 @@
       "ios": "stable",
       "android": "stable"
     },
+    "requires": [
+      "checkbox",
+      "progress"
+    ],
     "deferred": {
       "props": [
         "items",

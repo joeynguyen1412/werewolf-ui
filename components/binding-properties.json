@@ -16,7 +16,7 @@
   "color": { "role": "foreground" },
   "column-gap": { "role": "gap" },
   "fill": { "role": "foreground" },
-  "filter-blur": { "role": "blur", "native": "skip" },
+  "filter-blur": { "role": "blur" },
   "font-family": { "role": "type" },
   "font-size": { "role": "type" },
   "font-weight": { "role": "type" },

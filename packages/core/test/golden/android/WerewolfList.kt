@@ -6,7 +6,6 @@ import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -99,13 +98,6 @@ fun WerewolfList(
         // werewolf:variant=cards
         WerewolfListVariant.Cards -> null
     }
-    // werewolf:property=root.border-color
-    val rootBorderColor: Color? = when (variant) {
-        // werewolf:variant=grouped
-        WerewolfListVariant.Grouped -> t.colorBorder
-        // werewolf:variant=cards
-        WerewolfListVariant.Cards -> null
-    }
     // werewolf:property=root.border-radius
     val rootBorderRadius: Dp? = when (variant) {
         // werewolf:variant=grouped
@@ -117,6 +109,13 @@ fun WerewolfList(
     val rootBorderWidth: Dp? = when (variant) {
         // werewolf:variant=grouped
         WerewolfListVariant.Grouped -> t.borderWidth
+        // werewolf:variant=cards
+        WerewolfListVariant.Cards -> null
+    }
+    // werewolf:property=root.box-shadow
+    val rootBoxShadow: List<WerewolfShadowLayer>? = when (variant) {
+        // werewolf:variant=grouped
+        WerewolfListVariant.Grouped -> t.shadowPanel
         // werewolf:variant=cards
         WerewolfListVariant.Cards -> null
     }
@@ -140,15 +139,17 @@ fun WerewolfList(
         ) {
             Column(
                 modifier = modifier
+                    .fillMaxWidth()
                     .werewolfListClosesOnScroll()
                     .semantics {
                         collectionInfo = CollectionInfo(rowCount = -1, columnCount = 1)
                         contentDescription = label
                     }
+                    .werewolfShadow(rootBoxShadow, rootShape)
                     .background(rootBackgroundColor ?: Color.Transparent, rootShape)
-                    .clip(rootShape)
-                    .then(if (rootBorderWidth != null) Modifier.border(rootBorderWidth, rootBorderColor ?: Color.Transparent, rootShape) else Modifier),
-                verticalArrangement = Arrangement.spacedBy((rootGap ?: 0.dp), Alignment.CenterVertically),
+                    .werewolfInsetShadow(rootBoxShadow, rootShape, (rootBorderWidth ?: 0.dp))
+                    .clip(rootShape),
+                verticalArrangement = Arrangement.spacedBy((rootGap ?: 0.dp), Alignment.Top),
                 horizontalAlignment = Alignment.Start,
             ) {
                 content()
@@ -200,14 +201,14 @@ fun WerewolfListItem(
                 role = Role.Button,
                 onClick = { rowPress(onClick) },
             )
-            .semantics { this.selected = selected }
+            .semantics { if (selected) this.selected = true }
     } else {
-        Modifier.semantics(mergeDescendants = true) { this.selected = selected }
+        Modifier.semantics(mergeDescendants = true) { if (selected) this.selected = true }
     }
     val markedLeading: (@Composable () -> Unit)? = if (selectionMode) {
         {
             Row(horizontalArrangement = Arrangement.spacedBy(t.spacingMd), verticalAlignment = Alignment.CenterVertically) {
-                WerewolfCheckbox(checked = selected, onCheckedChange = { }, modifier = Modifier.clearAndSetSemantics { })
+                WerewolfCheckbox(checked = selected, onCheckedChange = { }, enabled = enabled, modifier = Modifier.clearAndSetSemantics { })
                 leading?.invoke()
             }
         }
@@ -252,20 +253,6 @@ fun WerewolfListItem(
             t.colorBackgroundSurface
         }
     }
-    // werewolf:property=listItem.border-color
-    val listItemBorderColor: Color? = when (variant) {
-        // werewolf:variant=grouped
-        WerewolfListVariant.Grouped -> null
-        // werewolf:variant=cards
-        WerewolfListVariant.Cards -> run {
-            // werewolf:state=selected
-            if (selected) {
-                return@run null
-            }
-            // werewolf:state=default
-            t.colorBorder
-        }
-    }
     // werewolf:property=listItem.border-radius
     val listItemBorderRadius: Dp? = when (variant) {
         // werewolf:variant=grouped
@@ -281,13 +268,25 @@ fun WerewolfListItem(
         WerewolfListVariant.Cards -> t.borderWidth
     }
     // werewolf:property=listItem.box-shadow
-    val listItemBoxShadow: List<WerewolfShadowLayer>? = run {
-        // werewolf:state=selected
-        if (selected) {
-            return@run t.shadowSeat
+    val listItemBoxShadow: List<WerewolfShadowLayer>? = when (variant) {
+        // werewolf:variant=grouped
+        WerewolfListVariant.Grouped -> run {
+            // werewolf:state=selected
+            if (selected) {
+                return@run t.shadowSeat
+            }
+            // werewolf:state=default
+            null
         }
-        // werewolf:state=default
-        null
+        // werewolf:variant=cards
+        WerewolfListVariant.Cards -> run {
+            // werewolf:state=selected
+            if (selected) {
+                return@run t.shadowSeat
+            }
+            // werewolf:state=default
+            t.shadowPanel
+        }
     }
     // werewolf:property=listItem.gap
     val listItemGap = t.spacingMd
@@ -441,6 +440,7 @@ fun WerewolfListItem(
         WerewolfSwipeRow(
             leading = if (selectionMode) emptyList() else leadingActions,
             trailing = if (selectionMode) emptyList() else trailingActions,
+            enabled = enabled,
         ) { swipe ->
             Column(
                 modifier = modifier.then(swipe)
@@ -463,7 +463,6 @@ fun WerewolfListItem(
                         .werewolfShadow(listItemBoxShadow, listItemShape)
                         .werewolfSeatBackground(animatedListItemBackgroundColor, listItemBackgroundColor == t.colorBackgroundSeatTop, t, listItemShape)
                         .werewolfInsetShadow(listItemBoxShadow, listItemShape, (listItemBorderWidth ?: 0.dp))
-                        .then(if (listItemBorderWidth != null) Modifier.border(listItemBorderWidth, listItemBorderColor ?: Color.Transparent, listItemShape) else Modifier)
                         .werewolfOverlay(listItemOverlay ?: Color.Transparent, listItemShape, listItemOverlay != null)
                         .werewolfFocusRing(
                             listItemOutlineColor != null,
@@ -473,7 +472,7 @@ fun WerewolfListItem(
                         .padding(start = listItemPaddingInline, end = listItemPaddingInline)
                         .padding(top = listItemPaddingBlock, bottom = listItemPaddingBlock)
                         .fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(listItemGap, Alignment.CenterHorizontally),
+                    horizontalArrangement = Arrangement.spacedBy(listItemGap, Alignment.Start),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (markedLeading != null) {

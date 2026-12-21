@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -21,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.RectangleShape
@@ -146,6 +146,8 @@ fun WerewolfCodeBlock(
     }
     // werewolf:property=name.color
     val nameColor = t.colorTextPrimary
+    // werewolf:property=name.font-family
+    val nameFontFamily = t.fontFamilyMono
     // werewolf:property=name.font-size
     val nameFontSize = t.fontSizeXs
     // werewolf:property=name.font-weight
@@ -205,6 +207,7 @@ fun WerewolfCodeBlock(
         modifier = modifier
             .fillMaxWidth()
             .background(rootBackgroundColor ?: Color.Transparent, rootShape)
+            .clip(rootShape)
             .then(if (rootBorderWidth != null) Modifier.border(rootBorderWidth, rootBorderColor ?: Color.Transparent, rootShape) else Modifier),
     ) {
         if (hasHeader) {
@@ -213,45 +216,50 @@ fun WerewolfCodeBlock(
                     .fillMaxWidth()
                     .padding(
                         start = linePaddingInline,
-                        end = if (showCopyButton) t.spacingXs else linePaddingInline,
+                        end = if (showCopyButton) (if (size == WerewolfCodeBlockSize.Lg) t.spacingSm else t.spacingXs) else linePaddingInline,
                         top = headerPaddingBlock,
                         bottom = headerPaddingBlock,
                     ),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(headerGap),
             ) {
-                if (filename.isNotEmpty()) {
-                    BasicText(
-                        text = filename,
-                        modifier = Modifier.weight(1f, fill = false),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        style = TextStyle(
-                            color = nameColor,
-                            fontFamily = fonts.resolve(WerewolfFontRole.Mono),
-                            fontSize = nameFontSize,
-                            fontWeight = werewolfFontWeight(nameFontWeight),
-                        ),
-                    )
+                Row(
+                    modifier = Modifier.weight(1f),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(headerGap),
+                ) {
+                    if (filename.isNotEmpty()) {
+                        BasicText(
+                            text = filename,
+                            modifier = Modifier.weight(1f, fill = false),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            style = TextStyle(
+                                color = nameColor,
+                                fontFamily = fonts.resolve(WerewolfFontRole.Mono),
+                                fontSize = nameFontSize,
+                                fontWeight = werewolfFontWeight(nameFontWeight),
+                            ),
+                        )
+                    }
+                    if (language.isNotEmpty()) {
+                        BasicText(
+                            text = language,
+                            maxLines = 1,
+                            style = TextStyle(
+                                color = labelColor,
+                                fontFamily = fonts.resolve(WerewolfFontRole.Sans),
+                                fontSize = labelFontSize,
+                            ),
+                        )
+                    }
                 }
-                if (language.isNotEmpty()) {
-                    BasicText(
-                        text = language,
-                        maxLines = 1,
-                        style = TextStyle(
-                            color = labelColor,
-                            fontFamily = fonts.resolve(WerewolfFontRole.Sans),
-                            fontSize = labelFontSize,
-                        ),
-                    )
-                }
-                Spacer(modifier = Modifier.weight(1f))
                 if (showCopyButton) {
                     Box(
                         modifier = Modifier
-                            .werewolfHitArea()
                             .semantics { contentDescription = copyLabel }
-                            .clickable(role = Role.Button, onClick = onCopy),
+                            .clickable(role = Role.Button, onClick = onCopy)
+                            .werewolfHitArea(),
                         contentAlignment = Alignment.Center,
                     ) {
                         Image(
@@ -279,7 +287,7 @@ fun WerewolfCodeBlock(
                 Column(
                     modifier = Modifier
                         .padding(vertical = contentPaddingBlock)
-                        .padding(end = if (!hasHeader && showCopyButton) t.sizeIconMd + t.spacingSm + t.spacingSm else t.spacing2xs * 0),
+                        .padding(end = if (!hasHeader && showCopyButton) t.sizeIconMd + t.spacingLg + t.spacingLg else 0.dp),
                 ) {
                     lines.forEachIndexed { index, lineText ->
                         Row(
@@ -335,9 +343,9 @@ fun WerewolfCodeBlock(
                 ) {
                     Box(
                         modifier = Modifier
-                            .werewolfHitArea()
                             .semantics { contentDescription = copyLabel }
-                            .clickable(role = Role.Button, onClick = onCopy),
+                            .clickable(role = Role.Button, onClick = onCopy)
+                            .werewolfHitArea(),
                         contentAlignment = Alignment.Center,
                     ) {
                         Image(

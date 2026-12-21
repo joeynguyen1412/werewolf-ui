@@ -15,6 +15,12 @@ private struct WerewolfPendingModifier: ViewModifier {
             .opacity(pending ? theme.opacityPending : 1)
             .animation(motion.animation(theme.easeStandard, duration: theme.durationMedium), value: pending)
             .accessibilityValue(pending ? label : "")
+            .onAppear {
+                guard pending else { return }
+                #if canImport(UIKit)
+                UIAccessibility.post(notification: .announcement, argument: label)
+                #endif
+            }
             .onChange(of: pending) { now in
                 guard now else { return }
                 #if canImport(UIKit)
@@ -36,7 +42,10 @@ private struct WerewolfBarArrivalModifier: ViewModifier {
     let shown: Bool
 
     func body(content: Content) -> some View {
-        content.animation(motion.animation(theme.easeEnter, duration: theme.durationMedium), value: shown)
+        let anim = shown
+            ? motion.animation(theme.easeEnter, duration: theme.durationMedium)
+            : motion.exitAnimation(duration: theme.durationMedium, theme: theme)
+        return content.animation(anim, value: shown)
     }
 }
 

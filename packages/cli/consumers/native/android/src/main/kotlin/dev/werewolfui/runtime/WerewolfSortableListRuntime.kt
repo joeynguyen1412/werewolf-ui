@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -37,9 +36,14 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.CollectionInfo
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.collectionInfo
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
@@ -147,7 +151,7 @@ internal fun WerewolfSortableListControl(
     val latestValue by rememberUpdatedState(value)
     val latestOnValueChange by rememberUpdatedState(onValueChange)
 
-    val shape = RoundedCornerShape(t.radiusContainer)
+    val shape = werewolfCornerShape(t.radiusContainer)
     val minHeight = if (size == WerewolfSortableListStyleSize.Sm) t.sizeElementMd else t.sizeElementXl
     val rowGap = if (size == WerewolfSortableListStyleSize.Sm) t.spacingXs else t.spacingSm
     val horizontalPadding = if (size == WerewolfSortableListStyleSize.Sm) t.spacingSm else t.spacingMd
@@ -155,6 +159,7 @@ internal fun WerewolfSortableListControl(
 
     Column(
         modifier = modifier.semantics {
+            collectionInfo = CollectionInfo(rowCount = orderedItems.size, columnCount = 1)
             if (label.isNotEmpty()) contentDescription = label
         },
         verticalArrangement = Arrangement.spacedBy(t.spacingXs),
@@ -284,6 +289,8 @@ internal fun WerewolfSortableListControl(
                                 )
                             }
                             .semantics {
+                                role = Role.Button
+                                if (itemDisabled) disabled()
                                 contentDescription = strings.moveItem.replace("{label}", item.label)
                                 stateDescription = strings.positionOf
                                     .replace("{index}", (index + 1).toString())

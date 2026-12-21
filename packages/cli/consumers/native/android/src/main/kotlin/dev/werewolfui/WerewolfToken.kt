@@ -21,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import dev.werewolfui.runtime.LocalWerewolf
@@ -28,6 +29,7 @@ import dev.werewolfui.runtime.LocalWerewolfContentColor
 import dev.werewolfui.runtime.LocalWerewolfFonts
 import dev.werewolfui.runtime.LocalWerewolfTextStyle
 import dev.werewolfui.runtime.WerewolfFontRole
+import dev.werewolfui.runtime.WerewolfTokenAvatarSlot
 import dev.werewolfui.runtime.werewolfVerticalControlPadding
 import dev.werewolfui.tokens.WerewolfEasing
 
@@ -227,7 +229,8 @@ fun WerewolfToken(
                 Box(
                     modifier = Modifier
                         .width(iconWidth)
-                        .height(iconHeight),
+                        .height(iconHeight)
+                        .clearAndSetSemantics {},
                     contentAlignment = Alignment.Center,
                 ) {
                     CompositionLocalProvider(LocalWerewolfContentColor provides iconColor) {
@@ -236,7 +239,9 @@ fun WerewolfToken(
                 }
             }
             if (avatar != null) {
-                avatar?.invoke()
+                WerewolfTokenAvatarSlot {
+                    avatar()
+                }
             }
             label()
         }

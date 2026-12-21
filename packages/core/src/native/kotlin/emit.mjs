@@ -98,6 +98,7 @@ const TYPES = {
   'border-bottom-width': 'Dp',
   'border-width': 'Dp',
   color: 'Color',
+  'filter-blur': 'Dp',
   'font-family': 'String',
   'font-size': 'TextUnit',
   'font-weight': 'Float',
@@ -1735,20 +1736,26 @@ function recordsLines(model, use) {
     'androidx.compose.foundation.layout.Box',
     'androidx.compose.foundation.layout.Column',
     'androidx.compose.foundation.layout.ColumnScope',
-    'androidx.compose.foundation.layout.Row',
+    'androidx.compose.foundation.layout.ExperimentalLayoutApi',
+    'androidx.compose.foundation.layout.FlowRow',
     'androidx.compose.foundation.layout.RowScope',
     'androidx.compose.foundation.layout.WindowInsets',
     'androidx.compose.foundation.layout.fillMaxSize',
     'androidx.compose.foundation.layout.fillMaxWidth',
     'androidx.compose.foundation.layout.navigationBars',
     'androidx.compose.foundation.layout.padding',
-    'androidx.compose.foundation.layout.windowInsetsPadding',
     'androidx.compose.foundation.rememberScrollState',
     'androidx.compose.foundation.verticalScroll',
+    'androidx.compose.runtime.CompositionLocalProvider',
+    'androidx.compose.ui.text.style.TextAlign',
     'dev.werewolfui.runtime.LocalWerewolf',
     'dev.werewolfui.runtime.LocalWerewolfBottomInset',
+    'dev.werewolfui.runtime.LocalWerewolfContentColor',
+    'dev.werewolfui.runtime.LocalWerewolfFonts',
     'dev.werewolfui.runtime.LocalWerewolfStrings',
+    'dev.werewolfui.runtime.LocalWerewolfTextStyle',
     'dev.werewolfui.runtime.WerewolfBarArrival',
+    'dev.werewolfui.runtime.WerewolfFontRole',
     'dev.werewolfui.runtime.werewolfPending',
   ]) use(name);
   const params = [
@@ -1772,12 +1779,28 @@ function recordsLines(model, use) {
     parts.forEach((line, index) => out.push(`${indent(level + 1)}${line}${index === parts.length - 1 ? ',' : ''}`));
     return out;
   };
-  const lines = ['val t = LocalWerewolf.current', 'val bottomInset = LocalWerewolfBottomInset.current', 'val density = LocalDensity.current'];
+  const lines = [
+    'val t = LocalWerewolf.current',
+    'val fonts = LocalWerewolfFonts.current',
+    'val bottomInset = LocalWerewolfBottomInset.current',
+    'val density = LocalDensity.current',
+    'val navBarBottom = with(density) { WindowInsets.navigationBars.getBottom(this).toDp() }',
+    'val effectiveBottomInset = if (bottomInset > 0.dp) bottomInset else navBarBottom',
+  ];
   for (const group of model.groups) lines.push(...propertyLines(model, group, use));
   lines.push(...shapeLines(model, use));
   lines.push('var barHeight by remember { mutableStateOf(0.dp) }');
   lines.push(`val showsBar = ${records.selecting} && ${barSlot} != null`);
   const provided = providedColor(model);
+  const rootStyleFields = ['fontFamily = fonts.resolve(WerewolfFontRole.Sans)'];
+  if (has(model, 'root', 'font-size')) rootStyleFields.push(`fontSize = ${value('root', 'font-size')}`);
+  lines.push(`val rootTextStyle = LocalWerewolfTextStyle.current.copy(${rootStyleFields.join(', ')})`);
+  const emptyProviders = [];
+  if (has(model, empty, 'color')) emptyProviders.push(`LocalWerewolfContentColor provides ${parenthesizeElvis(value(empty, 'color'))}`);
+  const emptyStyleFields = ['textAlign = TextAlign.Center'];
+  if (has(model, empty, 'color')) emptyStyleFields.push(`color = ${parenthesizeElvis(value(empty, 'color'))}`);
+  if (has(model, empty, 'font-size')) emptyStyleFields.push(`fontSize = ${value(empty, 'font-size')}`);
+  emptyProviders.push(`LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(${emptyStyleFields.join(', ')})`);
   const inner = [];
   inner.push('Box(');
   inner.push(`${indent(1)}modifier = modifier.semantics { contentDescription = ${records.label} },`);
@@ -1786,7 +1809,7 @@ function recordsLines(model, use) {
   inner.push(`${indent(2)}modifier = Modifier`);
   inner.push(`${indent(3)}.fillMaxSize()`);
   inner.push(`${indent(3)}.verticalScroll(rememberScrollState())`);
-  inner.push(`${indent(3)}.padding(bottom = if (showsBar) barHeight + bottomInset + ${gapExpr} + ${gapExpr} else 0.dp)`);
+  inner.push(`${indent(3)}.padding(bottom = if (showsBar) barHeight + effectiveBottomInset + ${gapExpr} + ${gapExpr} else 0.dp)`);
   inner.push(`${indent(3)}.werewolfPending(${records.pending}, ${records.pendingLabel}),`);
   inner.push(`${indent(1)}) {`);
   inner.push(`${indent(2)}if (${records.empty}) {`);
@@ -1794,37 +1817,41 @@ function recordsLines(model, use) {
   inner.push(...withChain(4, ['.fillMaxWidth()'], empty));
   inner.push(`${indent(4)}contentAlignment = Alignment.Center,`);
   inner.push(`${indent(3)}) {`);
-  inner.push(`${indent(4)}${emptySlot}()`);
+  inner.push(`${indent(4)}CompositionLocalProvider(`);
+  for (const entry of emptyProviders) inner.push(`${indent(5)}${entry},`);
+  inner.push(`${indent(4)}) {`);
+  inner.push(`${indent(5)}${emptySlot}()`);
+  inner.push(`${indent(4)}}`);
   inner.push(`${indent(3)}}`);
   inner.push(`${indent(2)}} else {`);
   inner.push(`${indent(3)}${bodySlot}()`);
   inner.push(`${indent(2)}}`);
   inner.push(`${indent(1)}}`);
   inner.push(`${indent(1)}WerewolfBarArrival(shown = showsBar, modifier = Modifier.align(Alignment.BottomCenter)) {`);
-  inner.push(`${indent(2)}Row(`);
+  inner.push(`${indent(2)}FlowRow(`);
   inner.push(...withChain(3, [
     '.fillMaxWidth()',
-    '.windowInsetsPadding(WindowInsets.navigationBars)',
     `.padding(horizontal = ${gapExpr})`,
-    `.padding(bottom = bottomInset + ${gapExpr})`,
+    `.padding(bottom = effectiveBottomInset + ${gapExpr})`,
     '.onSizeChanged { barHeight = with(density) { it.height.toDp() } }',
   ], bar));
   inner.push(`${indent(3)}horizontalArrangement = Arrangement.spacedBy(${gap}),`);
-  inner.push(`${indent(3)}verticalAlignment = Alignment.CenterVertically,`);
+  inner.push(`${indent(3)}verticalArrangement = Arrangement.spacedBy(${gap}),`);
+  inner.push(`${indent(3)}itemVerticalAlignment = Alignment.CenterVertically,`);
   inner.push(`${indent(2)}) {`);
   inner.push(`${indent(3)}${barSlot}?.invoke(this)`);
   inner.push(`${indent(2)}}`);
   inner.push(`${indent(1)}}`);
   inner.push('}');
-  if (provided) {
-    use('androidx.compose.runtime.CompositionLocalProvider');
-    use('dev.werewolfui.runtime.LocalWerewolfContentColor');
-    lines.push(`CompositionLocalProvider(LocalWerewolfContentColor provides ${parenthesizeElvis(value(provided.part, 'color'))}) {`);
-    for (const line of inner) lines.push(`${indent(1)}${line}`);
-    lines.push('}');
-  } else {
-    lines.push(...inner);
-  }
+  const rootProviders = [
+    ...(provided ? [`LocalWerewolfContentColor provides ${parenthesizeElvis(value(provided.part, 'color'))}`] : []),
+    'LocalWerewolfTextStyle provides rootTextStyle',
+  ];
+  lines.push('CompositionLocalProvider(');
+  for (const entry of rootProviders) lines.push(`${indent(1)}${entry},`);
+  lines.push(') {');
+  for (const line of inner) lines.push(`${indent(1)}${line}`);
+  lines.push('}');
   return composable(model, params, lines);
 }
 
@@ -1855,7 +1882,6 @@ function emitPage(source, version) {
   use('androidx.compose.foundation.layout.fillMaxWidth');
   use('androidx.compose.foundation.layout.padding');
   use('androidx.compose.foundation.layout.size');
-  use('androidx.compose.foundation.shape.RoundedCornerShape');
   use('androidx.compose.runtime.Composable');
   use('androidx.compose.runtime.getValue');
   use('androidx.compose.runtime.mutableIntStateOf');
@@ -1865,19 +1891,17 @@ function emitPage(source, version) {
   use('androidx.compose.ui.Modifier');
   use('androidx.compose.ui.draw.clip');
   use('androidx.compose.ui.graphics.Color');
+  use('androidx.compose.ui.graphics.Shape');
   use('androidx.compose.ui.semantics.Role');
   use('androidx.compose.ui.semantics.contentDescription');
   use('androidx.compose.ui.semantics.selected');
   use('androidx.compose.ui.semantics.semantics');
-  use('androidx.compose.ui.unit.Dp');
-  use('androidx.compose.ui.unit.times');
   use('dev.werewolfui.runtime.LocalWerewolf');
   use('dev.werewolfui.runtime.LocalWerewolfStrings');
   use('dev.werewolfui.runtime.WerewolfCarouselPager');
   use('dev.werewolfui.runtime.werewolfCornerShape');
   use('dev.werewolfui.runtime.werewolfGlass');
   use('dev.werewolfui.runtime.werewolfShadow');
-  use('dev.werewolfui.runtime.werewolfInsetShadow');
 
   const containerPropertyLines = [];
   for (const group of containerGroups) containerPropertyLines.push(...propertyLines(model, group, use));
@@ -1910,8 +1934,8 @@ function emitPage(source, version) {
     `${indent(2)}if (value != shown) ${page.event}(value)`,
     `${indent(1)}}`,
     `${indent(1)}val viewportShape = werewolfCornerShape(${viewportRadius})`,
-    `${indent(1)}val pillShape = RoundedCornerShape(${pillRadius})`,
-    `${indent(1)}val dotShape = RoundedCornerShape(${dotRadius})`,
+    `${indent(1)}val pillShape = werewolfCornerShape(${pillRadius})`,
+    `${indent(1)}val dotShape = werewolfCornerShape(${dotRadius})`,
     `${indent(1)}Box(modifier = modifier.semantics { contentDescription = ${page.label} }) {`,
     `${indent(2)}Box(modifier = Modifier.fillMaxWidth().clip(viewportShape)) {`,
     `${indent(3)}when {`,
@@ -1936,7 +1960,6 @@ function emitPage(source, version) {
     `${indent(5)}.padding(bottom = t.spacingSm)`,
     `${indent(5)}.werewolfShadow(${pillShadow}, pillShape)`,
     `${indent(5)}.werewolfGlass(pillShape, ${pillFill})`,
-    `${indent(5)}.werewolfInsetShadow(${pillShadow}, pillShape)`,
     `${indent(5)}.padding(horizontal = ${pillPaddingInline}, vertical = ${pillPaddingBlock}),`,
     `${indent(4)}verticalAlignment = Alignment.CenterVertically,`,
     `${indent(3)}) {`,
@@ -1959,7 +1982,7 @@ function emitPage(source, version) {
     `${indent(1)}current: Boolean,`,
     `${indent(1)}count: Int,`,
     `${indent(1)}dotIndex: Int,`,
-    `${indent(1)}dotShape: RoundedCornerShape,`,
+    `${indent(1)}dotShape: Shape,`,
     `${indent(1)}onSelect: () -> Unit,`,
     ') {',
     `${indent(1)}val t = LocalWerewolf.current`,
@@ -1967,9 +1990,9 @@ function emitPage(source, version) {
     ...iconPropertyLines.map((line) => `${indent(1)}${line}`),
     `${indent(1)}Box(`,
     `${indent(2)}modifier = Modifier`,
-    `${indent(3)}.size(2 * t.spacingXs)`,
+    `${indent(3)}.size(t.spacingSm + t.spacingSm)`,
     `${indent(3)}.clip(dotShape)`,
-    `${indent(3)}.clickable(role = Role.Tab, onClick = onSelect)`,
+    `${indent(3)}.clickable(role = Role.Button, onClick = onSelect)`,
     `${indent(3)}.semantics {`,
     `${indent(4)}selected = current`,
     `${indent(4)}contentDescription = slideTemplate.replace("{current}", (dotIndex + 1).toString()).replace("{total}", count.toString())`,
@@ -1978,7 +2001,7 @@ function emitPage(source, version) {
     `${indent(1)}) {`,
     `${indent(2)}Box(`,
     `${indent(3)}modifier = Modifier`,
-    `${indent(4)}.size(t.spacingXs)`,
+    `${indent(4)}.size(t.spacingSm)`,
     `${indent(4)}.background(${iconColor} ?: Color.Transparent, dotShape),`,
     `${indent(2)})`,
     `${indent(1)}}`,
@@ -2069,21 +2092,25 @@ function stackLines(model, use, warnings) {
   const body = ['val t = LocalWerewolf.current'];
   for (const group of model.groups) body.push(...propertyLines(model, group, use));
   body.push(...shapeLines(model, use));
-  body.push(`val shownCount = minOf(maxOf(1, ${stack.max}), ${stack.count})`);
+  body.push(`val shownCount = maxOf(0, minOf(maxOf(1, ${stack.max}), ${stack.count}))`);
   body.push(`val overflow = maxOf(0, ${stack.count} - shownCount)`);
   if (press) {
     use('androidx.compose.runtime.getValue');
     use('androidx.compose.runtime.remember');
     use('androidx.compose.foundation.clickable');
     use('androidx.compose.foundation.interaction.MutableInteractionSource');
+    use('androidx.compose.foundation.interaction.collectIsFocusedAsState');
     use('androidx.compose.foundation.interaction.collectIsPressedAsState');
+    use('androidx.compose.foundation.shape.CircleShape');
     use('androidx.compose.ui.semantics.Role');
     use('androidx.compose.ui.semantics.contentDescription');
     use('androidx.compose.ui.semantics.semantics');
+    use('dev.werewolfui.runtime.werewolfFocusRing');
     use('dev.werewolfui.runtime.werewolfHitArea');
     use('dev.werewolfui.runtime.werewolfPressScale');
     body.push('val interactionSource = remember { MutableInteractionSource() }');
     body.push('val pressed by interactionSource.collectIsPressedAsState()');
+    body.push('val focusVisible by interactionSource.collectIsFocusedAsState()');
   }
   use('androidx.compose.ui.semantics.Role');
   use('androidx.compose.ui.semantics.clearAndSetSemantics');
@@ -2094,10 +2121,16 @@ function stackLines(model, use, warnings) {
   if (press) {
     stackModifier.push(`val stackModifier = if (${press} != null) {`);
     stackModifier.push(`${indent(1)}modifier`);
-    stackModifier.push(`${indent(2)}.werewolfPressScale(pressed)`);
-    stackModifier.push(`${indent(2)}.werewolfHitArea()`);
+    stackModifier.push(`${indent(2)}.let { base ->`);
+    stackModifier.push(`${indent(3)}if (${stack.label}.isNotEmpty()) base.clearAndSetSemantics {`);
+    stackModifier.push(`${indent(4)}role = Role.Button`);
+    stackModifier.push(`${indent(4)}contentDescription = ${stack.label}`);
+    stackModifier.push(`${indent(3)}} else base.semantics(mergeDescendants = true) {}`);
+    stackModifier.push(`${indent(2)}}`);
     stackModifier.push(`${indent(2)}.clickable(interactionSource = interactionSource, indication = null, role = Role.Button, onClick = ${press})`);
-    stackModifier.push(`${indent(2)}.semantics(mergeDescendants = true) { if (${stack.label}.isNotEmpty()) contentDescription = ${stack.label} }`);
+    stackModifier.push(`${indent(2)}.werewolfHitArea()`);
+    stackModifier.push(`${indent(2)}.werewolfFocusRing(focusVisible, CircleShape)`);
+    stackModifier.push(`${indent(2)}.werewolfPressScale(pressed)`);
     stackModifier.push('} else {');
     stackModifier.push(`${indent(1)}modifier.clearAndSetSemantics {`);
     stackModifier.push(`${indent(2)}if (${stack.label}.isEmpty()) hideFromAccessibility() else {`);
@@ -2143,8 +2176,9 @@ function stackLines(model, use, warnings) {
   body.push(...withChain(3, stack.item));
   body.push(`${indent(3)}contentAlignment = Alignment.Center,`);
   body.push(`${indent(2)}) {`);
+  use('androidx.compose.ui.draw.clip');
   body.push(`${indent(3)}Box(`);
-  body.push(...withChain(4, stack.more));
+  body.push(...withChain(4, stack.more, [`.clip(${camel(stack.more)}Shape)`]));
   body.push(`${indent(4)}contentAlignment = Alignment.Center,`);
   body.push(`${indent(3)}) {`);
   const text = textLines({ kind: 'text', part: stack.more }, model, use, new Map(), null);
@@ -2225,6 +2259,7 @@ function clusterLines(model, use, warnings) {
   body.push(`${indent(1)}rootSize = ${rootSize},`);
   body.push(`${indent(1)}ringWidth = t.spacing2xs,`);
   body.push(`${indent(1)}ringColor = t.colorBackgroundPage,`);
+  body.push(`${indent(1)}showText = ${showText},`);
   body.push(`${indent(1)}modifier = clusterModifier,`);
   body.push(`${indent(1)}tile = ${cluster.slot},`);
   body.push(`${indent(1)}more = { rest ->`);
@@ -2625,7 +2660,6 @@ function emitSort(ir, version) {
     'dev.werewolfui.runtime.WerewolfSortableItem',
     'dev.werewolfui.runtime.WerewolfSortableListControl',
     'dev.werewolfui.runtime.WerewolfSortableListStyleSize',
-    'dev.werewolfui.runtime.werewolfHitArea',
   ];
   const lines = [
     `enum class ${sizeType} { Sm, Md }`,
@@ -2649,7 +2683,7 @@ function emitSort(ir, version) {
     `${indent(2)}size = if (${sort.size} == ${sizeType}.Sm) WerewolfSortableListStyleSize.Sm else WerewolfSortableListStyleSize.Md,`,
     `${indent(2)}disabled = ${sort.disabled},`,
     `${indent(2)}label = ${sort.label},`,
-    `${indent(2)}modifier = modifier.werewolfHitArea(),`,
+    `${indent(2)}modifier = modifier,`,
     `${indent(1)})`,
     '}',
   ];
@@ -3653,7 +3687,6 @@ function codeLines(model, use, warnings) {
   use('androidx.compose.foundation.layout.Box');
   use('androidx.compose.foundation.layout.Column');
   use('androidx.compose.foundation.layout.Row');
-  use('androidx.compose.foundation.layout.Spacer');
   use('androidx.compose.foundation.layout.fillMaxWidth');
   use('androidx.compose.foundation.layout.height');
   use('androidx.compose.foundation.layout.padding');
@@ -3666,6 +3699,7 @@ function codeLines(model, use, warnings) {
   use('androidx.compose.ui.semantics.clearAndSetSemantics');
   use('androidx.compose.ui.text.TextStyle');
   use('androidx.compose.ui.text.style.TextOverflow');
+  use('androidx.compose.ui.unit.dp');
   use('dev.werewolfui.runtime.LocalWerewolf');
   use('dev.werewolfui.runtime.LocalWerewolfFonts');
   use('dev.werewolfui.runtime.WerewolfFontRole');
@@ -3703,6 +3737,7 @@ function codeLines(model, use, warnings) {
     ? pressLines(copyButton, model, use, warnings, new Map())
     : [];
 
+  const hasLgSize = Boolean(model.ir.props?.size?.values?.includes('lg'));
   body.push('Column(');
   body.push(`${indent(1)}modifier = modifier`);
   body.push(`${indent(2)}.fillMaxWidth()`);
@@ -3714,39 +3749,44 @@ function codeLines(model, use, warnings) {
   body.push(`${indent(4)}.fillMaxWidth()`);
   body.push(`${indent(4)}.padding(`);
   body.push(`${indent(5)}start = ${value(linePart, 'padding-inline')},`);
-  body.push(`${indent(5)}end = if (showCopyButton) t.spacingXs else ${value(linePart, 'padding-inline')},`);
+  body.push(`${indent(5)}end = if (showCopyButton) ${hasLgSize ? `(if (size == ${enumTypeName(model, 'size')}.Lg) t.spacingSm else t.spacingXs)` : 't.spacingXs'} else ${value(linePart, 'padding-inline')},`);
   body.push(`${indent(5)}top = ${value('header', 'padding-block')},`);
   body.push(`${indent(5)}bottom = ${value('header', 'padding-block')},`);
   body.push(`${indent(4)}),`);
   body.push(`${indent(3)}verticalAlignment = Alignment.CenterVertically,`);
   body.push(`${indent(3)}horizontalArrangement = Arrangement.spacedBy(${value('header', 'gap')}),`);
   body.push(`${indent(2)}) {`);
-  body.push(`${indent(3)}if (filename.isNotEmpty()) {`);
-  body.push(`${indent(4)}BasicText(`);
-  body.push(`${indent(5)}text = filename,`);
-  body.push(`${indent(5)}modifier = Modifier.weight(1f, fill = false),`);
-  body.push(`${indent(5)}maxLines = 1,`);
-  body.push(`${indent(5)}overflow = TextOverflow.Ellipsis,`);
-  body.push(`${indent(5)}style = TextStyle(`);
-  body.push(`${indent(6)}color = ${value('name', 'color')},`);
-  body.push(`${indent(6)}fontFamily = fonts.resolve(WerewolfFontRole.Mono),`);
-  body.push(`${indent(6)}fontSize = ${value('name', 'font-size')},`);
-  body.push(`${indent(6)}fontWeight = ${fontWeightExpr(model, 'name')},`);
-  body.push(`${indent(5)}),`);
-  body.push(`${indent(4)})`);
+  body.push(`${indent(3)}Row(`);
+  body.push(`${indent(4)}modifier = Modifier.weight(1f),`);
+  body.push(`${indent(4)}verticalAlignment = Alignment.CenterVertically,`);
+  body.push(`${indent(4)}horizontalArrangement = Arrangement.spacedBy(${value('header', 'gap')}),`);
+  body.push(`${indent(3)}) {`);
+  body.push(`${indent(4)}if (filename.isNotEmpty()) {`);
+  body.push(`${indent(5)}BasicText(`);
+  body.push(`${indent(6)}text = filename,`);
+  body.push(`${indent(6)}modifier = Modifier.weight(1f, fill = false),`);
+  body.push(`${indent(6)}maxLines = 1,`);
+  body.push(`${indent(6)}overflow = TextOverflow.Ellipsis,`);
+  body.push(`${indent(6)}style = TextStyle(`);
+  body.push(`${indent(7)}color = ${value('name', 'color')},`);
+  body.push(`${indent(7)}fontFamily = fonts.resolve(WerewolfFontRole.Mono),`);
+  body.push(`${indent(7)}fontSize = ${value('name', 'font-size')},`);
+  body.push(`${indent(7)}fontWeight = ${fontWeightExpr(model, 'name')},`);
+  body.push(`${indent(6)}),`);
+  body.push(`${indent(5)})`);
+  body.push(`${indent(4)}}`);
+  body.push(`${indent(4)}if (language.isNotEmpty()) {`);
+  body.push(`${indent(5)}BasicText(`);
+  body.push(`${indent(6)}text = language,`);
+  body.push(`${indent(6)}maxLines = 1,`);
+  body.push(`${indent(6)}style = TextStyle(`);
+  body.push(`${indent(7)}color = ${value('label', 'color')},`);
+  body.push(`${indent(7)}fontFamily = fonts.resolve(WerewolfFontRole.Sans),`);
+  body.push(`${indent(7)}fontSize = ${value('label', 'font-size')},`);
+  body.push(`${indent(6)}),`);
+  body.push(`${indent(5)})`);
+  body.push(`${indent(4)}}`);
   body.push(`${indent(3)}}`);
-  body.push(`${indent(3)}if (language.isNotEmpty()) {`);
-  body.push(`${indent(4)}BasicText(`);
-  body.push(`${indent(5)}text = language,`);
-  body.push(`${indent(5)}maxLines = 1,`);
-  body.push(`${indent(5)}style = TextStyle(`);
-  body.push(`${indent(6)}color = ${value('label', 'color')},`);
-  body.push(`${indent(6)}fontFamily = fonts.resolve(WerewolfFontRole.Sans),`);
-  body.push(`${indent(6)}fontSize = ${value('label', 'font-size')},`);
-  body.push(`${indent(5)}),`);
-  body.push(`${indent(4)})`);
-  body.push(`${indent(3)}}`);
-  body.push(`${indent(3)}Spacer(modifier = Modifier.weight(1f))`);
   body.push(`${indent(3)}if (showCopyButton) {`);
   for (const line of copyButtonLines) body.push(`${indent(4)}${line}`);
   body.push(`${indent(3)}}`);
@@ -3767,7 +3807,7 @@ function codeLines(model, use, warnings) {
   body.push(`${indent(3)}Column(`);
   body.push(`${indent(4)}modifier = Modifier`);
   body.push(`${indent(5)}.padding(vertical = ${value('content', 'padding-block')})`);
-  body.push(`${indent(5)}.padding(end = if (!hasHeader && showCopyButton) t.sizeIconMd + t.spacingSm + t.spacingSm else t.spacing2xs * 0),`);
+  body.push(`${indent(5)}.padding(end = if (!hasHeader && showCopyButton) t.sizeIconMd + t.spacingLg + t.spacingLg else 0.dp),`);
   body.push(`${indent(3)}) {`);
   body.push(`${indent(4)}lines.forEachIndexed { index, lineText ->`);
   body.push(`${indent(5)}Row(`);
@@ -4370,7 +4410,9 @@ function hasShowCloseButton(model) {
 }
 
 function composable(model, params, body) {
-  const lines = ['@Composable', `${model.ir.stepRole === 'button' || model.ir.pickerRole ? 'private fun' : 'fun'} ${model.typeName}(`];
+  const lines = [];
+  if (body.some((line) => /\bFlowRow\(/.test(line))) lines.push('@OptIn(ExperimentalLayoutApi::class)');
+  lines.push('@Composable', `${model.ir.stepRole === 'button' || model.ir.pickerRole ? 'private fun' : 'fun'} ${model.typeName}(`);
   for (const param of params) lines.push(`${indent(1)}${param}`);
   lines.push(') {');
   for (const line of body) lines.push(`${indent(1)}${line}`);
@@ -4413,8 +4455,11 @@ function markLines(model, use) {
     'androidx.compose.foundation.layout.Box',
     'androidx.compose.foundation.layout.height',
     'androidx.compose.foundation.layout.width',
+    'androidx.compose.ui.semantics.Role',
     'androidx.compose.ui.semantics.clearAndSetSemantics',
     'androidx.compose.ui.semantics.contentDescription',
+    'androidx.compose.ui.semantics.hideFromAccessibility',
+    'androidx.compose.ui.semantics.role',
   ]) use(name);
   const styling = new Set();
   for (const group of model.groups) {
@@ -4440,7 +4485,14 @@ function markLines(model, use) {
   }
   const part = mark.part;
   const ring = mark.ringPart;
-  const outer = [`${indent(2)}.clearAndSetSemantics { contentDescription = ${mark.label} }`];
+  const outer = [
+    `${indent(2)}.clearAndSetSemantics {`,
+    `${indent(3)}if (${mark.label}.isEmpty()) hideFromAccessibility() else {`,
+    `${indent(4)}role = Role.Image`,
+    `${indent(4)}contentDescription = ${mark.label}`,
+    `${indent(3)}}`,
+    `${indent(2)}}`,
+  ];
   if (mark.ring) {
     use('androidx.compose.ui.graphics.Color');
     outer.push(`${indent(2)}.background(if (${mark.ring}) ${value(ring, 'background-color')} else Color.Transparent, ${camel(ring)}Shape)`);
@@ -4451,12 +4503,18 @@ function markLines(model, use) {
     }
   }
   outer[outer.length - 1] += ',';
+  const dotShadow = has(model, part, 'box-shadow')
+    ? (() => {
+      use('dev.werewolfui.runtime.werewolfShadow');
+      return `.werewolfShadow(${value(part, 'box-shadow')}, ${camel(part)}Shape)`;
+    })()
+    : '';
   body.push(
     'Box(',
     `${indent(1)}modifier = modifier`,
     ...outer,
     ') {',
-    `${indent(1)}Box(modifier = Modifier.width(${value(part, 'width')}).height(${value(part, 'height')}).background(${value(part, 'background-color')}, ${camel(part)}Shape))`,
+    `${indent(1)}Box(modifier = Modifier.width(${value(part, 'width')}).height(${value(part, 'height')})${dotShadow}.background(${value(part, 'background-color')}, ${camel(part)}Shape))`,
     '}',
   );
   return composable(model, params, body);
@@ -4486,6 +4544,10 @@ function iconOnlyWrapper(model, params) {
 
 function functionBody(model, use, warnings) {
   const lines = ['val t = LocalWerewolf.current'];
+  if (model.ir.name === 'avatar') {
+    use('dev.werewolfui.runtime.LocalWerewolfAvatarOverride');
+    lines.push('val avatarOverride = LocalWerewolfAvatarOverride.current');
+  }
   if (model.present?.layer === 'sheet') {
     use('dev.werewolfui.runtime.LocalWerewolfSheetController');
     lines.push('val sheetController = LocalWerewolfSheetController.current');
@@ -4800,14 +4862,14 @@ function itemsInteractionLines(model, use) {
     `${indent(3)}role = Role.Button,`,
     `${indent(3)}onClick = { rowPress(onClick) },`,
     `${indent(2)})`,
-    `${indent(2)}.semantics { this.selected = selected }`,
+    `${indent(2)}.semantics { if (selected) this.selected = true }`,
     '} else {',
-    `${indent(1)}Modifier.semantics(mergeDescendants = true) { this.selected = selected }`,
+    `${indent(1)}Modifier.semantics(mergeDescendants = true) { if (selected) this.selected = true }`,
     '}',
     'val markedLeading: (@Composable () -> Unit)? = if (selectionMode) {',
     `${indent(1)}{`,
     `${indent(2)}Row(horizontalArrangement = Arrangement.spacedBy(t.spacingMd), verticalAlignment = Alignment.CenterVertically) {`,
-    `${indent(3)}WerewolfCheckbox(checked = selected, onCheckedChange = { }, modifier = Modifier.clearAndSetSemantics { })`,
+    `${indent(3)}WerewolfCheckbox(checked = selected, onCheckedChange = { }, enabled = enabled, modifier = Modifier.clearAndSetSemantics { })`,
     `${indent(3)}leading?.invoke()`,
     `${indent(2)}}`,
     `${indent(1)}}`,
@@ -4825,6 +4887,7 @@ function itemsSwipeWrap(tree, use) {
     'WerewolfSwipeRow(',
     `${indent(1)}leading = if (selectionMode) emptyList() else leadingActions,`,
     `${indent(1)}trailing = if (selectionMode) emptyList() else trailingActions,`,
+    `${indent(1)}enabled = enabled,`,
     ') { swipe ->',
     ...next.map((line) => `${indent(1)}${line}`),
     '}',
@@ -4858,10 +4921,11 @@ function rootTextStyleLines(model, use) {
   use('dev.werewolfui.runtime.WerewolfFontRole');
   use('androidx.compose.ui.unit.TextUnit');
   const lineHeight = has(model, rootPart, 'line-height') ? value(rootPart, 'line-height') : 'TextUnit.Unspecified';
+  const fontSizeExpr = model.ir.name === 'avatar' ? `avatarOverride?.fontSize ?: ${value(rootPart, 'font-size')}` : value(rootPart, 'font-size');
   const base = [
     'val rootTextStyle = LocalWerewolfFonts.current.textStyle(',
     ...fontRoleLines(model, rootPart).map((line) => `${indent(1)}${line}`),
-    `${indent(1)}${value(rootPart, 'font-size')},`,
+    `${indent(1)}${fontSizeExpr},`,
     `${indent(1)}${value(rootPart, 'font-weight')},`,
     `${indent(1)}${lineHeight},`,
     ')',
@@ -5305,16 +5369,25 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
   const mappedRole = ariaRoles[a11y.role]?.android;
   const role = a11y.native?.android?.role ?? (mappedRole?.parts && !mappedRole.parts.includes(part) ? null : mappedRole?.role) ?? null;
   if (interactive) {
+    const imgWithAlt = a11y.role === 'img' && model.ir.props?.alt?.type === 'string';
+    if (imgWithAlt) {
+      use('androidx.compose.ui.semantics.Role');
+      use('androidx.compose.ui.semantics.clearAndSetSemantics');
+      use('androidx.compose.ui.semantics.contentDescription');
+      use('androidx.compose.ui.semantics.hideFromAccessibility');
+      use('androidx.compose.ui.semantics.role');
+      add('clearAndSetSemantics {');
+      lines.push(`${indent(1)}if (alt.isEmpty()) hideFromAccessibility() else {`);
+      lines.push(`${indent(2)}role = Role.Image`);
+      lines.push(`${indent(2)}contentDescription = alt`);
+      lines.push(`${indent(1)}}`);
+      lines.push('}');
+    }
     const semantics = [];
-    if (role && !model.toggle && model.ir.selectRole !== 'group') {
+    if (role && !imgWithAlt && !model.toggle && model.ir.selectRole !== 'group') {
       use('androidx.compose.ui.semantics.Role');
       use('androidx.compose.ui.semantics.role');
       semantics.push(`role = Role.${role}`);
-    }
-    if (a11y.role === 'img' && model.ir.props?.alt?.type === 'string') {
-      use('androidx.compose.ui.semantics.contentDescription');
-      use('androidx.compose.ui.semantics.hideFromAccessibility');
-      semantics.push('if (alt.isEmpty()) hideFromAccessibility() else contentDescription = alt');
     }
     if (model.ir.props?.accessibilityLabel?.type === 'string' && model.mark?.label !== 'accessibilityLabel') {
       use('androidx.compose.ui.semantics.contentDescription');
@@ -5341,11 +5414,13 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
     }
     if (semantics.length === 1) use('androidx.compose.ui.semantics.semantics');
     if (model.ir.itemsRole === 'group' && part === (nodePart(model, model.ir.structure?.root) ?? 'root')) {
+      use('androidx.compose.foundation.layout.fillMaxWidth');
       use('dev.werewolfui.runtime.werewolfListClosesOnScroll');
       use('androidx.compose.ui.semantics.CollectionInfo');
       use('androidx.compose.ui.semantics.collectionInfo');
       use('androidx.compose.ui.semantics.contentDescription');
       use('androidx.compose.ui.semantics.semantics');
+      add('fillMaxWidth()');
       add('werewolfListClosesOnScroll()');
       add('semantics {');
       lines.push(`${indent(1)}collectionInfo = CollectionInfo(rowCount = -1, columnCount = 1)`);
@@ -5458,6 +5533,11 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
     lines.push(`${indent(1)}scaleX = scale`);
     lines.push(`${indent(1)}scaleY = scale`);
     lines.push('}');
+  }
+  if (model.ir.name === 'avatar' && part === 'root') {
+    use('androidx.compose.foundation.layout.size');
+    use('androidx.compose.ui.Modifier');
+    add('then(if (avatarOverride != null) Modifier.size(avatarOverride.size) else Modifier)');
   }
   let usedMinHeight = false;
   for (const property of ['width', 'height', 'min-width', 'min-height']) {
@@ -5679,6 +5759,15 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
     lines.push('}');
   }
   if (!ringBeforeClip) emitRing();
+  if (has(model, part, 'filter-blur')) {
+    use('androidx.compose.ui.draw.blur');
+    if (isNullable(model, part, 'filter-blur')) {
+      use('androidx.compose.ui.Modifier');
+      add(`then(if (${value(part, 'filter-blur')} != null) Modifier.blur(${value(part, 'filter-blur')}) else Modifier)`);
+    } else {
+      add(`blur(${value(part, 'filter-blur')})`);
+    }
+  }
   if (has(model, part, 'opacity')) {
     use('androidx.compose.ui.draw.alpha');
     add(`alpha(${value(part, 'opacity')})`);
@@ -5960,9 +6049,9 @@ function pressLines(node, model, use, warnings, animated) {
   return [
     'Box(',
     `${indent(1)}modifier = Modifier`,
-    `${indent(2)}.werewolfHitArea()`,
     `${indent(2)}.semantics { contentDescription = ${node.label} }`,
-    `${indent(2)}.clickable(role = Role.Button, onClick = ${node.press}),`,
+    `${indent(2)}.clickable(role = Role.Button, onClick = ${node.press})`,
+    `${indent(2)}.werewolfHitArea(),`,
     `${indent(1)}contentAlignment = Alignment.Center,`,
     ') {',
     ...iconLines(icon, model, use, warnings, animated).map((line) => `${indent(1)}${line}`),
@@ -6055,6 +6144,9 @@ function childLines(node, model, use, warnings, animated, provided, leading, cen
   if (model.ir.name === 'separator' && node.when === 'label') {
     const horizontal = `orientation == ${enumTypeName(model, 'orientation')}.Horizontal`;
     condition = condition ? `${horizontal} && ${condition}` : horizontal;
+  }
+  if (model.ir.name === 'avatar' && node.slot === 'fallback') {
+    condition = condition ? `(${condition}) && avatarOverride?.hideText != true` : 'avatarOverride?.hideText != true';
   }
   if (!condition) return inner;
   return [`if (${condition}) {`, ...inner.map((line) => `${indent(1)}${line}`), '}'];
@@ -6304,12 +6396,13 @@ function textLines(node, model, use, animated, provided, centered = false) {
     return base;
   }
   use('androidx.compose.foundation.text.BasicText');
-  use('androidx.compose.ui.text.TextStyle');
+  use('dev.werewolfui.runtime.LocalWerewolfTextStyle');
   const stepDisplay = model.step && part === model.step.display;
   const stackMore = model.stack && part === model.stack.more;
   const clusterMore = model.cluster && part === model.cluster.more;
   const text = node.percent ? 'WerewolfMeterText.percent(progressFraction)' : stepDisplay ? 'formattedValue' : stackMore ? '"+$overflow"' : clusterMore ? `werewolfClusterMoreText(rest, showText = ${node.showText ?? 'true'}, showPlus = ${node.showPlus ?? 'true'})` : prop?.type === 'string' ? slot : part;
   const lines = ['BasicText(', `${indent(1)}text = ${text},`];
+  if (stackMore || clusterMore) lines.push(`${indent(1)}maxLines = 1,`);
   if (node.percent) {
     use('androidx.compose.ui.Modifier');
     use('androidx.compose.ui.semantics.hideFromAccessibility');
@@ -6335,7 +6428,7 @@ function textLines(node, model, use, animated, provided, centered = false) {
     lines.push(`${indent(2)}}`);
     lines.push(`${indent(1)}},`);
   }
-  lines.push(`${indent(1)}style = TextStyle(`);
+  lines.push(`${indent(1)}style = LocalWerewolfTextStyle.current.copy(`);
   if (node.percent || stepDisplay || stackMore || clusterMore || node.tabular) lines.push(`${indent(2)}fontFeatureSettings = "tnum",`);
   // The picker's value text takes its type from the trigger it sits in, as the text of a field takes it from the field.
   const rootPart = nodePart(model, model.ir.structure?.root) ?? 'trigger';
@@ -6464,9 +6557,23 @@ function slotLines(node, model, use, parentPart = null, animated = new Map()) {
   const width = !inherited && has(model, part, 'width');
   const height = !inherited && has(model, part, 'height');
   const colored = !inherited && has(model, part, 'color');
+  const blurred = !inherited && has(model, part, 'filter-blur');
+  const tokenAvatar = model.ir.name === 'token' && slot === 'avatar';
+  const timelineIcon = model.ir.staticRole === 'item' && model.ir.itemsBase === 'timeline' && slot === 'icon';
   const hidden = node.accessibilityHidden === true;
   const focused = node.initialFocus === true;
   const invoke = model.ir.slots?.[slot]?.required === true || model.ir.props?.[slot]?.required === true ? `${slot}()` : `${slot}?.invoke()`;
+  if (tokenAvatar) {
+    use('dev.werewolfui.runtime.WerewolfTokenAvatarSlot');
+    const wrapped = [
+      'WerewolfTokenAvatarSlot {',
+      `${indent(1)}${slot}()`,
+      '}',
+    ];
+    return contentIsOptional(model, slot) && !node.when
+      ? [`if (${slot} != null) {`, ...wrapped.map((line) => `${indent(1)}${line}`), '}']
+      : wrapped;
+  }
   if (model.present?.layer === 'sheet' && slot === 'content') {
     use('androidx.compose.foundation.layout.Box');
     use('androidx.compose.foundation.rememberScrollState');
@@ -6499,7 +6606,7 @@ function slotLines(node, model, use, parentPart = null, animated = new Map()) {
       : wrapped;
   }
   let body = [invoke];
-  if (width || height || colored || hidden || focused) {
+  if (width || height || colored || blurred || timelineIcon || hidden || focused) {
     use('androidx.compose.foundation.layout.Box');
     use('androidx.compose.ui.Modifier');
     const chain = [];
@@ -6508,13 +6615,25 @@ function slotLines(node, model, use, parentPart = null, animated = new Map()) {
       use('androidx.compose.ui.focus.focusRequester');
       chain.push('.focusRequester(initialFocus)', '.focusGroup()');
     }
+    if (timelineIcon) {
+      use('dev.werewolfui.runtime.werewolfIconMdSize');
+      chain.push('.werewolfIconMdSize()');
+    }
     if (width) chain.push(sizeLink(model, part, 'width', use));
     if (height) chain.push(sizeLink(model, part, 'height', use, { minHeight: !width }));
+    if (blurred) {
+      use('androidx.compose.ui.draw.blur');
+      if (isNullable(model, part, 'filter-blur')) {
+        chain.push(`.then(if (${value(part, 'filter-blur')} != null) Modifier.blur(${value(part, 'filter-blur')}) else Modifier)`);
+      } else {
+        chain.push(`.blur(${value(part, 'filter-blur')})`);
+      }
+    }
     if (hidden) {
       use('androidx.compose.ui.semantics.clearAndSetSemantics');
       chain.push('.clearAndSetSemantics {}');
     }
-    const centerIcon = part === 'icon' && (width || height);
+    const centerIcon = (part === 'icon' && (width || height)) || timelineIcon;
     if (centerIcon) use('androidx.compose.ui.Alignment');
     body = ['Box('];
     if (chain.length > 0) {
@@ -6526,7 +6645,11 @@ function slotLines(node, model, use, parentPart = null, animated = new Map()) {
     if (colored) {
       use('androidx.compose.runtime.CompositionLocalProvider');
       use('dev.werewolfui.runtime.LocalWerewolfContentColor');
-      body.push(`${indent(1)}CompositionLocalProvider(LocalWerewolfContentColor provides ${parenthesizeElvis(paint(model, part, 'color', animated))}) {`);
+      const rawPaint = paint(model, part, 'color', animated);
+      const safePaint = rawPaint.endsWith('?: Color.Transparent')
+        ? rawPaint.replace(/\?: Color\.Transparent$/, '?: LocalWerewolfContentColor.current')
+        : rawPaint;
+      body.push(`${indent(1)}CompositionLocalProvider(LocalWerewolfContentColor provides ${parenthesizeElvis(safePaint)}) {`);
       body.push(`${indent(2)}${slot}()`);
       body.push(`${indent(1)}}`);
     } else {
@@ -6567,7 +6690,7 @@ function dividerLines(node, model, use, warnings) {
       if (model.ir.itemsRole || (model.step && model.field)) use('androidx.compose.foundation.layout.fillMaxWidth');
       chain.push(nullable ? `.then(if (${name} != null) Modifier.${across}.height(${name}) else Modifier)` : `.${across}.height(${name})`);
     } else {
-      use('androidx.compose.foundation.layout.fillMaxHeight');
+      if (!model.ir.staticRole) use('androidx.compose.foundation.layout.fillMaxHeight');
       use('androidx.compose.foundation.layout.width');
       const stretch = model.ir.staticRole ? 'weight(1f)' : 'fillMaxHeight()';
       chain.push(nullable ? `.then(if (${name} != null) Modifier.${stretch}.width(${name}) else Modifier)` : `.${stretch}.width(${name})`);
@@ -6671,10 +6794,21 @@ function slidingMarkLinks(node, model, use) {
 
 function nestedBoxLines(node, model, use, warnings, animated, provided, centered = false, stretched = false) {
   const equalRow = model.ir.staticRole === 'group' && node.axis === 'horizontal';
-  const kind = equalRow ? 'WerewolfEqualRow' : containerKind(node);
-  use(equalRow ? 'dev.werewolfui.runtime.WerewolfEqualRow' : `androidx.compose.foundation.layout.${kind}`);
+  const flowRow = !equalRow && node.wrap === true && node.axis === 'horizontal';
+  const kind = equalRow ? 'WerewolfEqualRow' : flowRow ? 'FlowRow' : containerKind(node);
+  if (flowRow) {
+    use('androidx.compose.foundation.layout.Arrangement');
+    use('androidx.compose.foundation.layout.ExperimentalLayoutApi');
+    use('androidx.compose.foundation.layout.FlowRow');
+    use('androidx.compose.ui.Alignment');
+  } else {
+    use(equalRow ? 'dev.werewolfui.runtime.WerewolfEqualRow' : `androidx.compose.foundation.layout.${kind}`);
+  }
   const part = node.part;
   const chain = part ? modifierLines(model, use, animated, { pressed: false, hover: false, focus: false }, part, false) : [];
+  if (model.ir.staticRole === 'item' && model.ir.itemsBase === 'timeline' && part === 'body') {
+    chain.push('.weight(1f)');
+  }
   if (stretched && kind === 'Column' && node.align === 'start') {
     use('androidx.compose.foundation.layout.fillMaxWidth');
     if (!chain.includes('.fillMaxWidth()')) chain.push('.fillMaxWidth()');
@@ -6716,13 +6850,20 @@ function nestedBoxLines(node, model, use, warnings, animated, provided, centered
     lines.push(`${indent(1)}modifier = Modifier`);
     chain.forEach((item, index) => lines.push(`${indent(2)}${item}${index === chain.length - 1 ? ',' : ''}`));
   }
-  if (!equalRow) for (const line of arrangementArgs(model, node, use)) lines.push(`${indent(1)}${line}`);
+  if (flowRow) {
+    const gapProperty = part && has(model, part, 'column-gap') ? 'column-gap' : 'gap';
+    const gap = part && has(model, part, gapProperty) ? dpOrZero(model, part, gapProperty, use) : 't.spacingSm';
+    lines.push(`${indent(1)}horizontalArrangement = Arrangement.spacedBy(${gap}),`);
+    lines.push(`${indent(1)}verticalArrangement = Arrangement.spacedBy(t.spacingXs),`);
+    lines.push(`${indent(1)}itemVerticalAlignment = ${crossAlignment(node.align, true)},`);
+  } else if (!equalRow) {
+    for (const line of arrangementArgs(model, node, use)) lines.push(`${indent(1)}${line}`);
+  }
   lines.push(') {');
   const children = node.children ?? [];
   const firstText = children.findIndex((child) => child.kind === 'text');
   const colorPart = part && has(model, part, 'color') && provided?.part !== part;
-  const textStylePart = model.ir.selectRole === 'item'
-    && part
+  const textStylePart = part
     && (has(model, part, 'font-family') || has(model, part, 'font-size') || has(model, part, 'font-weight'))
     && !children.some((child) => child.kind === 'text' && child.part && has(model, child.part, 'font-size'))
     ? part
@@ -7002,9 +7143,10 @@ function arrangementArgs(model, root, use) {
   use('androidx.compose.foundation.layout.Arrangement');
   use('androidx.compose.ui.Alignment');
   const horizontal = kind === 'Row';
+  const startAligned = model.ir.name === 'card' || model.ir.name === 'data-trend' || model.ir.name === 'metadata' || Boolean(model.ir.itemsRole) || Boolean(model.ir.staticRole);
   const mainAlign = model.present?.layer === 'sheet' && !horizontal && root.justify === undefined
     ? 'Alignment.Top'
-    : model.ir.name === 'card' && root.justify === undefined
+    : startAligned && root.justify === undefined
       ? (horizontal ? 'Alignment.Start' : 'Alignment.Top')
       : groupAlignment(root.justify, horizontal);
   const arrangement = gap
@@ -7239,7 +7381,7 @@ function crossAlignment(align, horizontal) {
 
 function clipsContent(model, part) {
   const root = model.ir.structure?.root;
-  if (model.ir.itemsRole === 'group') return root?.kind === 'box' && has(model, part, 'border-radius') && has(model, part, 'background-color');
+  if (model.ir.itemsRole === 'group' || model.ir.name === 'code-block') return root?.kind === 'box' && has(model, part, 'border-radius') && has(model, part, 'background-color');
   if (model.step) return has(model, part, 'border-radius');
   return root?.kind === 'box' && root.axis === 'overlay' && (root.children ?? []).some((child) => child.kind === 'slot') && has(model, part, 'border-radius');
 }
@@ -7317,6 +7459,7 @@ function emitChecklist(ir, version) {
     'androidx.compose.foundation.layout.fillMaxWidth',
     'androidx.compose.foundation.layout.height',
     'androidx.compose.foundation.layout.padding',
+    'androidx.compose.foundation.selection.toggleable',
     'androidx.compose.foundation.text.BasicText',
     'androidx.compose.runtime.Composable',
     'androidx.compose.runtime.CompositionLocalProvider',
@@ -7326,12 +7469,20 @@ function emitChecklist(ir, version) {
     'androidx.compose.ui.Modifier',
     'androidx.compose.ui.graphics.Color',
     'androidx.compose.ui.graphics.ColorFilter',
+    'androidx.compose.ui.semantics.CollectionInfo',
+    'androidx.compose.ui.semantics.Role',
+    'androidx.compose.ui.semantics.clearAndSetSemantics',
+    'androidx.compose.ui.semantics.collectionInfo',
     'androidx.compose.ui.semantics.heading',
     'androidx.compose.ui.semantics.semantics',
     'androidx.compose.ui.semantics.stateDescription',
     'androidx.compose.ui.text.TextStyle',
+    'androidx.compose.ui.unit.dp',
     'dev.werewolfui.runtime.LocalWerewolf',
+    'dev.werewolfui.runtime.LocalWerewolfContentColor',
     'dev.werewolfui.runtime.LocalWerewolfFonts',
+    'dev.werewolfui.runtime.WerewolfTightColumn',
+    'dev.werewolfui.runtime.werewolfIconMdSize',
     'dev.werewolfui.runtime.LocalWerewolfIcons',
     'dev.werewolfui.runtime.LocalWerewolfStrings',
     'dev.werewolfui.runtime.LocalWerewolfTextStyle',
@@ -7416,7 +7567,11 @@ function emitChecklist(ir, version) {
     `${indent(3)}fontSize = descriptionFontSize,`,
     `${indent(2)})`,
     `${indent(1)})`,
-    `${indent(1)}CompositionLocalProvider(LocalWerewolfChecklistInherited provides WerewolfChecklistInherited(readOnly = readOnly)) {`,
+    `${indent(1)}val rootTextStyle = LocalWerewolfTextStyle.current.copy(fontFamily = fonts.resolve(WerewolfFontRole.Sans))`,
+    `${indent(1)}CompositionLocalProvider(`,
+    `${indent(2)}LocalWerewolfChecklistInherited provides WerewolfChecklistInherited(readOnly = readOnly),`,
+    `${indent(2)}LocalWerewolfTextStyle provides rootTextStyle,`,
+    `${indent(1)}) {`,
     `${indent(2)}Column(`,
     `${indent(3)}modifier = modifier.fillMaxWidth(),`,
     `${indent(3)}verticalArrangement = Arrangement.spacedBy(rootGap),`,
@@ -7425,9 +7580,12 @@ function emitChecklist(ir, version) {
     `${indent(4)}modifier = Modifier.fillMaxWidth(),`,
     `${indent(4)}verticalArrangement = Arrangement.spacedBy(headerGap),`,
     `${indent(3)}) {`,
-    `${indent(4)}Column {`,
+    `${indent(4)}WerewolfTightColumn {`,
     `${indent(5)}Box(modifier = Modifier.semantics { heading() }) {`,
-    `${indent(6)}CompositionLocalProvider(LocalWerewolfTextStyle provides titleStyle) {`,
+    `${indent(6)}CompositionLocalProvider(`,
+    `${indent(7)}LocalWerewolfTextStyle provides titleStyle,`,
+    `${indent(7)}LocalWerewolfContentColor provides titleColor,`,
+    `${indent(6)}) {`,
     `${indent(7)}title()`,
     `${indent(6)}}`,
     `${indent(5)}}`,
@@ -7440,11 +7598,13 @@ function emitChecklist(ir, version) {
     `${indent(6)}max = totalCount.toFloat(),`,
     `${indent(6)}size = WerewolfProgressSize.Sm,`,
     `${indent(6)}value = completedCount.toFloat(),`,
-    `${indent(6)}label = if (progressLabel.isNotEmpty()) { { WerewolfText(progressLabel) } } else null,`,
+    `${indent(6)}label = { WerewolfText(if (progressLabel.isNotEmpty()) progressLabel else "$completedCount/$totalCount") },`,
     `${indent(5)})`,
     `${indent(4)}}`,
     `${indent(3)}}`,
-    `${indent(3)}Column(modifier = Modifier.fillMaxWidth()) {`,
+    `${indent(3)}Column(`,
+    `${indent(4)}modifier = Modifier.fillMaxWidth().semantics { collectionInfo = CollectionInfo(rowCount = -1, columnCount = 1) },`,
+    `${indent(3)}) {`,
     `${indent(4)}items()`,
     `${indent(3)}}`,
     `${indent(2)}}`,
@@ -7455,6 +7615,7 @@ function emitChecklist(ir, version) {
     'fun WerewolfChecklistItem(',
     `${indent(1)}modifier: Modifier = Modifier,`,
     `${indent(1)}first: Boolean = false,`,
+    `${indent(1)}last: Boolean = false,`,
     `${indent(1)}checked: Boolean = false,`,
     `${indent(1)}onCheckedChange: ((Boolean) -> Unit)? = null,`,
     `${indent(1)}enabled: Boolean = true,`,
@@ -7539,14 +7700,14 @@ function emitChecklist(ir, version) {
     `${indent(2)}Row(`,
     `${indent(3)}modifier = Modifier`,
     `${indent(4)}.fillMaxWidth()`,
-    `${indent(4)}.padding(vertical = itemPaddingBlock),`,
+    `${indent(4)}.padding(top = if (first) 0.dp else itemPaddingBlock, bottom = if (last) 0.dp else itemPaddingBlock),`,
     `${indent(3)}horizontalArrangement = Arrangement.spacedBy(itemGap),`,
     `${indent(3)}verticalAlignment = Alignment.CenterVertically,`,
     `${indent(2)}) {`,
     `${indent(3)}val mainModifier = if (readOnly) {`,
     `${indent(4)}Modifier.weight(1f).semantics(mergeDescendants = true) { stateDescription = statusWord }`,
     `${indent(3)}} else {`,
-    `${indent(4)}Modifier.weight(1f)`,
+    `${indent(4)}Modifier.weight(1f).toggleable(value = checked, enabled = enabled, role = Role.Checkbox, onValueChange = { onCheckedChange?.invoke(it) })`,
     `${indent(3)}}`,
     `${indent(3)}Row(`,
     `${indent(4)}modifier = mainModifier,`,
@@ -7555,15 +7716,19 @@ function emitChecklist(ir, version) {
     `${indent(3)}) {`,
     `${indent(4)}if (readOnly) {`,
     `${indent(5)}Image(`,
-    `${indent(6)}imageVector = if (checked) LocalWerewolfIcons.current.check else LocalWerewolfIcons.current.circleDashed,`,
+    `${indent(6)}imageVector = if (checked) LocalWerewolfIcons.current.circleCheckFilled else LocalWerewolfIcons.current.circleDashed,`,
     `${indent(6)}contentDescription = null,`,
     `${indent(6)}colorFilter = ColorFilter.tint(iconColor),`,
+    `${indent(6)}modifier = Modifier.werewolfIconMdSize(),`,
     `${indent(5)})`,
     `${indent(4)}} else {`,
-    `${indent(5)}WerewolfCheckbox(checked = checked, onCheckedChange = { onCheckedChange?.invoke(it) }, enabled = enabled)`,
+    `${indent(5)}WerewolfCheckbox(checked = checked, onCheckedChange = { onCheckedChange?.invoke(it) }, enabled = enabled, modifier = Modifier.clearAndSetSemantics {})`,
     `${indent(4)}}`,
-    `${indent(4)}Column {`,
-    `${indent(5)}CompositionLocalProvider(LocalWerewolfTextStyle provides labelStyle) {`,
+    `${indent(4)}WerewolfTightColumn(compact = true) {`,
+    `${indent(5)}CompositionLocalProvider(`,
+    `${indent(6)}LocalWerewolfTextStyle provides labelStyle,`,
+    `${indent(6)}LocalWerewolfContentColor provides animatedLabelColor,`,
+    `${indent(5)}) {`,
     `${indent(6)}label()`,
     `${indent(5)}}`,
     `${indent(5)}if (itemDescription.isNotEmpty()) {`,
@@ -7677,7 +7842,7 @@ function emitChart(ir, version) {
     `${indent(1)}formatX: ((Double) -> String)? = null,`,
     `${indent(1)}domain: WerewolfChartSpan? = null,`,
     `${indent(1)}axes: Boolean = true,`,
-    `${indent(1)}grid: Boolean = true,`,
+    `${indent(1)}grid: Boolean? = null,`,
     `${indent(1)}stack: WerewolfChartStack = WerewolfChartStack.None,`,
     `${indent(1)}orientation: WerewolfChartOrientation = WerewolfChartOrientation.Vertical,`,
     `${indent(1)}layout: WerewolfChartLayout = WerewolfChartLayout.Grouped,`,
@@ -7693,6 +7858,7 @@ function emitChart(ir, version) {
     `${indent(1)}val hiddenSet = remember(currentHidden) { currentHidden.toSet() }`,
     `${indent(1)}val resolvedHeight = height ?: WerewolfChartModel.defaultHeight(type).dp`,
     `${indent(1)}val resolvedInteractive = interactive ?: (type != WerewolfChartType.Sparkline)`,
+    `${indent(1)}val resolvedGrid = grid ?: axes`,
     `${indent(1)}val resolvedLegend = legend ?: when {`,
     `${indent(2)}type == WerewolfChartType.Sparkline -> false`,
     `${indent(2)}type == WerewolfChartType.Bar && data is WerewolfChartData.Rows && data.series.size <= 1 -> false`,
@@ -7733,20 +7899,23 @@ function emitChart(ir, version) {
     `${indent(1)})`,
     `${indent(1)}Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(style.rootGap)) {`,
     `${indent(2)}if (type != WerewolfChartType.Sparkline) {`,
-    `${indent(3)}Column(modifier = Modifier.fillMaxWidth().alpha(readoutAlpha).semantics { liveRegion = LiveRegionMode.Polite }) {`,
+    `${indent(3)}Column(`,
+    `${indent(4)}modifier = Modifier.fillMaxWidth().alpha(readoutAlpha).semantics { liveRegion = LiveRegionMode.Polite },`,
+    `${indent(4)}verticalArrangement = Arrangement.spacedBy(style.legendItemGap),`,
+    `${indent(3)}) {`,
     `${indent(4)}if (readout != null) {`,
     `${indent(5)}BasicText(text = readout.title, style = TextStyle(color = style.readoutLabelColor, fontSize = style.readoutLabelFontSize, fontFamily = fonts.resolve(WerewolfFontRole.Sans)))`,
-    `${indent(5)}FlowRow(horizontalArrangement = Arrangement.spacedBy(style.legendGap)) {`,
+    `${indent(5)}FlowRow(horizontalArrangement = Arrangement.spacedBy(style.legendGap), verticalArrangement = Arrangement.spacedBy(style.legendItemGap)) {`,
     `${indent(6)}readout.entries.forEach { entry ->`,
     `${indent(7)}BasicText(`,
     `${indent(8)}text = "\${entry.label}: \${entry.value}",`,
-    `${indent(8)}style = TextStyle(color = style.readoutValueColor, fontSize = style.readoutValueFontSize, fontWeight = FontWeight.Medium, fontFamily = fonts.resolve(WerewolfFontRole.Sans), fontFeatureSettings = "tnum"),`,
+    `${indent(8)}style = TextStyle(color = style.readoutValueColor, fontSize = style.readoutValueFontSize, fontWeight = FontWeight.Medium, fontFamily = fonts.resolve(WerewolfFontRole.Mono), fontFeatureSettings = "tnum"),`,
     `${indent(7)})`,
     `${indent(6)}}`,
     `${indent(5)}}`,
     `${indent(4)}} else {`,
-    `${indent(5)}BasicText(text = " ", style = TextStyle(fontSize = style.readoutLabelFontSize), modifier = Modifier.semantics { hideFromAccessibility() })`,
-    `${indent(5)}BasicText(text = " ", style = TextStyle(fontSize = style.readoutValueFontSize), modifier = Modifier.semantics { hideFromAccessibility() })`,
+    `${indent(5)}BasicText(text = " ", style = TextStyle(fontSize = style.readoutLabelFontSize, fontFamily = fonts.resolve(WerewolfFontRole.Sans)), modifier = Modifier.semantics { hideFromAccessibility() })`,
+    `${indent(5)}BasicText(text = " ", style = TextStyle(fontSize = style.readoutValueFontSize, fontFamily = fonts.resolve(WerewolfFontRole.Mono)), modifier = Modifier.semantics { hideFromAccessibility() })`,
     `${indent(4)}}`,
     `${indent(3)}}`,
     `${indent(2)}}`,
@@ -7756,45 +7925,41 @@ function emitChart(ir, version) {
     `${indent(5)}type = type, label = label, data = data, hidden = hiddenSet, height = resolvedHeight,`,
     `${indent(5)}interactive = resolvedInteractive, haptics = haptics, pending = pending, locale = locale,`,
     `${indent(5)}labels = labels, formatValue = formatValue, xScale = xScale, formatX = formatX,`,
-    `${indent(5)}domain = domain, axes = axes, grid = grid, stack = stack, orientation = orientation,`,
+    `${indent(5)}domain = domain, axes = axes, grid = resolvedGrid, stack = stack, orientation = orientation,`,
     `${indent(5)}layout = layout, style = style, inspected = inspected, onInspect = { inspected = it },`,
     `${indent(4)})`,
     `${indent(4)}is WerewolfChartState.Empty -> BasicText(text = labels.empty, style = TextStyle(color = style.plotAxisColor, fontSize = style.rootFontSize, fontFamily = fonts.resolve(WerewolfFontRole.Sans)))`,
     `${indent(4)}is WerewolfChartState.AllHidden -> BasicText(text = labels.noSeries, style = TextStyle(color = style.plotAxisColor, fontSize = style.rootFontSize, fontFamily = fonts.resolve(WerewolfFontRole.Sans)))`,
     `${indent(4)}is WerewolfChartState.ZeroTotal -> BasicText(text = labels.zeroTotal, style = TextStyle(color = style.plotAxisColor, fontSize = style.rootFontSize, fontFamily = fonts.resolve(WerewolfFontRole.Sans)))`,
-    `${indent(4)}is WerewolfChartState.Invalid -> BasicText(text = labels.invalid, style = TextStyle(color = style.plotAxisColor, fontSize = style.rootFontSize, fontFamily = fonts.resolve(WerewolfFontRole.Sans)))`,
+    `${indent(4)}is WerewolfChartState.Invalid -> BasicText(text = "\${labels.invalid}: \${state.message}", style = TextStyle(color = style.invalidColor, fontSize = style.rootFontSize, fontFamily = fonts.resolve(WerewolfFontRole.Sans)))`,
     `${indent(3)}}`,
     `${indent(2)}}`,
-    `${indent(2)}if (resolvedLegend) {`,
-    `${indent(3)}when (data) {`,
-    `${indent(4)}is WerewolfChartData.Rows -> {`,
-    `${indent(5)}val distinguish = data.series.size > WerewolfChartModel.PATTERN_THRESHOLD || differentiate`,
-    `${indent(5)}if (largeText) {`,
-    `${indent(6)}Column(verticalArrangement = Arrangement.spacedBy(style.legendGap)) {`,
-    `${indent(7)}data.series.forEachIndexed { index, item ->`,
-    `${indent(8)}WerewolfChartLegendItem(type = type, label = item.label, paletteIndex = index, style = style, comparison = item.comparison, distinguish = distinguish, hidden = item.id in hiddenSet, onToggle = { toggleSeries(item.id) })`,
-    `${indent(7)}}`,
-    `${indent(6)}}`,
-    `${indent(5)}} else {`,
-    `${indent(6)}FlowRow(horizontalArrangement = Arrangement.spacedBy(style.legendGap), verticalArrangement = Arrangement.spacedBy(style.legendItemGap)) {`,
-    `${indent(7)}data.series.forEachIndexed { index, item ->`,
-    `${indent(8)}WerewolfChartLegendItem(type = type, label = item.label, paletteIndex = index, style = style, comparison = item.comparison, distinguish = distinguish, hidden = item.id in hiddenSet, onToggle = { toggleSeries(item.id) })`,
-    `${indent(7)}}`,
-    `${indent(6)}}`,
+    `${indent(2)}if (resolvedLegend && data is WerewolfChartData.Rows) {`,
+    `${indent(3)}val distinguish = data.series.size > WerewolfChartModel.PATTERN_THRESHOLD || differentiate`,
+    `${indent(3)}if (largeText) {`,
+    `${indent(4)}Column(verticalArrangement = Arrangement.spacedBy(style.legendGap)) {`,
+    `${indent(5)}data.series.forEachIndexed { index, item ->`,
+    `${indent(6)}WerewolfChartLegendItem(type = type, label = item.label, paletteIndex = index, style = style, comparison = item.comparison, distinguish = distinguish, hidden = item.id in hiddenSet, onToggle = { toggleSeries(item.id) })`,
     `${indent(5)}}`,
     `${indent(4)}}`,
-    `${indent(4)}is WerewolfChartData.Parts -> {`,
-    `${indent(5)}val coloredCount = data.items.count { it.role != WerewolfChartItemRole.Other }`,
-    `${indent(5)}val distinguish = coloredCount > WerewolfChartModel.PATTERN_THRESHOLD || differentiate`,
-    `${indent(5)}val shares = WerewolfChartGeometry.normalizedShares(data.items.map { it.value })`,
-    `${indent(5)}Column(verticalArrangement = Arrangement.spacedBy(style.legendGap)) {`,
-    `${indent(6)}data.items.forEachIndexed { index, item ->`,
-    `${indent(7)}val pIndex = if (item.role == WerewolfChartItemRole.Other) -1 else data.items.take(index).count { it.role != WerewolfChartItemRole.Other }`,
-    `${indent(7)}val valueStr = WerewolfChartFormatting.formatNumber(item.value, item.id, formatValue, locale)`,
-    `${indent(7)}val shareStr = WerewolfChartFormatting.formatPercentAt(shares, index, locale)`,
-    `${indent(7)}WerewolfChartLegendItem(type = type, label = item.label, paletteIndex = maxOf(0, pIndex), style = style, valueText = valueStr, shareText = shareStr, distinguish = distinguish, isOther = item.role == WerewolfChartItemRole.Other)`,
-    `${indent(6)}}`,
+    `${indent(3)}} else {`,
+    `${indent(4)}FlowRow(horizontalArrangement = Arrangement.spacedBy(style.legendGap), verticalArrangement = Arrangement.spacedBy(style.legendItemGap)) {`,
+    `${indent(5)}data.series.forEachIndexed { index, item ->`,
+    `${indent(6)}WerewolfChartLegendItem(type = type, label = item.label, paletteIndex = index, style = style, comparison = item.comparison, distinguish = distinguish, hidden = item.id in hiddenSet, onToggle = { toggleSeries(item.id) })`,
     `${indent(5)}}`,
+    `${indent(4)}}`,
+    `${indent(3)}}`,
+    `${indent(2)}}`,
+    `${indent(2)}if (data is WerewolfChartData.Parts) {`,
+    `${indent(3)}val coloredCount = data.items.count { it.role != WerewolfChartItemRole.Other }`,
+    `${indent(3)}val distinguish = coloredCount > WerewolfChartModel.PATTERN_THRESHOLD || differentiate`,
+    `${indent(3)}val shares = WerewolfChartGeometry.normalizedShares(data.items.map { it.value })`,
+    `${indent(3)}Column(verticalArrangement = Arrangement.spacedBy(style.legendGap)) {`,
+    `${indent(4)}data.items.forEachIndexed { index, item ->`,
+    `${indent(5)}val pIndex = if (item.role == WerewolfChartItemRole.Other) -1 else data.items.take(index).count { it.role != WerewolfChartItemRole.Other }`,
+    `${indent(5)}val valueStr = WerewolfChartFormatting.formatNumber(item.value, item.id, formatValue, locale)`,
+    `${indent(5)}val shareStr = WerewolfChartFormatting.formatPercentAt(shares, index, locale)`,
+    `${indent(5)}WerewolfChartLegendItem(type = type, label = item.label, paletteIndex = maxOf(0, pIndex), style = style, valueText = valueStr, shareText = shareStr, distinguish = distinguish, isOther = item.role == WerewolfChartItemRole.Other)`,
     `${indent(4)}}`,
     `${indent(3)}}`,
     `${indent(2)}}`,

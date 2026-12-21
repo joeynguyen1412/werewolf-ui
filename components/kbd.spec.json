@@ -15,7 +15,7 @@
     ]
   },
   "anatomy": {
-    "root": "Compact native kbd with UI type, surface fill, neutral border and secondary text. Small is 16px tall, medium is 20px tall; each has the same minimum width and grows for longer key names.",
+    "root": "Compact native kbd with UI type, raised fill, neutral border and secondary text. Small is 16px tall, medium is 20px tall; each has the same minimum width and grows for longer key names.",
     "group": "Inline KbdGroup wrapper with token spacing between keys."
   },
   "props": {
@@ -103,13 +103,13 @@
     "examples": [
       {
         "title": "Shortcut",
-        "swift": "HStack { WerewolfKbd { Text(\"\u2318\") }; WerewolfKbd { Text(\"K\") } }",
-        "kotlin": "Row { WerewolfKbd { Text(\"\u2318\") }; WerewolfKbd { Text(\"K\") } }"
+        "swift": "HStack(spacing: 4) { WerewolfKbd { Text(\"\u2318\") }; WerewolfKbd { Text(\"K\") } }",
+        "kotlin": "Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { WerewolfKbd { WerewolfText(\"\u2318\") }; WerewolfKbd { WerewolfText(\"K\") } }"
       },
       {
         "title": "Small",
         "swift": "WerewolfKbd(size: .sm) { Text(\"Esc\") }",
-        "kotlin": "WerewolfKbd(size = WerewolfKbdSize.Sm) { Text(\"Esc\") }"
+        "kotlin": "WerewolfKbd(size = WerewolfKbdSize.Sm) { WerewolfText(\"Esc\") }"
       }
     ]
   },

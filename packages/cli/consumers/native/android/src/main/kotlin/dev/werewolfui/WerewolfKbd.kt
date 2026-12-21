@@ -21,6 +21,7 @@ import dev.werewolfui.runtime.LocalWerewolfFonts
 import dev.werewolfui.runtime.LocalWerewolfTextStyle
 import dev.werewolfui.runtime.WerewolfFontRole
 import dev.werewolfui.runtime.werewolfCornerShape
+import dev.werewolfui.runtime.werewolfFontWeight
 import dev.werewolfui.runtime.werewolfInsetShadow
 import dev.werewolfui.runtime.werewolfShadow
 import dev.werewolfui.runtime.werewolfVerticalControlPadding
@@ -103,7 +104,10 @@ fun WerewolfKbd(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                CompositionLocalProvider(LocalWerewolfContentColor provides rootColor) {
+                CompositionLocalProvider(
+                    LocalWerewolfContentColor provides rootColor,
+                    LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(fontFamily = LocalWerewolfFonts.current.resolve(when (rootFontFamily) { t.fontFamilySans -> WerewolfFontRole.Sans; else -> WerewolfFontRole.Mono }), fontSize = rootFontSize, fontWeight = werewolfFontWeight(rootFontWeight)),
+                ) {
                     children()
                 }
             }

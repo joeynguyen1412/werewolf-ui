@@ -245,6 +245,7 @@
         "font-family": "font-family-sans"
       },
       "name": {
+        "font-family": "font-family-mono",
         "font-size": "font-size-xs",
         "font-weight": "font-weight-medium",
         "color": "color-text-primary"
@@ -427,8 +428,8 @@
       {
         "title": "File",
         "description": "A file name and language in the header, with a copy button that delegates to the app.",
-        "swift": "WerewolfCodeBlock(\n    code: \"let theme = WerewolfTokens.dark\\nprint(theme.colorAccent)\",\n    language: \"swift\",\n    filename: \"Theme.swift\",\n    onCopy: { UIPasteboard.general.string = code }\n)",
-        "kotlin": "WerewolfCodeBlock(\n    code = \"val theme = werewolfTokens()\\nprintln(theme.colorAccent)\",\n    language = \"kotlin\",\n    filename = \"Theme.kt\",\n    onCopy = { clipboard.setText(AnnotatedString(code)) }\n)"
+        "swift": "let snippet = \"let theme = WerewolfTokens.dark\\nprint(theme.colorAccent)\"\nWerewolfCodeBlock(\n    code: snippet,\n    language: \"swift\",\n    filename: \"Theme.swift\",\n    onCopy: { UIPasteboard.general.string = snippet }\n)",
+        "kotlin": "val snippet = \"val theme = werewolfTokens()\\nprintln(theme.colorAccent)\"\nWerewolfCodeBlock(\n    code = snippet,\n    language = \"kotlin\",\n    filename = \"Theme.kt\",\n    onCopy = { clipboard.setText(AnnotatedString(snippet)) }\n)"
       },
       {
         "title": "Line numbers and excerpt",

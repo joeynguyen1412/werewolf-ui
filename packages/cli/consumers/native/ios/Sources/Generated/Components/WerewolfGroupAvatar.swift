@@ -42,11 +42,12 @@ private struct WerewolfGroupAvatarRendering<TileContent: View>: View {
     let tile: (Int) -> TileContent
 
     var body: some View {
-        WerewolfCluster(count: count, rootSize: rootWidth ?? t.spacing2xl, ringWidth: t.spacing2xs, ringColor: t.colorBackgroundPage) { index in
+        WerewolfCluster(count: count, rootSize: rootWidth ?? t.spacing2xl, ringWidth: t.spacing2xs, ringColor: t.colorBackgroundPage, showText: size != .sm) { index in
             tile(index)
         } more: { rest in
             Text(werewolfClusterMoreText(rest, showText: size != .sm, showPlus: size == .lg))
                 .monospacedDigit()
+                .lineLimit(1)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .applying(moreFontSize) { $0.werewolfFont(.sans, size: $1, weight: moreFontWeight.map(WerewolfFonts.weight(forToken:)) ?? .regular) }
                 .applying(moreColor) { $0.foregroundStyle($1) }

@@ -90,25 +90,28 @@ public struct WerewolfChecklist<TitleContent: View, ItemsContent: View>: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: rootGap) {
             VStack(alignment: .leading, spacing: headerGap) {
-                VStack(alignment: .leading, spacing: 0) {
+                WerewolfTightVStack {
                     title
                         .werewolfFont(.sans, size: titleFontSize, weight: WerewolfFonts.weight(forToken: titleFontWeight))
                         .foregroundStyle(titleColor)
+                        .fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
                     if !description.isEmpty {
                         Text(description)
                             .werewolfFont(.sans, size: descriptionFontSize, weight: .regular)
                             .foregroundStyle(descriptionColor)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 if showProgress && totalCount > 0 {
-                    WerewolfProgress(value: Double(completedCount), label: progressLabel.isEmpty ? nil : AnyView(Text(progressLabel)), max: Double(totalCount), size: .sm)
+                    WerewolfProgress(value: Double(completedCount), label: AnyView(Text(progressLabel.isEmpty ? "\(completedCount)/\(totalCount)" : progressLabel)), max: Double(totalCount), size: .sm)
                 }
             }
             VStack(alignment: .leading, spacing: 0) {
                 items
             }
         }
+        .werewolfFont(.sans, weight: .regular)
         .environment(\.werewolfChecklistInherited, WerewolfChecklistInherited(readOnly: readOnly))
         .accessibilityElement(children: .contain)
     }
@@ -121,6 +124,7 @@ public struct WerewolfChecklistItem<LabelContent: View>: View {
     @Environment(\.werewolfChecklistInherited) private var inherited
     private let motion = WerewolfMotion()
     private let first: Bool
+    private let last: Bool
     private let checked: Bool
     private let onCheckedChange: ((Bool) -> Void)?
     private let disabled: Bool
@@ -131,6 +135,7 @@ public struct WerewolfChecklistItem<LabelContent: View>: View {
 
     public init(
         first: Bool = false,
+        last: Bool = false,
         checked: Bool = false,
         onCheckedChange: ((Bool) -> Void)? = nil,
         disabled: Bool = false,
@@ -140,6 +145,7 @@ public struct WerewolfChecklistItem<LabelContent: View>: View {
         @ViewBuilder label: () -> LabelContent
     ) {
         self.first = first
+        self.last = last
         self.checked = checked
         self.onCheckedChange = onCheckedChange
         self.disabled = disabled
@@ -227,7 +233,7 @@ public struct WerewolfChecklistItem<LabelContent: View>: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if !first {
-                Rectangle().fill(itemBorderColor).frame(height: itemBorderTopWidth)
+                Rectangle().fill(itemBorderColor).frame(height: itemBorderTopWidth).accessibilityHidden(true)
             }
             HStack(alignment: .center, spacing: itemGap) {
                 if inherited.readOnly {
@@ -235,14 +241,23 @@ public struct WerewolfChecklistItem<LabelContent: View>: View {
                         .accessibilityElement(children: .combine)
                         .accessibilityValue(Text(statusWord))
                 } else {
-                    mainContent
+                    Button(action: { onCheckedChange?(!checked) }) {
+                        mainContent
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(disabled)
+                    .werewolfRowHitArea()
+                    .accessibilityElement(children: .combine)
+                    .accessibilityValue(Text(checked ? strings.checked : strings.unchecked))
+                    .werewolfToggleTrait()
                 }
                 Spacer(minLength: 0)
                 if let action, !checked {
                     action
                 }
             }
-            .padding(.vertical, itemPaddingBlock)
+            .padding(.top, first ? 0 : itemPaddingBlock)
+            .padding(.bottom, last ? 0 : itemPaddingBlock)
         }
     }
 
@@ -251,27 +266,43 @@ public struct WerewolfChecklistItem<LabelContent: View>: View {
             if inherited.readOnly {
                 Group {
                     if checked {
-                        werewolfIcons.check.foregroundStyle(iconColor)
+                        werewolfIcons.circleCheckFilled.resizable().scaledToFit().werewolfIconMdFrame().foregroundStyle(iconColor)
                     } else {
-                        werewolfIcons.circleDashed.foregroundStyle(iconColor)
+                        werewolfIcons.circleDashed.resizable().scaledToFit().werewolfIconMdFrame().foregroundStyle(iconColor)
                     }
                 }
                 .accessibilityHidden(true)
             } else {
                 WerewolfCheckbox(checked: checked, onCheckedChange: { onCheckedChange?($0) })
                     .disabled(disabled)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+                    .werewolfCompactCheckbox()
             }
-            VStack(alignment: .leading, spacing: 0) {
+            WerewolfTightVStack(compact: true) {
                 label
                     .werewolfFont(.sans, size: labelFontSize, weight: WerewolfFonts.weight(forToken: labelFontWeight))
                     .foregroundStyle(labelColor)
+                    .fixedSize(horizontal: false, vertical: true)
                     .animation(motion.animation(labelTransitionTimingFunction, duration: labelTransitionDuration), value: checked)
                 if !itemDescription.isEmpty {
                     Text(itemDescription)
                         .werewolfFont(.sans, size: itemDescriptionFontSize, weight: .regular)
                         .foregroundStyle(itemDescriptionColor)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
+        }
+    }
+}
+
+private extension View {
+    @ViewBuilder
+    func werewolfToggleTrait() -> some View {
+        if #available(iOS 17.0, *) {
+            self.accessibilityAddTraits(.isToggle)
+        } else {
+            self
         }
     }
 }

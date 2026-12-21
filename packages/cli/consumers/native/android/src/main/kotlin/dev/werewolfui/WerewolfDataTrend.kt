@@ -2,11 +2,16 @@
 package dev.werewolfui
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -16,7 +21,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import dev.werewolfui.runtime.LocalWerewolf
@@ -40,6 +44,7 @@ enum class WerewolfDataTrendTrend {
     Flat,
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun WerewolfDataTrend(
     change: String,
@@ -81,7 +86,7 @@ fun WerewolfDataTrend(
     // werewolf:property=value.font-weight
     val valueFontWeight: Float = when (size) {
         // werewolf:size=sm
-        WerewolfDataTrendSize.Sm -> t.heading2Weight
+        WerewolfDataTrendSize.Sm -> t.fontWeightLight
         // werewolf:size=md
         WerewolfDataTrendSize.Md -> t.heading1Weight
         // werewolf:size=lg
@@ -96,6 +101,17 @@ fun WerewolfDataTrend(
         // werewolf:size=lg
         WerewolfDataTrendSize.Lg -> t.displayLeading
     }
+    // werewolf:property=content.background-color
+    val contentBackgroundColor: Color = when (trend) {
+        // werewolf:trend=up
+        WerewolfDataTrendTrend.Up -> t.colorBackgroundSuccess
+        // werewolf:trend=down
+        WerewolfDataTrendTrend.Down -> t.colorBackgroundDanger
+        // werewolf:trend=flat
+        WerewolfDataTrendTrend.Flat -> t.colorBackgroundSunken
+    }
+    // werewolf:property=content.border-radius
+    val contentBorderRadius = t.radiusFull
     // werewolf:property=content.color
     val contentColor: Color = when (trend) {
         // werewolf:trend=up
@@ -105,10 +121,14 @@ fun WerewolfDataTrend(
         // werewolf:trend=flat
         WerewolfDataTrendTrend.Flat -> t.colorTextSecondary
     }
+    // werewolf:property=content.font-family
+    val contentFontFamily = t.fontFamilyMono
     // werewolf:property=content.font-size
     val contentFontSize = t.fontSizeSm
     // werewolf:property=content.gap
     val contentGap = t.spacingXs
+    // werewolf:property=content.padding-inline
+    val contentPaddingInline = t.spacingSm
     // werewolf:property=glyph.color
     val glyphColor: Color = when (trend) {
         // werewolf:trend=up
@@ -119,13 +139,14 @@ fun WerewolfDataTrend(
         WerewolfDataTrendTrend.Flat -> t.colorIconSecondary
     }
     // werewolf:property=glyph.height
-    val glyphHeight = t.sizeIconSm
+    val glyphHeight = t.sizeIconMd
     // werewolf:property=glyph.width
-    val glyphWidth = t.sizeIconSm
+    val glyphWidth = t.sizeIconMd
     // werewolf:property=description.color
     val descriptionColor = t.colorTextSecondary
     // werewolf:property=description.font-size
     val descriptionFontSize = t.fontSizeSm
+    val contentShape = CircleShape
     val rootTextStyle = LocalWerewolfTextStyle.current.copy(
         fontFamily = LocalWerewolfFonts.current.resolve(when (rootFontFamily) {     t.fontFamilySans -> WerewolfFontRole.Sans     else -> WerewolfFontRole.Mono }),
     )
@@ -135,34 +156,36 @@ fun WerewolfDataTrend(
     ) {
         Column(
             modifier = modifier,
-            verticalArrangement = Arrangement.spacedBy(rootGap, Alignment.CenterVertically),
+            verticalArrangement = Arrangement.spacedBy(rootGap, Alignment.Top),
             horizontalAlignment = Alignment.Start,
         ) {
             Row(
-                horizontalArrangement = Arrangement.spacedBy(labelGap, Alignment.CenterHorizontally),
+                horizontalArrangement = Arrangement.spacedBy(labelGap, Alignment.Start),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (leadingIcon != null) {
-                    Box(
-                        modifier = Modifier
-                            .clearAndSetSemantics {},
-                    ) {
-                        CompositionLocalProvider(LocalWerewolfContentColor provides iconColor) {
-                            leadingIcon()
+                CompositionLocalProvider(LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(fontSize = labelFontSize)) {
+                    if (leadingIcon != null) {
+                        Box(
+                            modifier = Modifier
+                                .clearAndSetSemantics {},
+                        ) {
+                            CompositionLocalProvider(LocalWerewolfContentColor provides iconColor) {
+                                leadingIcon()
+                            }
                         }
                     }
+                    BasicText(
+                        text = label,
+                        style = LocalWerewolfTextStyle.current.copy(
+                            color = LocalWerewolfContentColor.current,
+                            fontSize = labelFontSize,
+                        ),
+                    )
                 }
-                BasicText(
-                    text = label,
-                    style = TextStyle(
-                        color = LocalWerewolfContentColor.current,
-                        fontSize = labelFontSize,
-                    ),
-                )
             }
             BasicText(
                 text = value,
-                style = TextStyle(
+                style = LocalWerewolfTextStyle.current.copy(
                     fontFeatureSettings = "tnum",
                     color = valueColor,
                     fontSize = valueFontSize,
@@ -170,83 +193,107 @@ fun WerewolfDataTrend(
                     lineHeight = valueLineHeight,
                 ),
             )
-            if (trend == WerewolfDataTrendTrend.Up) {
-                Row(
-                    modifier = Modifier
-                        .clearAndSetSemantics { contentDescription = listOf(upLabel, change).joinToString(" ") },
-                    horizontalArrangement = Arrangement.spacedBy(contentGap, Alignment.CenterHorizontally),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    CompositionLocalProvider(LocalWerewolfContentColor provides contentColor) {
-                        Image(
-                            imageVector = LocalWerewolfIcons.current.arrowUp,
-                            contentDescription = null,
-                            colorFilter = ColorFilter.tint(glyphColor),
-                            modifier = Modifier.size(width = glyphWidth, height = glyphHeight),
-                        )
-                        BasicText(
-                            text = change,
-                            style = TextStyle(
-                                color = LocalWerewolfContentColor.current,
-                            ),
-                        )
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(t.spacingSm),
+                verticalArrangement = Arrangement.spacedBy(t.spacingXs),
+                itemVerticalAlignment = Alignment.Top,
+            ) {
+                if (trend == WerewolfDataTrendTrend.Up) {
+                    Row(
+                        modifier = Modifier
+                            .background(contentBackgroundColor, contentShape)
+                            .padding(start = contentPaddingInline, end = contentPaddingInline)
+                            .clearAndSetSemantics { contentDescription = listOf(upLabel, change).joinToString(" ") },
+                        horizontalArrangement = Arrangement.spacedBy(contentGap, Alignment.Start),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        CompositionLocalProvider(
+                            LocalWerewolfContentColor provides contentColor,
+                            LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(fontFamily = LocalWerewolfFonts.current.resolve(when (contentFontFamily) { t.fontFamilyMono -> WerewolfFontRole.Mono; else -> WerewolfFontRole.Sans }), fontSize = contentFontSize),
+                        ) {
+                            Image(
+                                imageVector = LocalWerewolfIcons.current.arrowUp,
+                                contentDescription = null,
+                                colorFilter = ColorFilter.tint(glyphColor),
+                                modifier = Modifier.size(width = glyphWidth, height = glyphHeight),
+                            )
+                            BasicText(
+                                text = change,
+                                style = LocalWerewolfTextStyle.current.copy(
+                                    fontFeatureSettings = "tnum",
+                                    color = LocalWerewolfContentColor.current,
+                                ),
+                            )
+                        }
                     }
                 }
-            }
-            if (trend == WerewolfDataTrendTrend.Down) {
-                Row(
-                    modifier = Modifier
-                        .clearAndSetSemantics { contentDescription = listOf(downLabel, change).joinToString(" ") },
-                    horizontalArrangement = Arrangement.spacedBy(contentGap, Alignment.CenterHorizontally),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    CompositionLocalProvider(LocalWerewolfContentColor provides contentColor) {
-                        Image(
-                            imageVector = LocalWerewolfIcons.current.arrowDown,
-                            contentDescription = null,
-                            colorFilter = ColorFilter.tint(glyphColor),
-                            modifier = Modifier.size(width = glyphWidth, height = glyphHeight),
-                        )
-                        BasicText(
-                            text = change,
-                            style = TextStyle(
-                                color = LocalWerewolfContentColor.current,
-                            ),
-                        )
+                if (trend == WerewolfDataTrendTrend.Down) {
+                    Row(
+                        modifier = Modifier
+                            .background(contentBackgroundColor, contentShape)
+                            .padding(start = contentPaddingInline, end = contentPaddingInline)
+                            .clearAndSetSemantics { contentDescription = listOf(downLabel, change).joinToString(" ") },
+                        horizontalArrangement = Arrangement.spacedBy(contentGap, Alignment.Start),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        CompositionLocalProvider(
+                            LocalWerewolfContentColor provides contentColor,
+                            LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(fontFamily = LocalWerewolfFonts.current.resolve(when (contentFontFamily) { t.fontFamilyMono -> WerewolfFontRole.Mono; else -> WerewolfFontRole.Sans }), fontSize = contentFontSize),
+                        ) {
+                            Image(
+                                imageVector = LocalWerewolfIcons.current.arrowDown,
+                                contentDescription = null,
+                                colorFilter = ColorFilter.tint(glyphColor),
+                                modifier = Modifier.size(width = glyphWidth, height = glyphHeight),
+                            )
+                            BasicText(
+                                text = change,
+                                style = LocalWerewolfTextStyle.current.copy(
+                                    fontFeatureSettings = "tnum",
+                                    color = LocalWerewolfContentColor.current,
+                                ),
+                            )
+                        }
                     }
                 }
-            }
-            if (trend == WerewolfDataTrendTrend.Flat) {
-                Row(
-                    modifier = Modifier
-                        .clearAndSetSemantics { contentDescription = listOf(flatLabel, change).joinToString(" ") },
-                    horizontalArrangement = Arrangement.spacedBy(contentGap, Alignment.CenterHorizontally),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    CompositionLocalProvider(LocalWerewolfContentColor provides contentColor) {
-                        Image(
-                            imageVector = LocalWerewolfIcons.current.minus,
-                            contentDescription = null,
-                            colorFilter = ColorFilter.tint(glyphColor),
-                            modifier = Modifier.size(width = glyphWidth, height = glyphHeight),
-                        )
-                        BasicText(
-                            text = change,
-                            style = TextStyle(
-                                color = LocalWerewolfContentColor.current,
-                            ),
-                        )
+                if (trend == WerewolfDataTrendTrend.Flat) {
+                    Row(
+                        modifier = Modifier
+                            .background(contentBackgroundColor, contentShape)
+                            .padding(start = contentPaddingInline, end = contentPaddingInline)
+                            .clearAndSetSemantics { contentDescription = listOf(flatLabel, change).joinToString(" ") },
+                        horizontalArrangement = Arrangement.spacedBy(contentGap, Alignment.Start),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        CompositionLocalProvider(
+                            LocalWerewolfContentColor provides contentColor,
+                            LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(fontFamily = LocalWerewolfFonts.current.resolve(when (contentFontFamily) { t.fontFamilyMono -> WerewolfFontRole.Mono; else -> WerewolfFontRole.Sans }), fontSize = contentFontSize),
+                        ) {
+                            Image(
+                                imageVector = LocalWerewolfIcons.current.minus,
+                                contentDescription = null,
+                                colorFilter = ColorFilter.tint(glyphColor),
+                                modifier = Modifier.size(width = glyphWidth, height = glyphHeight),
+                            )
+                            BasicText(
+                                text = change,
+                                style = LocalWerewolfTextStyle.current.copy(
+                                    fontFeatureSettings = "tnum",
+                                    color = LocalWerewolfContentColor.current,
+                                ),
+                            )
+                        }
                     }
                 }
-            }
-            if (comparison.isNotEmpty()) {
-                BasicText(
-                    text = comparison,
-                    style = TextStyle(
-                        color = descriptionColor,
-                        fontSize = descriptionFontSize,
-                    ),
-                )
+                if (comparison.isNotEmpty()) {
+                    BasicText(
+                        text = comparison,
+                        style = LocalWerewolfTextStyle.current.copy(
+                            color = descriptionColor,
+                            fontSize = descriptionFontSize,
+                        ),
+                    )
+                }
             }
         }
     }

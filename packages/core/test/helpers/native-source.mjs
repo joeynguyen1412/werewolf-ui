@@ -343,7 +343,8 @@ export function checkOutputRules(source, original, platform) {
   const config = platformConfig(platform);
   const problems = [];
   const interactive = componentIsInteractive(ir);
-  if (interactive && !source.includes(config.hitArea) && !(platform === 'kotlin' && hasSlidingMark(ir)) && !(platform === 'swift' && ir.name === 'tabs' && source.includes('.werewolfHitArea(horizontal: true, vertical: false)'))) problems.push(`interactive root without ${config.hitArea}`);
+  // SortableList puts werewolfHitArea on each drag handle in WerewolfSortableListRuntime, not the whole list container.
+  if (interactive && !source.includes(config.hitArea) && !ir.behavior?.sort && !(platform === 'kotlin' && hasSlidingMark(ir)) && !(platform === 'swift' && ir.name === 'tabs' && source.includes('.werewolfHitArea(horizontal: true, vertical: false)'))) problems.push(`interactive root without ${config.hitArea}`);
   if (!interactive && source.includes(config.hitArea)) problems.push(`a non-interactive root calls ${config.hitArea}`);
   const drawn = drawnParts(ir);
   const scales = ir.combinations.some((combination) => combination.bindings.some((binding) => binding.property === 'scale' && drawn.has(binding.part)));

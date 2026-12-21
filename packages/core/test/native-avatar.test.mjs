@@ -57,8 +57,7 @@ test('compose: alt is required, the shape clips the content and the image role c
   assert.match(code, /image: \(@Composable \(\) -> Unit\)\? = null,/);
   assert.match(code, /import androidx\.compose\.ui\.draw\.clip/);
   assert.match(code, /\.clip\(rootShape\)/);
-  assert.match(code, /if \(alt\.isEmpty\(\)\) hideFromAccessibility\(\) else contentDescription = alt/);
-  assert.match(code, /role = Role\.Image/);
+  assert.match(code, /\.clearAndSetSemantics \{\n\s+if \(alt\.isEmpty\(\)\) hideFromAccessibility\(\) else \{\n\s+role = Role\.Image\n\s+contentDescription = alt\n\s+\}\n\s+\}/);
   assert.doesNotMatch(code, /androidx\.compose\.material/);
 });
 

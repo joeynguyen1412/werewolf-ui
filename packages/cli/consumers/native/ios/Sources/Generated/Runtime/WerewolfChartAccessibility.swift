@@ -37,23 +37,35 @@ struct WerewolfChartAccessibilityModifier: ViewModifier {
     let summary: String
     let readout: String?
     let rowCount: Int
-    let descriptor: WerewolfChartDescriptor
+    let interactive: Bool
+    let descriptor: WerewolfChartDescriptor?
     @Binding var inspected: Int?
 
+    @ViewBuilder
     func body(content: Content) -> some View {
-        content
+        let base = content
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(label)
             .accessibilityValue(readout ?? summary)
-            .accessibilityChartDescriptor(descriptor)
-            .accessibilityAdjustableAction { direction in
-                guard rowCount > 0 else { return }
-                switch direction {
-                case .increment: inspected = min(rowCount - 1, (inspected ?? -1) + 1)
-                case .decrement: inspected = max(0, (inspected ?? 1) - 1)
-                @unknown default: break
-                }
+        let withDescriptor = Group {
+            if let descriptor {
+                base.accessibilityChartDescriptor(descriptor)
+            } else {
+                base
             }
-            .accessibilityAction(.escape) { inspected = nil }
+        }
+        if interactive && rowCount > 0 {
+            withDescriptor
+                .accessibilityAdjustableAction { direction in
+                    switch direction {
+                    case .increment: inspected = min(rowCount - 1, (inspected ?? -1) + 1)
+                    case .decrement: inspected = max(0, (inspected ?? 1) - 1)
+                    @unknown default: break
+                    }
+                }
+                .accessibilityAction(.escape) { inspected = nil }
+        } else {
+            withDescriptor
+        }
     }
 }

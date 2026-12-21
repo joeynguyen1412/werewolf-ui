@@ -64,6 +64,7 @@ private struct WerewolfTimelineRendering<EventsContent: View>: View {
         VStack(alignment: .leading, spacing: 0) {
             events
         }
+        .werewolfFont(.sans, weight: .regular)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
@@ -153,6 +154,7 @@ private struct WerewolfTimelineItemRendering<TitleContent: View>: View {
                             if let icon {
                                 ZStack(alignment: .center) {
                                     icon
+                                        .werewolfIconMdFrame()
                                 }
                                 .applying(markerIconColor) { $0.foregroundStyle($1) }
                                 .applying(markerIconWidth) { $0.frame(width: $1) }
@@ -183,13 +185,19 @@ private struct WerewolfTimelineItemRendering<TitleContent: View>: View {
             .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .center, spacing: headerGap ?? 0) {
-                    title
-                        .applying(titleFontSize) { $0.werewolfFont(.sans, size: $1, weight: titleFontWeight.map(WerewolfFonts.weight(forToken:)) ?? .regular) }
-                        .applying(titleColor) { $0.foregroundStyle($1) }
+                    HStack(alignment: .center, spacing: 0) {
+                        title
+                            .applying(titleFontSize) { $0.werewolfFont(.sans, size: $1, weight: titleFontWeight.map(WerewolfFonts.weight(forToken:)) ?? .regular) }
+                            .applying(titleColor) { $0.foregroundStyle($1) }
+                        Spacer(minLength: 0)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
                     if let time {
                         time
                             .applying(timeFontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular) }
                             .applying(timeColor) { $0.foregroundStyle($1) }
+                            .layoutPriority(1)
+                            .monospacedDigit()
                     }
                 }
                 .applying(headerMinHeight) { $0.frame(minHeight: $1) }
@@ -200,6 +208,7 @@ private struct WerewolfTimelineItemRendering<TitleContent: View>: View {
                 }
                 if let content {
                     content
+                        .applying(contentPaddingTop) { $0.padding(.top, $1) }
                 }
             }
             .applying(last ? nil : bodyPaddingBottom) { $0.padding(.bottom, $1) }
@@ -503,6 +512,21 @@ private struct WerewolfTimelineItemRendering<TitleContent: View>: View {
         // werewolf:size=lg
         case .lg:
             return t.fontSizeMd
+        }
+    }
+
+    private var contentPaddingTop: CGFloat? {
+        // werewolf:property=content.padding-top
+        switch size {
+        // werewolf:size=sm
+        case .sm:
+            return t.spacingXs
+        // werewolf:size=md
+        case .md:
+            return t.spacingSm
+        // werewolf:size=lg
+        case .lg:
+            return t.spacingMd
         }
     }
 

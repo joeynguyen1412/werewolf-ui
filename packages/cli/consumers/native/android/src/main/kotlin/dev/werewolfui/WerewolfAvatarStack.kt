@@ -4,6 +4,7 @@ package dev.werewolfui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,6 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -25,14 +27,15 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.times
 import androidx.compose.ui.zIndex
 import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfFonts
+import dev.werewolfui.runtime.LocalWerewolfTextStyle
 import dev.werewolfui.runtime.WerewolfFontRole
+import dev.werewolfui.runtime.werewolfFocusRing
 import dev.werewolfui.runtime.werewolfFontWeight
 import dev.werewolfui.runtime.werewolfHitArea
 import dev.werewolfui.runtime.werewolfPressScale
@@ -108,16 +111,23 @@ fun WerewolfAvatarStack(
     }
     val ringShape = CircleShape
     val moreShape = CircleShape
-    val shownCount = minOf(maxOf(1, max), count)
+    val shownCount = maxOf(0, minOf(maxOf(1, max), count))
     val overflow = maxOf(0, count - shownCount)
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
+    val focusVisible by interactionSource.collectIsFocusedAsState()
     val stackModifier = if (onClick != null) {
         modifier
-            .werewolfPressScale(pressed)
-            .werewolfHitArea()
+            .let { base ->
+                if (label.isNotEmpty()) base.clearAndSetSemantics {
+                    role = Role.Button
+                    contentDescription = label
+                } else base.semantics(mergeDescendants = true) {}
+            }
             .clickable(interactionSource = interactionSource, indication = null, role = Role.Button, onClick = onClick)
-            .semantics(mergeDescendants = true) { if (label.isNotEmpty()) contentDescription = label }
+            .werewolfHitArea()
+            .werewolfFocusRing(focusVisible, CircleShape)
+            .werewolfPressScale(pressed)
     } else {
         modifier.clearAndSetSemantics {
             if (label.isEmpty()) hideFromAccessibility() else {
@@ -151,6 +161,7 @@ fun WerewolfAvatarStack(
             ) {
                 Box(
                     modifier = Modifier
+                        .clip(moreShape)
                         .width(moreWidth)
                         .height(moreHeight)
                         .background(moreBackgroundColor, moreShape),
@@ -158,7 +169,8 @@ fun WerewolfAvatarStack(
                 ) {
                     BasicText(
                         text = "+$overflow",
-                        style = TextStyle(
+                        maxLines = 1,
+                        style = LocalWerewolfTextStyle.current.copy(
                             fontFeatureSettings = "tnum",
                             color = moreColor,
                             fontFamily = LocalWerewolfFonts.current.resolve(

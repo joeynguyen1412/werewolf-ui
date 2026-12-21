@@ -58,6 +58,8 @@ private struct WerewolfImageRendering<ImageContent: View>: View {
                 ZStack(alignment: .center) {
                     if let placeholder {
                         placeholder
+                            .applying(blurredFilterBlur) { $0.blur(radius: $1) }
+                            .accessibilityHidden(true)
                     }
                     image
                         .animation(imageTransitionTimingFunction.flatMap { easing in imageTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)
@@ -92,6 +94,11 @@ private struct WerewolfImageRendering<ImageContent: View>: View {
         }
     }
 
+    private var blurredFilterBlur: CGFloat? {
+        // werewolf:property=blurred.filter-blur
+        return t.blurLg
+    }
+
     private var imageTransitionDuration: TimeInterval? {
         // werewolf:property=image.transition-duration
         return t.durationMedium
@@ -114,5 +121,16 @@ private struct WerewolfImageRendering<ImageContent: View>: View {
 
     private var rootShape: some InsettableShape {
         WerewolfRoundedRectangle(cornerRadius: rootBorderRadius ?? 0, theme: t)
+    }
+}
+
+private extension View {
+    @ViewBuilder
+    func applying<Value, Result: View>(_ value: Value?, _ transform: (Self, Value) -> Result) -> some View {
+        if let value {
+            transform(self, value)
+        } else {
+            self
+        }
     }
 }

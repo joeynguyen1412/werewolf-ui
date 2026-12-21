@@ -384,7 +384,7 @@
     },
     "examples": [
       {
-        "title": "Three-series line",
+        "title": "Two-series line",
         "description": "Original illustrative data.",
         "swift": "WerewolfChart(\n    type: .line,\n    label: \"Weekly activity\",\n    data: .rows([\n        WerewolfChartRow(id: \"mon\", label: \"Mon\", values: [\"views\": 120, \"visits\": 84]),\n        WerewolfChartRow(id: \"tue\", label: \"Tue\", values: [\"views\": 180, \"visits\": 112]),\n        WerewolfChartRow(id: \"wed\", label: \"Wed\", values: [\"views\": 150, \"visits\": 96])\n    ], series: [\n        WerewolfChartSeries(id: \"views\", label: \"Views\"),\n        WerewolfChartSeries(id: \"visits\", label: \"Visits\")\n    ])\n)",
         "kotlin": "WerewolfChart(\n    type = WerewolfChartType.Line,\n    label = \"Weekly activity\",\n    data = WerewolfChartData.Rows(\n        rows = listOf(\n            WerewolfChartRow(\"mon\", \"Mon\", values = mapOf(\"views\" to 120.0, \"visits\" to 84.0)),\n            WerewolfChartRow(\"tue\", \"Tue\", values = mapOf(\"views\" to 180.0, \"visits\" to 112.0)),\n            WerewolfChartRow(\"wed\", \"Wed\", values = mapOf(\"views\" to 150.0, \"visits\" to 96.0)),\n        ),\n        series = listOf(\n            WerewolfChartSeries(\"views\", \"Views\"),\n            WerewolfChartSeries(\"visits\", \"Visits\"),\n        ),\n    ),\n)"

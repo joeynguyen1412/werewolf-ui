@@ -59,9 +59,12 @@ private struct WerewolfListRendering<ContentContent: View>: View {
         VStack(alignment: .leading, spacing: rootGap ?? 0) {
             content
         }
+        .werewolfFont(.sans, weight: .regular)
+        .applying(rootBoxShadow) { $0.werewolfInsetShadow($1, in: rootShape, edge: rootBorderWidth ?? 0) }
         .background(rootShape.fill(rootBackgroundColor ?? .clear))
-        .overlay(rootShape.strokeBorder(rootBorderColor ?? .clear, lineWidth: rootBorderWidth ?? 0))
         .clipShape(rootShape)
+        .overlay(rootShape.strokeBorder(.clear, lineWidth: rootBorderWidth ?? 0))
+        .applying(rootBoxShadow) { $0.applyingShadows($1) }
         .frame(maxWidth: .infinity)
     }
 
@@ -71,18 +74,6 @@ private struct WerewolfListRendering<ContentContent: View>: View {
         // werewolf:variant=grouped
         case .grouped:
             return t.colorBackgroundSurface
-        // werewolf:variant=cards
-        case .cards:
-            return nil
-        }
-    }
-
-    private var rootBorderColor: Color? {
-        // werewolf:property=root.border-color
-        switch variant {
-        // werewolf:variant=grouped
-        case .grouped:
-            return t.colorBorder
         // werewolf:variant=cards
         case .cards:
             return nil
@@ -107,6 +98,18 @@ private struct WerewolfListRendering<ContentContent: View>: View {
         // werewolf:variant=grouped
         case .grouped:
             return t.borderWidth
+        // werewolf:variant=cards
+        case .cards:
+            return nil
+        }
+    }
+
+    private var rootBoxShadow: [WerewolfShadowLayer]? {
+        // werewolf:property=root.box-shadow
+        switch variant {
+        // werewolf:variant=grouped
+        case .grouped:
+            return t.shadowPanel
         // werewolf:variant=cards
         case .cards:
             return nil
@@ -157,6 +160,7 @@ private struct WerewolfListItemRow<TitleContent: View>: View {
             WerewolfCheckbox(checked: selected, onCheckedChange: { _ in })
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
+                .werewolfCompactCheckbox()
             if let leading { leading }
         })
     }
@@ -182,7 +186,7 @@ private struct WerewolfListItemRow<TitleContent: View>: View {
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(selected ? .isSelected : [])
         } else {
-            WerewolfListItemRendering(chevron: chevron, leading: markedLeading, selected: selected, supporting: supporting, trailing: trailing, variant: inherited.variant, isFocused: false, isPressed: false, title: title)
+            WerewolfListItemRendering(chevron: chevron, leading: markedLeading, selected: selected, supporting: supporting, trailing: trailing, variant: inherited.variant, isFocused: false, isInteractive: false, isPressed: false, title: title)
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(selected ? .isSelected : [])
         }
@@ -242,7 +246,7 @@ private struct WerewolfListItemButtonStyle: ButtonStyle {
     let isFocused: Bool
 
     func makeBody(configuration: Configuration) -> some View {
-        WerewolfListItemRendering(chevron: chevron, leading: leading, selected: selected, supporting: supporting, trailing: trailing, variant: variant, isFocused: isFocused, isPressed: configuration.isPressed, title: configuration.label)
+        WerewolfListItemRendering(chevron: chevron, leading: leading, selected: selected, supporting: supporting, trailing: trailing, variant: variant, isFocused: isFocused, isInteractive: true, isPressed: configuration.isPressed, title: configuration.label)
     }
 }
 
@@ -261,6 +265,7 @@ private struct WerewolfListItemRendering<TitleContent: View>: View {
     let trailing: AnyView?
     let variant: WerewolfListVariant
     let isFocused: Bool
+    let isInteractive: Bool
     let isPressed: Bool
     let title: TitleContent
 
@@ -270,6 +275,7 @@ private struct WerewolfListItemRendering<TitleContent: View>: View {
                 Rectangle()
                     .fill(separatorBorderColor ?? .clear)
                     .frame(height: separatorBorderTopWidth)
+                    .accessibilityHidden(true)
             }
             HStack(alignment: .center, spacing: listItemGap ?? 0) {
                 if let leading {
@@ -311,13 +317,13 @@ private struct WerewolfListItemRendering<TitleContent: View>: View {
             .applying(listItemMinHeight) { $0.frame(minHeight: $1) }
             .applying(listItemBoxShadow) { $0.werewolfInsetShadow($1, in: listItemShape, edge: listItemBorderWidth ?? 0) }
             .werewolfSeatBackground(listItemShape, color: listItemBackgroundColor, seated: listItemBackgroundColor == t.colorBackgroundSeatTop, theme: t)
-            .overlay(listItemShape.strokeBorder(listItemBorderColor ?? .clear, lineWidth: listItemBorderWidth ?? 0))
+            .overlay(listItemShape.strokeBorder(.clear, lineWidth: listItemBorderWidth ?? 0))
             .werewolfOverlay(listItemOverlay ?? .clear, in: listItemShape, active: listItemOverlay != nil)
             .applying(listItemBoxShadow) { $0.applyingShadows($1) }
             .werewolfFocusRing(listItemOutlineColor != nil, in: listItemShape, inside: variant == .grouped)
             .animation(listItemTransitionTimingFunction.flatMap { easing in listItemTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)
         }
-        .onHover { isHovered = $0 }
+        .onHover { isHovered = isInteractive && isEnabled ? $0 : false }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
@@ -371,23 +377,6 @@ private struct WerewolfListItemRendering<TitleContent: View>: View {
         }
     }
 
-    private var listItemBorderColor: Color? {
-        // werewolf:property=listItem.border-color
-        switch variant {
-        // werewolf:variant=grouped
-        case .grouped:
-            return nil
-        // werewolf:variant=cards
-        case .cards:
-            // werewolf:state=selected
-            if selected {
-                return nil
-            }
-            // werewolf:state=default
-            return t.colorBorder
-        }
-    }
-
     private var listItemBorderRadius: CGFloat? {
         // werewolf:property=listItem.border-radius
         switch variant {
@@ -414,12 +403,24 @@ private struct WerewolfListItemRendering<TitleContent: View>: View {
 
     private var listItemBoxShadow: [WerewolfShadowLayer]? {
         // werewolf:property=listItem.box-shadow
-        // werewolf:state=selected
-        if selected {
-            return t.shadowSeat
+        switch variant {
+        // werewolf:variant=grouped
+        case .grouped:
+            // werewolf:state=selected
+            if selected {
+                return t.shadowSeat
+            }
+            // werewolf:state=default
+            return nil
+        // werewolf:variant=cards
+        case .cards:
+            // werewolf:state=selected
+            if selected {
+                return t.shadowSeat
+            }
+            // werewolf:state=default
+            return t.shadowPanel
         }
-        // werewolf:state=default
-        return nil
     }
 
     private var listItemGap: CGFloat? {

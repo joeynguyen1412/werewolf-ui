@@ -35,6 +35,5 @@ public struct WerewolfSortableList: View {
 
     public var body: some View {
         WerewolfSortableListControl(items: items, value: value, defaultValue: defaultValue, onValueChange: onValueChange, size: size == .sm ? .sm : .md, disabled: disabled, label: label)
-            .werewolfHitArea()
     }
 }

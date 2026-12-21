@@ -25,10 +25,10 @@
       "The root is a ul named by label (aria-label) and every row is wrapped in an li, so a screen reader announces the list and the number of items.",
       "A row with href is a link and a row with onPress is a button. A row with neither is plain text in the li and takes no focus. Its whole content is the name, so title comes first in the reading order.",
       "In selection mode a row holds a checkbox (role checkbox, aria-checked) named by the row's title. A press anywhere on the row toggles it; href and onPress are not used in this mode.",
-      "selected outside selection mode marks the current row with aria-current=\"true\" and the muted accent fill. The fill is never the only sign: the title also steps to the on-muted text color.",
+      "selected outside selection mode marks the current row with aria-current=\"true\" and the metallic seat surface.",
       "A disabled row has aria-disabled=\"true\", no href and no press, and takes the disabled colors.",
       "The chevron and the leading mark are decorative. Name an icon-only leading mark through the title, not through the icon.",
-      "Native only: leadingActions and trailingActions are swipe actions. Each one has a label that a screen reader reads as a custom action on the row, so a swipe is never the only way to reach it."
+      "leadingActions and trailingActions are swipe actions on web, iOS and Android. Each one has a label that a screen reader reads as a custom action on the row, so a swipe is never the only way to reach it."
     ]
   },
   "anatomy": {
@@ -168,7 +168,7 @@
     "selected": {
       "type": "boolean",
       "default": false,
-      "description": "On ListItem. In selection mode the checkbox is on. Otherwise the row is the current one: aria-current and the muted accent fill."
+      "description": "On ListItem. In selection mode the checkbox is on. Otherwise the row is the current one: aria-current and the seat surface."
     },
     "onSelectedChange": {
       "type": "function",
@@ -287,9 +287,9 @@
         "grouped": {
           "root": {
             "background-color": "color-background-surface",
-            "border-color": "color-border",
             "border-width": "border-width",
-            "border-radius": "radius-container"
+            "border-radius": "radius-container",
+            "box-shadow": "shadow-panel"
           },
           "separator": {
             "border-color": "color-border",
@@ -302,9 +302,9 @@
           },
           "listItem": {
             "background-color": "color-background-surface",
-            "border-color": "color-border",
             "border-width": "border-width",
-            "border-radius": "radius-container"
+            "border-radius": "radius-container",
+            "box-shadow": "shadow-panel"
           }
         }
       }
@@ -405,24 +405,24 @@
         "title": "Grouped",
         "description": "One Card box with a divider between rows, for settings.",
         "swift": "WerewolfList(label: \"Account\") {\n    WerewolfListItem(action: { open(.profile) }, chevron: true, supporting: AnyView(Text(\"Name, photo and email\"))) { Text(\"Profile\") }\n    WerewolfListItem(action: { open(.billing) }, chevron: true, supporting: AnyView(Text(\"Plan and invoices\"))) { Text(\"Billing\") }\n    WerewolfListItem(trailing: AnyView(Text(\"English\"))) { Text(\"Language\") }\n}",
-        "kotlin": "WerewolfList(label = \"Account\") {\n    WerewolfListItem(title = { Text(\"Profile\") }, onClick = { open(Screen.Profile) }, chevron = true, supporting = { Text(\"Name, photo and email\") })\n    WerewolfListItem(title = { Text(\"Billing\") }, onClick = { open(Screen.Billing) }, chevron = true, supporting = { Text(\"Plan and invoices\") })\n    WerewolfListItem(title = { Text(\"Language\") }, trailing = { Text(\"English\") })\n}"
+        "kotlin": "WerewolfList(label = \"Account\") {\n    WerewolfListItem(title = { WerewolfText(\"Profile\") }, onClick = { open(Screen.Profile) }, chevron = true, supporting = { WerewolfText(\"Name, photo and email\") })\n    WerewolfListItem(title = { WerewolfText(\"Billing\") }, onClick = { open(Screen.Billing) }, chevron = true, supporting = { WerewolfText(\"Plan and invoices\") })\n    WerewolfListItem(title = { WerewolfText(\"Language\") }, trailing = { WerewolfText(\"English\") })\n}"
       },
       {
         "title": "Cards with swipe actions",
         "description": "One box per row, the form a Table takes on a phone. Pair swipe actions with a More button or a detail screen so swipe is never the only way.",
         "swift": "WerewolfList(label: \"Customers\", variant: .cards) {\n    ForEach(customers) { customer in\n        WerewolfListItem(\n            action: { open(customer) },\n            chevron: true,\n            supporting: AnyView(Text(\"\\(customer.plan), \\(customer.mrr) MRR\")),\n            trailing: AnyView(WerewolfBadge(variant: .success) { Text(\"Active\") }),\n            trailingActions: [WerewolfListAction(label: \"Delete\", tone: .danger, action: { delete(customer) }, icon: { Image(systemName: \"trash\") })]\n        ) { Text(customer.name) }\n    }\n}",
-        "kotlin": "WerewolfList(label = \"Customers\", variant = WerewolfListVariant.Cards) {\n    customers.forEach { customer ->\n        WerewolfListItem(\n            title = { Text(customer.name) },\n            onClick = { open(customer) },\n            chevron = true,\n            supporting = { Text(\"${customer.plan}, ${customer.mrr} MRR\") },\n            trailing = { WerewolfBadge(variant = WerewolfBadgeVariant.Success) { Text(\"Active\") } },\n            trailingActions = listOf(WerewolfListAction(label = \"Delete\", onClick = { delete(customer) }, tone = WerewolfListActionTone.Danger) { Icon(Icons.Delete, contentDescription = null) }),\n        )\n    }\n}"
+        "kotlin": "WerewolfList(label = \"Customers\", variant = WerewolfListVariant.Cards) {\n    customers.forEach { customer ->\n        WerewolfListItem(\n            title = { WerewolfText(customer.name) },\n            onClick = { open(customer) },\n            chevron = true,\n            supporting = { WerewolfText(\"${customer.plan}, ${customer.mrr} MRR\") },\n            trailing = { WerewolfBadge(variant = WerewolfBadgeVariant.Success) { WerewolfText(\"Active\") } },\n            trailingActions = listOf(WerewolfListAction(label = \"Delete\", onClick = { delete(customer) }, tone = WerewolfListActionTone.Danger) { Icon(Icons.Delete, contentDescription = null) }),\n        )\n    }\n}"
       },
       {
         "title": "Selection mode",
         "description": "Every row is a checkbox named by its title. The screen owns the set of selected ids.",
         "swift": "WerewolfList(label: \"Customers\", selectionMode: true) {\n    ForEach(customers) { customer in\n        WerewolfListItem(\n            onSelectedChange: { on in if on { picked.insert(customer.id) } else { picked.remove(customer.id) } },\n            selected: picked.contains(customer.id)\n        ) { Text(customer.name) }\n    }\n}",
-        "kotlin": "WerewolfList(label = \"Customers\", selectionMode = true) {\n    customers.forEach { customer ->\n        WerewolfListItem(\n            title = { Text(customer.name) },\n            selected = customer.id in picked,\n            onSelectedChange = { on -> picked = if (on) picked + customer.id else picked - customer.id },\n        )\n    }\n}"
+        "kotlin": "WerewolfList(label = \"Customers\", selectionMode = true) {\n    customers.forEach { customer ->\n        WerewolfListItem(\n            title = { WerewolfText(customer.name) },\n            selected = customer.id in picked,\n            onSelectedChange = { on -> picked = if (on) picked + customer.id else picked - customer.id },\n        )\n    }\n}"
       },
       {
         "title": "Truncation on Compose",
         "description": "A Compose row cannot cut your Text for you. Pass the row's line limit to it so a name is cut with an ellipsis at normal sizes and wraps at large text.",
-        "kotlin": "WerewolfListItem(title = { Text(customer.name, maxLines = LocalWerewolfLineLimit.current, overflow = TextOverflow.Ellipsis) })"
+        "kotlin": "WerewolfListItem(title = { WerewolfText(customer.name, maxLines = LocalWerewolfLineLimit.current, overflow = TextOverflow.Ellipsis) })"
       }
     ]
   }

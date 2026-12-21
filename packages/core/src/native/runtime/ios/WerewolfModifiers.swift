@@ -357,9 +357,96 @@ extension View {
         modifier(WerewolfIconMdFrameModifier())
     }
 
+    public func werewolfTokenAvatar() -> some View {
+        modifier(WerewolfTokenAvatarModifier())
+    }
+
+    public func werewolfCompactVerticalHitArea(iconHeight: CGFloat) -> some View {
+        modifier(WerewolfCompactVerticalHitAreaModifier(iconHeight: iconHeight))
+    }
+
+    public func werewolfCompactCheckbox() -> some View {
+        modifier(WerewolfCompactCheckboxModifier())
+    }
+
+    public func werewolfRowHitArea() -> some View {
+        werewolfHitArea()
+    }
+
     public func werewolfHalfTurn(_ open: Bool, animation: Animation?) -> some View {
         rotationEffect(.degrees(open ? 180 : 0))
             .animation(animation, value: open)
+    }
+}
+
+private struct WerewolfTokenAvatarModifier: ViewModifier {
+    @Environment(\.werewolfTheme) private var theme
+
+    func body(content: Content) -> some View {
+        content
+            .environment(\.werewolfAvatarOverride, WerewolfAvatarOverride(size: theme.sizeInlineXs, fontSize: theme.fontSizeXs))
+            .frame(width: theme.sizeInlineXs, height: theme.sizeInlineXs)
+            .padding(.leading, -theme.spacingXs)
+    }
+}
+
+private struct WerewolfCompactVerticalHitAreaModifier: ViewModifier {
+    @Environment(\.werewolfTheme) private var theme
+    let iconHeight: CGFloat
+
+    func body(content: Content) -> some View {
+        content.padding(.vertical, -max(0, theme.sizeTargetMin - iconHeight) / 2)
+    }
+}
+
+private struct WerewolfCompactCheckboxModifier: ViewModifier {
+    @Environment(\.werewolfTheme) private var theme
+
+    func body(content: Content) -> some View {
+        let inset = -max(0, theme.sizeTargetMin - theme.sizeIconMd) / 2
+        return content
+            .padding(.vertical, inset)
+            .padding(.horizontal, inset)
+    }
+}
+
+public struct WerewolfTightVStack<Content: View>: View {
+    @Environment(\.werewolfTheme) private var theme
+    private let compact: Bool
+    private let content: Content
+
+    public init(compact: Bool = false, @ViewBuilder content: () -> Content) {
+        self.compact = compact
+        self.content = content()
+    }
+
+    public var body: some View {
+        VStack(alignment: .leading, spacing: compact ? theme.spacing2xs : theme.spacingXs) {
+            content
+        }
+    }
+}
+
+public struct WerewolfAvatarOverride: Equatable, Sendable {
+    public let size: CGFloat
+    public let fontSize: CGFloat?
+    public let hideText: Bool
+
+    public init(size: CGFloat, fontSize: CGFloat? = nil, hideText: Bool = false) {
+        self.size = size
+        self.fontSize = fontSize
+        self.hideText = hideText
+    }
+}
+
+private struct WerewolfAvatarOverrideKey: EnvironmentKey {
+    static let defaultValue: WerewolfAvatarOverride? = nil
+}
+
+extension EnvironmentValues {
+    public var werewolfAvatarOverride: WerewolfAvatarOverride? {
+        get { self[WerewolfAvatarOverrideKey.self] }
+        set { self[WerewolfAvatarOverrideKey.self] = newValue }
     }
 }
 
@@ -370,10 +457,12 @@ public func werewolfClusterMoreText(_ rest: Int, showText: Bool, showPlus: Bool)
 }
 
 public struct WerewolfCluster<TileContent: View, MoreContent: View>: View {
+    @Environment(\.werewolfTheme) private var theme
     private let count: Int
     private let rootSize: CGFloat
     private let ringWidth: CGFloat
     private let ringColor: Color
+    private let showText: Bool
     private let tile: (Int) -> TileContent
     private let more: (Int) -> MoreContent
 
@@ -382,6 +471,7 @@ public struct WerewolfCluster<TileContent: View, MoreContent: View>: View {
         rootSize: CGFloat,
         ringWidth: CGFloat,
         ringColor: Color,
+        showText: Bool = true,
         @ViewBuilder tile: @escaping (Int) -> TileContent,
         @ViewBuilder more: @escaping (Int) -> MoreContent
     ) {
@@ -389,6 +479,7 @@ public struct WerewolfCluster<TileContent: View, MoreContent: View>: View {
         self.rootSize = rootSize
         self.ringWidth = ringWidth
         self.ringColor = ringColor
+        self.showText = showText
         self.tile = tile
         self.more = more
     }
@@ -402,14 +493,17 @@ public struct WerewolfCluster<TileContent: View, MoreContent: View>: View {
         ZStack(alignment: .topLeading) {
             if tileCount == 1 {
                 tile(0)
+                    .environment(\.werewolfAvatarOverride, WerewolfAvatarOverride(size: rootSize))
                     .frame(width: rootSize, height: rootSize)
                     .clipShape(Circle())
             } else if tileCount > 1 {
                 let tileSize = rootSize * (tileCount == 2 ? 0.64 : 0.56)
                 let far = rootSize - tileSize
+                let tileOverride = WerewolfAvatarOverride(size: tileSize, fontSize: theme.fontSizeXs, hideText: !showText)
                 ForEach(0..<shownCount, id: \.self) { index in
                     let origin = placement(index: index, tileCount: tileCount, far: far)
                     tile(index)
+                        .environment(\.werewolfAvatarOverride, tileOverride)
                         .frame(width: tileSize, height: tileSize)
                         .clipShape(Circle())
                         .background(Circle().fill(ringColor).padding(-ringWidth))

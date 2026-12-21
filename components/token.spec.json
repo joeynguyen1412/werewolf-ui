@@ -240,13 +240,15 @@
         {
           "part": "icon",
           "kind": "slot",
-          "slot": "icon"
+          "slot": "icon",
+          "accessibilityHidden": true
         },
         {
           "part": "avatar",
           "kind": "slot",
           "slot": "avatar",
-          "when": "avatar"
+          "when": "avatar",
+          "accessibilityHidden": true
         },
         {
           "kind": "text",
@@ -277,12 +279,12 @@
       {
         "title": "Default",
         "swift": "WerewolfToken { Text(\"spacing-md\") }",
-        "kotlin": "WerewolfToken { Text(\"spacing-md\") }"
+        "kotlin": "WerewolfToken { WerewolfText(\"spacing-md\") }"
       },
       {
         "title": "Hue",
         "swift": "WerewolfToken(color: .blue) { Text(\"color-accent\") }",
-        "kotlin": "WerewolfToken(color = WerewolfTokenColor.Blue) { Text(\"color-accent\") }"
+        "kotlin": "WerewolfToken(color = WerewolfTokenColor.Blue) { WerewolfText(\"color-accent\") }"
       }
     ]
   },

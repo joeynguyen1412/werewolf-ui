@@ -82,7 +82,7 @@ test('item renders WerewolfCheckbox when interactive, circleDashed or check in s
   assert.match(swift, /if !first \{[\s\S]*itemBorderColor/);
   assert.match(swift, /if inherited\.readOnly \{/);
   assert.match(swift, /werewolfIcons\.circleDashed/);
-  assert.match(swift, /werewolfIcons\.check/);
+  assert.match(swift, /werewolfIcons\.circleCheckFilled/);
   assert.match(swift, /colorTextSuccess/);
   assert.match(swift, /WerewolfCheckbox\(checked: checked, onCheckedChange:/);
   assert.match(swift, /if let action, !checked \{/);
@@ -90,7 +90,7 @@ test('item renders WerewolfCheckbox when interactive, circleDashed or check in s
   assert.match(kotlin, /if \(!first\) \{\n\s+Box\([\s\S]*?itemBorderColor/);
   assert.match(kotlin, /if \(readOnly\) \{/);
   assert.match(kotlin, /LocalWerewolfIcons\.current\.circleDashed/);
-  assert.match(kotlin, /LocalWerewolfIcons\.current\.check/);
+  assert.match(kotlin, /LocalWerewolfIcons\.current\.circleCheckFilled/);
   assert.match(kotlin, /t\.colorTextSuccess/);
   assert.match(kotlin, /WerewolfCheckbox\(checked = checked, onCheckedChange =/);
   assert.match(kotlin, /if \(action != null && !checked\) \{/);

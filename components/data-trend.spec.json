@@ -70,7 +70,7 @@
         "lg"
       ],
       "default": "md",
-      "description": "Current value size: heading 3, heading 2 or heading 1. This static display does not use control heights."
+      "description": "Current value size: heading 2, heading 1 or display. This static display does not use control heights."
     },
     "trendLabels": {
       "type": "object",
@@ -129,7 +129,10 @@
         "color": "color-text-primary"
       },
       "content": {
+        "font-family": "font-family-mono",
         "font-size": "font-size-sm",
+        "border-radius": "radius-full",
+        "padding-inline": "spacing-sm",
         "gap": "spacing-xs"
       },
       "description": {
@@ -138,10 +141,10 @@
       },
       "glyph": {
         "width": {
-          "expr": "size-icon-sm"
+          "expr": "size-icon-md"
         },
         "height": {
-          "expr": "size-icon-sm"
+          "expr": "size-icon-md"
         }
       }
     },
@@ -150,7 +153,7 @@
         "sm": {
           "value": {
             "font-size": "heading-2-size",
-            "font-weight": "heading-2-weight",
+            "font-weight": "font-weight-light",
             "line-height": "heading-2-leading"
           }
         },
@@ -172,6 +175,7 @@
       "trend": {
         "up": {
           "content": {
+            "background-color": "color-background-success",
             "color": "color-text-success"
           },
           "glyph": {
@@ -180,6 +184,7 @@
         },
         "down": {
           "content": {
+            "background-color": "color-background-danger",
             "color": "color-text-danger"
           },
           "glyph": {
@@ -188,6 +193,7 @@
         },
         "flat": {
           "content": {
+            "background-color": "color-background-sunken",
             "color": "color-text-secondary"
           },
           "glyph": {
@@ -288,79 +294,90 @@
           "tabular": true
         },
         {
-          "part": "content",
           "kind": "box",
           "axis": "horizontal",
-          "align": "center",
-          "when": "trend=up",
-          "speak": [
-            "upLabel",
-            "change"
-          ],
+          "align": "start",
+          "wrap": true,
           "children": [
             {
-              "part": "glyph",
-              "kind": "icon",
-              "glyph": "arrow-up"
+              "part": "content",
+              "kind": "box",
+              "axis": "horizontal",
+              "align": "center",
+              "when": "trend=up",
+              "speak": [
+                "upLabel",
+                "change"
+              ],
+              "children": [
+                {
+                  "part": "glyph",
+                  "kind": "icon",
+                  "glyph": "arrow-up"
+                },
+                {
+                  "part": "change",
+                  "kind": "text",
+                  "slot": "change",
+                  "tabular": true
+                }
+              ]
             },
             {
-              "part": "change",
-              "kind": "text",
-              "slot": "change"
-            }
-          ]
-        },
-        {
-          "part": "content",
-          "kind": "box",
-          "axis": "horizontal",
-          "align": "center",
-          "when": "trend=down",
-          "speak": [
-            "downLabel",
-            "change"
-          ],
-          "children": [
-            {
-              "part": "glyph",
-              "kind": "icon",
-              "glyph": "arrow-down"
+              "part": "content",
+              "kind": "box",
+              "axis": "horizontal",
+              "align": "center",
+              "when": "trend=down",
+              "speak": [
+                "downLabel",
+                "change"
+              ],
+              "children": [
+                {
+                  "part": "glyph",
+                  "kind": "icon",
+                  "glyph": "arrow-down"
+                },
+                {
+                  "part": "change",
+                  "kind": "text",
+                  "slot": "change",
+                  "tabular": true
+                }
+              ]
             },
             {
-              "part": "change",
-              "kind": "text",
-              "slot": "change"
-            }
-          ]
-        },
-        {
-          "part": "content",
-          "kind": "box",
-          "axis": "horizontal",
-          "align": "center",
-          "when": "trend=flat",
-          "speak": [
-            "flatLabel",
-            "change"
-          ],
-          "children": [
-            {
-              "part": "glyph",
-              "kind": "icon",
-              "glyph": "minus"
+              "part": "content",
+              "kind": "box",
+              "axis": "horizontal",
+              "align": "center",
+              "when": "trend=flat",
+              "speak": [
+                "flatLabel",
+                "change"
+              ],
+              "children": [
+                {
+                  "part": "glyph",
+                  "kind": "icon",
+                  "glyph": "minus"
+                },
+                {
+                  "part": "change",
+                  "kind": "text",
+                  "slot": "change",
+                  "tabular": true
+                }
+              ]
             },
             {
-              "part": "change",
+              "part": "description",
               "kind": "text",
-              "slot": "change"
+              "slot": "comparison",
+              "when": "comparison"
             }
           ]
-        },
-        {
-          "part": "description",
-          "kind": "text",
-          "slot": "comparison",
-          "when": "comparison"
         }
       ]
     }
@@ -378,12 +395,12 @@
     "examples": [
       {
         "title": "Revenue",
-        "swift": "WerewolfDataTrend(label: \"Revenue\", value: \"$24,800\", trend: .up, change: \"12.5%\", comparison: \"vs. previous month\")",
+        "swift": "WerewolfDataTrend(change: \"12.5%\", label: \"Revenue\", value: \"$24,800\", comparison: \"vs. previous month\", trend: .up)",
         "kotlin": "WerewolfDataTrend(label = \"Revenue\", value = \"$24,800\", trend = WerewolfDataTrendTrend.Up, change = \"12.5%\", comparison = \"vs. previous month\")"
       },
       {
         "title": "Fewer active users",
-        "swift": "WerewolfDataTrend(label: \"Active users\", value: \"1,240\", trend: .down, change: \"4.2%\", size: .sm)",
+        "swift": "WerewolfDataTrend(change: \"4.2%\", label: \"Active users\", value: \"1,240\", size: .sm, trend: .down)",
         "kotlin": "WerewolfDataTrend(label = \"Active users\", value = \"1,240\", trend = WerewolfDataTrendTrend.Down, change = \"4.2%\", size = WerewolfDataTrendSize.Sm)"
       }
     ]
