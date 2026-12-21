@@ -35,15 +35,18 @@ private struct WerewolfSeparatorRendering: View {
             Rectangle()
                 .fill(rootBorderColor ?? .clear)
                 .frame(width: rootBorderInlineStartWidth, height: rootBorderTopWidth)
-            if let label {
+                .accessibilityHidden(true)
+            if let label, orientation == .horizontal {
                 label
                     .applying(labelFontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular) }
                     .applying(labelColor) { $0.foregroundStyle($1) }
+                    .layoutPriority(1)
             }
-            if label != nil {
+            if label != nil && orientation == .horizontal {
                 Rectangle()
                     .fill(lineBorderColor ?? .clear)
                     .frame(height: lineBorderTopWidth)
+                    .accessibilityHidden(true)
             }
         }
     }

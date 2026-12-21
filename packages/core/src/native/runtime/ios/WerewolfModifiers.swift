@@ -11,6 +11,10 @@ public struct WerewolfMotion: DynamicProperty {
     public func animation(_ easing: WerewolfEasing, duration: TimeInterval) -> Animation? {
         reduced ? nil : .timingCurve(easing.x1, easing.y1, easing.x2, easing.y2, duration: duration)
     }
+
+    public func exitAnimation(duration: TimeInterval, theme: WerewolfTokens) -> Animation? {
+        animation(theme.easeExit, duration: duration)
+    }
 }
 
 private struct WerewolfOverlayModifier<S: Shape>: ViewModifier {

@@ -148,6 +148,16 @@ extension WerewolfComponentSnapshotTests {
                 WerewolfCard(variant: .sunken) {
                     Text("Draft workspace")
                 }
+                WerewolfCard(
+                    description: AnyView(Text("Up 12% from last month.")),
+                    size: .sm,
+                    title: AnyView(Text("Revenue"))
+                ) {
+                    Text("$24,800")
+                }
+                WerewolfCard(variant: .glass) {
+                    Text("Floating glass")
+                }
             }
         }
     }

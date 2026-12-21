@@ -252,7 +252,7 @@
       {
         "title": "Questions",
         "swift": "WerewolfAccordion(defaultValue: \"refunds\") {\n    WerewolfAccordionItem(value: \"refunds\", title: \"Can I get a refund?\") {\n        Text(\"Yes, within 14 days of your purchase.\")\n    }\n    WerewolfAccordionItem(value: \"seats\", title: \"Can I add more people later?\") {\n        Text(\"Add or remove seats at any time from Billing.\")\n    }\n}",
-        "kotlin": "WerewolfAccordion(defaultValue = \"refunds\") {\n    WerewolfAccordionItem(value = \"refunds\", title = \"Can I get a refund?\") {\n        BasicText(\"Yes, within 14 days of your purchase.\")\n    }\n    WerewolfAccordionItem(value = \"seats\", title = \"Can I add more people later?\") {\n        BasicText(\"Add or remove seats at any time from Billing.\")\n    }\n}"
+        "kotlin": "WerewolfAccordion(defaultValue = \"refunds\") {\n    WerewolfAccordionItem(value = \"refunds\", title = \"Can I get a refund?\") {\n        WerewolfText(\"Yes, within 14 days of your purchase.\")\n    }\n    WerewolfAccordionItem(value = \"seats\", title = \"Can I add more people later?\") {\n        WerewolfText(\"Add or remove seats at any time from Billing.\")\n    }\n}"
       }
     ]
   },

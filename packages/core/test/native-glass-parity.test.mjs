@@ -20,10 +20,10 @@ test('native glass draws the web glass drop', async () => {
   assert.ok(kotlin.includes(`offset = DpOffset(0.dp, ${GLASS_DROP.y}.dp),`), 'Android drop offset');
 });
 
-test('only a glass control keeps the dark drop: Button asks for it, BottomNav and the Carousel pill do not', async () => {
+test('only a glass control keeps the dark drop: Button asks for it, BottomNav, Card and the Carousel pill do not', async () => {
   for (const [dir, ext, asks] of [['ios', 'swift', 'control: true'], ['android', 'kt', 'control = true']]) {
     assert.ok((await read(golden, `${dir}/WerewolfButton.${ext}`)).includes(asks), `${dir} Button`);
-    for (const name of ['BottomNav', 'Carousel']) {
+    for (const name of ['BottomNav', 'Card', 'Carousel']) {
       const source = await read(golden, `${dir}/Werewolf${name}.${ext}`);
       assert.ok(source.includes('werewolfGlass') && !source.includes(asks), `${dir} ${name}`);
     }

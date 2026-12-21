@@ -328,11 +328,17 @@ private struct CardGallery: View {
     var body: some View {
         VStack(alignment: .leading, spacing: theme.spacingSm) {
             GalleryHeading("Card")
-            WerewolfCard(description: AnyView(Text("Your plan and invoices.")), title: AnyView(Text("Billing")), variant: WerewolfCardVariant.outline) {
+            WerewolfCard(description: AnyView(Text("Your plan and invoices.")), size: WerewolfCardSize.md, title: AnyView(Text("Billing")), variant: WerewolfCardVariant.outline) {
                 Text("Pro plan")
             }
             WerewolfCard(variant: WerewolfCardVariant.sunken) {
                 Text("Draft")
+            }
+            WerewolfCard(size: WerewolfCardSize.sm, title: AnyView(Text("Revenue")), variant: WerewolfCardVariant.outline) {
+                Text("$24,800")
+            }
+            WerewolfCard(variant: WerewolfCardVariant.glass) {
+                Text("Floating glass")
             }
         }
     }

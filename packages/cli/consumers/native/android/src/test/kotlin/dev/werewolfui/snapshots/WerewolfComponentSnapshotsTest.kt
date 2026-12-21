@@ -50,6 +50,7 @@ import dev.werewolfui.WerewolfButtonVariant
 import dev.werewolfui.WerewolfCalendar
 import dev.werewolfui.WerewolfCalendarMode
 import dev.werewolfui.WerewolfCard
+import dev.werewolfui.WerewolfCardSize
 import dev.werewolfui.WerewolfCardVariant
 import dev.werewolfui.WerewolfCarousel
 import dev.werewolfui.WerewolfChart
@@ -495,6 +496,16 @@ class WerewolfComponentSnapshotsTest {
             }
             WerewolfCard(variant = WerewolfCardVariant.Sunken) {
                 WerewolfText("Draft")
+            }
+            WerewolfCard(
+                title = { WerewolfText("Revenue") },
+                description = { WerewolfText("Up 12% from last month.") },
+                size = WerewolfCardSize.Sm,
+            ) {
+                WerewolfText("$24,800")
+            }
+            WerewolfCard(variant = WerewolfCardVariant.Glass) {
+                WerewolfText("Floating glass")
             }
         }
     }

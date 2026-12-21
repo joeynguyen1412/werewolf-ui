@@ -22,18 +22,26 @@ import dev.werewolfui.runtime.LocalWerewolfTextStyle
 import dev.werewolfui.runtime.WerewolfFontRole
 import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFontWeight
+import dev.werewolfui.runtime.werewolfGlass
 import dev.werewolfui.runtime.werewolfInsetShadow
 import dev.werewolfui.runtime.werewolfShadow
 import dev.werewolfui.tokens.WerewolfShadowLayer
 
+enum class WerewolfCardSize {
+    Sm,
+    Md,
+}
+
 enum class WerewolfCardVariant {
     Outline,
     Sunken,
+    Glass,
 }
 
 @Composable
 fun WerewolfCard(
     modifier: Modifier = Modifier,
+    size: WerewolfCardSize = WerewolfCardSize.Md,
     variant: WerewolfCardVariant = WerewolfCardVariant.Outline,
     description: (@Composable () -> Unit)? = null,
     footer: (@Composable () -> Unit)? = null,
@@ -47,6 +55,8 @@ fun WerewolfCard(
         WerewolfCardVariant.Outline -> t.colorBackgroundSurface
         // werewolf:variant=sunken
         WerewolfCardVariant.Sunken -> t.colorBackgroundSunken
+        // werewolf:variant=glass
+        WerewolfCardVariant.Glass -> t.colorBackgroundMaterialChrome
     }
     // werewolf:property=root.border-color
     val rootBorderColor: Color? = when (variant) {
@@ -54,6 +64,8 @@ fun WerewolfCard(
         WerewolfCardVariant.Outline -> null
         // werewolf:variant=sunken
         WerewolfCardVariant.Sunken -> t.colorBorder
+        // werewolf:variant=glass
+        WerewolfCardVariant.Glass -> null
     }
     // werewolf:property=root.border-radius
     val rootBorderRadius = t.radiusContainer
@@ -65,6 +77,8 @@ fun WerewolfCard(
         WerewolfCardVariant.Outline -> t.shadowPanel
         // werewolf:variant=sunken
         WerewolfCardVariant.Sunken -> t.shadowInset
+        // werewolf:variant=glass
+        WerewolfCardVariant.Glass -> t.shadowMed
     }
     // werewolf:property=root.color
     val rootColor = t.colorTextPrimary
@@ -73,7 +87,12 @@ fun WerewolfCard(
     // werewolf:property=header.gap
     val headerGap = t.spacingSm
     // werewolf:property=header.padding
-    val headerPadding = t.spacingXl
+    val headerPadding: Dp = when (size) {
+        // werewolf:size=sm
+        WerewolfCardSize.Sm -> t.spacingLg
+        // werewolf:size=md
+        WerewolfCardSize.Md -> t.spacingXl
+    }
     // werewolf:property=title.color
     val titleColor = t.colorTextPrimary
     // werewolf:property=title.font-size
@@ -85,17 +104,42 @@ fun WerewolfCard(
     // werewolf:property=description.font-size
     val descriptionFontSize = t.fontSizeSm
     // werewolf:property=contentFirst.padding-top
-    val contentFirstPaddingTop = t.spacingXl
+    val contentFirstPaddingTop: Dp = when (size) {
+        // werewolf:size=sm
+        WerewolfCardSize.Sm -> t.spacingLg
+        // werewolf:size=md
+        WerewolfCardSize.Md -> t.spacingXl
+    }
     // werewolf:property=content.padding-bottom
-    val contentPaddingBottom = t.spacingXl
+    val contentPaddingBottom: Dp = when (size) {
+        // werewolf:size=sm
+        WerewolfCardSize.Sm -> t.spacingLg
+        // werewolf:size=md
+        WerewolfCardSize.Md -> t.spacingXl
+    }
     // werewolf:property=content.padding-inline
-    val contentPaddingInline = t.spacingXl
+    val contentPaddingInline: Dp = when (size) {
+        // werewolf:size=sm
+        WerewolfCardSize.Sm -> t.spacingLg
+        // werewolf:size=md
+        WerewolfCardSize.Md -> t.spacingXl
+    }
     // werewolf:property=footer.gap
     val footerGap = t.spacingSm
     // werewolf:property=footer.padding-bottom
-    val footerPaddingBottom = t.spacingXl
+    val footerPaddingBottom: Dp = when (size) {
+        // werewolf:size=sm
+        WerewolfCardSize.Sm -> t.spacingLg
+        // werewolf:size=md
+        WerewolfCardSize.Md -> t.spacingXl
+    }
     // werewolf:property=footer.padding-inline
-    val footerPaddingInline = t.spacingXl
+    val footerPaddingInline: Dp = when (size) {
+        // werewolf:size=sm
+        WerewolfCardSize.Sm -> t.spacingLg
+        // werewolf:size=md
+        WerewolfCardSize.Md -> t.spacingXl
+    }
     val rootShape = werewolfCornerShape(rootBorderRadius)
     val rootTextStyle = LocalWerewolfTextStyle.current.copy(
         fontFamily = LocalWerewolfFonts.current.resolve(when (rootFontFamily) {     t.fontFamilySans -> WerewolfFontRole.Sans     else -> WerewolfFontRole.Mono }),
@@ -107,9 +151,9 @@ fun WerewolfCard(
         Column(
             modifier = modifier
                 .werewolfShadow(rootBoxShadow, rootShape)
-                .background(rootBackgroundColor, rootShape)
+                .then(if (rootBackgroundColor == t.colorBackgroundMaterialChrome) Modifier.werewolfGlass(rootShape, rootBackgroundColor) else Modifier.background(rootBackgroundColor, rootShape))
                 .werewolfInsetShadow(rootBoxShadow, rootShape, rootBorderWidth)
-                .border(rootBorderWidth, rootBorderColor ?: Color.Transparent, rootShape),
+                .border(rootBorderWidth, (if (rootBackgroundColor == t.colorBackgroundMaterialChrome) Color.Transparent else rootBorderColor ?: Color.Transparent), rootShape),
             verticalArrangement = Arrangement.Top,
             horizontalAlignment = Alignment.Start,
         ) {
@@ -117,7 +161,7 @@ fun WerewolfCard(
                 Column(
                     modifier = Modifier
                         .padding(headerPadding),
-                    verticalArrangement = Arrangement.spacedBy(headerGap, Alignment.CenterVertically),
+                    verticalArrangement = Arrangement.spacedBy(headerGap, Alignment.Top),
                     horizontalAlignment = Alignment.Start,
                 ) {
                     CompositionLocalProvider(
@@ -159,7 +203,7 @@ fun WerewolfCard(
                     modifier = Modifier
                         .padding(start = footerPaddingInline, end = footerPaddingInline)
                         .padding(bottom = footerPaddingBottom),
-                    horizontalArrangement = Arrangement.spacedBy(footerGap, Alignment.CenterHorizontally),
+                    horizontalArrangement = Arrangement.spacedBy(footerGap, Alignment.Start),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (footer != null) {

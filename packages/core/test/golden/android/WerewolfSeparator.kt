@@ -73,7 +73,7 @@ fun WerewolfSeparator(
                 .then(if (rootBorderInlineStartWidth != null) Modifier.fillMaxHeight().width(rootBorderInlineStartWidth) else Modifier)
                 .background(rootBorderColor),
         )
-        if (label != null) {
+        if (orientation == WerewolfSeparatorOrientation.Horizontal && label != null) {
             CompositionLocalProvider(
                 LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = labelColor, fontFamily = LocalWerewolfFonts.current.resolve(when (labelFontFamily) { t.fontFamilySans -> WerewolfFontRole.Sans; else -> WerewolfFontRole.Mono }), fontSize = labelFontSize),
                 LocalWerewolfContentColor provides labelColor,
@@ -81,7 +81,7 @@ fun WerewolfSeparator(
                 label?.invoke()
             }
         }
-        if (label != null) {
+        if (orientation == WerewolfSeparatorOrientation.Horizontal && label != null) {
             Box(
                 modifier = Modifier
                     .weight(1f).height(lineBorderTopWidth)

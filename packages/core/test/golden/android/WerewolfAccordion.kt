@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
@@ -47,7 +48,9 @@ import dev.werewolfui.runtime.LocalWerewolfFonts
 import dev.werewolfui.runtime.LocalWerewolfIcons
 import dev.werewolfui.runtime.LocalWerewolfStrings
 import dev.werewolfui.runtime.LocalWerewolfTextStyle
+import dev.werewolfui.runtime.WerewolfFontRole
 import dev.werewolfui.runtime.rememberReduceMotion
+import dev.werewolfui.runtime.rememberWerewolfExitSpec
 import dev.werewolfui.runtime.toCubicBezierEasing
 import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFocusRing
@@ -199,10 +202,12 @@ fun WerewolfAccordionItem(
     val bodyPaddingBottom = t.spacingMd
     val itemShape = RectangleShape
     val triggerShape = werewolfCornerShape(triggerBorderRadius)
-    val triggerTextStyle = TextStyle(fontFamily = fonts.sans, fontSize = triggerFontSize, fontWeight = werewolfFontWeight(triggerFontWeight), color = triggerColor)
-    val contentTextStyle = TextStyle(fontFamily = fonts.sans, fontSize = contentFontSize, color = contentColor)
+    val triggerTextStyle = TextStyle(fontFamily = fonts.resolve(WerewolfFontRole.Sans), fontSize = triggerFontSize, fontWeight = werewolfFontWeight(triggerFontWeight), color = triggerColor)
+    val contentTextStyle = TextStyle(fontFamily = fonts.resolve(WerewolfFontRole.Sans), fontSize = contentFontSize, color = contentColor)
     val contentAlphaSpec = if (reduced) snap() else tween<Float>(durationMillis = contentTransitionDuration, easing = contentTransitionTimingFunction.toCubicBezierEasing())
     val contentSizeSpec = if (reduced) snap() else tween<IntSize>(durationMillis = contentTransitionDuration, easing = contentTransitionTimingFunction.toCubicBezierEasing())
+    val contentExitAlphaSpec = rememberWerewolfExitSpec<Float>(reduced, contentTransitionDuration)
+    val contentExitSizeSpec = rememberWerewolfExitSpec<IntSize>(reduced, contentTransitionDuration)
     Column(
         modifier = modifier
         .fillMaxWidth()
@@ -214,12 +219,15 @@ fun WerewolfAccordionItem(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = triggerMinHeight)
-                .padding(vertical = triggerPaddingBlock)
-                .werewolfFocusRing(triggerOutlineColor != null, triggerShape)
+                .semantics {
+                    heading()
+                    stateDescription = if (open) strings.expanded else strings.collapsed
+                }
                 .clickable(enabled = itemEnabled, role = Role.Button, interactionSource = interactions, indication = null) { selection.onToggle(value) }
                 .werewolfHitArea()
-                .semantics { stateDescription = if (open) strings.expanded else strings.collapsed }
+                .heightIn(min = triggerMinHeight)
+                .werewolfFocusRing(triggerOutlineColor != null, triggerShape)
+                .padding(vertical = triggerPaddingBlock)
             ,
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(triggerGap),
@@ -237,7 +245,7 @@ fun WerewolfAccordionItem(
         AnimatedVisibility(
             visible = open,
             enter = if (reduced) fadeIn(animationSpec = contentAlphaSpec) else fadeIn(animationSpec = contentAlphaSpec) + expandVertically(animationSpec = contentSizeSpec),
-            exit = if (reduced) fadeOut(animationSpec = contentAlphaSpec) else fadeOut(animationSpec = contentAlphaSpec) + shrinkVertically(animationSpec = contentSizeSpec),
+            exit = if (reduced) fadeOut(animationSpec = contentExitAlphaSpec) else fadeOut(animationSpec = contentExitAlphaSpec) + shrinkVertically(animationSpec = contentExitSizeSpec),
         ) {
             Column(
                 modifier = Modifier

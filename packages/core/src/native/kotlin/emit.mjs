@@ -1353,6 +1353,7 @@ function discloseItemLines(model, disclose, use) {
   use('androidx.compose.ui.geometry.Size');
   use('androidx.compose.ui.graphics.ColorFilter');
   use('androidx.compose.ui.semantics.Role');
+  use('androidx.compose.ui.semantics.heading');
   use('androidx.compose.ui.semantics.semantics');
   use('androidx.compose.ui.semantics.stateDescription');
   use('androidx.compose.ui.text.TextStyle');
@@ -1363,7 +1364,9 @@ function discloseItemLines(model, disclose, use) {
   use('dev.werewolfui.runtime.LocalWerewolfIcons');
   use('dev.werewolfui.runtime.LocalWerewolfStrings');
   use('dev.werewolfui.runtime.LocalWerewolfTextStyle');
+  use('dev.werewolfui.runtime.WerewolfFontRole');
   use('dev.werewolfui.runtime.rememberReduceMotion');
+  use('dev.werewolfui.runtime.rememberWerewolfExitSpec');
   use('dev.werewolfui.runtime.toCubicBezierEasing');
   use('dev.werewolfui.runtime.werewolfFocusRing');
   use('dev.werewolfui.runtime.werewolfFontWeight');
@@ -1400,13 +1403,13 @@ function discloseItemLines(model, disclose, use) {
   }
   body.push(...shapeLines(model, use));
   const triggerStyleParts = [
-    'fontFamily = fonts.sans',
+    'fontFamily = fonts.resolve(WerewolfFontRole.Sans)',
     ...(hasGroup(trigger, 'font-size') ? [`fontSize = ${trigger}FontSize`] : []),
     ...(hasGroup(trigger, 'font-weight') ? [`fontWeight = werewolfFontWeight(${trigger}FontWeight)`] : []),
     ...(hasGroup(trigger, 'color') ? [`color = ${trigger}Color`] : []),
   ];
   const contentStyleParts = [
-    'fontFamily = fonts.sans',
+    'fontFamily = fonts.resolve(WerewolfFontRole.Sans)',
     ...(hasGroup(contentPart, 'font-size') ? [`fontSize = ${contentPart}FontSize`] : []),
     ...(hasGroup(contentPart, 'color') ? [`color = ${contentPart}Color`] : []),
   ];
@@ -1416,20 +1419,27 @@ function discloseItemLines(model, disclose, use) {
   }
   const triggerModifiers = [
     '.fillMaxWidth()',
-    ...(hasGroup(trigger, 'min-height') ? [`.heightIn(min = ${trigger}MinHeight)`] : []),
-    ...(hasGroup(trigger, 'padding-block') ? [`.padding(vertical = ${trigger}PaddingBlock)`] : []),
-    ...(hasGroup(trigger, 'outline-color') ? [`.werewolfFocusRing(${trigger}OutlineColor != null, ${trigger}Shape)`] : []),
+    '.semantics {',
+    `${indent(1)}heading()`,
+    `${indent(1)}stateDescription = if (open) strings.expanded else strings.collapsed`,
+    '}',
     `.clickable(enabled = itemEnabled, role = Role.Button, interactionSource = interactions, indication = null) { selection.onToggle(${disclose.prop}) }`,
     '.werewolfHitArea()',
-    '.semantics { stateDescription = if (open) strings.expanded else strings.collapsed }',
+    ...(hasGroup(trigger, 'min-height') ? [`.heightIn(min = ${trigger}MinHeight)`] : []),
+    ...(hasGroup(trigger, 'outline-color') ? [`.werewolfFocusRing(${trigger}OutlineColor != null, ${trigger}Shape)`] : []),
+    ...(hasGroup(trigger, 'padding-block') ? [`.padding(vertical = ${trigger}PaddingBlock)`] : []),
   ];
   const contentAlphaSpec = `if (reduced) snap() else tween<Float>(durationMillis = ${contentPart}TransitionDuration, easing = ${contentPart}TransitionTimingFunction.toCubicBezierEasing())`;
   const contentSizeSpec = `if (reduced) snap() else tween<IntSize>(durationMillis = ${contentPart}TransitionDuration, easing = ${contentPart}TransitionTimingFunction.toCubicBezierEasing())`;
+  const contentExitAlphaSpec = `rememberWerewolfExitSpec<Float>(reduced, ${contentPart}TransitionDuration)`;
+  const contentExitSizeSpec = `rememberWerewolfExitSpec<IntSize>(reduced, ${contentPart}TransitionDuration)`;
   body.push(
     `val triggerTextStyle = TextStyle(${triggerStyleParts.join(', ')})`,
     `val contentTextStyle = TextStyle(${contentStyleParts.join(', ')})`,
     `val contentAlphaSpec = ${contentAlphaSpec}`,
     `val contentSizeSpec = ${contentSizeSpec}`,
+    `val contentExitAlphaSpec = ${contentExitAlphaSpec}`,
+    `val contentExitSizeSpec = ${contentExitSizeSpec}`,
     'Column(',
     `${indent(1)}modifier = ${colModifiers.join('\n' + indent(2)).replace(/\n        /g, '\n' + indent(2))},`,
     ') {',
@@ -1455,7 +1465,7 @@ function discloseItemLines(model, disclose, use) {
     `${indent(1)}AnimatedVisibility(`,
     `${indent(2)}visible = open,`,
     `${indent(2)}enter = if (reduced) fadeIn(animationSpec = contentAlphaSpec) else fadeIn(animationSpec = contentAlphaSpec) + expandVertically(animationSpec = contentSizeSpec),`,
-    `${indent(2)}exit = if (reduced) fadeOut(animationSpec = contentAlphaSpec) else fadeOut(animationSpec = contentAlphaSpec) + shrinkVertically(animationSpec = contentSizeSpec),`,
+    `${indent(2)}exit = if (reduced) fadeOut(animationSpec = contentExitAlphaSpec) else fadeOut(animationSpec = contentExitAlphaSpec) + shrinkVertically(animationSpec = contentExitSizeSpec),`,
     `${indent(1)}) {`,
     `${indent(2)}Column(`,
     `${indent(3)}modifier = Modifier`,
@@ -5560,14 +5570,15 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
     } else if (usesGlass) {
       use('dev.werewolfui.runtime.werewolfGlass');
       use('androidx.compose.ui.Modifier');
-      // A control painting glass on its own fill keeps the dark drop, as Button glass does on web; BottomNav and the
-      // Carousel pill call werewolfGlass without it.
+      // A control painting glass on its own fill keeps the dark drop, as Button glass does on web; BottomNav, Card
+      // and the Carousel pill call werewolfGlass without it.
       const bgExpr = value(part, 'background-color');
+      const glassControl = model.ir.name === 'button' ? ', control = true' : '';
       if (paintsSeat(model, part)) {
         use('dev.werewolfui.runtime.werewolfSeatBackground');
-        add(`then(if (${bgExpr} == t.colorBackgroundMaterialChrome) Modifier.werewolfGlass(${shape}, ${color}, control = true) else Modifier.werewolfSeatBackground(${color}, ${bgExpr} == t.colorBackgroundSeatTop, t, ${shape}))`);
+        add(`then(if (${bgExpr} == t.colorBackgroundMaterialChrome) Modifier.werewolfGlass(${shape}, ${color}${glassControl}) else Modifier.werewolfSeatBackground(${color}, ${bgExpr} == t.colorBackgroundSeatTop, t, ${shape}))`);
       } else {
-        add(`then(if (${bgExpr} == t.colorBackgroundMaterialChrome) Modifier.werewolfGlass(${shape}, ${color}, control = true) else Modifier.background(${color}, ${shape}))`);
+        add(`then(if (${bgExpr} == t.colorBackgroundMaterialChrome) Modifier.werewolfGlass(${shape}, ${color}${glassControl}) else Modifier.background(${color}, ${shape}))`);
       }
     } else if (paintsSeat(model, part)) {
       use('dev.werewolfui.runtime.werewolfSeatBackground');
@@ -6040,6 +6051,10 @@ function childLines(node, model, use, warnings, animated, provided, leading, cen
   }
   if (model.present?.layer === 'sheet' && part === 'handleRow') {
     condition = 'swipeToDismiss || sheetController?.canExpand == true';
+  }
+  if (model.ir.name === 'separator' && node.when === 'label') {
+    const horizontal = `orientation == ${enumTypeName(model, 'orientation')}.Horizontal`;
+    condition = condition ? `${horizontal} && ${condition}` : horizontal;
   }
   if (!condition) return inner;
   return [`if (${condition}) {`, ...inner.map((line) => `${indent(1)}${line}`), '}'];
@@ -6987,7 +7002,11 @@ function arrangementArgs(model, root, use) {
   use('androidx.compose.foundation.layout.Arrangement');
   use('androidx.compose.ui.Alignment');
   const horizontal = kind === 'Row';
-  const mainAlign = model.present?.layer === 'sheet' && !horizontal && root.justify === undefined ? 'Alignment.Top' : groupAlignment(root.justify, horizontal);
+  const mainAlign = model.present?.layer === 'sheet' && !horizontal && root.justify === undefined
+    ? 'Alignment.Top'
+    : model.ir.name === 'card' && root.justify === undefined
+      ? (horizontal ? 'Alignment.Start' : 'Alignment.Top')
+      : groupAlignment(root.justify, horizontal);
   const arrangement = gap
     ? `Arrangement.spacedBy(${gap}, ${mainAlign})`
     : arrangementOf(root.justify, horizontal);

@@ -31,10 +31,11 @@
       "type": "enum",
       "values": [
         "outline",
-        "sunken"
+        "sunken",
+        "glass"
       ],
       "default": "outline",
-      "description": "Set on Card. outline is the bordered card on the page. sunken is a well on background-sunken that keeps the border, for a quieter group. Cards on the page never take a shadow."
+      "description": "Set on Card. outline is the default sculpted panel on the page. sunken is a recessed well on background-sunken that keeps the border. glass is translucent liquid chrome over neutral UI surfaces."
     },
     "size": {
       "type": "enum",
@@ -131,6 +132,31 @@
             "border-color": "color-border",
             "box-shadow": "shadow-inset"
           }
+        },
+        "glass": {
+          "root": {
+            "background-color": "color-background-material-chrome",
+            "box-shadow": "shadow-med"
+          }
+        }
+      },
+      "size": {
+        "md": {},
+        "sm": {
+          "header": {
+            "padding": "spacing-lg"
+          },
+          "content": {
+            "padding-inline": "spacing-lg",
+            "padding-bottom": "spacing-lg"
+          },
+          "contentFirst": {
+            "padding-top": "spacing-lg"
+          },
+          "footer": {
+            "padding-inline": "spacing-lg",
+            "padding-bottom": "spacing-lg"
+          }
         }
       }
     }
@@ -202,13 +228,6 @@
       "android": "stable"
     },
     "deferred": {
-      "props": [
-        "size"
-      ],
-      "size": [
-        "sm",
-        "md"
-      ],
       "bindings": [
         "ring-offset-color"
       ],
@@ -226,12 +245,17 @@
       {
         "title": "Default",
         "swift": "WerewolfCard(description: AnyView(Text(\"Your plan and invoices.\")), title: AnyView(Text(\"Billing\"))) { Text(\"Pro plan\") }",
-        "kotlin": "WerewolfCard(title = { Text(\"Billing\") }, description = { Text(\"Your plan and invoices.\") }) { Text(\"Pro plan\") }"
+        "kotlin": "WerewolfCard(title = { WerewolfText(\"Billing\") }, description = { WerewolfText(\"Your plan and invoices.\") }) { WerewolfText(\"Pro plan\") }"
       },
       {
         "title": "Sunken",
         "swift": "WerewolfCard(variant: .sunken) { Text(\"Draft\") }",
-        "kotlin": "WerewolfCard(variant = WerewolfCardVariant.Sunken) { Text(\"Draft\") }"
+        "kotlin": "WerewolfCard(variant = WerewolfCardVariant.Sunken) { WerewolfText(\"Draft\") }"
+      },
+      {
+        "title": "Small",
+        "swift": "WerewolfCard(size: .sm, title: AnyView(Text(\"Revenue\"))) { Text(\"Up 12% from last month.\") }",
+        "kotlin": "WerewolfCard(size = WerewolfCardSize.Sm, title = { WerewolfText(\"Revenue\") }) { WerewolfText(\"Up 12% from last month.\") }"
       }
     ]
   },

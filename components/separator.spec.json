@@ -120,13 +120,13 @@
       },
       {
         "title": "In a row",
-        "swift": "HStack { Text(\"Docs\"); WerewolfSeparator(orientation: .vertical); Text(\"Changelog\") }",
-        "kotlin": "Row { Text(\"Docs\"); WerewolfSeparator(orientation = WerewolfSeparatorOrientation.Vertical); Text(\"Changelog\") }"
+        "swift": "HStack { Text(\"Docs\"); WerewolfSeparator(orientation: .vertical); Text(\"Changelog\") }.fixedSize(horizontal: false, vertical: true)",
+        "kotlin": "Row(modifier = Modifier.height(IntrinsicSize.Min)) { WerewolfText(\"Docs\"); WerewolfSeparator(orientation = WerewolfSeparatorOrientation.Vertical); WerewolfText(\"Changelog\") }"
       },
       {
         "title": "With a label",
-        "swift": "WerewolfSeparator(label: Text(\"or\"))",
-        "kotlin": "WerewolfSeparator(label = { Text(\"or\") })"
+        "swift": "WerewolfSeparator(label: AnyView(Text(\"or\")))",
+        "kotlin": "WerewolfSeparator(label = { WerewolfText(\"or\") })"
       }
     ]
   },

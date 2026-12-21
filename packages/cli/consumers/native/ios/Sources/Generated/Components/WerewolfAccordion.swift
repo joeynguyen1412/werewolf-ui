@@ -128,7 +128,7 @@ private struct WerewolfAccordionItemRendering<ContentContent: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Button(action: {
-                withAnimation(contentAnimation) {
+                withAnimation(open ? contentExitAnimation : contentAnimation) {
                     onToggle()
                 }
             }) {
@@ -137,6 +137,7 @@ private struct WerewolfAccordionItemRendering<ContentContent: View>: View {
                         .applying(triggerFontSize) { $0.werewolfFont(.sans, size: $1, weight: triggerFontWeight.map(WerewolfFonts.weight(forToken:)) ?? .regular) }
                         .applying(triggerColor) { $0.foregroundStyle($1) }
                         .frame(maxWidth: .infinity, alignment: .leading)
+                        .fixedSize(horizontal: false, vertical: true)
                     werewolfIcons.chevronDown
                         .resizable()
                         .scaledToFit()
@@ -147,11 +148,13 @@ private struct WerewolfAccordionItemRendering<ContentContent: View>: View {
                 }
                 .applying(triggerPaddingBlock) { $0.padding(.vertical, $1) }
                 .applying(triggerMinHeight) { $0.frame(minHeight: $1) }
+                .contentShape(Rectangle())
                 .werewolfFocusRing(triggerOutlineColor != nil, in: triggerShape)
             }
             .buttonStyle(.plain)
             .focused($isFocused)
             .werewolfHitArea()
+            .accessibilityAddTraits(.isHeader)
             .accessibilityValue(Text(open ? strings.expanded : strings.collapsed))
             if open {
                 VStack(alignment: .leading, spacing: 0) {
@@ -159,6 +162,7 @@ private struct WerewolfAccordionItemRendering<ContentContent: View>: View {
                         .applying(contentFontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular) }
                         .applying(contentColor) { $0.foregroundStyle($1) }
                         .frame(maxWidth: .infinity, alignment: .leading)
+                        .fixedSize(horizontal: false, vertical: true)
                         .applying(bodyPaddingBottom) { $0.padding(.bottom, $1) }
                 }
                     .clipped()
@@ -174,6 +178,10 @@ private struct WerewolfAccordionItemRendering<ContentContent: View>: View {
 
     private var contentAnimation: Animation? {
         contentTransitionTimingFunction.flatMap { easing in contentTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }
+    }
+
+    private var contentExitAnimation: Animation? {
+        contentTransitionDuration.flatMap { motion.exitAnimation(duration: $0, theme: t) }
     }
 
     private var itemBorderBottomWidth: CGFloat? {
