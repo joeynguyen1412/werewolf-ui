@@ -83,7 +83,8 @@
         {
           "part": "title",
           "kind": "text",
-          "slot": "title"
+          "slot": "title",
+          "heading": true
         },
         {
           "part": "description",

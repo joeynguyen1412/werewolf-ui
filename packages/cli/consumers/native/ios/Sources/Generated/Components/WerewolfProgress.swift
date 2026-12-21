@@ -55,11 +55,13 @@ private struct WerewolfProgressRendering: View {
 
     var body: some View {
         VStack(alignment: .center, spacing: wrapperGap ?? 0) {
-            if let label {
+            if label != nil || (variant == .bar && showValue && progressFraction != nil) {
                 HStack(alignment: .center, spacing: headerGap ?? 0) {
-                    label
-                        .applying(labelFontSize) { $0.werewolfFont(.sans, size: $1, weight: labelFontWeight.map(WerewolfFonts.weight(forToken:)) ?? .regular) }
-                        .applying(labelColor) { $0.foregroundStyle($1) }
+                    if let label {
+                        label
+                            .applying(labelFontSize) { $0.werewolfFont(.sans, size: $1, weight: labelFontWeight.map(WerewolfFonts.weight(forToken:)) ?? .regular) }
+                            .applying(labelColor) { $0.foregroundStyle($1) }
+                    }
                     Spacer()
                     if variant == .bar {
                         HStack(alignment: .center) {
@@ -80,7 +82,7 @@ private struct WerewolfProgressRendering: View {
                 WerewolfMeter(
                     form: .bar,
                     fraction: progressFraction,
-                    track: trackBackgroundColor ?? .clear,
+                    track: trackStroke ?? trackBackgroundColor ?? .clear,
                     indicator: indicatorStroke ?? indicatorBackgroundColor ?? .clear,
                     thickness: trackHeight ?? 0,
                     gap: trackGap ?? 0,
@@ -97,7 +99,7 @@ private struct WerewolfProgressRendering: View {
                     WerewolfMeter(
                         form: .ring,
                         fraction: progressFraction,
-                        track: trackBackgroundColor ?? .clear,
+                        track: trackStroke ?? trackBackgroundColor ?? .clear,
                         indicator: indicatorStroke ?? indicatorBackgroundColor ?? .clear,
                         thickness: trackHeight ?? 0,
                         gap: trackGap ?? 0,
@@ -121,7 +123,7 @@ private struct WerewolfProgressRendering: View {
                     WerewolfMeter(
                         form: .halfRing,
                         fraction: progressFraction,
-                        track: trackBackgroundColor ?? .clear,
+                        track: trackStroke ?? trackBackgroundColor ?? .clear,
                         indicator: indicatorStroke ?? indicatorBackgroundColor ?? .clear,
                         thickness: trackHeight ?? 0,
                         gap: trackGap ?? 0,
@@ -202,10 +204,10 @@ private struct WerewolfProgressRendering: View {
             return t.colorBackgroundTrack
         // werewolf:variant=circle
         case .circle:
-            return t.colorBackgroundGray
+            return nil
         // werewolf:variant=semicircle
         case .semicircle:
-            return t.colorBackgroundGray
+            return nil
         }
     }
 
@@ -276,6 +278,21 @@ private struct WerewolfProgressRendering: View {
         // werewolf:variant=semicircle
         case .semicircle:
             return nil
+        }
+    }
+
+    private var trackStroke: Color? {
+        // werewolf:property=track.stroke
+        switch variant {
+        // werewolf:variant=bar
+        case .bar:
+            return nil
+        // werewolf:variant=circle
+        case .circle:
+            return t.colorBorder
+        // werewolf:variant=semicircle
+        case .semicircle:
+            return t.colorBorder
         }
     }
 

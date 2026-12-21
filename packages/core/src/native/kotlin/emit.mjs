@@ -4209,6 +4209,13 @@ function buildGroups(ir, warnings) {
 }
 
 function codeFor(binding, selection, ir) {
+  const code = tokenCodeFor(binding, selection, ir);
+  const source = binding.expr ?? binding.token ?? '';
+  if (TYPES[binding.property] === 'Dp' && /(^|[^a-z-])line-height-/.test(source)) return `with(LocalDensity.current) { (${code}).toDp() }`;
+  return code;
+}
+
+function tokenCodeFor(binding, selection, ir) {
   if (binding.expr) {
     const props = {};
     for (const [key, value] of Object.entries(selection)) props[key] = String(value);
@@ -5222,9 +5229,10 @@ function containerLines(model, use, warnings, animated, provided, needs) {
   lines.push(') {');
   const children = spinnerRoot ? [{ kind: 'spinner', part: nodePart(model, root) }] : root.children ?? [];
   const firstText = children.findIndex((child) => child.kind === 'text');
+  const rootCentered = model.ir.name === 'empty-state';
   children.forEach((child, index) => {
     const leading = firstText > -1 && index < firstText;
-    for (const line of flushLines(children, index, () => childLines(child, model, use, warnings, animated, provided, leading, false, null, stretchesChildren(root)), use)) lines.push(`${indent(1)}${line}`);
+    for (const line of flushLines(children, index, () => childLines(child, model, use, warnings, animated, provided, leading, rootCentered, null, stretchesChildren(root)), use)) lines.push(`${indent(1)}${line}`);
   });
   lines.push('}');
   return lines;
@@ -5576,6 +5584,10 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
     const cond = joinsButtonGroup(model) ? 'fullWidth || buttonGroup?.fillsWidth == true || buttonGroup?.isVertical == true' : 'fullWidth';
     add(`then(if (${cond}) Modifier.fillMaxWidth() else Modifier)`);
   }
+  if (model.ir.name === 'empty-state' && part === (model.ir.structure.root.part ?? 'root')) {
+    use('androidx.compose.foundation.layout.fillMaxWidth');
+    add('fillMaxWidth()');
+  }
   if (model.present && part === (model.ir.structure.root.part ?? 'root') && !(isFilledBlock(model, part) && has(model, part, 'background-color'))) {
     use('androidx.compose.foundation.layout.fillMaxWidth');
     add('fillMaxWidth()');
@@ -5809,6 +5821,10 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
   if (model.pulse?.part === part) {
     use('dev.werewolfui.runtime.werewolfPulse');
     add(`werewolfPulse(t.${camel(model.pulse.duration)}Ms)`);
+  }
+  if (part === (model.ir.structure.root.part ?? 'root') && model.ir.structure.root.accessibilityHidden === true) {
+    use('androidx.compose.ui.semantics.clearAndSetSemantics');
+    add('clearAndSetSemantics {}');
   }
   return lines;
 }
@@ -6126,7 +6142,17 @@ function childLines(node, model, use, warnings, animated, provided, leading, cen
                     ? nestedBoxLines(node, model, use, warnings, animated, provided, centered, stretched)
                     : nestedBox(part, warnings);
   if (!action && node.kind === 'text') inner = wrapChrome(node.part, model, use, animated, inner, node);
+  if (!action && node.kind === 'text' && node.heading === true) {
+    use('androidx.compose.foundation.layout.Box');
+    use('androidx.compose.ui.Modifier');
+    use('androidx.compose.ui.semantics.heading');
+    use('androidx.compose.ui.semantics.semantics');
+    inner = ['Box(modifier = Modifier.semantics { heading() }) {', ...inner.map((line) => `${indent(1)}${line}`), '}'];
+  }
   let condition = node.when ? whenTest(node.when, model) : null;
+  if (model.ir.name === 'progress' && node.part === 'header') {
+    condition = 'label != null || (variant == WerewolfProgressVariant.Bar && showValue && progressFraction != null)';
+  }
   if (node.kind === 'spinner' && model.ir.name === 'button') {
     condition = `${model.busy} && !(iconOnly || (leadingIcon == null && loadingText.isEmpty()))`;
   }
@@ -6172,7 +6198,8 @@ function meterLines(node, model, use, warnings) {
   use('androidx.compose.ui.graphics.Color');
   const fills = ['stroke', 'background-color'].filter((property) => has(model, indicator, property)).map((property) => value(indicator, property));
   const fill = [...fills, 'Color.Transparent'].join(' ?: ');
-  const track = has(model, part, 'background-color') ? paint(model, part, 'background-color') : 'Color.Transparent';
+  const trackFills = ['stroke', 'background-color'].filter((property) => has(model, part, property)).map((property) => value(part, property));
+  const track = [...trackFills, 'Color.Transparent'].join(' ?: ');
   const animated = has(model, indicator, 'transition-duration') && has(model, indicator, 'transition-timing-function');
   use('androidx.compose.ui.unit.dp');
   return [
@@ -6558,6 +6585,7 @@ function slotLines(node, model, use, parentPart = null, animated = new Map()) {
   const height = !inherited && has(model, part, 'height');
   const colored = !inherited && has(model, part, 'color');
   const blurred = !inherited && has(model, part, 'filter-blur');
+  const paddedBlock = !inherited && part !== (model.ir.structure.root.part ?? 'root') && has(model, part, 'padding-block');
   const tokenAvatar = model.ir.name === 'token' && slot === 'avatar';
   const timelineIcon = model.ir.staticRole === 'item' && model.ir.itemsBase === 'timeline' && slot === 'icon';
   const hidden = node.accessibilityHidden === true;
@@ -6606,10 +6634,14 @@ function slotLines(node, model, use, parentPart = null, animated = new Map()) {
       : wrapped;
   }
   let body = [invoke];
-  if (width || height || colored || blurred || timelineIcon || hidden || focused) {
+  if (width || height || colored || blurred || paddedBlock || timelineIcon || hidden || focused) {
     use('androidx.compose.foundation.layout.Box');
     use('androidx.compose.ui.Modifier');
     const chain = [];
+    if (paddedBlock) {
+      use('androidx.compose.foundation.layout.padding');
+      chain.push(`.padding(vertical = ${dpOrZero(model, part, 'padding-block', use)})`);
+    }
     if (focused) {
       use('androidx.compose.foundation.focusGroup');
       use('androidx.compose.ui.focus.focusRequester');
@@ -6806,7 +6838,7 @@ function nestedBoxLines(node, model, use, warnings, animated, provided, centered
   }
   const part = node.part;
   const chain = part ? modifierLines(model, use, animated, { pressed: false, hover: false, focus: false }, part, false) : [];
-  if (model.ir.staticRole === 'item' && model.ir.itemsBase === 'timeline' && part === 'body') {
+  if ((model.ir.staticRole === 'item' && model.ir.itemsBase === 'timeline' && part === 'body') || (model.ir.name === 'alert' && part === 'content')) {
     chain.push('.weight(1f)');
   }
   if (stretched && kind === 'Column' && node.align === 'start') {
@@ -7347,6 +7379,7 @@ function noteExpr(expr, use) {
   if (expr.includes('werewolfCornerShape')) use('dev.werewolfui.runtime.werewolfCornerShape');
   if (expr.includes('CircleShape')) use('androidx.compose.foundation.shape.CircleShape');
   if (expr.includes('Color.')) use('androidx.compose.ui.graphics.Color');
+  if (expr.includes('LocalDensity.current')) use('androidx.compose.ui.platform.LocalDensity');
 }
 
 function containerKind(node) {

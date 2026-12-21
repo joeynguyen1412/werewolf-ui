@@ -110,7 +110,7 @@ public struct WerewolfMeter: View {
         let height = half ? reach + thickness : diameter
         return ZStack {
             ForEach(Array(result.gray.enumerated()), id: \.offset) { _, span in
-                arc(span, color: track, pulsing: false)
+                groove(span)
             }
             if let accent = result.accent {
                 arc(accent, color: indicator, pulsing: fraction == nil)
@@ -137,6 +137,24 @@ public struct WerewolfMeter: View {
         } else {
             shape
         }
+    }
+
+    private func groove(_ span: Span) -> some View {
+        let cap: CGLineCap = span.round ? .round : .butt
+        let inner = StrokeStyle(lineWidth: Swift.max(0, thickness - 2 * t.borderWidth), lineCap: cap)
+        let shape = WerewolfMeterGroove(start: span.start, end: span.end, half: half, thickness: thickness)
+        let edge = t.borderWidth
+        let rising = half
+        let color = track
+        return ZStack {
+            shape.stroke(track, style: StrokeStyle(lineWidth: thickness, lineCap: cap))
+            shape.stroke(t.colorBackgroundRaised, style: inner)
+            Canvas { context, size in
+                context.stroke(WerewolfMeterHatch.lines(in: size, rising: rising), with: .color(color), lineWidth: edge)
+            }
+            .mask(shape.stroke(style: inner))
+        }
+        .frame(width: diameter, height: diameter)
     }
 
     private func clip(_ start: Double, _ end: Double, round: Bool) -> Span? {
@@ -167,5 +185,54 @@ public struct WerewolfMeter: View {
             gray = clip(fraction, 1, round: false)
         }
         return (accent, gray.map { [$0] } ?? [])
+    }
+}
+
+private struct WerewolfMeterGroove: Shape {
+    var start: Double
+    var end: Double
+    let half: Bool
+    let thickness: CGFloat
+
+    var animatableData: AnimatablePair<Double, Double> {
+        get { AnimatablePair(start, end) }
+        set {
+            start = newValue.first
+            end = newValue.second
+        }
+    }
+
+    func path(in rect: CGRect) -> Path {
+        let share = half ? 0.5 : 1.0
+        let reach = Swift.max(0, rect.width - thickness)
+        let turn: CGFloat = half ? .pi : -.pi / 2
+        let rotation = CGAffineTransform(translationX: rect.midX, y: rect.midY)
+            .rotated(by: turn)
+            .translatedBy(x: -rect.midX, y: -rect.midY)
+        return Circle()
+            .trim(from: start * share, to: end * share)
+            .path(in: CGRect(x: rect.minX + thickness / 2, y: rect.minY + thickness / 2, width: reach, height: reach))
+            .applying(rotation)
+    }
+}
+
+private enum WerewolfMeterHatch {
+    static let spacing: CGFloat = 6
+
+    static func lines(in size: CGSize, rising: Bool) -> Path {
+        let step = spacing * 2.squareRoot()
+        var lines = Path()
+        var offset: CGFloat = -size.height
+        while offset <= size.width + size.height {
+            if rising {
+                lines.move(to: CGPoint(x: offset, y: 0))
+                lines.addLine(to: CGPoint(x: offset - size.height, y: size.height))
+            } else {
+                lines.move(to: CGPoint(x: offset, y: 0))
+                lines.addLine(to: CGPoint(x: offset + size.height, y: size.height))
+            }
+            offset += step
+        }
+        return lines
     }
 }

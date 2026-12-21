@@ -36,6 +36,7 @@ public struct WerewolfAlert: View {
 
 private struct WerewolfAlertRendering: View {
     @Environment(\.werewolfTheme) private var t
+    @Environment(\.werewolfIcons) private var werewolfIcons
     @State private var isHovered = false
     @FocusState private var isFocused: Bool
 
@@ -51,26 +52,70 @@ private struct WerewolfAlertRendering: View {
             if let icon {
                 icon
                     .applying(iconColor) { $0.foregroundStyle($1) }
+                    .applying(iconWidth) { $0.font(.system(size: $1)).frame(width: $1) }
+                    .applying(iconHeight) { $0.frame(height: $1) }
                     .accessibilityHidden(true)
+            }
+            if icon == nil {
+                HStack(alignment: .center) {
+                    if variant == .info {
+                        werewolfIcons.infoCircle
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: iconWidth ?? 0, height: iconHeight ?? 0)
+                            .foregroundStyle(iconColor ?? .clear)
+                            .accessibilityHidden(true)
+                    }
+                    if variant == .success {
+                        werewolfIcons.circleCheck
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: iconWidth ?? 0, height: iconHeight ?? 0)
+                            .foregroundStyle(iconColor ?? .clear)
+                            .accessibilityHidden(true)
+                    }
+                    if variant == .warning {
+                        werewolfIcons.alertTriangle
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: iconWidth ?? 0, height: iconHeight ?? 0)
+                            .foregroundStyle(iconColor ?? .clear)
+                            .accessibilityHidden(true)
+                    }
+                    if variant == .danger {
+                        werewolfIcons.alertCircle
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: iconWidth ?? 0, height: iconHeight ?? 0)
+                            .foregroundStyle(iconColor ?? .clear)
+                            .accessibilityHidden(true)
+                    }
+                }
             }
             VStack(alignment: .leading, spacing: contentGap ?? 0) {
                 if let title {
                     title
+                        .applying(titleFontSize) { $0.werewolfFont(.sans, size: $1, weight: titleFontWeight.map(WerewolfFonts.weight(forToken:)) ?? .regular) }
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
                 }
                 if let children {
                     children
                         .applying(bodyFontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular) }
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 if let action {
                     action
                         .applying(actionsPaddingBlock) { $0.padding(.vertical, $1) }
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .applying(rootFontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular) }
         .applying(rootColor) { $0.foregroundStyle($1) }
         .applying(rootPaddingInline) { $0.padding(.horizontal, $1) }
         .applying(rootPaddingBlock) { $0.padding(.vertical, $1) }
+        .frame(maxWidth: .infinity)
         .background(rootShape.fill(rootBackgroundColor ?? .clear))
         .overlay(rootShape.strokeBorder(rootBorderColor ?? .clear, lineWidth: rootBorderWidth ?? 0))
     }
@@ -169,9 +214,24 @@ private struct WerewolfAlertRendering: View {
         }
     }
 
+    private var iconHeight: CGFloat? {
+        // werewolf:property=icon.height
+        return t.lineHeightSm
+    }
+
+    private var iconWidth: CGFloat? {
+        // werewolf:property=icon.width
+        return t.sizeIconMd
+    }
+
     private var contentGap: CGFloat? {
         // werewolf:property=content.gap
         return t.spacingXs
+    }
+
+    private var titleFontSize: CGFloat? {
+        // werewolf:property=title.font-size
+        return t.fontSizeSm
     }
 
     private var titleFontWeight: Double? {

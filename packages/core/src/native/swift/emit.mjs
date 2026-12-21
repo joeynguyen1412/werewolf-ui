@@ -5175,6 +5175,10 @@ function emitChild(writer, model, node, { leading = false, unwrapped = new Set()
   if (model.ir.name === 'separator' && node.when === 'label') {
     open = open ? joinCondition(open, 'orientation == .horizontal') : 'if orientation == .horizontal {';
   }
+  if (model.ir.name === 'progress' && node.part === 'header') {
+    open = 'if label != nil || (variant == .bar && showValue && progressFraction != nil) {';
+    next.delete('label');
+  }
   if (model.ir.name === 'avatar' && node.slot === 'fallback') {
     open = open ? joinCondition(open, 'avatarOverride?.hideText != true') : 'if avatarOverride?.hideText != true {';
   }
@@ -5241,8 +5245,13 @@ function emitNode(writer, model, node, isRoot, unwrapped = new Set(), stretched 
     modifiers.push('.werewolfTokenAvatar()');
   }
   if (model.ir.name === 'separator' && part === 'label') modifiers.push('.layoutPriority(1)');
+  if (model.ir.name === 'alert' && part === 'content') modifiers.push('.frame(maxWidth: .infinity, alignment: .leading)');
+  if ((model.ir.name === 'alert' && (part === 'title' || part === 'body')) || (model.ir.name === 'empty-state' && (part === 'title' || part === 'description'))) {
+    modifiers.push('.fixedSize(horizontal: false, vertical: true)');
+  }
   if (isRoot && !isSlidingWrapper && clipsContent(model, node, part ?? 'root')) modifiers.push('.clipShape(rootShape)');
   if (isRoot) modifiers.push(...rootModifiers(model, isSlidingWrapper ? null : (part ?? 'root')));
+  if (isRoot && model.ir.name === 'empty-state') modifiers.push('.multilineTextAlignment(.center)', '.frame(maxWidth: .infinity)');
   if (isRoot && model.present) modifiers.unshift('.frame(maxWidth: .infinity, alignment: .leading)');
   if (isRoot && model.present?.layer === 'sheet') {
     modifiers.push('.werewolfSheetMeasuredHeight(header: headerHeight, body: bodyHeight, footer: footerHeight, hasFooter: footer != nil, gap: contentGap ?? 0, padding: contentPadding ?? 0)');
@@ -5250,6 +5259,7 @@ function emitNode(writer, model, node, isRoot, unwrapped = new Set(), stretched 
   if (stretched && node.kind === 'box' && node.axis === 'vertical' && node.align === 'start') modifiers.push('.frame(maxWidth: .infinity, alignment: .leading)');
   if (node.underline) modifiers.push('.underline()');
   if (node.tabular) modifiers.push('.monospacedDigit()');
+  if (node.heading) modifiers.push('.accessibilityAddTraits(.isHeader)');
   if (node.speak) modifiers.push('.accessibilityElement(children: .ignore)', `.accessibilityLabel([${node.speak.join(', ')}].joined(separator: " "))`);
   if (node.accessibilityHidden) modifiers.push('.accessibilityHidden(true)');
   if (node.slides) {
@@ -5438,7 +5448,8 @@ function emitMeter(writer, model, node, part) {
   if (!part || !has(model, part, 'height')) throw unsupported(`${model.ir.name}: a meter needs a height binding on its part.`);
   const indicator = node.indicator;
   const form = { bar: '.bar', ring: '.ring', 'half-ring': '.halfRing' }[node.form];
-  const track = has(model, part, 'background-color') ? `${value(part, 'background-color')} ?? .clear` : '.clear';
+  const trackFills = ['stroke', 'background-color'].filter(property => has(model, part, property)).map(property => value(part, property));
+  const track = trackFills.length > 0 ? `${trackFills.join(' ?? ')} ?? .clear` : '.clear';
   const fills = ['stroke', 'background-color'].filter(property => has(model, indicator, property)).map(property => value(indicator, property));
   const fill = fills.length > 0 ? `${fills.join(' ?? ')} ?? .clear` : '.clear';
   const motion = has(model, indicator, 'transition-duration') && has(model, indicator, 'transition-timing-function') ? animationExpression(indicator) : 'nil';

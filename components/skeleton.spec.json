@@ -223,6 +223,7 @@
       "kind": "box",
       "axis": "vertical",
       "align": "stretch",
+      "accessibilityHidden": true,
       "children": [
         {
           "part": "line",

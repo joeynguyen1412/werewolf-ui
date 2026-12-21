@@ -1187,6 +1187,7 @@ class WerewolfComponentSnapshotsTest {
         Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
             WerewolfProgress(value = 40f, label = { WerewolfText("Uploading report.pdf") }, showValue = true, variant = WerewolfProgressVariant.Bar)
             WerewolfProgress(label = { WerewolfText("Preparing your export") }, variant = WerewolfProgressVariant.Bar)
+            WerewolfProgress(value = 64f, showValue = true, variant = WerewolfProgressVariant.Bar)
             Row(horizontalArrangement = Arrangement.spacedBy(theme.spacingLg)) {
                 WerewolfProgress(value = 72f, showValue = true, size = WerewolfProgressSize.Sm, variant = WerewolfProgressVariant.Circle)
                 WerewolfProgress(value = 72f, showValue = true, size = WerewolfProgressSize.Md, variant = WerewolfProgressVariant.Semicircle)

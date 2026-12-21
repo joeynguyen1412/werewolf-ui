@@ -44,11 +44,14 @@ private struct WerewolfEmptyStateRendering: View {
                 title
                     .applying(titleFontSize) { $0.werewolfFont(.sans, size: $1, weight: titleFontWeight.map(WerewolfFonts.weight(forToken:)) ?? .regular) }
                     .applying(titleColor) { $0.foregroundStyle($1) }
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
             }
             if let description {
                 description
                     .applying(descriptionFontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular) }
                     .applying(descriptionColor) { $0.foregroundStyle($1) }
+                    .fixedSize(horizontal: false, vertical: true)
             }
             if let action {
                 HStack(alignment: .center, spacing: actionsGap ?? 0) {
@@ -57,6 +60,8 @@ private struct WerewolfEmptyStateRendering: View {
             }
         }
         .applying(rootPadding) { $0.padding($1) }
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
     }
 
     private var rootFontFamily: String? {

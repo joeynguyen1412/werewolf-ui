@@ -75,13 +75,13 @@ fun WerewolfProgress(
     // werewolf:property=value.font-size
     val valueFontSize = t.fontSizeSm
     // werewolf:property=track.background-color
-    val trackBackgroundColor: Color = when (variant) {
+    val trackBackgroundColor: Color? = when (variant) {
         // werewolf:variant=bar
         WerewolfProgressVariant.Bar -> t.colorBackgroundTrack
         // werewolf:variant=circle
-        WerewolfProgressVariant.Circle -> t.colorBackgroundGray
+        WerewolfProgressVariant.Circle -> null
         // werewolf:variant=semicircle
-        WerewolfProgressVariant.Semicircle -> t.colorBackgroundGray
+        WerewolfProgressVariant.Semicircle -> null
     }
     // werewolf:property=track.border-radius
     val trackBorderRadius: Dp? = when (variant) {
@@ -122,6 +122,15 @@ fun WerewolfProgress(
         WerewolfProgressVariant.Circle -> null
         // werewolf:variant=semicircle
         WerewolfProgressVariant.Semicircle -> null
+    }
+    // werewolf:property=track.stroke
+    val trackStroke: Color? = when (variant) {
+        // werewolf:variant=bar
+        WerewolfProgressVariant.Bar -> null
+        // werewolf:variant=circle
+        WerewolfProgressVariant.Circle -> t.colorBorder
+        // werewolf:variant=semicircle
+        WerewolfProgressVariant.Semicircle -> t.colorBorder
     }
     // werewolf:property=track.width
     val trackWidth: Dp? = when (size) {
@@ -207,7 +216,7 @@ fun WerewolfProgress(
         verticalArrangement = Arrangement.spacedBy(wrapperGap, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        if (label != null) {
+        if (label != null || (variant == WerewolfProgressVariant.Bar && showValue && progressFraction != null)) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth(),
@@ -253,7 +262,7 @@ fun WerewolfProgress(
             WerewolfMeter(
                 form = WerewolfMeterForm.Bar,
                 fraction = progressFraction,
-                trackColor = trackBackgroundColor,
+                trackColor = trackStroke ?: trackBackgroundColor ?: Color.Transparent,
                 indicatorColor = indicatorStroke ?: indicatorBackgroundColor ?: Color.Transparent,
                 thickness = trackHeight,
                 gap = trackGap,
@@ -273,7 +282,7 @@ fun WerewolfProgress(
                 WerewolfMeter(
                     form = WerewolfMeterForm.Ring,
                     fraction = progressFraction,
-                    trackColor = trackBackgroundColor,
+                    trackColor = trackStroke ?: trackBackgroundColor ?: Color.Transparent,
                     indicatorColor = indicatorStroke ?: indicatorBackgroundColor ?: Color.Transparent,
                     thickness = trackHeight,
                     gap = trackGap,
@@ -310,7 +319,7 @@ fun WerewolfProgress(
                 WerewolfMeter(
                     form = WerewolfMeterForm.HalfRing,
                     fraction = progressFraction,
-                    trackColor = trackBackgroundColor,
+                    trackColor = trackStroke ?: trackBackgroundColor ?: Color.Transparent,
                     indicatorColor = indicatorStroke ?: indicatorBackgroundColor ?: Color.Transparent,
                     thickness = trackHeight,
                     gap = trackGap,

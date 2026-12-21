@@ -251,8 +251,8 @@ describe("Progress matches components/progress.spec.json", () => {
       label: new Set(progressLabelClassName.split(" ")),
       value: new Set(progressValueClassName.split(" ")),
     }
-    // Native keeps the soft gray track until the hatch is ported; the web remainder is the hatch on a raised base.
-    parts.track = new Set([...progressTrackClassName.split(" "), "bg-background-gray"])
+    // The ring remainder is a stroke-border edge and hatch on a raised base, drawn in SVG rather than from the track class.
+    parts.track = new Set([...progressTrackClassName.split(" "), ...(variant === "bar" ? [] : ["stroke-border"])])
     if (variant === "bar") {
       parts.root = new Set(progressVariants({ size }).split(" "))
     }
