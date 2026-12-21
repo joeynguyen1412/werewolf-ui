@@ -52,6 +52,7 @@ enum class WerewolfAlertVariant {
 @Composable
 fun WerewolfAlert(
     modifier: Modifier = Modifier,
+    iconHidden: Boolean = false,
     variant: WerewolfAlertVariant = WerewolfAlertVariant.Info,
     action: (@Composable () -> Unit)? = null,
     children: (@Composable () -> Unit)? = null,
@@ -202,55 +203,62 @@ fun WerewolfAlert(
             horizontalArrangement = Arrangement.spacedBy(rootGap, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.Top,
         ) {
-            if (icon != null) {
-                Box(
-                    modifier = Modifier
-                        .width(iconWidth)
-                        .height(iconHeight)
-                        .clearAndSetSemantics {},
-                    contentAlignment = Alignment.Center,
-                ) {
-                    CompositionLocalProvider(LocalWerewolfContentColor provides iconColor) {
-                        icon()
-                    }
-                }
-            }
-            if (icon == null) {
+            if (!iconHidden) {
                 Row(
                     horizontalArrangement = Arrangement.Start,
-                    verticalAlignment = Alignment.CenterVertically,
+                    verticalAlignment = Alignment.Top,
                 ) {
-                    if (variant == WerewolfAlertVariant.Info) {
-                        Image(
-                            imageVector = LocalWerewolfIcons.current.infoCircle,
-                            contentDescription = null,
-                            colorFilter = ColorFilter.tint(iconColor),
-                            modifier = Modifier.size(width = iconWidth, height = iconHeight),
-                        )
+                    if (icon != null) {
+                        Box(
+                            modifier = Modifier
+                                .width(iconWidth)
+                                .height(iconHeight)
+                                .clearAndSetSemantics {},
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            CompositionLocalProvider(LocalWerewolfContentColor provides iconColor) {
+                                icon()
+                            }
+                        }
                     }
-                    if (variant == WerewolfAlertVariant.Success) {
-                        Image(
-                            imageVector = LocalWerewolfIcons.current.circleCheck,
-                            contentDescription = null,
-                            colorFilter = ColorFilter.tint(iconColor),
-                            modifier = Modifier.size(width = iconWidth, height = iconHeight),
-                        )
-                    }
-                    if (variant == WerewolfAlertVariant.Warning) {
-                        Image(
-                            imageVector = LocalWerewolfIcons.current.alertTriangle,
-                            contentDescription = null,
-                            colorFilter = ColorFilter.tint(iconColor),
-                            modifier = Modifier.size(width = iconWidth, height = iconHeight),
-                        )
-                    }
-                    if (variant == WerewolfAlertVariant.Danger) {
-                        Image(
-                            imageVector = LocalWerewolfIcons.current.alertCircle,
-                            contentDescription = null,
-                            colorFilter = ColorFilter.tint(iconColor),
-                            modifier = Modifier.size(width = iconWidth, height = iconHeight),
-                        )
+                    if (icon == null) {
+                        Row(
+                            horizontalArrangement = Arrangement.Start,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            if (variant == WerewolfAlertVariant.Info) {
+                                Image(
+                                    imageVector = LocalWerewolfIcons.current.infoCircle,
+                                    contentDescription = null,
+                                    colorFilter = ColorFilter.tint(iconColor),
+                                    modifier = Modifier.size(width = iconWidth, height = iconHeight),
+                                )
+                            }
+                            if (variant == WerewolfAlertVariant.Success) {
+                                Image(
+                                    imageVector = LocalWerewolfIcons.current.circleCheck,
+                                    contentDescription = null,
+                                    colorFilter = ColorFilter.tint(iconColor),
+                                    modifier = Modifier.size(width = iconWidth, height = iconHeight),
+                                )
+                            }
+                            if (variant == WerewolfAlertVariant.Warning) {
+                                Image(
+                                    imageVector = LocalWerewolfIcons.current.alertTriangle,
+                                    contentDescription = null,
+                                    colorFilter = ColorFilter.tint(iconColor),
+                                    modifier = Modifier.size(width = iconWidth, height = iconHeight),
+                                )
+                            }
+                            if (variant == WerewolfAlertVariant.Danger) {
+                                Image(
+                                    imageVector = LocalWerewolfIcons.current.alertCircle,
+                                    contentDescription = null,
+                                    colorFilter = ColorFilter.tint(iconColor),
+                                    modifier = Modifier.size(width = iconWidth, height = iconHeight),
+                                )
+                            }
+                        }
                     }
                 }
             }

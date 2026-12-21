@@ -55,6 +55,15 @@
       "type": "node",
       "description": "Decorative icon replacing the variant icon. null hides the icon."
     },
+    "iconHidden": {
+      "type": "boolean",
+      "default": false,
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "description": "Native only: hides the icon, the variant icon and a passed icon alike. The native counterpart of icon={null} on the web."
+    },
     "action": {
       "type": "node",
       "description": "An action such as Button or Link, supplied by the caller."
@@ -95,11 +104,17 @@
         "gap": "spacing-xs"
       },
       "icon": {
-        "width": { "expr": "size-icon-md" },
-        "height": { "expr": "line-height-sm" }
+        "width": {
+          "expr": "size-icon-md"
+        },
+        "height": {
+          "expr": "line-height-sm"
+        }
       },
       "title": {
-        "font-size": { "expr": "font-size-sm" },
+        "font-size": {
+          "expr": "font-size-sm"
+        },
         "font-weight": "font-weight-medium"
       },
       "body": {
@@ -188,22 +203,50 @@
       "fillWidth": true,
       "children": [
         {
-          "part": "icon",
-          "kind": "slot",
-          "slot": "icon",
-          "when": "icon",
-          "accessibilityHidden": true
-        },
-        {
           "kind": "box",
           "axis": "horizontal",
-          "align": "center",
-          "when": "!icon",
+          "align": "start",
+          "when": "!iconHidden",
           "children": [
-            { "part": "icon", "kind": "icon", "glyph": "info-circle", "when": "variant=info" },
-            { "part": "icon", "kind": "icon", "glyph": "circle-check", "when": "variant=success" },
-            { "part": "icon", "kind": "icon", "glyph": "alert-triangle", "when": "variant=warning" },
-            { "part": "icon", "kind": "icon", "glyph": "alert-circle", "when": "variant=danger" }
+            {
+              "part": "icon",
+              "kind": "slot",
+              "slot": "icon",
+              "when": "icon",
+              "accessibilityHidden": true
+            },
+            {
+              "kind": "box",
+              "axis": "horizontal",
+              "align": "center",
+              "when": "!icon",
+              "children": [
+                {
+                  "part": "icon",
+                  "kind": "icon",
+                  "glyph": "info-circle",
+                  "when": "variant=info"
+                },
+                {
+                  "part": "icon",
+                  "kind": "icon",
+                  "glyph": "circle-check",
+                  "when": "variant=success"
+                },
+                {
+                  "part": "icon",
+                  "kind": "icon",
+                  "glyph": "alert-triangle",
+                  "when": "variant=warning"
+                },
+                {
+                  "part": "icon",
+                  "kind": "icon",
+                  "glyph": "alert-circle",
+                  "when": "variant=danger"
+                }
+              ]
+            }
           ]
         },
         {

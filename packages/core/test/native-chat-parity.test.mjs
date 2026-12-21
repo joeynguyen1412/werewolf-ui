@@ -121,3 +121,20 @@ test('The alert and status glyphs trace the outline icon set on both platforms, 
   assert.match(android, /val arrowForwardUp: ImageVector = WerewolfIconDefaults\.arrowForwardUp/);
   assert.match(android, /val pin: ImageVector = WerewolfIconDefaults\.pin/);
 });
+
+test('Alert hides its icon on native with iconHidden, the counterpart of icon={null} on the web', () => {
+  const alert = emit('alert');
+  const spec = readSpec('alert');
+
+  assert.deepEqual(spec.props.iconHidden, {
+    type: 'boolean',
+    default: false,
+    platforms: ['ios', 'android'],
+    description: spec.props.iconHidden.description,
+  });
+  assert.equal(spec.structure.root.children[0].when, '!iconHidden');
+  assert.match(alert.swift, /iconHidden: Bool = false,/);
+  assert.match(alert.swift, /if !iconHidden \{\n\s+HStack\(alignment: \.top\) \{\n\s+if let icon \{[\s\S]*?if icon == nil \{/);
+  assert.match(alert.kotlin, /iconHidden: Boolean = false,/);
+  assert.match(alert.kotlin, /if \(!iconHidden\) \{\n\s+Row\([\s\S]*?if \(icon != null\) \{[\s\S]*?if \(icon == null\) \{/);
+});

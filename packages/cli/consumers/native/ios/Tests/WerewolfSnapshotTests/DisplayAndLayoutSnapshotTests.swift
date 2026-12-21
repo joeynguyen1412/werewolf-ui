@@ -28,6 +28,7 @@ extension WerewolfComponentSnapshotTests {
                 WerewolfAlert(title: AnyView(Text("Saved")), variant: .success)
                 WerewolfAlert(title: AnyView(Text("Storage almost full")), variant: .warning, children: AnyView(Text("Free up space soon.")))
                 WerewolfAlert(title: AnyView(Text("Payment failed")), variant: .danger)
+                WerewolfAlert(iconHidden: true, title: AnyView(Text("Draft saved")), variant: .info)
             }
         }
     }
