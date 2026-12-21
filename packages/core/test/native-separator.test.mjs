@@ -26,7 +26,7 @@ test('native Separator draws divider parts as filled rectangles and boxes, not a
   assert.equal(ir.props.decorative, undefined);
   assert.match(swift, /Rectangle\(\)\n\s+\.fill\(rootBorderColor \?\? \.clear\)\n\s+\.frame\(width: rootBorderInlineStartWidth, height: rootBorderTopWidth\)/);
   assert.match(swift, /\.frame\(height: lineBorderTopWidth\)/);
-  assert.match(swift, /if label != nil \{\n\s+Rectangle\(\)/);
+  assert.match(swift, /if label != nil && orientation == \.horizontal \{\n\s+Rectangle\(\)/);
   assert.doesNotMatch(swift, /rootShape|lineShape/);
   assert.doesNotMatch(swift, /strokeBorder/);
 

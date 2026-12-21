@@ -217,6 +217,14 @@ private fun <T> werewolfSpec(reduced: Boolean): FiniteAnimationSpec<T> {
 }
 
 @Composable
+fun <T> rememberWerewolfExitSpec(reduced: Boolean, durationMillis: Int): FiniteAnimationSpec<T> {
+    val theme = LocalWerewolf.current
+    return remember(reduced, durationMillis, theme.easeExit) {
+        if (reduced) snap() else tween(durationMillis = durationMillis, easing = theme.easeExit.toCubicBezierEasing())
+    }
+}
+
+@Composable
 fun Modifier.werewolfOverlay(color: Color, shape: Shape, active: Boolean = true): Modifier {
     val reduced = rememberReduceMotion()
     val layer by animateColorAsState(

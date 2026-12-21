@@ -42,7 +42,7 @@ test('swift: emits controlled and uncontrolled WerewolfAccordion and WerewolfAcc
   assert.match(swift, /guard collapsible else \{ return \}/);
   assert.match(swift, /public struct WerewolfAccordionItem<ContentContent: View>: View \{/);
   assert.match(swift, /\.werewolfHalfTurn\(open, animation: iconAnimation\)/);
-  assert.match(swift, /withAnimation\(contentAnimation\)/);
+  assert.match(swift, /withAnimation\(open \? contentExitAnimation : contentAnimation\)/);
   assert.match(swift, /\.transition\(motion\.reduced \? \.opacity : \.opacity\.combined\(with: \.move\(edge: \.top\)\)\)/);
   assert.match(swift, /\.accessibilityValue\(Text\(open \? strings\.expanded : strings\.collapsed\)\)/);
   assert.match(swift, /\.werewolfHitArea\(\)/);

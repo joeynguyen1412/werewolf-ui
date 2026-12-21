@@ -1,14 +1,21 @@
 // Generated file, must not be edited by hand. Source: components/card.spec.json (werewolf-ui 0.1.0).
 import SwiftUI
 
+public enum WerewolfCardSize {
+    case sm
+    case md
+}
+
 public enum WerewolfCardVariant {
     case outline
     case sunken
+    case glass
 }
 
 public struct WerewolfCard<ContentContent: View>: View {
     private let description: AnyView?
     private let footer: AnyView?
+    private let size: WerewolfCardSize
     private let title: AnyView?
     private let variant: WerewolfCardVariant
     private let content: ContentContent
@@ -16,19 +23,21 @@ public struct WerewolfCard<ContentContent: View>: View {
     public init(
         description: AnyView? = nil,
         footer: AnyView? = nil,
+        size: WerewolfCardSize = .md,
         title: AnyView? = nil,
         variant: WerewolfCardVariant = .outline,
         @ViewBuilder content: () -> ContentContent
     ) {
         self.description = description
         self.footer = footer
+        self.size = size
         self.title = title
         self.variant = variant
         self.content = content()
     }
 
     public var body: some View {
-        WerewolfCardRendering(description: description, footer: footer, title: title, variant: variant, isPressed: false, content: content)
+        WerewolfCardRendering(description: description, footer: footer, size: size, title: title, variant: variant, isPressed: false, content: content)
     }
 }
 
@@ -37,32 +46,35 @@ private struct WerewolfCardRendering<ContentContent: View>: View {
 
     let description: AnyView?
     let footer: AnyView?
+    let size: WerewolfCardSize
     let title: AnyView?
     let variant: WerewolfCardVariant
     let isPressed: Bool
     let content: ContentContent
 
     var body: some View {
-        VStack(alignment: .leading) {
+        VStack(alignment: .leading, spacing: 0) {
             if let title {
                 VStack(alignment: .leading, spacing: headerGap ?? 0) {
                     title
                         .applying(titleFontSize) { $0.werewolfFont(.sans, size: $1, weight: titleFontWeight.map(WerewolfFonts.weight(forToken:)) ?? .regular) }
                         .applying(titleColor) { $0.foregroundStyle($1) }
+                        .fixedSize(horizontal: false, vertical: true)
                     if let description {
                         description
                             .applying(descriptionFontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular) }
                             .applying(descriptionColor) { $0.foregroundStyle($1) }
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 .applying(headerPadding) { $0.padding($1) }
             }
             if title == nil {
-                VStack(alignment: .leading) {
+                VStack(alignment: .leading, spacing: 0) {
                 }
                 .applying(contentFirstPaddingTop) { $0.padding(.top, $1) }
             }
-            VStack(alignment: .leading) {
+            VStack(alignment: .leading, spacing: 0) {
                 content
             }
             .applying(contentPaddingInline) { $0.padding(.horizontal, $1) }
@@ -75,10 +87,12 @@ private struct WerewolfCardRendering<ContentContent: View>: View {
                 .applying(footerPaddingBottom) { $0.padding(.bottom, $1) }
             }
         }
+        .werewolfFont(.sans, weight: .regular)
         .applying(rootColor) { $0.foregroundStyle($1) }
         .applying(rootBoxShadow) { $0.werewolfInsetShadow($1, in: rootShape, edge: rootBorderWidth ?? 0) }
-        .background(rootShape.fill(rootBackgroundColor ?? .clear))
-        .overlay(rootShape.strokeBorder(rootBorderColor ?? .clear, lineWidth: rootBorderWidth ?? 0))
+        .applying(rootBackgroundColor == t.colorBackgroundMaterialChrome ? rootBackgroundColor : nil) { $0.werewolfGlass(in: rootShape, fill: $1) }
+        .background(rootShape.fill((rootBackgroundColor == t.colorBackgroundMaterialChrome ? nil : rootBackgroundColor) ?? .clear))
+        .overlay(rootShape.strokeBorder(rootBackgroundColor == t.colorBackgroundMaterialChrome ? .clear : (rootBorderColor ?? .clear), lineWidth: rootBackgroundColor == t.colorBackgroundMaterialChrome ? 0 : (rootBorderWidth ?? 0)))
         .applying(rootBoxShadow) { $0.applyingShadows($1) }
     }
 
@@ -91,6 +105,9 @@ private struct WerewolfCardRendering<ContentContent: View>: View {
         // werewolf:variant=sunken
         case .sunken:
             return t.colorBackgroundSunken
+        // werewolf:variant=glass
+        case .glass:
+            return t.colorBackgroundMaterialChrome
         }
     }
 
@@ -103,6 +120,9 @@ private struct WerewolfCardRendering<ContentContent: View>: View {
         // werewolf:variant=sunken
         case .sunken:
             return t.colorBorder
+        // werewolf:variant=glass
+        case .glass:
+            return nil
         }
     }
 
@@ -125,6 +145,9 @@ private struct WerewolfCardRendering<ContentContent: View>: View {
         // werewolf:variant=sunken
         case .sunken:
             return t.shadowInset
+        // werewolf:variant=glass
+        case .glass:
+            return t.shadowMed
         }
     }
 
@@ -145,7 +168,14 @@ private struct WerewolfCardRendering<ContentContent: View>: View {
 
     private var headerPadding: CGFloat? {
         // werewolf:property=header.padding
-        return t.spacingXl
+        switch size {
+        // werewolf:size=sm
+        case .sm:
+            return t.spacingLg
+        // werewolf:size=md
+        case .md:
+            return t.spacingXl
+        }
     }
 
     private var titleColor: Color? {
@@ -175,17 +205,38 @@ private struct WerewolfCardRendering<ContentContent: View>: View {
 
     private var contentFirstPaddingTop: CGFloat? {
         // werewolf:property=contentFirst.padding-top
-        return t.spacingXl
+        switch size {
+        // werewolf:size=sm
+        case .sm:
+            return t.spacingLg
+        // werewolf:size=md
+        case .md:
+            return t.spacingXl
+        }
     }
 
     private var contentPaddingBottom: CGFloat? {
         // werewolf:property=content.padding-bottom
-        return t.spacingXl
+        switch size {
+        // werewolf:size=sm
+        case .sm:
+            return t.spacingLg
+        // werewolf:size=md
+        case .md:
+            return t.spacingXl
+        }
     }
 
     private var contentPaddingInline: CGFloat? {
         // werewolf:property=content.padding-inline
-        return t.spacingXl
+        switch size {
+        // werewolf:size=sm
+        case .sm:
+            return t.spacingLg
+        // werewolf:size=md
+        case .md:
+            return t.spacingXl
+        }
     }
 
     private var footerGap: CGFloat? {
@@ -195,12 +246,26 @@ private struct WerewolfCardRendering<ContentContent: View>: View {
 
     private var footerPaddingBottom: CGFloat? {
         // werewolf:property=footer.padding-bottom
-        return t.spacingXl
+        switch size {
+        // werewolf:size=sm
+        case .sm:
+            return t.spacingLg
+        // werewolf:size=md
+        case .md:
+            return t.spacingXl
+        }
     }
 
     private var footerPaddingInline: CGFloat? {
         // werewolf:property=footer.padding-inline
-        return t.spacingXl
+        switch size {
+        // werewolf:size=sm
+        case .sm:
+            return t.spacingLg
+        // werewolf:size=md
+        case .md:
+            return t.spacingXl
+        }
     }
 
     private var rootShape: some InsettableShape {

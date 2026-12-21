@@ -403,7 +403,7 @@
       "name": "card",
       "type": "registry:ui",
       "title": "Card",
-      "description": "Bordered surface for grouping related content. Variants: outline, sunken. Sizes: sm, md. Compound: Header, Title, Description, Action, Content, Footer, Media.",
+      "description": "Bordered surface for grouping related content. Variants: outline, sunken, glass. Sizes: sm, md. Compound: Header, Title, Description, Action, Content, Footer, Media.",
       "categories": [
         "Layout"
       ],

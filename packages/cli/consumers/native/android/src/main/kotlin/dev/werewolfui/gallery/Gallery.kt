@@ -96,6 +96,7 @@ import dev.werewolfui.WerewolfDatePicker
 import dev.werewolfui.WerewolfDatePickerSize
 import dev.werewolfui.WerewolfEmojiPicker
 import dev.werewolfui.WerewolfCard
+import dev.werewolfui.WerewolfCardSize
 import dev.werewolfui.WerewolfCardVariant
 import dev.werewolfui.WerewolfCheckbox
 import dev.werewolfui.WerewolfChecklist
@@ -476,11 +477,17 @@ private fun CardGallery() {
     val theme = LocalWerewolf.current
     Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
         GalleryHeading("Card")
-        WerewolfCard(title = { WerewolfText("Billing") }, description = { WerewolfText("Your plan and invoices.") }, variant = WerewolfCardVariant.Outline) {
+        WerewolfCard(title = { WerewolfText("Billing") }, description = { WerewolfText("Your plan and invoices.") }, size = WerewolfCardSize.Md, variant = WerewolfCardVariant.Outline) {
             WerewolfText("Pro plan")
         }
         WerewolfCard(variant = WerewolfCardVariant.Sunken) {
             WerewolfText("Draft")
+        }
+        WerewolfCard(title = { WerewolfText("Revenue") }, size = WerewolfCardSize.Sm, variant = WerewolfCardVariant.Outline) {
+            WerewolfText("$24,800")
+        }
+        WerewolfCard(variant = WerewolfCardVariant.Glass) {
+            WerewolfText("Floating glass")
         }
     }
 }
