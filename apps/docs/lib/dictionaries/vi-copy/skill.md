@@ -1,10 +1,12 @@
 # Luật thiết kế Werewolf
 
-Token quyết định giá trị. Các luật này quyết định cách ghép chúng lại. Mỗi luật nói phải làm gì, vì sao, và chỉ một cách nên viết cùng một cách nên tránh. Tên class là tiện ích Tailwind mà `werewolf-ui init` thiết lập; token đứng sau mỗi class có cùng tên, kèm tiền tố thuộc tính (`text-sm` là `font-size-sm`, `gap-sm` là `spacing-sm`). Những tên class đó là nền tảng web. Trên iOS và Android, cùng các token là member của `WerewolfTokens`, trong mục Native. Component có native status được cài bằng `npx werewolf-ui add <name> --platform ios` hoặc `--platform android`, không viết tay.
+Token quyết định giá trị. Các luật này quyết định cách ghép chúng lại. Mỗi luật nói phải làm gì, vì sao, và chỉ một cách nên viết cùng một cách nên tránh. Tên class là tiện ích Tailwind mà `werewolf-ui init` thiết lập; token đứng sau mỗi class có cùng tên, kèm tiền tố thuộc tính (`text-sm` là `font-size-sm`, `gap-sm` là `spacing-sm`). Những tên class đó là nền tảng web. Trên iOS và Android, cùng các token là member của `WerewolfTokens`, trong mục Native. Component có native status được cài bằng `npx werewolf-ui@latest add <name> --platform ios` hoặc `--platform android`, không viết tay.
 
 Nếu một luật và spec riêng của component mâu thuẫn, spec thắng cho component đó. Nếu bạn cần một giá trị mà không token nào cho, hãy dừng và nói ra thay vì viết cứng giá trị đó.
 
-Nếu dự án chưa có `.werewolf/managed.json`, Werewolf chưa được cài ở đó: chạy `npx werewolf-ui init` trước, để các token và class mà các luật này nhắc tới tồn tại.
+Chạy CLI bằng `npx werewolf-ui@latest`, để mọi lệnh đều dùng bản mới nhất đã phát hành.
+
+Nếu dự án chưa có `.werewolf/managed.json`, Werewolf chưa được cài ở đó: chạy `npx werewolf-ui@latest init` trước, để các token và class mà các luật này nhắc tới tồn tại.
 
 ## Ý chính
 
@@ -671,15 +673,15 @@ Werewolf có ba nền tảng: web, iOS và Android. Màn hình web dùng tên cl
 Component có native status được cài, không viết tay:
 
 ```
-npx werewolf-ui add button --platform ios
-npx werewolf-ui add button --platform android
+npx werewolf-ui@latest add button --platform ios
+npx werewolf-ui@latest add button --platform android
 ```
 
-`npx werewolf-ui init --platform ios` hoặc `--platform android` ghi file token và runtime trước. Các lệnh `add` sau dùng cùng `--platform`. Nếu `add` báo `WW_NATIVE_UNSUPPORTED`, component đó không được sinh cho nền tảng đó. Để nó ra ngoài màn hình.
+`npx werewolf-ui@latest init --platform ios` hoặc `--platform android` ghi file token và runtime trước. Các lệnh `add` sau dùng cùng `--platform`. Nếu `add` báo `WW_NATIVE_UNSUPPORTED`, component đó không được sinh cho nền tảng đó. Để nó ra ngoài màn hình.
 
 #### Tokens
 
-`WerewolfTokens` được sinh từ seed. Swift nhận `WerewolfTokens.swift`: `public struct WerewolfTokens`, với `WerewolfTokens.light` và `WerewolfTokens.dark`. Kotlin nhận `WerewolfTokens.kt`: `class WerewolfTokens`, với cùng hai instance `light` và `dark`. `npx werewolf-ui theme` và `npx werewolf-ui tokens build --platform ios` hoặc `--platform android` dựng lại file. Giữ file như đã sinh.
+`WerewolfTokens` được sinh từ seed. Swift nhận `WerewolfTokens.swift`: `public struct WerewolfTokens`, với `WerewolfTokens.light` và `WerewolfTokens.dark`. Kotlin nhận `WerewolfTokens.kt`: `class WerewolfTokens`, với cùng hai instance `light` và `dark`. `npx werewolf-ui@latest theme` và `npx werewolf-ui@latest tokens build --platform ios` hoặc `--platform android` dựng lại file. Giữ file như đã sinh.
 
 `WerewolfRoot` trên iOS và `WerewolfTheme` trên Android chọn sáng hoặc tối từ scheme của hệ thống và từ `colorMode` trong `werewolf.json`. Component đọc lựa chọn đó. Chữ trên Android dùng `WerewolfText`, lấy màu từ `LocalWerewolfContentColor`.
 
@@ -809,7 +811,7 @@ Tự nhủ "đừng generic" thường trượt sang sáo studio portfolio: nề
 
 ## Review bằng mắt mới
 
-Khi review UI, của bạn hay của agent khác, hãy đánh giá thứ trên màn hình, không phải kế hoạch hay comment trong code. Chụp màn hình trước: ở độ rộng desktop và rộng 390px, tối và sáng, và một lần với reduced motion. Khi app đang chạy, `npx werewolf-ui check <url>` (hoặc tool MCP `check_page`) chụp bốn ảnh đầu và gọi tên các lỗi nó thấy được; dù vậy vẫn mở ảnh ra xem.
+Khi review UI, của bạn hay của agent khác, hãy đánh giá thứ trên màn hình, không phải kế hoạch hay comment trong code. Chụp màn hình trước: ở độ rộng desktop và rộng 390px, tối và sáng, và một lần với reduced motion. Khi app đang chạy, `npx werewolf-ui@latest check <url>` (hoặc tool MCP `check_page`) chụp bốn ảnh đầu và gọi tên các lỗi nó thấy được; dù vậy vẫn mở ảnh ra xem.
 
 - Bài kiểm tra hoán đổi (swap test): thay logo và tên sản phẩm bằng của một đối thủ. Nếu không gì trên màn hình thấy lệch, màn hình trượt: ý thật của sản phẩm chưa vào bố cục hay lời.
 - Gọi tên kiểu hỏng bạn thấy trong phần Ý chính, rồi kiểm theo thứ tự: bố cục, phân cấp và mật độ, chuyển động, chi tiết. Xếp lỗi theo mức độ nghiêm trọng và mức nó làm hỏng màn hình, không theo độ dễ sửa:
@@ -817,7 +819,7 @@ Khi review UI, của bạn hay của agent khác, hãy đánh giá thứ trên m
 - **P2 (cấu trúc, phân cấp và chuyển động):** bố cục nhồi nhét hoặc đóng hộp (Card trong Card, hàng thẻ KPI), phân cấp phẳng, tự bịa màu/token hay sáo AI, thiếu chuyển động vào/ra hoặc mount Dialog có điều kiện, ghép `border` với `shadow-*`, trộn cỡ control trong một hàng, hoặc dùng kính sai chỗ (luật 1, 6, 9, 11, 13 đến 17, 21 đến 25).
 - **P3 (chi tiết và hoàn thiện):** Title Case hay `font-bold`, tự đặt `tracking-*`, bán kính lồng nhau không khớp, cạnh lệch 1 đến 3px, code trong câu chưa dùng `code-inline`, hoặc cắt chữ sai chỗ (luật 2 đến 5, 7, 8, 10, 12, 26, 31).
 - Mỗi lỗi gồm: mức độ (P1, P2 hoặc P3), bạn thấy gì, ảnh chụp nào cho thấy nó, cách sửa trong một dòng và số luật.
-- Chạy `npx werewolf-ui lint` trên các file đã đổi. Lint sạch là cần, chưa phải đủ.
+- Chạy `npx werewolf-ui@latest lint` trên các file đã đổi. Lint sạch là cần, chưa phải đủ.
 - Không sửa gì trong lúc review, và không làm nhẹ một lỗi chỉ vì màn hình gần xong. Nếu không có gì sai, ghi "không có gì" và liệt kê các ảnh đã xem.
 
 ## Tinh chỉnh
@@ -831,7 +833,7 @@ Nâng trọng tâm thị giác của một mục tiêu được nêu tên chỉ 
 - **Thay đổi:** chỉ mục tiêu được nêu tên. Tăng tiêu đề hoặc con số chính lên bậc chữ cao hơn (`text-heading-1`, `text-display` cùng `tracking-display`), nâng khung chứa lên `surface-panel` không viền hoặc hành động chính lên `bg-accent text-text-on-accent` (hoặc `variant="glossy"` khi không có nút glossy hay solid chính nào khác trong cùng view), và mở rộng khoảng cách bên ngoài để mục tiêu có khoảng thở.
 - **Không bao giờ thay đổi:** mọi thứ ngoài mục tiêu được nêu tên, điều hướng hay bố cục sẵn có, hoặc bảng token. Không bao giờ bịa màu, font, gradient, quầng sáng, vòng viền quanh card hay component mới để làm nổi bật.
 - **Luật dùng:** luật 1, 4, 6, 9, 24 và 25.
-- **Cách kiểm tra:** chạy `npx werewolf-ui lint` trên các file đã đổi. Kiểm tra diff chỉ chạm vào mục tiêu được nêu tên. Chụp màn hình ở độ rộng desktop và 390px ở cả chế độ tối và sáng (hoặc `npx werewolf-ui check <url>`) và xác nhận một phần tử dẫn dắt vùng đó mà không làm hỏng độ tương phản.
+- **Cách kiểm tra:** chạy `npx werewolf-ui@latest lint` trên các file đã đổi. Kiểm tra diff chỉ chạm vào mục tiêu được nêu tên. Chụp màn hình ở độ rộng desktop và 390px ở cả chế độ tối và sáng (hoặc `npx werewolf-ui@latest check <url>`) và xác nhận một phần tử dẫn dắt vùng đó mà không làm hỏng độ tương phản.
 
 #### quieter
 
@@ -840,7 +842,7 @@ Giảm bớt sức nặng cạnh tranh xung quanh trọng tâm chính nhưng v�
 - **Thay đổi:** khung viền thừa và điểm nhấn cạnh tranh. Gộp các Card lồng nhau hoặc lặp lại thành khoảng cách, đường chia `border-t border-border` hoặc khối chìm (`bg-background-well`); cắt badge thừa, icon phụ và mảng màu accent thừa; hạ nhãn phụ xuống `text-text-secondary`; mở rộng khoảng cách ngoài so với khoảng cách trong để mắt nghỉ vào một hành động chính mỗi vùng.
 - **Không bao giờ thay đổi:** trọng tâm chính, nội dung hay cấu trúc đặc trưng của sản phẩm, các trạng thái bắt buộc (lỗi, lý do vô hiệu hoá, chỗ giữ chỗ tải), hoặc kích thước vùng chạm (`size-target-min`). Không bao giờ làm chữ dịu đi bằng độ đục (`opacity-*` hay `/60`); hãy dùng `text-text-secondary` hoặc `text-text-muted`.
 - **Luật dùng:** luật 6, 9, 11, 17, 20 và 22.
-- **Cách kiểm tra:** chạy `npx werewolf-ui lint` trên các file đã đổi. Chụp màn hình ở độ rộng desktop và 390px ở cả chế độ tối và sáng (hoặc `npx werewolf-ui check <url>`) và xác nhận phần tử chính vẫn dẫn dắt và màn hình vẫn vượt bài kiểm tra hoán đổi.
+- **Cách kiểm tra:** chạy `npx werewolf-ui@latest lint` trên các file đã đổi. Chụp màn hình ở độ rộng desktop và 390px ở cả chế độ tối và sáng (hoặc `npx werewolf-ui@latest check <url>`) và xác nhận phần tử chính vẫn dẫn dắt và màn hình vẫn vượt bài kiểm tra hoán đổi.
 
 #### polish
 
@@ -849,7 +851,7 @@ Sửa các chỗ lệch so với luật Werewolf và ví dụ tài liệu gần 
 - **Thay đổi:** các chi tiết luật và hoàn thiện tại chỗ: tiêu đề viết hoa chữ đầu câu, `font-medium` thay `font-bold`, khoảng cách trong nhỏ hơn khoảng cách ngoài, bán kính lồng nhau đồng tâm (`rounded-shell` trừ khoảng hở), Card là `surface-panel` không viền, `ring-1 ring-border` trên lớp nổi có shadow, `transition-control duration-fast` trên control tương tác, `ease-enter` / `animate-exit-*` trên lớp xuất hiện và rời đi, một bậc `size` mỗi vùng, các cạnh thẳng hàng (không lệch 1 đến 3px), và `code-inline` cho lệnh trong câu.
 - **Không bao giờ thay đổi:** cấu trúc bố cục, ý định nội dung, phân cấp thông tin, hoặc lựa chọn component đã khớp ví dụ tài liệu. Không thiết kế lại hay thêm mục mới trong lượt polish.
 - **Luật dùng:** luật 2, 3, 4, 5, 6, 9, 10, 13, 14, 17, 20 và 26.
-- **Cách kiểm tra:** chạy `npx werewolf-ui lint` trên các file đã đổi và sửa mọi phát hiện (hoặc ghi lý do cố ý trong ghi chú bàn giao). Chụp màn hình ở độ rộng desktop và 390px ở cả chế độ tối và sáng cùng reduced motion (hoặc `npx werewolf-ui check <url>`) và đối chiếu với danh sách trước khi trả UI.
+- **Cách kiểm tra:** chạy `npx werewolf-ui@latest lint` trên các file đã đổi và sửa mọi phát hiện (hoặc ghi lý do cố ý trong ghi chú bàn giao). Chụp màn hình ở độ rộng desktop và 390px ở cả chế độ tối và sáng cùng reduced motion (hoặc `npx werewolf-ui@latest check <url>`) và đối chiếu với danh sách trước khi trả UI.
 
 ## Bàn giao công việc
 

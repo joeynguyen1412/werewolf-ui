@@ -5,15 +5,15 @@ Werewolf has three platforms: web, iOS and Android. Web screens use the class na
 A component that has native status is installed, never written by hand:
 
 ```
-npx werewolf-ui add button --platform ios
-npx werewolf-ui add button --platform android
+npx werewolf-ui@latest add button --platform ios
+npx werewolf-ui@latest add button --platform android
 ```
 
-`npx werewolf-ui init --platform ios` or `--platform android` writes the token file and the runtime first. Later `add` commands use the same `--platform`. If `add` reports `WW_NATIVE_UNSUPPORTED`, that component is not generated for the platform. Leave it out of the screen.
+`npx werewolf-ui@latest init --platform ios` or `--platform android` writes the token file and the runtime first. Later `add` commands use the same `--platform`. If `add` reports `WW_NATIVE_UNSUPPORTED`, that component is not generated for the platform. Leave it out of the screen.
 
 #### Tokens
 
-`WerewolfTokens` is generated from the seed. Swift gets `WerewolfTokens.swift`: `public struct WerewolfTokens`, with `WerewolfTokens.light` and `WerewolfTokens.dark`. Kotlin gets `WerewolfTokens.kt`: `class WerewolfTokens`, with the same `light` and `dark` instances. `npx werewolf-ui theme` and `npx werewolf-ui tokens build --platform ios` or `--platform android` rebuild the file. Leave the file as generated.
+`WerewolfTokens` is generated from the seed. Swift gets `WerewolfTokens.swift`: `public struct WerewolfTokens`, with `WerewolfTokens.light` and `WerewolfTokens.dark`. Kotlin gets `WerewolfTokens.kt`: `class WerewolfTokens`, with the same `light` and `dark` instances. `npx werewolf-ui@latest theme` and `npx werewolf-ui@latest tokens build --platform ios` or `--platform android` rebuild the file. Leave the file as generated.
 
 `WerewolfRoot` on iOS and `WerewolfTheme` on Android choose light or dark from the system scheme and from `colorMode` in `werewolf.json`. A component reads that choice. Android text uses `WerewolfText`, which takes its color from `LocalWerewolfContentColor`.
 

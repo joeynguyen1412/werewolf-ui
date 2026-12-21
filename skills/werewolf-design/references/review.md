@@ -37,7 +37,7 @@ Telling yourself "don't be generic" often slides into the studio portfolio clich
 
 ## Review with fresh eyes
 
-When you review UI, yours or another agent's, judge what is on screen, not the plan or the code comments. Take screenshots first: desktop width and 390px wide, dark and light, and once with reduced motion. With the app running, `npx werewolf-ui check <url>` (or the MCP `check_page` tool) takes the first four and names faults it can see; open the screenshots either way.
+When you review UI, yours or another agent's, judge what is on screen, not the plan or the code comments. Take screenshots first: desktop width and 390px wide, dark and light, and once with reduced motion. With the app running, `npx werewolf-ui@latest check <url>` (or the MCP `check_page` tool) takes the first four and names faults it can see; open the screenshots either way.
 
 - Swap test: replace the product's logo and name with a competitor's. If nothing on screen feels off, the screen fails: the product's real idea never made it into the layout or copy.
 - Name the failure you see from The one idea, then check in this order: layout, hierarchy and density, motion, polish. Rank findings by severity and how much of the screen they spoil, not by how easy they are to fix:
@@ -45,5 +45,5 @@ When you review UI, yours or another agent's, judge what is on screen, not the p
 - **P2 (structure, hierarchy and motion):** crowded or boxed layouts (Card inside Card, row of KPI cards), flat hierarchy, invented colors/tokens or AI clichés, missing enter/exit motion or conditionally mounted Dialog, `border` paired with `shadow-*`, mixed control sizes in one row, or glass misuse (rules 1, 6, 9, 11, 13 to 17, 21 to 25).
 - **P3 (craft and polish):** Title Case or `font-bold`, custom `tracking-*`, mismatched nested radii, 1 to 3px edge offsets, raw inline code, or wrong truncation (rules 2 to 5, 7, 8, 10, 12, 26, 31).
 - Each finding: severity (P1, P2 or P3), what you see, the screenshot that shows it, the fix in one line and the rule number.
-- Run `npx werewolf-ui lint` on the changed files. A clean lint is needed, not enough.
+- Run `npx werewolf-ui@latest lint` on the changed files. A clean lint is needed, not enough.
 - Don't fix anything during the review, and don't soften a finding because the screen is nearly done. If nothing is wrong, say "nothing" and list the screenshots you looked at.
