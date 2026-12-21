@@ -336,6 +336,82 @@ tarball. App fixtures otherwise use the repository's existing dependency
 versions. No existing repository dependency is upgraded. The public package's
 bundled license notice collector and license assertions remain in force.
 
+## Release 0.2.0
+
+Prepared on branch `chore/release-0-2-0`, not yet published.
+
+The version is bumped from `0.1.0` to `0.2.0` in the same places as 0.1.0: the
+package, the lockfile, the `version` fallbacks in `run.mjs`, the SARIF
+`version` default in `output.mjs`, the release, catalog and native emit tests,
+and the version header of the native consumer fixtures (header only,
+regenerated with `scripts/native-gate.mjs`, 69 iOS and 69 Android). The
+stale-data check in `package-data` now asks for `0.2.1`. The private workspace
+packages keep `0.0.0`. The docs move in the same PR: `CLI_VERSION`, an
+undated `RELEASES` entry (with `docs-pages.test.tsx` and the changelog heading
+allowing the newest entry to stay undated until the publish record), the
+changelog note and Site updates rows in English and Vietnamese, removing the
+"newer than 0.1.0" Vue note on the Installation page and `README.md`,
+`docs/cli.md`, `docs/mcp.md` and `docs/STATUS.md` (the decision log moved to
+the private `werewolf-pro` repository in PR 614). `CLI_CATALOG` stays at 90
+React items (85 components, 5 support items), and the packed manifest now also
+carries 91 Vue items (85 components, 6 support items) and 69 native components
+per platform.
+
+Changelog against `0.1.0` (`git log e3a73ed..85105b81` on `main`, PR 605 to
+PR 660):
+
+- Vue 3 and Nuxt support (PR 631, PR 633 to PR 652, PR 659): all 85 web
+  components ship in Vue 3 (`registry/werewolf/vue/ui/`), tested for parity
+  against React (`packages/vue`). `init` and `add` detect Vue 3 and Nuxt apps
+  and install Vue component folders (one `.vue` file per part plus `index.ts`),
+  including registry URL installs. Vue `AgentBridge` and agent registration for
+  30 Vue components share `lib/agent-core.ts` with React.
+- Web components (PR 612, PR 616, PR 623, PR 632): `Slider` adds
+  `variant="inline"` with label and value inside the track; `Sidebar` renders
+  the open column at `md` and up on the server; `Sheet` aligns bottom sheet
+  behavior across web, iOS and Android; web dark glass buttons align with
+  native.
+- Native iOS and Android (PR 615, PR 617 to PR 620, PR 623 to PR 627, PR 629,
+  PR 632, PR 654, PR 655, PR 657, PR 658, PR 660): full web parity sweep across
+  actions, forms, overlays, navigation, layout, data display, feedback, chat
+  and gallery controls, including attached `ButtonGroup` with a shared focus
+  ring and seam, flush `ListItem` text, `fullWidth` native `Tabs`, recessed
+  heat tracks, blurred inset shadows and rims, hit areas, bottom sheet
+  behavior, keyboard handling and form controls.
+- Design skill (PR 653): reads core references for standard screens and runs
+  the CLI at `@latest`.
+- Breaking: no command, option or exit code changes, and there are still eight
+  MCP tools. Existing React apps get the web updates by running `add <name>`
+  again; Vue or Nuxt apps run `init` and `add <name>`; native apps rerun
+  `init --platform ios|android` and `add <name> --platform ios|android`.
+- Not in the tarball: the 0.1.0 publish record (PR 605), the docs blog, RSS,
+  halftone covers and AXIS posts (PR 606, PR 609, PR 611, PR 613, PR 628), the
+  homepage artwork, guided dashboard build and agent section refresh (PR 607,
+  PR 608), the PostHog bump (PR 610), the decision log move and agent doc
+  cleanup (PR 614, PR 622), the CI sitemap and Compose compiler fix (PR 621),
+  and the docs Code tab framework switch and Vue code cells (PR 630, PR 656).
+
+Steps, each after Joey's yes:
+
+1. Push `chore/release-0-2-0` and open a draft PR. Wait for CI, Pro guard,
+   Native fixtures, Gitleaks and Consumers to go green. Joey merges.
+2. Actions, **Publish**, Run workflow on `main` with version `0.2.0` and
+   `dry_run` checked. Wait for green, the `native` and `platforms` jobs
+   included. The summary should say "Dry run: nothing was staged (tag latest)."
+3. Run it again with `dry_run` unchecked. The stage step runs
+   `npm stage publish ./candidate/werewolf-ui-0.2.0.tgz --tag latest`.
+4. Confirm the run header shows `main` at the merge commit, then
+   `npm stage list werewolf-ui`, `npm stage view <stage-id>` and, if the
+   integrity equals the run summary, `npm stage approve <stage-id>` (two-factor
+   prompt).
+5. Check `npm view werewolf-ui dist-tags`: `latest` should point to `0.2.0`
+   with no hand move. Run the clean public install check: a fresh app, then
+   `npx werewolf-ui@0.2.0 --version`, init, add and the MCP tools (eight).
+6. Record the publish here (time, commit, runs, integrity, tags), add the npm
+   publish date (UTC) to the 0.2.0 entry in `RELEASES`, make `date` required
+   again, update `docs/STATUS.md`, and record the release in `werewolf-pro`'s
+   `docs/DECISIONS.md`.
+
 ## Release 0.1.0
 
 `werewolf-ui@0.1.0` is published on 2026-12-13 at 15:55:02 UTC from `main` at

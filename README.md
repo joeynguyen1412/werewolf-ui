@@ -37,7 +37,7 @@
 
 Werewolf UI is made for designers, design engineers and engineers who build apps with coding agents such as Cursor, Claude Code or Codex. Instead of letting an agent hardcode colors, spacing and sizes, Werewolf gives it semantic tokens, machine-readable specs, written rules and checks it can run itself.
 
-The CLI and offline MCP server are published on npm as `werewolf-ui@0.1.0` (dist tag `latest`).
+The CLI and offline MCP server are published on npm as `werewolf-ui@0.2.0` (dist tag `latest`).
 
 ## Quick start
 
@@ -50,7 +50,7 @@ npx werewolf-ui add button input dialog
 
 ### Vue (Vue 3 or Nuxt, Tailwind CSS v4, Node 20+)
 
-The same commands in a Vue or Nuxt app install the Vue version of each component. This needs a CLI newer than 0.1.0.
+The same commands in a Vue or Nuxt app install the Vue version of each component.
 
 ```bash
 npx werewolf-ui init
