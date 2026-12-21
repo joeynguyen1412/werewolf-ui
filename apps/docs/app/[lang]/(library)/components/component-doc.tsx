@@ -408,8 +408,8 @@ function nativeFooters(spec: ComponentSpec, code: FrameworkCode, options: { size
 }
 
 /**
- * The code of one cell per framework: React and Vue printed from the rendered tree (Vue only where the tree needs no
- * script of its own), native from the spec when it has some.
+ * The code of one cell per framework: React and Vue printed from the rendered tree, native from the spec when it has
+ * some.
  */
 function cellCode(tree: JsxNode[], lang: Lang, native: (platform: NativePlatform) => string | undefined, available: FrameworkId[]): FrameworkCode {
   const code: FrameworkCode = { react: previewCode(tree, lang) }

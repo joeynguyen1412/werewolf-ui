@@ -27,7 +27,7 @@ Private workspace that type checks and tests the Vue components in `registry/wer
 
 ## On the docs pages
 
-The Code tab of a component page prints the Vue code from the same tree as the React code (`apps/docs/lib/vue-code.ts`), using the part names in `registry/werewolf/vue/parts.json`, which `npm run registry` writes beside `registry.json`. A cell that needs a script of its own (state, handlers) shows React. Chart sample data is declared in the script, as the React code declares it. `test/docs-code.test.ts` renders every printed cell with the real Vue components and compares it with the React render.
+The Code tab of a component page prints the Vue code from the same tree as the React code (`apps/docs/lib/vue-code.ts`), using the part names in `registry/werewolf/vue/parts.json`, which `npm run registry` writes beside `registry.json`. Every cell prints Vue. The script declares the same sample data, state and handlers the React code declares (`exampleSetup` in `apps/docs/lib/previews.ts`): state is a `ref`, a callback prop is an event (`onRemove` is `@remove`, `onValueChange` is `@update:value`), a state prop with its setter is a `v-model`, and an element a React item carries (a step's icon, a task's action, a typing user's avatar) is drawn in its slot. `test/docs-code.test.ts` checks that every cell prints Vue, runs its script, renders it with the real Vue components, compares it with the React render and checks that each event it listens to is one the part emits.
 
 ## Installing
 

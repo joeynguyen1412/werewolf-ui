@@ -2326,23 +2326,24 @@ export function variantTrees(spec: ComponentSpec, prop: string, lang: Lang = "en
   }))
 }
 
-// A Stepper sample flow as code: one step per line, its icon as an element.
-function stepsDeclaration(name: string, steps: SampleStep[]): string {
+// A Stepper sample flow as code: one step per line, its icon as an element. Vue draws the icons in the #icon slot.
+function stepsDeclaration(name: string, steps: SampleStep[], framework: SetupFramework = "react"): string {
   const step = ({ id, label, description, icon }: SampleStep) => {
     const fields = [`id: ${JSON.stringify(id)}`, `label: ${JSON.stringify(label)}`]
     if (description) fields.push(`description: ${JSON.stringify(description)}`)
-    if (icon) fields.push(`icon: <${icon} size={16} />`)
+    if (icon && framework === "react") fields.push(`icon: <${icon} size={16} />`)
     return `  { ${fields.join(", ")} },`
   }
   return [`const ${name} = [`, ...steps.map(step), "]"].join("\n")
 }
 
-// A Checklist sample task set as code: one task per line, its action as a small Button.
-function tasksDeclaration(name: string, tasks: SampleTask[]): string {
+// A Checklist sample task set as code: one task per line, its action as a small Button. Vue names each task's action
+// in a map that the #action slot reads.
+function tasksDeclaration(name: string, tasks: SampleTask[], framework: SetupFramework = "react"): string {
   const task = ({ id, label, description, action }: SampleTask) => {
     const fields = [`id: ${JSON.stringify(id)}`, `label: ${JSON.stringify(label)}`]
     if (description) fields.push(`description: ${JSON.stringify(description)}`)
-    if (action) fields.push(`action: <Button size="sm" variant="secondary">${action}</Button>`)
+    if (action && framework === "react") fields.push(`action: <Button size="sm" variant="secondary">${action}</Button>`)
     return `  { ${fields.join(", ")} },`
   }
   return [`const ${name} = [`, ...tasks.map(task), "]"].join("\n")
@@ -2350,22 +2351,40 @@ function tasksDeclaration(name: string, tasks: SampleTask[]): string {
 
 const codeNote = (lang: Lang, english: string, vietnamese: string) => (lang === "vi" ? vietnamese : english)
 
-/** The code shown under the preview: imports, any data or state the tree reads, then the JSX. */
-export function previewCode(tree: JsxNode[], lang: Lang = "en"): string {
-  const roots = new Set([...refsIn(tree)].map((ref) => ref.split(".")[0]))
+// For Vue: each step's icon component by step id, which the #icon slot draws.
+export const stepIconsName = (name: string) => `${name}Icons`
+function stepIconsDeclaration(name: string, steps: SampleStep[]): string {
+  return `const ${stepIconsName(name)}: Record<string, Component> = { ${steps.flatMap((step) => (step.icon ? [`${step.id}: ${step.icon}`] : [])).join(", ")} }`
+}
+
+// For Vue: each task's action label by task id, which the #action slot puts in a Button.
+export const taskActionsName = (name: string) => `${name}Labels`
+function taskActionsDeclaration(name: string, tasks: SampleTask[]): string {
+  return `const ${taskActionsName(name)}: Record<string, string> = { ${tasks.flatMap((task) => (task.action ? [`${task.id}: ${JSON.stringify(task.action)}`] : [])).join(", ")} }`
+}
+
+export type SetupFramework = "react" | "vue"
+
+/**
+ * The declarations of the data, state and handlers a tree names, in the order the code shows them. React and Vue share
+ * them; Vue holds state in a ref and draws the elements a React item carries (a step's icon, a task's action, a typing
+ * user's avatar) in a slot, so those lines differ.
+ */
+export function exampleSetup(roots: Set<string>, lang: Lang, framework: SetupFramework = "react"): string[] {
+  const vue = framework === "vue"
   const stepSets = Object.keys(sampleSteps).filter((name) => roots.has(name))
   const taskSets = Object.keys(sampleTasks).filter((name) => roots.has(name))
   const taskValues = Object.keys(sampleTaskValues).filter((name) => roots.has(name))
-  const taskButtons = taskSets.some((name) => sampleTasks[name].some((task) => task.action)) ? ["Button"] : []
-  const stepIcons = stepSets.flatMap((name) => sampleSteps[name].flatMap((step) => (step.icon ? [step.icon] : [])))
-  const usesState = roots.has("open") || roots.has("commandOpen") || roots.has("openCommand") || roots.has("destination") || roots.has("menuPinned") || roots.has("menuSort")
-  const setup = [
-    ...(roots.has("destination") ? [
+  return [
+    ...(roots.has("destination") ? (vue ? [
+      'const destination = ref("#home")',
+      'const selectDestination = (event: MouseEvent) => { event.preventDefault(); destination.value = (event.currentTarget as HTMLElement).getAttribute("href") ?? "#home" }',
+    ] : [
       'const [destination, setDestination] = useState("#home")',
       'const selectDestination = (event: MouseEvent<HTMLAnchorElement>) => { event.preventDefault(); setDestination(event.currentTarget.getAttribute("href") ?? "#home") }',
-    ] : []),
-    ...(roots.has("menuPinned") ? ['const [menuPinned, setMenuPinned] = useState(false)'] : []),
-    ...(roots.has("menuSort") ? ['const [menuSort, setMenuSort] = useState("name")'] : []),
+    ]) : []),
+    ...(roots.has("menuPinned") ? [vue ? 'const menuPinned = ref(false)' : 'const [menuPinned, setMenuPinned] = useState(false)'] : []),
+    ...(roots.has("menuSort") ? [vue ? 'const menuSort = ref("name")' : 'const [menuSort, setMenuSort] = useState("name")'] : []),
     ...(roots.has("user") ? [`const user = { name: ${JSON.stringify(sampleUser.name)} }`] : []),
     ...(roots.has("photo") ? [`const photo = ${JSON.stringify(samplePhoto, null, 2).replace(/"(\w+)":/g, "$1:")}`] : []),
     ...(roots.has("places") ? [`const places = ${JSON.stringify(samplePlaces, null, 2).replace(/"(\w+)":/g, "$1:")}`] : []),
@@ -2378,17 +2397,22 @@ export function previewCode(tree: JsxNode[], lang: Lang = "en"): string {
       "  indicator: (current: number) => `Hiện ảnh ${current}`,",
       "}",
     ] : []),
-    ...(roots.has("open") ? [`const [open, setOpen] = useState(true)`] : []),
-    ...(roots.has("commandOpen") || roots.has("openCommand") ? [
+    ...(roots.has("open") ? [vue ? "const open = ref(true)" : `const [open, setOpen] = useState(true)`] : []),
+    ...(roots.has("commandOpen") || roots.has("openCommand") ? (vue ? [
+      "const commandOpen = ref(false)",
+      "const openCommand = () => { commandOpen.value = true }",
+    ] : [
       `const [commandOpen, setCommandOpen] = useState(false)`,
       `const openCommand = () => setCommandOpen(true)`,
-    ] : []),
+    ]) : []),
     ...(roots.has("noIcon") ? [`const noIcon = null`] : []),
     ...(roots.has("dismissAlert") ? [`const dismissAlert = () => { /* ${codeNote(lang, "Remove the alert from application state.", "Gỡ alert khỏi state của ứng dụng.")} */ }`] : []),
     ...(roots.has("selectCommand") ? [`const selectCommand = (value: string) => { /* ${codeNote(lang, "Run the selected action.", "Chạy hành động đã chọn.")} */ }`] : []),
     ...(roots.has("createProject") ? [`const createProject = () => { /* ${codeNote(lang, "Create a project in your application.", "Tạo project trong ứng dụng của bạn.")} */ }`] : []),
-    ...stepSets.map((name) => stepsDeclaration(name, sampleSteps[name])),
-    ...taskSets.map((name) => tasksDeclaration(name, sampleTasks[name])),
+    ...stepSets.map((name) => stepsDeclaration(name, sampleSteps[name], framework)),
+    ...(vue ? stepSets.filter((name) => sampleSteps[name].some((step) => step.icon)).map((name) => stepIconsDeclaration(name, sampleSteps[name])) : []),
+    ...taskSets.map((name) => tasksDeclaration(name, sampleTasks[name], framework)),
+    ...(vue ? taskSets.filter((name) => sampleTasks[name].some((task) => task.action)).map((name) => taskActionsDeclaration(name, sampleTasks[name])) : []),
     ...taskValues.map((name) => `const ${name} = ${JSON.stringify(sampleTaskValues[name])}`),
     ...(roots.has("progressTextVi") ? ["const progressTextVi = (done: number, total: number) => `Đã xong ${done}/${total}`"] : []),
     ...(roots.has("sendMessage") ? [`const sendMessage = (text: string) => { /* ${codeNote(lang, "Add the message to the conversation.", "Thêm tin nhắn vào cuộc trò chuyện.")} */ }`] : []),
@@ -2408,7 +2432,9 @@ export function previewCode(tree: JsxNode[], lang: Lang = "en"): string {
     ...(roots.has("sampleReply") ? [`const sampleReply = { author: "Linh Tran", text: ${JSON.stringify(codeNote(lang, "Can you send the brief before the call?", "Bạn gửi bản brief trước buổi gọi được không?"))} }`] : []),
     ...(roots.has("sendTyping") ? [`const sendTyping = (typing: boolean) => { /* ${codeNote(lang, "Tell the others in the conversation, such as over a websocket.", "Báo cho những người khác trong cuộc trò chuyện, như qua websocket.")} */ }`] : []),
     ...(roots.has("typingPeople")
-      ? ['const typingPeople = [', '  { name: "Linh", avatar: <Avatar alt="" color="blue">LT</Avatar> },', '  { name: "An", avatar: <Avatar alt="" color="green">AP</Avatar> },', "]"]
+      ? vue
+        ? ['const typingPeople = [{ name: "Linh" }, { name: "An" }]', 'const typingAvatars: Record<string, { initials: string; color: "blue" | "green" }> = { Linh: { initials: "LT", color: "blue" }, An: { initials: "AP", color: "green" } }']
+        : ['const typingPeople = [', '  { name: "Linh", avatar: <Avatar alt="" color="blue">LT</Avatar> },', '  { name: "An", avatar: <Avatar alt="" color="green">AP</Avatar> },', "]"]
       : []),
     ...Object.keys(sampleGroups)
       .filter((name) => roots.has(name))
@@ -2435,6 +2461,18 @@ export function previewCode(tree: JsxNode[], lang: Lang = "en"): string {
     ...(roots.has("clearFilters") ? [`const clearFilters = () => { /* ${codeNote(lang, "Reset every filter and the search text.", "Đặt lại mọi bộ lọc và văn bản tìm kiếm.")} */ }`] : []),
     ...(roots.has("goToStep") ? [`const goToStep = (index: number) => { /* ${codeNote(lang, "Show that step of the flow.", "Hiện bước đó của luồng.")} */ }`] : []),
   ]
+}
+
+
+/** The code shown under the preview: imports, any data or state the tree reads, then the JSX. */
+export function previewCode(tree: JsxNode[], lang: Lang = "en"): string {
+  const roots = new Set([...refsIn(tree)].map((ref) => ref.split(".")[0]))
+  const stepSets = Object.keys(sampleSteps).filter((name) => roots.has(name))
+  const taskSets = Object.keys(sampleTasks).filter((name) => roots.has(name))
+  const taskButtons = taskSets.some((name) => sampleTasks[name].some((task) => task.action)) ? ["Button"] : []
+  const stepIcons = stepSets.flatMap((name) => sampleSteps[name].flatMap((step) => (step.icon ? [step.icon] : [])))
+  const usesState = roots.has("open") || roots.has("commandOpen") || roots.has("openCommand") || roots.has("destination") || roots.has("menuPinned") || roots.has("menuSort")
+  const setup = exampleSetup(roots, lang)
   const source = [
     ...(roots.has("viLocale") ? ['import { vi as viLocale } from "react-day-picker/locale"'] : []),
     ...(roots.has("emojiCategoriesVi") ? ['import { EMOJI_CATEGORIES } from "@/lib/emoji-data"'] : []),
