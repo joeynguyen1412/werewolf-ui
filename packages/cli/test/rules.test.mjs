@@ -153,6 +153,6 @@ test('the design skill routes refinement verbs and reads platforms in werewolf.j
   const refine = await fs.readFile(new URL('../../../skills/werewolf-design/references/refine.md', import.meta.url), 'utf8');
   assert.match(refine, /^## Refinement\b/m);
   assert.doesNotMatch(refine, /^### /m);
-  assert.match(refine, /npx werewolf-ui lint/);
+  assert.match(refine, /npx werewolf-ui@latest lint/);
   assert.doesNotMatch(refine, /npx wolf\b/);
 });

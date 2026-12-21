@@ -71,7 +71,7 @@ Every component's examples are in its spec (`spec.examples` from the MCP `get_co
 
 ## Which file to read
 
-For a standard web screen built from Werewolf components (forms, tables, settings, dashboards), open `references/type.md`, `references/spacing.md` and `references/surfaces.md`, call `get_component` for each component you install, and open any other file whose row below matches what the task touches or a lint or review finding names. Skip the rows that do not apply: do not read every file up front.
+For a standard web screen built from Werewolf components (forms, tables, settings, dashboards), open `references/type.md`, `references/spacing.md` and `references/surfaces.md`, call `get_component` for each component you install, and open any other file whose row below matches what the task touches or a lint or review finding names. Skip the rows that do not apply, and do not bulk-read every reference file up front.
 
 Paths are relative to this folder.
 
