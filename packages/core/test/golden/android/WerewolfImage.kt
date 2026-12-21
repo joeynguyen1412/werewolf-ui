@@ -4,6 +4,7 @@ package dev.werewolfui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -82,12 +83,15 @@ fun WerewolfImage(
         if (placeholder != null) {
             Box(
                 modifier = Modifier
+                    .fillMaxSize()
                     .blur(blurredFilterBlur)
                     .clearAndSetSemantics {},
             ) {
                 placeholder?.invoke()
             }
         }
-        image()
+        Box(modifier = Modifier.fillMaxSize()) {
+            image()
+        }
     }
 }

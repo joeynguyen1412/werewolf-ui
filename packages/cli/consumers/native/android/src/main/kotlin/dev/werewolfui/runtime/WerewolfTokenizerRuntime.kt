@@ -154,6 +154,7 @@ internal fun WerewolfTokenizerControl(
             .padding(start = t.spacingSm, end = t.spacingMd, top = t.spacingXs, bottom = t.spacingXs),
         horizontalArrangement = Arrangement.spacedBy(t.spacingXs),
         verticalArrangement = Arrangement.spacedBy(t.spacingXs, Alignment.CenterVertically),
+        itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         currentValues.forEachIndexed { index, token ->
             renderToken(token, { removeAt(index) }, enabled)

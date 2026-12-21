@@ -16,8 +16,7 @@ test('native glass draws the web glass drop', async () => {
   assert.ok(swift.includes(`radius: ${GLASS_DROP.blur / 2},`), 'iOS drop blur');
   assert.match(swift, new RegExp(`radius: ${GLASS_DROP.blur / 2},\\s*x: 0,\\s*y: ${GLASS_DROP.y}\\b`), 'iOS drop offset');
   assert.ok(kotlin.includes(`val dropAlpha = if (isDark) (if (control) ${GLASS_DROP.darkControl}f else 0f) else ${GLASS_DROP.light}f`), 'Android drop alpha');
-  assert.ok(kotlin.includes(`radius = ${GLASS_DROP.blur}.dp,`), 'Android drop blur');
-  assert.ok(kotlin.includes(`offset = DpOffset(0.dp, ${GLASS_DROP.y}.dp),`), 'Android drop offset');
+  assert.ok(kotlin.includes(`WerewolfShadowLayer(Color.Black.copy(alpha = dropAlpha), 0.dp, ${GLASS_DROP.y}.dp, ${GLASS_DROP.blur}.dp, 0.dp, false)`), 'Android drop offset and blur');
 });
 
 test('only a glass control keeps the dark drop: Button asks for it, BottomNav, Card and the Carousel pill do not', async () => {

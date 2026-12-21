@@ -1,6 +1,7 @@
 // Werewolf native runtime. Hand-written, independent of the seed.
 package dev.werewolfui.runtime
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
@@ -272,10 +273,17 @@ internal fun WerewolfSliderControl(
                     .werewolfFocusRing(style.focusColor, thumbShape),
                 contentAlignment = Alignment.Center,
             ) {
+                val gripLit = enabled && (dragging || focused)
+                val gripPaint by animateColorAsState(
+                    targetValue = if (gripLit) t.colorAccentHot else style.gripColor,
+                    animationSpec = if (reduced) snap() else tween(durationMillis = t.durationFastMs, easing = t.easeStandard.toCubicBezierEasing()),
+                    label = "werewolfSliderGrip",
+                )
                 Box(
                     Modifier
                         .size(style.gripWidth, style.gripHeight)
-                        .background(style.gripColor, CircleShape),
+                        .werewolfShadow(if (gripLit) t.shadowGlowAccent else null, CircleShape)
+                        .background(gripPaint, CircleShape),
                 )
                 val gapPx = with(density) { style.bubble.gap.roundToPx() }
                 val bubbleShape = werewolfCornerShape(style.bubble.radius)

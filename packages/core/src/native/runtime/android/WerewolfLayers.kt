@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -313,6 +314,7 @@ fun WerewolfLayerHost(content: @Composable () -> Unit) {
             Box(
                 Modifier
                     .fillMaxSize()
+                    .imePadding()
                     .then(if (center.hasModal) Modifier.clearAndSetSemantics { } else Modifier),
             ) {
                 CompositionLocalProvider(LocalWerewolfBottomInset provides resolvedBottomInset) {
@@ -502,6 +504,7 @@ private fun WerewolfLayerView(entry: WerewolfLayerEntry, center: WerewolfLayerCe
             WerewolfLayer.Dialog -> Box(
                 Modifier
                     .fillMaxSize()
+                    .imePadding()
                     .padding(theme.spacingLg),
                 contentAlignment = Alignment.Center,
             ) {
@@ -919,7 +922,8 @@ private fun WerewolfSheetSurface(
             )
         }
 
-        val currentMaxDp = with(density) { (if (full) expandedCapPx else restingCapPx + expandOffset.value).coerceAtLeast(0f).toDp() }
+        // The bottom spacer (navigation bar, keyboard) sits inside this column, so the cap grows by it; otherwise a tall keyboard eats the whole sheet.
+        val currentMaxDp = with(density) { ((if (full) expandedCapPx else restingCapPx + expandOffset.value).coerceAtLeast(0f) + bottomInsetPx).toDp() }
         val gestureEnabled = spec.swipeToDismiss || canExpand
 
         CompositionLocalProvider(LocalWerewolfSheetController provides controller) {

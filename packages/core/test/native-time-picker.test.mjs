@@ -37,7 +37,7 @@ test('WerewolfTimePicker SwiftUI output uses clock glyph, WerewolfSheet(size: .s
   assert.match(content, /\.werewolfHitArea\(\)/);
 });
 
-test('WerewolfTimePicker Compose output uses clock glyph, WerewolfSheet(Sm), Done button, and WerewolfTimeColumns', () => {
+test('WerewolfTimePicker Compose output uses clock glyph, WerewolfSheet(Md), Done button, and WerewolfTimeColumns', () => {
   const ir = resolveSpec(spec, options);
   const { path, content, warnings } = emitKotlin(ir, { version: VERSION });
   assert.equal(path, 'android/WerewolfTimePicker.kt');
@@ -47,7 +47,7 @@ test('WerewolfTimePicker Compose output uses clock glyph, WerewolfSheet(Sm), Don
   assert.match(content, /enum class WerewolfTimePickerMinuteStep/);
   assert.match(content, /LocalWerewolfIcons\.current\.clock/);
   assert.match(content, /WerewolfSheet\(/);
-  assert.match(content, /WerewolfSheetSize\.Sm/);
+  assert.match(content, /WerewolfSheetSize\.Md/);
   assert.match(content, /WerewolfButton\(/);
   assert.match(content, /WerewolfText\(LocalWerewolfStrings\.current\.done\)/);
   assert.match(content, /WerewolfTimeColumns\(/);

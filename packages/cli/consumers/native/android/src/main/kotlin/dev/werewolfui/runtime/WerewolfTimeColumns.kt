@@ -159,8 +159,8 @@ fun WerewolfTimeColumns(
                     fontWeight = werewolfFontWeight(theme.fontWeightMedium),
                 ),
             ) {
-                WerewolfText(text = hourLabel, modifier = Modifier.weight(1f))
-                WerewolfText(text = minuteLabel, modifier = Modifier.weight(1f))
+                Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) { WerewolfText(text = hourLabel) }
+                Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) { WerewolfText(text = minuteLabel) }
             }
             if (!is24Hour) {
                 Box(modifier = Modifier.weight(1f))

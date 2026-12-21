@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -40,6 +39,7 @@ import dev.werewolfui.runtime.WerewolfTypingDots
 import dev.werewolfui.runtime.rememberReduceMotion
 import dev.werewolfui.runtime.toCubicBezierEasing
 import dev.werewolfui.runtime.werewolfConversationTextStyle
+import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfIconMdFrame
 
 enum class WerewolfMessageListTypingVariant {
@@ -126,7 +126,7 @@ fun WerewolfMessageList(
                 val bubbleModifier = if (typingVariant == WerewolfMessageListTypingVariant.Plain) {
                     Modifier.padding(vertical = t.spacingSm)
                 } else {
-                    val shape = RoundedCornerShape(t.radiusContainer)
+                    val shape = werewolfCornerShape(t.radiusContainer)
                     Modifier
                         .background(color = t.colorBackgroundSurface, shape = shape)
                         .border(width = t.borderWidth, color = t.colorBorder, shape = shape)

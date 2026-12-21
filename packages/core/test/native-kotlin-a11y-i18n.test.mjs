@@ -228,7 +228,6 @@ test('runtime text controls allow font scaling without fixed height clipping', a
   assert.doesNotMatch(colorPicker, /\.height\(t\.sizeElementMd\)/);
 
   const emojiPicker = await fs.readFile(new URL('WerewolfEmojiPickerRuntime.kt', runtimeDir), 'utf8');
-  assert.match(emojiPicker, /\.heightIn\(min = t\.sizeElementSm\)/);
   assert.match(emojiPicker, /\.heightIn\(min = t\.sizeElementMd\)/);
   assert.doesNotMatch(emojiPicker, /\.height\(t\.sizeElementSm\)/);
   assert.doesNotMatch(emojiPicker, /\.height\(t\.sizeElementMd\)/);

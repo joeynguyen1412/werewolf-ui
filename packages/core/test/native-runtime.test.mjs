@@ -194,10 +194,8 @@ test('Compose runtime exposes the public API the generated components use', () =
   for (const api of ['werewolfOverlay', 'werewolfFocusRing', 'werewolfHitArea', 'werewolfPressScale']) {
     assert.match(k.WerewolfModifiers, new RegExp(`fun Modifier\\.${api}\\(`), api);
   }
-  assert.match(k.WerewolfModifiers, /sizeTargetMin/);
-  // The hit area grows the layout to the target and centers the control, which keeps its own size.
-  assert.match(k.WerewolfModifiers, /val placeable = measurable\.measure\(constraints\)\n\s+val width = maxOf\(placeable\.width, minOf\(target, constraints\.maxWidth\)\)/);
-  assert.doesNotMatch(k.WerewolfModifiers, /fun Modifier\.werewolfHitArea\(\): Modifier \{\n\s+val theme = LocalWerewolf\.current\n\s+return this\n\s+\.widthIn\(min = /);
+  // The hit area never changes the layout: Compose widens the touch target of the control on its own.
+  assert.match(k.WerewolfModifiers, /fun Modifier\.werewolfHitArea\(\): Modifier = this/);
 });
 
 test('Compose fonts resolve in the same order: app family, Geist or JetBrains Mono when registered, then the default family', () => {

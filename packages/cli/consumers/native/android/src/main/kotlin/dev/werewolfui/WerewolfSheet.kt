@@ -35,6 +35,7 @@ import dev.werewolfui.runtime.WerewolfFontRole
 import dev.werewolfui.runtime.WerewolfLayer
 import dev.werewolfui.runtime.WerewolfPresent
 import dev.werewolfui.runtime.WerewolfSheetCloseButton
+import dev.werewolfui.runtime.werewolfBleed
 import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFontWeight
 import dev.werewolfui.runtime.werewolfInsetShadow
@@ -139,7 +140,7 @@ fun WerewolfSheet(
                     .background(contentBackgroundColor, contentShape)
                     .werewolfInsetShadow(contentBoxShadow, contentShape)
                     .werewolfTopBorder(contentBorderTopWidth, contentBorderColor, contentShape, contentBorderTopRadius)
-                    .padding(contentPadding),
+                    .padding(start = contentPadding, end = contentPadding, bottom = contentPadding, top = if (swipeToDismiss || sheetController?.canExpand == true) t.spacingSm else contentPadding),
                 verticalArrangement = Arrangement.spacedBy(contentGap, Alignment.Top),
                 horizontalAlignment = Alignment.Start,
             ) {
@@ -196,9 +197,12 @@ fun WerewolfSheet(
                 Box(
                     modifier = Modifier
                         .weight(1f, fill = false)
+                        .werewolfBleed(t.spacingSm)
                         .verticalScroll(sheetBodyScroll),
                 ) {
-                    content()
+                    Box(modifier = Modifier.padding(t.spacingSm)) {
+                        content()
+                    }
                 }
                 if (footer != null) {
                     Row(

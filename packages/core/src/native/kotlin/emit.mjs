@@ -276,6 +276,7 @@ function emitButtonGroup(source, version) {
     'androidx.compose.ui.draw.clip',
     'dev.werewolfui.runtime.LocalWerewolf',
     'dev.werewolfui.runtime.LocalWerewolfButtonGroup',
+    'dev.werewolfui.runtime.LocalWerewolfFooter',
     'dev.werewolfui.runtime.WerewolfButtonGroupContainer',
     'dev.werewolfui.runtime.WerewolfButtonGroupContext',
     'dev.werewolfui.runtime.WerewolfButtonGroupFocus',
@@ -284,6 +285,7 @@ function emitButtonGroup(source, version) {
     'dev.werewolfui.runtime.werewolfCornerShape',
     'dev.werewolfui.runtime.werewolfShadow',
     'dev.werewolfui.runtime.werewolfButtonGroupFocusRing',
+    'dev.werewolfui.runtime.werewolfButtonGroupFinish',
     'androidx.compose.runtime.remember',
     'androidx.compose.foundation.background',
     'androidx.compose.foundation.layout.Box',
@@ -335,13 +337,13 @@ function emitButtonGroup(source, version) {
     `${indent(1)}val context = WerewolfButtonGroupContext(`,
     `${indent(2)}attached = attached,`,
     `${indent(2)}isVertical = isVertical,`,
-    `${indent(2)}fillsWidth = fullWidth,`,
+    `${indent(2)}fillsWidth = fullWidth || (isVertical && LocalWerewolfFooter.current),`,
     `${indent(2)}size = size.toGroupSize(),`,
     `${indent(2)}variant = variant.toGroupVariant(),`,
     `${indent(2)}focus = focus,`,
     `${indent(1)})`,
     `${indent(1)}val groupModifier = if (attached) {`,
-    `${indent(2)}modifier.werewolfShadow(rootBoxShadow, rootShape).werewolfButtonGroupFocusRing(focus, rootBorderRadius).clip(rootShape)`,
+    `${indent(2)}modifier.werewolfShadow(rootBoxShadow, rootShape).werewolfButtonGroupFocusRing(focus, rootBorderRadius).clip(rootShape).werewolfButtonGroupFinish(rootBoxShadow, rootShape, context.variant)`,
     `${indent(1)}} else {`,
     `${indent(2)}modifier`,
     `${indent(1)}}`,
@@ -349,9 +351,10 @@ function emitButtonGroup(source, version) {
     `${indent(2)}WerewolfButtonGroupContainer(`,
     `${indent(3)}attached = attached,`,
     `${indent(3)}isVertical = isVertical,`,
-    `${indent(3)}fullWidth = fullWidth,`,
+    `${indent(3)}fullWidth = context.fillsWidth,`,
     `${indent(3)}spacing = groupSpacing,`,
-    `${indent(3)}showSeam = attached && variant == WerewolfButtonGroupVariant.Secondary,`,
+    `${indent(3)}showSeam = attached && (variant == WerewolfButtonGroupVariant.Secondary || variant == WerewolfButtonGroupVariant.DestructiveSoft),`,
+    `${indent(3)}variant = context.variant,`,
     `${indent(3)}modifier = groupModifier,`,
     `${indent(3)}content = children,`,
     `${indent(2)})`,
@@ -675,7 +678,7 @@ function timePickerLines(triggerModel, source, use) {
     `${indent(3)}if (next) openSheet() else isOpen = false`,
     `${indent(2)}},`,
     `${indent(2)}title = sheetTitle.ifEmpty { placeholder },`,
-    `${indent(2)}size = WerewolfSheetSize.Sm,`,
+    `${indent(2)}size = WerewolfSheetSize.Md,`,
     `${indent(2)}footer = {`,
     `${indent(3)}WerewolfButton(`,
     `${indent(4)}onClick = {`,
@@ -2320,6 +2323,7 @@ function cellsLines(model, use, warnings) {
   use('androidx.compose.foundation.layout.height');
   use('androidx.compose.foundation.layout.width');
   use('androidx.compose.foundation.shape.RoundedCornerShape');
+  use('dev.werewolfui.runtime.werewolfCornerShape');
   use('androidx.compose.foundation.text.BasicText');
   use('androidx.compose.foundation.text.BasicTextField');
   use('androidx.compose.foundation.text.KeyboardOptions');
@@ -2417,7 +2421,7 @@ function cellsLines(model, use, warnings) {
     body.push(`${indent(3)}}`);
   }
   const groupShadowMod = hasGroup(group, 'box-shadow')
-    ? `if (enabled) Modifier.werewolfShadow(${propVar(group, 'box-shadow')}, RoundedCornerShape(${cellRadius})) else Modifier`
+    ? `if (enabled) Modifier.werewolfShadow(${propVar(group, 'box-shadow')}, werewolfCornerShape(${cellRadius})) else Modifier`
     : 'Modifier';
   body.push(`${indent(3)}Row(`);
   body.push(`${indent(4)}horizontalArrangement = Arrangement.spacedBy(-${cellBorderWidth}),`);
@@ -2428,7 +2432,7 @@ function cellsLines(model, use, warnings) {
   body.push(`${indent(5)}val isFirst = index == range.first`);
   body.push(`${indent(5)}val isLast = index == range.last`);
   body.push(`${indent(5)}val isActive = focusVisible && index == activeIndex`);
-  body.push(`${indent(5)}val cellShape = RoundedCornerShape(topStart = if (isFirst) ${cellRadius} else 0.dp, bottomStart = if (isFirst) ${cellRadius} else 0.dp, topEnd = if (isLast) ${cellRadius} else 0.dp, bottomEnd = if (isLast) ${cellRadius} else 0.dp)`);
+  body.push(`${indent(5)}val cellShape = werewolfCornerShape(topStart = if (isFirst) ${cellRadius} else 0.dp, topEnd = if (isLast) ${cellRadius} else 0.dp, bottomEnd = if (isLast) ${cellRadius} else 0.dp, bottomStart = if (isFirst) ${cellRadius} else 0.dp)`);
   body.push(`${indent(5)}val borderPaint = if (isActive || !enabled${invalidCond}) ${cellBorder} else t.colorBorderStrong`);
   body.push(`${indent(5)}Box(`);
   body.push(`${indent(6)}modifier = Modifier`);
@@ -4930,8 +4934,8 @@ function rootTextStyleLines(model, use) {
   use('dev.werewolfui.runtime.LocalWerewolfFonts');
   use('dev.werewolfui.runtime.WerewolfFontRole');
   use('androidx.compose.ui.unit.TextUnit');
-  const lineHeight = has(model, rootPart, 'line-height') ? value(rootPart, 'line-height') : 'TextUnit.Unspecified';
   const fontSizeExpr = model.ir.name === 'avatar' ? `avatarOverride?.fontSize ?: ${value(rootPart, 'font-size')}` : value(rootPart, 'font-size');
+  const lineHeight = has(model, rootPart, 'line-height') ? value(rootPart, 'line-height') : model.ir.name === 'avatar' ? `(${fontSizeExpr})` : 'TextUnit.Unspecified';
   const base = [
     'val rootTextStyle = LocalWerewolfFonts.current.textStyle(',
     ...fontRoleLines(model, rootPart).map((line) => `${indent(1)}${line}`),
@@ -4940,6 +4944,10 @@ function rootTextStyleLines(model, use) {
     `${indent(1)}${lineHeight},`,
     ')',
   ];
+  if (model.ir.name === 'avatar') {
+    use('androidx.compose.ui.text.style.LineHeightStyle');
+    base[base.length - 1] = ').copy(lineHeightStyle = LineHeightStyle(alignment = LineHeightStyle.Alignment.Center, trim = LineHeightStyle.Trim.Both))';
+  }
   if (model.ir.name === 'button') {
     use('androidx.compose.ui.text.style.TextDecoration');
     base[base.length - 1] = ').let { if (variant == WerewolfButtonVariant.Link) it.copy(textDecoration = TextDecoration.Underline) else it }';
@@ -5684,7 +5692,8 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
       const layers = value(part, property);
       use('dev.werewolfui.runtime.werewolfInsetShadow');
       const edge = has(model, part, 'border-width') ? `, ${guarded(model, part, 'border-width', '0.dp', use)}` : '';
-      add(`werewolfInsetShadow(${layers}, ${shape}${edge})`);
+      const groupedInset = joinsButtonGroup(model) && part === 'root' ? `if (buttonGroup?.attached == true) null else ${layers}` : layers;
+      add(`werewolfInsetShadow(${groupedInset}, ${shape}${edge})`);
     }
     if (part === 'root' && clipsContent(model, part)) {
       use('androidx.compose.ui.draw.clip');
@@ -5728,9 +5737,12 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
   if (has(model, part, 'border-width') && has(model, part, 'border-color')) {
     const width = paint(model, part, 'border-width', animated).replace('?: Color.Transparent', '?: 0.dp');
     const rawColor = paint(model, part, 'border-color', animated);
-    const color = usesGlass && has(model, part, 'background-color')
+    const glassColor = usesGlass && has(model, part, 'background-color')
       ? `(if (${value(part, 'background-color')} == t.colorBackgroundMaterialChrome) Color.Transparent else ${rawColor})`
       : rawColor;
+    const color = joinsButtonGroup(model) && part === 'root'
+      ? `(if (buttonGroup?.attached == true) Color.Transparent else ${glassColor})`
+      : glassColor;
     if (width.includes('0.dp')) use('androidx.compose.ui.unit.dp');
     if (width.includes('Color.') || color.includes('Color.')) use('androidx.compose.ui.graphics.Color');
     if (model.ir.disabledDashed?.includes(part)) {
@@ -5808,6 +5820,22 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
     if (property === 'padding-bottom' && model.ir.staticRole === 'item' && model.ir.props?.last && (part === 'body' || part === 'rail')) {
       use('androidx.compose.ui.unit.dp');
       add(`padding(bottom = if (last) 0.dp else ${dpOrZero(model, part, property, use)})`);
+      continue;
+    }
+    if (property === 'padding' && model.present?.layer === 'sheet' && part === (model.ir.structure.root.part ?? 'root') && model.ir.structure.root.part === 'content') {
+      const all = dpOrZero(model, part, property, use);
+      add(`padding(start = ${all}, end = ${all}, bottom = ${all}, top = if (swipeToDismiss || sheetController?.canExpand == true) t.spacingSm else ${all})`);
+      continue;
+    }
+    if (property === 'padding-block' && model.ir.name === 'list-item' && part === 'listItem' && model.ir.slots?.supporting) {
+      const block = dpOrZero(model, part, property, use);
+      add(`padding(top = if (supporting != null) t.spacingMd else ${block}, bottom = if (supporting != null) t.spacingMd else ${block})`);
+      continue;
+    }
+    if (property === 'padding-inline' && model.step && model.field && part === 'root') {
+      const inline = dpOrZero(model, part, property, use);
+      use('androidx.compose.ui.unit.dp');
+      add(`padding(start = ${inline}, end = if (showStepButtons && !readOnly) 0.dp else ${inline})`);
       continue;
     }
     add(paddingCall(property, dpOrZero(model, part, property, use)));
@@ -5938,6 +5966,10 @@ function fieldLines(node, model, use, animated) {
   }
   if (stepField) {
     use('dev.werewolfui.runtime.werewolfVerticalControlPadding');
+    if (has(model, node.part ?? 'root', 'padding-inline')) {
+      use('androidx.compose.foundation.layout.padding');
+      lines.push(`${indent(2)}.padding(start = ${value(node.part ?? 'root', 'padding-inline')}, end = ${value(node.part ?? 'root', 'padding-inline')})`);
+    }
     lines.push(`${indent(2)}.werewolfVerticalControlPadding()`);
     lines.push(`${indent(2)}.focusRequester(fieldFocus)`);
     lines.push(`${indent(2)}.onFocusChanged { state -> if (wasFocused && !state.isFocused && !readOnly) commitDraft(); wasFocused = state.isFocused },`);
@@ -6365,6 +6397,12 @@ function textStyleProvider(part, model, use, animated, invoke, underline = false
     fields.push(`fontFamily = LocalWerewolfFonts.current.resolve(when (${family}) { ${token} -> WerewolfFontRole.${role}; else -> WerewolfFontRole.${other} })`);
   }
   if (has(model, part, 'font-size')) fields.push(`fontSize = ${value(part, 'font-size')}`);
+  if (part === 'label' && ['radio-group', 'switch', 'checkbox'].includes(model.ir.name) && has(model, part, 'font-size')) {
+    use('dev.werewolfui.runtime.werewolfLineHeightSp');
+    use('androidx.compose.ui.text.style.LineHeightStyle');
+    fields.push(`lineHeight = werewolfLineHeightSp(${value(part, 'font-size')}, t)`);
+    fields.push('lineHeightStyle = LineHeightStyle(alignment = LineHeightStyle.Alignment.Center, trim = LineHeightStyle.Trim.None)');
+  }
   if (has(model, part, 'font-weight')) {
     use('dev.werewolfui.runtime.werewolfFontWeight');
     fields.push(`fontWeight = ${fontWeightExpr(model, part)}`);
@@ -6617,17 +6655,39 @@ function slotLines(node, model, use, parentPart = null, animated = new Map()) {
     use('androidx.compose.foundation.verticalScroll');
     use('androidx.compose.runtime.LaunchedEffect');
     use('androidx.compose.ui.Modifier');
+    use('androidx.compose.foundation.layout.padding');
+    use('dev.werewolfui.runtime.werewolfBleed');
     return [
       'val sheetBodyScroll = rememberScrollState()',
       'LaunchedEffect(sheetBodyScroll.maxValue) { sheetController?.reportBodyOverflow(sheetBodyScroll.maxValue) }',
       'Box(',
       `${indent(1)}modifier = Modifier`,
       `${indent(2)}.weight(1f, fill = false)`,
+      `${indent(2)}.werewolfBleed(t.spacingSm)`,
       `${indent(2)}.verticalScroll(sheetBodyScroll),`,
       ') {',
-      `${indent(1)}${invoke}`,
+      `${indent(1)}Box(modifier = Modifier.padding(t.spacingSm)) {`,
+      `${indent(2)}${invoke}`,
+      `${indent(1)}}`,
       '}',
     ];
+  }
+  if (model.present?.layer === 'dialog' && slot === 'footer') {
+    use('androidx.compose.foundation.layout.Box');
+    use('androidx.compose.foundation.layout.fillMaxWidth');
+    use('androidx.compose.runtime.CompositionLocalProvider');
+    use('androidx.compose.ui.Modifier');
+    use('dev.werewolfui.runtime.LocalWerewolfFooter');
+    const wrapped = [
+      'Box(modifier = Modifier.fillMaxWidth()) {',
+      `${indent(1)}CompositionLocalProvider(LocalWerewolfFooter provides true) {`,
+      `${indent(2)}${invoke}`,
+      `${indent(1)}}`,
+      '}',
+    ];
+    return contentIsOptional(model, slot) && !node.when
+      ? [`if (${slot} != null) {`, ...wrapped.map((line) => `${indent(1)}${line}`), '}']
+      : wrapped;
   }
   if (model.present?.layer === 'dialog' && slot === 'content') {
     use('androidx.compose.foundation.layout.Box');
@@ -6643,6 +6703,14 @@ function slotLines(node, model, use, parentPart = null, animated = new Map()) {
       : wrapped;
   }
   let body = [invoke];
+  const fillsFrame = model.ir.name === 'image' && (slot === 'image' || slot === 'placeholder');
+  if (fillsFrame && !blurred) {
+    use('androidx.compose.foundation.layout.Box');
+    use('androidx.compose.foundation.layout.fillMaxSize');
+    use('androidx.compose.ui.Modifier');
+    body = ['Box(modifier = Modifier.fillMaxSize()) {', `${indent(1)}${invoke}`, '}'];
+    return contentIsOptional(model, slot) && !node.when ? [`if (${slot} != null) {`, ...body.map((line) => `${indent(1)}${line}`), '}'] : body;
+  }
   if (width || height || colored || blurred || paddedBlock || timelineIcon || hidden || focused) {
     use('androidx.compose.foundation.layout.Box');
     use('androidx.compose.ui.Modifier');
@@ -6664,6 +6732,10 @@ function slotLines(node, model, use, parentPart = null, animated = new Map()) {
     if (height) chain.push(sizeLink(model, part, 'height', use, { minHeight: !width }));
     if (blurred) {
       use('androidx.compose.ui.draw.blur');
+      if (model.ir.name === 'image') {
+        use('androidx.compose.foundation.layout.fillMaxSize');
+        chain.unshift('.fillMaxSize()');
+      }
       if (isNullable(model, part, 'filter-blur')) {
         chain.push(`.then(if (${value(part, 'filter-blur')} != null) Modifier.blur(${value(part, 'filter-blur')}) else Modifier)`);
       } else {
@@ -6948,7 +7020,19 @@ function nestedBoxLines(node, model, use, warnings, animated, provided, centered
   const boxCentered = centered || (Boolean(model.ir.staticRole === 'item' && model.ir.props?.orientation) && node.axis === 'vertical' && node.align === 'center');
   children.forEach((child, index) => {
     const leading = firstText > -1 && index < firstText;
-    const inner = flushLines(children, index, () => childLines(child, model, use, warnings, animated, provided, leading, boxCentered, part, stretchesChildren(node)), use);
+    let inner = flushLines(children, index, () => childLines(child, model, use, warnings, animated, provided, leading, boxCentered, part, stretchesChildren(node)), use);
+    const choiceControl = index === 0 && part === 'row' && children.length === 2 && children[1].part === 'text' && children[1].when === 'label' && has(model, 'label', 'font-size');
+    if (choiceControl) {
+      use('androidx.compose.foundation.layout.Box');
+      use('dev.werewolfui.runtime.werewolfFirstLineSlot');
+      use('dev.werewolfui.runtime.werewolfLineHeightFor');
+      use('androidx.compose.ui.Modifier');
+      inner = [
+        `Box(modifier = Modifier.then(if (label != null) Modifier.werewolfFirstLineSlot(werewolfLineHeightFor(${value('label', 'font-size')}, t)) else Modifier)) {`,
+        ...inner.map((line) => `${indent(1)}${line}`),
+        '}',
+      ];
+    }
     const pad = hasProvider ? 2 : 1;
     for (const line of inner) lines.push(`${indent(pad)}${line}`);
   });
@@ -7191,6 +7275,7 @@ function arrangementArgs(model, root, use) {
     : startAligned && root.justify === undefined
       ? (horizontal ? 'Alignment.Start' : 'Alignment.Top')
       : groupAlignment(root.justify, horizontal);
+  if (gap && model.step && model.field && horizontal && root === model.ir.structure?.root) gap = `(if (showStepButtons && !readOnly) 0.dp else ${gap})`;
   const arrangement = gap
     ? `Arrangement.spacedBy(${gap}, ${mainAlign})`
     : arrangementOf(root.justify, horizontal);
@@ -7525,6 +7610,10 @@ function emitChecklist(ir, version) {
     'dev.werewolfui.runtime.LocalWerewolfContentColor',
     'dev.werewolfui.runtime.LocalWerewolfFonts',
     'dev.werewolfui.runtime.WerewolfTightColumn',
+    'dev.werewolfui.runtime.werewolfFirstLineSlot',
+    'dev.werewolfui.runtime.werewolfLineHeightFor',
+    'dev.werewolfui.runtime.werewolfLineHeightSp',
+    'androidx.compose.ui.text.style.LineHeightStyle',
     'dev.werewolfui.runtime.werewolfIconMdSize',
     'dev.werewolfui.runtime.LocalWerewolfIcons',
     'dev.werewolfui.runtime.LocalWerewolfStrings',
@@ -7719,6 +7808,8 @@ function emitChecklist(ir, version) {
     `${indent(3)}color = animatedLabelColor,`,
     `${indent(3)}fontFamily = fonts.resolve(WerewolfFontRole.Sans),`,
     `${indent(3)}fontSize = labelFontSize,`,
+    `${indent(3)}lineHeight = werewolfLineHeightSp(labelFontSize, t),`,
+    `${indent(3)}lineHeightStyle = LineHeightStyle(alignment = LineHeightStyle.Alignment.Center, trim = LineHeightStyle.Trim.None),`,
     `${indent(3)}fontWeight = werewolfFontWeight(labelFontWeight),`,
     `${indent(2)})`,
     `${indent(1)})`,
@@ -7757,15 +7848,17 @@ function emitChecklist(ir, version) {
     `${indent(4)}horizontalArrangement = Arrangement.spacedBy(itemGap),`,
     `${indent(4)}verticalAlignment = Alignment.Top,`,
     `${indent(3)}) {`,
-    `${indent(4)}if (readOnly) {`,
-    `${indent(5)}Image(`,
-    `${indent(6)}imageVector = if (checked) LocalWerewolfIcons.current.circleCheckFilled else LocalWerewolfIcons.current.circleDashed,`,
-    `${indent(6)}contentDescription = null,`,
-    `${indent(6)}colorFilter = ColorFilter.tint(iconColor),`,
-    `${indent(6)}modifier = Modifier.werewolfIconMdSize(),`,
-    `${indent(5)})`,
-    `${indent(4)}} else {`,
-    `${indent(5)}WerewolfCheckbox(checked = checked, onCheckedChange = { onCheckedChange?.invoke(it) }, enabled = enabled, modifier = Modifier.clearAndSetSemantics {})`,
+    `${indent(4)}Box(modifier = Modifier.werewolfFirstLineSlot(werewolfLineHeightFor(labelFontSize, t))) {`,
+    `${indent(5)}if (readOnly) {`,
+    `${indent(6)}Image(`,
+    `${indent(7)}imageVector = if (checked) LocalWerewolfIcons.current.circleCheckFilled else LocalWerewolfIcons.current.circleDashed,`,
+    `${indent(7)}contentDescription = null,`,
+    `${indent(7)}colorFilter = ColorFilter.tint(iconColor),`,
+    `${indent(7)}modifier = Modifier.werewolfIconMdSize(),`,
+    `${indent(6)})`,
+    `${indent(5)}} else {`,
+    `${indent(6)}WerewolfCheckbox(checked = checked, onCheckedChange = { onCheckedChange?.invoke(it) }, enabled = enabled, modifier = Modifier.clearAndSetSemantics {})`,
+    `${indent(5)}}`,
     `${indent(4)}}`,
     `${indent(4)}WerewolfTightColumn(compact = true) {`,
     `${indent(5)}CompositionLocalProvider(`,
@@ -8512,7 +8605,7 @@ function emitConversationList(ir, version) {
     'androidx.compose.foundation.layout.Row',
     'androidx.compose.foundation.layout.defaultMinSize',
     'androidx.compose.foundation.layout.padding',
-    'androidx.compose.foundation.shape.RoundedCornerShape',
+    'dev.werewolfui.runtime.werewolfCornerShape',
     'androidx.compose.foundation.text.BasicText',
     'androidx.compose.runtime.Composable',
     'androidx.compose.runtime.CompositionLocalProvider',
@@ -8672,7 +8765,7 @@ function emitConversationList(ir, version) {
     `${indent(5)}Box(`,
     `${indent(6)}modifier = Modifier`,
     `${indent(7)}.defaultMinSize(minWidth = ${unreadMinWidth}, minHeight = ${unreadHeight})`,
-    `${indent(7)}.background(color = ${unreadBackground}, shape = RoundedCornerShape(${unreadBorderRadius}))`,
+    `${indent(7)}.background(color = ${unreadBackground}, shape = werewolfCornerShape(${unreadBorderRadius}))`,
     `${indent(7)}.padding(horizontal = ${unreadPaddingInline})`,
     `${indent(7)}.clearAndSetSemantics {},`,
     `${indent(6)}contentAlignment = Alignment.Center,`,
@@ -8750,7 +8843,7 @@ function emitMessageList(ir, version) {
     'androidx.compose.foundation.layout.height',
     'androidx.compose.foundation.layout.widthIn',
     'androidx.compose.foundation.layout.padding',
-    'androidx.compose.foundation.shape.RoundedCornerShape',
+    'dev.werewolfui.runtime.werewolfCornerShape',
     'androidx.compose.foundation.text.BasicText',
     'androidx.compose.runtime.Composable',
     'androidx.compose.runtime.CompositionLocalProvider',
@@ -8881,7 +8974,7 @@ function emitMessageList(ir, version) {
     `${indent(4)}val bubbleModifier = if (typingVariant == WerewolfMessageListTypingVariant.Plain) {`,
     `${indent(5)}Modifier.padding(vertical = ${bubblePaddingBlock})`,
     `${indent(4)}} else {`,
-    `${indent(5)}val shape = RoundedCornerShape(${bubbleRadius})`,
+    `${indent(5)}val shape = werewolfCornerShape(${bubbleRadius})`,
     `${indent(5)}Modifier`,
     `${indent(6)}.background(color = ${bubbleBackground}, shape = shape)`,
     `${indent(6)}.border(width = ${bubbleBorderWidth}, color = ${bubbleBorderColor}, shape = shape)`,

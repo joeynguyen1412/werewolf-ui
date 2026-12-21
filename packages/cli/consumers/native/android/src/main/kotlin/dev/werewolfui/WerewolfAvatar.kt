@@ -17,6 +17,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import dev.werewolfui.runtime.LocalWerewolf
@@ -358,8 +359,8 @@ fun WerewolfAvatar(
         },
         avatarOverride?.fontSize ?: rootFontSize,
         rootFontWeight,
-        TextUnit.Unspecified,
-    )
+        (avatarOverride?.fontSize ?: rootFontSize),
+    ).copy(lineHeightStyle = LineHeightStyle(alignment = LineHeightStyle.Alignment.Center, trim = LineHeightStyle.Trim.Both))
     CompositionLocalProvider(
         LocalWerewolfContentColor provides rootColor,
         LocalWerewolfTextStyle provides rootTextStyle,

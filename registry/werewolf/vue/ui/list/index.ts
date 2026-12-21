@@ -21,6 +21,7 @@ export const listGroupedEdgeClassName =
 export const listItemClassName = cn(
   "relative flex w-full min-w-0 min-h-(--size-target-min) items-center gap-md rounded-[inherit] px-lg py-sm text-start font-sans tracking-body",
   "outline-hidden transition-control duration-fast ease-standard",
+  "has-[[data-slot=list-supporting]]:py-md",
   "data-selected:surface-seat",
 )
 export const listItemInteractiveClassName = "cursor-pointer pointer-fine:hover:overlay-hover active:overlay-pressed focus-visible:focus-ring"

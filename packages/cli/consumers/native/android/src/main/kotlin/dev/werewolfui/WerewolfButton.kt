@@ -727,8 +727,8 @@ fun WerewolfButton(
                 .then(if (fullWidth || buttonGroup?.fillsWidth == true || buttonGroup?.isVertical == true) Modifier.fillMaxWidth() else Modifier)
                 .werewolfShadow(if (buttonGroup?.attached == true || rootBackgroundColor == t.colorBackgroundMaterialChrome) null else rootBoxShadow, buttonShape)
                 .then(if (rootBackgroundColor == t.colorBackgroundMaterialChrome) Modifier.werewolfGlass(buttonShape, animatedRootBackgroundColor, control = true) else Modifier.werewolfSeatBackground(animatedRootBackgroundColor, rootBackgroundColor == t.colorBackgroundSeatTop, t, buttonShape))
-                .werewolfInsetShadow(rootBoxShadow, buttonShape, rootBorderWidth)
-                .border(rootBorderWidth, (if (rootBackgroundColor == t.colorBackgroundMaterialChrome) Color.Transparent else rootBorderColor ?: Color.Transparent), buttonShape)
+                .werewolfInsetShadow(if (buttonGroup?.attached == true) null else rootBoxShadow, buttonShape, rootBorderWidth)
+                .border(rootBorderWidth, (if (buttonGroup?.attached == true) Color.Transparent else (if (rootBackgroundColor == t.colorBackgroundMaterialChrome) Color.Transparent else rootBorderColor ?: Color.Transparent)), buttonShape)
                 .werewolfOverlay(rootOverlay ?: Color.Transparent, buttonShape, rootOverlay != null)
                 .werewolfFocusRing(
                     rootOutlineColor != null && buttonGroup?.attached != true,

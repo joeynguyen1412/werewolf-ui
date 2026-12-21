@@ -54,9 +54,11 @@ private struct WerewolfHitAreaModifier: ViewModifier {
     @Environment(\.werewolfTheme) private var theme
 
     func body(content: Content) -> some View {
-        content
-            .frame(minWidth: theme.sizeTargetMin, minHeight: theme.sizeTargetMin)
-            .contentShape(Rectangle())
+        content.overlay(
+            Color.clear
+                .frame(minWidth: theme.sizeTargetMin, minHeight: theme.sizeTargetMin)
+                .contentShape(Rectangle())
+        )
     }
 }
 
@@ -66,12 +68,14 @@ private struct WerewolfDirectionalHitAreaModifier: ViewModifier {
     let vertical: Bool
 
     func body(content: Content) -> some View {
-        content
-            .frame(
-                minWidth: horizontal ? theme.sizeTargetMin : nil,
-                minHeight: vertical ? theme.sizeTargetMin : nil
-            )
-            .contentShape(Rectangle())
+        content.overlay(
+            Color.clear
+                .frame(
+                    minWidth: horizontal ? theme.sizeTargetMin : nil,
+                    minHeight: vertical ? theme.sizeTargetMin : nil
+                )
+                .contentShape(Rectangle())
+        )
     }
 }
 

@@ -587,8 +587,9 @@ test('werewolfShadow blurs a shadow around the shape and never fills the box', (
   const body = runtime.slice(start, runtime.indexOf('\n}\n', start));
   assert.match(body, /fun Modifier\.werewolfShadow\(layers: List<WerewolfShadowLayer>\?, shape: Shape\)/);
   assert.doesNotMatch(body, /drawRect\(/);
-  assert.match(body, /dropShadow\(\s*shape,/);
-  assert.match(body, /radius = layer\.blur/);
-  assert.match(body, /spread = layer\.spread/);
-  assert.match(body, /layer\.inset/);
+  assert.match(body, /BlurMaskFilter\(softRadius\(blur\)/);
+  assert.match(body, /layer\.blur\.toPx\(\)/);
+  assert.match(body, /layer\.spread\.toPx\(\)/);
+  assert.match(body, /ClipOp\.Difference/);
+  assert.match(body, /it\.inset/);
 });

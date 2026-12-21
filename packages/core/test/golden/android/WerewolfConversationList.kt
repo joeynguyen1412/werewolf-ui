@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -31,6 +30,7 @@ import dev.werewolfui.runtime.WerewolfListAction
 import dev.werewolfui.runtime.WerewolfTypingDots
 import dev.werewolfui.runtime.WerewolfUnreadDot
 import dev.werewolfui.runtime.werewolfConversationTextStyle
+import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFontWeight
 import dev.werewolfui.runtime.werewolfHitArea
 import dev.werewolfui.runtime.werewolfUnreadBadgeText
@@ -144,7 +144,7 @@ fun WerewolfConversationListItem(
                     Box(
                         modifier = Modifier
                             .defaultMinSize(minWidth = t.sizeInlineSm, minHeight = t.sizeInlineSm)
-                            .background(color = t.colorAccent, shape = RoundedCornerShape(t.radiusFull))
+                            .background(color = t.colorAccent, shape = werewolfCornerShape(t.radiusFull))
                             .padding(horizontal = t.spacingXs)
                             .clearAndSetSemantics {},
                         contentAlignment = Alignment.Center,
