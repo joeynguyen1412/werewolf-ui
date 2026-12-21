@@ -94,7 +94,12 @@
       "content": {
         "gap": "spacing-xs"
       },
+      "icon": {
+        "width": { "expr": "size-icon-md" },
+        "height": { "expr": "line-height-sm" }
+      },
       "title": {
+        "font-size": { "expr": "font-size-sm" },
         "font-weight": "font-weight-medium"
       },
       "body": {
@@ -180,6 +185,7 @@
       "kind": "box",
       "axis": "horizontal",
       "align": "start",
+      "fillWidth": true,
       "children": [
         {
           "part": "icon",
@@ -187,6 +193,18 @@
           "slot": "icon",
           "when": "icon",
           "accessibilityHidden": true
+        },
+        {
+          "kind": "box",
+          "axis": "horizontal",
+          "align": "center",
+          "when": "!icon",
+          "children": [
+            { "part": "icon", "kind": "icon", "glyph": "info-circle", "when": "variant=info" },
+            { "part": "icon", "kind": "icon", "glyph": "circle-check", "when": "variant=success" },
+            { "part": "icon", "kind": "icon", "glyph": "alert-triangle", "when": "variant=warning" },
+            { "part": "icon", "kind": "icon", "glyph": "alert-circle", "when": "variant=danger" }
+          ]
         },
         {
           "part": "content",
@@ -197,7 +215,8 @@
             {
               "part": "title",
               "kind": "text",
-              "slot": "title"
+              "slot": "title",
+              "heading": true
             },
             {
               "part": "body",

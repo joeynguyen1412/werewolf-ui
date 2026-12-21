@@ -115,7 +115,7 @@
         },
         "circle": {
           "track": {
-            "background-color": "color-background-gray"
+            "stroke": "color-border"
           },
           "indicator": {
             "stroke": "color-accent",
@@ -125,7 +125,7 @@
         },
         "semicircle": {
           "track": {
-            "background-color": "color-background-gray"
+            "stroke": "color-border"
           },
           "indicator": {
             "stroke": "color-accent",

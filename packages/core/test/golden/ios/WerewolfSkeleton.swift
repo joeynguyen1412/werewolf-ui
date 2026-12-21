@@ -56,6 +56,7 @@ private struct WerewolfSkeletonRendering: View {
         .frame(maxWidth: rootWidth == nil ? .infinity : nil)
         .background(rootShape.fill(rootBackgroundColor ?? .clear))
         .werewolfPulse(duration: t.durationLoop)
+        .accessibilityHidden(true)
     }
 
     private var rootBackgroundColor: Color? {

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -12,7 +13,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import dev.werewolfui.runtime.LocalWerewolf
@@ -61,6 +65,7 @@ fun WerewolfEmptyState(
     ) {
         Column(
             modifier = modifier
+                .fillMaxWidth()
                 .padding(rootPadding),
             verticalArrangement = Arrangement.spacedBy(rootGap, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -75,15 +80,17 @@ fun WerewolfEmptyState(
                     }
                 }
             }
-            CompositionLocalProvider(
-                LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = titleColor, fontSize = titleFontSize, fontWeight = werewolfFontWeight(titleFontWeight)),
-                LocalWerewolfContentColor provides titleColor,
-            ) {
-                title()
+            Box(modifier = Modifier.semantics { heading() }) {
+                CompositionLocalProvider(
+                    LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = titleColor, fontSize = titleFontSize, fontWeight = werewolfFontWeight(titleFontWeight), textAlign = TextAlign.Center),
+                    LocalWerewolfContentColor provides titleColor,
+                ) {
+                    title()
+                }
             }
             if (description != null) {
                 CompositionLocalProvider(
-                    LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = descriptionColor, fontSize = descriptionFontSize),
+                    LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = descriptionColor, fontSize = descriptionFontSize, textAlign = TextAlign.Center),
                     LocalWerewolfContentColor provides descriptionColor,
                 ) {
                     description?.invoke()

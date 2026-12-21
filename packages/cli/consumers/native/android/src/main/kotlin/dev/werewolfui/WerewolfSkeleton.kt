@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.werewolfui.runtime.LocalWerewolf
@@ -145,7 +146,8 @@ fun WerewolfSkeleton(
             .then(if (rootHeight != null) Modifier.height(rootHeight) else Modifier)
             .then(if (rootWidth == null) Modifier.fillMaxWidth() else Modifier)
             .background(rootBackgroundColor ?: Color.Transparent, rootShape)
-            .werewolfPulse(t.durationLoopMs),
+            .werewolfPulse(t.durationLoopMs)
+            .clearAndSetSemantics {},
         verticalArrangement = Arrangement.Top,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {

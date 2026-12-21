@@ -1,6 +1,7 @@
 // Generated file, must not be edited by hand. Source: components/alert.spec.json (werewolf-ui 0.0.0-test).
 package dev.werewolfui
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -11,7 +12,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -19,13 +24,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfContentColor
 import dev.werewolfui.runtime.LocalWerewolfFonts
+import dev.werewolfui.runtime.LocalWerewolfIcons
 import dev.werewolfui.runtime.LocalWerewolfTextStyle
 import dev.werewolfui.runtime.WerewolfFontRole
 import dev.werewolfui.runtime.werewolfCornerShape
@@ -102,8 +112,14 @@ fun WerewolfAlert(
         // werewolf:variant=danger
         WerewolfAlertVariant.Danger -> t.colorTextDanger
     }
+    // werewolf:property=icon.height
+    val iconHeight = with(LocalDensity.current) { (t.lineHeightSm).toDp() }
+    // werewolf:property=icon.width
+    val iconWidth = t.sizeIconMd
     // werewolf:property=content.gap
     val contentGap = t.spacingXs
+    // werewolf:property=title.font-size
+    val titleFontSize = t.fontSizeSm
     // werewolf:property=title.font-weight
     val titleFontWeight = t.fontWeightMedium
     // werewolf:property=body.font-size
@@ -178,6 +194,7 @@ fun WerewolfAlert(
     ) {
         Row(
             modifier = modifier
+                .fillMaxWidth()
                 .background(rootBackgroundColor, rootShape)
                 .border(rootBorderWidth, rootBorderColor, rootShape)
                 .padding(start = rootPaddingInline, end = rootPaddingInline)
@@ -188,21 +205,67 @@ fun WerewolfAlert(
             if (icon != null) {
                 Box(
                     modifier = Modifier
+                        .width(iconWidth)
+                        .height(iconHeight)
                         .clearAndSetSemantics {},
+                    contentAlignment = Alignment.Center,
                 ) {
                     CompositionLocalProvider(LocalWerewolfContentColor provides iconColor) {
                         icon()
                     }
                 }
             }
+            if (icon == null) {
+                Row(
+                    horizontalArrangement = Arrangement.Start,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (variant == WerewolfAlertVariant.Info) {
+                        Image(
+                            imageVector = LocalWerewolfIcons.current.infoCircle,
+                            contentDescription = null,
+                            colorFilter = ColorFilter.tint(iconColor),
+                            modifier = Modifier.size(width = iconWidth, height = iconHeight),
+                        )
+                    }
+                    if (variant == WerewolfAlertVariant.Success) {
+                        Image(
+                            imageVector = LocalWerewolfIcons.current.circleCheck,
+                            contentDescription = null,
+                            colorFilter = ColorFilter.tint(iconColor),
+                            modifier = Modifier.size(width = iconWidth, height = iconHeight),
+                        )
+                    }
+                    if (variant == WerewolfAlertVariant.Warning) {
+                        Image(
+                            imageVector = LocalWerewolfIcons.current.alertTriangle,
+                            contentDescription = null,
+                            colorFilter = ColorFilter.tint(iconColor),
+                            modifier = Modifier.size(width = iconWidth, height = iconHeight),
+                        )
+                    }
+                    if (variant == WerewolfAlertVariant.Danger) {
+                        Image(
+                            imageVector = LocalWerewolfIcons.current.alertCircle,
+                            contentDescription = null,
+                            colorFilter = ColorFilter.tint(iconColor),
+                            modifier = Modifier.size(width = iconWidth, height = iconHeight),
+                        )
+                    }
+                }
+            }
             Column(
+                modifier = Modifier
+                    .weight(1f),
                 verticalArrangement = Arrangement.spacedBy(contentGap, Alignment.CenterVertically),
                 horizontalAlignment = Alignment.Start,
             ) {
-                CompositionLocalProvider(
-                    LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(fontWeight = werewolfFontWeight(titleFontWeight)),
-                ) {
-                    title()
+                Box(modifier = Modifier.semantics { heading() }) {
+                    CompositionLocalProvider(
+                        LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(fontSize = titleFontSize, fontWeight = werewolfFontWeight(titleFontWeight)),
+                    ) {
+                        title()
+                    }
                 }
                 CompositionLocalProvider(
                     LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(fontSize = bodyFontSize),
@@ -210,7 +273,12 @@ fun WerewolfAlert(
                     children?.invoke()
                 }
                 if (action != null) {
-                    action?.invoke()
+                    Box(
+                        modifier = Modifier
+                            .padding(vertical = actionsPaddingBlock),
+                    ) {
+                        action?.invoke()
+                    }
                 }
             }
         }

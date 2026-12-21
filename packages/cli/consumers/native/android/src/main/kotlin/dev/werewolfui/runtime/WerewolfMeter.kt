@@ -24,8 +24,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -38,6 +41,7 @@ import dev.werewolfui.tokens.WerewolfShadowLayer
 import kotlin.math.PI
 import kotlin.math.max
 import kotlin.math.roundToInt
+import kotlin.math.sqrt
 
 enum class WerewolfMeterForm {
     Bar,
@@ -101,8 +105,19 @@ fun WerewolfMeter(
         }
     } else {
         val half = form == WerewolfMeterForm.HalfRing
+        val t = LocalWerewolf.current
         Canvas(modifier = shape.size(width = diameter, height = if (half) (diameter + thickness) / 2 else diameter)) {
-            drawArcs(shown, fraction == null, half, trackColor, indicatorColor, accentAlpha, thickness.toPx(), gap.toPx())
+            drawArcs(
+                MeterGroove(t.colorBackgroundRaised, t.borderWidth.toPx(), MeterHatchSpacing.toPx()),
+                shown,
+                fraction == null,
+                half,
+                trackColor,
+                indicatorColor,
+                accentAlpha,
+                thickness.toPx(),
+                gap.toPx(),
+            )
         }
     }
 }
@@ -122,7 +137,12 @@ private fun meterPulseAlpha(pulseMs: Int): Float {
     return alpha
 }
 
+private val MeterHatchSpacing = 6.dp
+
+private class MeterGroove(val raised: Color, val edge: Float, val spacing: Float)
+
 private fun DrawScope.drawArcs(
+    groove: MeterGroove,
     shown: Float,
     unknown: Boolean,
     half: Boolean,
@@ -177,6 +197,29 @@ private fun DrawScope.drawArcs(
             style = Stroke(width = thickness, cap = if (span.round) StrokeCap.Round else StrokeCap.Butt),
         )
     }
-    for (span in grays) stroke(span, track, 1f)
+    fun hatched(span: MeterSpan) {
+        val cap = if (span.round) StrokeCap.Round else StrokeCap.Butt
+        val inner = max(0f, thickness - 2f * groove.edge)
+        stroke(span, track, 1f)
+        drawContext.canvas.saveLayer(Rect(Offset.Zero, size), Paint())
+        drawArc(
+            color = groove.raised,
+            startAngle = origin + 360f * share * span.start,
+            sweepAngle = 360f * share * (span.end - span.start),
+            useCenter = false,
+            topLeft = topLeft,
+            size = box,
+            style = Stroke(width = inner, cap = cap),
+        )
+        val step = groove.spacing * sqrt(2f)
+        var offset = -size.height
+        while (offset <= size.width + size.height) {
+            val end = if (half) Offset(offset - size.height, size.height) else Offset(offset + size.height, size.height)
+            drawLine(track, Offset(offset, 0f), end, strokeWidth = groove.edge, blendMode = BlendMode.SrcAtop)
+            offset += step
+        }
+        drawContext.canvas.restore()
+    }
+    for (span in grays) hatched(span)
     if (accent != null) stroke(accent, indicator, accentAlpha)
 }

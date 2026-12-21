@@ -358,6 +358,7 @@ extension WerewolfComponentSnapshotTests {
         assertWerewolfSnapshot {
             VStack(alignment: .leading, spacing: 12) {
                 WerewolfProgress(value: 40, label: AnyView(Text("Uploading report.pdf")), showValue: true, variant: .bar)
+                WerewolfProgress(value: 64, showValue: true, variant: .bar)
                 HStack(spacing: 16) {
                     WerewolfProgress(value: 72, showValue: true, size: .md, variant: .circle)
                     WerewolfProgress(value: 72, showValue: true, size: .md, variant: .semicircle)

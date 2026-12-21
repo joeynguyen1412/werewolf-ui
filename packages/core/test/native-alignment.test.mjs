@@ -28,5 +28,5 @@ for (const name of ['switch', 'checkbox']) {
 test('progress: a ring is centered under its label, and the label row spans the width on Compose', () => {
   const { swift, kotlin } = emitted('progress');
   assert.match(swift, /VStack\(alignment: \.center, spacing: wrapperGap \?\? 0\)/);
-  assert.match(kotlin, /horizontalAlignment = Alignment\.CenterHorizontally,\n\s+\) \{\n\s+if \(label != null\) \{\n\s+Row\(\n\s+modifier = Modifier\n\s+\.fillMaxWidth\(\),/);
+  assert.match(kotlin, /horizontalAlignment = Alignment\.CenterHorizontally,\n\s+\) \{\n\s+if \(label != null \|\| \(variant == WerewolfProgressVariant\.Bar && showValue && progressFraction != null\)\) \{\n\s+Row\(\n\s+modifier = Modifier\n\s+\.fillMaxWidth\(\),/);
 });
