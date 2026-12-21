@@ -71,9 +71,10 @@ test('calendar and clock glyphs exist in core and consumer WerewolfIcons on both
   assert.equal(swiftCore, swiftConsumer);
   assert.equal(kotlinCore, kotlinConsumer);
 
-  for (const [name, symbol] of [['calendar', 'calendar'], ['clock', 'clock']]) {
+  assert.ok(swiftCore.includes('calendar: Image = Image(systemName: "calendar")'));
+  assert.ok(swiftCore.includes('clock: Image = WerewolfTablerGlyph.image([[CGPoint(x: 12, y: 7), CGPoint(x: 12, y: 12), CGPoint(x: 15, y: 15)]], circled: true)'));
+  for (const name of ['calendar', 'clock']) {
     assert.match(swiftCore, new RegExp(`public var ${name}: Image`));
-    assert.ok(swiftCore.includes(`Image(systemName: "${symbol}")`), symbol);
     assert.match(kotlinCore, new RegExp(`val ${name}: ImageVector by lazy`));
     assert.match(kotlinCore, new RegExp(`val ${name}: ImageVector = WerewolfIconDefaults\\.${name}`));
   }

@@ -42,7 +42,8 @@
     "typingBubble": "A neutral bubble one line tall with three dots; with typingVariant plain, the dots alone.",
     "typingText": "Who is typing, in words, beside the dots, in secondary text, when typingUsers names them. Drawn only: the status region reads the same words.",
     "dot": "One 6px dot. The three pulse one after the other on the duration-loop cycle and hold still under reduced motion.",
-    "jump": "The secondary icon Button at the bottom that scrolls back to the newest message, shown while the reader is away from the end."
+    "jump": "The secondary icon Button at the bottom that scrolls back to the newest message, shown while the reader is away from the end.",
+    "avatar": "The avatar beside the typing dots, in a column as wide as the message avatar column."
   },
   "props": {
     "label": {
@@ -220,10 +221,19 @@
       "typingBubble": {
         "padding-block": "spacing-sm",
         "gap": "spacing-xs",
-        "color": "color-icon-secondary"
+        "color": "color-icon-secondary",
+        "height": {
+          "expr": "line-height-sm"
+        }
       },
       "dot": {
-        "animation-duration": "duration-loop"
+        "animation-duration": "duration-loop",
+        "width": {
+          "expr": "spacing-xs + spacing-2xs"
+        },
+        "height": {
+          "expr": "spacing-xs + spacing-2xs"
+        }
       },
       "jump": {
         "transition-duration": "duration-fast",
@@ -232,6 +242,11 @@
       "typingText": {
         "font-size": "font-size-xs",
         "color": "color-text-secondary"
+      },
+      "avatar": {
+        "min-width": {
+          "expr": "spacing-2xl"
+        }
       }
     },
     "states": {
@@ -355,6 +370,9 @@
         "swift": "WerewolfMessageList(\n    label: \"Chat with the assistant\",\n    typing: true,\n    typingLabel: \"Assistant is writing\",\n    typingVariant: .plain\n) {\n    WerewolfMessageBubble(side: .end) {\n        Text(\"Summarize the October report.\")\n    }\n}",
         "kotlin": "WerewolfMessageList(\n    label = \"Chat with the assistant\",\n    typing = true,\n    typingLabel = \"Assistant is writing\",\n    typingVariant = WerewolfMessageListTypingVariant.Plain,\n) {\n    WerewolfMessageBubble(side = WerewolfMessageBubbleSide.End) {\n        WerewolfText(\"Summarize the October report.\")\n    }\n}"
       }
+    ],
+    "parts": [
+      "avatar"
     ]
   }
 }

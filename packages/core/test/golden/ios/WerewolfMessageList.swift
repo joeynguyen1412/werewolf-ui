@@ -47,6 +47,8 @@ public struct WerewolfMessageList<ContentContent: View>: View {
     private var isTyping: Bool { typing || !typingUsers.isEmpty }
     private var typingNames: [String] { typingUsers.map(\.name) }
     private var typingWords: String { typingLabel ?? resolvedLabels.typing(typingNames) }
+    private var hasTypingAvatar: Bool { typingAvatar != nil || typingUsers.contains { $0.avatar != nil } }
+    private var announcedTyping: String { isTyping ? typingWords : "" }
 
     @ViewBuilder private var resolvedTypingAvatar: some View {
         if let typingAvatar {
@@ -65,18 +67,20 @@ public struct WerewolfMessageList<ContentContent: View>: View {
 
     @ViewBuilder private var typingBubble: some View {
         if typingVariant == .plain {
-            WerewolfTypingDots(spacing: t.spacingXs)
+            WerewolfTypingDots(spacing: t.spacingXs, dotSize: t.spacingXs + t.spacing2xs)
+            .frame(height: t.lineHeightSm)
             .foregroundStyle(t.colorIconSecondary)
             .padding(.vertical, t.spacingSm)
         } else {
-            WerewolfTypingDots(spacing: t.spacingXs)
+            WerewolfTypingDots(spacing: t.spacingXs, dotSize: t.spacingXs + t.spacing2xs)
+            .frame(height: t.lineHeightSm)
             .foregroundStyle(t.colorIconSecondary)
             .padding(.horizontal, t.spacingMd)
             .padding(.vertical, t.spacingSm)
-            .background(t.colorBackgroundSurface, in: RoundedRectangle(cornerRadius: t.radiusContainer))
+            .background(WerewolfRoundedRectangle(cornerRadius: t.radiusContainer, theme: t).fill(t.colorBackgroundSurface))
             .overlay {
-                RoundedRectangle(cornerRadius: t.radiusContainer)
-                .stroke(t.colorBorder, lineWidth: t.borderWidth)
+                WerewolfRoundedRectangle(cornerRadius: t.radiusContainer, theme: t)
+                .strokeBorder(t.colorBorder, lineWidth: t.borderWidth)
             }
         }
     }
@@ -94,14 +98,19 @@ public struct WerewolfMessageList<ContentContent: View>: View {
             content: {
                 content
                 if isTyping {
-                    HStack(alignment: .center, spacing: t.spacingSm) {
-                        resolvedTypingAvatar
-                        typingBubble
-                        if !typingNames.isEmpty {
-                            Text(typingWords)
-                            .werewolfFont(.sans, size: t.fontSizeXs, weight: .regular)
-                            .foregroundStyle(t.colorTextSecondary)
-                            .lineLimit(1)
+                    HStack(alignment: .top, spacing: t.spacingSm) {
+                        if hasTypingAvatar {
+                            resolvedTypingAvatar
+                            .frame(minWidth: t.spacing2xl)
+                        }
+                        HStack(alignment: .center, spacing: t.spacingSm) {
+                            typingBubble
+                            if !typingNames.isEmpty {
+                                Text(typingWords)
+                                .werewolfFont(.sans, size: t.fontSizeXs, weight: .regular)
+                                .foregroundStyle(t.colorTextSecondary)
+                                .lineLimit(1)
+                            }
                         }
                     }
                     .accessibilityElement(children: .ignore)
@@ -121,5 +130,8 @@ public struct WerewolfMessageList<ContentContent: View>: View {
                 }
             }
         )
+        .onChange(of: announcedTyping) { words in
+            if !words.isEmpty { UIAccessibility.post(notification: .announcement, argument: words) }
+        }
     }
 }

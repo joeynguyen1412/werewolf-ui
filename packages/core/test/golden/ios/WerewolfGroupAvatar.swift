@@ -53,6 +53,7 @@ private struct WerewolfGroupAvatarRendering<TileContent: View>: View {
                 .applying(moreColor) { $0.foregroundStyle($1) }
                 .background(moreShape.fill(moreBackgroundColor ?? .clear))
         }
+            .applying(rootFontWeight) { $0.werewolfFont(.sans, weight: WerewolfFonts.weight(forToken: $1)) }
     }
 
     private var rootFontFamily: String? {

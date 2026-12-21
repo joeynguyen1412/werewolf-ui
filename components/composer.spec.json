@@ -40,7 +40,8 @@
     "placeholder": "The hint in the empty field, in secondary text.",
     "toolbar": "The row under the text: your tools at the start, the send or stop button at the end.",
     "actions": "Your tools, such as an attach button. Ghost icon Buttons in size sm.",
-    "send": "The solid icon Button in size sm that sends, or the secondary stop button while pending."
+    "send": "The solid icon Button in size sm that sends, or the secondary stop button while pending.",
+    "icon": "The 16px icons of the reply, cancel, stop and send controls."
   },
   "props": {
     "label": {
@@ -196,10 +197,16 @@
   "states": [
     "default",
     "hover",
+    "focus-visible",
     "disabled"
   ],
   "stateAttributes": {
     "disabled": "data-disabled"
+  },
+  "stateVariants": {
+    "focus-visible": {
+      "root": "has-[textarea:focus-visible]:"
+    }
   },
   "tokens": {
     "base": {
@@ -237,6 +244,14 @@
         "border-color": "color-border-strong",
         "gap": "spacing-sm",
         "font-size": "font-size-xs"
+      },
+      "icon": {
+        "width": {
+          "expr": "size-icon-md"
+        },
+        "height": {
+          "expr": "size-icon-md"
+        }
       }
     },
     "states": {
@@ -252,6 +267,17 @@
         },
         "input": {
           "color": "color-text-disabled"
+        }
+      },
+      "focus-visible": {
+        "root": {
+          "border-color": "color-focus-ring",
+          "ring-color": "color-border",
+          "ring-width": {
+            "expr": "outline-offset-focus-ring + outline-width-focus-ring"
+          },
+          "background-color": "color-background-raised",
+          "box-shadow": "shadow-glow-accent"
         }
       }
     }
@@ -355,6 +381,9 @@
         "swift": "WerewolfComposer(label: \"Message\", placeholder: \"Write a reply\", replyTo: WerewolfComposerReply(author: \"Linh Tran\", text: \"See you at 3?\"), onCancelReply: cancelReply, onSubmit: sendMessage)",
         "kotlin": "WerewolfComposer(label = \"Message\", placeholder = \"Write a reply\", replyTo = WerewolfComposerReply(author = \"Linh Tran\", text = \"See you at 3?\"), onCancelReply = ::cancelReply, onSubmit = ::sendMessage)"
       }
+    ],
+    "parts": [
+      "icon"
     ]
   },
   "guidelines": {

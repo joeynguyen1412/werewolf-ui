@@ -48,19 +48,19 @@ test('Swift and Kotlin emit WerewolfMessageBubble, enums, reaction and label typ
   assert.match(kotlin, /^fun WerewolfMessageBubble\(/m);
 });
 
-test('delivery statuses use clock, check, checkDouble, and alertTriangle with accent read and danger failed + onRetry', () => {
+test('delivery statuses use clock, check, checkDouble, and alertCircle with accent read and danger failed + onRetry', () => {
   for (const [text, pattern] of [
     [swift, /werewolfIcons\.clock/],
     [swift, /werewolfIcons\.check\b/],
     [swift, /werewolfIcons\.checkDouble/],
-    [swift, /werewolfIcons\.alertTriangle/],
+    [swift, /werewolfIcons\.alertCircle/],
     [swift, /t\.colorIconAccent/],
     [swift, /t\.colorTextDanger/],
     [swift, /if status == \.failed, let onRetry/],
     [kotlin, /icons\.clock/],
     [kotlin, /icons\.check\b/],
     [kotlin, /icons\.checkDouble/],
-    [kotlin, /icons\.alertTriangle/],
+    [kotlin, /icons\.alertCircle/],
     [kotlin, /t\.colorIconAccent/],
     [kotlin, /t\.colorTextDanger/],
     [kotlin, /if \(status == WerewolfMessageBubbleStatus\.Failed && onRetry != null\)/],

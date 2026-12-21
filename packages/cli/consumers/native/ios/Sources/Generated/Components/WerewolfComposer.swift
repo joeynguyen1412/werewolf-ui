@@ -110,14 +110,15 @@ public struct WerewolfComposer: View {
         return t.colorBorderStrong
     }
 
-    private var focusRingColor: Color? { isFocused && !effectiveDisabled ? t.colorBorder : nil }
+    private var ringColor: Color? { isFocused && !effectiveDisabled ? t.colorBorder : nil }
+    private var ringWidth: CGFloat? { isFocused && !effectiveDisabled ? t.outlineOffsetFocusRing + t.outlineWidthFocusRing : nil }
     private var rootFontFamily: String { t.fontFamilySans }
     private var inputColor: Color { effectiveDisabled ? t.colorTextDisabled : t.colorTextPrimary }
     private var placeholderColor: Color { effectiveDisabled ? t.colorTextDisabled : t.colorTextSecondary }
     private var stateKey: [Bool] { [isHovered, isFocused, effectiveDisabled] }
     private var rootDash: [CGFloat] { effectiveDisabled ? [t.spacing2xs, t.spacing2xs] : [] }
-    private var rootShadows: [WerewolfShadowLayer]? { nil }
-    private var rootFill: Color { effectiveDisabled ? .clear : t.colorBackgroundWell }
+    private var rootShadows: [WerewolfShadowLayer]? { isFocused && !effectiveDisabled ? t.shadowGlowAccent : nil }
+    private var rootFill: Color { effectiveDisabled ? .clear : (isFocused ? t.colorBackgroundRaised : t.colorBackgroundWell) }
 
     private func send() {
         guard sendable else { return }
@@ -133,7 +134,7 @@ public struct WerewolfComposer: View {
             werewolfIcons.arrowBackUp
                 .resizable()
                 .scaledToFit()
-                .frame(width: t.sizeIconSm, height: t.sizeIconSm)
+                .frame(width: t.sizeIconMd, height: t.sizeIconMd)
                 .foregroundStyle(t.colorIconSecondary)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {
@@ -152,7 +153,7 @@ public struct WerewolfComposer: View {
                     werewolfIcons.x
                         .resizable()
                         .scaledToFit()
-                        .frame(width: t.sizeIconSm, height: t.sizeIconSm)
+                        .frame(width: t.sizeIconMd, height: t.sizeIconMd)
                 }
                 .disabled(effectiveDisabled)
             }
@@ -196,14 +197,14 @@ public struct WerewolfComposer: View {
                     werewolfIcons.stop
                         .resizable()
                         .scaledToFit()
-                        .frame(width: t.sizeIconSm, height: t.sizeIconSm)
+                        .frame(width: t.sizeIconMd, height: t.sizeIconMd)
                 }
             } else {
                 WerewolfButton(iconOnly: true, accessibilityLabel: sendLabel ?? strings.send, size: .sm, variant: .solid, action: send) {
                     werewolfIcons.send
                         .resizable()
                         .scaledToFit()
-                        .frame(width: t.sizeIconSm, height: t.sizeIconSm)
+                        .frame(width: t.sizeIconMd, height: t.sizeIconMd)
                 }
                 .disabled(!sendable)
             }
@@ -230,10 +231,11 @@ public struct WerewolfComposer: View {
             .werewolfFont(.sans, size: t.fontSizeInput, weight: .regular)
             .padding(.horizontal, t.spacingMd)
             .padding(.vertical, t.spacingSm)
+            .applying(rootShadows) { $0.werewolfInsetShadow($1, in: rootShape, edge: t.borderWidth) }
             .background(rootShape.fill(rootFill))
             .overlay(rootShape.strokeBorder(rootBorderColor, style: StrokeStyle(lineWidth: t.borderWidth, dash: rootDash)))
             .applying(rootShadows) { $0.applyingShadows($1) }
-            .werewolfFocusRing(focusRingColor, in: rootShape)
+            .werewolfRing(ringColor, width: ringWidth, in: rootShape)
     }
 
     public var body: some View {

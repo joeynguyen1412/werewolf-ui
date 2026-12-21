@@ -41,7 +41,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -61,10 +60,12 @@ import dev.werewolfui.runtime.LocalWerewolfTextStyle
 import dev.werewolfui.runtime.WerewolfFontRole
 import dev.werewolfui.runtime.rememberReduceMotion
 import dev.werewolfui.runtime.toCubicBezierEasing
+import dev.werewolfui.runtime.werewolfBorder
 import dev.werewolfui.runtime.werewolfCornerShape
-import dev.werewolfui.runtime.werewolfFocusRing
 import dev.werewolfui.runtime.werewolfFontWeight
 import dev.werewolfui.runtime.werewolfHitArea
+import dev.werewolfui.runtime.werewolfInsetShadow
+import dev.werewolfui.runtime.werewolfRing
 import dev.werewolfui.runtime.werewolfShadow
 
 data class WerewolfComposerReply(
@@ -124,7 +125,14 @@ fun WerewolfComposer(
         animationSpec = if (reduced) snap() else tween(durationMillis = t.durationFastMs, easing = t.easeStandard.toCubicBezierEasing()),
         label = "composer-border",
     )
-    val focusRingColor = if (focused && enabled) t.colorBorder else null
+    val ringColor = if (focused && enabled) t.colorBorder else null
+    val ringWidth = if (focused && enabled) t.outlineOffsetFocusRing + t.outlineWidthFocusRing else null
+    val rootShadows = if (focused && enabled) t.shadowGlowAccent else null
+    val rootFill = when {
+        !enabled -> Color.Transparent
+        focused -> t.colorBackgroundRaised
+        else -> t.colorBackgroundWell
+    }
     val inputColor = if (enabled) t.colorTextPrimary else t.colorTextDisabled
     val placeholderColor = if (enabled) t.colorTextSecondary else t.colorTextDisabled
     val rootShape = werewolfCornerShape(t.radiusContainer)
@@ -169,10 +177,11 @@ fun WerewolfComposer(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(rootShape)
-            .background(if (enabled) t.colorBackgroundWell else Color.Transparent, rootShape)
-            .border(t.borderWidth, animatedBorderColor, rootShape)
-            .werewolfFocusRing(focusRingColor, rootShape)
+            .werewolfShadow(rootShadows, rootShape)
+            .background(rootFill, rootShape)
+            .werewolfInsetShadow(rootShadows, rootShape, t.borderWidth)
+            .werewolfBorder(t.borderWidth, animatedBorderColor, rootShape, dashed = !enabled)
+            .werewolfRing(ringColor, ringWidth, rootShape)
             .hoverable(interactionSource = interactionSource, enabled = enabled)
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, enabled = enabled) { fieldFocus.requestFocus() }
             .werewolfHitArea()
@@ -195,7 +204,7 @@ fun WerewolfComposer(
                         imageVector = icons.arrowBackUp,
                         contentDescription = null,
                         colorFilter = ColorFilter.tint(t.colorIconSecondary),
-                        modifier = Modifier.size(t.sizeIconSm),
+                        modifier = Modifier.size(t.sizeIconMd),
                     )
                     Column(modifier = Modifier.weight(1f)) {
                         BasicText(text = replyTo.author, style = replyAuthorStyle, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -214,7 +223,7 @@ fun WerewolfComposer(
                                 imageVector = icons.x,
                                 contentDescription = null,
                                 colorFilter = ColorFilter.tint(LocalWerewolfContentColor.current),
-                                modifier = Modifier.size(t.sizeIconSm),
+                                modifier = Modifier.size(t.sizeIconMd),
                             )
                         }
                     }
@@ -275,7 +284,7 @@ fun WerewolfComposer(
                         imageVector = icons.stop,
                         contentDescription = null,
                         colorFilter = ColorFilter.tint(LocalWerewolfContentColor.current),
-                        modifier = Modifier.size(t.sizeIconSm),
+                        modifier = Modifier.size(t.sizeIconMd),
                     )
                 }
             } else {
@@ -291,7 +300,7 @@ fun WerewolfComposer(
                         imageVector = icons.send,
                         contentDescription = null,
                         colorFilter = ColorFilter.tint(LocalWerewolfContentColor.current),
-                        modifier = Modifier.size(t.sizeIconSm),
+                        modifier = Modifier.size(t.sizeIconMd),
                     )
                 }
             }

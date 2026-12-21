@@ -37,7 +37,8 @@
     "placeholder": "Gợi ý trong ô trống, bằng chữ phụ.",
     "toolbar": "Hàng dưới nội dung: công cụ của bạn ở đầu, nút gửi hoặc dừng ở cuối.",
     "actions": "Công cụ của bạn, như nút đính kèm. Button icon ghost cỡ sm.",
-    "send": "Button icon solid cỡ sm để gửi, hoặc nút dừng secondary khi pending."
+    "send": "Button icon solid cỡ sm để gửi, hoặc nút dừng secondary khi pending.",
+    "icon": "Icon 16px của các nút trả lời, hủy, dừng và gửi."
   },
   "guidelines": {
     "do": [

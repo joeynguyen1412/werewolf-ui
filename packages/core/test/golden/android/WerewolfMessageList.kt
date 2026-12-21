@@ -13,7 +13,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
@@ -21,7 +23,10 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import dev.werewolfui.runtime.LocalWerewolf
@@ -62,6 +67,7 @@ fun WerewolfMessageList(
     val typingNames = typingUsers.map { it.name }
     val typingWords = typingLabel ?: labels.typing(typingNames)
     val typingAvatars = typingUsers.mapNotNull { it.avatar }
+    val dotsHeight = with(LocalDensity.current) { t.lineHeightSm.toDp() }
     val typingTextStyle = werewolfConversationTextStyle(t.fontSizeXs, smallLineHeight = true).copy(color = t.colorTextSecondary)
     WerewolfMessageScroll(
         label = label,
@@ -97,15 +103,26 @@ fun WerewolfMessageList(
             exit = fadeOut(if (reduced) snap() else tween(durationMillis = t.durationMediumMs, easing = t.easeEnter.toCubicBezierEasing())),
         ) {
             Row(
-                modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = typingWords },
+                modifier = Modifier.semantics(mergeDescendants = true) {
+                    contentDescription = typingWords
+                    liveRegion = LiveRegionMode.Polite
+                },
                 horizontalArrangement = Arrangement.spacedBy(t.spacingSm),
-                verticalAlignment = Alignment.CenterVertically,
+                verticalAlignment = Alignment.Top,
             ) {
-                when {
-                    typingAvatar != null -> typingAvatar()
-                    typingAvatars.size > 1 -> WerewolfAvatarStack(count = typingAvatars.size, size = WerewolfAvatarStackSize.Sm) { index -> typingAvatars[index]() }
-                    typingAvatars.size == 1 -> typingAvatars.first()()
+                if (typingAvatar != null || typingAvatars.isNotEmpty()) {
+                    Box(modifier = Modifier.widthIn(min = t.spacing2xl), contentAlignment = Alignment.TopCenter) {
+                        when {
+                            typingAvatar != null -> typingAvatar()
+                            typingAvatars.size > 1 -> WerewolfAvatarStack(count = typingAvatars.size, size = WerewolfAvatarStackSize.Sm) { index -> typingAvatars[index]() }
+                            else -> typingAvatars.first()()
+                        }
+                    }
                 }
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(t.spacingSm),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                 val bubbleModifier = if (typingVariant == WerewolfMessageListTypingVariant.Plain) {
                     Modifier.padding(vertical = t.spacingSm)
                 } else {
@@ -117,7 +134,7 @@ fun WerewolfMessageList(
                 }
                 Box(modifier = bubbleModifier, contentAlignment = Alignment.Center) {
                     CompositionLocalProvider(LocalWerewolfContentColor provides t.colorIconSecondary) {
-                        WerewolfTypingDots(spacing = t.spacingXs)
+                        WerewolfTypingDots(modifier = Modifier.height(dotsHeight), spacing = t.spacingXs, dotSize = t.spacingXs + t.spacing2xs)
                     }
                 }
                 if (typingNames.isNotEmpty()) {
@@ -127,6 +144,7 @@ fun WerewolfMessageList(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
+                }
                 }
             }
         }
