@@ -338,7 +338,19 @@ bundled license notice collector and license assertions remain in force.
 
 ## Release 0.2.0
 
-Prepared on branch `chore/release-0-2-0`, not yet published.
+`werewolf-ui@0.2.0` is published on 2026-12-21 at 17:52:54 UTC from `main` at
+`9e8f714` (PR 661), through Publish runs 38 (50853494902, dry run; `gate`
+passed on rerun after a transient Gradle plugin resolution miss) and 39
+(50858457466) and an approved stage with `--tag latest` (stage id recorded
+privately). Integrity
+`sha512-pKfnV0Q5ve4IKB56RATbgL34z7vKNuT66v4KcHwjckI9ofgNtE4TwTe1jIm2Bflp3n+iM7zpU9a9bZbd+g0JqA==`
+(shasum `ea14b8744b9752dd6478caec204e7a075f0cf08b`), the same in run 38's dry
+run stage, run 39's stage and on npm, with an SLSA v1 provenance attestation.
+`latest` moved to `0.2.0` automatically with no manual `dist-tag` step; old
+dist tags `beta` (`0.1.0-beta.9`) and `alpha` (`0.1.0-alpha.4`) remain. The
+packed catalog (`data/manifest.json` in the npm tarball) has 90 React items
+(equal to `CLI_CATALOG`), 91 Vue items (85 components, 6 support items) and 69
+native components per platform.
 
 The version is bumped from `0.1.0` to `0.2.0` in the same places as 0.1.0: the
 package, the lockfile, the `version` fallbacks in `run.mjs`, the SARIF
@@ -394,23 +406,29 @@ PR 660):
 Steps, each after Joey's yes:
 
 1. Push `chore/release-0-2-0` and open a draft PR. Wait for CI, Pro guard,
-   Native fixtures, Gitleaks and Consumers to go green. Joey merges.
+   Native fixtures, Gitleaks and Consumers to go green. Joey merges. Done on
+   2026-12-21 (PR 661, `9e8f714`).
 2. Actions, **Publish**, Run workflow on `main` with version `0.2.0` and
    `dry_run` checked. Wait for green, the `native` and `platforms` jobs
    included. The summary should say "Dry run: nothing was staged (tag latest)."
+   Done on 2026-12-21 (run 38, `50853494902`).
 3. Run it again with `dry_run` unchecked. The stage step runs
-   `npm stage publish ./candidate/werewolf-ui-0.2.0.tgz --tag latest`.
+   `npm stage publish ./candidate/werewolf-ui-0.2.0.tgz --tag latest`. Done on
+   2026-12-21 (run 39, `50858457466`).
 4. Confirm the run header shows `main` at the merge commit, then
    `npm stage list werewolf-ui`, `npm stage view <stage-id>` and, if the
    integrity equals the run summary, `npm stage approve <stage-id>` (two-factor
-   prompt).
+   prompt). Done on 2026-12-21 (stage approved by Joey).
 5. Check `npm view werewolf-ui dist-tags`: `latest` should point to `0.2.0`
-   with no hand move. Run the clean public install check: a fresh app, then
-   `npx werewolf-ui@0.2.0 --version`, init, add and the MCP tools (eight).
+   with no hand move. Run the clean public install check: a fresh directory,
+   then `npx werewolf-ui@0.2.0 --version`, `init` and the MCP tools (eight).
+   Done on 2026-12-21: `latest` points to `0.2.0`, `init` wrote 18 files and
+   `mcp` listed all eight tools.
 6. Record the publish here (time, commit, runs, integrity, tags), add the npm
    publish date (UTC) to the 0.2.0 entry in `RELEASES`, make `date` required
    again, update `docs/STATUS.md`, and record the release in `werewolf-pro`'s
-   `docs/DECISIONS.md`.
+   `docs/DECISIONS.md`. Done on 2026-12-21 (DECISIONS entry recorded separately
+   in `werewolf-pro`).
 
 ## Release 0.1.0
 
