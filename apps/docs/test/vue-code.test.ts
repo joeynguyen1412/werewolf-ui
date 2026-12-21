@@ -37,9 +37,31 @@ describe("vueCode", () => {
     expect(code).toContain('<p>Every token points to a value<Citation :index="1" title="Tokens" />.</p>')
   })
 
-  test("nothing when the cell needs a script of its own or a part with no Vue version", () => {
-    expect(vueCode([el("Button", { onClick: { ref: "save" } }, "Save")])).toBeUndefined()
-    expect(vueCode([el("Button", { onClick: { call: "toast", args: { title: "Saved" } } }, "Save")])).toBeUndefined()
+  test("a handler is an event, a state prop with its setter is a v-model, and the script declares what React declares", () => {
+    expect(vueCode([el("Token", { removeLabel: "Remove", onRemove: { ref: "removeToken" } }, "Design")])).toContain('<Token remove-label="Remove" @remove="removeToken">Design</Token>')
+    expect(vueCode([el("ColorPicker", { onValueChange: { ref: "previewColor" }, onValueCommit: { ref: "saveColor" } })])).toContain('@update:value="previewColor" @commit="saveColor"')
+    expect(vueCode([el("MessageActions", { onPinnedChange: { ref: "setPinned" } })])).toContain('@pinned-change="setPinned"')
+    const toast = vueCode([el("Button", { onClick: { call: "toast", args: { title: "Saved", duration: 4000 } } }, "Save")])!
+    expect(toast).toContain(`<Button @click="toast({ title: 'Saved', duration: 4000 })">Save</Button>`)
+    expect(toast).toContain('import { toast } from "@/components/ui/toast"')
+    const menu = vueCode([el("ContextMenuRadioGroup", { value: { ref: "menuSort" }, onValueChange: { ref: "setMenuSort" } })])!
+    expect(menu).toContain('<ContextMenuRadioGroup v-model:value="menuSort" />')
+    expect(menu).toContain('import { ref } from "vue"')
+    expect(menu).toContain('const menuSort = ref("name")')
+    expect(vueCode([el("GroupAvatar", { members: { ref: "designTeam" } })])).toContain('const designTeam = [{ name: "Linh Tran" }')
+  })
+
+  test("elements a React item array carries are slots in Vue", () => {
+    const steps = vueCode([el("Stepper", { steps: { ref: "iconSteps" }, current: 1 })])!
+    expect(steps).toContain('<template #icon="{ step }"><component :is="iconStepsIcons[step.id]" :size="16" /></template>')
+    expect(steps).toContain("const iconStepsIcons: Record<string, Component> = { cart: IconShoppingCart")
+    expect(steps).not.toContain("icon: <")
+    const tasks = vueCode([el("Checklist", { items: { ref: "setupTaskActions" } })])!
+    expect(tasks).toContain('<Button size="sm" variant="secondary">{{ setupTaskActionsLabels[item.id] }}</Button>')
+    expect(tasks).toContain('const setupTaskActionsLabels: Record<string, string> = { profile: "Upload"')
+  })
+
+  test("nothing when the cell uses a part with no Vue version", () => {
     expect(vueCode([el("Calendarium", {})])).toBeUndefined()
   })
 
