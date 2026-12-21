@@ -224,7 +224,6 @@ describe("Stepper", () => {
     const container = dom(<Stepper steps={steps} current={2} onStepSelect={() => {}} />)
     const items = [...container.querySelectorAll('[data-slot="stepper-step"]')]
     const connectors = (item: Element) => [...item.querySelectorAll<HTMLElement>(':scope > [data-slot="stepper-connector"]')]
-    // Step 0 is complete, so the line from it to step 1 is filled on both halves; step 1 (error) leaves the next line empty.
     expect(connectors(items[0]).map((c) => c.hasAttribute("data-filled"))).toEqual([true])
     expect(connectors(items[1]).map((c) => c.hasAttribute("data-filled"))).toEqual([true, false])
     expect(connectors(items[2]).map((c) => c.hasAttribute("data-filled"))).toEqual([false, false])
