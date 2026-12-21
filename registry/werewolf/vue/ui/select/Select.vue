@@ -22,7 +22,7 @@ if (inject(agentRegistryKey, null)) {
       required,
       onSelect: (next) => {
         value.value = next
-        if (open.value) open.value = false
+        if (open.value ?? defaultOpen) open.value = false
       },
     }),
   )

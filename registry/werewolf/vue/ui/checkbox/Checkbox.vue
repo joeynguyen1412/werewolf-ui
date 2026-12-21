@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useId } from "vue"
+import { Comment, Fragment, Text, computed, ref, useAttrs, useId, type VNode } from "vue"
 import { CheckboxIndicator, CheckboxRoot } from "reka-ui"
 import { IconCheck, IconMinus } from "@tabler/icons-vue"
 
@@ -8,6 +8,8 @@ import { elementOf, toggleControl, useAgentControl } from "@/registry/werewolf/v
 import { LabelRow } from "@/registry/werewolf/vue/ui/label"
 import { checkboxClassName, checkboxIndicatorClassName, type CheckboxChecked, type CheckboxProps } from "."
 
+// Attributes (aria-invalid, data-agent-risk, focus and click listeners) go on the checkbox control, not on LabelRow.
+defineOptions({ inheritAttrs: false })
 const {
   invalid = false,
   label,
@@ -22,16 +24,27 @@ const {
   ariaDescribedby,
   class: className,
 } = defineProps<CheckboxProps>()
+const attrs = useAttrs()
 const slots = defineSlots<{ label?(): unknown; description?(): unknown }>()
 /** On, off or "indeterminate" (partly on), with v-model:checked. */
 const checked = defineModel<CheckboxChecked | undefined>("checked", { default: undefined })
 
+function hasNodes(nodes: unknown): boolean {
+  if (!Array.isArray(nodes)) return nodes != null
+  return (nodes as VNode[]).some((node) =>
+    node.type === Fragment ? hasNodes(node.children) : node.type !== Comment && !(node.type === Text && String(node.children).trim() === ""),
+  )
+}
+
 const generatedId = useId()
 const descriptionId = useId()
-const labelled = computed(() => Boolean(label) || Boolean(slots.label))
-const described = computed(() => labelled.value && (Boolean(description) || Boolean(slots.description)))
+const hasLabelSlot = () => Boolean(slots.label && hasNodes(slots.label()))
+const hasDescriptionSlot = () => Boolean(slots.description && hasNodes(slots.description()))
+const labelled = computed(() => Boolean(label) || hasLabelSlot())
+const described = computed(() => labelled.value && (Boolean(description) || hasDescriptionSlot()))
 const id = computed(() => idProp ?? (labelled.value ? generatedId : undefined))
 const describedBy = computed(() => [ariaDescribedby, described.value ? descriptionId : undefined].filter(Boolean).join(" ") || undefined)
+const ariaInvalid = computed(() => (invalid ? true : (attrs["aria-invalid"] as boolean | "true" | "false" | undefined)))
 const box = ref()
 useAgentControl(() => toggleControl(() => elementOf(box.value), { kind: "checkbox" }))
 </script>
@@ -48,20 +61,21 @@ useAgentControl(() => toggleControl(() => elementOf(box.value), { kind: "checkbo
     :disabled="disabled"
     :class="className"
   >
-    <template v-if="slots.label" #label><slot name="label" /></template>
-    <template v-if="slots.description" #description><slot name="description" /></template>
+    <template v-if="hasLabelSlot()" #label><slot name="label" /></template>
+    <template v-if="hasDescriptionSlot()" #description><slot name="description" /></template>
     <CheckboxRoot
       ref="box"
+      data-slot="checkbox"
+      v-bind="$attrs"
       :id="id"
       v-model="checked"
-      data-slot="checkbox"
       :default-value="defaultChecked"
       :disabled="disabled"
       :required="required"
       :name="name"
       :value="value"
       :aria-describedby="describedBy"
-      :aria-invalid="invalid || undefined"
+      :aria-invalid="ariaInvalid"
       :class="checkboxClassName"
     >
       <CheckboxIndicator data-slot="checkbox-indicator" :class="checkboxIndicatorClassName">
@@ -74,16 +88,17 @@ useAgentControl(() => toggleControl(() => elementOf(box.value), { kind: "checkbo
   <CheckboxRoot
     ref="box"
     v-else
+    data-slot="checkbox"
+    v-bind="$attrs"
     :id="id"
     v-model="checked"
-    data-slot="checkbox"
     :default-value="defaultChecked"
     :disabled="disabled"
     :required="required"
     :name="name"
     :value="value"
     :aria-describedby="describedBy"
-    :aria-invalid="invalid || undefined"
+    :aria-invalid="ariaInvalid"
     :class="cn(checkboxClassName, className)"
   >
     <CheckboxIndicator data-slot="checkbox-indicator" :class="checkboxIndicatorClassName">

@@ -102,3 +102,107 @@ test('a component with no Vue version yet says so', async t => {
   const partial = await createCore({ dataUrl: pathToFileURL(path.join(dir, 'manifest.json')) });
   await assert.rejects(planAdd({ project, core: partial, names: ['chart'] }), { code: 'WW_COMPONENT', message: 'chart has no Vue version yet.' });
 });
+
+test('detectProject reads solution tsconfigs that extend package configs and put app after node', async t => {
+  const app = await consumer(t, { framework: 'vue' });
+  await app.write('tsconfig.json', {
+    files: [],
+    references: [{ path: './tsconfig.node.json' }, { path: './tsconfig.app.json' }],
+  });
+  await app.write('tsconfig.node.json', {
+    extends: '@tsconfig/node22/tsconfig.json',
+    include: ['vite.config.ts'],
+  });
+  await app.write('tsconfig.app.json', {
+    extends: '@vue/tsconfig/tsconfig.dom.json',
+    compilerOptions: { paths: { '@/*': ['./src/*'] } },
+  });
+  const project = await detectProject({ cwd: app.root });
+  assert.equal(project.framework, 'vue');
+  assert.equal(project.config.directories.ui, 'src/components/ui');
+  assert.equal(project.config.directories.lib, 'src/lib');
+});
+
+test('detectProject guides Nuxt before nuxt prepare and prefers tsconfig.app.json without direct vue in package.json', async t => {
+  const app = await consumer(t, { framework: 'nuxt' });
+  await app.write('package.json', {
+    name: 'nuxt-fixture',
+    private: true,
+    type: 'module',
+    dependencies: { nuxt: '^4.0.0', tailwindcss: '^4.0.0' },
+  });
+  await app.write('tsconfig.json', { extends: './.nuxt/tsconfig.json' });
+  await assert.rejects(detectProject({ cwd: app.root }), {
+    code: 'WW_PROJECT_ALIAS',
+    message: /npx nuxt prepare/,
+  });
+
+  await app.write('tsconfig.json', {
+    files: [],
+    references: [
+      { path: './.nuxt/tsconfig.server.json' },
+      { path: './.nuxt/tsconfig.app.json' },
+    ],
+  });
+  await app.write('.nuxt/tsconfig.server.json', {
+    compilerOptions: { paths: { '~/*': ['../server/*'], '@/*': ['../server/*'] } },
+  });
+  await app.write('.nuxt/tsconfig.app.json', {
+    compilerOptions: { paths: { '~/*': ['../app/*'], '@/*': ['../app/*'] } },
+  });
+  const project = await detectProject({ cwd: app.root });
+  assert.equal(project.framework, 'nuxt');
+  assert.equal(project.config.directories.ui, 'app/components/ui');
+});
+
+test('add installs /r/vue/<name>.json from the bundled catalog and remaps remote multi-file Vue items', async t => {
+  const { project } = await initialized(t, 'vue');
+  const bundled = await planAdd(
+    { project, core, names: ['https://www.werewolf-ui.dev/r/vue/switch.json'] },
+    { fetch: async () => { throw new Error('bundled URL must not fetch over the network'); } },
+  );
+  assert.ok(bundled.componentNames.includes('switch'));
+  assert.ok(!bundled.writes.files.some(entry => entry.path === project.config.output && !entry.before?.equals(entry.after)));
+
+  const remoteItem = {
+    name: 'custom-card',
+    type: 'registry:ui',
+    dependencies: ['reka-ui@^2.12.0'],
+    registryDependencies: ['https://www.werewolf-ui.dev/r/vue/utils.json', 'https://www.werewolf-ui.dev/r/vue/tokens.json'],
+    files: [
+      {
+        path: 'registry/werewolf/vue/ui/custom-card/index.ts',
+        type: 'registry:ui',
+        content: 'export { default as CustomCard } from "./CustomCard.vue"\n',
+      },
+      {
+        path: 'registry/werewolf/vue/ui/custom-card/CustomCard.vue',
+        type: 'registry:ui',
+        content: [
+          '<script setup lang="ts">',
+          'import { cn } from "@/registry/werewolf/lib/utils"',
+          'import { useIndicatorBox } from "@/registry/werewolf/vue/lib/indicator"',
+          '</script>',
+          '<template><div :class="cn(\'p-md\')"><slot /></div></template>',
+          '',
+        ].join('\n'),
+      },
+    ],
+  };
+  const fetch = async (url) => {
+    if (String(url) === 'https://acme.dev/r/vue/custom-card.json') {
+      return new Response(JSON.stringify(remoteItem), { status: 200, headers: { 'content-type': 'application/json' } });
+    }
+    throw new Error(`unexpected fetch: ${url}`);
+  };
+  const remotePlan = await planAdd({ project, core, names: ['https://acme.dev/r/vue/custom-card.json'] }, { fetch });
+  const written = Object.fromEntries(
+    remotePlan.writes.files
+      .filter(entry => entry.after && (!entry.before || !entry.before.equals(entry.after)))
+      .map(entry => [entry.path, entry.after.toString('utf8')]),
+  );
+  assert.ok(written['src/components/ui/custom-card/index.ts']);
+  assert.match(written['src/components/ui/custom-card/CustomCard.vue'], /from "@\/lib\/utils"/);
+  assert.match(written['src/components/ui/custom-card/CustomCard.vue'], /from "@\/lib\/indicator"/);
+  assert.ok(!written[project.config.output], 'generated theme CSS must not be overwritten by tokens.json');
+});

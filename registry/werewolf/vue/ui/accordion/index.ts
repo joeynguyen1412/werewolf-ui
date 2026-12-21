@@ -1,4 +1,4 @@
-import type { HTMLAttributes, InjectionKey } from "vue"
+import type { ComputedRef, HTMLAttributes, InjectionKey } from "vue"
 
 export { default as Accordion } from "./Accordion.vue"
 export { default as AccordionItem } from "./AccordionItem.vue"
@@ -37,7 +37,7 @@ export const accordionBodyClassName = "pb-md"
 export type HeadingLevel = 2 | 3 | 4
 
 // The level of the heading around each trigger, set once on Accordion so it fits the page's outline.
-export const accordionHeadingLevelKey: InjectionKey<HeadingLevel> = Symbol("accordion-heading-level")
+export const accordionHeadingLevelKey: InjectionKey<ComputedRef<HeadingLevel>> = Symbol("accordion-heading-level")
 
 export interface AccordionProps {
   /** single opens one section at a time and can close it again by default (collapsible); multiple opens any. */

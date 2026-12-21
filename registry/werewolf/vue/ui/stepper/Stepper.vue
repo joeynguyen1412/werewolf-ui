@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from "vue"
+import { computed, watchEffect } from "vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import StepperContent from "./StepperContent.vue"
@@ -32,11 +32,17 @@ const slots = defineSlots<{
   icon?(props: { step: StepperStep; index: number }): unknown
 }>()
 
-if (steps.length === 0) throw new RangeError("Stepper requires at least one step")
-if (!Number.isInteger(current) || current < 0 || current >= steps.length) throw new RangeError("Stepper current must be an index in steps")
-
 const statuses = computed(() => steps.map((step, index) => stepperStatusFor(step, index, current)))
-if (statuses.value.includes("completed") && !onStepSelect) throw new TypeError("Stepper requires @step-select when a completed step is present")
+watchEffect(() => {
+  if (steps.length === 0) throw new RangeError("Stepper requires at least one step")
+  if (!Number.isInteger(current) || current < 0 || current >= steps.length) throw new RangeError("Stepper current must be an index in steps")
+  if (statuses.value.includes("completed") && !onStepSelect) throw new TypeError("Stepper requires @step-select when a completed step is present")
+})
+function selectStep(index: number) {
+  for (const fn of [onStepSelect].flat()) {
+    if (typeof fn === "function") fn(index)
+  }
+}
 
 const labels = computed(() => ({ ...defaultStepperStatusLabels, ...statusLabels }))
 const horizontal = computed(() => orientation === "horizontal")
@@ -62,7 +68,7 @@ const contentClassName = computed(() =>
         type="button"
         data-slot="stepper-back-button"
         :class="cn(contentClassName, stepperActionClassName)"
-        @click="onStepSelect?.(index)"
+        @click="selectStep(index)"
       >
         <StepperContent :step="step" :index="index" :status="statuses[index]" :size="size" :horizontal="horizontal" :labels="labels" />
       </button>

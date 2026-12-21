@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { provide, ref } from "vue"
+import { computed, provide, ref } from "vue"
 import { AccordionRoot } from "reka-ui"
 
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -9,7 +9,7 @@ import { accordionClassName, accordionHeadingLevelKey, type AccordionProps } fro
 const { type = "single", defaultValue, collapsible = true, disabled, headingLevel = 3, dir, orientation, class: className } = defineProps<AccordionProps>()
 /** The open section (single) or sections (multiple), with v-model:value. */
 const value = defineModel<string | string[] | undefined>("value", { default: undefined })
-provide(accordionHeadingLevelKey, headingLevel)
+provide(accordionHeadingLevelKey, computed(() => headingLevel))
 const root = ref()
 useAgentControl(() => accordionControl(() => elementOf(root.value), { type }))
 </script>

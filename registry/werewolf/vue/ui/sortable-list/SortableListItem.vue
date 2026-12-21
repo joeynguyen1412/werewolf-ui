@@ -23,8 +23,14 @@ const index = computed(() => list.value.order.indexOf(value))
 const dragging = computed(() => list.value.dragFrom === index.value || list.value.grabbed === value)
 const offset = computed(() => list.value.offsetFor(index.value))
 const row = ref<HTMLLIElement | null>(null)
-watch(row, (element) => list.value.register(value, element))
-onBeforeUnmount(() => list.value.register(value, null))
+watch(
+  [row, () => value],
+  ([element, currentValue], _prev, onCleanup) => {
+    list.value.register(currentValue, element)
+    onCleanup(() => list.value.register(currentValue, null))
+  },
+  { immediate: true },
+)
 </script>
 
 <template>

@@ -54,9 +54,12 @@ export function useAgentControl(read: () => AgentControl) {
   onBeforeUnmount(() => unregister?.())
 }
 
-/** The element behind a template ref: the element itself, or the root element of a component. */
+/** The element behind a template ref: the element itself, or the first element of a component or fragment root. */
 export function elementOf(target: unknown): HTMLElement | null {
+  if (typeof HTMLElement === "undefined") return null
   if (target instanceof HTMLElement) return target
-  const root = (target as { $el?: unknown } | null | undefined)?.$el
-  return root instanceof HTMLElement ? root : null
+  let node = ((target as { $el?: unknown } | null | undefined)?.$el ?? null) as Node | null
+  // Primitives that append a hidden form input render a fragment whose $el is its leading text anchor.
+  while (node && !(node instanceof HTMLElement)) node = node.nextSibling
+  return node
 }

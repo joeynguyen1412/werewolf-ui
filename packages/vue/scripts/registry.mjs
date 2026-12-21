@@ -39,6 +39,15 @@ const LIB_ITEMS = {
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
 const imports = (source) => [...source.matchAll(/\bfrom\s+["']([^"']+)["']/g)].map((m) => m[1]);
 
+function registryFile(file, type) {
+  const subpath = /^registry\/werewolf\/(?:vue\/)?(ui|lib)\/(.+\/.+)$/.exec(file);
+  return {
+    path: file,
+    type,
+    ...(subpath && { target: `${subpath[1] === 'ui' ? 'components/ui' : 'lib'}/${subpath[2]}` }),
+  };
+}
+
 function packageOf(specifier) {
   if (specifier.startsWith('.') || specifier.startsWith('@/')) return null;
   const parts = specifier.split('/');
@@ -95,7 +104,7 @@ export function buildVueRegistry(root = ROOT) {
       ...(twin.categories && { categories: twin.categories }),
       dependencies: [...dependencies].sort(),
       registryDependencies: [...registryDependencies],
-      files: [...files.map((file) => ({ path: file, type: 'registry:ui' })), ...[...libFiles].sort().map((file) => ({ path: file, type: 'registry:lib' }))],
+      files: [...files.map((file) => registryFile(file, 'registry:ui')), ...[...libFiles].sort().map((file) => registryFile(file, 'registry:lib'))],
     };
   });
   const libs = Object.entries(LIB_ITEMS)

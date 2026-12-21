@@ -6,7 +6,8 @@ import { STEP_KEYS, areaBackground, clamp, colorPickerAreaClassName, colorPicker
 
 // The saturation and brightness area: drag anywhere in it, or move its thumb with the arrow keys.
 const { class: className } = defineProps<{ class?: HTMLAttributes["class"] }>()
-const picker = inject(colorPickerKey)!
+const picker = inject(colorPickerKey)
+if (!picker) throw new Error("ColorPicker parts must be used inside ColorPicker")
 const { hsv, hex, axis, apply, commit } = picker.state
 const drag = useDrag(({ x, y }) => {
   apply({ h: hsv.value.h, s: x * 100, v: (1 - y) * 100 })

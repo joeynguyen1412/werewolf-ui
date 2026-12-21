@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useId } from "vue"
+import { Comment, Fragment, Text, computed, ref, useId, watch, type VNode } from "vue"
 import { IconUpload } from "@tabler/icons-vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -144,19 +144,32 @@ function onChange(event: Event) {
   target.value = ""
 }
 
+watch(
+  () => disabled,
+  (isDisabled) => {
+    if (!isDisabled) return
+    dragDepth = 0
+    dragging.value = false
+  },
+)
+
+function hasNodes(nodes: unknown): boolean {
+  if (!Array.isArray(nodes)) return nodes != null
+  return (nodes as VNode[]).some((node) =>
+    node.type === Fragment ? hasNodes(node.children) : node.type !== Comment && !(node.type === Text && String(node.children).trim() === ""),
+  )
+}
 const prompt = computed(() => {
   const [before, after = ""] = words.value.prompt.includes("{browse}") ? words.value.prompt.split("{browse}", 2) : [words.value.prompt]
   return { before, after }
 })
-const hasHint = computed(() => Boolean(hint) || Boolean(slots.hint))
-const hasError = computed(() => Boolean(error) || Boolean(slots.error))
-const showError = computed(() => hasError.value || Boolean(notice.value))
-const described = computed(
-  () =>
-    [ariaDescribedby, hasHint.value ? hintId : null, showError.value ? errorId : null, items.value.length > 0 ? listId : null]
-      .filter(Boolean)
-      .join(" ") || undefined,
-)
+const hasHint = () => Boolean(hint) || Boolean(slots.hint && hasNodes(slots.hint()))
+const hasError = () => Boolean(error) || Boolean(slots.error && hasNodes(slots.error()))
+const showError = () => hasError() || Boolean(notice.value)
+const described = () =>
+  [ariaDescribedby, hasHint() ? hintId : null, showError() ? errorId : null, items.value.length > 0 ? listId : null]
+    .filter(Boolean)
+    .join(" ") || undefined
 </script>
 
 <template>
@@ -191,7 +204,7 @@ const described = computed(
           :multiple="multiple"
           :disabled="disabled"
           :aria-invalid="invalid || undefined"
-          :aria-describedby="described"
+          :aria-describedby="described()"
           :class="fileUploadInputClassName"
           @keydown="onInputKeydown"
           @change="onChange"
@@ -210,10 +223,11 @@ const described = computed(
           <span v-if="prompt.after">{{ prompt.after }}</span>
         </span>
       </label>
-      <span v-if="hasHint" :id="hintId" data-slot="file-upload-hint" :class="fileUploadHintClassName"><slot name="hint">{{ hint }}</slot></span>
+      <span v-if="hasHint()" :id="hintId" data-slot="file-upload-hint" :class="fileUploadHintClassName"><slot name="hint">{{ hint }}</slot></span>
     </div>
-    <p v-if="showError" :id="errorId" data-slot="file-upload-error" :role="notice && !hasError ? 'alert' : undefined" :class="fileUploadErrorClassName">
-      <slot name="error">{{ error ?? notice }}</slot>
+    <p v-if="showError()" :id="errorId" data-slot="file-upload-error" :role="notice && !hasError() ? 'alert' : undefined" :class="fileUploadErrorClassName">
+      <template v-if="hasError()"><slot name="error">{{ error }}</slot></template>
+      <template v-else>{{ notice }}</template>
     </p>
     <ul v-if="items.length > 0" :id="listId" data-slot="file-upload-list" :aria-label="words.list" :class="fileUploadListClassName">
       <FileUploadRow

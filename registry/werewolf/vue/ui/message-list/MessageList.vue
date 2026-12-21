@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Comment, Fragment, computed, h, nextTick, onBeforeUnmount, onMounted, onUpdated, provide, ref, watch, type VNode } from "vue"
+import { Comment, Fragment, Text, computed, getCurrentInstance, h, nextTick, onBeforeUnmount, onMounted, onUpdated, provide, ref, watch, type VNode } from "vue"
 import { IconArrowDown } from "@tabler/icons-vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -39,12 +39,33 @@ const slots = defineSlots<{
   "typing-avatar"?(): unknown
   "typing-user-avatar"?(props: { user: MessageListTypingUser; index: number }): VNode[]
 }>()
+const instance = getCurrentInstance()
+const kebabSelectionMode = `selection${String.fromCharCode(45)}mode`
+const updatePrefix = `onUpdate${String.fromCharCode(58)}`
+const hasSelectionModeListener = () => {
+  const raw = instance?.vnode.props
+  return raw != null && (`${updatePrefix}selectionMode` in raw || `${updatePrefix}${kebabSelectionMode}` in raw)
+}
+const isSelectionModeControlled = () => {
+  const raw = instance?.vnode.props
+  return raw != null && ("selectionMode" in raw || kebabSelectionMode in raw)
+}
+const isSelectedControlled = () => {
+  const raw = instance?.vnode.props
+  return raw != null && "selected" in raw
+}
 /** Shows a checkbox on every MessageBubble with a value; a press on a message picks it, Shift picks a range. */
-const selectionMode = defineModel<boolean>("selectionMode", { default: false })
+const selectionModeModel = defineModel<boolean>("selectionMode", { default: false })
+const innerSelectionMode = ref(false)
+const selectionMode = computed(() => (isSelectionModeControlled() ? selectionModeModel.value : innerSelectionMode.value))
+function setSelectionMode(next: boolean) {
+  if (!isSelectionModeControlled()) innerSelectionMode.value = next
+  selectionModeModel.value = next
+}
 const innerSelected = ref<string[]>([...(defaultSelected ?? [])])
 /** Values of the picked messages, with v-model:selected. */
-const selected = defineModel<string[] | undefined>("selected", { default: undefined })
-const picked = computed(() => selected.value ?? innerSelected.value)
+const selectedModel = defineModel<string[] | undefined>("selected", { default: undefined })
+const picked = computed(() => (isSelectedControlled() ? (selectedModel.value ?? []) : innerSelected.value))
 
 const viewport = ref<HTMLElement | null>(null)
 const content = ref<HTMLElement | null>(null)
@@ -59,12 +80,19 @@ const typing = computed(() => typingProp || typingNames.value.length > 0)
 const typingWords = computed(() => typingLabel ?? words.value.typing(typingNames.value))
 
 function flatten(nodes: VNode[]): VNode[] {
-  return nodes.flatMap((node) => (node.type === Fragment ? flatten(node.children as VNode[]) : node.type === Comment ? [] : [node]))
+  return nodes.flatMap((node) =>
+    node.type === Fragment
+      ? flatten(node.children as VNode[])
+      : node.type === Comment || (node.type === Text && String(node.children).trim() === "")
+        ? []
+        : [node],
+  )
 }
 // One person lines up with their messages in the avatar column; two or more overlap, three at most and "+N".
 const typingAvatars = () =>
   (typingUsers ?? []).flatMap((user, index) => flatten(slots["typing-user-avatar"]?.({ user, index }) ?? []))
-const hasTypingAvatar = computed(() => Boolean(slots["typing-avatar"]) || (Boolean(slots["typing-user-avatar"]) && (typingUsers?.length ?? 0) > 0))
+const hasTypingAvatar = () =>
+  Boolean(slots["typing-avatar"] && flatten((slots["typing-avatar"]() as VNode[]) ?? []).length > 0) || typingAvatars().length > 0
 const TypingAvatar = () => {
   if (slots["typing-avatar"]) return slots["typing-avatar"]()
   const avatars = typingAvatars()
@@ -101,8 +129,8 @@ provide(
         else next.delete(value)
         anchor = value
         const ordered = values.filter((item) => next.has(item))
-        innerSelected.value = ordered
-        selected.value = ordered
+        if (!isSelectedControlled()) innerSelected.value = ordered
+        selectedModel.value = ordered
       },
     }
   }),
@@ -120,6 +148,7 @@ const follow = () => {
 
 // A conversation opens at its newest message.
 let observer: ResizeObserver | undefined
+let jumpTimer: ReturnType<typeof setTimeout> | undefined
 onMounted(() => {
   toEnd("instant")
   // Content that grows on its own (a reply that streams in, an image that loads) is followed the same way.
@@ -128,7 +157,10 @@ onMounted(() => {
     observer.observe(content.value)
   }
 })
-onBeforeUnmount(() => observer?.disconnect())
+onBeforeUnmount(() => {
+  observer?.disconnect()
+  clearTimeout(jumpTimer)
+})
 // New messages, a new typing indicator: follow them if the reader was at the end before they came in. The jump
 // button's own state does not render the content, so it never cuts a smooth jump short.
 onUpdated(follow)
@@ -152,9 +184,9 @@ const stopJump = () => {
 
 function onKeydown(event: KeyboardEvent) {
   stopJump()
-  if (selectionMode.value && event.key === "Escape") {
+  if (selectionMode.value && event.key === "Escape" && (!isSelectionModeControlled() || hasSelectionModeListener())) {
     event.preventDefault()
-    selectionMode.value = false
+    setSelectionMode(false)
   }
 }
 
@@ -162,7 +194,8 @@ function jump() {
   atEnd = true
   jumping = true
   // A jump that never reaches the end (the content shrank) stops counting after a second.
-  window.setTimeout(stopJump, 1000)
+  clearTimeout(jumpTimer)
+  jumpTimer = setTimeout(stopJump, 1000)
   away.value = false
   // auto takes the viewport's own scroll-behavior: smooth, or instant under reduced motion.
   toEnd("auto")
@@ -189,7 +222,7 @@ function jump() {
         <slot />
         <!-- Drawn only: the words go to the status region below, outside the log, so they are read once. -->
         <div v-if="typing" data-slot="message-list-typing" aria-hidden="true" :class="messageListTypingClassName">
-          <div v-if="hasTypingAvatar" data-slot="message-list-typing-avatar" class="flex min-w-8 shrink-0 justify-center"><TypingAvatar /></div>
+          <div v-if="hasTypingAvatar()" data-slot="message-list-typing-avatar" class="flex min-w-8 shrink-0 justify-center"><TypingAvatar /></div>
           <div :class="messageListTypingMainClassName">
             <div data-slot="message-list-typing-bubble" :data-variant="typingVariant" :class="messageListTypingBubbleClassName">
               <span v-for="(delay, index) in messageListDotDelays" :key="index" data-slot="message-list-dot" :class="cn(messageListDotClassName, delay)" />

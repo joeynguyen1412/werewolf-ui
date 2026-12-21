@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest"
 
 import { el } from "@/lib/jsx-lite"
+import { installCommand } from "@/lib/docs/release"
 import { frameworksFor } from "@/lib/frameworks"
 import { SPECS } from "@/lib/specs"
 import { hasVue, vueCode } from "@/lib/vue-code"
@@ -28,6 +29,7 @@ describe("vueCode", () => {
   test("props in kebab case, values bound unless they are strings, React's DOM names as HTML spells them", () => {
     const code = vueCode([el("Input", { className: "w-64", readOnly: true, defaultValue: "a\"b", maxLength: 40, disabled: false, tabIndex: 0 })])!
     expect(code).toContain('<Input class="w-64" readonly default-value="a&quot;b" :maxlength="40" :disabled="false" :tabindex="0" />')
+    expect(vueCode([el("Textarea", { readOnly: true, rows: 4 })])).toContain('<Textarea readonly :rows="4" />')
     expect(vueCode([el("Rating", { readOnly: true, value: 4 })])).toContain('<Rating read-only :value="4" />')
     expect(vueCode([el("Slider", { defaultValue: [20, 80], thumbLabels: ["Min", "Max's"] })])).toContain(`:default-value="[20, 80]" :thumb-labels="['Min', 'Max\\'s']"`)
   })
@@ -77,5 +79,11 @@ describe("the Vue framework on a component page", () => {
     // Every component has a Vue folder, so a spec under a name with none stands in for one without.
     const without = { ...SPECS.button, name: "no-vue-folder" }
     expect(frameworksFor(without)).not.toContain("vue")
+  })
+
+  test("installCommand points newer Vue components at /r/vue/<name>.json", () => {
+    expect(installCommand("button", "vue")).toBe("npx werewolf-ui add button")
+    expect(installCommand("future-widget", "react")).toBe("npx werewolf-ui add https://www.werewolf-ui.dev/r/future-widget.json")
+    expect(installCommand("future-widget", "vue")).toBe("npx werewolf-ui add https://www.werewolf-ui.dev/r/vue/future-widget.json")
   })
 })

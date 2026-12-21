@@ -57,14 +57,14 @@ function label(): unknown {
 }
 
 function icon() {
-  const leading = slots["leading-icon"]?.()
-  const on = slots["leading-icon-on"]?.()
-  if (leading?.length && on?.length)
+  const leading = slotNodes(slots["leading-icon"]?.())
+  const on = slotNodes(slots["leading-icon-on"]?.())
+  if (leading.length && on.length)
     return h("span", { "data-slot": "sidebar-item-icons", "aria-hidden": "true", class: crossFadeIconsClassName }, [
       h("span", { class: cn("inline-flex", active.value && "opacity-0") }, leading),
       h("span", { class: cn("inline-flex", !active.value && "opacity-0") }, on),
     ])
-  const chosen = (active.value && on?.length ? on : leading) ?? []
+  const chosen = active.value && on.length ? on : leading
   return chosen.length ? chosen : null
 }
 

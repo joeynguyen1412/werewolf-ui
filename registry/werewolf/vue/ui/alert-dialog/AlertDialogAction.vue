@@ -9,6 +9,8 @@ const { variant = "destructive", ...rest } = defineProps<ButtonProps>()
 
 <template>
   <AlertDialogAction as-child>
-    <Button data-slot="alert-dialog-action" v-bind="rest" :variant="variant"><slot /></Button>
+    <Button data-slot="alert-dialog-action" v-bind="rest" :variant="variant">
+      <template v-for="(_, name) in $slots" #[name]="scope"><slot :name="name" v-bind="scope ?? {}" /></template>
+    </Button>
   </AlertDialogAction>
 </template>

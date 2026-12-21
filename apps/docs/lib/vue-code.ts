@@ -38,9 +38,9 @@ export function hasVue(spec: ComponentSpec): boolean {
 
 /**
  * readOnly is a prop of many Vue components (Rating, Counter, Checklist) and the HTML attribute of a native field, which
- * the Vue Input takes under its HTML name.
+ * Input and Textarea take under its HTML name.
  */
-const HTML_READONLY = new Set(["Input", ...INTRINSIC])
+const HTML_READONLY = new Set(["Input", "Textarea", ...INTRINSIC])
 
 const kebab = (name: string) => (/^(?:aria|data)-/.test(name) ? name : name.replace(/[A-Z]/g, (char) => `-${char.toLowerCase()}`))
 const quoteAttr = (value: string) => value.replace(/&/g, "&amp;").replace(/"/g, "&quot;")

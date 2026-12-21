@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from "vue"
+import { computed, getCurrentInstance, nextTick, ref, useAttrs, watch } from "vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import {
@@ -16,30 +16,39 @@ import {
 
 // name, id, aria-label and the other input attributes go on the one real input, not the field around it.
 defineOptions({ inheritAttrs: false })
+const attrs = useAttrs()
 
 const {
   size = "lg",
   variant = "joined",
   length: lengthProp,
   pattern = "numeric",
+  value: valueProp,
   defaultValue,
   invalid = false,
   autocomplete = "one-time-code",
   disabled = false,
   class: className,
 } = defineProps<OtpInputProps>()
-const emit = defineEmits<{ complete: [value: string] }>()
-/** The code, with v-model:value. */
-const model = defineModel<string | undefined>("value", { default: undefined })
+const emit = defineEmits<{ "update:value": [value: string]; complete: [value: string] }>()
+const instance = getCurrentInstance()
+const isControlled = () => {
+  const raw = instance?.vnode.props
+  return raw != null && "value" in raw
+}
 
 const length = computed(() => lengthProp ?? (variant === "split" ? 8 : 6))
 const inner = ref(filterValue(defaultValue ?? "", pattern, length.value))
-const value = computed(() => filterValue(model.value ?? inner.value, pattern, length.value))
+const value = computed(() => filterValue((isControlled() ? valueProp : inner.value) ?? "", pattern, length.value))
 const focused = ref(false)
+const isInvalid = computed(() => invalid || attrs["aria-invalid"] === true || attrs["aria-invalid"] === "true")
 
-// complete fires only on the move from a partial to a full code, so a controlled update never fires it again.
-watch(value, (next, previous) => {
-  if (next.length === length.value && previous.length !== length.value) emit("complete", next)
+// complete fires only on the move from a partial to a full code, so a controlled update or a reduced length never fires it again.
+let wasComplete = value.value.length === length.value
+watch([value, length], ([next, nextLength]) => {
+  const nowComplete = next.length === nextLength
+  if (nowComplete && !wasComplete) emit("complete", next)
+  wasComplete = nowComplete
 })
 
 // The caret sits in the next empty slot; the ring follows it, and stays on the last slot once the code is full.
@@ -56,8 +65,14 @@ function onInput(event: Event) {
   const target = event.target as HTMLInputElement
   const next = filterValue(target.value, pattern, length.value)
   if (next !== value.value) {
-    inner.value = next
-    model.value = next
+    const controlled = isControlled()
+    if (!controlled) inner.value = next
+    emit("update:value", next)
+    if (controlled) {
+      void nextTick(() => {
+        if (target.value !== value.value) target.value = value.value
+      })
+    }
   } else if (target.value !== value.value) {
     // A rejected character left the value unchanged: reset the raw text so it cannot accumulate.
     target.value = value.value
@@ -81,7 +96,7 @@ function onFocus(event: FocusEvent) {
           :key="index"
           data-slot="otp-input-slot"
           :data-active="index === activeIndex || undefined"
-          :class="cn(otpSlotVariants({ size }), invalid && 'border-border-danger', disabled && 'border-dashed border-border-strong bg-transparent text-text-disabled')"
+          :class="cn(otpSlotVariants({ size }), isInvalid && 'border-border-danger', disabled && 'border-dashed border-border-strong bg-transparent text-text-disabled')"
         >
           <span v-if="value[index]" :class="cn(otpSlotCharClassName, disabled && 'text-text-disabled')">{{ value[index] }}</span>
           <span v-else-if="index === caretIndex" :class="otpSlotCaretClassName" />
@@ -96,7 +111,7 @@ function onFocus(event: FocusEvent) {
       :inputmode="pattern === 'numeric' ? 'numeric' : 'text'"
       :autocomplete="autocomplete"
       :maxlength="length"
-      :aria-invalid="invalid || undefined"
+      :aria-invalid="isInvalid || undefined"
       :class="otpInputInputClassName"
       @input="onInput"
       @focus="onFocus"
