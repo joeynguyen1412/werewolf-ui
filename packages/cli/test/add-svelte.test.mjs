@@ -107,5 +107,5 @@ test('add brings the Svelte helpers and the parts a component imports', async t 
 
 test('a component with no Svelte version yet says so', async t => {
   const { project } = await initialized(t, 'svelte');
-  await assert.rejects(planAdd({ project, core, names: ['calendar'] }), { code: 'WW_COMPONENT', message: 'calendar has no Svelte version yet.' });
+  await assert.rejects(planAdd({ project, core, names: ['chart'] }), { code: 'WW_COMPONENT', message: 'chart has no Svelte version yet.' });
 });
