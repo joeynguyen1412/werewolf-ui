@@ -62,8 +62,6 @@ type Size = { width: number; height: number };
 
 const OPEN_DELAY = 60;
 const CLOSE_DELAY = 160;
-/** Lines of one detail pane (group names count), three columns of at most ten. Past it the "all" link takes over. */
-const PANE_LINES = 30;
 
 const itemClassName = [
   "relative inline-flex h-element-md items-center gap-xs rounded-element px-md font-sans text-sm font-medium text-text-secondary",
@@ -163,14 +161,11 @@ function NavLink({ zone, href, children, ...props }: NavLinkProps) {
   );
 }
 
-/** The lines of one pane, cut at PANE_LINES. A group name never ends a column alone, so it goes with its first item. */
 function paneLines(groups: RailGroup[]) {
   const lines: ({ kind: "label"; text: string } | { kind: "item"; title: string; href: string })[] = [];
   for (const group of groups) {
-    if (lines.length + (group.label ? 2 : 1) > PANE_LINES) break;
     if (group.label) lines.push({ kind: "label", text: group.label });
     for (const item of group.items) {
-      if (lines.length >= PANE_LINES) break;
       lines.push({ kind: "item", ...item });
     }
   }
@@ -202,6 +197,10 @@ function RailPanel({
   const rail = React.useRef<HTMLUListElement>(null);
   const { box, slide } = useIndicatorBox(rail, { selected: "a[data-active]", items: "a" });
   const detail = React.useRef<HTMLDivElement>(null);
+  const list = React.useRef<HTMLDivElement>(null);
+  React.useLayoutEffect(() => {
+    if (open && list.current) list.current.scrollTop = 0;
+  }, [open, active]);
   // Reset while rendering, not in an effect, so no frame shows the old folder when the panel opens again.
   const [wasOpen, setWasOpen] = React.useState(open);
   if (wasOpen !== open) {
@@ -228,7 +227,7 @@ function RailPanel({
 
   return (
     <div className={cn("flex w-[52rem] flex-col gap-xs", submenuWidthClassName)}>
-      <div className="flex min-h-72">
+      <div className={cn("flex", zone ? "h-[min(var(--size-panel-md),calc(100dvh-var(--site-header-height,3.5rem)-var(--spacing-safe-bottom)-var(--spacing-4xl)))]" : "min-h-72")}>
         <ul
           ref={rail}
           data-slot="mega-nav-rail"
@@ -252,7 +251,8 @@ function RailPanel({
                 data-active={active === index ? "" : undefined}
                 className={railClassName}
                 onPointerEnter={(event) => {
-                  if (event.pointerType !== "mouse") return;
+                  if (event.pointerType !== "mouse" || active === index) return;
+                  if (detail.current?.contains(document.activeElement)) event.currentTarget.focus({ preventScroll: true });
                   setActive(index);
                   setKeyed(false);
                 }}
@@ -283,7 +283,7 @@ function RailPanel({
           {rows.map((row, index) => {
             const lines = paneLines(row.groups);
             return (
-              <div key={row.id} data-pane={row.id} hidden={active !== index} className={paneClassName}>
+              <div key={row.id} data-pane={row.id} hidden={active !== index} className={cn(paneClassName, zone && "h-full")}>
                 <div className="flex min-h-element-md items-center justify-between gap-md px-sm">
                   <p className="text-sm font-medium text-text-primary">{row.label}</p>
                   {row.all && (
@@ -298,27 +298,32 @@ function RailPanel({
                     </NavLink>
                   )}
                 </div>
-                <ul className="columns-3 gap-x-sm">
-                  {lines.map((line) =>
-                    line.kind === "label" ? (
-                      <li key={`label-${line.text}`} className="break-after-avoid px-sm pt-sm pb-2xs text-xs font-medium text-text-tertiary first:pt-0">
-                        {line.text}
-                      </li>
-                    ) : (
-                      <li key={line.href} className="break-inside-avoid">
-                        <NavLink
-                          zone={zone}
-                          href={line.href}
-                          onClick={onNavigate}
-                          aria-current={pathname === line.href ? "page" : undefined}
-                          className={cn(panelLinkClassName, "min-h-element-sm")}
-                        >
-                          {line.title}
-                        </NavLink>
-                      </li>
-                    ),
-                  )}
-                </ul>
+                <div
+                  ref={active === index ? list : null}
+                  className={zone ? "-mx-xs overflow-y-auto overscroll-contain px-xs py-xs" : undefined}
+                >
+                  <ul className="columns-3 gap-x-sm">
+                    {lines.map((line) =>
+                      line.kind === "label" ? (
+                        <li key={`label-${line.text}`} className="break-after-avoid px-sm pt-sm pb-2xs text-xs font-medium text-text-tertiary first:pt-0">
+                          {line.text}
+                        </li>
+                      ) : (
+                        <li key={line.href} className="break-inside-avoid">
+                          <NavLink
+                            zone={zone}
+                            href={line.href}
+                            onClick={onNavigate}
+                            aria-current={pathname === line.href ? "page" : undefined}
+                            className={cn(panelLinkClassName, "min-h-element-sm")}
+                          >
+                            {line.title}
+                          </NavLink>
+                        </li>
+                      ),
+                    )}
+                  </ul>
+                </div>
               </div>
             );
           })}

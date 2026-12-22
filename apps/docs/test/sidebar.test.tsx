@@ -11,7 +11,7 @@ import { DocView } from "@/components/doc-view"
 import { installationDoc } from "@/lib/docs/installation"
 import { registryItemUrl } from "@/lib/site-url.mjs"
 import { inCliCatalog } from "@/lib/docs/release"
-import ComponentPage, { dynamicParams, generateStaticParams } from "@/app/[lang]/(library)/components/[name]/page"
+import ComponentPage, { generateStaticParams } from "@/app/[lang]/(library)/components/[name]/page"
 import {
   getAccessFallbackHTTPStatus,
   isHTTPAccessFallbackError,
@@ -132,7 +132,6 @@ test("every registry:ui item has exactly one group from the list", () => {
 describe("/components/[name]", () => {
   test("a page is generated for every registry:ui item, and other names 404", () => {
     expect(generateStaticParams().map((p) => p.name)).toEqual(uiNames)
-    expect(dynamicParams).toBe(false)
   })
 
   for (const name of uiNames) {

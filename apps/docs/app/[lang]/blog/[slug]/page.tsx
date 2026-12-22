@@ -10,8 +10,6 @@ import { absoluteUrl, breadcrumbList } from "@/lib/json-ld"
 import { pageMetadata } from "@/lib/seo"
 import { SITE_URL } from "@/lib/site-url.mjs"
 
-// Only published posts are built. A draft has no page in a build (dynamicParams is false), only in `npm run dev`.
-export const dynamicParams = false
 export const generateStaticParams = () => blogSlugs().map((slug) => ({ slug }))
 
 type Props = { params: Promise<{ lang: string; slug: string }> }
