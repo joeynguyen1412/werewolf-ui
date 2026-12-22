@@ -2750,6 +2750,108 @@
       ]
     },
     {
+      "name": "sidebar",
+      "type": "registry:ui",
+      "title": "Sidebar",
+      "description": "App shell navigation: SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarFooter, SidebarSection, SidebarItem, SidebarTrigger, SidebarInset. Collapses to an icon rail with Tooltips, or to a Sheet below the md breakpoint. Optional panel variant with SidebarBrand and SidebarGroup for an internal header toggle and nested destinations. Panel icon rails show nested destinations in a side flyout on hover. Variants: default, panel. Sides: left, right. collapsible: icon, offcanvas, none.",
+      "categories": [
+        "Navigation"
+      ],
+      "dependencies": [
+        "@tabler/icons-svelte-runes@^3.61.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/button",
+        "@werewolf/sheet",
+        "@werewolf/tooltip",
+        "@werewolf/indicator",
+        "@werewolf/separator",
+        "@werewolf/presence",
+        "@werewolf/props",
+        "@werewolf/popover",
+        "@werewolf/badge"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/ui/sidebar/Sidebar.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/sidebar/Sidebar.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/sidebar/SidebarBrand.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/sidebar/SidebarBrand.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/sidebar/SidebarContent.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/sidebar/SidebarContent.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/sidebar/SidebarFooter.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/sidebar/SidebarFooter.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/sidebar/SidebarGroup.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/sidebar/SidebarGroup.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/sidebar/SidebarGroupFlyout.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/sidebar/SidebarGroupFlyout.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/sidebar/SidebarHeader.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/sidebar/SidebarHeader.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/sidebar/SidebarInset.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/sidebar/SidebarInset.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/sidebar/SidebarItem.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/sidebar/SidebarItem.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/sidebar/SidebarProvider.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/sidebar/SidebarProvider.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/sidebar/SidebarScope.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/sidebar/SidebarScope.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/sidebar/SidebarSection.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/sidebar/SidebarSection.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/sidebar/SidebarTrigger.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/sidebar/SidebarTrigger.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/sidebar/index.ts",
+          "type": "registry:ui",
+          "target": "components/ui/sidebar/index.ts"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/sidebar/state.svelte.ts",
+          "type": "registry:ui",
+          "target": "components/ui/sidebar/state.svelte.ts"
+        }
+      ]
+    },
+    {
       "name": "skeleton",
       "type": "registry:ui",
       "title": "Skeleton",
