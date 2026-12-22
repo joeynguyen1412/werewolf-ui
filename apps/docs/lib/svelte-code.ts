@@ -154,7 +154,7 @@ export const SVELTE_CHILD_PARTS = new Set([
   "Tooltip",
 ])
 
-// React parts that merge their props into their one child (Radix Slot): asChild, and FieldControl and Tooltip always.
+// React parts that merge their props into their one child: asChild, and FieldControl and Tooltip always.
 // Svelte hands the props to a `child` snippet, which spreads them on its own element. A part with no `child` draws its
 // own element from its props (BottomNavItem's link from href), so the child React wraps is left out.
 const slotsChild = (node: JsxElement) => SVELTE_CHILD_PARTS.has(node.name) && (node.props.asChild === true || node.name === "FieldControl" || node.name === "Tooltip") && node.children.length === 1 && node.children[0].type === "element"
