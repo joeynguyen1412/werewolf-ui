@@ -20,6 +20,9 @@
     "AlertDialogTitle",
     "AlertDialogTrigger"
   ],
+  "attachment-preview": [
+    "AttachmentPreview"
+  ],
   "avatar": [
     "Avatar"
   ],
@@ -28,6 +31,10 @@
   ],
   "badge": [
     "Badge"
+  ],
+  "bottom-nav": [
+    "BottomNav",
+    "BottomNavItem"
   ],
   "breadcrumb": [
     "Breadcrumb",
@@ -59,6 +66,9 @@
   "checkbox": [
     "Checkbox"
   ],
+  "checklist": [
+    "Checklist"
+  ],
   "citation": [
     "Citation"
   ],
@@ -67,8 +77,15 @@
     "CollapsibleContent",
     "CollapsibleTrigger"
   ],
+  "conversation-list": [
+    "ConversationList",
+    "ConversationListItem"
+  ],
   "copy-button": [
     "CopyButton"
+  ],
+  "counter": [
+    "Counter"
   ],
   "data-trend": [
     "DataTrend"
@@ -122,9 +139,15 @@
   "link": [
     "Link"
   ],
+  "logo": [
+    "Logo"
+  ],
   "metadata": [
     "Metadata",
     "MetadataItem"
+  ],
+  "otp-input": [
+    "OtpInput"
   ],
   "pagination": [
     "Pagination",
@@ -149,6 +172,10 @@
   "radio-group": [
     "RadioGroup",
     "RadioGroupItem"
+  ],
+  "rating": [
+    "Rating",
+    "RatingStar"
   ],
   "scroll-area": [
     "ScrollArea"
@@ -200,6 +227,14 @@
   "textarea": [
     "Textarea"
   ],
+  "time-picker": [
+    "TimePicker",
+    "TimePickerColumn"
+  ],
+  "timeline": [
+    "Timeline",
+    "TimelineItem"
+  ],
   "toggle": [
     "Toggle"
   ],
@@ -209,6 +244,12 @@
   ],
   "token": [
     "Token"
+  ],
+  "tokenizer": [
+    "Tokenizer"
+  ],
+  "tool-call": [
+    "ToolCall"
   ],
   "toolbar": [
     "Toolbar",

@@ -319,6 +319,8 @@ export function svelteCandidates(source: string): string[] {
       .replace(/^\s*import .*$/gm, "")
       .replace(/\bstyle="[^"]*"/g, "")
       .replace(/\bstyle:[\w-]+=\{(?:[^{}]|\{[^{}]*\})*\}/g, "")
+      // An inline style built in script for an icon component, which takes no style directive: `color: ${c}; fill: ...`.
+      .replace(/`(?:\s*[a-z-]+:\s*[^;`]*;?)+`/g, "``")
       // A CSS value given to a style directive, and a prop read by its attribute name (rest["aria-labelledby"]).
       .replace(/"var\([^"]*\)"/g, "")
       .replace(/\[\s*"[^"]*"\s*\]/g, "")
@@ -343,7 +345,7 @@ function svelteFolderCandidates(dir: string): string[] {
 }
 
 test("the Svelte reader finds static classes and the strings in class expressions, not styles or ids", () => {
-  const source = `<script lang="ts">\n  import { x } from "bits-ui"\n  const uid = $props.id()\n  const labelId = \`\${uid}-label\`\n</script>\n\n<!-- a comment -->\n<div data-slot="x" id={labelId} class="flex gap-sm" style="pointer-events:none" style:width={w} class={cn("p-md", open && "opacity-0", className)}></div>`
+  const source = `<script lang="ts">\n  import { x } from "bits-ui"\n  const uid = $props.id()\n  const labelId = \`\${uid}-label\`\n</script>\n\n<!-- a comment -->\n<div data-slot="x" id={labelId} class="flex gap-sm" style="pointer-events:none" style:width={w} class={cn("p-md", open && "opacity-0", className)}></div>\n<script>const glyph = \`color: \${c}; fill: url(#\${id})\`</script>`
   expect(svelteCandidates(source).sort()).toEqual(["gap-sm", "opacity-0", "p-md"])
 })
 
