@@ -7,10 +7,11 @@
   import { omitProps } from "@/registry/werewolf/svelte/lib/props"
   import { dialogCloseClassName, dialogContentVariants, dialogModalKey, dialogOverlayClassName, type DialogContentProps } from "."
 
-  let { size = "md", showCloseButton = true, overlayClass, dismissible = true, closeLabel = "Close", class: className, children, ...rest }: DialogContentProps = $props()
+  let { size = "md", showCloseButton = true, overlayClass, dismissible = true, closeLabel = "Close", class: className, onInteractOutside: interactOutside, children, ...rest }: DialogContentProps = $props()
   const modal = getContext<(() => boolean) | undefined>(dialogModalKey) ?? (() => true)
 
   function onInteractOutside(event: PointerEvent) {
+    interactOutside?.(event)
     if (!dismissible) event.preventDefault()
   }
 </script>

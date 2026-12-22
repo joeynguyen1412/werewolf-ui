@@ -7,4 +7,4 @@
   let { value = $bindable(), children, ...rest }: DropdownMenuRadioGroupProps = $props()
 </script>
 
-<MenuPrimitive.RadioGroup {...rest} bind:value data-slot="dropdown-menu-radio-group">{@render children?.()}</MenuPrimitive.RadioGroup>
+<MenuPrimitive.RadioGroup data-slot="dropdown-menu-radio-group" {...rest} bind:value>{@render children?.()}</MenuPrimitive.RadioGroup>

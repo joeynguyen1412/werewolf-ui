@@ -16,7 +16,7 @@
   }
 </script>
 
-<MenuPrimitive.RadioItem {...rest} data-slot="dropdown-menu-radio-item" onSelect={select} closeOnSelect={closeOnSelect && !keepOpen} {value} {disabled} {textValue} data-text-value={textValue} class={cn(dropdownMenuItemClassName, dropdownMenuInsetClassName, className)}>
+<MenuPrimitive.RadioItem data-slot="dropdown-menu-radio-item" {...rest} onSelect={select} closeOnSelect={closeOnSelect && !keepOpen} {value} {disabled} {textValue} data-text-value={textValue} class={cn(dropdownMenuItemClassName, dropdownMenuInsetClassName, className)}>
   {#snippet children({ checked })}
     <span class={dropdownMenuIndicatorClassName}>{#if checked}<span class={dropdownMenuRadioDotClassName}></span>{/if}</span>
     {@render content?.()}

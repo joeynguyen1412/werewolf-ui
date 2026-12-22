@@ -5,4 +5,4 @@
   let { size = "md", class: className, children, ...rest }: KbdProps = $props()
 </script>
 
-<kbd {...rest} data-slot="kbd" data-size={size} class={cn(kbdVariants({ size }), className)}>{@render children?.()}</kbd>
+<kbd data-slot="kbd" data-size={size} {...rest} class={cn(kbdVariants({ size }), className)}>{@render children?.()}</kbd>
