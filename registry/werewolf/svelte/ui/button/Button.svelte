@@ -1,11 +1,13 @@
 <script lang="ts">
+  import { getContext } from "svelte"
+
   import { cn } from "@/registry/werewolf/lib/utils"
   import ButtonSpinner from "./ButtonSpinner.svelte"
-  import { LABEL_GAP, SPINNER_BOX, SPINNER_SIZE, buttonVariants, type ButtonProps } from "."
+  import { LABEL_GAP, SPINNER_BOX, SPINNER_SIZE, buttonGroupKey, buttonVariants, type ButtonGroupContext, type ButtonProps } from "."
 
   let {
-    variant = "solid",
-    size = "md",
+    variant: variantProp,
+    size: sizeProp,
     iconOnly = false,
     shape: shapeProp = "default",
     fullWidth = false,
@@ -21,6 +23,9 @@
     ...rest
   }: ButtonProps = $props()
 
+  const group = getContext<ButtonGroupContext | undefined>(buttonGroupKey)
+  const variant = $derived(variantProp ?? group?.variant ?? "solid")
+  const size = $derived(sizeProp ?? group?.size ?? "md")
   const loading = $derived(loadingProp && !child)
   // A labelled Button keeps its radius-element corner: circle needs iconOnly.
   const shape = $derived(iconOnly ? shapeProp : "default")

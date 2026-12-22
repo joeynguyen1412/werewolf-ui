@@ -99,6 +99,10 @@ export const SPINNER_SIZE = { sm: 16, md: 16, lg: 16, xl: 20 } as const
 export const LABEL_GAP = { sm: "gap-xs", md: "gap-sm", lg: "gap-sm", xl: "gap-sm" } as const
 export const SPINNER_BOX = { sm: "size-icon-md", md: "size-icon-md", lg: "size-icon-md", xl: "size-icon-lg" } as const
 
+// Inside a ButtonGroup, the group's size and variant are the defaults of the Buttons in it.
+export const buttonGroupKey = Symbol("werewolf-button-group")
+export type ButtonGroupContext = { readonly size: ButtonSize; readonly variant: ButtonVariant }
+
 export type ButtonVariant = NonNullable<VariantProps<typeof buttonVariants>["variant"]>
 export type ButtonSize = NonNullable<VariantProps<typeof buttonVariants>["size"]>
 
