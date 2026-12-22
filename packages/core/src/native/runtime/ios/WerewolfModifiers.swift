@@ -544,12 +544,25 @@ public struct WerewolfCluster<TileContent: View, MoreContent: View>: View {
 }
 
 extension View {
-    public func werewolfSeatBackground<S: Shape>(_ shape: S, color: Color?, seated: Bool, theme: WerewolfTokens) -> some View {
+    /// The fill of surface-seat with its light hairline, or of surface-picked, which has none. A Button in an attached
+    /// group passes hairline: false, since the group draws one around all of them.
+    public func werewolfSeatBackground<S: Shape>(_ shape: S, color: Color?, seated: Bool, theme: WerewolfTokens, hairline: Bool = true, picked: Bool = false) -> some View {
         background {
             if seated, let color {
-                shape.fill(LinearGradient(colors: [color, theme.colorBackgroundSeatBottom], startPoint: .top, endPoint: .bottom))
+                shape.fill(LinearGradient(colors: [color, picked ? theme.colorBackgroundPickedBottom : theme.colorBackgroundSeatBottom], startPoint: .top, endPoint: .bottom))
             } else {
                 shape.fill(color ?? .clear)
+            }
+        }
+        .werewolfSeatHairline(shape, active: seated && hairline && !picked, theme: theme)
+    }
+
+    /// The seat shadow's hairline layer (no blur, 1pt spread, light only). SwiftUI's shadow has no spread, so this is a
+    /// stroke behind the opaque fill: only its outer half shows.
+    public func werewolfSeatHairline<S: Shape>(_ shape: S, active: Bool, theme: WerewolfTokens) -> some View {
+        background {
+            if active, let ring = theme.shadowSeat.first(where: { !$0.inset && $0.blur == 0 && $0.spread > 0 }) {
+                shape.stroke(ring.color, lineWidth: ring.spread * 2)
             }
         }
     }

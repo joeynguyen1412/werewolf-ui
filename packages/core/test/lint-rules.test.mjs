@@ -415,7 +415,7 @@ test('v2 rules warn on v1 surface, shadow+border and hand-rolled glass patterns 
     jsx('material-thick ring-1 ring-border shadow-high'),
     'export const App = () => <header className="sticky top-0 material-thin" />;',
     jsx('material-chrome shadow-med'),
-    'export const App = () => <div className="rounded-shell surface-panel p-sm"><div className="rounded-page surface-seat p-md" /></div>;',
+    'export const App = () => <div className="rounded-shell surface-panel p-sm"><div className="rounded-page surface-picked p-md" /></div>;',
     jsx('rounded-[max(calc(var(--radius-shell)-var(--spacing-xs)),0px)] border border-border bg-background-sunken'),
     jsx('rounded-[calc(var(--radius-element)-var(--spacing-2xs)-var(--border-width))] surface-seat'),
   ];

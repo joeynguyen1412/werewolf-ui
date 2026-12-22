@@ -71,7 +71,7 @@ export function resolveSpec(spec, { bindingProperties, tokens }) {
             if (entry.property === 'border-color') disabledExplicitBorder.add(entry.part);
           }
           if (layerIsSelected) {
-            if (entry.property === 'background-color' && entry.token === 'color-background-seat-top') selectedSeatParts.add(entry.part);
+            if (entry.property === 'background-color' && ['color-background-seat-top', 'color-background-picked-top'].includes(entry.token)) selectedSeatParts.add(entry.part);
             if (entry.property === 'border-color') selectedExplicitBorder.add(entry.part);
           }
         }

@@ -58,7 +58,7 @@ const buttonGroupVariants = cva(
 // The shadow an attached group draws for the variant whose Buttons have one: the same step the Button uses.
 const GROUP_SHADOW: Partial<Record<NonNullable<ButtonProps["variant"]>, string>> = {
   solid: "shadow-low",
-  secondary: "shadow-low",
+  secondary: "shadow-seat",
   glossy: "shadow-med",
   "destructive-glossy": "shadow-med",
 }

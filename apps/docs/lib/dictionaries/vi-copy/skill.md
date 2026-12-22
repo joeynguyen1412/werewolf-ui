@@ -214,7 +214,8 @@ Các biến thể Button glossy (`glossy`, `destructive-glossy`) tự vẽ lớp
 Các bề mặt và control xúc giác được tạo từ public token:
 
 - `surface-panel` (`color-background-surface` + `shadow-panel`): bề mặt khối obsidian lì (tối) hoặc gốm đá lì (sáng) cho Card, List gom nhóm và RadioGroup dạng card. Card trên trang là bề mặt này, không viền: chiều sâu đến từ bề mặt, không đến từ một cạnh.
-- `surface-seat` (`color-background-seat-top` -> `color-background-seat-bottom` + `shadow-seat`): mặt ngồi nâng đồng tâm cho mục đang chọn của segmented Tabs, card RadioGroup được chọn, dòng List đang chọn hoặc phím Kbd. Các dòng chưa chọn không có viền bên trong khung `rounded-shell` để chỉ mục đang chọn có chiều sâu.
+- `surface-seat` (`color-background-seat-top` -> `color-background-seat-bottom` + `shadow-seat`): một phím nổi: Button `secondary`, mục đang chọn của segmented Tabs, Toggle đang bật. Gần trắng với một viền mảnh ở light, gradient có ánh sáng ở dark.
+- `surface-picked` (`color-background-picked-top` -> `color-background-picked-bottom` + `shadow-picked`): dòng được chọn trong một panel, như card RadioGroup hay dòng List đang chọn. Xám phẳng ở light, vì seat trắng sẽ biến mất trên panel trắng; ở dark là cùng gradient với `surface-seat`. Các dòng chưa chọn không có viền bên trong khung `rounded-shell`.
 - Field (Input, Textarea, Select, OTP và các picker) nằm trên `bg-background-well` với `border-border-strong`, nên đọc rõ trên trang, trong Card và trong Dialog. Focus là `border-focus-ring` cùng `ring-4 ring-border` và `glow-accent`. Không bao giờ `ring-accent` trên field; một ring nói "đã chọn" không phải ring focus (luật 24).
 - Rãnh (Switch, Slider, Progress, segmented Tabs) là `bg-background-track shadow-inset`: một rãnh lõm, trong mờ. Chỉ phần đang hoạt động (Switch bật, dải Slider, thanh Progress) là `surface-heat-track`. Không bao giờ đặt `shadow-inset` trên card, field hay lớp nổi.
 - Checkbox là ô 20px trong khung 24px và Radio là vòng 24px với chấm 10px, nên hai thứ thẳng hàng trong một dòng. Dùng component; đừng vẽ lại.
@@ -540,7 +541,7 @@ Logo của một sản phẩm là logo thật của nó. Với sản phẩm khá
 
 Checked by: lint WW_SURFACE, judgment
 
-Một viền accent hay quầng sáng quanh card nổi bật trông như trạng thái focus hoặc đang chọn mà không ai bấm. Viền ring chỉ có nghĩa là focus bàn phím (`focus-visible:focus-ring`; trên field là `ring-4 ring-border` cùng `glow-accent`) hoặc một mẫu màu được chọn (`ring-accent`, chỉ ColorPicker), không gì khác. Card hay hàng được chọn nổi lên thành `surface-seat` và không có ring. `glow-accent` thuộc về phần đang sáng của một control (Switch bật, dải Slider, chấm Radio), không bao giờ thuộc về card. Làm nổi thứ quan trọng theo cách hệ thống đã có: vị trí (đầu tiên, to nhất), bề mặt riêng (`bg-background-raised` cạnh các khối sunken), một `Badge`, hoặc Button chính bên trong.
+Một viền accent hay quầng sáng quanh card nổi bật trông như trạng thái focus hoặc đang chọn mà không ai bấm. Viền ring chỉ có nghĩa là focus bàn phím (`focus-visible:focus-ring`; trên field là `ring-4 ring-border` cùng `glow-accent`) hoặc một mẫu màu được chọn (`ring-accent`, chỉ ColorPicker), không gì khác. Card hay hàng được chọn có nền `surface-picked` và không có ring. `glow-accent` thuộc về phần đang sáng của một control (Switch bật, dải Slider, chấm Radio), không bao giờ thuộc về card. Làm nổi thứ quan trọng theo cách hệ thống đã có: vị trí (đầu tiên, to nhất), bề mặt riêng (`bg-background-raised` cạnh các khối sunken), một `Badge`, hoặc Button chính bên trong.
 
 ```tsx
 // Do
@@ -756,7 +757,7 @@ control.scaleEffect(pressed ? theme.scalePressed : 1)
 - Mọi giá trị là một class token; không hex, không px ngoài các giá trị arbitrary mà các luật trên chỉ.
 - Không `font-bold`, không tự thêm `tracking-*` (chỉ `tracking-display` cùng `text-display`), không tiêu đề Title Case.
 - Không đặt `border` cùng một `shadow-*` trên cùng một lớp nổi: nó dùng `ring-1 ring-border`. Card trên trang là `surface-panel` không viền, không tự thêm border, ring hay class shadow (luật 9).
-- Field nằm trên `bg-background-well` với `border-border-strong` và focus bằng `border-focus-ring`, `ring-4 ring-border` và `glow-accent`, không bao giờ `ring-accent`. Rãnh là `bg-background-track shadow-inset` với `surface-heat-track` cho phần đang hoạt động. Card hay hàng được chọn là `surface-seat` (luật 9).
+- Field nằm trên `bg-background-well` với `border-border-strong` và focus bằng `border-focus-ring`, `ring-4 ring-border` và `glow-accent`, không bao giờ `ring-accent`. Rãnh là `bg-background-track shadow-inset` với `surface-heat-track` cho phần đang hoạt động. Card hay hàng được chọn là `surface-picked` (luật 9).
 - Tối đa một Button glossy mỗi view, và không bao giờ cạnh một Button solid: `glossy` thay `solid`, không thêm một mức.
 - Khoảng cách trong nhỏ hơn khoảng cách ngoài.
 - Bán kính lồng nhau theo luật 10: Dialog, Sheet và RadioGroup gom nhóm là `rounded-shell`, và thứ nằm trong chúng là bán kính shell trừ khoảng hở.

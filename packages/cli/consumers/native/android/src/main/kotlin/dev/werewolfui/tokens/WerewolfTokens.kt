@@ -50,6 +50,8 @@ class WerewolfTokens internal constructor(val isDark: Boolean, radius: WerewolfR
     val colorBackgroundDisabled: Color = if (isDark) WerewolfDark.colorBackgroundDisabled else WerewolfLight.colorBackgroundDisabled
     val colorBackgroundSeatTop: Color = if (isDark) WerewolfDark.colorBackgroundSeatTop else WerewolfLight.colorBackgroundSeatTop
     val colorBackgroundSeatBottom: Color = if (isDark) WerewolfDark.colorBackgroundSeatBottom else WerewolfLight.colorBackgroundSeatBottom
+    val colorBackgroundPickedTop: Color = if (isDark) WerewolfDark.colorBackgroundPickedTop else WerewolfLight.colorBackgroundPickedTop
+    val colorBackgroundPickedBottom: Color = if (isDark) WerewolfDark.colorBackgroundPickedBottom else WerewolfLight.colorBackgroundPickedBottom
     val colorBackgroundWell: Color = if (isDark) WerewolfDark.colorBackgroundWell else WerewolfLight.colorBackgroundWell
     val colorBackgroundTrack: Color = if (isDark) WerewolfDark.colorBackgroundTrack else WerewolfLight.colorBackgroundTrack
     val colorBackgroundKnob: Color = if (isDark) WerewolfDark.colorBackgroundKnob else WerewolfLight.colorBackgroundKnob
@@ -274,7 +276,10 @@ class WerewolfTokens internal constructor(val isDark: Boolean, radius: WerewolfR
         else listOf(WerewolfShadowLayer(Color(0x0A000000), 0.dp, 1.dp, 2.dp, 0.dp, false), WerewolfShadowLayer(Color(0x08000000), 0.dp, 4.dp, 12.dp, -2.dp, false))
     val shadowSeat: List<WerewolfShadowLayer> =
         if (isDark) listOf(WerewolfShadowLayer(Color(0x80000000), 0.dp, 8.dp, 20.dp, -8.dp, false), WerewolfShadowLayer(Color(0x1AFFFFFF), 0.dp, 1.dp, 0.dp, 0.dp, true))
-        else listOf(WerewolfShadowLayer(Color(0x14000000), 0.dp, 1.dp, 3.dp, 0.dp, false), WerewolfShadowLayer(Color(0x0F000000), 0.dp, 2.dp, 6.dp, -1.dp, false), WerewolfShadowLayer(Color(0xCCFFFFFF), 0.dp, 1.dp, 0.dp, 0.dp, true))
+        else listOf(WerewolfShadowLayer(Color(0x14000000), 0.dp, 0.dp, 0.dp, 1.dp, false), WerewolfShadowLayer(Color(0x14000000), 0.dp, 1.dp, 2.dp, 0.dp, false), WerewolfShadowLayer(Color(0x0F000000), 0.dp, 2.dp, 4.dp, -1.dp, false))
+    val shadowPicked: List<WerewolfShadowLayer> =
+        if (isDark) listOf(WerewolfShadowLayer(Color(0x80000000), 0.dp, 8.dp, 20.dp, -8.dp, false), WerewolfShadowLayer(Color(0x1AFFFFFF), 0.dp, 1.dp, 0.dp, 0.dp, true))
+        else listOf(WerewolfShadowLayer(Color(0x00000000), 0.dp, 0.dp, 0.dp, 0.dp, false))
     val shadowGlowAccent: List<WerewolfShadowLayer> =
         if (isDark) listOf(WerewolfShadowLayer(Color(0x47F4F1EC), 0.dp, 0.dp, 7.dp, 0.dp, false), WerewolfShadowLayer(Color(0x21F4F1EC), 0.dp, 0.dp, 14.dp, -2.dp, false))
         else listOf(WerewolfShadowLayer(Color(0x2E111111), 0.dp, 1.dp, 4.dp, 0.dp, false))

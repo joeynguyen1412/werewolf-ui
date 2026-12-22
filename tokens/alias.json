@@ -35,12 +35,22 @@
       "seat-top": {
         "$type": "color",
         "$value": "{_derived.neutral.seat-top}",
-        "$description": "Top stop of the selected row or capsule metallic seat gradient."
+        "$description": "Top stop of surface-seat, the lifted fill of a neutral key (Button secondary) or a selected segment. Only through the surface-seat utility."
       },
       "seat-bottom": {
         "$type": "color",
         "$value": "{_derived.neutral.seat-bottom}",
-        "$description": "Bottom stop of the selected row or capsule metallic seat gradient."
+        "$description": "Bottom stop of surface-seat. Only through the surface-seat utility."
+      },
+      "picked-top": {
+        "$type": "color",
+        "$value": "{_derived.neutral.picked-top}",
+        "$description": "Top stop of surface-picked, the picked row of a panel (List, RadioGroup card): flat gray in light, the seat gradient in dark. Only through the surface-picked utility."
+      },
+      "picked-bottom": {
+        "$type": "color",
+        "$value": "{_derived.neutral.picked-bottom}",
+        "$description": "Bottom stop of surface-picked. Equals the top stop in light. Only through the surface-picked utility."
       },
       "well": {
         "$type": "color",
@@ -1171,7 +1181,12 @@
     "seat": {
       "$type": "shadow",
       "$value": "{_derived.shadow.seat}",
-      "$description": "Elevated specular top rim and deep shadow for selected rows and active capsules."
+      "$description": "Shadow half of surface-seat: a hairline and a short contact shadow in light, a top rim and a seated shadow in dark."
+    },
+    "picked": {
+      "$type": "shadow",
+      "$value": "{_derived.shadow.picked}",
+      "$description": "Shadow half of surface-picked: none in light, the seat's in dark."
     },
     "glow-accent": {
       "$type": "shadow",

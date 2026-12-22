@@ -119,7 +119,7 @@ describe("ButtonGroup markup", () => {
   test("attached: one shadow for the whole group, none on each Button", () => {
     const out = renderToStaticMarkup(<ButtonGroup aria-label="File actions"><Button>Rename</Button><Button>Duplicate</Button></ButtonGroup>)
     const root = classesOf(out, "button-group")
-    expect(root.has("shadow-low")).toBe(true)
+    expect(root.has("shadow-seat")).toBe(true)
     expect(root.has("rounded-element")).toBe(true)
     expect(root.has("[&>[data-slot]]:shadow-none")).toBe(true)
     expect(root.has("[&>[data-slot]]:active:shadow-none")).toBe(true)

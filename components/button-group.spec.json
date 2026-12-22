@@ -107,7 +107,7 @@
         "destructive-glossy"
       ],
       "default": "secondary",
-      "description": "The Button variant for every Button in the group. A Button that sets its own variant keeps it. An attached group draws one shadow for the variant (shadow-low for secondary and solid, shadow-med for the glossy ones) instead of one per Button. Put a ButtonGroupSeparator between attached solid Buttons."
+      "description": "The Button variant for every Button in the group. A Button that sets its own variant keeps it. An attached group draws one shadow for the variant (shadow-seat for secondary, shadow-low for solid, shadow-med for the glossy ones) instead of one per Button. Put a ButtonGroupSeparator between attached solid Buttons."
     },
     "fullWidth": {
       "type": "boolean",
@@ -144,7 +144,7 @@
       "variant": {
         "secondary": {
           "root": {
-            "box-shadow": "shadow-low"
+            "box-shadow": "shadow-seat"
           }
         },
         "solid": {

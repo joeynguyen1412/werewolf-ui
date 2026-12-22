@@ -4,7 +4,7 @@
   "description": "Một lựa chọn trong số vài phương án mà người dùng so sánh cạnh nhau. Mỗi phương án là vòng tròn rỗng 24px, label đứng sau và description tùy chọn nằm dưới label; phương án đã chọn sáng một chấm accent 10px bên trong vòng.",
   "props": {
     "orientation": "Đặt trên RadioGroup. vertical cho phương án có description hoặc label dài; horizontal cho hai hoặc ba phương án ngắn. Phím mũi tên đi theo hướng này.",
-    "variant": "Đặt trên RadioGroup. default là vòng tròn thường kèm label. card gom các lựa chọn thành các hàng trong một panel rounded-shell, cho vài lựa chọn cần một câu giải thích, chẳng hạn các gói. Các hàng không có viền; hàng được chọn nổi lên thành một surface-seat.",
+    "variant": "Đặt trên RadioGroup. default là vòng tròn thường kèm label. card gom các lựa chọn thành các hàng trong một panel rounded-shell, cho vài lựa chọn cần một câu giải thích, chẳng hạn các gói. Các hàng không có viền; hàng được chọn có nền surface-picked.",
     "defaultValue": "Đặt trên RadioGroup. Giá trị được chọn ở lần render đầu, khi bạn không kiểm soát nó. Chọn một mặc định hợp lý khi đã có.",
     "value": "Đặt trên RadioGroup. Giá trị đã chọn, khi bạn kiểm soát nó. Đi cùng onValueChange.",
     "onValueChange": "Đặt trên RadioGroup. Được gọi với value của phương án vừa chọn.",

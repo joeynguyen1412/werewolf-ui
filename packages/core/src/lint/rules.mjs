@@ -466,7 +466,7 @@ function v2Rules(sites, file, utilities, unresolved) {
         diagnostics.push(report(site, file, 'WW_SURFACE', 'bevel-raised is paused in v2. Use surface-seat for a lifted seat or bg-background-raised with shadow-low.', ['surface-seat', 'bg-background-raised'], null, 'warning'));
       }
       if (site.kind === 'class' && isCard && (base === 'ring-accent' || base === 'glow-accent')) {
-        diagnostics.push(report(site, file, 'WW_SURFACE', 'Do not put ring-accent or glow-accent on a Card. Use surface-seat for a picked card, or position, a Badge or the primary Button for a featured one.', ['surface-seat'], null, 'warning'));
+        diagnostics.push(report(site, file, 'WW_SURFACE', 'Do not put ring-accent or glow-accent on a Card. Use surface-picked for a picked card, or position, a Badge or the primary Button for a featured one.', ['surface-picked'], null, 'warning'));
       }
       if (site.kind === 'class' && base === 'ring-accent' && !isCard && (FIELD_ELEMENT.test(element) || variants.some(v => /^focus(?:-visible|-within)?$/.test(v)))) {
         diagnostics.push(report(site, file, 'WW_SURFACE', 'Do not use ring-accent for focus. Use focus-visible:focus-ring, or border-focus-ring with ring-4 ring-border and glow-accent on a field.', ['focus-visible:focus-ring', 'ring-border', 'glow-accent'], null, 'warning'));

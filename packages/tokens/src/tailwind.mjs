@@ -366,14 +366,16 @@ export function tailwindCss({ dark, light, touch = {}, colorMode = 'dark' }) {
   box-shadow: var(--werewolf-focus-gap, 0 0 #0000), var(--tw-inset-shadow, ${NO_SHADOW}), var(--tw-inset-ring-shadow, ${NO_SHADOW}), var(--tw-ring-offset-shadow, ${NO_SHADOW}), var(--tw-ring-shadow, ${NO_SHADOW}), var(--tw-shadow);
 }`);
   }
-  if (names.includes('shadow-seat') && names.includes('color-background-seat-top') && names.includes('color-background-seat-bottom')) {
-    v2Surfaces.push(`@utility surface-seat {
-  --werewolf-surface-gradient: linear-gradient(180deg, var(--color-background-seat-top), var(--color-background-seat-bottom));
+  // surface-seat is a lifted key or segment, surface-picked the picked row of a panel. Same recipe, their own tokens.
+  for (const n of ['seat', 'picked']) {
+    if (!names.includes(`shadow-${n}`) || !names.includes(`color-background-${n}-top`) || !names.includes(`color-background-${n}-bottom`)) continue;
+    v2Surfaces.push(`@utility surface-${n} {
+  --werewolf-surface-gradient: linear-gradient(180deg, var(--color-background-${n}-top), var(--color-background-${n}-bottom));
   background-image: ${overlayLayers};
   background-origin: border-box;
   background-repeat: no-repeat;
   border: var(--border-width) solid transparent;
-  --tw-shadow: var(--werewolf-shadow-seat), var(--werewolf-shadow-edge, var(--werewolf-shadow-seat-edge));
+  --tw-shadow: var(--werewolf-shadow-${n}), var(--werewolf-shadow-edge, var(--werewolf-shadow-${n}-edge));
   box-shadow: var(--werewolf-focus-gap, 0 0 #0000), var(--tw-inset-shadow, ${NO_SHADOW}), var(--tw-inset-ring-shadow, ${NO_SHADOW}), var(--tw-ring-offset-shadow, ${NO_SHADOW}), var(--tw-ring-shadow, ${NO_SHADOW}), var(--tw-shadow);
 }`);
   }

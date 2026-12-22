@@ -490,7 +490,7 @@
       "judge": [
         {
           "rule": 9,
-          "question": "Does the page panel use borderless surface-panel (no border border-border), the field use bg-background-well with border-border-strong (no ring-accent on focus), the selected option use surface-seat, and the usage bar use bg-background-track shadow-inset with surface-heat-track?"
+          "question": "Does the page panel use borderless surface-panel (no border border-border), the field use bg-background-well with border-border-strong (no ring-accent on focus), the selected option use surface-picked, and the usage bar use bg-background-track shadow-inset with surface-heat-track?"
         },
         {
           "rule": 10,
@@ -506,7 +506,7 @@
         },
         {
           "rule": 24,
-          "question": "Is the selected mode lifted with surface-seat rather than an accent ring or glow around a card?"
+          "question": "Is the selected mode filled with surface-picked rather than an accent ring or glow around a card?"
         }
       ]
     },

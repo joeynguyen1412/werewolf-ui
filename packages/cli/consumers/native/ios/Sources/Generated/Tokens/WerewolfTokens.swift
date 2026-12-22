@@ -98,6 +98,8 @@ private final class WerewolfTokensStorage: Sendable {
     let colorBackgroundDisabled: Color
     let colorBackgroundSeatTop: Color
     let colorBackgroundSeatBottom: Color
+    let colorBackgroundPickedTop: Color
+    let colorBackgroundPickedBottom: Color
     let colorBackgroundWell: Color
     let colorBackgroundTrack: Color
     let colorBackgroundKnob: Color
@@ -313,6 +315,7 @@ private final class WerewolfTokensStorage: Sendable {
     let shadowHigh: [WerewolfShadowLayer]
     let shadowPanel: [WerewolfShadowLayer]
     let shadowSeat: [WerewolfShadowLayer]
+    let shadowPicked: [WerewolfShadowLayer]
     let shadowGlowAccent: [WerewolfShadowLayer]
     let shadowInset: [WerewolfShadowLayer]
     let blurSm: CGFloat
@@ -374,6 +377,8 @@ private final class WerewolfTokensStorage: Sendable {
         colorBackgroundDisabled = isDark ? WerewolfDark.colorBackgroundDisabled : WerewolfLight.colorBackgroundDisabled
         colorBackgroundSeatTop = isDark ? WerewolfDark.colorBackgroundSeatTop : WerewolfLight.colorBackgroundSeatTop
         colorBackgroundSeatBottom = isDark ? WerewolfDark.colorBackgroundSeatBottom : WerewolfLight.colorBackgroundSeatBottom
+        colorBackgroundPickedTop = isDark ? WerewolfDark.colorBackgroundPickedTop : WerewolfLight.colorBackgroundPickedTop
+        colorBackgroundPickedBottom = isDark ? WerewolfDark.colorBackgroundPickedBottom : WerewolfLight.colorBackgroundPickedBottom
         colorBackgroundWell = isDark ? WerewolfDark.colorBackgroundWell : WerewolfLight.colorBackgroundWell
         colorBackgroundTrack = isDark ? WerewolfDark.colorBackgroundTrack : WerewolfLight.colorBackgroundTrack
         colorBackgroundKnob = isDark ? WerewolfDark.colorBackgroundKnob : WerewolfLight.colorBackgroundKnob
@@ -588,7 +593,8 @@ private final class WerewolfTokensStorage: Sendable {
         shadowMed = isDark ? [WerewolfShadowLayer(color: Color(.sRGB, red: 0, green: 0, blue: 0, opacity: 0.502), x: 0, y: 4, blur: 16, spread: 0, inset: false), WerewolfShadowLayer(color: Color(.sRGB, red: 1, green: 1, blue: 1, opacity: 0.102), x: 0, y: 1, blur: 0, spread: 0, inset: true)] : [WerewolfShadowLayer(color: Color(.sRGB, red: 0, green: 0, blue: 0, opacity: 0.0588), x: 0, y: 2, blur: 4, spread: 0, inset: false), WerewolfShadowLayer(color: Color(.sRGB, red: 0, green: 0, blue: 0, opacity: 0.102), x: 0, y: 8, blur: 16, spread: 0, inset: false)]
         shadowHigh = isDark ? [WerewolfShadowLayer(color: Color(.sRGB, red: 0, green: 0, blue: 0, opacity: 0.6), x: 0, y: 16, blur: 40, spread: 0, inset: false), WerewolfShadowLayer(color: Color(.sRGB, red: 1, green: 1, blue: 1, opacity: 0.102), x: 0, y: 1, blur: 0, spread: 0, inset: true)] : [WerewolfShadowLayer(color: Color(.sRGB, red: 0, green: 0, blue: 0, opacity: 0.0784), x: 0, y: 4, blur: 8, spread: 0, inset: false), WerewolfShadowLayer(color: Color(.sRGB, red: 0, green: 0, blue: 0, opacity: 0.1608), x: 0, y: 24, blur: 48, spread: 0, inset: false)]
         shadowPanel = isDark ? [WerewolfShadowLayer(color: Color(.sRGB, red: 0, green: 0, blue: 0, opacity: 0.251), x: 0, y: 1, blur: 2, spread: 0, inset: false), WerewolfShadowLayer(color: Color(.sRGB, red: 1, green: 1, blue: 1, opacity: 0.0471), x: 0, y: 1, blur: 0, spread: 0, inset: true)] : [WerewolfShadowLayer(color: Color(.sRGB, red: 0, green: 0, blue: 0, opacity: 0.0392), x: 0, y: 1, blur: 2, spread: 0, inset: false), WerewolfShadowLayer(color: Color(.sRGB, red: 0, green: 0, blue: 0, opacity: 0.0314), x: 0, y: 4, blur: 12, spread: -2, inset: false)]
-        shadowSeat = isDark ? [WerewolfShadowLayer(color: Color(.sRGB, red: 0, green: 0, blue: 0, opacity: 0.502), x: 0, y: 8, blur: 20, spread: -8, inset: false), WerewolfShadowLayer(color: Color(.sRGB, red: 1, green: 1, blue: 1, opacity: 0.102), x: 0, y: 1, blur: 0, spread: 0, inset: true)] : [WerewolfShadowLayer(color: Color(.sRGB, red: 0, green: 0, blue: 0, opacity: 0.0784), x: 0, y: 1, blur: 3, spread: 0, inset: false), WerewolfShadowLayer(color: Color(.sRGB, red: 0, green: 0, blue: 0, opacity: 0.0588), x: 0, y: 2, blur: 6, spread: -1, inset: false), WerewolfShadowLayer(color: Color(.sRGB, red: 1, green: 1, blue: 1, opacity: 0.8), x: 0, y: 1, blur: 0, spread: 0, inset: true)]
+        shadowSeat = isDark ? [WerewolfShadowLayer(color: Color(.sRGB, red: 0, green: 0, blue: 0, opacity: 0.502), x: 0, y: 8, blur: 20, spread: -8, inset: false), WerewolfShadowLayer(color: Color(.sRGB, red: 1, green: 1, blue: 1, opacity: 0.102), x: 0, y: 1, blur: 0, spread: 0, inset: true)] : [WerewolfShadowLayer(color: Color(.sRGB, red: 0, green: 0, blue: 0, opacity: 0.0784), x: 0, y: 0, blur: 0, spread: 1, inset: false), WerewolfShadowLayer(color: Color(.sRGB, red: 0, green: 0, blue: 0, opacity: 0.0784), x: 0, y: 1, blur: 2, spread: 0, inset: false), WerewolfShadowLayer(color: Color(.sRGB, red: 0, green: 0, blue: 0, opacity: 0.0588), x: 0, y: 2, blur: 4, spread: -1, inset: false)]
+        shadowPicked = isDark ? [WerewolfShadowLayer(color: Color(.sRGB, red: 0, green: 0, blue: 0, opacity: 0.502), x: 0, y: 8, blur: 20, spread: -8, inset: false), WerewolfShadowLayer(color: Color(.sRGB, red: 1, green: 1, blue: 1, opacity: 0.102), x: 0, y: 1, blur: 0, spread: 0, inset: true)] : [WerewolfShadowLayer(color: Color(.sRGB, red: 0, green: 0, blue: 0, opacity: 0), x: 0, y: 0, blur: 0, spread: 0, inset: false)]
         shadowGlowAccent = isDark ? [WerewolfShadowLayer(color: Color(.sRGB, red: 0.9569, green: 0.9451, blue: 0.9255, opacity: 0.2784), x: 0, y: 0, blur: 7, spread: 0, inset: false), WerewolfShadowLayer(color: Color(.sRGB, red: 0.9569, green: 0.9451, blue: 0.9255, opacity: 0.1294), x: 0, y: 0, blur: 14, spread: -2, inset: false)] : [WerewolfShadowLayer(color: Color(.sRGB, red: 0.0667, green: 0.0667, blue: 0.0667, opacity: 0.1804), x: 0, y: 1, blur: 4, spread: 0, inset: false)]
         shadowInset = isDark ? [WerewolfShadowLayer(color: Color(.sRGB, red: 0, green: 0, blue: 0, opacity: 0.8), x: 0, y: 1, blur: 3, spread: 0, inset: true)] : [WerewolfShadowLayer(color: Color(.sRGB, red: 0, green: 0, blue: 0, opacity: 0.1412), x: 0, y: 1, blur: 2, spread: 0, inset: true)]
         blurSm = isDark ? WerewolfDark.blurSm : WerewolfLight.blurSm
@@ -652,6 +658,8 @@ public struct WerewolfTokens: Equatable, Sendable {
     public var colorBackgroundDisabled: Color { storage.colorBackgroundDisabled }
     public var colorBackgroundSeatTop: Color { storage.colorBackgroundSeatTop }
     public var colorBackgroundSeatBottom: Color { storage.colorBackgroundSeatBottom }
+    public var colorBackgroundPickedTop: Color { storage.colorBackgroundPickedTop }
+    public var colorBackgroundPickedBottom: Color { storage.colorBackgroundPickedBottom }
     public var colorBackgroundWell: Color { storage.colorBackgroundWell }
     public var colorBackgroundTrack: Color { storage.colorBackgroundTrack }
     public var colorBackgroundKnob: Color { storage.colorBackgroundKnob }
@@ -867,6 +875,7 @@ public struct WerewolfTokens: Equatable, Sendable {
     public var shadowHigh: [WerewolfShadowLayer] { storage.shadowHigh }
     public var shadowPanel: [WerewolfShadowLayer] { storage.shadowPanel }
     public var shadowSeat: [WerewolfShadowLayer] { storage.shadowSeat }
+    public var shadowPicked: [WerewolfShadowLayer] { storage.shadowPicked }
     public var shadowGlowAccent: [WerewolfShadowLayer] { storage.shadowGlowAccent }
     public var shadowInset: [WerewolfShadowLayer] { storage.shadowInset }
     public var blurSm: CGFloat { storage.blurSm }

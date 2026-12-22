@@ -98,6 +98,7 @@ export function classList(tokens, { short = false } = {}) {
   if (tokens['font-family-mono']) add('code-inline', 'mono font at 0.9em');
   if (tokens['shadow-panel'] && tokens['color-background-surface']) add('surface-panel', `${tokens['color-background-surface']} fill, transparent border, ${tokens['shadow-panel']}`);
   if (tokens['shadow-seat'] && tokens['color-background-seat-top'] && tokens['color-background-seat-bottom']) add('surface-seat', `gradient ${tokens['color-background-seat-top']} to ${tokens['color-background-seat-bottom']}, transparent border, ${tokens['shadow-seat']}`);
+  if (tokens['shadow-picked'] && tokens['color-background-picked-top'] && tokens['color-background-picked-bottom']) add('surface-picked', `gradient ${tokens['color-background-picked-top']} to ${tokens['color-background-picked-bottom']}, transparent border, ${tokens['shadow-picked']}`);
   if (tokens['color-background-well']) add('surface-well', `${tokens['color-background-well']} fill`);
   if (tokens['color-accent-deep'] && tokens['color-accent'] && tokens['color-accent-hot']) {
     add('surface-heat-track', `gradient ${tokens['color-accent-deep']} to ${tokens['color-accent']}`);

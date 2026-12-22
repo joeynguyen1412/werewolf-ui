@@ -25,7 +25,7 @@
       "The root is a ul named by label (aria-label) and every row is wrapped in an li, so a screen reader announces the list and the number of items.",
       "A row with href is a link and a row with onPress is a button. A row with neither is plain text in the li and takes no focus. Its whole content is the name, so title comes first in the reading order.",
       "In selection mode a row holds a checkbox (role checkbox, aria-checked) named by the row's title. A press anywhere on the row toggles it; href and onPress are not used in this mode.",
-      "selected outside selection mode marks the current row with aria-current=\"true\" and the metallic seat surface.",
+      "selected outside selection mode marks the current row with aria-current=\"true\" and the surface-picked fill.",
       "A disabled row has aria-disabled=\"true\", no href and no press, and takes the disabled colors.",
       "The chevron and the leading mark are decorative. Name an icon-only leading mark through the title, not through the icon.",
       "leadingActions and trailingActions are swipe actions on web, iOS and Android. Each one has a label that a screen reader reads as a custom action on the row, so a swipe is never the only way to reach it."
@@ -168,7 +168,7 @@
     "selected": {
       "type": "boolean",
       "default": false,
-      "description": "On ListItem. In selection mode the checkbox is on. Otherwise the row is the current one: aria-current and the seat surface."
+      "description": "On ListItem. In selection mode the checkbox is on. Otherwise the row is the current one: aria-current and the surface-picked fill."
     },
     "onSelectedChange": {
       "type": "function",
@@ -322,8 +322,8 @@
       },
       "selected": {
         "listItem": {
-          "background-color": "color-background-seat-top",
-          "box-shadow": "shadow-seat"
+          "background-color": "color-background-picked-top",
+          "box-shadow": "shadow-picked"
         }
       },
       "focus-visible": {

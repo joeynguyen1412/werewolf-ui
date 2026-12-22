@@ -224,8 +224,8 @@ fun Modifier.werewolfTopBorder(width: Dp, color: Color, shape: Shape, topRadius:
     }
 }
 
-fun Modifier.werewolfSeatBackground(color: Color, seated: Boolean, tokens: WerewolfTokens, shape: Shape): Modifier =
-    if (seated) background(Brush.verticalGradient(listOf(color, tokens.colorBackgroundSeatBottom)), shape) else background(color, shape)
+fun Modifier.werewolfSeatBackground(color: Color, seated: Boolean, tokens: WerewolfTokens, shape: Shape, picked: Boolean = false): Modifier =
+    if (seated) background(Brush.verticalGradient(listOf(color, if (picked) tokens.colorBackgroundPickedBottom else tokens.colorBackgroundSeatBottom)), shape) else background(color, shape)
 
 @Composable
 fun rememberReduceMotion(): Boolean {
