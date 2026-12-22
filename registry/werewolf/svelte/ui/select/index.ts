@@ -45,8 +45,8 @@ export type SelectAgent = { parts: ReturnType<typeof selectParts>; trigger: () =
 export const selectAgentKey = Symbol("werewolf-select-agent")
 
 /**
- * Set around the copy of the options SelectContent keeps while the list is closed and an AgentBridge is mounted: the
- * parts draw plain hidden markup there, so the items can register without the primitive's open list.
+ * Set around the copy of the options SelectContent draws off the page while the list is closed: the parts draw plain
+ * markup there, so the items can show their words and register without the primitive's open list.
  */
 export const selectCollectKey = Symbol("werewolf-select-collect")
 

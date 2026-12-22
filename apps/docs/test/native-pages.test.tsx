@@ -28,7 +28,7 @@ function row(html: string, prop: string) {
 
 // Which components ship native code changes as native PRs land, so these tests read it from the specs.
 const nativeNames = Object.values(SPECS).filter(hasNative).map((spec) => spec.name).sort()
-// A web component with no native code. Every component has a Vue version, so its page offers React and Vue.
+// A web component with no native code. Every component has a Vue and a Svelte version, so its page offers all three.
 const plain = Object.values(SPECS).find((spec) => !hasNative(spec) && (spec.guidelines?.do?.length ?? 0) > 0)!.name
 
 describe("framework switch", () => {
@@ -102,7 +102,7 @@ describe("native code in the Code tab", () => {
     expect(section(host, "install").textContent).not.toContain("--platform")
     const preview = await code()
     const names = [...preview.querySelectorAll('[data-slot="framework-switch"] [role="tab"]')].map((n) => n.textContent)
-    expect(names).toEqual(["React", "Vue", "SwiftUI", "Compose"])
+    expect(names).toEqual(["React", "Vue", "Svelte", "SwiftUI", "Compose"])
     expect(preview.querySelector('[data-slot="framework-switch"]')?.getAttribute("aria-label")).toBe("Framework")
     expect(preview.querySelector('[data-slot="framework-code"]')?.getAttribute("data-framework")).toBe("react")
   })
@@ -117,12 +117,22 @@ describe("native code in the Code tab", () => {
     expect(section(host, "install").textContent).toContain("npx werewolf-ui add button")
   })
 
-  test("a web component with no native code offers React and Vue in its Code tab", async () => {
+  test("Svelte shows the component as a Svelte component, with its registry install command", async () => {
+    const { host, pick } = await open("button")
+    const preview = await pick("Svelte")
+    expect(preview.querySelector('[data-slot="framework-code"]')?.getAttribute("data-framework")).toBe("svelte")
+    expect(preview.textContent).toContain('import { Button } from "$lib/components/ui/button"')
+    expect(preview.textContent).toContain('<script lang="ts">')
+    expect(preview.querySelector('[data-slot="native-code-footer"]')).toBeNull()
+    expect(section(host, "install").textContent).toContain("npx werewolf-ui add https://www.werewolf-ui.dev/r/svelte/button.json")
+  })
+
+  test("a web component with no native code offers React, Vue and Svelte in its Code tab", async () => {
     expect(hasVue(SPECS[plain])).toBe(true)
     const { code } = await open(plain)
     const preview = await code()
     const names = [...preview.querySelectorAll('[data-slot="framework-switch"] [role="tab"]')].map((n) => n.textContent)
-    expect(names).toEqual(["React", "Vue"])
+    expect(names).toEqual(["React", "Vue", "Svelte"])
   })
 
   test("SwiftUI shows the Swift code, the size, the status and the coverage, while the Preview stays React", async () => {

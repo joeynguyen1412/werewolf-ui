@@ -1,5 +1,5 @@
 import type { Snippet } from "svelte"
-import type { ClassValue, HTMLAttributes, HTMLTdAttributes, HTMLThAttributes, HTMLTableAttributes } from "svelte/elements"
+import type { AriaAttributes, ClassValue, HTMLAttributes, HTMLTdAttributes, HTMLThAttributes, HTMLTableAttributes } from "svelte/elements"
 import { cva } from "class-variance-authority"
 import IconArrowsUpDown from "@tabler/icons-svelte-runes/icons/arrows-up-down"
 import IconChevronDown from "@tabler/icons-svelte-runes/icons/chevron-down"
@@ -180,7 +180,10 @@ export type TableSelectionProps = Part<HTMLAttributes<HTMLDivElement>> & {
   onValueChange?: (value: string[]) => void
 }
 
-export type TableSelectCheckboxProps = {
+// The ARIA attributes a select checkbox passes to its Checkbox, as React's take React.AriaAttributes.
+type CheckboxAria = { [K in keyof AriaAttributes]?: Exclude<AriaAttributes[K], null> }
+
+export type TableSelectCheckboxProps = CheckboxAria & {
   disabled?: boolean
   class?: ClassValue
 }

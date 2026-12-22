@@ -3,7 +3,7 @@
 
   import { selectCollectKey } from "."
 
-  // The options while the list is closed, drawn hidden for the AgentBridge only.
+  // The options while the list is closed, drawn off the page so their words can be read.
   let { children }: { children?: Snippet } = $props()
   setContext(selectCollectKey, true)
 </script>

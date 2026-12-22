@@ -15,7 +15,8 @@
     "types": ["node", "svelte"],
     "paths": {
       "@/registry/*": ["../../registry/*"],
-      "@/specs/*": ["../../components/*"]
+      "@/specs/*": ["../../components/*"],
+      "@/*": ["../../apps/docs/*"]
     }
   },
   "include": ["../../registry/werewolf/svelte/**/*.ts", "../../registry/werewolf/svelte/**/*.svelte", "test/**/*.ts", "test/**/*.tsx"]

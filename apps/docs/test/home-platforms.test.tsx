@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 import { PLATFORMS_STEP, PLATFORM_VARIANTS, Platforms, platformCode } from "@/components/home/platforms"
 import { homeCopy } from "@/lib/docs/home"
 import { SPECS } from "@/lib/specs"
+import { hasSvelte } from "@/lib/svelte-code"
 import { hasVue } from "@/lib/vue-code"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -20,7 +21,7 @@ const installs = {
 const element = (lang: "en" | "vi" = "en") => (
   <Platforms
     copy={homeCopy(lang).platforms}
-    counts={{ components: Object.keys(SPECS).length, vue: Object.values(SPECS).filter(hasVue).length, native: Object.values(SPECS).filter((spec) => spec.native).length }}
+    counts={{ components: Object.keys(SPECS).length, vue: Object.values(SPECS).filter(hasVue).length, svelte: Object.values(SPECS).filter(hasSvelte).length, native: Object.values(SPECS).filter((spec) => spec.native).length }}
     variants={variants}
     installs={installs}
   />
