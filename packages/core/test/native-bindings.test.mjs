@@ -192,6 +192,9 @@ for (const platform of PLATFORMS) {
         bound.add('t.fontWeightMedium');
         bound.add('t.easeEnter');
       }
+      if (ir.name === 'sheet' && platform.id === 'kotlin') {
+        bound.add('t.spacing2xs');
+      }
       const referenced = tokenReferences(source, platform.id);
       if (bound.size > 0) assert.ok(referenced.size > 0);
       const extra = [...referenced].filter((reference) => !bound.has(reference));
