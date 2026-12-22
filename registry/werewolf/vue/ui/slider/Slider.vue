@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, h, onBeforeUnmount, provide, ref, watch, type FunctionalComponent } from "vue"
+import { computed, h, onBeforeUnmount, onMounted, provide, ref, watch, type FunctionalComponent } from "vue"
 import { SliderRoot } from "reka-ui"
 
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -117,6 +117,17 @@ const Wrapper: FunctionalComponent = (_, { slots }) => {
 // so everything follows it with no transition.
 const pressing = ref(false)
 const dragging = ref(false)
+// The thumbs find their place after the first render, so they start to glide only once it has shown.
+const ready = ref(false)
+let readyFrame = 0
+onMounted(() => {
+  readyFrame = requestAnimationFrame(() => {
+    readyFrame = requestAnimationFrame(() => (ready.value = true))
+  })
+})
+onBeforeUnmount(() => {
+  if (readyFrame) cancelAnimationFrame(readyFrame)
+})
 const pressed = { value: false }
 provide(sliderPressKey, { pressing, pressed })
 const move = () => {
@@ -166,6 +177,7 @@ useAgentControl(() =>
       data-slot="slider"
       :data-pressing="pressing ? '' : undefined"
       :data-dragging="dragging ? '' : undefined"
+      :data-ready="ready ? '' : undefined"
       :model-value="values"
       :min="min"
       :max="max"

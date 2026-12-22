@@ -157,7 +157,7 @@ function ScreenThumbnail({ src }: { src: string }) {
           loading="lazy"
           onLoad={() => setLoaded(true)}
           className={cn(
-            "pointer-events-none absolute start-0 top-0 origin-top-left border-0 opacity-0 motion-safe:transition-opacity duration-medium ease-enter",
+            "pointer-events-none absolute start-0 top-0 origin-top-left border-0 opacity-0 transition-none motion-safe:transition-opacity duration-medium ease-enter",
             loaded && "opacity-100",
           )}
           style={{ width: SCREEN_WIDTH, height: stage.height, transform: `scale(${stage.scale})` }}

@@ -117,7 +117,7 @@ describe("Progress markup", () => {
       classes.filter(
         (c) => c.startsWith("transition") || c.startsWith("animate-"),
       ),
-    ).toEqual([])
+    ).toEqual(["transition-none"])
     expect(
       progressTrackClassName
         .split(" ")

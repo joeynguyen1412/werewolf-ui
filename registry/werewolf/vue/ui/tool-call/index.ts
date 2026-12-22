@@ -40,7 +40,7 @@ export const toolCallTitleClassName = "min-w-0 truncate text-sm font-medium text
 export const toolCallToolClassName = "min-w-0 truncate font-mono text-xs text-text-tertiary"
 export const toolCallDurationClassName = "shrink-0 font-mono text-xs text-text-tertiary tabular-nums"
 export const toolCallChevronClassName =
-  "inline-flex shrink-0 items-center text-icon-secondary [&_svg]:text-icon-secondary [&_svg]:motion-safe:transition-transform [&_svg]:duration-medium [&_svg]:ease-standard data-[state=open]:[&_svg]:rotate-90 rtl:-scale-x-100 rtl:data-[state=open]:[&_svg]:-rotate-90"
+  "inline-flex shrink-0 items-center text-icon-secondary [&_svg]:text-icon-secondary [&_svg]:transition-none [&_svg]:motion-safe:transition-transform [&_svg]:duration-medium [&_svg]:ease-standard data-[state=open]:[&_svg]:rotate-90 rtl:-scale-x-100 rtl:data-[state=open]:[&_svg]:-rotate-90"
 
 // Border and padding sit on the inner body so the collapsing container can shrink to zero height without clipping borders.
 export const toolCallContentClassName = [

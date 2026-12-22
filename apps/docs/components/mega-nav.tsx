@@ -425,7 +425,7 @@ export function MegaNav({
         size={16}
         aria-hidden
         className={cn(
-          "text-icon-secondary motion-safe:transition-[rotate] duration-medium ease-standard",
+          "text-icon-secondary transition-none motion-safe:transition-[rotate] duration-medium ease-standard",
           open === section && "rotate-180",
         )}
       />

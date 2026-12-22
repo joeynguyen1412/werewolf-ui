@@ -125,7 +125,7 @@ export const tabsTriggerVariants = cva(
 export const tabsIndicatorVariants = cva(
   [
     "pointer-events-none absolute",
-    "motion-safe:transition-[translate,width,height] duration-seat ease-seat",
+    "transition-none motion-safe:transition-[translate,width,height] duration-seat ease-seat",
   ],
   {
     variants: {

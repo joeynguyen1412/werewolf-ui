@@ -29,7 +29,7 @@ const ToggleGroupContext = React.createContext<ToggleStyleProps>({ variant: "def
 // seat, and so does a multiple-choice group, where several items can be on at once. A disabled item that is on keeps
 // its own disabled fill.
 const toggleGroupIndicatorClassName =
-  "pointer-events-none absolute top-0 left-0 rounded-element surface-seat motion-safe:transition-[translate,width,height] duration-seat ease-seat"
+  "pointer-events-none absolute top-0 left-0 rounded-element surface-seat transition-none motion-safe:transition-[translate,width,height] duration-seat ease-seat"
 const toggleGroupSlidingItemClassName = "in-data-indicator:data-[state=on]:enabled:bg-none in-data-indicator:data-[state=on]:enabled:shadow-none"
 
 function ToggleGroup({ className, variant = "default", size = "md", orientation = "horizontal", loop = true, children, ref, ...props }: ToggleGroupProps) {

@@ -309,7 +309,7 @@ export function ProScreens({
                     aria-hidden={shown ? undefined : "true"}
                     inert={!shown || undefined}
                     className={cn(
-                      "absolute inset-0 transition-[opacity,scale] duration-slow ease-standard",
+                      "absolute inset-0 transition-opacity motion-safe:transition-[opacity,scale] duration-slow ease-standard",
                       shown ? "opacity-100" : "pointer-events-none scale-[0.98] opacity-0",
                     )}
                   >

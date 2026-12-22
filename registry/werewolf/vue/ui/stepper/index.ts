@@ -154,7 +154,7 @@ export const stepperConnectorClassName = `${stepperConnectorBaseClassName} in-da
 // along it in the direction of travel (duration-seat ease-seat, like a Progress fill), and grows back when the user
 // returns. Under reduced motion it jumps and the line only changes color.
 export const stepperConnectorCoverBaseClassName =
-  "pointer-events-none absolute inset-0 rounded-[inherit] bg-background-gray motion-safe:transition-[scale] duration-seat ease-seat"
+  "pointer-events-none absolute inset-0 rounded-[inherit] bg-background-gray transition-none motion-safe:transition-[scale] duration-seat ease-seat"
 export const stepperConnectorCoverClassNames: Record<StepperOrientation, string> = {
   horizontal: `${stepperConnectorCoverBaseClassName} origin-right rtl:origin-left in-data-filled:scale-x-0`,
   vertical: `${stepperConnectorCoverBaseClassName} origin-bottom in-data-filled:scale-y-0`,

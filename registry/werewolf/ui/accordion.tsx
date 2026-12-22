@@ -20,7 +20,7 @@ const accordionTriggerClassName = [
   "disabled:pointer-events-none disabled:text-text-disabled",
   // The caret: 16px, secondary, half a turn when open, only when the user allows motion.
   "[&_svg]:shrink-0 [&_svg]:text-icon-secondary disabled:[&_svg]:text-icon-disabled",
-  "[&_svg]:motion-safe:transition-transform [&_svg]:duration-medium [&_svg]:ease-standard data-[state=open]:[&_svg]:rotate-180",
+  "[&_svg]:transition-none [&_svg]:motion-safe:transition-transform [&_svg]:duration-medium [&_svg]:ease-standard data-[state=open]:[&_svg]:rotate-180",
 ].join(" ")
 
 // Opens by growing from no height to its own, and fading in, only when the user allows motion; without it, it only

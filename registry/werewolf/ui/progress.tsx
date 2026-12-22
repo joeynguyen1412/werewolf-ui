@@ -28,7 +28,7 @@ const progressTrackClassName =
 
 const progressIndicatorClassName = [
   "absolute inset-y-0 rounded-full surface-heat-track glow-accent",
-  "motion-safe:transition-[width,inset-inline-start] duration-seat ease-seat",
+  "transition-none motion-safe:transition-[width,inset-inline-start] duration-seat ease-seat",
   "data-[state=indeterminate]:motion-safe:animate-pulse",
 ].join(" ")
 
@@ -38,7 +38,7 @@ const barIdleFillClassName = "start-[calc(100%_/_3)] w-[calc(100%_/_3)]"
 
 // The arc. A circle or half circle has no box to split, so each stroke is its own dash.
 const progressArcMotionClassName =
-  "motion-safe:transition-[stroke-dashoffset] duration-medium ease-standard"
+  "transition-none motion-safe:transition-[stroke-dashoffset] duration-medium ease-standard"
 const progressArcClassName = [
   "stroke-accent",
   progressArcMotionClassName,

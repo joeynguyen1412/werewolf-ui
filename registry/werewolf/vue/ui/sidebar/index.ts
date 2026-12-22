@@ -20,7 +20,7 @@ export { default as SidebarTrigger } from "./SidebarTrigger.vue"
 // moving edge instead of wrapping and truncating anew on every frame.
 export const sidebarClassName = [
   "hidden h-full w-panel-sidebar shrink-0 flex-col overflow-hidden border-border bg-background-surface [--ring-offset-color:var(--color-background-surface)]",
-  "motion-safe:transition-[width] duration-medium ease-standard md:flex",
+  "transition-none motion-safe:transition-[width] duration-medium ease-standard md:flex",
 ].join(" ")
 
 // Inset chrome: the column sits on the sunken canvas and its edge border turns transparent, so the width math holds.
@@ -160,7 +160,7 @@ export type SidebarSectionProps = {
 
 export type SidebarGroupProps = {
   label: string
-  /** Open on first render. Bind v-model:open to control it. */
+  /** v-model:open controls it instead. */
   defaultOpen?: boolean
   disabled?: boolean
   class?: HTMLAttributes["class"]
@@ -232,7 +232,6 @@ export function useDesktop() {
   return computed(() => desktop.value)
 }
 
-/** Reads the nearest SidebarProvider's state and collapse controls. */
 export function useSidebar() {
   const context = inject(sidebarKey, null)
   if (!context) throw new Error("useSidebar must be used within a SidebarProvider")

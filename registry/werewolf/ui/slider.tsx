@@ -26,8 +26,8 @@ const sliderClassName = [
   "[--slider-end:calc(var(--slider-half)_+_(100%_-_2_*_var(--slider-half))_*_var(--slider-high,0))]",
   // A press or a key step glides the thumb to the new value; a drag follows the pointer with no lag. These sit on the
   // root so they outrank the parts' own transitions, and the range and the thumb move together.
-  "[&>span:has(>[role=slider])]:motion-safe:transition-[left,right,bottom] [&>span:has(>[role=slider])]:duration-medium [&>span:has(>[role=slider])]:ease-standard",
-  "data-dragging:[&>span:has(>[role=slider])]:transition-none",
+  "[&>span:has(>[role=slider])]:transition-none [&>span:has(>[role=slider])]:motion-safe:transition-[left,right,bottom] [&>span:has(>[role=slider])]:duration-medium [&>span:has(>[role=slider])]:ease-standard",
+  "data-dragging:[&>span:has(>[role=slider])]:transition-none not-data-ready:[&>span:has(>[role=slider])]:transition-none",
 ].join(" ")
 
 // A 12px recessed channel, like Progress and segmented Tabs. The range is a sibling, not a child: it is placed in the
@@ -43,7 +43,7 @@ const sliderRangeClassName = [
   "group-data-[orientation=horizontal]/slider:top-1/2 group-data-[orientation=horizontal]/slider:h-1.5 group-data-[orientation=horizontal]/slider:-translate-y-1/2",
   "group-data-[orientation=vertical]/slider:left-1/2 group-data-[orientation=vertical]/slider:w-1.5 group-data-[orientation=vertical]/slider:-translate-x-1/2",
   "in-data-disabled:bg-none in-data-disabled:bg-current in-data-disabled:text-icon-disabled",
-  "motion-safe:transition-[inset-inline-start,width,bottom,height] duration-medium ease-seat group-data-dragging/slider:transition-none",
+  "transition-none motion-safe:transition-[inset-inline-start,width,bottom,height] duration-medium ease-seat group-data-dragging/slider:transition-none",
 ].join(" ")
 
 // The range from the track's start (or the first thumb) to the last thumb's center.
@@ -139,8 +139,8 @@ const sliderInlineRootClassName = [
   "group/slider relative col-start-2 row-start-1 flex min-w-0 touch-none items-center select-none",
   "[--slider-half:calc(var(--spacing)_*_0.25)]",
   "[--slider-end:calc(var(--slider-half)_+_(100%_-_2_*_var(--slider-half))_*_var(--slider-high,0))]",
-  "[&>span:has(>[role=slider])]:motion-safe:transition-[left] [&>span:has(>[role=slider])]:duration-medium [&>span:has(>[role=slider])]:ease-seat",
-  "data-dragging:[&>span:has(>[role=slider])]:transition-none",
+  "[&>span:has(>[role=slider])]:transition-none [&>span:has(>[role=slider])]:motion-safe:transition-[left] [&>span:has(>[role=slider])]:duration-medium [&>span:has(>[role=slider])]:ease-seat",
+  "data-dragging:[&>span:has(>[role=slider])]:transition-none not-data-ready:[&>span:has(>[role=slider])]:transition-none",
 ].join(" ")
 
 // The seat's head: the name's column, round at the start. It runs spacing-2xs on under the fill (past its own border,
@@ -150,7 +150,7 @@ const sliderInlineHeadClassName = [
   "pointer-events-none col-start-1 row-start-1 -me-2xs",
   "rounded-s-[calc(var(--radius-element)-var(--spacing-2xs)-var(--border-width))] surface-seat [--werewolf-shadow-seat:0_0_transparent]",
   "group-hover/inline:overlay-hover group-data-pressing/inline:overlay-pressed",
-  "motion-safe:transition-[--werewolf-overlay] duration-medium ease-seat",
+  "transition-none motion-safe:transition-[--werewolf-overlay] duration-medium ease-seat",
   "in-data-disabled:bg-none in-data-disabled:bg-background-disabled in-data-disabled:shadow-none in-data-disabled:group-hover/inline:bg-none",
 ].join(" ")
 
@@ -171,7 +171,7 @@ const sliderInlineFillClassName = [
   "[clip-path:inset(calc(-1*var(--spacing-xl))_calc(-1*var(--spacing-xl))_calc(-1*var(--spacing-xl))_var(--spacing-md))]",
   "rounded-e-[calc(var(--radius-element)-var(--spacing-2xs)-var(--border-width))] surface-seat",
   "group-hover/inline:overlay-hover group-data-pressing/slider:overlay-pressed",
-  "motion-safe:transition-[width,--werewolf-overlay] duration-medium ease-seat group-data-dragging/slider:transition-none",
+  "transition-none motion-safe:transition-[width,--werewolf-overlay] duration-medium ease-seat group-data-dragging/slider:transition-none",
   "in-data-disabled:bg-none in-data-disabled:bg-background-disabled in-data-disabled:shadow-none in-data-disabled:group-hover/inline:bg-none",
 ].join(" ")
 
@@ -385,6 +385,14 @@ function Slider(sliderProps: SliderProps) {
   // so everything follows it with no transition.
   const [pressing, setPressing] = React.useState(false)
   const [dragging, setDragging] = React.useState(false)
+  // The thumbs find their place after the first render, so they start to glide only once it has shown.
+  const [ready, setReady] = React.useState(false)
+  React.useEffect(() => {
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => setReady(true))
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [])
   const pressed = React.useRef(false)
   React.useEffect(() => {
     if (!pressing) return
@@ -419,6 +427,7 @@ function Slider(sliderProps: SliderProps) {
       data-slot="slider"
       data-pressing={pressing ? "" : undefined}
       data-dragging={dragging ? "" : undefined}
+      data-ready={ready ? "" : undefined}
       value={values}
       min={min}
       max={max}
