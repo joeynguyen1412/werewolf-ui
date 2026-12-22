@@ -281,7 +281,7 @@
 {/snippet}
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div {...rest} data-slot="command" class={cn(commandClassName, className)} onkeydown={handleKeydown}>
+<div data-slot="command" {...rest} class={cn(commandClassName, className)} onkeydown={handleKeydown}>
   {@render children?.()}
   <input
     bind:this={input}

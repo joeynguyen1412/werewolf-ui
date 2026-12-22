@@ -10,7 +10,7 @@
 </script>
 
 <!-- A real h2, as in React, so it needs no role="heading"; the open state stays on the panel. -->
-<DialogPrimitive.Title {...rest} data-slot="sheet-title" class={cn(dialogTitleClassName, className)}>
+<DialogPrimitive.Title data-slot="sheet-title" {...rest} class={cn(dialogTitleClassName, className)}>
   {#snippet child({ props })}
     <h2 {...omitProps(props, ["role", "aria-level", "data-state"])}>{@render children?.()}</h2>
   {/snippet}

@@ -5,4 +5,4 @@
   let { class: className, children, ...rest }: NavbarClassProps = $props()
 </script>
 
-<div {...rest} data-slot="navbar-actions" class={cn(navbarActionsClassName, className)}>{@render children?.()}</div>
+<div data-slot="navbar-actions" {...rest} class={cn(navbarActionsClassName, className)}>{@render children?.()}</div>

@@ -6,4 +6,4 @@
   let { class: className, children, ...rest }: AlertDialogPartProps = $props()
 </script>
 
-<div {...rest} data-slot="alert-dialog-media" aria-hidden="true" class={cn(alertDialogMediaClassName, className)}>{@render children?.()}</div>
+<div data-slot="alert-dialog-media" {...rest} aria-hidden="true" class={cn(alertDialogMediaClassName, className)}>{@render children?.()}</div>

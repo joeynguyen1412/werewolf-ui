@@ -18,7 +18,7 @@
 </script>
 
 <SelectPrimitive.Portal>
-  <SelectPrimitive.Content {...rest} data-slot="select-content" {side} {align} {sideOffset} dir={select.dir} class={cn(selectContentClassName, className)}>
+  <SelectPrimitive.Content data-slot="select-content" {...rest} {side} {align} {sideOffset} dir={select.dir} class={cn(selectContentClassName, className)}>
     <SelectPrimitive.ScrollUpButton data-slot="select-scroll-up" class={selectScrollButtonClassName}><IconChevronUp size={16} /></SelectPrimitive.ScrollUpButton>
     <SelectPrimitive.Viewport>{@render children?.()}</SelectPrimitive.Viewport>
     <SelectPrimitive.ScrollDownButton data-slot="select-scroll-down" class={selectScrollButtonClassName}><IconChevronDown size={16} /></SelectPrimitive.ScrollDownButton>

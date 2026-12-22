@@ -65,7 +65,7 @@
   const side = $derived(sidebar.side === "left" ? "right" : "left")
 </script>
 
-<div {...rest} data-slot="sidebar-group" class={className}>
+<div data-slot="sidebar-group" {...rest} class={className}>
   <Popover bind:open>
     <PopoverTrigger>
       {#snippet child({ props })}

@@ -8,4 +8,4 @@
   setContext(metadataOrientationKey, () => orientation)
 </script>
 
-<dl {...rest} data-slot="metadata" data-orientation={orientation} class={cn(metadataVariants({ orientation }), className)}>{@render children?.()}</dl>
+<dl data-slot="metadata" {...rest} data-orientation={orientation} class={cn(metadataVariants({ orientation }), className)}>{@render children?.()}</dl>

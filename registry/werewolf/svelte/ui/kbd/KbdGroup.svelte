@@ -5,4 +5,4 @@
   let { class: className, children, ...rest }: KbdGroupProps = $props()
 </script>
 
-<span {...rest} data-slot="kbd-group" class={cn(kbdGroupClassName, className)}>{@render children?.()}</span>
+<span data-slot="kbd-group" {...rest} class={cn(kbdGroupClassName, className)}>{@render children?.()}</span>

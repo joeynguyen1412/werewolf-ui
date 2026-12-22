@@ -112,10 +112,10 @@
     {#snippet child({ props })}
       <button
         {...props}
+        data-slot="date-picker-trigger"
         {...rest}
         bind:this={trigger}
         type="button"
-        data-slot="date-picker-trigger"
         data-placeholder={empty ? "" : undefined}
         disabled={disabled === true}
         aria-label={ariaLabel}

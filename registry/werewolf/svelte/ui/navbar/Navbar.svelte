@@ -35,6 +35,6 @@
   })
 </script>
 
-<nav bind:this={nav} {...rest} aria-label={label} data-slot="navbar" data-sticky={sticky || undefined} class={cn(navbarRootClassName, sticky && navbarStickyClassName, className)}>
+<nav bind:this={nav} data-slot="navbar" {...rest} aria-label={label} data-sticky={sticky || undefined} class={cn(navbarRootClassName, sticky && navbarStickyClassName, className)}>
   {@render children?.()}
 </nav>

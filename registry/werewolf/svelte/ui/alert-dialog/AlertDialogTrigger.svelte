@@ -7,4 +7,4 @@
   let { child, children, ...rest }: AlertDialogTriggerProps = $props()
 </script>
 
-<AlertDialogPrimitive.Trigger {...rest} data-slot="alert-dialog-trigger" {child} {children} />
+<AlertDialogPrimitive.Trigger data-slot="alert-dialog-trigger" {...rest} {child} {children} />

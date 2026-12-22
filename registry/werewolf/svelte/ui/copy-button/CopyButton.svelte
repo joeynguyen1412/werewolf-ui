@@ -44,9 +44,9 @@
 
 <!-- type="button" by default, so a copy button inside a form never submits it by accident. -->
 <button
+  data-slot="copy-button"
   {...rest}
   {type}
-  data-slot="copy-button"
   data-variant={variant}
   data-size={size}
   data-icon-only={iconOnly || undefined}

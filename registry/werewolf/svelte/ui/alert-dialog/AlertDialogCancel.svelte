@@ -13,9 +13,9 @@
   {#snippet child({ props })}
     <!-- Your handler runs first; event.preventDefault() in it keeps the dialog open. -->
     <Button
+      data-slot="alert-dialog-cancel"
       {...rest}
       {...omitProps(props, ["data-state"])}
-      data-slot="alert-dialog-cancel"
       {variant}
       onclick={(event) => {
         onclick?.(event)

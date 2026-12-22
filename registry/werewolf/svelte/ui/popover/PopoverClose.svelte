@@ -7,4 +7,4 @@
   let { child, children, ...rest }: PopoverCloseProps = $props()
 </script>
 
-<PopoverPrimitive.Close {...rest} data-slot="popover-close" {child} {children} />
+<PopoverPrimitive.Close data-slot="popover-close" {...rest} {child} {children} />

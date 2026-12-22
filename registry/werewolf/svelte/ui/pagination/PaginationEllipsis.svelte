@@ -8,4 +8,4 @@
   let { class: className, children: _children, ...rest }: PaginationPartProps = $props()
 </script>
 
-<span {...rest} data-slot="pagination-ellipsis" aria-hidden="true" class={cn(paginationEllipsisClassName, className)}><IconDots size={16} /></span>
+<span data-slot="pagination-ellipsis" {...rest} aria-hidden="true" class={cn(paginationEllipsisClassName, className)}><IconDots size={16} /></span>

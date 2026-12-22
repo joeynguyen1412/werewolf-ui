@@ -48,6 +48,7 @@
 
 {#snippet track(extraClass?: SwitchProps["class"])}
   <button
+    data-slot="switch"
     {...rest}
     bind:this={button}
     type="button"
@@ -58,7 +59,6 @@
     data-disabled={disabled ? "" : undefined}
     {disabled}
     {value}
-    data-slot="switch"
     data-size={size}
     {id}
     aria-describedby={describedBy}

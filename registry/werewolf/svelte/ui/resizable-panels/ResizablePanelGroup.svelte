@@ -49,4 +49,4 @@
   })
 </script>
 
-<div bind:this={root} {...rest} data-slot="resizable-panel-group" data-orientation={orientation} class={cn(resizableGroupClassName, className)}>{@render children?.()}</div>
+<div bind:this={root} data-slot="resizable-panel-group" {...rest} data-orientation={orientation} class={cn(resizableGroupClassName, className)}>{@render children?.()}</div>

@@ -55,13 +55,13 @@
 </script>
 
 <div
+  data-slot="tabs-list"
   {...rest}
   bind:this={element}
   role="tablist"
   aria-orientation={tabs.orientation}
   data-roving-group=""
   data-orientation={tabs.orientation}
-  data-slot="tabs-list"
   data-variant={variant}
   data-size={size}
   data-full-width={fullWidth || undefined}

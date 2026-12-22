@@ -8,6 +8,6 @@
   let { class: className, ...rest }: BreadcrumbPartProps = $props()
 </script>
 
-<span {...rest} data-slot="breadcrumb-ellipsis" aria-hidden="true" class={cn(breadcrumbEllipsisClassName, className)}>
+<span data-slot="breadcrumb-ellipsis" {...rest} aria-hidden="true" class={cn(breadcrumbEllipsisClassName, className)}>
   <IconDots size={16} />
 </span>

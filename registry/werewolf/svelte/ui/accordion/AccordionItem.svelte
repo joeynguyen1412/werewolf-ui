@@ -26,11 +26,11 @@
 </script>
 
 <div
+  data-slot="accordion-item"
   {...rest}
   data-state={open ? "open" : "closed"}
   data-disabled={disabled ? "" : undefined}
   data-orientation={root.orientation}
-  data-slot="accordion-item"
   data-value={value}
   class={cn(accordionItemClassName, className)}
 >

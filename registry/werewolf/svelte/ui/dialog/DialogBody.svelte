@@ -28,4 +28,4 @@
   })
 </script>
 
-<div {...rest} bind:this={body} data-slot="dialog-body" data-overflow={overflowing ? "" : undefined} class={cn(dialogBodyClassName, className)}>{@render children?.()}</div>
+<div data-slot="dialog-body" {...rest} bind:this={body} data-overflow={overflowing ? "" : undefined} class={cn(dialogBodyClassName, className)}>{@render children?.()}</div>

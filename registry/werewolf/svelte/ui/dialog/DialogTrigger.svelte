@@ -7,4 +7,4 @@
   let { child, children, ...rest }: DialogTriggerProps = $props()
 </script>
 
-<DialogPrimitive.Trigger {...rest} data-slot="dialog-trigger" {child} {children} />
+<DialogPrimitive.Trigger data-slot="dialog-trigger" {...rest} {child} {children} />

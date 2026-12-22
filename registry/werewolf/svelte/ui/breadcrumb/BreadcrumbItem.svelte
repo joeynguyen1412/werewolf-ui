@@ -5,4 +5,4 @@
   let { class: className, children, ...rest }: BreadcrumbPartProps = $props()
 </script>
 
-<li {...rest} data-slot="breadcrumb-item" class={cn(breadcrumbItemClassName, className)}>{@render children?.()}</li>
+<li data-slot="breadcrumb-item" {...rest} class={cn(breadcrumbItemClassName, className)}>{@render children?.()}</li>

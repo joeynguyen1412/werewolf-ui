@@ -5,4 +5,4 @@
   let { class: className, children, ...rest }: TablePartProps = $props()
 </script>
 
-<thead {...rest} data-slot="table-header" class={cn(tableHeaderClassName, className)}>{@render children?.()}</thead>
+<thead data-slot="table-header" {...rest} class={cn(tableHeaderClassName, className)}>{@render children?.()}</thead>

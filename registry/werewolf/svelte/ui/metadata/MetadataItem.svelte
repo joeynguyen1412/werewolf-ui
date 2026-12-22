@@ -20,7 +20,7 @@
   const orientation = $derived(orientationProp ?? list())
 </script>
 
-<div {...rest} data-slot="metadata-item" data-orientation={orientation} class={cn(metadataItemVariants({ orientation, list: list() }), className)}>
+<div data-slot="metadata-item" {...rest} data-orientation={orientation} class={cn(metadataItemVariants({ orientation, list: list() }), className)}>
   <dt data-slot="metadata-label" class={metadataLabelVariants({ orientation })}>
     <span data-slot="metadata-label-content" class={metadataLabelContentClassName}>
       {#if leadingIcon}<span data-slot="metadata-icon" aria-hidden="true" class={metadataIconClassName}>{@render leadingIcon()}</span>{/if}

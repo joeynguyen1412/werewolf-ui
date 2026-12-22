@@ -57,8 +57,8 @@
 
 <li
   bind:this={element}
-  {...rest}
   data-slot="timeline-item"
+  {...rest}
   data-status={status}
   data-marker={marker}
   data-current={current || undefined}

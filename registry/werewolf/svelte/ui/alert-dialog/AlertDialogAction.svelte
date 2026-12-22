@@ -18,6 +18,6 @@
 
 <AlertDialogPrimitive.Action>
   {#snippet child({ props })}
-    <Button {...rest} {...omitProps(props, ["data-state"])} data-slot="alert-dialog-action" {variant} onclick={press}>{@render children?.()}</Button>
+    <Button data-slot="alert-dialog-action" {...rest} {...omitProps(props, ["data-state"])} {variant} onclick={press}>{@render children?.()}</Button>
   {/snippet}
 </AlertDialogPrimitive.Action>

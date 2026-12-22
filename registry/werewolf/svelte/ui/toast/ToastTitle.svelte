@@ -8,4 +8,4 @@
   let { class: className, children, ...rest }: Omit<HTMLAttributes<HTMLDivElement>, "class" | "children"> & { class?: ClassValue; children?: Snippet } = $props()
 </script>
 
-<div {...rest} data-slot="toast-title" class={cn(toastTitleClassName, className)}>{@render children?.()}</div>
+<div data-slot="toast-title" {...rest} class={cn(toastTitleClassName, className)}>{@render children?.()}</div>

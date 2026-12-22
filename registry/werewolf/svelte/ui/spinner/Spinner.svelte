@@ -7,7 +7,7 @@
   let { tone = "secondary", size = "md", label = "Loading", class: className, ...rest }: SpinnerProps = $props()
 </script>
 
-<span {...rest} role="status" data-slot="spinner" data-size={size} class={cn(spinnerVariants({ tone, size }), className)}>
+<span data-slot="spinner" {...rest} role="status" data-size={size} class={cn(spinnerVariants({ tone, size }), className)}>
   <IconLoader2 size={SPINNER_ICON_SIZE[size]} aria-hidden="true" class="motion-safe:animate-spin" />
   <span class="sr-only">{label}</span>
 </span>

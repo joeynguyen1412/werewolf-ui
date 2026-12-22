@@ -12,7 +12,7 @@
   if (agent) agent.trigger = () => trigger
 </script>
 
-<SelectPrimitive.Trigger {...rest} bind:ref={trigger} data-slot="select-trigger" data-size={size} aria-invalid={invalid ? true : ariaInvalid} class={cn(selectTriggerVariants({ size }), className)}>
+<SelectPrimitive.Trigger data-slot="select-trigger" {...rest} bind:ref={trigger} data-size={size} aria-invalid={invalid ? true : ariaInvalid} class={cn(selectTriggerVariants({ size }), className)}>
   {#if leadingIcon}
     <span class={cn(selectLeadingClassName, selectLeadingGaps[size])}>
       <span data-slot="select-leading-icon" aria-hidden="true" class={cn("flex shrink-0", selectLeadingIconSizes[size])}>{@render leadingIcon()}</span>

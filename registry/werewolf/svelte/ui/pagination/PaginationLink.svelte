@@ -8,15 +8,15 @@
 {#if href !== undefined}
   <!-- A disabled link has no href, so it can't be followed, and says so with aria-disabled. -->
   <a
-    {...rest}
     data-slot="pagination-link"
+    {...rest}
     aria-current={isActive ? "page" : undefined}
     class={cn(paginationLinkVariants(isActive), className)}
     href={disabled ? undefined : href}
     aria-disabled={disabled || undefined}>{@render children?.()}</a
   >
 {:else}
-  <button {...rest} type="button" data-slot="pagination-link" aria-current={isActive ? "page" : undefined} class={cn(paginationLinkVariants(isActive), className)} {disabled}>
+  <button data-slot="pagination-link" {...rest} type="button" aria-current={isActive ? "page" : undefined} class={cn(paginationLinkVariants(isActive), className)} {disabled}>
     {@render children?.()}
   </button>
 {/if}

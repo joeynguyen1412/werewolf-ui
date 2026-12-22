@@ -74,6 +74,7 @@
 </script>
 
 <div
+  data-slot="radio-group"
   {...rest}
   bind:this={group}
   role="radiogroup"
@@ -81,7 +82,6 @@
   aria-orientation={orientation}
   {dir}
   data-roving-group=""
-  data-slot="radio-group"
   data-variant={variant}
   data-orientation={orientation}
   data-disabled={disabled ? "" : undefined}

@@ -5,4 +5,4 @@
   let { class: className, children, ...rest }: TablePartProps = $props()
 </script>
 
-<tfoot {...rest} data-slot="table-footer" class={cn(tableFooterClassName, className)}>{@render children?.()}</tfoot>
+<tfoot data-slot="table-footer" {...rest} class={cn(tableFooterClassName, className)}>{@render children?.()}</tfoot>

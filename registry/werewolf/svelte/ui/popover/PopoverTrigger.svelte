@@ -7,4 +7,4 @@
   let { child, children, ...rest }: PopoverTriggerProps = $props()
 </script>
 
-<PopoverPrimitive.Trigger {...rest} data-slot="popover-trigger" {child} {children} />
+<PopoverPrimitive.Trigger data-slot="popover-trigger" {...rest} {child} {children} />

@@ -63,7 +63,7 @@
 </script>
 
 <!-- Submenus open in a Popover outside the row, so the row's fill marks the trigger whose page is current. -->
-<NavbarIndicatorList {...rest} data-slot="navbar-list" selected="[data-current]" class={cn(navbarListClassName, "@max-sm:hidden", className)}>
+<NavbarIndicatorList data-slot="navbar-list" {...rest} selected="[data-current]" class={cn(navbarListClassName, "@max-sm:hidden", className)}>
   {@render children?.()}
 </NavbarIndicatorList>
 <div data-slot="navbar-menu" class="order-last flex @sm:hidden">

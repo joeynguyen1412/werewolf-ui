@@ -4,4 +4,4 @@
   let { children, ...rest }: PaginationPartProps = $props()
 </script>
 
-<li {...rest} data-slot="pagination-item">{@render children?.()}</li>
+<li data-slot="pagination-item" {...rest}>{@render children?.()}</li>

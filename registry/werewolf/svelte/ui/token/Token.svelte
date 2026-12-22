@@ -8,8 +8,8 @@
 </script>
 
 <span
-  {...rest}
   data-slot="token"
+  {...rest}
   data-color={color}
   data-disabled={disabled ? "" : undefined}
   aria-disabled={disabled || undefined}

@@ -12,5 +12,5 @@
 {#if collecting}
   <div data-slot="select-label">{@render children?.()}</div>
 {:else}
-  <SelectPrimitive.GroupHeading {...rest} data-slot="select-label" class={cn(selectLabelClassName, className)}>{@render children?.()}</SelectPrimitive.GroupHeading>
+  <SelectPrimitive.GroupHeading data-slot="select-label" {...rest} class={cn(selectLabelClassName, className)}>{@render children?.()}</SelectPrimitive.GroupHeading>
 {/if}

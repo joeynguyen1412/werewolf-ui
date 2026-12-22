@@ -51,7 +51,7 @@
   <!-- The info button stays outside the <label>, or its name would become part of the control's name. A data-slot
        passed in (FieldLabel's) goes on the outer element, so a Field lays out the label and its button as one part. -->
   <span data-slot={slot ?? "label"} class={cn(labelGroupClassName, className)}>
-    <label {...rest} data-slot="label-text" data-disabled={disabled ? "" : undefined} for={htmlFor} class={labelClassName}>{@render text()}</label>
+    <label data-slot="label-text" {...rest} data-disabled={disabled ? "" : undefined} for={htmlFor} class={labelClassName}>{@render text()}</label>
     <Tooltip bind:open content={tooltip}>
       {#snippet child({ props })}
         <button {...props} type="button" data-slot="label-info" aria-label={tooltipLabel} class={labelInfoClassName} onclick={toggle}>

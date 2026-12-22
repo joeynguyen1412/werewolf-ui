@@ -6,4 +6,4 @@
   let { class: className, children, ...rest }: SliderGroupProps = $props()
 </script>
 
-<div {...rest} role="group" data-slot="slider-group" class={cn(sliderGroupClassName, className)}>{@render children?.()}</div>
+<div data-slot="slider-group" {...rest} role="group" class={cn(sliderGroupClassName, className)}>{@render children?.()}</div>

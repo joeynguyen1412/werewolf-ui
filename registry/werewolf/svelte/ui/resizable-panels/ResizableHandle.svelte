@@ -107,6 +107,7 @@
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
 <div
+  data-slot="resizable-handle"
   {...rest}
   role="separator"
   tabindex="0"
@@ -116,7 +117,6 @@
   aria-valuenow={ready ? Math.round(size) : undefined}
   aria-valuemin={ready ? Math.round(min) : undefined}
   aria-valuemax={ready ? Math.round(max) : undefined}
-  data-slot="resizable-handle"
   data-dragging={dragging || undefined}
   class={cn(resizableHandleClassName, resizableHandleOrientationClassNames[group.orientation], "touch-none", className)}
   onkeydown={keydown}

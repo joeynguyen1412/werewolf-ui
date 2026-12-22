@@ -24,9 +24,9 @@
 <AlertDialogPrimitive.Portal>
   <AlertDialogPrimitive.Overlay data-slot="alert-dialog-overlay" class={dialogOverlayClassName} />
   <AlertDialogPrimitive.Content
+    data-slot="alert-dialog-content"
     {...rest}
     bind:ref={panel}
-    data-slot="alert-dialog-content"
     data-size={size}
     class={cn(alertDialogContentClassName, alertDialogSizeClassNames[size], className)}
     {onOpenAutoFocus}

@@ -32,7 +32,7 @@
   <div bind:this={item} data-slot="select-item"><span bind:this={text}>{@render content?.()}</span></div>
 {:else}
   <!-- The option's value and label stay in the primitive, so the markup carries only what React's does. -->
-  <SelectPrimitive.Item {...rest} data-slot="select-item" {value} label={textValue ?? value} {disabled} class={cn(selectItemClassName, className)}>
+  <SelectPrimitive.Item data-slot="select-item" {...rest} {value} label={textValue ?? value} {disabled} class={cn(selectItemClassName, className)}>
     {#snippet child({ props, selected })}
       <div {...omitProps(props, ["data-label", "data-value", "data-selected"])} bind:this={item}>
         <span bind:this={text}>{@render content?.()}</span>

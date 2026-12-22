@@ -95,7 +95,7 @@
   {/if}
 {/snippet}
 
-<div {...rest} data-slot="tool-call" data-status={status} data-state={expandable ? openState : undefined} class={cn(toolCallRootClassName, className)}>
+<div data-slot="tool-call" {...rest} data-status={status} data-state={expandable ? openState : undefined} class={cn(toolCallRootClassName, className)}>
   {#if expandable}
     <button
       id={triggerId}

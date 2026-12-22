@@ -92,12 +92,12 @@
 
 <!-- A single group is a radio group of radios; a multiple one a toolbar of toggle buttons. -->
 <div
+  data-slot="toggle-group"
   {...rest}
   bind:this={element}
   {dir}
   role={type === "single" ? "radiogroup" : "toolbar"}
   data-roving-group=""
-  data-slot="toggle-group"
   data-variant={variant}
   data-size={size}
   data-orientation={insideComposite ? undefined : orientation}

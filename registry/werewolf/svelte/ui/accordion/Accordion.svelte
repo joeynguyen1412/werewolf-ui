@@ -84,6 +84,6 @@
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions: the keys move focus between the triggers inside, which are buttons. -->
-<div {...rest} bind:this={root} data-slot="accordion" data-orientation={orientation} {...dir ? { dir } : {}} class={cn(accordionClassName, className)} onkeydown={keydown}>
+<div data-slot="accordion" {...rest} bind:this={root} data-orientation={orientation} {...dir ? { dir } : {}} class={cn(accordionClassName, className)} onkeydown={keydown}>
   {@render children?.()}
 </div>

@@ -8,7 +8,7 @@
 
 <!-- Hidden from screen readers: the region that loads sets aria-busy and says "Loading" (SkeletonGroup does both). -->
 {#if shape === "text" && lines > 1}
-  <div {...rest} data-slot="skeleton-lines" aria-hidden="true" class={cn(skeletonLinesClassName, className)} style:width={cssLength(width)}>
+  <div data-slot="skeleton-lines" {...rest} aria-hidden="true" class={cn(skeletonLinesClassName, className)} style:width={cssLength(width)}>
     {#each { length: lines }, i (i)}
       <div
         data-slot="skeleton"
@@ -20,8 +20,8 @@
   </div>
 {:else}
   <div
-    {...rest}
     data-slot="skeleton"
+    {...rest}
     data-shape={shape}
     data-size={sized ? size : undefined}
     aria-hidden="true"

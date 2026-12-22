@@ -14,8 +14,8 @@
 </script>
 
 <div
-  {...rest}
   data-slot="avatar-stack"
+  {...rest}
   data-size={layout.size}
   role={label ? "img" : undefined}
   aria-label={label || undefined}

@@ -28,6 +28,7 @@
 </script>
 
 <button
+  data-slot="tabs-trigger"
   {...rest}
   type="button"
   role="tab"
@@ -37,7 +38,6 @@
   data-disabled={disabled ? "" : undefined}
   disabled={disabled || undefined}
   id={tabsTriggerId(tabs.baseId, value)}
-  data-slot="tabs-trigger"
   data-value={value}
   data-icon-only={iconOnly || undefined}
   tabindex={selected ? 0 : -1}

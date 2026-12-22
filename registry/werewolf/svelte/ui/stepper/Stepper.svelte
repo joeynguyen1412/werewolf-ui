@@ -39,7 +39,7 @@
   )
 </script>
 
-<ol {...rest} data-slot="stepper" data-orientation={orientation} class={cn(stepperRootClassName, stepperRootOrientationClassNames[orientation], className)}>
+<ol data-slot="stepper" {...rest} data-orientation={orientation} class={cn(stepperRootClassName, stepperRootOrientationClassNames[orientation], className)}>
   {#each steps as step, index (step.id)}
     <li
       data-slot="stepper-step"

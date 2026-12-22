@@ -8,6 +8,6 @@
   let { class: className, children, ...rest }: BreadcrumbPartProps = $props()
 </script>
 
-<li {...rest} data-slot="breadcrumb-separator" role="presentation" aria-hidden="true" class={cn(breadcrumbSeparatorClassName, className)}>
+<li data-slot="breadcrumb-separator" {...rest} role="presentation" aria-hidden="true" class={cn(breadcrumbSeparatorClassName, className)}>
   {#if children}{@render children()}{:else}<IconChevronRight size={16} />{/if}
 </li>

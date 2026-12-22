@@ -9,8 +9,8 @@
 </script>
 
 <th
-  {...rest}
   data-slot="table-head"
+  {...rest}
   {scope}
   aria-sort={sortDirection && sortDirection !== "none" ? sortDirection : undefined}
   class={cn(tableHeadVariants({ align, numeric, fit }), className)}

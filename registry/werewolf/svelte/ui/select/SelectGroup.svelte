@@ -12,5 +12,5 @@
 {#if collecting}
   <div data-slot="select-group">{@render children?.()}</div>
 {:else}
-  <SelectPrimitive.Group {...rest} data-slot="select-group">{@render children?.()}</SelectPrimitive.Group>
+  <SelectPrimitive.Group data-slot="select-group" {...rest}>{@render children?.()}</SelectPrimitive.Group>
 {/if}

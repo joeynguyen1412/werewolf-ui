@@ -6,4 +6,4 @@
   let { class: className, ...rest }: SelectSeparatorProps = $props()
 </script>
 
-<div {...rest} data-slot="select-separator" aria-hidden="true" class={cn(selectSeparatorClassName, className)}></div>
+<div data-slot="select-separator" {...rest} aria-hidden="true" class={cn(selectSeparatorClassName, className)}></div>

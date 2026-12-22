@@ -45,7 +45,7 @@
 </script>
 
 {#snippet list()}
-  <ol {...rest} data-slot="timeline" data-orientation={orientation} data-size={size} class={cn(timelineRootClassNames[orientation], className)}>{@render children?.()}</ol>
+  <ol data-slot="timeline" {...rest} data-orientation={orientation} data-size={size} class={cn(timelineRootClassNames[orientation], className)}>{@render children?.()}</ol>
 {/snippet}
 
 {#if orientation === "horizontal"}

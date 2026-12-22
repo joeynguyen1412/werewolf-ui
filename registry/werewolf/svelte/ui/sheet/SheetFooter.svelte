@@ -5,4 +5,4 @@
   let { class: className, children, ...rest }: SheetPartProps = $props()
 </script>
 
-<div {...rest} data-slot="sheet-footer" class={cn("shrink-0", sheetFooterClassName, className)}>{@render children?.()}</div>
+<div data-slot="sheet-footer" {...rest} class={cn("shrink-0", sheetFooterClassName, className)}>{@render children?.()}</div>

@@ -347,6 +347,6 @@
 {/snippet}
 
 {@render children?.()}
-<div {...rest} bind:this={root} role="tree" aria-multiselectable={mode === "multiple" || undefined} data-slot="tree" data-size={size} class={cn(treeClassName, className)}>
+<div data-slot="tree" {...rest} bind:this={root} role="tree" aria-multiselectable={mode === "multiple" || undefined} data-size={size} class={cn(treeClassName, className)}>
   {@render level(roots)}
 </div>
