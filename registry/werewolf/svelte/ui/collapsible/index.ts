@@ -37,7 +37,7 @@ export const collapsibleKey = Symbol("werewolf-collapsible")
 export type CollapsibleContext = { readonly open: boolean; readonly disabled: boolean; readonly contentId: string; toggle(): void }
 
 export type CollapsibleProps = {
-  /** Open or closed: bind it with bind:open. */
+  /** Controls the section with bind:open; leave it out and the section keeps its own state from defaultOpen. */
   open?: boolean
   /** Initial open state when uncontrolled. */
   defaultOpen?: boolean

@@ -3,6 +3,7 @@ import { flushSync } from "svelte"
 
 import * as RA from "@/registry/werewolf/ui/accordion"
 import * as RC from "@/registry/werewolf/ui/collapsible"
+import * as RS from "@/registry/werewolf/ui/scroll-area"
 import { Avatar as ReactAvatar } from "@/registry/werewolf/ui/avatar"
 import { expectParity, mountSvelte, sv, ui } from "./helpers/parity"
 
@@ -103,5 +104,26 @@ describe("Avatar", () => {
     expect(root.querySelector('[data-slot="avatar-image"]')).toBeNull()
     expect(root.querySelector('[data-slot="avatar-fallback"]')!.textContent!.trim()).toBe("AL")
     destroy()
+  })
+})
+
+describe("ScrollArea", () => {
+  for (const orientation of ["vertical", "horizontal", "both"] as const)
+    for (const type of ["auto", "always"] as const)
+      test(`${orientation}, ${type}`, async () => {
+        await expectParity(
+          <RS.ScrollArea orientation={orientation} type={type} label="Messages" className="h-40">Rows</RS.ScrollArea>,
+          sv(ui("scroll-area", "ScrollArea"), `<ScrollArea orientation="${orientation}" type="${type}" label="Messages" class="h-40">Rows</ScrollArea>`),
+        )
+      })
+  test("takes focus itself only while it holds no control", async () => {
+    const empty = await mountSvelte(sv(ui("scroll-area", "ScrollArea"), `<ScrollArea label="Log">Rows</ScrollArea>`))
+    flushSync()
+    expect(empty.host.querySelector('[data-slot="scroll-area-viewport"]')!.getAttribute("tabindex")).toBe("0")
+    empty.destroy()
+    const withButton = await mountSvelte(sv(ui("scroll-area", "ScrollArea"), `<ScrollArea label="Log"><button>Retry</button></ScrollArea>`))
+    flushSync()
+    expect(withButton.host.querySelector('[data-slot="scroll-area-viewport"]')!.getAttribute("tabindex")).toBeNull()
+    withButton.destroy()
   })
 })

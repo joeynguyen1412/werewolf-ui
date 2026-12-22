@@ -1,13 +1,50 @@
 {
+  "accordion": [
+    "Accordion",
+    "AccordionContent",
+    "AccordionItem",
+    "AccordionTrigger"
+  ],
   "alert": [
     "Alert"
+  ],
+  "alert-dialog": [
+    "AlertDialog",
+    "AlertDialogAction",
+    "AlertDialogCancel",
+    "AlertDialogContent",
+    "AlertDialogDescription",
+    "AlertDialogFooter",
+    "AlertDialogHeader",
+    "AlertDialogMedia",
+    "AlertDialogTitle",
+    "AlertDialogTrigger"
+  ],
+  "avatar": [
+    "Avatar"
+  ],
+  "avatar-stack": [
+    "AvatarStack"
   ],
   "badge": [
     "Badge"
   ],
+  "breadcrumb": [
+    "Breadcrumb",
+    "BreadcrumbEllipsis",
+    "BreadcrumbItem",
+    "BreadcrumbLink",
+    "BreadcrumbList",
+    "BreadcrumbPage",
+    "BreadcrumbSeparator"
+  ],
   "button": [
     "Button",
     "ButtonSpinner"
+  ],
+  "button-group": [
+    "ButtonGroup",
+    "ButtonGroupSeparator"
   ],
   "card": [
     "Card",
@@ -21,6 +58,22 @@
   ],
   "checkbox": [
     "Checkbox"
+  ],
+  "collapsible": [
+    "Collapsible",
+    "CollapsibleContent",
+    "CollapsibleTrigger"
+  ],
+  "dialog": [
+    "Dialog",
+    "DialogBody",
+    "DialogClose",
+    "DialogContent",
+    "DialogDescription",
+    "DialogFooter",
+    "DialogHeader",
+    "DialogTitle",
+    "DialogTrigger"
   ],
   "empty-state": [
     "EmptyState"
@@ -42,9 +95,23 @@
   "link": [
     "Link"
   ],
+  "popover": [
+    "Popover",
+    "PopoverAnchor",
+    "PopoverClose",
+    "PopoverContent",
+    "PopoverTrigger"
+  ],
   "progress": [
     "Progress",
     "ProgressMeter"
+  ],
+  "radio-group": [
+    "RadioGroup",
+    "RadioGroupItem"
+  ],
+  "scroll-area": [
+    "ScrollArea"
   ],
   "separator": [
     "Separator"
@@ -59,11 +126,21 @@
   "switch": [
     "Switch"
   ],
+  "tabs": [
+    "Tabs",
+    "TabsContent",
+    "TabsList",
+    "TabsTrigger"
+  ],
   "textarea": [
     "Textarea"
   ],
   "toggle": [
     "Toggle"
+  ],
+  "toggle-group": [
+    "ToggleGroup",
+    "ToggleGroupItem"
   ],
   "tooltip": [
     "Tooltip",

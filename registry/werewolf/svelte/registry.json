@@ -23,6 +23,20 @@
       ]
     },
     {
+      "name": "indicator",
+      "type": "registry:lib",
+      "title": "Sliding indicator",
+      "description": "useIndicatorBox and indicatorStyle for Svelte: one mark that slides to the selected tab or item.",
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/lib/indicator.svelte.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "presence",
       "type": "registry:lib",
       "title": "Presence",
@@ -37,6 +51,20 @@
       ]
     },
     {
+      "name": "roving-focus",
+      "type": "registry:lib",
+      "title": "Roving focus",
+      "description": "rovingKeydown for Svelte: moves focus between the items of a group with the arrow keys, Home and End.",
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/lib/roving-focus.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "tokens",
       "type": "registry:file",
       "title": "Tokens",
@@ -46,6 +74,50 @@
           "path": "dist/tokens/web/tailwind.css",
           "type": "registry:file",
           "target": "styles/werewolf.css"
+        }
+      ]
+    },
+    {
+      "name": "accordion",
+      "type": "registry:ui",
+      "title": "Accordion",
+      "description": "Sections that open in place: Accordion (type single or multiple, collapsible, headingLevel), AccordionItem, AccordionTrigger, AccordionContent.",
+      "categories": [
+        "Layout"
+      ],
+      "dependencies": [
+        "@tabler/icons-svelte-runes@^3.61.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/presence"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/ui/accordion/Accordion.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/accordion/Accordion.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/accordion/AccordionContent.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/accordion/AccordionContent.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/accordion/AccordionItem.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/accordion/AccordionItem.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/accordion/AccordionTrigger.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/accordion/AccordionTrigger.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/accordion/index.ts",
+          "type": "registry:ui",
+          "target": "components/ui/accordion/index.ts"
         }
       ]
     },
@@ -78,6 +150,136 @@
       ]
     },
     {
+      "name": "alert-dialog",
+      "type": "registry:ui",
+      "title": "AlertDialog",
+      "description": "Confirmation for a destructive action: Dialog's look, focus on Cancel, no close on a scrim click. Sizes: sm, md.",
+      "categories": [
+        "Overlays"
+      ],
+      "dependencies": [
+        "bits-ui@^2.24.3"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/button",
+        "@werewolf/dialog"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/ui/alert-dialog/AlertDialog.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/alert-dialog/AlertDialog.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/alert-dialog/AlertDialogAction.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/alert-dialog/AlertDialogAction.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/alert-dialog/AlertDialogCancel.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/alert-dialog/AlertDialogCancel.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/alert-dialog/AlertDialogContent.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/alert-dialog/AlertDialogContent.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/alert-dialog/AlertDialogDescription.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/alert-dialog/AlertDialogDescription.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/alert-dialog/AlertDialogFooter.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/alert-dialog/AlertDialogFooter.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/alert-dialog/AlertDialogHeader.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/alert-dialog/AlertDialogHeader.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/alert-dialog/AlertDialogMedia.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/alert-dialog/AlertDialogMedia.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/alert-dialog/AlertDialogTitle.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/alert-dialog/AlertDialogTitle.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/alert-dialog/AlertDialogTrigger.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/alert-dialog/AlertDialogTrigger.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/alert-dialog/index.ts",
+          "type": "registry:ui",
+          "target": "components/ui/alert-dialog/index.ts"
+        }
+      ]
+    },
+    {
+      "name": "avatar",
+      "type": "registry:ui",
+      "title": "Avatar",
+      "description": "A person, team or workspace as a photo, or one or two initials on a hue pair when there is no photo. Variants: soft, solid. Sizes: xs, sm, md, lg, xl. Shapes: circle, square. Optional status: online, away, busy, offline. The name goes on alt, required.",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/ui/avatar/Avatar.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/avatar/Avatar.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/avatar/index.ts",
+          "type": "registry:ui",
+          "target": "components/ui/avatar/index.ts"
+        }
+      ]
+    },
+    {
+      "name": "avatar-stack",
+      "type": "registry:ui",
+      "title": "AvatarStack",
+      "description": "A few people as Avatars that overlap in a row, the first on top, then +N for the rest. Each one is cut out of the next by a ring in the color behind it. Sizes: sm, md, lg.",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/avatar"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/ui/avatar-stack/AvatarStack.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/avatar-stack/AvatarStack.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/avatar-stack/index.ts",
+          "type": "registry:ui",
+          "target": "components/ui/avatar-stack/index.ts"
+        }
+      ]
+    },
+    {
       "name": "badge",
       "type": "registry:ui",
       "title": "Badge",
@@ -102,6 +304,64 @@
           "path": "registry/werewolf/svelte/ui/badge/index.ts",
           "type": "registry:ui",
           "target": "components/ui/badge/index.ts"
+        }
+      ]
+    },
+    {
+      "name": "breadcrumb",
+      "type": "registry:ui",
+      "title": "Breadcrumb",
+      "description": "The path to the current page: Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbLink (asChild), BreadcrumbPage, BreadcrumbSeparator, BreadcrumbEllipsis.",
+      "categories": [
+        "Navigation"
+      ],
+      "dependencies": [
+        "@tabler/icons-svelte-runes@^3.61.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/ui/breadcrumb/Breadcrumb.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/breadcrumb/Breadcrumb.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/breadcrumb/BreadcrumbEllipsis.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/breadcrumb/BreadcrumbEllipsis.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/breadcrumb/BreadcrumbItem.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/breadcrumb/BreadcrumbItem.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/breadcrumb/BreadcrumbLink.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/breadcrumb/BreadcrumbLink.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/breadcrumb/BreadcrumbList.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/breadcrumb/BreadcrumbList.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/breadcrumb/BreadcrumbPage.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/breadcrumb/BreadcrumbPage.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/breadcrumb/BreadcrumbSeparator.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/breadcrumb/BreadcrumbSeparator.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/breadcrumb/index.ts",
+          "type": "registry:ui",
+          "target": "components/ui/breadcrumb/index.ts"
         }
       ]
     },
@@ -136,6 +396,40 @@
           "path": "registry/werewolf/svelte/ui/button/index.ts",
           "type": "registry:ui",
           "target": "components/ui/button/index.ts"
+        }
+      ]
+    },
+    {
+      "name": "button-group",
+      "type": "registry:ui",
+      "title": "ButtonGroup",
+      "description": "A named row or column of related Buttons, joined with shared edges or spaced apart, with one size and variant for the group and an optional separator. Variants: secondary, solid, soft, ghost, destructive, destructive-soft, glossy, destructive-glossy. Sizes: sm, md, lg, xl. Orientations: horizontal, vertical.",
+      "categories": [
+        "Actions"
+      ],
+      "dependencies": [
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/button"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/ui/button-group/ButtonGroup.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/button-group/ButtonGroup.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/button-group/ButtonGroupSeparator.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/button-group/ButtonGroupSeparator.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/button-group/index.ts",
+          "type": "registry:ui",
+          "target": "components/ui/button-group/index.ts"
         }
       ]
     },
@@ -227,6 +521,114 @@
           "path": "registry/werewolf/svelte/ui/checkbox/index.ts",
           "type": "registry:ui",
           "target": "components/ui/checkbox/index.ts"
+        }
+      ]
+    },
+    {
+      "name": "collapsible",
+      "type": "registry:ui",
+      "title": "Collapsible",
+      "description": "Single disclosure section that expands and collapses content in place without a mandatory heading wrapper. Supports open, defaultOpen, onOpenChange and disabled.",
+      "categories": [
+        "Layout"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/presence"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/ui/collapsible/Collapsible.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/collapsible/Collapsible.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/collapsible/CollapsibleContent.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/collapsible/CollapsibleContent.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/collapsible/CollapsibleTrigger.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/collapsible/CollapsibleTrigger.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/collapsible/index.ts",
+          "type": "registry:ui",
+          "target": "components/ui/collapsible/index.ts"
+        }
+      ]
+    },
+    {
+      "name": "dialog",
+      "type": "registry:ui",
+      "title": "Dialog",
+      "description": "Modal dialog with scrim and focus trap. Sizes: sm, md, lg, xl, full.",
+      "categories": [
+        "Overlays"
+      ],
+      "dependencies": [
+        "@tabler/icons-svelte-runes@^3.61.0",
+        "bits-ui@^2.24.3",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/button"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/ui/dialog/Dialog.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/dialog/Dialog.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/dialog/DialogBody.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/dialog/DialogBody.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/dialog/DialogClose.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/dialog/DialogClose.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/dialog/DialogContent.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/dialog/DialogContent.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/dialog/DialogDescription.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/dialog/DialogDescription.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/dialog/DialogFooter.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/dialog/DialogFooter.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/dialog/DialogHeader.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/dialog/DialogHeader.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/dialog/DialogTitle.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/dialog/DialogTitle.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/dialog/DialogTrigger.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/dialog/DialogTrigger.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/dialog/index.ts",
+          "type": "registry:ui",
+          "target": "components/ui/dialog/index.ts"
         }
       ]
     },
@@ -396,6 +798,54 @@
       ]
     },
     {
+      "name": "popover",
+      "type": "registry:ui",
+      "title": "Popover",
+      "description": "A panel anchored to its trigger for a short form, filters or a share link: Popover, PopoverTrigger, PopoverContent, PopoverAnchor, PopoverClose. Content takes side, align and sideOffset.",
+      "categories": [
+        "Overlays"
+      ],
+      "dependencies": [
+        "bits-ui@^2.24.3"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/ui/popover/Popover.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/popover/Popover.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/popover/PopoverAnchor.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/popover/PopoverAnchor.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/popover/PopoverClose.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/popover/PopoverClose.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/popover/PopoverContent.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/popover/PopoverContent.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/popover/PopoverTrigger.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/popover/PopoverTrigger.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/popover/index.ts",
+          "type": "registry:ui",
+          "target": "components/ui/popover/index.ts"
+        }
+      ]
+    },
+    {
       "name": "progress",
       "type": "registry:ui",
       "title": "Progress",
@@ -425,6 +875,68 @@
           "path": "registry/werewolf/svelte/ui/progress/index.ts",
           "type": "registry:ui",
           "target": "components/ui/progress/index.ts"
+        }
+      ]
+    },
+    {
+      "name": "radio-group",
+      "type": "registry:ui",
+      "title": "RadioGroup",
+      "description": "One choice out of a few options: RadioGroup with RadioGroupItem, each with a label and an optional description. Variants: default, card. Orientations: vertical, horizontal. The group needs aria-labelledby or aria-label.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/roving-focus",
+        "@werewolf/presence",
+        "@werewolf/label"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/ui/radio-group/RadioGroup.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/radio-group/RadioGroup.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/radio-group/RadioGroupItem.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/radio-group/RadioGroupItem.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/radio-group/index.ts",
+          "type": "registry:ui",
+          "target": "components/ui/radio-group/index.ts"
+        }
+      ]
+    },
+    {
+      "name": "scroll-area",
+      "type": "registry:ui",
+      "title": "ScrollArea",
+      "description": "Scrollable content with a thin themed native scrollbar. Set orientation, type and an optional accessible label.",
+      "categories": [
+        "Layout"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/ui/scroll-area/ScrollArea.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/scroll-area/ScrollArea.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/scroll-area/index.ts",
+          "type": "registry:ui",
+          "target": "components/ui/scroll-area/index.ts"
         }
       ]
     },
@@ -553,6 +1065,52 @@
       ]
     },
     {
+      "name": "tabs",
+      "type": "registry:ui",
+      "title": "Tabs",
+      "description": "Switches between panels in place. Variants: underline, segmented. Sizes: sm, md, lg, xl. Orientations: horizontal, vertical. Tabs show text, an icon and text, or only an icon. fullWidth splits the width equally.",
+      "categories": [
+        "Navigation"
+      ],
+      "dependencies": [
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/presence",
+        "@werewolf/indicator",
+        "@werewolf/roving-focus"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/ui/tabs/Tabs.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/tabs/Tabs.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/tabs/TabsContent.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/tabs/TabsContent.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/tabs/TabsList.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/tabs/TabsList.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/tabs/TabsTrigger.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/tabs/TabsTrigger.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/tabs/index.ts",
+          "type": "registry:ui",
+          "target": "components/ui/tabs/index.ts"
+        }
+      ]
+    },
+    {
       "name": "textarea",
       "type": "registry:ui",
       "title": "Textarea",
@@ -605,6 +1163,40 @@
           "path": "registry/werewolf/svelte/ui/toggle/index.ts",
           "type": "registry:ui",
           "target": "components/ui/toggle/index.ts"
+        }
+      ]
+    },
+    {
+      "name": "toggle-group",
+      "type": "registry:ui",
+      "title": "ToggleGroup",
+      "description": "A keyboard-navigable group of single or multiple toggle choices. Variants: default, outline. Sizes: sm, md, lg, xl. Orientations: horizontal, vertical.",
+      "categories": [
+        "Actions"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/indicator",
+        "@werewolf/roving-focus",
+        "@werewolf/toggle"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/ui/toggle-group/ToggleGroup.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/toggle-group/ToggleGroup.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/toggle-group/ToggleGroupItem.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/toggle-group/ToggleGroupItem.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/toggle-group/index.ts",
+          "type": "registry:ui",
+          "target": "components/ui/toggle-group/index.ts"
         }
       ]
     },

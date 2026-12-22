@@ -6,4 +6,5 @@
   let { class: className }: ButtonGroupSeparatorProps = $props()
 </script>
 
+<!-- svelte-ignore a11y_role_supports_aria_props -->
 <div data-slot="button-group-separator" role="none" aria-hidden="true" class={cn(buttonGroupSeparatorClassName, className)}></div>

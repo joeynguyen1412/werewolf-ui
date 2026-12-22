@@ -47,8 +47,8 @@
     event.stopImmediatePropagation()
   }
 
+  // Your own attributes come after the button's, as in React, so a data-slot of your own replaces "button".
   const rootProps = $derived({
-    ...rest,
     "data-slot": "button",
     "data-variant": variant,
     "data-size": size,
@@ -60,6 +60,7 @@
     type: child ? type : loading ? "button" : (type ?? "button"),
     disabled,
     class: cn(buttonVariants({ variant, size, iconOnly, shape, fullWidth }), loading && "cursor-progress", className),
+    ...rest,
     onclickcapture: stopWhileLoading,
   })
 </script>
