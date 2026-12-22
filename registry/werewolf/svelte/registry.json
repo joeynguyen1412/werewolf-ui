@@ -23,6 +23,20 @@
       ]
     },
     {
+      "name": "composite-focus",
+      "type": "registry:lib",
+      "title": "Composite focus",
+      "description": "useCompositeFocus for Svelte: one Tab stop for a row of controls, moved through with the arrow keys.",
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/lib/composite-focus.svelte.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "indicator",
       "type": "registry:lib",
       "title": "Sliding indicator",
@@ -557,6 +571,37 @@
       ]
     },
     {
+      "name": "citation",
+      "type": "registry:ui",
+      "title": "Citation",
+      "description": "Inline source reference pill for RAG and AI answers that opens a keyboard- and touch-accessible preview popover with the source domain, external title link and optional snippet.",
+      "categories": [
+        "Chat"
+      ],
+      "dependencies": [
+        "@tabler/icons-svelte-runes@^3.61.0",
+        "bits-ui@^2.24.3"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/props",
+        "@werewolf/popover"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/ui/citation/Citation.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/citation/Citation.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/citation/index.ts",
+          "type": "registry:ui",
+          "target": "components/ui/citation/index.ts"
+        }
+      ]
+    },
+    {
       "name": "collapsible",
       "type": "registry:ui",
       "title": "Collapsible",
@@ -867,6 +912,32 @@
           "path": "registry/werewolf/svelte/ui/hover-card/index.ts",
           "type": "registry:ui",
           "target": "components/ui/hover-card/index.ts"
+        }
+      ]
+    },
+    {
+      "name": "image",
+      "type": "registry:ui",
+      "title": "Image",
+      "description": "Displays an image in a frame that keeps its size, with a blurred placeholder that the full image fades in over.",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/ui/image/Image.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/image/Image.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/image/index.ts",
+          "type": "registry:ui",
+          "target": "components/ui/image/index.ts"
         }
       ]
     },
@@ -1340,6 +1411,78 @@
       ]
     },
     {
+      "name": "sheet",
+      "type": "registry:ui",
+      "title": "Sheet",
+      "description": "A dialog that slides in from an edge: Sheet, SheetTrigger, SheetContent (side: top, right, bottom, left; size: sm, md, lg, full; showCloseButton; swipeToDismiss on bottom), SheetHeader, SheetTitle, SheetDescription, SheetFooter, SheetClose. Every SheetContent needs a SheetTitle.",
+      "categories": [
+        "Overlays"
+      ],
+      "dependencies": [
+        "@tabler/icons-svelte-runes@^3.61.0",
+        "bits-ui@^2.24.3",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/dialog",
+        "@werewolf/props"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/ui/sheet/Sheet.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/sheet/Sheet.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/sheet/SheetClose.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/sheet/SheetClose.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/sheet/SheetContent.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/sheet/SheetContent.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/sheet/SheetDescription.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/sheet/SheetDescription.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/sheet/SheetFooter.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/sheet/SheetFooter.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/sheet/SheetHeader.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/sheet/SheetHeader.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/sheet/SheetTitle.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/sheet/SheetTitle.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/sheet/SheetTrigger.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/sheet/SheetTrigger.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/sheet/index.ts",
+          "type": "registry:ui",
+          "target": "components/ui/sheet/index.ts"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/sheet/swipe.svelte.ts",
+          "type": "registry:ui",
+          "target": "components/ui/sheet/swipe.svelte.ts"
+        }
+      ]
+    },
+    {
       "name": "skeleton",
       "type": "registry:ui",
       "title": "Skeleton",
@@ -1374,6 +1517,43 @@
           "path": "registry/werewolf/svelte/ui/skeleton/index.ts",
           "type": "registry:ui",
           "target": "components/ui/skeleton/index.ts"
+        }
+      ]
+    },
+    {
+      "name": "slider",
+      "type": "registry:ui",
+      "title": "Slider",
+      "description": "Picks a number, or a range of two, by dragging a handle along a split track: one handle per value. Orientations: horizontal, vertical. Needs aria-label or aria-labelledby; thumbLabels names each thumb of a range. variant: default, steps, inline. A tooltip always shows the value while dragging. showValue prints it beside the track (formatValue). inline prints label and the value inside the track; SliderGroup lines up a group of them.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/tooltip"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/ui/slider/Slider.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/slider/Slider.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/slider/SliderGroup.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/slider/SliderGroup.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/slider/SliderThumb.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/slider/SliderThumb.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/slider/index.ts",
+          "type": "registry:ui",
+          "target": "components/ui/slider/index.ts"
         }
       ]
     },
@@ -1550,6 +1730,7 @@
         "@werewolf/utils",
         "@werewolf/tokens",
         "@werewolf/indicator",
+        "@werewolf/composite-focus",
         "@werewolf/roving-focus",
         "@werewolf/toggle"
       ],
@@ -1597,6 +1778,43 @@
           "path": "registry/werewolf/svelte/ui/token/index.ts",
           "type": "registry:ui",
           "target": "components/ui/token/index.ts"
+        }
+      ]
+    },
+    {
+      "name": "toolbar",
+      "type": "registry:ui",
+      "title": "Toolbar",
+      "description": "A row or column of Buttons, Toggles and ToggleGroups that takes one Tab stop; the arrow keys, Home and End move between its controls. Groups and separators. Orientations: horizontal, vertical.",
+      "categories": [
+        "Actions"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/composite-focus"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/ui/toolbar/Toolbar.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/toolbar/Toolbar.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/toolbar/ToolbarGroup.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/toolbar/ToolbarGroup.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/toolbar/ToolbarSeparator.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/toolbar/ToolbarSeparator.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/toolbar/index.ts",
+          "type": "registry:ui",
+          "target": "components/ui/toolbar/index.ts"
         }
       ]
     },

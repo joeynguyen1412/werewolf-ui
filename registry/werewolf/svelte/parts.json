@@ -59,6 +59,9 @@
   "checkbox": [
     "Checkbox"
   ],
+  "citation": [
+    "Citation"
+  ],
   "collapsible": [
     "Collapsible",
     "CollapsibleContent",
@@ -98,6 +101,9 @@
     "HoverCard",
     "HoverCardContent",
     "HoverCardTrigger"
+  ],
+  "image": [
+    "Image"
   ],
   "input": [
     "Input",
@@ -160,9 +166,24 @@
   "separator": [
     "Separator"
   ],
+  "sheet": [
+    "Sheet",
+    "SheetClose",
+    "SheetContent",
+    "SheetDescription",
+    "SheetFooter",
+    "SheetHeader",
+    "SheetTitle",
+    "SheetTrigger"
+  ],
   "skeleton": [
     "Skeleton",
     "SkeletonGroup"
+  ],
+  "slider": [
+    "Slider",
+    "SliderGroup",
+    "SliderThumb"
   ],
   "spinner": [
     "Spinner"
@@ -188,6 +209,11 @@
   ],
   "token": [
     "Token"
+  ],
+  "toolbar": [
+    "Toolbar",
+    "ToolbarGroup",
+    "ToolbarSeparator"
   ],
   "tooltip": [
     "Tooltip",

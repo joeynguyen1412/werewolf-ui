@@ -3,6 +3,7 @@
 
   import { cn } from "@/registry/werewolf/lib/utils"
   import { indicatorStyle, useIndicatorBox } from "@/registry/werewolf/svelte/lib/indicator.svelte"
+  import { useInsideCompositeFocus } from "@/registry/werewolf/svelte/lib/composite-focus.svelte"
   import { rovingKeydown } from "@/registry/werewolf/svelte/lib/roving-focus"
   import { toggleGroupIndicatorClassName, toggleGroupKey, type ToggleGroupContext, type ToggleGroupProps } from "."
 
@@ -27,6 +28,7 @@
   let own = $state(defaultValue)
   const current = $derived(value ?? own)
   const isOn = (item: string) => (Array.isArray(current) ? current.includes(item) : current === item)
+  const insideComposite = useInsideCompositeFocus()
   let items = $state<string[]>([])
   let lastFocused = $state<string | undefined>()
   const tabStop = $derived(lastFocused !== undefined && items.includes(lastFocused) ? lastFocused : (items.find(isOn) ?? items[0]))
@@ -54,6 +56,9 @@
       return () => untrack(() => (items = items.filter((v) => v !== item)))
     },
     isTabStop: (item) => item === tabStop,
+    get roving() {
+      return !insideComposite
+    },
     focused(item) {
       lastFocused = item
     },
@@ -78,7 +83,8 @@
 
   function keydown(event: KeyboardEvent & { currentTarget: EventTarget & HTMLDivElement }) {
     onkeydown?.(event)
-    rovingKeydown(event, event.currentTarget, { items: '[data-slot="toggle-group-item"]', orientation, loop, dir })
+    // Inside a Toolbar the toolbar moves focus, so the whole row keeps one Tab stop.
+    if (!insideComposite) rovingKeydown(event, event.currentTarget, { items: '[data-slot="toggle-group-item"]', orientation, loop, dir })
   }
 </script>
 
@@ -92,7 +98,7 @@
   data-slot="toggle-group"
   data-variant={variant}
   data-size={size}
-  data-orientation={orientation}
+  data-orientation={insideComposite ? undefined : orientation}
   data-indicator={shown ? "" : undefined}
   class={cn("relative flex w-fit items-center gap-xs data-[orientation=vertical]:flex-col", className)}
   onkeydown={keydown}
