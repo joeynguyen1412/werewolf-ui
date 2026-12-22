@@ -44,6 +44,7 @@ const field = computed(() => ({
   errorId,
   describedBy: [shows("description") && descriptionId, shows("error") && errorId].filter(Boolean).join(" ") || undefined,
   register,
+  opened: () => mounted.value,
 }))
 provide(fieldKey, field)
 </script>

@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { Comment, Fragment, Text, computed, ref, useId, watch, type VNode } from "vue"
+import { Comment, Fragment, Text, computed, onMounted, ref, useId, watch, type VNode } from "vue"
 import { IconUpload } from "@tabler/icons-vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { Reveal, useLeaving } from "@/registry/werewolf/vue/lib/reveal"
 import { formatFileSize } from "@/registry/werewolf/vue/ui/attachment-preview"
 import { buttonVariants } from "@/registry/werewolf/vue/ui/button"
 import FileUploadRow from "./FileUploadRow.vue"
@@ -18,6 +19,7 @@ import {
   fileUploadInputClassName,
   fileUploadLabelVariants,
   fileUploadListClassName,
+  fileUploadRevealClassName,
   fileUploadRootClassName,
   fillFileUploadLabel,
   newFileUploadId,
@@ -55,6 +57,18 @@ const slots = defineSlots<{ hint?(): unknown; error?(): unknown }>()
 const words = computed(() => ({ ...defaultFileUploadLabels, ...labels }))
 const inner = ref<FileUploadItem[]>(defaultValue ?? [])
 const items = computed(() => value ?? inner.value)
+const [rows, forgetRows] = useLeaving(
+  () => items.value,
+  (item) => item.id,
+)
+const isLive = (id: string) => items.value.some((item) => item.id === id)
+let listOpen = false
+onMounted(() => (listOpen = items.value.length > 0))
+watch(
+  () => items.value.length > 0,
+  (open) => (listOpen = open),
+  { flush: "post" },
+)
 const dragging = ref(false)
 const notice = ref<string | null>(null)
 let dragDepth = 0
@@ -225,22 +239,29 @@ const described = () =>
       </label>
       <span v-if="hasHint()" :id="hintId" data-slot="file-upload-hint" :class="fileUploadHintClassName"><slot name="hint">{{ hint }}</slot></span>
     </div>
-    <p v-if="showError()" :id="errorId" data-slot="file-upload-error" :role="notice && !hasError() ? 'alert' : undefined" :class="fileUploadErrorClassName">
-      <template v-if="hasError()"><slot name="error">{{ error }}</slot></template>
-      <template v-else>{{ notice }}</template>
-    </p>
-    <ul v-if="items.length > 0" :id="listId" data-slot="file-upload-list" :aria-label="words.list" :class="fileUploadListClassName">
-      <FileUploadRow
-        v-for="item in items"
-        :key="item.id"
-        :item="item"
-        :words="words"
-        :disabled="disabled"
-        :format-size="formatSize"
-        :on-retry="onRetry && !item.rejected ? () => onRetry!(item) : undefined"
-        @remove="remove(item)"
-      />
-    </ul>
+    <Reveal :open="showError()" :class="fileUploadRevealClassName">
+      <p :id="errorId" data-slot="file-upload-error" :role="notice && !hasError() ? 'alert' : undefined" :class="fileUploadErrorClassName">
+        <template v-if="hasError()"><slot name="error">{{ error }}</slot></template>
+        <template v-else>{{ notice }}</template>
+      </p>
+    </Reveal>
+    <Reveal :open="items.length > 0" :class="fileUploadRevealClassName" @closed="forgetRows(() => true)">
+      <ul :id="listId" data-slot="file-upload-list" :aria-label="words.list" :class="fileUploadListClassName">
+        <FileUploadRow
+          v-for="item in rows"
+          :key="item.id"
+          :item="item"
+          :open="isLive(item.id)"
+          :arrives="listOpen"
+          :words="words"
+          :disabled="disabled"
+          :format-size="formatSize"
+          :on-retry="onRetry && !item.rejected ? () => onRetry!(item) : undefined"
+          @remove="remove(item)"
+          @closed="forgetRows((other) => other.id === item.id)"
+        />
+      </ul>
+    </Reveal>
     <span data-slot="file-upload-status" role="status" class="sr-only">{{ announcement }}</span>
   </div>
 </template>

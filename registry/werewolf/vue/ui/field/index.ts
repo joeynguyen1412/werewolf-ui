@@ -36,6 +36,8 @@ export const fieldVariants = (...args: Parameters<typeof fieldCva>) => cn(fieldC
 // The alert icon keeps the error from reading by color alone.
 export const fieldDescriptionClassName = "font-sans text-xs text-text-secondary"
 export const fieldErrorClassName = "flex items-start gap-xs font-sans text-xs text-text-danger"
+// The error opens its own space, so the fields below move with it.
+export const fieldErrorRevealClassName = "-mt-xs *:pt-xs"
 export const fieldErrorIconClassName = "flex h-lh shrink-0 items-center"
 
 export type FieldPart = "description" | "error"
@@ -51,6 +53,8 @@ export type FieldContext = {
   /** The ids of the description and error that are on screen, for the control's aria-describedby. */
   describedBy?: string
   register: (part: FieldPart) => () => void
+  /** False during the first render: an error that is already there shows at once. */
+  opened: () => boolean
 }
 
 export const fieldKey: InjectionKey<ComputedRef<FieldContext>> = Symbol("field")

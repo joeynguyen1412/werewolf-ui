@@ -4,6 +4,7 @@ import * as React from "react"
 import { IconArrowBackUp, IconPlayerStop, IconSend, IconX } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { Reveal } from "@/registry/werewolf/lib/reveal"
 import { MarkSwap } from "@/registry/werewolf/lib/mark-swap"
 import { useAgentField } from "@/registry/werewolf/lib/agent-control"
 import {
@@ -48,9 +49,10 @@ export const composerActionsClassName = "flex min-w-0 flex-1 items-center gap-2x
 // The message being answered, above everything else in the box: the quote edge of MessageBubble's reply, the author
 // and one line of the message, and a button that cancels the reply.
 export const composerReplyClassName = cn(
-  "flex min-w-0 items-center gap-sm border-s border-border-strong ps-sm text-xs [&>svg]:text-icon-secondary",
-  "transition-opacity duration-fast ease-enter starting:opacity-0"
+  "flex min-w-0 items-center gap-sm border-s border-border-strong ps-sm text-xs [&>svg]:text-icon-secondary"
 )
+// The reply and the attachments open their own space above the text.
+export const composerRevealClassName = "-mb-sm *:pb-sm"
 export const composerReplyAuthorClassName = "truncate font-medium text-text-secondary"
 export const composerReplyTextClassName = "truncate text-text-tertiary"
 
@@ -223,30 +225,39 @@ function Composer({
       }}
       {...props}
     >
-      {replyTo && (
+      <Reveal open={replyTo !== undefined} className={composerRevealClassName}>
         <div data-slot="composer-reply" className={composerReplyClassName}>
           <IconArrowBackUp size={16} aria-hidden="true" className="shrink-0" />
           <span id={replyId} className="flex min-w-0 flex-1 flex-col">
             <span data-slot="composer-reply-author" className={composerReplyAuthorClassName}>
               <span className="sr-only">{words.replyingTo} </span>
-              {replyTo.author}
+              {replyTo?.author}
             </span>
             <span data-slot="composer-reply-text" className={composerReplyTextClassName}>
-              {replyTo.text}
+              {replyTo?.text}
             </span>
           </span>
           {onCancelReply && (
-            <Button size="sm" variant="ghost" iconOnly aria-label={words.cancelReply} onClick={onCancelReply}>
+            <Button
+              size="sm"
+              variant="ghost"
+              iconOnly
+              aria-label={words.cancelReply}
+              onClick={() => {
+                textareaRef.current?.focus()
+                onCancelReply()
+              }}
+            >
               <IconX size={16} aria-hidden="true" />
             </Button>
           )}
         </div>
-      )}
-      {attachments !== undefined && attachments !== null && attachments !== false && (
+      </Reveal>
+      <Reveal open={attachments !== undefined && attachments !== null && attachments !== false} className={composerRevealClassName}>
         <div ref={attachmentsRef} data-slot="composer-attachments" className={composerAttachmentsClassName}>
           {attachments}
         </div>
-      )}
+      </Reveal>
       <textarea
         ref={textareaRef}
         data-slot="composer-input"

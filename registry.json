@@ -7,7 +7,7 @@
       "name": "utils",
       "type": "registry:lib",
       "title": "cn",
-      "description": "Class joining and Tailwind conflict resolution, configured with every class Werewolf generates from its tokens. Also the shared class constants of the raised field box (field-surface), so every field uses one fill, edge, hover, focus halo and disabled look. And agent-control: the small hooks controls use to register with an AgentBridge, on agent-core, the framework-free part React and Vue share; without a bridge on the page they only read a context. And indicator: useIndicatorBox and indicatorStyle, one mark that slides to the selected tab or the current link. And presence: usePresence keeps a closing element until its exit ends, and useInitial tells what was already on at the first render, so its entrance does not play. And mark-swap: MarkSwap cross-fades an icon or a line of text in one cell when its state changes.",
+      "description": "Class joining and Tailwind conflict resolution, configured with every class Werewolf generates from its tokens. Also the shared class constants of the raised field box (field-surface), so every field uses one fill, edge, hover, focus halo and disabled look. And agent-control: the small hooks controls use to register with an AgentBridge, on agent-core, the framework-free part React and Vue share; without a bridge on the page they only read a context. And indicator: useIndicatorBox and indicatorStyle, one mark that slides to the selected tab or the current link. And presence: usePresence keeps a closing element until its exit ends, and useInitial tells what was already on at the first render, so its entrance does not play. And mark-swap: MarkSwap cross-fades an icon or a line of text in one cell when its state changes. And reveal: Reveal opens the space of a row or a bar and gives it back, and useLeaving keeps a removed row until it has closed.",
       "dependencies": [
         "cn@0.4.0"
       ],
@@ -38,6 +38,10 @@
         },
         {
           "path": "registry/werewolf/lib/mark-swap.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/werewolf/lib/reveal.ts",
           "type": "registry:lib"
         }
       ]

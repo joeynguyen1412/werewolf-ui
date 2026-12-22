@@ -5,6 +5,7 @@ import { IconCircleCheck, IconRefresh, IconUpload, IconX } from "@tabler/icons-r
 import { cva } from "class-variance-authority"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { Reveal, useLeaving } from "@/registry/werewolf/lib/reveal"
 import { MarkSwap } from "@/registry/werewolf/lib/mark-swap"
 import { useInitial } from "@/registry/werewolf/lib/presence"
 import {
@@ -144,7 +145,10 @@ export const fileUploadRootClassName = "flex w-full flex-col gap-sm"
 export const fileUploadHintClassName = "text-xs text-text-secondary in-data-disabled:text-text-disabled"
 export const fileUploadInputClassName = "sr-only"
 export const fileUploadErrorClassName = "text-xs text-text-danger"
-export const fileUploadListClassName = "flex flex-col gap-xs"
+export const fileUploadListClassName = "flex flex-col"
+// The list, its rows and the error open their own space, so what sits below moves with them.
+export const fileUploadRevealClassName = "-mt-sm *:pt-sm"
+export const fileUploadRowRevealClassName = "not-first:*:pt-xs"
 export const fileUploadItemClassName = cn(attachmentPreviewRootClassName, "w-full")
 export const fileUploadDoneClassName =
   "flex shrink-0 items-center text-text-success transition-opacity duration-fast ease-standard not-data-initial:starting:opacity-0"
@@ -223,6 +227,12 @@ function FileUpload({
   const words = { ...DEFAULT_LABELS, ...labels }
   const [inner, setInner] = React.useState<FileUploadItem[]>(defaultValue ?? [])
   const items = value ?? inner
+  const [rows, forgetRows] = useLeaving(items, (item) => item.id)
+  const liveIds = new Set(items.map((item) => item.id))
+  const listOpen = React.useRef(false)
+  React.useEffect(() => {
+    listOpen.current = items.length > 0
+  }, [items.length])
   const [dragging, setDragging] = React.useState(false)
   const [notice, setNotice] = React.useState<string | null>(null)
   const dragDepth = React.useRef(0)
@@ -371,17 +381,20 @@ function FileUpload({
           </span>
         )}
       </div>
-      {showError && (
+      <Reveal open={Boolean(showError)} className={fileUploadRevealClassName}>
         <p id={errorId} data-slot="file-upload-error" role={notice && !error ? "alert" : undefined} className={fileUploadErrorClassName}>
           {errorText}
         </p>
-      )}
-      {items.length > 0 && (
+      </Reveal>
+      <Reveal open={items.length > 0} onClosed={() => forgetRows(() => true)} className={fileUploadRevealClassName}>
         <ul id={listId} data-slot="file-upload-list" aria-label={words.list} className={fileUploadListClassName}>
-          {items.map((item) => (
+          {rows.map((item) => (
             <FileUploadRow
               key={item.id}
               item={item}
+              open={liveIds.has(item.id)}
+              arrives={listOpen.current}
+              onClosed={() => forgetRows((other) => other.id === item.id)}
               words={words}
               disabled={disabled}
               formatSize={formatSize}
@@ -390,7 +403,7 @@ function FileUpload({
             />
           ))}
         </ul>
-      )}
+      </Reveal>
       <span data-slot="file-upload-status" role="status" className="sr-only">
         {announcement}
       </span>
@@ -400,6 +413,9 @@ function FileUpload({
 
 function FileUploadRow({
   item,
+  open,
+  arrives,
+  onClosed,
   words,
   disabled,
   formatSize,
@@ -407,6 +423,9 @@ function FileUploadRow({
   onRetry,
 }: {
   item: FileUploadItem
+  open: boolean
+  arrives: boolean
+  onClosed: () => void
   words: Required<FileUploadLabels>
   disabled: boolean
   formatSize: (bytes: number) => string
@@ -423,79 +442,82 @@ function FileUploadRow({
   const line = failed ? "error" : uploading ? "progress" : item.size !== undefined ? "size" : undefined
 
   return (
-    <li
-      data-slot="file-upload-item"
-      data-status={item.status ?? "idle"}
-      data-uploading={uploading || undefined}
-      data-invalid={failed || undefined}
-      className={fileUploadItemClassName}
-    >
-      <span data-slot="file-upload-thumbnail" className={attachmentPreviewThumbnailClassName}>
-        {item.src ? (
-          <img data-slot="file-upload-image" src={item.src} alt="" className={attachmentPreviewImageClassName} />
-        ) : (
-          <Icon size={20} aria-hidden="true" />
-        )}
-      </span>
-      <div data-slot="file-upload-body" className={attachmentPreviewBodyClassName}>
-        <span data-slot="file-upload-name" className={attachmentPreviewNameClassName}>
-          {item.name}
-        </span>
-        {line && (
-          <MarkSwap mark={line} className="min-h-4" markClassName="*:min-w-0 *:flex-1">
-            {line === "error" ? (
-              <span id={errorId} data-slot="file-upload-item-error" className={attachmentPreviewErrorClassName}>
-                {item.error}
-              </span>
-            ) : line === "progress" ? (
-              <Progress size="sm" value={item.progress ?? null} aria-label={fill(words.uploading, { name: item.name })} />
-            ) : (
-              <span data-slot="file-upload-meta" className={attachmentPreviewMetaClassName}>
-                {formatSize(item.size ?? 0)}
-              </span>
-            )}
-          </MarkSwap>
-        )}
-      </div>
-      {(uploading || done) && (
-        <span data-slot="file-upload-done-slot" className={fileUploadDoneSlotClassName}>
-          {done && (
-            <span data-slot="file-upload-done" data-initial={doneInitially || undefined} className={fileUploadDoneClassName}>
-              <IconCircleCheck size={16} aria-hidden="true" />
-              <span className="sr-only">{words.done}</span>
-            </span>
+    <Reveal as="li" data-slot="file-upload-row" open={open} arrives={arrives} onClosed={onClosed} className={fileUploadRowRevealClassName}>
+      <div
+        data-slot="file-upload-item"
+        data-initial
+        data-status={item.status ?? "idle"}
+        data-uploading={uploading || undefined}
+        data-invalid={failed || undefined}
+        className={fileUploadItemClassName}
+      >
+        <span data-slot="file-upload-thumbnail" className={attachmentPreviewThumbnailClassName}>
+          {item.src ? (
+            <img data-slot="file-upload-image" src={item.src} alt="" className={attachmentPreviewImageClassName} />
+          ) : (
+            <Icon size={20} aria-hidden="true" />
           )}
         </span>
-      )}
-      {failed && onRetry && (
+        <div data-slot="file-upload-body" className={attachmentPreviewBodyClassName}>
+          <span data-slot="file-upload-name" className={attachmentPreviewNameClassName}>
+            {item.name}
+          </span>
+          {line && (
+            <MarkSwap mark={line} className="min-h-4" markClassName="*:min-w-0 *:flex-1">
+              {line === "error" ? (
+                <span id={errorId} data-slot="file-upload-item-error" className={attachmentPreviewErrorClassName}>
+                  {item.error}
+                </span>
+              ) : line === "progress" ? (
+                <Progress size="sm" value={item.progress ?? null} aria-label={fill(words.uploading, { name: item.name })} />
+              ) : (
+                <span data-slot="file-upload-meta" className={attachmentPreviewMetaClassName}>
+                  {formatSize(item.size ?? 0)}
+                </span>
+              )}
+            </MarkSwap>
+          )}
+        </div>
+        {(uploading || done) && (
+          <span data-slot="file-upload-done-slot" className={fileUploadDoneSlotClassName}>
+            {done && (
+              <span data-slot="file-upload-done" data-initial={doneInitially || undefined} className={fileUploadDoneClassName}>
+                <IconCircleCheck size={16} aria-hidden="true" />
+                <span className="sr-only">{words.done}</span>
+              </span>
+            )}
+          </span>
+        )}
+        {failed && onRetry && (
+          <Button
+            data-slot="file-upload-retry"
+            size="sm"
+            variant="ghost"
+            iconOnly
+            disabled={disabled}
+            aria-label={fill(words.retry, { name: item.name })}
+            aria-describedby={describedBy}
+            onClick={onRetry}
+            className="shrink-0"
+          >
+            <IconRefresh size={16} aria-hidden="true" />
+          </Button>
+        )}
         <Button
-          data-slot="file-upload-retry"
+          data-slot="file-upload-remove"
           size="sm"
           variant="ghost"
           iconOnly
           disabled={disabled}
-          aria-label={fill(words.retry, { name: item.name })}
+          aria-label={fill(words.remove, { name: item.name })}
           aria-describedby={describedBy}
-          onClick={onRetry}
+          onClick={onRemove}
           className="shrink-0"
         >
-          <IconRefresh size={16} aria-hidden="true" />
+          <IconX size={16} aria-hidden="true" />
         </Button>
-      )}
-      <Button
-        data-slot="file-upload-remove"
-        size="sm"
-        variant="ghost"
-        iconOnly
-        disabled={disabled}
-        aria-label={fill(words.remove, { name: item.name })}
-        aria-describedby={describedBy}
-        onClick={onRemove}
-        className="shrink-0"
-      >
-        <IconX size={16} aria-hidden="true" />
-      </Button>
-    </li>
+      </div>
+    </Reveal>
   )
 }
 

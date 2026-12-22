@@ -6,6 +6,7 @@ import { IconAlertCircle } from "@tabler/icons-react"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { Reveal } from "@/registry/werewolf/lib/reveal"
 import { Label, type LabelProps } from "@/registry/werewolf/ui/label"
 
 // Token bindings mirror components/field.spec.json. One form field: label, control, description and error. Field
@@ -34,6 +35,8 @@ const fieldVariants = (...args: Parameters<typeof fieldCva>) => cn(fieldCva(...a
 // The alert icon keeps the error from reading by color alone.
 const fieldDescriptionClassName = "font-sans text-xs text-text-secondary"
 const fieldErrorClassName = "flex items-start gap-xs font-sans text-xs text-text-danger"
+// The error opens its own space, so the fields below move with it.
+const fieldErrorRevealClassName = "-mt-xs *:pt-xs"
 const fieldErrorIconClassName = "flex h-lh shrink-0 items-center"
 
 type Part = "description" | "error"
@@ -49,6 +52,8 @@ type FieldContextValue = {
   /** The ids of the description and error that are on screen, for the control's aria-describedby. */
   describedBy?: string
   register: (part: Part) => () => void
+  /** False during the first render: an error that is already there shows at once. */
+  opened: { readonly current: boolean }
 }
 
 const FieldContext = React.createContext<FieldContextValue | null>(null)
@@ -96,6 +101,11 @@ function Field({
     return () => setMounted((m) => ({ ...m, [part]: m[part] - 1 }))
   }, [])
 
+  const opened = React.useRef(false)
+  React.useEffect(() => {
+    opened.current = true
+  }, [])
+
   // Parts that are direct children are known on the first render, so server markup already links them. Parts nested
   // deeper register once they mount.
   const direct = React.Children.toArray(children).filter(React.isValidElement) as React.ReactElement<{ children?: React.ReactNode }>[]
@@ -115,6 +125,7 @@ function Field({
       errorId,
       describedBy: [hasDescription && descriptionId, hasError && errorId].filter(Boolean).join(" ") || undefined,
       register,
+      opened,
     }),
     [id, name, required, disabled, invalid, descriptionId, errorId, hasDescription, hasError, register]
   )
@@ -180,20 +191,22 @@ function FieldDescription({ className, children, ...props }: React.ComponentProp
 }
 
 // Renders only with text, so {error && <FieldError>{error}</FieldError>} and <FieldError>{error}</FieldError> both
-// work. With text it sets aria-invalid on the control and joins its description.
+// work; only the second can close with motion. With text it sets aria-invalid on the control and joins its description.
 function FieldError({ className, children, ...props }: React.ComponentProps<"p">) {
   const field = useField("FieldError")
   const show = hasContent(children)
   const { register } = field
   React.useLayoutEffect(() => (show ? register("error") : undefined), [show, register])
-  if (!show) return null
+  const [arrives] = React.useState(() => field.opened.current)
   return (
-    <p data-slot="field-error" id={field.errorId} className={cn(fieldErrorClassName, className)} {...props}>
-      <span data-slot="field-error-icon" aria-hidden="true" className={fieldErrorIconClassName}>
-        <IconAlertCircle size={12} />
-      </span>
-      <span>{children}</span>
-    </p>
+    <Reveal open={show} arrives={arrives} className={fieldErrorRevealClassName}>
+      <p data-slot="field-error" id={field.errorId} className={cn(fieldErrorClassName, className)} {...props}>
+        <span data-slot="field-error-icon" aria-hidden="true" className={fieldErrorIconClassName}>
+          <IconAlertCircle size={12} />
+        </span>
+        <span>{children}</span>
+      </p>
+    </Reveal>
   )
 }
 
