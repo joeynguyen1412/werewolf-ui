@@ -3,10 +3,12 @@
 import * as React from "react"
 import { IconArrowDown } from "@tabler/icons-react"
 
+import { createArrivals } from "@/registry/werewolf/lib/arrivals"
+import { useInitial } from "@/registry/werewolf/lib/presence"
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Button } from "@/registry/werewolf/ui/button"
 import { AvatarStack } from "@/registry/werewolf/ui/avatar-stack"
-import { MessageSelectionContext, type MessageSelection } from "@/registry/werewolf/ui/message-bubble"
+import { MessageArrivalsContext, MessageSelectionContext, type MessageSelection } from "@/registry/werewolf/ui/message-bubble"
 
 export type MessageListLabels = {
   /** The name of the button that scrolls back to the newest message. Default "Jump to latest". */
@@ -47,7 +49,7 @@ export const messageListContentClassName = "flex flex-col gap-md p-md"
 // Three dots in a neutral bubble that pulse one after the other on the duration-loop cycle; they hold still under
 // reduced motion. The bubble fades in like a message.
 export const messageListTypingClassName =
-  "flex items-start gap-sm transition-opacity duration-medium ease-enter starting:opacity-0"
+  "flex items-start gap-sm transition-opacity duration-medium ease-enter not-data-initial:starting:opacity-0"
 export const messageListTypingMainClassName = "flex min-w-0 items-center gap-sm"
 // The dots sit in a neutral bubble like a message from a person; plain drops the bubble, like an assistant's reply.
 export const messageListTypingBubbleClassName = cn(
@@ -127,6 +129,8 @@ function MessageList({
   const words = { ...DEFAULT_LABELS, ...labels }
   const typingNames = (typingUsers ?? []).map((user) => user.name)
   const typing = typingProp || typingNames.length > 0
+  const typingInitial = useInitial(typing)
+  const [arrivals] = React.useState(createArrivals)
   const typingWords = typingLabel ?? words.typing(typingNames)
   const typingAvatars = (typingUsers ?? []).flatMap((user, index) =>
     React.isValidElement(user.avatar) ? [React.cloneElement(user.avatar, { key: `${index}${user.name}` })] : []
@@ -180,6 +184,9 @@ function MessageList({
     if (typeof el.scrollTo === "function") el.scrollTo({ top: el.scrollHeight, behavior })
     else el.scrollTop = el.scrollHeight
   }, [])
+
+  // Before the effects below, because they read the layout.
+  React.useLayoutEffect(() => arrivals.settle(), [arrivals, children])
 
   // A conversation opens at its newest message.
   React.useLayoutEffect(() => {
@@ -251,10 +258,12 @@ function MessageList({
         className={messageListViewportClassName}
       >
         <div ref={contentRef} data-slot="message-list-content" className={messageListContentClassName}>
-          <MessageSelectionContext.Provider value={selection}>{children}</MessageSelectionContext.Provider>
+          <MessageArrivalsContext.Provider value={arrivals}>
+            <MessageSelectionContext.Provider value={selection}>{children}</MessageSelectionContext.Provider>
+          </MessageArrivalsContext.Provider>
           {typing && (
             // Drawn only: the words go to the status region below, outside the log, so they are read once.
-            <div data-slot="message-list-typing" aria-hidden="true" className={messageListTypingClassName}>
+            <div data-slot="message-list-typing" data-initial={typingInitial || undefined} aria-hidden="true" className={messageListTypingClassName}>
               {typingAvatar !== undefined && (
                 <div data-slot="message-list-typing-avatar" className="flex min-w-8 shrink-0 justify-center">
                   {typingAvatar}

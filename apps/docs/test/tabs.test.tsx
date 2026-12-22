@@ -183,7 +183,7 @@ describe("Tabs markup", () => {
 
   test("the indicator slides only when the user allows motion; panels fade in, and not under reduced motion", () => {
     expect(split(tabsIndicatorVariants())).toEqual(expect.arrayContaining(["motion-safe:transition-[translate,width,height]", "duration-seat", "ease-seat"]))
-    expect(split(tabsContentClassName)).toEqual(expect.arrayContaining(["starting:opacity-0", "duration-fast", "motion-reduce:transition-none"]))
+    expect(split(tabsContentClassName)).toEqual(expect.arrayContaining(["not-data-initial:starting:opacity-0", "duration-fast", "motion-reduce:transition-none"]))
   })
 
   test("press feedback scales the tab only when the user allows motion", () => {

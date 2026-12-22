@@ -62,7 +62,7 @@ export const treeContentClassName = "flex min-w-0 flex-1 items-center gap-xs"
 export const treeGroupClassName = [
   "flex min-w-0 flex-col gap-2xs overflow-hidden data-settled:overflow-visible",
   "[interpolate-size:allow-keywords] transition-[height,opacity] duration-medium ease-enter",
-  "starting:opacity-0 motion-safe:starting:h-0",
+  "not-data-initial:starting:opacity-0 motion-safe:not-data-initial:starting:h-0",
   "data-[state=closed]:animate-exit-collapse",
 ].join(" ")
 export const treeIconClassName = "inline-flex shrink-0 items-center [&_svg]:text-icon-secondary data-selected:[&_svg]:text-icon-accent data-disabled:[&_svg]:text-icon-disabled"

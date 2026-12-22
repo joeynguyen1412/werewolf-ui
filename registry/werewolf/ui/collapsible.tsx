@@ -5,6 +5,7 @@ import * as React from "react"
 import { pressElement, useAgentControl } from "@/registry/werewolf/lib/agent-control"
 import { useControllableState } from "@/registry/werewolf/lib/behaviors-state"
 import { cn } from "@/registry/werewolf/lib/utils"
+import { useInitial, usePresence } from "@/registry/werewolf/lib/presence"
 
 // Token bindings mirror components/collapsible.spec.json. Single disclosure section without Accordion's heading wrapper.
 const collapsibleClassName = "flex w-full flex-col"
@@ -26,7 +27,7 @@ const collapsibleTriggerClassName = [
 const collapsibleContentClassName = [
   "overflow-hidden font-sans text-sm text-text-secondary",
   "[interpolate-size:allow-keywords] transition-[height,opacity] duration-medium ease-enter",
-  "starting:opacity-0 motion-safe:starting:h-0",
+  "not-data-initial:starting:opacity-0 motion-safe:not-data-initial:starting:h-0",
   "data-[state=closed]:animate-exit-collapse",
 ].join(" ")
 
@@ -50,36 +51,6 @@ function useCollapsibleContext() {
 }
 
 // Escaped hyphens/colon keep this media query out of the class scanner, which reads quoted strings.
-const REDUCED_MOTION_QUERY = "(prefers\x2dreduced\x2dmotion\x3a reduce)"
-
-// Keeps closing content mounted while CSS exit-collapse runs, and unmounts immediately under reduced motion or no CSS animation.
-function usePresence(open: boolean, nodeRef: React.RefObject<HTMLElement | null>) {
-  const [mounted, setMounted] = React.useState(open)
-  if (open && !mounted) setMounted(true)
-
-  React.useLayoutEffect(() => {
-    if (open || !mounted) return
-    const node = nodeRef.current
-    const reduced = typeof window !== "undefined" && window.matchMedia?.(REDUCED_MOTION_QUERY).matches
-    const animation = node ? getComputedStyle(node).animationName : ""
-    if (!node || reduced || !animation || animation === "none") {
-      setMounted(false)
-      return
-    }
-    const done = (event: AnimationEvent) => {
-      if (event.target === node) setMounted(false)
-    }
-    node.addEventListener("animationend", done)
-    node.addEventListener("animationcancel", done)
-    return () => {
-      node.removeEventListener("animationend", done)
-      node.removeEventListener("animationcancel", done)
-    }
-  }, [open, mounted, nodeRef])
-
-  return mounted
-}
-
 function mergeRefs<T>(...refs: (React.Ref<T> | undefined)[]) {
   return (node: T | null) => {
     for (const ref of refs) {
@@ -216,7 +187,8 @@ function CollapsibleContent({
 }: CollapsibleContentProps) {
   const { open, disabled, contentId, registerId } = useCollapsibleContext()
   const innerRef = React.useRef<HTMLDivElement | null>(null)
-  const mounted = usePresence(open, innerRef)
+  const mounted = usePresence(open, innerRef, { exitUnderReducedMotion: false })
+  const initial = useInitial(open)
 
   React.useLayoutEffect(() => {
     if (id === undefined) return
@@ -232,6 +204,7 @@ function CollapsibleContent({
       id={id ?? contentId}
       data-slot="collapsible-content"
       data-state={open ? "open" : "closed"}
+      data-initial={initial || undefined}
       data-disabled={disabled || undefined}
       hidden={!mounted && forceMount ? true : undefined}
       className={collapsibleContentClassName}

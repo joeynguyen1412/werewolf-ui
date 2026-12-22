@@ -29,7 +29,7 @@ export const checkboxClassName = [
 // The mark moves with the fill, so checking reads as one change: half size to full on, a fade off.
 export const checkboxIndicatorClassName = [
   "flex items-center justify-center",
-  "transition-[opacity,scale] duration-fast ease-standard starting:opacity-0 motion-safe:starting:scale-50",
+  "transition-[opacity,scale] duration-fast ease-standard not-data-initial:starting:opacity-0 motion-safe:not-data-initial:starting:scale-50",
   "data-[state=unchecked]:animate-exit-fade",
 ].join(" ")
 

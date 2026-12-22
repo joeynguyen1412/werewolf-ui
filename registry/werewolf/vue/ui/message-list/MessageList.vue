@@ -2,10 +2,12 @@
 import { Comment, Fragment, Text, computed, getCurrentInstance, h, nextTick, onBeforeUnmount, onMounted, onUpdated, provide, ref, watch, type VNode } from "vue"
 import { IconArrowDown } from "@tabler/icons-vue"
 
+import { createArrivals } from "@/registry/werewolf/lib/arrivals"
 import { cn } from "@/registry/werewolf/lib/utils"
+import { useInitial } from "@/registry/werewolf/vue/lib/presence"
 import { AvatarStack } from "@/registry/werewolf/vue/ui/avatar-stack"
 import { Button } from "@/registry/werewolf/vue/ui/button"
-import { messageSelectionKey } from "@/registry/werewolf/vue/ui/message-bubble"
+import { messageArrivalsKey, messageSelectionKey } from "@/registry/werewolf/vue/ui/message-bubble"
 import {
   MESSAGE_LIST_AT_END,
   defaultMessageListLabels,
@@ -77,6 +79,9 @@ const away = ref(false)
 const words = computed(() => ({ ...defaultMessageListLabels, ...labels }))
 const typingNames = computed(() => (typingUsers ?? []).map((user) => user.name))
 const typing = computed(() => typingProp || typingNames.value.length > 0)
+const typingInitial = useInitial(() => typing.value)
+const arrivals = createArrivals()
+provide(messageArrivalsKey, arrivals)
 const typingWords = computed(() => typingLabel ?? words.value.typing(typingNames.value))
 
 function flatten(nodes: VNode[]): VNode[] {
@@ -142,7 +147,9 @@ function toEnd(behavior: ScrollBehavior) {
   if (typeof el.scrollTo === "function") el.scrollTo({ top: el.scrollHeight, behavior })
   else el.scrollTop = el.scrollHeight
 }
+// The arrivals settle first, because following reads the layout.
 const follow = () => {
+  arrivals.settle()
   if (stickToBottom && atEnd && !jumping) toEnd("instant")
 }
 
@@ -150,6 +157,7 @@ const follow = () => {
 let observer: ResizeObserver | undefined
 let jumpTimer: ReturnType<typeof setTimeout> | undefined
 onMounted(() => {
+  arrivals.settle()
   toEnd("instant")
   // Content that grows on its own (a reply that streams in, an image that loads) is followed the same way.
   if (content.value && typeof ResizeObserver !== "undefined") {
@@ -221,7 +229,7 @@ function jump() {
       <div ref="content" data-slot="message-list-content" :class="messageListContentClassName">
         <slot />
         <!-- Drawn only: the words go to the status region below, outside the log, so they are read once. -->
-        <div v-if="typing" data-slot="message-list-typing" aria-hidden="true" :class="messageListTypingClassName">
+        <div v-if="typing" data-slot="message-list-typing" :data-initial="typingInitial || undefined" aria-hidden="true" :class="messageListTypingClassName">
           <div v-if="hasTypingAvatar()" data-slot="message-list-typing-avatar" class="flex min-w-8 shrink-0 justify-center"><TypingAvatar /></div>
           <div :class="messageListTypingMainClassName">
             <div data-slot="message-list-typing-bubble" :data-variant="typingVariant" :class="messageListTypingBubbleClassName">

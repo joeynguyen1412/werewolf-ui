@@ -153,7 +153,7 @@ export const tabsIndicatorVerticalClassName = "top-0 bottom-auto -end-px h-auto 
 // says pendingLabel. No fade under reduced motion.
 export const tabsContentClassName = [
   "outline-hidden focus-visible:focus-ring",
-  "transition-opacity duration-fast ease-standard starting:opacity-0 motion-reduce:transition-none",
+  "transition-opacity duration-fast ease-standard not-data-initial:starting:opacity-0 motion-reduce:transition-none",
   "data-pending:opacity-pending data-pending:duration-medium",
 ].join(" ")
 export const tabsPendingStatusClassName = "sr-only"
@@ -166,6 +166,9 @@ export const tabsListKey: InjectionKey<ComputedRef<{ variant: TabsListVariant; s
 
 // The root owns the orientation; the list reads it here to know which way its indicator follows the selected tab.
 export const tabsOrientationKey: InjectionKey<ComputedRef<"horizontal" | "vertical">> = Symbol("werewolf-tabs-orientation")
+
+// The selected tab, so the panel on screen at the first render shows at once and only a newly picked one fades in.
+export const tabsValueKey: InjectionKey<ComputedRef<string | undefined>> = Symbol("werewolf-tabs-value")
 
 export type TabsProps = {
   /** The selected tab, with v-model:value. */

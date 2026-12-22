@@ -5,6 +5,7 @@ import { flushSync } from "react-dom"
 import { IconCheck, IconChevronRight, IconMinus } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { useInitial, usePresence } from "@/registry/werewolf/lib/presence"
 import { labelledName, useAgentControl } from "@/registry/werewolf/lib/agent-control"
 import { moveIndex, useTypeahead } from "@/registry/werewolf/lib/behaviors"
 import { readDirection, useControllableState } from "@/registry/werewolf/lib/behaviors-state"
@@ -83,45 +84,19 @@ export const treeContentClassName = "flex min-w-0 flex-1 items-center gap-xs"
 export const treeGroupClassName = [
   "flex min-w-0 flex-col gap-2xs overflow-hidden data-settled:overflow-visible",
   "[interpolate-size:allow-keywords] transition-[height,opacity] duration-medium ease-enter",
-  "starting:opacity-0 motion-safe:starting:h-0",
+  "not-data-initial:starting:opacity-0 motion-safe:not-data-initial:starting:h-0",
   "data-[state=closed]:animate-exit-collapse",
 ].join(" ")
 export const treeIconClassName = "inline-flex shrink-0 items-center [&_svg]:text-icon-secondary data-selected:[&_svg]:text-icon-accent data-disabled:[&_svg]:text-icon-disabled"
 export const treeLabelClassName = "min-w-0 flex-1 truncate"
 export const treeTrailingClassName = "flex shrink-0 items-center gap-xs text-xs text-text-secondary"
 
-// Keeps a closing branch mounted until its exit animation ends, so data-[state=closed]:animate-exit-collapse can play.
-function usePresence(open: boolean, nodeRef: React.RefObject<HTMLElement | null>) {
-  const [mounted, setMounted] = React.useState(open)
-  if (open && !mounted) setMounted(true)
-
-  React.useLayoutEffect(() => {
-    if (open || !mounted) return
-    const node = nodeRef.current
-    const animation = node ? getComputedStyle(node).animationName : ""
-    if (!node || !animation || animation === "none") {
-      setMounted(false)
-      return
-    }
-    const done = (event: AnimationEvent) => {
-      if (event.target === node) setMounted(false)
-    }
-    node.addEventListener("animationend", done)
-    node.addEventListener("animationcancel", done)
-    return () => {
-      node.removeEventListener("animationend", done)
-      node.removeEventListener("animationcancel", done)
-    }
-  }, [open, mounted, nodeRef])
-
-  return mounted
-}
-
 // The wrapper has no role, so the rows stay owned by the tree with their own aria-level. A closing branch is inert
 // from its first frame: its rows leave the tab order and the accessibility tree while they shrink away.
 function TreeBranch({ open, children }: { open: boolean; children: React.ReactNode }) {
   const ref = React.useRef<HTMLDivElement>(null)
   const mounted = usePresence(open, ref)
+  const initial = useInitial(open)
   const [settled, setSettled] = React.useState(false)
   if (!open && settled) setSettled(false)
   if (!mounted) return null
@@ -130,7 +105,8 @@ function TreeBranch({ open, children }: { open: boolean; children: React.ReactNo
       ref={ref}
       data-slot="tree-group"
       data-state={open ? "open" : "closed"}
-      data-settled={(open && settled) || undefined}
+      data-initial={initial || undefined}
+      data-settled={initial || (open && settled) || undefined}
       inert={!open || undefined}
       className={treeGroupClassName}
       onTransitionEnd={(event) => {

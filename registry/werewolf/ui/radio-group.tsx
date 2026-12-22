@@ -5,6 +5,7 @@ import * as RadioGroupPrimitive from "@radix-ui/react-radio-group"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { useInitial } from "@/registry/werewolf/lib/presence"
 import { composeRefs, useAgentChoice } from "@/registry/werewolf/lib/agent-control"
 import { LabelRow } from "@/registry/werewolf/ui/label"
 
@@ -50,7 +51,7 @@ const radioGroupItemClassName = [
 // The dot scales in on the tactile curve and fades out when another item takes over.
 const radioGroupIndicatorClassName = [
   "block size-2.5 rounded-full bg-accent-hot glow-accent",
-  "transition-[opacity,scale] duration-tactile ease-tactile starting:opacity-0 motion-safe:starting:scale-50",
+  "transition-[opacity,scale] duration-tactile ease-tactile not-data-initial:starting:opacity-0 motion-safe:not-data-initial:starting:scale-50",
   "data-[state=unchecked]:animate-exit-fade",
   "data-disabled:bg-current data-disabled:shadow-none",
 ].join(" ")
@@ -82,9 +83,14 @@ type RadioGroupVariant = NonNullable<VariantProps<typeof radioGroupCva>["variant
 
 // A disabled group dims every option's label, not only the circles the primitive disables. The variant tells each
 // option whether to draw itself as a card.
-const RadioGroupContext = React.createContext<{ disabled: boolean; variant: RadioGroupVariant }>({ disabled: false, variant: "default" })
+const RadioGroupContext = React.createContext<{ disabled: boolean; variant: RadioGroupVariant; value?: string | null }>({
+  disabled: false,
+  variant: "default",
+})
 
-function RadioGroup({ className, orientation = "vertical", variant = "default", disabled = false, ref, ...props }: RadioGroupProps) {
+function RadioGroup({ className, orientation = "vertical", variant = "default", disabled = false, ref, onValueChange, ...props }: RadioGroupProps) {
+  const [inner, setInner] = React.useState(props.defaultValue)
+  const value = props.value !== undefined ? props.value : inner
   const groupRef = React.useRef<HTMLDivElement>(null)
   const setRefs = React.useMemo(() => composeRefs(groupRef, ref), [ref])
   useAgentChoice(groupRef, {
@@ -93,7 +99,7 @@ function RadioGroup({ className, orientation = "vertical", variant = "default", 
     selected: (element) => element.getAttribute("aria-checked") === "true",
     valueOf: (element) => (element as HTMLButtonElement).value,
   })
-  const context = React.useMemo(() => ({ disabled, variant: variant ?? "default" }), [disabled, variant])
+  const context = React.useMemo(() => ({ disabled, variant: variant ?? "default", value }), [disabled, variant, value])
   return (
     <RadioGroupContext.Provider value={context}>
       <RadioGroupPrimitive.Root
@@ -104,6 +110,10 @@ function RadioGroup({ className, orientation = "vertical", variant = "default", 
         disabled={disabled}
         className={cn(radioGroupVariants({ orientation, variant }), className)}
         {...props}
+        onValueChange={(next) => {
+          setInner(next)
+          onValueChange?.(next)
+        }}
       />
     </RadioGroupContext.Provider>
   )
@@ -131,7 +141,8 @@ function RadioGroupItem({
 }: RadioGroupItemProps) {
   const generatedId = React.useId()
   const descriptionId = React.useId()
-  const { disabled: groupDisabled, variant } = React.useContext(RadioGroupContext)
+  const { disabled: groupDisabled, variant, value: groupValue } = React.useContext(RadioGroupContext)
+  const initial = useInitial(groupValue === props.value)
   const id = idProp ?? (label ? generatedId : undefined)
   const item = (
     <RadioGroupPrimitive.Item
@@ -141,7 +152,7 @@ function RadioGroupItem({
       className={cn(radioGroupItemClassName, !label && className)}
       {...props}
     >
-      <RadioGroupPrimitive.Indicator data-slot="radio-group-indicator" className={radioGroupIndicatorClassName} />
+      <RadioGroupPrimitive.Indicator data-slot="radio-group-indicator" data-initial={initial || undefined} className={radioGroupIndicatorClassName} />
     </RadioGroupPrimitive.Item>
   )
   if (!label) return item

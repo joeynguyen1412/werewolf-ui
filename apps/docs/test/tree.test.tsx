@@ -163,7 +163,7 @@ describe("Tree", () => {
     expect(group.dataset.state).toBe("open")
     expect(group.hasAttribute("inert")).toBe(false)
     expect([...group.querySelectorAll('[data-slot="tree-label"]')].map((label) => label.textContent)).toEqual(["app.tsx", "lib"])
-    expect(group.className.split(" ")).toEqual(expect.arrayContaining(["overflow-hidden", "data-settled:overflow-visible", "starting:opacity-0", "motion-safe:starting:h-0", "data-[state=closed]:animate-exit-collapse"]))
+    expect(group.className.split(" ")).toEqual(expect.arrayContaining(["overflow-hidden", "data-settled:overflow-visible", "not-data-initial:starting:opacity-0", "motion-safe:not-data-initial:starting:h-0", "data-[state=closed]:animate-exit-collapse"]))
     expect(row("app.tsx").getAttribute("aria-level")).toBe("2")
     // Once the opening transition ends the wrapper stops clipping, so a row's focus ring is not cut off.
     act(() => group.dispatchEvent(new Event("transitionend", { bubbles: true })))

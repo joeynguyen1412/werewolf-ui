@@ -5,6 +5,7 @@ import * as TabsPrimitive from "@radix-ui/react-tabs"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { useInitial } from "@/registry/werewolf/lib/presence"
 import { useAgentChoice } from "@/registry/werewolf/lib/agent-control"
 import { indicatorStyle, useIndicatorBox } from "@/registry/werewolf/lib/indicator"
 
@@ -155,7 +156,7 @@ const tabsIndicatorVerticalClassName = "top-0 bottom-auto -end-px h-auto w-0.5"
 // says pendingLabel. No fade under reduced motion.
 const tabsContentClassName = [
   "outline-hidden focus-visible:focus-ring",
-  "transition-opacity duration-fast ease-standard starting:opacity-0 motion-reduce:transition-none",
+  "transition-opacity duration-fast ease-standard not-data-initial:starting:opacity-0 motion-reduce:transition-none",
   "data-pending:opacity-pending data-pending:duration-medium",
 ].join(" ")
 const tabsPendingStatusClassName = "sr-only"
@@ -173,10 +174,24 @@ const TabsListContext = React.createContext<{ variant: TabsListVariant; size: Ta
 // The root owns the orientation; the list reads it here to know which way its indicator follows the selected tab.
 const TabsOrientationContext = React.createContext<"horizontal" | "vertical">("horizontal")
 
-function Tabs({ className, ...props }: React.ComponentProps<typeof TabsPrimitive.Root>) {
+// The selected tab, so the panel on screen at the first render shows at once and only a newly picked one fades in.
+const TabsValueContext = React.createContext<string | undefined>(undefined)
+
+function Tabs({ className, onValueChange, ...props }: React.ComponentProps<typeof TabsPrimitive.Root>) {
+  const [inner, setInner] = React.useState(props.defaultValue)
   return (
     <TabsOrientationContext.Provider value={props.orientation ?? "horizontal"}>
-      <TabsPrimitive.Root data-slot="tabs" className={cn(tabsRootClassName, className)} {...props} />
+      <TabsValueContext.Provider value={props.value ?? inner}>
+        <TabsPrimitive.Root
+          data-slot="tabs"
+          className={cn(tabsRootClassName, className)}
+          {...props}
+          onValueChange={(next) => {
+            setInner(next)
+            onValueChange?.(next)
+          }}
+        />
+      </TabsValueContext.Provider>
     </TabsOrientationContext.Provider>
   )
 }
@@ -270,6 +285,7 @@ type TabsContentProps = React.ComponentProps<typeof TabsPrimitive.Content> & {
 }
 
 function TabsContent({ className, pending = false, pendingLabel = "Loading", ...props }: TabsContentProps) {
+  const initial = useInitial(React.useContext(TabsValueContext) === props.value)
   return (
     <>
       {/* Outside the panel because some screen readers hold back what changes inside an aria-busy region. */}
@@ -281,6 +297,7 @@ function TabsContent({ className, pending = false, pendingLabel = "Loading", ...
         data-slot="tabs-content"
         data-pending={pending || undefined}
         aria-busy={pending || undefined}
+        data-initial={initial || undefined}
         className={cn(tabsContentClassName, className)}
         {...props}
       />

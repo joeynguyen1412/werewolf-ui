@@ -3,6 +3,7 @@ import { Comment, Fragment, Text, computed, inject, useId, type VNode } from "vu
 import { RadioGroupIndicator, RadioGroupItem } from "reka-ui"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { useInitial } from "@/registry/werewolf/vue/lib/presence"
 import { LabelRow } from "@/registry/werewolf/vue/ui/label"
 import {
   radioGroupCardClassName,
@@ -19,6 +20,7 @@ const group = inject(
   radioGroupKey,
   computed(() => ({ disabled: false, variant: "default" as const })),
 )
+const initial = useInitial(() => group.value.value === value)
 
 function hasNodes(nodes: unknown): boolean {
   if (!Array.isArray(nodes)) return nodes != null
@@ -50,10 +52,10 @@ const describedBy = computed(() => [ariaDescribedby, described.value ? descripti
     <template v-if="hasLabelSlot()" #label><slot name="label" /></template>
     <template v-if="hasDescriptionSlot()" #description><slot name="description" /></template>
     <RadioGroupItem data-slot="radio-group-item" v-bind="$attrs" :id="id" :value="value" :disabled="disabled" :aria-describedby="describedBy" :class="radioGroupItemClassName">
-      <RadioGroupIndicator data-slot="radio-group-indicator" :class="radioGroupIndicatorClassName" />
+      <RadioGroupIndicator data-slot="radio-group-indicator" :data-initial="initial || undefined" :class="radioGroupIndicatorClassName" />
     </RadioGroupItem>
   </LabelRow>
   <RadioGroupItem v-else data-slot="radio-group-item" v-bind="$attrs" :id="id" :value="value" :disabled="disabled" :aria-describedby="describedBy" :class="cn(radioGroupItemClassName, className)">
-    <RadioGroupIndicator data-slot="radio-group-indicator" :class="radioGroupIndicatorClassName" />
+    <RadioGroupIndicator data-slot="radio-group-indicator" :data-initial="initial || undefined" :class="radioGroupIndicatorClassName" />
   </RadioGroupItem>
 </template>

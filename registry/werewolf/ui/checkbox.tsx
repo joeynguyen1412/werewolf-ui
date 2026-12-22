@@ -5,6 +5,7 @@ import * as CheckboxPrimitive from "@radix-ui/react-checkbox"
 import { IconCheck, IconMinus } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { useInitial } from "@/registry/werewolf/lib/presence"
 import { composeRefs, useAgentToggle } from "@/registry/werewolf/lib/agent-control"
 import { LabelRow } from "@/registry/werewolf/ui/label"
 
@@ -33,7 +34,7 @@ const checkboxClassName = [
 // The mark moves with the fill, so checking reads as one change: half size to full on, a fade off.
 const checkboxIndicatorClassName = [
   "flex items-center justify-center",
-  "transition-[opacity,scale] duration-fast ease-standard starting:opacity-0 motion-safe:starting:scale-50",
+  "transition-[opacity,scale] duration-fast ease-standard not-data-initial:starting:opacity-0 motion-safe:not-data-initial:starting:scale-50",
   "data-[state=unchecked]:animate-exit-fade",
 ].join(" ")
 
@@ -64,8 +65,11 @@ function Checkbox({
   id: idProp,
   "aria-describedby": describedBy,
   ref,
+  onCheckedChange,
   ...props
 }: CheckboxProps) {
+  const [inner, setInner] = React.useState(props.defaultChecked ?? false)
+  const initial = useInitial(Boolean(props.checked ?? inner))
   const boxRef = React.useRef<HTMLButtonElement>(null)
   const setRefs = React.useMemo(() => composeRefs(boxRef, ref), [ref])
   useAgentToggle(boxRef, { kind: "checkbox" })
@@ -80,9 +84,13 @@ function Checkbox({
       aria-describedby={[describedBy, description ? descriptionId : undefined].filter(Boolean).join(" ") || undefined}
       className={cn(checkboxClassName, !label && className)}
       {...props}
+      onCheckedChange={(next) => {
+        setInner(next)
+        onCheckedChange?.(next)
+      }}
       aria-invalid={invalid ? true : ariaInvalid}
     >
-      <CheckboxPrimitive.Indicator data-slot="checkbox-indicator" className={checkboxIndicatorClassName}>
+      <CheckboxPrimitive.Indicator data-slot="checkbox-indicator" data-initial={initial || undefined} className={checkboxIndicatorClassName}>
         {/* The indicator shows on and partly on; the box's data-state picks the glyph. Icons as in a 16px control. */}
         <IconCheck size={16} className="in-data-[state=indeterminate]:hidden" />
         <IconMinus size={16} className="hidden in-data-[state=indeterminate]:block" />

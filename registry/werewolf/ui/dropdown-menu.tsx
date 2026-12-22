@@ -8,6 +8,7 @@ import { IconCheck, IconChevronRight } from "@tabler/icons-react"
 import { Kbd, kbdVariants } from "@/registry/werewolf/ui/kbd"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { usePresence } from "@/registry/werewolf/lib/presence"
 import { moveIndex, matchTypeahead } from "@/registry/werewolf/lib/behaviors"
 import { useDismiss, useHideOthers, usePopup, useScrollLock } from "@/registry/werewolf/lib/behaviors-popup"
 import { readDirection } from "@/registry/werewolf/lib/behaviors-state"
@@ -267,33 +268,6 @@ function usePlacement(
   }, [active, menuRef, anchorRef])
 
   return placement ?? { x: 0, y: 0, side: options.side, align: options.align }
-}
-
-// Keeps a closing menu mounted until its exit animation ends, so data-[state=closed]:animate-exit-scale can play.
-function usePresence(open: boolean, nodeRef: React.RefObject<HTMLElement | null>) {
-  const [mounted, setMounted] = React.useState(open)
-  if (open && !mounted) setMounted(true)
-
-  React.useLayoutEffect(() => {
-    if (open || !mounted) return
-    const node = nodeRef.current
-    const animation = node ? getComputedStyle(node).animationName : ""
-    if (!node || !animation || animation === "none") {
-      setMounted(false)
-      return
-    }
-    const done = (event: AnimationEvent) => {
-      if (event.target === node) setMounted(false)
-    }
-    node.addEventListener("animationend", done)
-    node.addEventListener("animationcancel", done)
-    return () => {
-      node.removeEventListener("animationend", done)
-      node.removeEventListener("animationcancel", done)
-    }
-  }, [open, mounted, nodeRef])
-
-  return mounted
 }
 
 // Portals render only after hydration: the server renders the trigger alone.

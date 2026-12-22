@@ -6,6 +6,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { IconCheck, IconChevronDown, IconSearch } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { usePresence } from "@/registry/werewolf/lib/presence"
 import { composeRefs, useAgentField } from "@/registry/werewolf/lib/agent-control"
 import { useListNavigation } from "@/registry/werewolf/lib/behaviors"
 import { useDismiss, usePopup } from "@/registry/werewolf/lib/behaviors-popup"
@@ -279,33 +280,6 @@ function formatSubmittedPhone(dialCode: string, nationalValue: string): string {
   if (trimmed.startsWith("+")) return trimmed.replace(/[^\d+]/g, "")
   const digits = trimmed.replace(/\D/g, "")
   return digits ? `${dialCode}${digits}` : `${dialCode}${trimmed}`
-}
-
-// Defer unmount so the CSS exit animation completes before the node leaves the DOM.
-function usePresence(open: boolean, nodeRef: React.RefObject<HTMLElement | null>) {
-  const [mounted, setMounted] = React.useState(open)
-  if (open && !mounted) setMounted(true)
-
-  React.useLayoutEffect(() => {
-    if (open || !mounted) return
-    const node = nodeRef.current
-    const animation = node ? getComputedStyle(node).animationName : ""
-    if (!node || !animation || animation === "none") {
-      setMounted(false)
-      return
-    }
-    const done = (event: AnimationEvent) => {
-      if (event.target === node) setMounted(false)
-    }
-    node.addEventListener("animationend", done)
-    node.addEventListener("animationcancel", done)
-    return () => {
-      node.removeEventListener("animationend", done)
-      node.removeEventListener("animationcancel", done)
-    }
-  }, [open, mounted, nodeRef])
-
-  return mounted
 }
 
 type PhonePopupPlacement = { x: number; y: number; side: "top" | "bottom"; maxHeight: number }
