@@ -2558,6 +2558,41 @@
       ]
     },
     {
+      "name": "rich-text-editor",
+      "type": "registry:ui",
+      "title": "RichTextEditor",
+      "description": "A text field with formatting: a toolbar of marks, headings, lists, quotes, code and links over editable text, with HTML in and out, a placeholder, a character count and limit, and a hidden input for forms.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "@tabler/icons-svelte-runes@^3.61.0",
+        "@tiptap/core@3.32.0",
+        "@tiptap/pm@3.32.0",
+        "@tiptap/starter-kit@3.32.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/input",
+        "@werewolf/toggle",
+        "@werewolf/toolbar",
+        "@werewolf/tooltip"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/ui/rich-text-editor/RichTextEditor.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/rich-text-editor/RichTextEditor.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/rich-text-editor/index.ts",
+          "type": "registry:ui",
+          "target": "components/ui/rich-text-editor/index.ts"
+        }
+      ]
+    },
+    {
       "name": "scroll-area",
       "type": "registry:ui",
       "title": "ScrollArea",

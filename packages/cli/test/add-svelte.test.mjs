@@ -1,4 +1,8 @@
 import test from 'node:test';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';
 import { consumer } from './helpers/consumer.mjs';
 import { runCli } from '../src/run.mjs';
@@ -107,5 +111,12 @@ test('add brings the Svelte helpers and the parts a component imports', async t 
 
 test('a component with no Svelte version yet says so', async t => {
   const { project } = await initialized(t, 'svelte');
-  await assert.rejects(planAdd({ project, core, names: ['chart'] }), { code: 'WW_COMPONENT', message: 'chart has no Svelte version yet.' });
+  // Every component has a Svelte version, so this catalog leaves one out.
+  const manifest = JSON.parse(await fs.readFile(new URL('../../core/data/manifest.json', import.meta.url), 'utf8'));
+  manifest.frameworks.svelte.items = manifest.frameworks.svelte.items.filter(item => item.name !== 'chart');
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'werewolf-catalog-'));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+  await fs.writeFile(path.join(dir, 'manifest.json'), JSON.stringify(manifest));
+  const partial = await createCore({ dataUrl: pathToFileURL(path.join(dir, 'manifest.json')) });
+  await assert.rejects(planAdd({ project, core: partial, names: ['chart'] }), { code: 'WW_COMPONENT', message: 'chart has no Svelte version yet.' });
 });

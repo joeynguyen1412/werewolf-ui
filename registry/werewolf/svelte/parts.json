@@ -293,6 +293,9 @@
     "ResizablePanel",
     "ResizablePanelGroup"
   ],
+  "rich-text-editor": [
+    "RichTextEditor"
+  ],
   "scroll-area": [
     "ScrollArea"
   ],

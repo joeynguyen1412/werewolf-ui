@@ -67,7 +67,7 @@
     "data-slot": "sidebar-group-trigger",
     "aria-label": label,
     class: triggerClass,
-    style: sidebar.rail ? undefined : "padding-inline: var(--sidebar-item-pad)",
+    style: sidebar.rail ? undefined : `padding-inline: var(--sidebar-item-pad)`,
     onclick: toggle,
   })
 </script>

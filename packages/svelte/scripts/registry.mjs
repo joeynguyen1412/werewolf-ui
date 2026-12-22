@@ -18,6 +18,9 @@ const PACKAGES = {
   '@tabler/icons-svelte-runes': '@tabler/icons-svelte-runes@^3.61.0',
   'class-variance-authority': 'class-variance-authority@^0.7.1',
   'date-fns': 'date-fns@^4',
+  '@tiptap/core': '@tiptap/core@3.32.0',
+  '@tiptap/pm': '@tiptap/pm@3.32.0',
+  '@tiptap/starter-kit': '@tiptap/starter-kit@3.32.0',
 };
 // Framework-free support files React and Svelte share, installed under the same names, and the Svelte helpers parts
 // share. A lib file in a .svelte.ts module (runes) is imported without its .ts, as Svelte resolves it.

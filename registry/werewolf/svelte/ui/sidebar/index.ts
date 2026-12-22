@@ -188,7 +188,7 @@ export type SidebarGroupProps = Omit<HTMLAttributes<HTMLDivElement>, "class" | "
   label: string
   /** The icon before the label, and the whole trigger on the rail. */
   leadingIcon: Snippet
-  /** Open, with bind:open. */
+  /** Whether the items show. Bind it with bind:open to open or close the group from outside. */
   open?: boolean
   /** Open on first render, when nothing binds open. */
   defaultOpen?: boolean

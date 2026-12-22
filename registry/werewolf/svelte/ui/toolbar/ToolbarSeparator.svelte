@@ -10,9 +10,9 @@
 </script>
 
 <div
+  data-slot="toolbar-separator"
   {...rest}
   role="separator"
   aria-orientation={(orientation?.() ?? "horizontal") === "horizontal" ? "vertical" : "horizontal"}
-  data-slot="toolbar-separator"
   class={cn(toolbarSeparatorClassName, className)}
 ></div>
