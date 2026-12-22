@@ -67,8 +67,7 @@ export const tabsTriggerVariants = cva(
       variant: {
         // Until the list has measured its tabs (the first paint, or no script yet), the selected tab draws its own
         // mark on its ::after; then the list's indicator takes over and slides between tabs. The bar sits over the
-        // list's baseline: -bottom-xs crosses the list's pb-xs, translate-y-px its 1px border. It is h-0.5 (2px)
-        // because no token sets the thickness of a bar.
+        // list's baseline: -bottom-xs crosses the list's pb-xs, translate-y-px its 1px border.
         underline: [
           "rounded-element hover:overlay-hover active:overlay-pressed",
           "after:absolute after:inset-x-0 after:-bottom-xs after:h-0.5 after:translate-y-px",
@@ -153,7 +152,7 @@ export const tabsIndicatorVerticalClassName = "top-0 bottom-auto -end-px h-auto 
 // says pendingLabel. No fade under reduced motion.
 export const tabsContentClassName = [
   "outline-hidden focus-visible:focus-ring",
-  "transition-opacity duration-fast ease-standard starting:opacity-0 motion-reduce:transition-none",
+  "transition-opacity duration-fast ease-standard not-data-initial:starting:opacity-0 motion-reduce:transition-none",
   "data-pending:opacity-pending data-pending:duration-medium",
 ].join(" ")
 export const tabsPendingStatusClassName = "sr-only"
@@ -166,6 +165,9 @@ export const tabsListKey: InjectionKey<ComputedRef<{ variant: TabsListVariant; s
 
 // The root owns the orientation; the list reads it here to know which way its indicator follows the selected tab.
 export const tabsOrientationKey: InjectionKey<ComputedRef<"horizontal" | "vertical">> = Symbol("werewolf-tabs-orientation")
+
+// The selected tab, so the panel on screen at the first render shows at once and only a newly picked one fades in.
+export const tabsValueKey: InjectionKey<ComputedRef<string | undefined>> = Symbol("werewolf-tabs-value")
 
 export type TabsProps = {
   /** The selected tab, with v-model:value. */

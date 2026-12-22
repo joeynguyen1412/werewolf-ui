@@ -11,7 +11,7 @@ const { defaultValue, orientation = "vertical", variant = "default", disabled = 
 const value = defineModel<string | undefined>("value", { default: undefined })
 provide(
   radioGroupKey,
-  computed(() => ({ disabled, variant })),
+  computed(() => ({ disabled, variant, value: value.value ?? defaultValue })),
 )
 const group = ref()
 useAgentControl(() =>

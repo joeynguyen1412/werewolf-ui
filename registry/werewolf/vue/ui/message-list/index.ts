@@ -41,7 +41,7 @@ export const messageListContentClassName = "flex flex-col gap-md p-md"
 // Three dots in a neutral bubble that pulse one after the other on the duration-loop cycle; they hold still under
 // reduced motion. The bubble fades in like a message.
 export const messageListTypingClassName =
-  "flex items-start gap-sm transition-opacity duration-medium ease-enter starting:opacity-0"
+  "flex items-start gap-sm transition-opacity duration-medium ease-enter not-data-initial:starting:opacity-0"
 export const messageListTypingMainClassName = "flex min-w-0 items-center gap-sm"
 // The dots sit in a neutral bubble like a message from a person; plain drops the bubble, like an assistant's reply.
 export const messageListTypingBubbleClassName = cn(

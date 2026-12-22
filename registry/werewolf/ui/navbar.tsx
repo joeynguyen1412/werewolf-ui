@@ -5,6 +5,7 @@ import { Slot } from "@radix-ui/react-slot";
 import { IconChevronDown, IconMenu2 } from "@tabler/icons-react";
 
 import { cn } from "@/registry/werewolf/lib/utils";
+import { usePresence } from "@/registry/werewolf/lib/presence";
 import {
   indicatorStyle,
   useIndicatorBox,
@@ -89,36 +90,6 @@ const navbarSubmenuCollapseClassName = [
   "starting:opacity-0 motion-safe:starting:h-0",
   "data-[state=closed]:animate-exit-collapse",
 ].join(" ");
-
-// Keeps a closing submenu mounted until its exit animation ends, so data-[state=closed]:animate-exit-collapse can play.
-function usePresence(
-  open: boolean,
-  nodeRef: React.RefObject<HTMLElement | null>,
-) {
-  const [mounted, setMounted] = React.useState(open);
-  if (open && !mounted) setMounted(true);
-
-  React.useLayoutEffect(() => {
-    if (open || !mounted) return;
-    const node = nodeRef.current;
-    const animation = node ? getComputedStyle(node).animationName : "";
-    if (!node || !animation || animation === "none") {
-      setMounted(false);
-      return;
-    }
-    const done = (event: AnimationEvent) => {
-      if (event.target === node) setMounted(false);
-    };
-    node.addEventListener("animationend", done);
-    node.addEventListener("animationcancel", done);
-    return () => {
-      node.removeEventListener("animationend", done);
-      node.removeEventListener("animationcancel", done);
-    };
-  }, [open, mounted, nodeRef]);
-
-  return mounted;
-}
 
 type NavbarContextValue = {
   inMenu: boolean;

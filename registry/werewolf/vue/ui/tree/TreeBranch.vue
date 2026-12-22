@@ -1,15 +1,17 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue"
 
+import { useInitial } from "@/registry/werewolf/vue/lib/presence"
 import { treeGroupClassName } from "."
 
 // The wrapper has no role, so the rows stay owned by the tree with their own aria-level. A closing branch is inert
-// from its first frame: its rows leave the tab order and the accessibility tree while they shrink away. It stays
+// at once, because rows that shrink away must not take focus or be read. It stays
 // mounted until its exit animation ends, so data-[state=closed]:animate-exit-collapse can play.
 const props = defineProps<{ open: boolean }>()
 const element = ref<HTMLDivElement>()
 const mounted = ref(props.open)
-const settled = ref(false)
+const initial = useInitial(() => props.open)
+const settled = ref(props.open)
 let cancelExit: (() => void) | undefined
 
 function checkSettled() {
@@ -73,6 +75,7 @@ function onTransitionEnd(event: TransitionEvent) {
     ref="element"
     data-slot="tree-group"
     :data-state="open ? 'open' : 'closed'"
+    :data-initial="initial || undefined"
     :data-settled="(open && settled) || undefined"
     :inert="!open || undefined"
     :class="treeGroupClassName"

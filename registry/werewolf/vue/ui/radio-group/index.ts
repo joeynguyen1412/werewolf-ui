@@ -48,7 +48,7 @@ export const radioGroupItemClassName = [
 // The dot scales in on the tactile curve and fades out when another item takes over.
 export const radioGroupIndicatorClassName = [
   "block size-2.5 rounded-full bg-accent-hot glow-accent",
-  "transition-[opacity,scale] duration-tactile ease-tactile starting:opacity-0 motion-safe:starting:scale-50",
+  "transition-[opacity,scale] duration-tactile ease-tactile not-data-initial:starting:opacity-0 motion-safe:not-data-initial:starting:scale-50",
   "data-[state=unchecked]:animate-exit-fade",
   "data-disabled:bg-current data-disabled:shadow-none",
 ].join(" ")
@@ -67,7 +67,7 @@ export type RadioGroupVariant = NonNullable<VariantProps<typeof radioGroupCva>["
 
 // A disabled group dims every option's label, not only the circles the primitive disables. The variant tells each
 // option whether to draw itself as a card.
-export const radioGroupKey: InjectionKey<ComputedRef<{ disabled: boolean; variant: RadioGroupVariant }>> = Symbol("werewolf-radio-group")
+export const radioGroupKey: InjectionKey<ComputedRef<{ disabled: boolean; variant: RadioGroupVariant; value?: string }>> = Symbol("werewolf-radio-group")
 
 // A group must be named, by the visible heading over it (aria-labelledby) or by its own text (aria-label).
 export type RadioGroupProps = {

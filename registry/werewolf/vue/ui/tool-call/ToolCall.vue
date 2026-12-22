@@ -4,6 +4,7 @@ import { Presence } from "reka-ui"
 import { IconAlertTriangle, IconChevronRight, IconCircleCheck } from "@tabler/icons-vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { useInitial } from "@/registry/werewolf/vue/lib/presence"
 import { Spinner } from "@/registry/werewolf/vue/ui/spinner"
 import {
   defaultToolCallLabels,
@@ -46,6 +47,7 @@ const hasOutput = () => Boolean(slots.output && hasNodes(slots.output())) || out
 const hasDefault = () => Boolean(slots.default && hasNodes(slots.default()))
 const expandable = () => hasInput() || hasOutput() || hasDefault()
 const isOpen = computed(() => expandable() && (open.value ?? inner.value))
+const initial = useInitial(() => isOpen.value)
 const state = computed(() => (isOpen.value ? "open" : "closed"))
 const triggerId = useId()
 const contentId = useId()
@@ -124,7 +126,7 @@ function toggle() {
     </div>
     <!-- Stays on the page until its closing animation ends. -->
     <Presence v-if="expandable()" :present="isOpen">
-      <div :id="contentId" role="region" :aria-labelledby="triggerId" data-slot="tool-call-content" :data-state="state" :class="toolCallContentClassName">
+      <div :id="contentId" role="region" :aria-labelledby="triggerId" data-slot="tool-call-content" :data-state="state" :data-initial="initial || undefined" :class="toolCallContentClassName">
         <div data-slot="tool-call-body" :class="toolCallBodyClassName">
           <div v-if="hasInput()" data-slot="tool-call-section" class="flex flex-col gap-xs">
             <span data-slot="tool-call-label" :class="toolCallLabelClassName">{{ words.input }}</span>

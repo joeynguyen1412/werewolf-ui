@@ -24,7 +24,7 @@ export const collapsibleTriggerClassName = [
 export const collapsibleContentClassName = [
   "overflow-hidden font-sans text-sm text-text-secondary",
   "[interpolate-size:allow-keywords] transition-[height,opacity] duration-medium ease-enter",
-  "starting:opacity-0 motion-safe:starting:h-0",
+  "not-data-initial:starting:opacity-0 motion-safe:not-data-initial:starting:h-0",
   "data-[state=closed]:animate-exit-collapse",
 ].join(" ")
 
@@ -45,7 +45,6 @@ export interface CollapsibleTriggerProps {
 }
 
 export interface CollapsibleContentProps {
-  /** Keep the content mounted in the DOM when closed. */
   forceMount?: boolean
   class?: HTMLAttributes["class"]
 }

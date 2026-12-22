@@ -4,6 +4,7 @@ import { CheckboxIndicator, CheckboxRoot } from "reka-ui"
 import { IconCheck, IconMinus } from "@tabler/icons-vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { useInitial } from "@/registry/werewolf/vue/lib/presence"
 import { elementOf, toggleControl, useAgentControl } from "@/registry/werewolf/vue/lib/agent-control"
 import { LabelRow } from "@/registry/werewolf/vue/ui/label"
 import { checkboxClassName, checkboxIndicatorClassName, type CheckboxChecked, type CheckboxProps } from "."
@@ -45,6 +46,7 @@ const described = computed(() => labelled.value && (Boolean(description) || hasD
 const id = computed(() => idProp ?? (labelled.value ? generatedId : undefined))
 const describedBy = computed(() => [ariaDescribedby, described.value ? descriptionId : undefined].filter(Boolean).join(" ") || undefined)
 const ariaInvalid = computed(() => (invalid ? true : (attrs["aria-invalid"] as boolean | "true" | "false" | undefined)))
+const initial = useInitial(() => Boolean(checked.value ?? defaultChecked))
 const box = ref()
 useAgentControl(() => toggleControl(() => elementOf(box.value), { kind: "checkbox" }))
 </script>
@@ -78,7 +80,7 @@ useAgentControl(() => toggleControl(() => elementOf(box.value), { kind: "checkbo
       :aria-invalid="ariaInvalid"
       :class="checkboxClassName"
     >
-      <CheckboxIndicator data-slot="checkbox-indicator" :class="checkboxIndicatorClassName">
+      <CheckboxIndicator data-slot="checkbox-indicator" :data-initial="initial || undefined" :class="checkboxIndicatorClassName">
         <!-- The indicator shows on and partly on; the box's data-state picks the glyph. Icons as in a 16px control. -->
         <IconCheck :size="16" class="in-data-[state=indeterminate]:hidden" />
         <IconMinus :size="16" class="hidden in-data-[state=indeterminate]:block" />
@@ -101,7 +103,7 @@ useAgentControl(() => toggleControl(() => elementOf(box.value), { kind: "checkbo
     :aria-invalid="ariaInvalid"
     :class="cn(checkboxClassName, className)"
   >
-    <CheckboxIndicator data-slot="checkbox-indicator" :class="checkboxIndicatorClassName">
+    <CheckboxIndicator data-slot="checkbox-indicator" :data-initial="initial || undefined" :class="checkboxIndicatorClassName">
       <IconCheck :size="16" class="in-data-[state=indeterminate]:hidden" />
       <IconMinus :size="16" class="hidden in-data-[state=indeterminate]:block" />
     </CheckboxIndicator>

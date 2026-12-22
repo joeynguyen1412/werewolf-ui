@@ -198,8 +198,8 @@ describe("Collapsible classes and spec bindings", () => {
         "[interpolate-size:allow-keywords]",
         "duration-medium",
         "ease-enter",
-        "starting:opacity-0",
-        "motion-safe:starting:h-0",
+        "not-data-initial:starting:opacity-0",
+        "motion-safe:not-data-initial:starting:h-0",
         "data-[state=closed]:animate-exit-collapse",
       ])
     )

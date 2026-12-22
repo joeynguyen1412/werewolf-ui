@@ -4,6 +4,7 @@ import * as React from "react"
 import { IconAlertTriangle, IconChevronRight, IconCircleCheck } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { useInitial, usePresence } from "@/registry/werewolf/lib/presence"
 import { useControllableState } from "@/registry/werewolf/lib/behaviors-state"
 import { Spinner } from "@/registry/werewolf/ui/spinner"
 
@@ -49,7 +50,7 @@ export const toolCallChevronClassName =
 export const toolCallContentClassName = [
   "overflow-hidden font-sans text-sm text-text-secondary",
   "[interpolate-size:allow-keywords] transition-[height,opacity] duration-medium ease-enter",
-  "starting:opacity-0 motion-safe:starting:h-0",
+  "not-data-initial:starting:opacity-0 motion-safe:not-data-initial:starting:h-0",
   "data-[state=closed]:animate-exit-collapse",
 ].join(" ")
 
@@ -68,33 +69,6 @@ const DEFAULT_LABELS: Required<ToolCallLabels> = {
 }
 
 const hasNode = (node: React.ReactNode) => node !== undefined && node !== null && typeof node !== "boolean"
-
-// Keeps a closing panel mounted until its exit animation ends, so data-[state=closed]:animate-exit-collapse can play.
-function usePresence(open: boolean, nodeRef: React.RefObject<HTMLElement | null>) {
-  const [mounted, setMounted] = React.useState(open)
-  if (open && !mounted) setMounted(true)
-
-  React.useLayoutEffect(() => {
-    if (open || !mounted) return
-    const node = nodeRef.current
-    const animation = node ? getComputedStyle(node).animationName : ""
-    if (!node || !animation || animation === "none") {
-      setMounted(false)
-      return
-    }
-    const done = (event: AnimationEvent) => {
-      if (event.target === node) setMounted(false)
-    }
-    node.addEventListener("animationend", done)
-    node.addEventListener("animationcancel", done)
-    return () => {
-      node.removeEventListener("animationend", done)
-      node.removeEventListener("animationcancel", done)
-    }
-  }, [open, mounted, nodeRef])
-
-  return mounted
-}
 
 export type ToolCallProps = Omit<React.ComponentPropsWithoutRef<"div">, "title"> & {
   /** Human-readable summary of the step, such as "Search documentation". */
@@ -140,6 +114,7 @@ function ToolCall({
   const isOpen = expandable && open
   const contentRef = React.useRef<HTMLDivElement>(null)
   const mounted = usePresence(isOpen, contentRef)
+  const initial = useInitial(isOpen)
   const triggerId = React.useId()
   const contentId = React.useId()
   const words = { ...DEFAULT_LABELS, ...labels }
@@ -227,6 +202,7 @@ function ToolCall({
           aria-labelledby={triggerId}
           data-slot="tool-call-content"
           data-state={isOpen ? "open" : "closed"}
+          data-initial={initial || undefined}
           className={toolCallContentClassName}
         >
           <div data-slot="tool-call-body" className={toolCallBodyClassName}>

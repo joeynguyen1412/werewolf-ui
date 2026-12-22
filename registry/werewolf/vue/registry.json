@@ -45,6 +45,20 @@
       ]
     },
     {
+      "name": "presence",
+      "type": "registry:lib",
+      "title": "Presence",
+      "description": "useInitial for Vue: tells what was already on at the first render, so its entrance does not play.",
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "registry/werewolf/vue/lib/presence.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "agent-bridge",
       "type": "registry:lib",
       "title": "Agent bridge",
@@ -744,6 +758,7 @@
       "registryDependencies": [
         "@werewolf/utils",
         "@werewolf/tokens",
+        "@werewolf/presence",
         "@werewolf/label"
       ],
       "files": [
@@ -862,7 +877,8 @@
       ],
       "registryDependencies": [
         "@werewolf/utils",
-        "@werewolf/tokens"
+        "@werewolf/tokens",
+        "@werewolf/presence"
       ],
       "files": [
         {
@@ -2019,6 +2035,7 @@
       "registryDependencies": [
         "@werewolf/utils",
         "@werewolf/tokens",
+        "@werewolf/presence",
         "@werewolf/avatar-stack",
         "@werewolf/button",
         "@werewolf/message-bubble"
@@ -2033,6 +2050,10 @@
           "path": "registry/werewolf/vue/ui/message-list/index.ts",
           "type": "registry:ui",
           "target": "components/ui/message-list/index.ts"
+        },
+        {
+          "path": "registry/werewolf/lib/arrivals.ts",
+          "type": "registry:lib"
         }
       ]
     },
@@ -2381,6 +2402,7 @@
       "registryDependencies": [
         "@werewolf/utils",
         "@werewolf/tokens",
+        "@werewolf/presence",
         "@werewolf/label"
       ],
       "files": [
@@ -3112,6 +3134,7 @@
       "registryDependencies": [
         "@werewolf/utils",
         "@werewolf/tokens",
+        "@werewolf/presence",
         "@werewolf/indicator"
       ],
       "files": [
@@ -3434,6 +3457,7 @@
       "registryDependencies": [
         "@werewolf/utils",
         "@werewolf/tokens",
+        "@werewolf/presence",
         "@werewolf/spinner"
       ],
       "files": [
@@ -3532,7 +3556,8 @@
       ],
       "registryDependencies": [
         "@werewolf/utils",
-        "@werewolf/tokens"
+        "@werewolf/tokens",
+        "@werewolf/presence"
       ],
       "files": [
         {

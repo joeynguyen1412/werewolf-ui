@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, h, inject, onBeforeUnmount, ref, useId, watch, type FunctionalComponent } from "vue"
+import { computed, h, inject, onBeforeUnmount, onMounted, ref, useId, watch, type FunctionalComponent } from "vue"
 import { IconAlertCircle, IconArrowForwardUp, IconCheck, IconChecks, IconClock, IconPin } from "@tabler/icons-vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -28,6 +28,7 @@ import {
   messageBubbleSelectClassName,
   messageBubbleStatusClassName,
   messageBubbleToolbarClassName,
+  messageArrivalsKey,
   messageSelectionKey,
   type MessageBubbleProps,
 } from "."
@@ -63,6 +64,13 @@ const slots = defineSlots<{
 const words = computed(() => ({ ...defaultMessageBubbleLabels, ...labels }))
 const contentId = useId()
 const root = ref<HTMLElement | null>(null)
+const arrivals = inject(messageArrivalsKey, null)
+const initial = arrivals !== null && !arrivals.opened
+let forget: (() => void) | undefined
+onMounted(() => {
+  if (root.value) forget = arrivals?.add(root.value)
+})
+onBeforeUnmount(() => forget?.())
 const selection = inject(
   messageSelectionKey,
   computed(() => null),
@@ -123,6 +131,7 @@ const Reply: FunctionalComponent = (_, { slots: inner }) =>
   <div
     ref="root"
     data-slot="message-bubble"
+    :data-initial="initial || undefined"
     :data-value="value"
     :data-side="side"
     :data-variant="variant"

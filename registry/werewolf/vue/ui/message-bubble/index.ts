@@ -56,6 +56,14 @@ export type MessageSelection = {
 
 export const messageSelectionKey: InjectionKey<ComputedRef<MessageSelection | null>> = Symbol("message-selection")
 
+/** How MessageList tells a new message, which fades in, from one that was already there, which does not. */
+export type MessageArrivals = {
+  readonly opened: boolean
+  add: (node: HTMLElement) => () => void
+}
+
+export const messageArrivalsKey: InjectionKey<MessageArrivals | null> = Symbol("message-arrivals")
+
 // Token bindings mirror components/message-bubble.spec.json. One message: optional selection checkbox, avatar and
 // author, a forwarded note and the quote of the message it answers, the bubble with its hover toolbar, the reactions,
 // and a footer with the time, edited, pinned, the delivery status and a retry. Messages arrive with a short fade and
@@ -63,7 +71,7 @@ export const messageSelectionKey: InjectionKey<ComputedRef<MessageSelection | nu
 // the muted accent fill.
 export const messageBubbleRootClassName = cn(
   "group/message relative flex w-full min-w-0 items-start gap-sm font-sans data-[side=end]:flex-row-reverse",
-  "transition-[translate,opacity,background-color] duration-medium ease-enter starting:opacity-0 motion-safe:starting:translate-y-2",
+  "transition-[translate,opacity,background-color] duration-medium ease-enter not-data-initial:starting:opacity-0 motion-safe:not-data-initial:starting:translate-y-2",
   // A message that continues the one above from the same author sits closer to it.
   "data-grouped:-mt-sm",
   // select-none: a Shift press picks a range of messages, not a range of text.
