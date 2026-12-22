@@ -571,15 +571,19 @@ html[data-theme-wipe]::view-transition-new(root) {
 
   html[data-theme] [data-slot="hero-backdrop"]::before {
     z-index: 1;
-    background-position: 30% top;
-    mask-image: linear-gradient(to bottom, currentColor 20%, transparent 40%);
+    --sky-position: 30% top;
+    --sky-width: min(100cqw, 177.78cqh);
+    --sky-fade: linear-gradient(to bottom, currentColor 20%, transparent 40%);
+    background-position: var(--sky-position);
+    background-size: var(--sky-width) auto;
+    mask-image: var(--sky-fade), linear-gradient(to right, transparent, currentColor 16% 84%, transparent);
+    mask-position: center, var(--sky-position);
+    mask-size: 100% 100%, var(--sky-width) 100%;
+    mask-repeat: no-repeat;
+    mask-composite: intersect;
   }
 
   @media (width >= 64rem) {
-    html[data-theme] [data-slot="hero-backdrop"]::before {
-      background-size: auto min(56.25cqw, 100cqh);
-    }
-
     html[data-theme] [data-slot="hero-backdrop"]::after {
       background-size: 100% min(60cqw, 100cqh);
     }
@@ -591,9 +595,9 @@ html[data-theme-wipe]::view-transition-new(root) {
 
   @media (width < 64rem) {
     html[data-theme] [data-slot="hero-backdrop"]::before {
-      background-size: auto 19rem;
-      background-position: 15% top;
-      mask-image: linear-gradient(to bottom, currentColor 4rem, transparent 6rem);
+      --sky-width: 34rem;
+      --sky-position: 15% top;
+      --sky-fade: linear-gradient(to bottom, currentColor 4rem, transparent 6rem);
     }
 
     html[data-theme] [data-slot="hero-content"] {
