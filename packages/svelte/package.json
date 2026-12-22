@@ -6,7 +6,8 @@
   "description": "Type checks and tests for the Svelte registry components in registry/werewolf/svelte, including parity with the React components.",
   "scripts": {
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings --threshold warning",
-    "test": "node scripts/registry.mjs --check && npm run typecheck && vitest run",
+    "test": "node scripts/registry.mjs --check && node scripts/chart-lib.mjs --check && npm run typecheck && vitest run",
+    "chart-lib": "node scripts/chart-lib.mjs",
     "registry": "node scripts/registry.mjs"
   },
   "devDependencies": {
