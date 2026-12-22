@@ -1,0 +1,283 @@
+<script lang="ts">
+  import { setContext, tick } from "svelte"
+  import IconGripVertical from "@tabler/icons-svelte-runes/icons/grip-vertical"
+
+  import { cn } from "@/registry/werewolf/lib/utils"
+  import {
+    defaultSortableListLabels,
+    fillSortableListLabel,
+    moveValue,
+    resolveOrder,
+    sortableListContentClassName,
+    sortableListHandleClassName,
+    sortableListItemClassName,
+    sortableListItemSizeClassNames,
+    sortableListKey,
+    sortableListListClassName,
+    sortableListRootClassName,
+    sortableReorderOffset,
+    sortableReorderTarget,
+    type SortableDrag,
+    type SortableListContext,
+    type SortableListEntry,
+    type SortableListProps,
+  } from "."
+
+  let {
+    label,
+    value = $bindable(),
+    defaultValue,
+    onValueChange,
+    size = "md",
+    disabled = false,
+    labels,
+    class: className,
+    children,
+    ...rest
+  }: SortableListProps = $props()
+
+  const uid = $props.id()
+  const instructionsId = `${uid}-instructions`
+
+  // The items, in the order they are written.
+  let entries = $state.raw<(() => SortableListEntry)[]>([])
+  setContext<SortableListContext>(sortableListKey, {
+    register(entry) {
+      entries = [...entries, entry]
+      return () => (entries = entries.filter((other) => other !== entry))
+    },
+  })
+  const items = $derived(entries.map((entry) => entry()).filter((item) => typeof item.value === "string"))
+  const byValue = $derived(new Map(items.map((item) => [item.value, item])))
+
+  // svelte-ignore state_referenced_locally
+  let own = $state<readonly string[] | undefined>(defaultValue)
+  const order = $derived(
+    resolveOrder(
+      value ?? own ?? [],
+      items.map((item) => item.value),
+    ),
+  )
+  const words = $derived({ ...defaultSortableListLabels, ...labels })
+
+  let announcement = $state("")
+  let grab = $state<{ value: string; origin: string[] } | null>(null)
+  let drag = $state<SortableDrag | null>(null)
+  let shift = 0
+  let pointerLabel = ""
+  const elements = new Map<string, HTMLLIElement>()
+  let focusAfterMove: string | null = null
+  // Where the dropped row was on screen when the pointer lifted, so it can glide into its slot instead of jumping.
+  let settle: { value: string; top: number } | null = null
+
+  function commit(next: string[]) {
+    own = next
+    value = next
+    onValueChange?.(next)
+    void tick().then(afterMove)
+  }
+  const position = (list: readonly string[], itemValue: string) => ({ position: list.indexOf(itemValue) + 1, total: list.length })
+  const say = (template: string, itemLabel: string, list: readonly string[], itemValue: string) => {
+    announcement = fillSortableListLabel(template, { label: itemLabel, ...position(list, itemValue) })
+  }
+
+  function afterMove() {
+    // Moving a row in the DOM can take focus from its handle; give it back once the new order is on screen.
+    const target = focusAfterMove
+    if (target) {
+      focusAfterMove = null
+      const handle = elements.get(target)?.querySelector<HTMLButtonElement>('[data-slot="sortable-list-handle"]')
+      if (handle && document.activeElement !== handle) handle.focus()
+    }
+    // The dropped row eases from where the finger left it to its new slot. The other rows are already in place: their
+    // slide offsets equal the reorder, so only the dragged row moves.
+    const drop = settle
+    if (!drop) return
+    settle = null
+    const element = elements.get(drop.value)
+    if (!element) return
+    const distance = drop.top - element.getBoundingClientRect().top
+    if (Math.abs(distance) < 0.5) return
+    // Start where the finger left the row, then let data-settling's translate transition carry it to its slot. Under
+    // reduced motion the class adds no transition and the row is simply there.
+    element.style.translate = `0 ${distance}px`
+    element.getBoundingClientRect()
+    element.dataset.settling = ""
+    element.style.translate = ""
+    const done = (event: Event) => {
+      // Only the glide ends it: the lift's fill and shadow fade on their own timing.
+      if (event.type === "transitionend" && (event as TransitionEvent).propertyName !== "translate") return
+      delete element.dataset.settling
+      element.removeEventListener("transitionend", done)
+      element.removeEventListener("transitioncancel", done)
+    }
+    element.addEventListener("transitionend", done)
+    element.addEventListener("transitioncancel", done)
+  }
+
+  function onHandleKeydown(itemValue: string, itemLabel: string, event: KeyboardEvent) {
+    const list = order
+    const index = list.indexOf(itemValue)
+    if (!grab || grab.value !== itemValue) {
+      if (event.key === " " || event.key === "Enter") {
+        event.preventDefault()
+        grab = { value: itemValue, origin: list }
+        say(words.pickedUp, itemLabel, list, itemValue)
+      }
+      return
+    }
+    const to =
+      event.key === "ArrowDown" || event.key === "ArrowRight"
+        ? Math.min(index + 1, list.length - 1)
+        : event.key === "ArrowUp" || event.key === "ArrowLeft"
+          ? Math.max(index - 1, 0)
+          : event.key === "Home"
+            ? 0
+            : event.key === "End"
+              ? list.length - 1
+              : null
+    if (to !== null) {
+      event.preventDefault()
+      if (to === index) return
+      const next = moveValue(list, index, to)
+      focusAfterMove = itemValue
+      commit(next)
+      say(words.moved, itemLabel, next, itemValue)
+      return
+    }
+    if (event.key === " " || event.key === "Enter") {
+      event.preventDefault()
+      grab = null
+      say(words.dropped, itemLabel, list, itemValue)
+    } else if (event.key === "Escape") {
+      event.preventDefault()
+      const origin = grab.origin
+      grab = null
+      focusAfterMove = itemValue
+      commit([...origin])
+      say(words.canceled, itemLabel, origin, itemValue)
+    } else if (event.key === "Tab") grab = null
+  }
+
+  // Focus leaving a picked-up handle drops it where it is.
+  function onHandleBlur(itemValue: string, itemLabel: string) {
+    if (grab?.value !== itemValue || focusAfterMove) return
+    grab = null
+    say(words.dropped, itemLabel, order, itemValue)
+  }
+
+  // Pointer reordering: the rows are measured when a drag starts, the pointer is followed, and the order changes when it lifts.
+  function onHandlePointerdown(itemValue: string, itemLabel: string, event: PointerEvent & { currentTarget: HTMLButtonElement }) {
+    if (event.button !== 0 || grab) return
+    const list = order
+    const from = list.indexOf(itemValue)
+    const boxes: DOMRect[] = []
+    for (const entry of list) {
+      const box = elements.get(entry)?.getBoundingClientRect()
+      if (!box) return
+      boxes.push(box)
+    }
+    pointerLabel = itemLabel
+    const centers = boxes.map((box) => box.top + box.height / 2)
+    const gap = boxes.length > 1 ? Math.max(boxes[1].top - (boxes[0].top + boxes[0].height), 0) : 0
+    shift = boxes[from].height + gap
+    const targetFor = (delta: number) => sortableReorderTarget(centers, from, centers[from] + delta)
+    const handle = event.currentTarget
+    const startY = event.clientY
+    try {
+      handle.setPointerCapture?.(event.pointerId)
+    } catch {
+      // A pointer that is no longer active, as in a synthetic event, cannot be captured; the listeners still follow it.
+    }
+    const move = (pointer: PointerEvent) => {
+      const delta = pointer.clientY - startY
+      drag = { from, to: targetFor(delta), delta }
+    }
+    const finish = (pointer: PointerEvent, canceled: boolean) => {
+      handle.removeEventListener("pointermove", move)
+      handle.removeEventListener("pointerup", up)
+      handle.removeEventListener("pointercancel", cancel)
+      const to = canceled ? from : targetFor(pointer.clientY - startY)
+      const dropped = elements.get(itemValue)
+      if (dropped) settle = { value: itemValue, top: dropped.getBoundingClientRect().top }
+      drag = null
+      shift = 0
+      const next = to === from ? list : moveValue(list, from, to)
+      if (to !== from) commit(next)
+      else void tick().then(afterMove)
+      say(canceled ? words.canceled : words.dropped, pointerLabel, next, itemValue)
+    }
+    const up = (pointer: PointerEvent) => finish(pointer, false)
+    const cancel = (pointer: PointerEvent) => finish(pointer, true)
+    handle.addEventListener("pointermove", move)
+    handle.addEventListener("pointerup", up)
+    handle.addEventListener("pointercancel", cancel)
+    // A row still gliding from the last drop stops gliding, so it follows the pointer with no lag.
+    for (const element of elements.values()) delete element.dataset.settling
+    drag = { from, to: from, delta: 0 }
+    say(words.pickedUp, itemLabel, list, itemValue)
+  }
+
+  function track(itemValue: string) {
+    return (element: HTMLLIElement) => {
+      elements.set(itemValue, element)
+      return () => {
+        if (elements.get(itemValue) === element) elements.delete(itemValue)
+      }
+    }
+  }
+
+  // Each row's place, state and slide while another row is dragged.
+  function rowState(item: SortableListEntry, index: number) {
+    const offset = sortableReorderOffset(drag, index, shift)
+    return {
+      disabled: disabled || item.disabled === true,
+      dragging: drag?.from === index || grab?.value === item.value,
+      style: [item.attributes.style, offset ? `translate: 0 ${offset}px` : ""].filter(Boolean).join("; ") || undefined,
+    }
+  }
+</script>
+
+{@render children?.()}
+<div data-slot="sortable-list" data-size={size} class={cn(sortableListRootClassName, className)} {...rest}>
+  <ul aria-label={label} data-slot="sortable-list-list" data-disabled={disabled || undefined} data-sorting={drag ? true : undefined} class={sortableListListClassName}>
+    {#each order as itemValue, index (itemValue)}
+      {#each [byValue.get(itemValue)] as item (itemValue)}
+        {#if item}
+          {#each [rowState(item, index)] as row (itemValue)}
+            <li
+              {@attach track(itemValue)}
+              data-slot="sortable-list-item"
+              data-dragging={row.dragging || undefined}
+              data-disabled={row.disabled || undefined}
+              class={cn(sortableListItemClassName, sortableListItemSizeClassNames[size], item.class)}
+              {...item.attributes}
+              style={row.style}
+            >
+              <button
+                type="button"
+                data-slot="sortable-list-handle"
+                data-dragging={row.dragging || undefined}
+                disabled={row.disabled}
+                aria-label={fillSortableListLabel(words.handle, { label: item.label })}
+                aria-describedby={instructionsId}
+                aria-pressed={grab?.value === itemValue}
+                class={sortableListHandleClassName}
+                onkeydown={(event) => onHandleKeydown(itemValue, item.label, event)}
+                onblur={() => onHandleBlur(itemValue, item.label)}
+                onpointerdown={(event) => onHandlePointerdown(itemValue, item.label, event)}
+              >
+                <IconGripVertical size={16} aria-hidden="true" />
+              </button>
+              <div data-slot="sortable-list-content" class={sortableListContentClassName}>
+                {#if item.children}{@render item.children()}{:else}{item.label}{/if}
+              </div>
+            </li>
+          {/each}
+        {/if}
+      {/each}
+    {/each}
+  </ul>
+  <span id={instructionsId} hidden>{words.instructions}</span>
+  <span role="status" aria-live="assertive" aria-atomic="true" class="sr-only">{announcement}</span>
+</div>
