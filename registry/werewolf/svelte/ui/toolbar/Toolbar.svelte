@@ -17,12 +17,12 @@
 </script>
 
 <div
+  data-slot="toolbar"
   {...rest}
   bind:this={root}
   role="toolbar"
   aria-orientation={orientation}
   {...dir ? { dir } : {}}
-  data-slot="toolbar"
   data-orientation={orientation}
   data-composite-focus=""
   class={cn(toolbarClassName, className)}

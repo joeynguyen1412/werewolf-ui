@@ -32,13 +32,13 @@
 </script>
 
 <button
+  data-slot="toggle"
   {...rest}
   {type}
   aria-pressed={on}
   data-state={on ? "on" : "off"}
   data-disabled={disabled ? "" : undefined}
   {disabled}
-  data-slot="toggle"
   data-variant={variant}
   data-size={size}
   data-icon-only={iconOnly || undefined}

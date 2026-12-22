@@ -691,6 +691,104 @@
       ]
     },
     {
+      "name": "chart",
+      "type": "registry:ui",
+      "title": "Chart",
+      "description": "Eleven typed chart forms with responsive geometry, inspection and an accessible data table.",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/button",
+        "@werewolf/table"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/ui/chart/Chart.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/chart/Chart.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/chart/index.ts",
+          "type": "registry:ui",
+          "target": "components/ui/chart/index.ts"
+        },
+        {
+          "path": "registry/werewolf/svelte/lib/chart/ChartNodes.svelte",
+          "type": "registry:lib",
+          "target": "lib/chart/ChartNodes.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/lib/chart/ChartSvgNodes.svelte",
+          "type": "registry:lib",
+          "target": "lib/chart/ChartSvgNodes.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/lib/chart/cartesian.ts",
+          "type": "registry:lib",
+          "target": "lib/chart/cartesian.ts"
+        },
+        {
+          "path": "registry/werewolf/svelte/lib/chart/geometry.ts",
+          "type": "registry:lib",
+          "target": "lib/chart/geometry.ts"
+        },
+        {
+          "path": "registry/werewolf/svelte/lib/chart/h.ts",
+          "type": "registry:lib",
+          "target": "lib/chart/h.ts"
+        },
+        {
+          "path": "registry/werewolf/svelte/lib/chart/interaction.ts",
+          "type": "registry:lib",
+          "target": "lib/chart/interaction.ts"
+        },
+        {
+          "path": "registry/werewolf/svelte/lib/chart/matrices.ts",
+          "type": "registry:lib",
+          "target": "lib/chart/matrices.ts"
+        },
+        {
+          "path": "registry/werewolf/svelte/lib/chart/model-validation.ts",
+          "type": "registry:lib",
+          "target": "lib/chart/model-validation.ts"
+        },
+        {
+          "path": "registry/werewolf/svelte/lib/chart/model.ts",
+          "type": "registry:lib",
+          "target": "lib/chart/model.ts"
+        },
+        {
+          "path": "registry/werewolf/svelte/lib/chart/parts.ts",
+          "type": "registry:lib",
+          "target": "lib/chart/parts.ts"
+        },
+        {
+          "path": "registry/werewolf/svelte/lib/chart/plot-shared.ts",
+          "type": "registry:lib",
+          "target": "lib/chart/plot-shared.ts"
+        },
+        {
+          "path": "registry/werewolf/svelte/lib/chart/plot.ts",
+          "type": "registry:lib",
+          "target": "lib/chart/plot.ts"
+        },
+        {
+          "path": "registry/werewolf/svelte/lib/chart/timeline.ts",
+          "type": "registry:lib",
+          "target": "lib/chart/timeline.ts"
+        },
+        {
+          "path": "registry/werewolf/svelte/lib/chart/types.ts",
+          "type": "registry:lib",
+          "target": "lib/chart/types.ts"
+        }
+      ]
+    },
+    {
       "name": "checkbox",
       "type": "registry:ui",
       "title": "Checkbox",
@@ -1007,6 +1105,37 @@
           "path": "registry/werewolf/svelte/ui/command/index.ts",
           "type": "registry:ui",
           "target": "components/ui/command/index.ts"
+        }
+      ]
+    },
+    {
+      "name": "composer",
+      "type": "registry:ui",
+      "title": "Composer",
+      "description": "The field where a message is written: a reply bar, attachments, text that grows as you type, your tools and a send button that becomes stop while a reply streams in.",
+      "categories": [
+        "Chat"
+      ],
+      "dependencies": [
+        "@tabler/icons-svelte-runes@^3.61.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/reveal",
+        "@werewolf/mark-swap",
+        "@werewolf/button"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/ui/composer/Composer.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/composer/Composer.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/composer/index.ts",
+          "type": "registry:ui",
+          "target": "components/ui/composer/index.ts"
         }
       ]
     },
@@ -1921,6 +2050,75 @@
       ]
     },
     {
+      "name": "message-bubble",
+      "type": "registry:ui",
+      "title": "MessageBubble",
+      "description": "One message: the bubble, avatar and author, a reply quote, reactions, a hover toolbar slot, selection, and the time, edited, pinned and delivery status (sending, sent, delivered, read, failed; read shows as Seen, failed offers a retry). Variants: default, accent, plain. Sides: start, end.",
+      "categories": [
+        "Chat"
+      ],
+      "dependencies": [
+        "@tabler/icons-svelte-runes@^3.61.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/mark-swap",
+        "@werewolf/presence",
+        "@werewolf/checkbox"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/ui/message-bubble/MessageBubble.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/message-bubble/MessageBubble.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/message-bubble/index.ts",
+          "type": "registry:ui",
+          "target": "components/ui/message-bubble/index.ts"
+        }
+      ]
+    },
+    {
+      "name": "message-list",
+      "type": "registry:ui",
+      "title": "MessageList",
+      "description": "The scrolling log of a conversation. It opens at the newest message, follows new ones while the reader is at the end, shows a typing indicator and picks messages in selection mode.",
+      "categories": [
+        "Chat"
+      ],
+      "dependencies": [
+        "@tabler/icons-svelte-runes@^3.61.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/presence",
+        "@werewolf/avatar",
+        "@werewolf/avatar-stack",
+        "@werewolf/button",
+        "@werewolf/message-bubble"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/ui/message-list/MessageList.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/message-list/MessageList.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/message-list/index.ts",
+          "type": "registry:ui",
+          "target": "components/ui/message-list/index.ts"
+        },
+        {
+          "path": "registry/werewolf/lib/arrivals.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "metadata",
       "type": "registry:ui",
       "title": "Metadata",
@@ -2360,6 +2558,41 @@
       ]
     },
     {
+      "name": "rich-text-editor",
+      "type": "registry:ui",
+      "title": "RichTextEditor",
+      "description": "A text field with formatting: a toolbar of marks, headings, lists, quotes, code and links over editable text, with HTML in and out, a placeholder, a character count and limit, and a hidden input for forms.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "@tabler/icons-svelte-runes@^3.61.0",
+        "@tiptap/core@3.32.0",
+        "@tiptap/pm@3.32.0",
+        "@tiptap/starter-kit@3.32.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/input",
+        "@werewolf/toggle",
+        "@werewolf/toolbar",
+        "@werewolf/tooltip"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/ui/rich-text-editor/RichTextEditor.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/rich-text-editor/RichTextEditor.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/rich-text-editor/index.ts",
+          "type": "registry:ui",
+          "target": "components/ui/rich-text-editor/index.ts"
+        }
+      ]
+    },
+    {
       "name": "scroll-area",
       "type": "registry:ui",
       "title": "ScrollArea",
@@ -2552,6 +2785,108 @@
       ]
     },
     {
+      "name": "sidebar",
+      "type": "registry:ui",
+      "title": "Sidebar",
+      "description": "App shell navigation: SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarFooter, SidebarSection, SidebarItem, SidebarTrigger, SidebarInset. Collapses to an icon rail with Tooltips, or to a Sheet below the md breakpoint. Optional panel variant with SidebarBrand and SidebarGroup for an internal header toggle and nested destinations. Panel icon rails show nested destinations in a side flyout on hover. Variants: default, panel. Sides: left, right. collapsible: icon, offcanvas, none.",
+      "categories": [
+        "Navigation"
+      ],
+      "dependencies": [
+        "@tabler/icons-svelte-runes@^3.61.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/button",
+        "@werewolf/sheet",
+        "@werewolf/tooltip",
+        "@werewolf/indicator",
+        "@werewolf/separator",
+        "@werewolf/presence",
+        "@werewolf/props",
+        "@werewolf/popover",
+        "@werewolf/badge"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/ui/sidebar/Sidebar.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/sidebar/Sidebar.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/sidebar/SidebarBrand.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/sidebar/SidebarBrand.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/sidebar/SidebarContent.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/sidebar/SidebarContent.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/sidebar/SidebarFooter.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/sidebar/SidebarFooter.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/sidebar/SidebarGroup.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/sidebar/SidebarGroup.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/sidebar/SidebarGroupFlyout.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/sidebar/SidebarGroupFlyout.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/sidebar/SidebarHeader.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/sidebar/SidebarHeader.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/sidebar/SidebarInset.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/sidebar/SidebarInset.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/sidebar/SidebarItem.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/sidebar/SidebarItem.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/sidebar/SidebarProvider.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/sidebar/SidebarProvider.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/sidebar/SidebarScope.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/sidebar/SidebarScope.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/sidebar/SidebarSection.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/sidebar/SidebarSection.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/sidebar/SidebarTrigger.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/sidebar/SidebarTrigger.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/sidebar/index.ts",
+          "type": "registry:ui",
+          "target": "components/ui/sidebar/index.ts"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/sidebar/state.svelte.ts",
+          "type": "registry:ui",
+          "target": "components/ui/sidebar/state.svelte.ts"
+        }
+      ]
+    },
+    {
       "name": "skeleton",
       "type": "registry:ui",
       "title": "Skeleton",
@@ -2623,6 +2958,39 @@
           "path": "registry/werewolf/svelte/ui/slider/index.ts",
           "type": "registry:ui",
           "target": "components/ui/slider/index.ts"
+        }
+      ]
+    },
+    {
+      "name": "sortable-list",
+      "type": "registry:ui",
+      "title": "SortableList",
+      "description": "A list the user reorders by dragging a row's grip handle or with the keyboard, with every move announced. Rows hold any content. Sizes: sm, md.",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [
+        "@tabler/icons-svelte-runes@^3.61.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/ui/sortable-list/SortableList.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/sortable-list/SortableList.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/sortable-list/SortableListItem.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/sortable-list/SortableListItem.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/sortable-list/index.ts",
+          "type": "registry:ui",
+          "target": "components/ui/sortable-list/index.ts"
         }
       ]
     },
@@ -2714,6 +3082,109 @@
           "path": "registry/werewolf/svelte/ui/switch/index.ts",
           "type": "registry:ui",
           "target": "components/ui/switch/index.ts"
+        }
+      ]
+    },
+    {
+      "name": "table",
+      "type": "registry:ui",
+      "title": "Table",
+      "description": "Rows of data: Table, TableHeader, TableBody, TableFooter, TableRow (selected), TableHead (align, numeric, fit, sortDirection, onSort), TableCell (align, numeric, fit), TableCaption, TableEmpty, and TableToolbar with TableActions for the bars above and below. Cells hold any component. Row picking: TableSelection (defaultValue, value, onValueChange) with TableSelectAll, TableRowSelect (value, label) and TableSelectionBar (max).",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [
+        "@tabler/icons-svelte-runes@^3.61.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/mark-swap",
+        "@werewolf/checkbox",
+        "@werewolf/reveal",
+        "@werewolf/button"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/ui/table/Table.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/table/Table.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/table/TableActions.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/table/TableActions.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/table/TableBody.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/table/TableBody.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/table/TableCaption.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/table/TableCaption.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/table/TableCell.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/table/TableCell.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/table/TableEmpty.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/table/TableEmpty.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/table/TableFooter.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/table/TableFooter.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/table/TableHead.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/table/TableHead.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/table/TableHeader.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/table/TableHeader.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/table/TableRow.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/table/TableRow.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/table/TableRowSelect.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/table/TableRowSelect.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/table/TableSelectAll.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/table/TableSelectAll.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/table/TableSelection.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/table/TableSelection.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/table/TableSelectionBar.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/table/TableSelectionBar.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/table/TableToolbar.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/table/TableToolbar.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/table/index.ts",
+          "type": "registry:ui",
+          "target": "components/ui/table/index.ts"
         }
       ]
     },

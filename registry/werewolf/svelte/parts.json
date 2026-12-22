@@ -69,6 +69,11 @@
   "carousel": [
     "Carousel"
   ],
+  "chart": [
+    "Chart",
+    "ChartNodes",
+    "ChartSvgNodes"
+  ],
   "checkbox": [
     "Checkbox"
   ],
@@ -107,6 +112,9 @@
     "CommandItem",
     "CommandSeparator",
     "CommandShortcut"
+  ],
+  "composer": [
+    "Composer"
   ],
   "context-menu": [
     "ContextMenu",
@@ -223,6 +231,12 @@
   "message-actions": [
     "MessageActions"
   ],
+  "message-bubble": [
+    "MessageBubble"
+  ],
+  "message-list": [
+    "MessageList"
+  ],
   "metadata": [
     "Metadata",
     "MetadataItem"
@@ -279,6 +293,9 @@
     "ResizablePanel",
     "ResizablePanelGroup"
   ],
+  "rich-text-editor": [
+    "RichTextEditor"
+  ],
   "scroll-area": [
     "ScrollArea"
   ],
@@ -305,6 +322,21 @@
     "SheetTitle",
     "SheetTrigger"
   ],
+  "sidebar": [
+    "Sidebar",
+    "SidebarBrand",
+    "SidebarContent",
+    "SidebarFooter",
+    "SidebarGroup",
+    "SidebarGroupFlyout",
+    "SidebarHeader",
+    "SidebarInset",
+    "SidebarItem",
+    "SidebarProvider",
+    "SidebarScope",
+    "SidebarSection",
+    "SidebarTrigger"
+  ],
   "skeleton": [
     "Skeleton",
     "SkeletonGroup"
@@ -313,6 +345,10 @@
     "Slider",
     "SliderGroup",
     "SliderThumb"
+  ],
+  "sortable-list": [
+    "SortableList",
+    "SortableListItem"
   ],
   "spinner": [
     "Spinner"
@@ -323,6 +359,23 @@
   ],
   "switch": [
     "Switch"
+  ],
+  "table": [
+    "Table",
+    "TableActions",
+    "TableBody",
+    "TableCaption",
+    "TableCell",
+    "TableEmpty",
+    "TableFooter",
+    "TableHead",
+    "TableHeader",
+    "TableRow",
+    "TableRowSelect",
+    "TableSelectAll",
+    "TableSelection",
+    "TableSelectionBar",
+    "TableToolbar"
   ],
   "tabs": [
     "Tabs",
