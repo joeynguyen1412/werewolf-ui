@@ -26,6 +26,9 @@ async function loadCompiler(root, file, ancestors = new Set()) {
     if (cause.code === 'WW_PATH' && cause.cause?.code === 'ENOENT' && /^\.nuxt(?:\/|$)/.test(file)) {
       throw projectError('WW_PROJECT_ALIAS', `Generated Nuxt compiler config ${file} is missing. Run npx nuxt prepare before npx werewolf-ui init.`, cause);
     }
+    if (cause.code === 'WW_PATH' && cause.cause?.code === 'ENOENT' && /^\.svelte-kit(?:\/|$)/.test(file)) {
+      throw projectError('WW_PROJECT_ALIAS', `Generated SvelteKit compiler config ${file} is missing. Run npx svelte-kit sync before npx werewolf-ui init.`, cause);
+    }
     throw cause;
   }
   const chain = new Set([...ancestors, file]);
@@ -102,6 +105,8 @@ export async function resolveAlias(root, alias, mappings) {
 export function defaultAliases(mappings) {
   const prefixes = [...new Set(mappings.filter(({ pattern }) => pattern.endsWith('/*')).map(({ pattern }) => pattern.slice(0, -1)))];
   const prefix = prefixes.includes('@/') ? '@/' : prefixes.length === 1 ? prefixes[0] : null;
+  // SvelteKit's $lib is the lib folder itself: the components go in $lib/components/ui and cn in $lib/utils.
+  if (prefix === '$lib/') return { ui: '$lib/components/ui', lib: '$lib', hooks: '$lib/hooks' };
   if (!prefix) throw projectError('WW_PROJECT_ALIAS', 'Choose ui, lib and hooks aliases explicitly in werewolf.json; no unambiguous root alias is available.');
   return { ui: `${prefix}components/ui`, lib: `${prefix}lib`, hooks: `${prefix}hooks` };
 }

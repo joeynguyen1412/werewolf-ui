@@ -76,7 +76,7 @@ export function validateConfig(config, { stored = false } = {}) {
   if ((stored || Object.hasOwn(config, 'schemaVersion')) && config.schemaVersion !== 1) {
     throw projectError('WW_PROJECT_CONFIG', 'werewolf.json schemaVersion must be 1. Migrate the config before continuing.');
   }
-  if (Object.hasOwn(config, 'framework') && !['next', 'vite', 'react', 'vue', 'nuxt'].includes(config.framework)) throw projectError('WW_PROJECT_CONFIG', 'framework must be next, vite, react, vue or nuxt.');
+  if (Object.hasOwn(config, 'framework') && !['next', 'vite', 'react', 'vue', 'nuxt', 'svelte', 'sveltekit'].includes(config.framework)) throw projectError('WW_PROJECT_CONFIG', 'framework must be next, vite, react, vue, nuxt, svelte or sveltekit.');
   if (Object.hasOwn(config, 'packageManager') && !['npm', 'pnpm', 'yarn', 'bun'].includes(config.packageManager)) throw projectError('WW_PROJECT_CONFIG', 'packageManager must be npm, pnpm, yarn or bun.');
   if (Object.hasOwn(config, 'colorMode') && !COLOR_MODES.includes(config.colorMode)) throw projectError('WW_PROJECT_CONFIG', `colorMode must be ${COLOR_MODES.join(', ')}.`);
   if (Object.hasOwn(config, 'platforms')) validatePlatforms(config.platforms);

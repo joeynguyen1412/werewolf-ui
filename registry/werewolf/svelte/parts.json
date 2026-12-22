@@ -1,0 +1,72 @@
+{
+  "alert": [
+    "Alert"
+  ],
+  "badge": [
+    "Badge"
+  ],
+  "button": [
+    "Button",
+    "ButtonSpinner"
+  ],
+  "card": [
+    "Card",
+    "CardAction",
+    "CardContent",
+    "CardDescription",
+    "CardFooter",
+    "CardHeader",
+    "CardMedia",
+    "CardTitle"
+  ],
+  "checkbox": [
+    "Checkbox"
+  ],
+  "empty-state": [
+    "EmptyState"
+  ],
+  "input": [
+    "Input",
+    "InputGroup",
+    "InputGroupAddon",
+    "InputGroupButton"
+  ],
+  "kbd": [
+    "Kbd",
+    "KbdGroup"
+  ],
+  "label": [
+    "Label",
+    "LabelRow"
+  ],
+  "link": [
+    "Link"
+  ],
+  "progress": [
+    "Progress",
+    "ProgressMeter"
+  ],
+  "separator": [
+    "Separator"
+  ],
+  "skeleton": [
+    "Skeleton",
+    "SkeletonGroup"
+  ],
+  "spinner": [
+    "Spinner"
+  ],
+  "switch": [
+    "Switch"
+  ],
+  "textarea": [
+    "Textarea"
+  ],
+  "toggle": [
+    "Toggle"
+  ],
+  "tooltip": [
+    "Tooltip",
+    "TooltipGroup"
+  ]
+}

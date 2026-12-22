@@ -3,7 +3,7 @@ import { WerewolfError } from '../../../core/src/errors.mjs';
 import { validateRelativePath } from '../../../core/src/path-policy.mjs';
 import { readPlanFile, preflightWritePlan, applyWritePlan } from '../write-plan.mjs';
 import { readManagedFiles, managedLedger } from '../managed-files.mjs';
-import { remapImports, remapVueImports } from '../imports.mjs';
+import { remapImports, remapComponentImports } from '../imports.mjs';
 import { RESERVED_PATHS } from '../rules.mjs';
 import { seedChoices } from '../seed.mjs';
 import { insertThemeImport } from '../css-imports.mjs';
@@ -37,8 +37,9 @@ async function initializationFiles(project, core) {
 
 function destination(file, config) {
   const kind = file.type.replace(/^registry:/, '');
-  // Vue files sit under registry/werewolf/vue/ and install into the same folders as the React ones.
-  const prefix = file.path.startsWith('registry/werewolf/vue/') ? `registry/werewolf/vue/${kind}/` : `registry/werewolf/${kind}/`;
+  // Vue and Svelte files sit under registry/werewolf/vue/ and svelte/ and install into the same folders as the React ones.
+  const framework = /^registry\/werewolf\/(vue|svelte)\//.exec(file.path)?.[1];
+  const prefix = framework ? `registry/werewolf/${framework}/${kind}/` : `registry/werewolf/${kind}/`;
   if (!['ui', 'lib', 'hooks'].includes(kind) || !file.path.startsWith(prefix)) {
     throw new WerewolfError('WW_ASSETS', `Unsupported install source ${file.path} (${file.type}).`);
   }
@@ -57,14 +58,14 @@ function mergeSpecs(specs) {
 }
 
 /**
- * A URL on the Werewolf site, such as https://www.werewolf-ui.dev/r/button.json or /r/vue/button.json, names an item
+ * A URL on the Werewolf site, such as https://www.werewolf-ui.dev/r/button.json, /r/vue/button.json or /r/svelte/button.json, names an item
  * this CLI bundles. It installs from the bundled catalog, so the generated theme and tokens stay the ones init wrote.
  */
 function bundledName(core, { url, item }, framework = 'react') {
   if (!url || typeof core.siteUrl !== 'string' || !core.hasItem?.(item, framework)) return null;
   const parsed = new URL(url);
   if (parsed.origin !== new URL(core.siteUrl).origin || parsed.search) return null;
-  const paths = framework === 'vue' ? [`/r/${item}.json`, `/r/vue/${item}.json`] : [`/r/${item}.json`];
+  const paths = framework === 'react' ? [`/r/${item}.json`] : [`/r/${item}.json`, `/r/${framework}/${item}.json`];
   return paths.includes(parsed.pathname) ? item : null;
 }
 
@@ -97,8 +98,8 @@ export async function planAdd({ project, core, names }, io = {}) {
   for (const { file, target, remote: fromRegistry, item } of sources) {
     if (reserved.includes(target)) throw new WerewolfError('WW_PROJECT_CONFIG', `Component target ${target} overlaps project configuration. Select separate install directories.`, { exitCode: 2 });
     if (fromRegistry && (PROTECTED.test(target) || !remoteWritable(target, project.config.directories))) throw new WerewolfError('WW_REGISTRY_RESPONSE', `${item.url ?? `${item.namespace}/${item.name}`} may not write ${target}.`);
-    const content = target.endsWith('.vue')
-      ? remapVueImports({ source: file.content, aliases: project.config.aliases, fileName: fromRegistry ? target : file.path, remote: fromRegistry })
+    const content = target.endsWith('.vue') || target.endsWith('.svelte')
+      ? remapComponentImports({ source: file.content, aliases: project.config.aliases, fileName: fromRegistry ? target : file.path, remote: fromRegistry })
       : !fromRegistry || SCRIPT.test(target) ? remapImports({ source: file.content, aliases: project.config.aliases, fileName: fromRegistry ? target : file.path, remote: fromRegistry }) : file.content;
     const after = Buffer.from(content);
     if (files.has(target)) {
