@@ -195,9 +195,9 @@ describe("Select keyboard (APG select-only combobox)", () => {
     const target = (document.activeElement ?? document.body) as HTMLElement
     await act(async () => {
       target.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }))
-      // The list moves focus in a timeout after arrow keys.
-      await new Promise((resolve) => setTimeout(resolve, 0))
     })
+    // On close the primitive sets its focus timer when the update commits, so this timer has to be set after that act.
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 0)))
   }
   const open = async () => {
     await act(async () => trigger().focus())
