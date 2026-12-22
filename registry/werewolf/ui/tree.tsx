@@ -71,7 +71,7 @@ export const treeItemSizeClassNames: Record<TreeSize, string> = {
   md: "min-h-(--size-element-md)",
 }
 export const treeToggleClassName =
-  "inline-flex size-4 shrink-0 items-center justify-center text-icon-secondary motion-safe:transition-transform duration-medium ease-standard rtl:-scale-x-100 data-expanded:rotate-90 rtl:data-expanded:-rotate-90"
+  "inline-flex size-4 shrink-0 items-center justify-center text-icon-secondary transition-none motion-safe:transition-transform duration-medium ease-standard rtl:-scale-x-100 data-expanded:rotate-90 rtl:data-expanded:-rotate-90"
 export const treeCheckboxClassName = [
   "inline-flex size-4 shrink-0 items-center justify-center rounded-inner border border-border-control bg-background-sunken shadow-inset",
   "transition-control duration-fast ease-standard [&_svg]:text-icon-on-accent",

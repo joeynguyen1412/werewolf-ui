@@ -71,14 +71,14 @@ function durationMs(style: CSSStyleDeclaration, name: string) {
 // and comes back over duration-fast. revealed: the page is coming back from behind a skeleton and fades in over
 // duration-medium. The fades are behind motion-safe:, so under reduced motion every change is one step.
 const navContentClassName = [
-  "motion-safe:transition-opacity duration-fast ease-standard",
+  "transition-none motion-safe:transition-opacity duration-fast ease-standard",
   "data-pending:opacity-pending data-pending:duration-medium",
   "data-revealed:duration-medium motion-safe:data-revealed:starting:opacity-0",
 ].join(" ")
 
 // The skeleton fades in; leaving, it lies over the arriving page and fades out one step faster (animate-exit-fade). The
 // leaving copy hangs from a zero-height box above the page, so the page's own containing block stays what it was.
-const navSkeletonClassName = "motion-safe:transition-opacity duration-medium ease-standard motion-safe:starting:opacity-0"
+const navSkeletonClassName = "transition-none motion-safe:transition-opacity duration-medium ease-standard motion-safe:starting:opacity-0"
 const navSkeletonLeavingClassName = "pointer-events-none relative h-0"
 const navSkeletonLeavingLayerClassName = "absolute inset-x-0 top-0 animate-exit-fade"
 

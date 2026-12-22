@@ -164,8 +164,8 @@ function WallTile({ tile }: { tile: Tile }) {
       data-component={tile.name}
       className={cn(
         "group/tile flex w-72 shrink-0 flex-col overflow-clip rounded-container surface-panel",
-        "transition-transform duration-medium ease-standard",
-        "hover:-translate-y-xs",
+        "transition-none motion-safe:transition-transform duration-medium ease-standard",
+        "motion-safe:hover:-translate-y-xs",
       )}
     >
       <div inert className="flex h-33 items-center justify-center p-lg">

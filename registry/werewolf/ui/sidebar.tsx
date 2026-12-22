@@ -22,7 +22,7 @@ import { indicatorStyle, useIndicatorBox } from "@/registry/werewolf/lib/indicat
 // moving edge instead of wrapping and truncating anew on every frame.
 const sidebarClassName = [
   "hidden h-full w-panel-sidebar shrink-0 flex-col overflow-hidden border-border bg-background-surface [--ring-offset-color:var(--color-background-surface)]",
-  "motion-safe:transition-[width] duration-medium ease-standard md:flex",
+  "transition-none motion-safe:transition-[width] duration-medium ease-standard md:flex",
 ].join(" ")
 
 // Inset chrome: the column sits on the sunken canvas and its edge border turns transparent, so the width math holds.
@@ -595,7 +595,7 @@ function SidebarGroup({ label, leadingIcon, defaultOpen = false, open: openProp,
     <AccordionPrimitive.Trigger data-slot="sidebar-group-trigger" aria-label={label} className={cn(sidebarItemClassName, sidebarGroupTriggerClassName, sidebarCompactItemClassName, "max-md:in-data-compact:w-element-md", rail && "w-element-md justify-center px-0")} style={{ paddingInline: rail ? undefined : "var(--sidebar-item-pad)" }}>
       {leadingIcon}
       <span className={rail ? "sr-only" : cn("min-w-0 flex-1 truncate", sidebarCompactScreenReaderClassName)}>{label}</span>
-      {!rail && <IconChevronDown size={16} aria-hidden="true" className={cn("motion-safe:transition-transform duration-medium ease-standard group-data-[state=open]:rotate-180", sidebarCompactHiddenClassName)} />}
+      {!rail && <IconChevronDown size={16} aria-hidden="true" className={cn("transition-none motion-safe:transition-transform duration-medium ease-standard group-data-[state=open]:rotate-180", sidebarCompactHiddenClassName)} />}
     </AccordionPrimitive.Trigger>
   )
   return (
