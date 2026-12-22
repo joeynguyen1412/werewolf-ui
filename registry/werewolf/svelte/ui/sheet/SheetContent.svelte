@@ -59,7 +59,7 @@
     {#snippet child({ props })}
       <div
         {...props}
-        data-slot="sheet-content"
+        data-slot={(props["data-slot"] as string | undefined) ?? "sheet-content"}
         aria-describedby={descriptions > 0 ? (props["aria-describedby"] as string | undefined) : describedBy}
         data-side={side}
         data-size={size}

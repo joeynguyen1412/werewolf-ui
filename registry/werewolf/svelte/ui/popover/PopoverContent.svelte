@@ -19,8 +19,8 @@
 
 <PopoverPrimitive.Portal>
   <PopoverPrimitive.Content
-    {...rest}
     data-slot="popover-content"
+    {...rest}
     {side}
     {align}
     {sideOffset}
