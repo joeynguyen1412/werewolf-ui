@@ -138,6 +138,7 @@ export const vi: Dictionary = {
     references: "Tham khảo",
     typography: "Kiểu chữ",
     iconography: "Icon",
+    motion: "Chuyển động",
     foundations: "Nền tảng",
     colors: "Màu sắc",
     tokens: "Token",

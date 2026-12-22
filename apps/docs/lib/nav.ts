@@ -90,6 +90,7 @@ export function navFor(lang: Lang, dict: Dictionary, area: "docs" | "components"
         item(dict.nav.colors, docsPath("foundations/colors")),
         item(dict.nav.typography, docsPath("typography")),
         item(dict.nav.iconography, docsPath("iconography")),
+        item(dict.nav.motion, docsPath("motion")),
         item(dict.nav.tokens, docsPath("tokens")),
       ],
     },

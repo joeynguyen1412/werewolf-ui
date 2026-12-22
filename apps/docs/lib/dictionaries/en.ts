@@ -139,6 +139,7 @@ export const en = {
     references: "References",
     typography: "Typography",
     iconography: "Iconography",
+    motion: "Motion",
     foundations: "Foundations",
     colors: "Colors",
     tokens: "Tokens",

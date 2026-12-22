@@ -22,7 +22,7 @@ export type Block =
 export const MARKDOWN_DEMOS = ["home-compare"] as const
 export type MarkdownDemoId = (typeof MARKDOWN_DEMOS)[number]
 
-export type DemoId = "typefaces" | "type-roles" | "icon-weights" | "icon-sizes" | RulePairId | ScreenPairId | MarkdownDemoId
+export type DemoId = "typefaces" | "type-roles" | "icon-weights" | "icon-sizes" | "motion-timing" | RulePairId | ScreenPairId | MarkdownDemoId
 
 export type DocSection = {
   id: string

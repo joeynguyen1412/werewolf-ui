@@ -19,6 +19,9 @@ import { CLI_CATALOG, CLI_VERSION, RELEASES, componentsNewerThanCli } from "@/li
 import { troubleshootingDoc } from "@/lib/docs/troubleshooting"
 import { h1Text, homeCopy } from "@/lib/docs/home"
 import { iconographyDoc } from "@/lib/docs/iconography"
+import { motionDoc } from "@/lib/docs/motion"
+import { MOTION_PAIRS } from "@/lib/motion-pairs"
+import { readTokenValues } from "@/lib/token-values"
 import { typographyDoc } from "@/lib/docs/typography"
 import { blocksToMarkdown, docToMarkdown, parseMarkdown } from "@/lib/docs/markdown"
 import { parseSkill, ruleId, skillFor } from "@/lib/docs/skill"
@@ -121,13 +124,24 @@ describe("every written docs page exists in both languages", () => {
     }
   })
 
+  test("the motion page takes its values from the token build and says the same in both languages", () => {
+    const dark = readTokenValues("dark")
+    const en = motionDoc("en", dark)
+    const md = docToMarkdown(en)
+    for (const [duration, ease] of MOTION_PAIRS) expect(md).toContain(`| \`duration-${duration}\` | ${dark[`duration-${duration}`]} | \`ease-${ease}\` |`)
+    const shape = (doc: typeof en) => doc.sections.map((s) => [s.id, s.blocks.map((b) => b.type), s.sections?.map((c) => c.id)])
+    expect(shape(motionDoc("vi", dark))).toEqual(shape(en))
+    const { "duration-seat": _, ...rest } = dark
+    expect(() => motionDoc("en", rest)).toThrow(/duration-seat/)
+  })
+
   test("titles match the sidebar names", () => {
     const names = (lang: "en" | "vi") => DOC_SLUGS.map((s) => loadDoc(s, lang).title)
     const nav = (lang: "en" | "vi") => {
       const n = getDictionary(lang).nav
       return [
         n.introduction, n.installation, n.migration, n.designSkill, n.usage, n.screenPatterns, n.theming, n.agents, n.accessibility,
-        n.typography, n.iconography, n.cli, n.troubleshooting, n.changelog, n.references,
+        n.typography, n.iconography, n.motion, n.cli, n.troubleshooting, n.changelog, n.references,
       ]
     }
     for (const lang of locales) expect(names(lang)).toEqual(nav(lang))

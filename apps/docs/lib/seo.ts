@@ -20,6 +20,7 @@ export const sitePaths = (): string[] => [
   "/docs/foundations/colors",
   "/docs/typography",
   "/docs/iconography",
+  "/docs/motion",
   "/docs/tokens",
   "/docs/cli",
   "/docs/troubleshooting",

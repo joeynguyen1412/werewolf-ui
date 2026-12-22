@@ -83,6 +83,7 @@ describe("docs sidebar", () => {
       "/docs/foundations/colors",
       "/docs/typography",
       "/docs/iconography",
+      "/docs/motion",
       "/docs/tokens",
     ])
     expect(nav[3].items.map((i) => i.href)).toEqual(["/docs/cli", "/docs/troubleshooting", "/docs/changelog", "/docs/references"])
