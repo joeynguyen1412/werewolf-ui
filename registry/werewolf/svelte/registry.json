@@ -823,6 +823,35 @@
       ]
     },
     {
+      "name": "counter",
+      "type": "registry:ui",
+      "title": "Counter",
+      "description": "A compact whole-number count: a minus button, the value, and a plus button. For guests, seats and items. Sizes: sm, md, lg, xl.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "@tabler/icons-svelte-runes@^3.61.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/ui/counter/Counter.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/counter/Counter.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/counter/index.ts",
+          "type": "registry:ui",
+          "target": "components/ui/counter/index.ts"
+        }
+      ]
+    },
+    {
       "name": "data-trend",
       "type": "registry:ui",
       "title": "DataTrend",
@@ -1306,6 +1335,34 @@
       ]
     },
     {
+      "name": "otp-input",
+      "type": "registry:ui",
+      "title": "OtpInput",
+      "description": "A one-time code field shown as equal slots: one real input with autocomplete one-time-code over a visual slot layer. Variants: joined, split. Sizes: md, lg, xl. Props: length, pattern (numeric, alphanumeric), onComplete.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/ui/otp-input/OtpInput.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/otp-input/OtpInput.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/otp-input/index.ts",
+          "type": "registry:ui",
+          "target": "components/ui/otp-input/index.ts"
+        }
+      ]
+    },
+    {
       "name": "pagination",
       "type": "registry:ui",
       "title": "Pagination",
@@ -1478,6 +1535,40 @@
           "path": "registry/werewolf/svelte/ui/radio-group/index.ts",
           "type": "registry:ui",
           "target": "components/ui/radio-group/index.ts"
+        }
+      ]
+    },
+    {
+      "name": "rating",
+      "type": "registry:ui",
+      "title": "Rating",
+      "description": "Picks or shows a score on a short scale of stars. Supports whole or half steps, locale-aware labels, and read-only display. Sizes: sm, md, lg.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "@tabler/icons-svelte-runes@^3.61.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/roving-focus"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/ui/rating/Rating.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/rating/Rating.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/rating/RatingStar.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/rating/RatingStar.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/rating/index.ts",
+          "type": "registry:ui",
+          "target": "components/ui/rating/index.ts"
         }
       ]
     },
@@ -1881,6 +1972,71 @@
       ]
     },
     {
+      "name": "time-picker",
+      "type": "registry:ui",
+      "title": "TimePicker",
+      "description": "A field-looking trigger that opens hours and minutes, for picking a time of day. The value is a 24-hour HH:mm string. Sizes: sm, md, lg, xl.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "@tabler/icons-svelte-runes@^3.61.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/popover"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/ui/time-picker/TimePicker.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/time-picker/TimePicker.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/time-picker/TimePickerColumn.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/time-picker/TimePickerColumn.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/time-picker/index.ts",
+          "type": "registry:ui",
+          "target": "components/ui/time-picker/index.ts"
+        }
+      ]
+    },
+    {
+      "name": "timeline",
+      "type": "registry:ui",
+      "title": "Timeline",
+      "description": "An ordered list of events with dot, icon or avatar markers colored by status, a connector line, title, time, description and content; vertical or horizontal. Sizes: sm, md, lg. Marker status: default, success, warning, danger, info.",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/ui/timeline/Timeline.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/timeline/Timeline.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/timeline/TimelineItem.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/timeline/TimelineItem.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/timeline/index.ts",
+          "type": "registry:ui",
+          "target": "components/ui/timeline/index.ts"
+        }
+      ]
+    },
+    {
       "name": "toggle",
       "type": "registry:ui",
       "title": "Toggle",
@@ -1999,6 +2155,37 @@
           "path": "registry/werewolf/svelte/ui/tokenizer/index.ts",
           "type": "registry:ui",
           "target": "components/ui/tokenizer/index.ts"
+        }
+      ]
+    },
+    {
+      "name": "tool-call",
+      "type": "registry:ui",
+      "title": "ToolCall",
+      "description": "Compact, expandable step for tool and function invocations in chat and agent streams. Shows a status mark (running, success, error), title, optional tool identifier and duration, and expands to reveal input, output or custom details.",
+      "categories": [
+        "Chat"
+      ],
+      "dependencies": [
+        "@tabler/icons-svelte-runes@^3.61.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/mark-swap",
+        "@werewolf/presence",
+        "@werewolf/spinner"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/ui/tool-call/ToolCall.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/tool-call/ToolCall.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/tool-call/index.ts",
+          "type": "registry:ui",
+          "target": "components/ui/tool-call/index.ts"
         }
       ]
     },

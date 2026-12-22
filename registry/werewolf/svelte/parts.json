@@ -84,6 +84,9 @@
   "copy-button": [
     "CopyButton"
   ],
+  "counter": [
+    "Counter"
+  ],
   "data-trend": [
     "DataTrend"
   ],
@@ -143,6 +146,9 @@
     "Metadata",
     "MetadataItem"
   ],
+  "otp-input": [
+    "OtpInput"
+  ],
   "pagination": [
     "Pagination",
     "PaginationContent",
@@ -166,6 +172,10 @@
   "radio-group": [
     "RadioGroup",
     "RadioGroupItem"
+  ],
+  "rating": [
+    "Rating",
+    "RatingStar"
   ],
   "scroll-area": [
     "ScrollArea"
@@ -217,6 +227,14 @@
   "textarea": [
     "Textarea"
   ],
+  "time-picker": [
+    "TimePicker",
+    "TimePickerColumn"
+  ],
+  "timeline": [
+    "Timeline",
+    "TimelineItem"
+  ],
   "toggle": [
     "Toggle"
   ],
@@ -229,6 +247,9 @@
   ],
   "tokenizer": [
     "Tokenizer"
+  ],
+  "tool-call": [
+    "ToolCall"
   ],
   "toolbar": [
     "Toolbar",

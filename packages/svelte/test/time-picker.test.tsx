@@ -1,0 +1,52 @@
+import { describe, expect, test } from "vitest"
+import { flushSync, tick } from "svelte"
+
+import { TimePicker as RTimePicker } from "@/registry/werewolf/ui/time-picker"
+import { expectParity, mountSvelte, sv, svelteHtml, ui } from "./helpers/parity"
+
+const IGNORE = /^(?:aria-controls|aria-expanded|aria-haspopup|data-state)$/
+const picker = sv(ui("time-picker", "TimePicker"), "<TimePicker {...p} />", "let p = $props()")
+
+describe("TimePicker", () => {
+  for (const size of ["sm", "md", "lg", "xl"] as const)
+    test(`placeholder, ${size}`, async () => {
+      await expectParity(<RTimePicker size={size} />, picker, { props: { size }, ignore: IGNORE })
+    })
+
+  test("a time, labelled, with a form name", async () => {
+    const props = { defaultValue: "09:30", "aria-label": "Start", "aria-describedby": "hint", name: "start" }
+    // The trigger points at its value span, which has no data-slot, so the pointer is checked below.
+    await expectParity(<RTimePicker {...props} />, picker, { props, ignore: /^(?:aria-controls|aria-expanded|aria-haspopup|data-state|aria-describedby)$/ })
+    const { host, destroy } = await mountSvelte(picker, props)
+    const trigger = host.querySelector('[data-slot="time-picker-trigger"]')!
+    expect(trigger.getAttribute("aria-describedby")).toBe(`${trigger.querySelector("span")!.id} hint`)
+    destroy()
+  })
+
+  test("disabled", async () => {
+    await expectParity(<RTimePicker disabled placeholder="Giờ" />, picker, { props: { disabled: true, placeholder: "Giờ" }, ignore: IGNORE })
+  })
+
+  test("a wrong minute step throws", async () => {
+    await expect(svelteHtml(picker, { minuteStep: 7 })).rejects.toThrow(RangeError)
+  })
+
+  test("picking an hour then a minute commits and closes", async () => {
+    const changes: string[] = []
+    const { host, destroy } = await mountSvelte(picker, { minuteStep: 15, onValueChange: (v: string) => changes.push(v) }, document.body.appendChild(document.createElement("div")))
+    host.querySelector<HTMLButtonElement>('[data-slot="time-picker-trigger"]')!.click()
+    for (let i = 0; i < 50 && !document.querySelector('[data-slot="minute"]'); i++) await new Promise((r) => setTimeout(r, 10))
+    await tick()
+    await new Promise((r) => setTimeout(r, 20))
+    expect(document.activeElement?.textContent?.trim()).toBe("00")
+    expect(document.querySelectorAll('[data-slot="minute"] [role="option"]')).toHaveLength(4)
+    document.querySelectorAll<HTMLButtonElement>('[data-slot="hour"] [role="option"]')[14].click()
+    flushSync()
+    expect(changes).toEqual([])
+    document.querySelectorAll<HTMLButtonElement>('[data-slot="minute"] [role="option"]')[3].click()
+    flushSync()
+    expect(changes).toEqual(["14:45"])
+    expect(host.querySelector('[data-slot="time-picker-trigger"]')!.textContent!.trim()).toBe("14:45")
+    destroy()
+  })
+})
