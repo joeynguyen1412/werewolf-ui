@@ -1,6 +1,6 @@
 # Motion gaps: plan
 
-Owner: Joey. Status: PR 1 merged ([#663](https://github.com/joeynguyen1412/werewolf-ui/pull/663)); PRs 2 and 3 built, pending review. Audited at `6e99c3ab` (0.2.0).
+Owner: Joey. Status: PR 1 merged ([#663](https://github.com/joeynguyen1412/werewolf-ui/pull/663)); PRs 2 to 4 built, pending review. Audited at `6e99c3ab` (0.2.0).
 
 ## Summary
 
@@ -114,11 +114,11 @@ Each PR stands alone and can ship without the ones after it. PR 3 is the excepti
 | Hover that scales | `overlay-hover` |
 | Paired tokens split up, such as `ease-spring` without `duration-spring` | The matching pair |
 
-No automatic fixes at first. Run it on `registry/` and the docs before release and fix what it finds: a few of today's classes pair movement with `motion-reduce:transition-none`, which must count as safe.
+No automatic fixes at first. An animation of one second or longer may keep its raw time. Run it on `registry/` and the docs before release and fix what it finds: a few of today's classes pair movement with `motion-reduce:transition-none`, which must count as safe.
 
-**Render check.** Load the page once more with reduced motion on, and report any running animation that changes position, size or scale. Static lint cannot see this.
+**Render check.** Load the page once more with reduced motion on, and report any running animation that changes position, size or scale. Static lint cannot see this. On its first run it found that nine components still moved: their transition was behind `motion-safe:` and its duration was not, and a duration with no property list animates everything. They now carry `transition-none`, and lint reports the pattern. The Slider thumbs also slid in from the left on load; they no longer do.
 
-**Frame sheet for reviews.** A docs script that pauses a component's animation at 0, 25, 50, 75 and 100% and saves one image per theme. Use it as the screenshot for motion PRs. It is a review aid, not a CI gate.
+**Frame sheet for reviews.** `npm run motion-frames -w @werewolf-ui/docs` pauses the motion a click starts at 0, 25, 50, 75 and 100% and saves one image per theme. Use it as the screenshot for motion PRs. It is a review aid, not a CI gate.
 
 **Also update** `docs/cli.md`, `skills/werewolf-design/references/motion.md` and the lint tests.
 

@@ -9,6 +9,7 @@ const LINT_RULE_DESCRIPTIONS = {
   WW_IGNORE_UNKNOWN_CODE: 'An inline ignore comment names an unknown lint rule code or no code.',
   WW_IGNORE_UNUSED: 'An inline ignore comment waived no finding in this run (reported with --report-unused-ignores).',
   WW_LIMIT: 'A file, file count or traversal limit was exceeded.',
+  WW_MOTION: 'Motion outside the system: a raw duration, animate-bounce or animate-ping, a hover that scales, a loop or movement without motion-safe:, or ease-tactile, ease-seat or ease-spring without its own duration.',
   WW_OPACITY: 'A color with alpha, or an opacity outside the role tokens.',
   WW_PARSE: 'A source file cannot be parsed. Its styles were not checked.',
   WW_PLACEHOLDER: 'Copy that was never written: lorem ipsum or "your text here" in any string, TODO or FIXME in text the page shows, and href="#", href="" or src="".',

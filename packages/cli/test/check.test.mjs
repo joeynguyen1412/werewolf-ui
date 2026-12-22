@@ -77,6 +77,15 @@ test('page errors are findings; a page that does not load and a browser that doe
   assert.deepEqual(pinned.calls.launches, [{ headless: true, executablePath: '/opt/chrome' }]);
 });
 
+test('one load per view with reduced motion on reports what still moves', async () => {
+  const chromium = fakeChromium({ moving: [{ where: 'div[data-slot=hero]', note: 'translate still animates with reduced motion on' }] });
+  const { exitCode, result } = await runCli(['check', 'http://localhost:3000/', '--json'], { chromium, env: {} });
+  assert.equal(exitCode, 1);
+  assert.deepEqual(result.diagnostics.map(d => [d.details.name, d.details.view, d.details.theme]), [['reduced-motion', 'desktop', 'dark'], ['reduced-motion', 'phone', 'dark']]);
+  assert.deepEqual(chromium.calls.media, [{ reducedMotion: 'reduce' }, { reducedMotion: 'reduce' }]);
+  assert.deepEqual(chromium.calls.scripts, ['watchMotion', 'watchMotion']);
+});
+
 test('loopback only when asked: the MCP tool may open pages on this computer and nothing else', async () => {
   for (const url of ['http://localhost:3000/', 'http://127.0.0.1:5173/a', 'http://[::1]:8080/', 'http://app.localhost/'])
     assert.equal(isLoopback(checkUrl(url, { loopbackOnly: true })), true, url);
@@ -85,7 +94,7 @@ test('loopback only when asked: the MCP tool may open pages on this computer and
   assert.equal(checkUrl('https://example.com/').host, 'example.com');
   await assert.rejects(renderCheck({ urls: ['https://example.com/'], projectRoot: '.', loopbackOnly: true, chromium: fakeChromium() }),
     error => error.code === 'WW_URL');
-  assert.deepEqual([...FINDINGS], ['overflow', 'small-target', 'heading-in-picture', 'hidden-text', 'near-tangent', 'page-error']);
+  assert.deepEqual([...FINDINGS], ['overflow', 'small-target', 'heading-in-picture', 'hidden-text', 'near-tangent', 'reduced-motion', 'page-error']);
 });
 
 test('a loopback check stops when the loaded page or a subrequest leaves this computer', async () => {

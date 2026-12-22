@@ -13,10 +13,11 @@ export const VIEWS = Object.freeze([
   { name: 'phone', viewport: { width: 390, height: 844 }, touch: true },
 ]);
 export const THEMES = Object.freeze(['dark', 'light']);
-export const FINDINGS = Object.freeze(['overflow', 'small-target', 'heading-in-picture', 'hidden-text', 'near-tangent', 'page-error']);
+export const FINDINGS = Object.freeze(['overflow', 'small-target', 'heading-in-picture', 'hidden-text', 'near-tangent', 'reduced-motion', 'page-error']);
 export const MAX_URLS = 5;
 const SETTLE_MS = 2500;
 const LOAD_TIMEOUT_MS = 30000;
+const REDUCED_MOTION_MS = 1500;
 
 const LOOPBACK = new Set(['localhost', '127.0.0.1', '[::1]']);
 /** True for this computer: localhost, a *.localhost name, 127.0.0.1 or ::1. */
@@ -134,6 +135,42 @@ export function inspect({ touch }) {
   return findings;
 }
 
+// Runs in the page from its first script, with reduced motion on: notes every element that still moves or resizes.
+export function watchMotion() {
+  const moves = /^(?:transform|translate|scale|rotate|offsetDistance|width|height|top|right|bottom|left|inset.*|margin.*)$/;
+  const seen = new Map();
+  window.__werewolfMoving = seen;
+  const label = el => {
+    const slot = el.getAttribute('data-slot');
+    return `${el.tagName.toLowerCase()}${slot ? `[data-slot=${slot}]` : ''}`;
+  };
+  const look = () => {
+    for (const animation of document.getAnimations?.() ?? []) {
+      const { effect } = animation;
+      if (animation.playState !== 'running' || !effect?.target || effect.getComputedTiming().duration < 20) continue;
+      const frames = effect.getKeyframes();
+      const moving = Object.keys(frames[0] ?? {}).filter(name => moves.test(name) && new Set(frames.map(frame => frame[name])).size > 1);
+      if (moving.length) seen.set(`${label(effect.target)} ${moving.join(', ')}`, { where: label(effect.target), note: `${moving.join(', ')} still animates with reduced motion on` });
+    }
+    requestAnimationFrame(look);
+  };
+  requestAnimationFrame(look);
+}
+
+async function reducedMotionFindings(context, url) {
+  const page = await context.newPage();
+  try {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.addInitScript(watchMotion);
+    await page.goto(url.href, { waitUntil: 'load', timeout: LOAD_TIMEOUT_MS });
+    await page.waitForTimeout(REDUCED_MOTION_MS);
+    const moving = await page.evaluate(() => [...window.__werewolfMoving.values()]);
+    return moving.map(entry => ({ name: 'reduced-motion', ...entry }));
+  } finally {
+    await page.close();
+  }
+}
+
 const BROWSER_HELP = 'The check needs playwright-core and a Chromium browser: run npm i -D playwright-core, then npm exec -- playwright-core install chromium, in your app. Or set CHROME_PATH to a Chrome or Chromium executable.';
 
 /**
@@ -212,6 +249,8 @@ export async function renderCheck({ urls, projectRoot, env = process.env, signal
             await page.evaluate(() => window.scrollTo(0, 0));
             await page.waitForTimeout(800);
             const findings = await page.evaluate(inspect, { touch: view.touch });
+            // Reduced motion does not depend on the theme, so one load per view is enough.
+            if (theme === THEMES[0]) findings.push(...await reducedMotionFindings(context, url));
             for (const message of errors) findings.push({ name: 'page-error', where: 'page', note: message });
             const screenshot = path.join(screenshotsDir, fileName(url, view.name, theme));
             await page.screenshot({ path: screenshot, fullPage: true });

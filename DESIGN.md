@@ -798,7 +798,7 @@ Don't: mix a role's size with another role's weight; don't use bold (700) since 
 
 Native token files carry the shadow layers and the easing curves (not `ease-spring`). Press feedback is `scale-pressed` with `duration-fast` and `ease-standard`, together with the pressed overlay.
 
-Respect `prefers-reduced-motion`: remove movement (no `scale-pressed`, no slides), keep only opacity or color changes. On web, put movement behind `motion-safe:`. Never drop a whole transition with `motion-reduce:transition-none` when it also carries a color, shadow or fade: list only the movement properties behind `motion-safe:` (`transition-opacity motion-safe:transition-[opacity,translate]`), so the color still eases. The one exception is the Loading rule below, which asks for one step. Loops (`animate-pulse`) go behind `motion-safe:` too, so they do not run at all.
+Respect `prefers-reduced-motion`: remove movement (no `scale-pressed`, no slides), keep only opacity or color changes. On web, put movement behind `motion-safe:`. Never drop a whole transition with `motion-reduce:transition-none` when it also carries a color, shadow or fade: list only the movement properties behind `motion-safe:` (`transition-opacity motion-safe:transition-[opacity,translate]`), so the color still eases. When the transition itself is behind `motion-safe:` and its duration is not, add `transition-none`: a duration with no property list animates everything, reduced motion or not. The one exception is the Loading rule below, which asks for one step. Loops (`animate-pulse`) go behind `motion-safe:` too, so they do not run at all.
 
 Every component that changes visible state has motion. A new component is not done until it does:
 

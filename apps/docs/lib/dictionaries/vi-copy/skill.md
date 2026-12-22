@@ -294,7 +294,7 @@ Header, toolbar hoặc footer sticky nhận `border-b border-border` (hoặc `bo
 
 ### 13. Hover và nhấn chuyển dần trong 160ms
 
-Checked by: lint WW_TRANSITION, judgment
+Checked by: lint WW_TRANSITION, WW_MOTION, judgment
 
 Các thay đổi hover, nhấn và focus dùng `duration-fast` (160ms) với `ease-standard`. Chỉ phần chốt lại (nút Switch, chấm RadioGroup) dùng `duration-tactile` (320ms) với `ease-tactile`, và chỉ phần trượt (chỉ báo Tabs, viên thuốc BottomNav, phần đầy của Progress) dùng `duration-seat` (380ms) với `ease-seat`. Control bao quanh chúng giữ `duration-fast` cho overlay hover và pressed. Trên bất kỳ thứ gì có overlay hover hoặc pressed, dùng `transition-control`: nó fade màu, bóng, tỉ lệ nhấn và overlay, vốn là một lớp gradient mà một `background-color` được liệt kê không fade được. Trên phần tử không có overlay, hãy liệt kê các thuộc tính màu của nó. Không bao giờ dùng `transition-colors` hoặc `transition-all`: chúng gồm `outline-color`, nên vòng focus sẽ fade vào thay vì hiện ngay. Bản thân vòng không bao giờ được animate.
 
@@ -312,7 +312,7 @@ Tôn trọng `prefers-reduced-motion`: màu vẫn có thể đổi, chuyển đ�
 
 ### 14. Mọi đổi trạng thái mà component tạo ra đều thấy trong chuyển động
 
-Checked by: judgment
+Checked by: lint WW_MOTION, judgment
 
 Một component chưa xong cho đến khi các đổi trạng thái nhìn thấy được của nó được animate. Phần tử tương tác (nút, toggle, checkbox, tab, nút đóng) dùng `transition-control duration-fast ease-standard` (luật 13), và control nhấn được thì thêm `motion-safe:active:scale-pressed`. Những thứ xuất hiện (dialog, sheet, popover, menu, tooltip, dòng mở rộng, toast) animate vào với `ease-enter`, `duration-medium` (`duration-slow` cho dialog và sheet, `duration-fast` cho tooltip), theo mẫu của Sheet:
 

@@ -292,6 +292,7 @@ Findings, each a `WW_RENDER` warning with `details.name`:
 | `heading-in-picture` | A heading inside a region that is both inert and hidden from screen readers, a picture of a screen. |
 | `hidden-text` | A heading or paragraph that is laid out but fully transparent after the page settled, such as a reveal that never ran. |
 | `near-tangent` | Two framed or sculpted boxes in one column whose left or right edges are 1 to 3px apart. |
+| `reduced-motion` | With reduced motion on, something still moves or resizes in the first 1.5 seconds. The page loads once more per width for this. |
 | `page-error` | An uncaught error while the page loaded. |
 
 Exit 1 when any finding fires, 0 when none does. A clean result means none of these checks fired, not that the page is right: look at the screenshots.
@@ -390,6 +391,7 @@ Messages are English and may change; codes are stable. Exit codes apply to CLI f
 | `WW_NATIVE_UNSUPPORTED` | 2 | That platform's emitter is not implemented yet, or the component is not generated for that platform. `add --platform` includes `Status:` and `Deferred:` for the component. |
 | `WW_NOT_INITIALIZED` | 1 | The app has no `werewolf.json`, seed or ownership record. Run `npx werewolf-ui init --yes`. |
 | `WW_PAGE` | 1 | `check` could not load a page: the app is not running at that address, or it did not finish loading in 30 seconds. |
+| `WW_MOTION` | lint warning | Motion outside the system: a raw duration (`duration-300`, `transition: opacity .2s`), `animate-bounce` or `animate-ping`, a hover that scales, a loop or movement without `motion-safe:`, a duration that outlives a `motion-safe:` transition, or `ease-tactile`, `ease-seat` or `ease-spring` without its own duration. Never fixed by `--fix`. |
 | `WW_OPACITY` | lint error | A color with alpha, or an opacity outside the role tokens. |
 | `WW_OPEN` | 0 (warning) | The docs URL could not be opened in a browser. Open it yourself. |
 | `WW_PARSE` | lint error | A source file cannot be parsed. Its styles were not checked. |

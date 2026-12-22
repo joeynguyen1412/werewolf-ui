@@ -2,7 +2,7 @@ import { colorNamespaces } from '@werewolf-ui/tokens/tailwind';
 import { splitCandidate, compare } from './utilities.mjs';
 import { rankSuggestions, uniqueTypo, colorSuggestions, parseColor } from './suggest.mjs';
 
-export const RULE_CODES = Object.freeze(['WW_COLOR_LITERAL', 'WW_TOKEN_UNKNOWN', 'WW_TOKEN_PROPERTY', 'WW_CLASS_REMOVED', 'WW_SPACING', 'WW_OPACITY', 'WW_DARK_VARIANT', 'WW_SIZE', 'WW_SOLID_PAIR', 'WW_VIEWPORT_HEIGHT', 'WW_PLACEHOLDER', 'WW_TRANSITION', 'WW_Z_INDEX', 'WW_SURFACE', 'WW_SHADOW_BORDER', 'WW_GLASS']);
+export const RULE_CODES = Object.freeze(['WW_COLOR_LITERAL', 'WW_TOKEN_UNKNOWN', 'WW_TOKEN_PROPERTY', 'WW_CLASS_REMOVED', 'WW_SPACING', 'WW_OPACITY', 'WW_DARK_VARIANT', 'WW_SIZE', 'WW_SOLID_PAIR', 'WW_VIEWPORT_HEIGHT', 'WW_PLACEHOLDER', 'WW_TRANSITION', 'WW_Z_INDEX', 'WW_SURFACE', 'WW_SHADOW_BORDER', 'WW_GLASS', 'WW_MOTION']);
 const VIEWPORT_HEIGHT = /\d(?:\.\d+)?vh\b/;
 const HEIGHT_PROPERTY = /^(?:(?:min-|max-)?height|(?:min-|max-)?block-size)$/;
 const PUBLIC_PREFIX = /^(?:color-|radius-|size-|spacing-|line-height-|letter-spacing-|font-(?:size|weight|family)-|shadow-|blur-|saturate-|opacity-|duration-|ease-|scale-|border-width(?:$|-)|outline-(?:width|offset)-|display-|heading-\d+-|body-|z-index-)/;
@@ -517,11 +517,106 @@ function v2Rules(sites, file, utilities, unresolved) {
   return diagnostics;
 }
 
+const RAW_DURATION = /^duration-(?:(\d+)|\[(.+)\]|\((.+)\))$/;
+const RAW_TIME = /(?:^|[\s,(])(\d*\.?\d+)(ms|s)\b/g;
+const TIME_PROPERTY = /^(?:transition|animation)(?:-duration)?$/;
+const PAIRED_EASE = /^ease-(tactile|seat|spring)$/;
+const MOVES = /\b(?:transform|translate|scale|rotate)\b/;
+const ARRIVAL_MOVE = /^-?(?:translate-|scale-|rotate-|(?:h|w|size)-0$)/;
+const HOVER = /^(?:group-|peer-)?hover(?:\/.+)?$/;
+const STEP_DURATIONS = ['fast', 'medium', 'slow'];
+
+function milliseconds(value) {
+  const match = /^(\d*\.?\d+)(ms|s)$/.exec(value.trim());
+  return match ? Number(match[1]) * (match[2] === 's' ? 1000 : 1) : null;
+}
+
+function nearestDuration(ms, utilities) {
+  const steps = STEP_DURATIONS.map(step => `duration-${step}`).filter(name => utilities.names.has(name));
+  return steps.sort((a, b) => Math.abs(milliseconds(utilities.theme.modes.dark[a]) - ms) - Math.abs(milliseconds(utilities.theme.modes.dark[b]) - ms));
+}
+
+function rawTimes(value) {
+  const literal = value.replace(/var\([^()]*\)/g, '');
+  return [...literal.matchAll(RAW_TIME)].map(match => Number(match[1]) * (match[2] === 's' ? 1000 : 1)).filter(ms => ms > 0);
+}
+
+function motionReport(site, file, message, suggestions = []) {
+  return report(site, file, 'WW_MOTION', message, suggestions, null, 'warning');
+}
+
+function classMotion(entry, group, file, utilities, resolvedScope) {
+  const { site, base, variants } = entry;
+  const others = group.filter(other => other !== entry && other.site.kind === 'class' && compatibleContext(other.site, site));
+  const safe = variants.includes('motion-safe') || others.some(other => other.variants.includes('motion-reduce') && /^(?:animate|transition)-none$/.test(other.base));
+  const guarded = replacementClass(`motion-safe:${site.value}`, base);
+  const raw = RAW_DURATION.exec(base);
+  if (raw && !/^(?:0|var\(--duration-[\w-]+\)|--duration-[\w-]+)$/.test(raw[1] ?? raw[2] ?? raw[3])) {
+    const ms = raw[1] ? Number(raw[1]) : milliseconds(raw[2] ?? '');
+    return motionReport(site, file, 'Use a duration token: fast for hover and press, medium for menus and rows, slow for dialogs.',
+      ms === null ? [] : nearestDuration(ms, utilities).map(name => replacementClass(site.value, name)));
+  }
+  if (/^animate-(?:bounce|ping)$/.test(base)) {
+    return motionReport(site, file, 'A bouncing or pinging loop pulls the eye with no end. Use a Spinner, a Skeleton or motion-safe:animate-pulse.', ['motion-safe:animate-pulse']);
+  }
+  if (HOVER.test(variants.at(-1) ?? '') && /^-?scale-/.test(base)) {
+    return motionReport(site, file, 'Hover changes the surface, not the size. Use hover:overlay-hover; scale is for a press (motion-safe:active:scale-pressed).', ['hover:overlay-hover']);
+  }
+  if (!resolvedScope) return null;
+  if (base.startsWith('duration-') && !variants.includes('motion-safe')) {
+    const scope = list => list.filter(variant => variant !== 'motion-safe').join(':');
+    const transitions = others.filter(other => /^transition(?:-|$)/.test(other.base) && scope(other.variants) === scope(variants));
+    if (transitions.length && transitions.every(other => other.variants.includes('motion-safe'))) {
+      return motionReport(site, file, 'Under reduced motion this duration still applies, and a transition with no property list moves everything. Add transition-none before the motion-safe: transition.', [replacementClass(site.value, 'transition-none')]);
+    }
+  }
+  if (!safe && (/^animate-(?:spin|pulse)$/.test(base) || (/^animate-\[/.test(base) && /infinite/.test(base)))) {
+    return motionReport(site, file, 'A loop stops under reduced motion. Put it behind motion-safe:.', [guarded]);
+  }
+  if (!safe && variants.includes('starting') && ARRIVAL_MOVE.test(base)) {
+    return motionReport(site, file, 'Movement goes behind motion-safe:, so reduced motion keeps only the fade.', [guarded]);
+  }
+  if (!safe && (/^transition-transform$/.test(base) || (/^transition-\[/.test(base) && MOVES.test(base) && !others.some(other => other.variants.includes('motion-safe'))))) {
+    return motionReport(site, file, 'Movement goes behind motion-safe:. Keep colors and opacity in a transition of their own, so they still ease.', [guarded]);
+  }
+  const ease = PAIRED_EASE.exec(base);
+  if (ease && !others.some(other => other.base === `duration-${ease[1]}`)) {
+    return motionReport(site, file, `ease-${ease[1]} is made for duration-${ease[1]}. Use them together, or ease-standard, ease-enter or ease-exit with another duration.`, [replacementClass(site.value, `duration-${ease[1]}`)]);
+  }
+  return null;
+}
+
+function motionRules(sites, file, utilities, unresolved) {
+  const groups = new Map();
+  for (const site of sites) {
+    const id = site.context.siteId;
+    if (!groups.has(id)) groups.set(id, []);
+    groups.get(id).push({ site, ...(site.kind === 'class' ? splitCandidate(site.value) : { base: '', variants: [] }) });
+  }
+  const diagnostics = [];
+  for (const group of groups.values()) {
+    for (const entry of group) {
+      const { site } = entry;
+      if (site.kind === 'class') {
+        const found = classMotion(entry, group, file, utilities, !hasUnresolved(site, unresolved));
+        if (found) diagnostics.push(found);
+        continue;
+      }
+      if (!TIME_PROPERTY.test(site.property)) continue;
+      // A long animation of its own, such as a marquee, has no token to use.
+      const times = rawTimes(site.value).filter(ms => site.property.startsWith('transition') || ms < 1000);
+      if (times.length) diagnostics.push(motionReport(site, file, `Use a duration token for ${site.property}.`, nearestDuration(times[0], utilities).map(name => `var(--${name})`)));
+    }
+  }
+  return diagnostics;
+}
+
 export function evaluateRules({ sites, file, utilities, unresolved = [] }) {
   const resolved = sites.filter(site => !site.context.unresolved);
   const diagnostics = [...resolved.flatMap(site => site.kind === 'class' ? classRules(site, file, utilities) : declarationRules(site, file, utilities)),
     ...pairingRules(resolved, file, utilities, unresolved),
-    ...v2Rules(resolved, file, utilities, unresolved)];
+    ...v2Rules(resolved, file, utilities, unresolved),
+    ...motionRules(resolved, file, utilities, unresolved)];
   literalRepairs(resolved, diagnostics, utilities, unresolved);
   return diagnostics;
 }
