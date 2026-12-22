@@ -48,7 +48,7 @@
   const isOpen = $derived(expandable && (open ?? own))
   const initial = useInitial(() => isOpen)
   const presence = usePresence(() => isOpen)
-  const state = $derived(isOpen ? "open" : "closed")
+  const openState = $derived(isOpen ? "open" : "closed")
   const uid = $props.id()
   const triggerId = `${uid}-trigger`
   const contentId = `${uid}-content`
@@ -89,19 +89,19 @@
     <span class="ms-auto flex shrink-0 items-center gap-sm">
       {#if duration}<span data-slot="tool-call-duration" class={toolCallDurationClassName}>{duration}</span>{/if}
       {#if expandable}
-        <span data-slot="tool-call-chevron" data-state={state} aria-hidden="true" class={toolCallChevronClassName}><IconChevronRight size={16} aria-hidden="true" /></span>
+        <span data-slot="tool-call-chevron" data-state={openState} aria-hidden="true" class={toolCallChevronClassName}><IconChevronRight size={16} aria-hidden="true" /></span>
       {/if}
     </span>
   {/if}
 {/snippet}
 
-<div {...rest} data-slot="tool-call" data-status={status} data-state={expandable ? state : undefined} class={cn(toolCallRootClassName, className)}>
+<div {...rest} data-slot="tool-call" data-status={status} data-state={expandable ? openState : undefined} class={cn(toolCallRootClassName, className)}>
   {#if expandable}
     <button
       id={triggerId}
       type="button"
       data-slot="tool-call-header"
-      data-state={state}
+      data-state={openState}
       aria-expanded={isOpen}
       aria-controls={contentId}
       class={toolCallTriggerClassName}
@@ -118,7 +118,7 @@
       role="region"
       aria-labelledby={triggerId}
       data-slot="tool-call-content"
-      data-state={state}
+      data-state={openState}
       data-initial={initial.current || undefined}
       class={toolCallContentClassName}
     >
