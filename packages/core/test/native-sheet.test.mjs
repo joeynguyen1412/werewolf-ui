@@ -85,10 +85,10 @@ test('Android draws the adjustable handle when swipeToDismiss or expandable; iOS
   const { swift, kotlin } = emitted();
   const ir = resolveSpec(spec, options);
   const handle = ir.combinations[0].bindings.filter(binding => binding.part === 'handle').map(binding => `${binding.property}=${binding.token ?? binding.expr}`).sort();
-  assert.deepEqual(handle, ['background-color=color-border-strong', 'border-radius=radius-full', 'height=spacing-xs', 'width=size-element-xl']);
+  assert.deepEqual(handle, ['background-color=color-border-strong', 'border-radius=radius-full', 'height=spacing-xs', 'width=spacing-2xl + spacing-md']);
   assert.doesNotMatch(swift, /colorBorderStrong|sizeElementXl/);
   assert.match(swift, /\.werewolfSheetMeasuredHeight\(/);
-  for (const token of ['colorBorderStrong', 'radiusFull', 'sizeElementXl', 'spacingXs']) {
+  for (const token of ['colorBorderStrong', 'radiusFull', 'spacing2xl', 'spacingMd', 'spacingXs']) {
     assert.match(kotlin.content, new RegExp(token), token);
   }
   assert.match(kotlin.content, /if \(swipeToDismiss \|\| sheetController\?\.canExpand == true\) \{/);

@@ -5832,7 +5832,7 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
     }
     if (property === 'padding' && model.present?.layer === 'sheet' && part === (model.ir.structure.root.part ?? 'root') && model.ir.structure.root.part === 'content') {
       const all = dpOrZero(model, part, property, use);
-      add(`padding(start = ${all}, end = ${all}, bottom = ${all}, top = if (swipeToDismiss || sheetController?.canExpand == true) t.spacingSm else ${all})`);
+      add(`padding(start = ${all}, end = ${all}, bottom = ${all}, top = if (swipeToDismiss || sheetController?.canExpand == true) t.spacingXs + t.spacing2xs else ${all})`);
       continue;
     }
     if (property === 'padding-block' && model.ir.name === 'list-item' && part === 'listItem' && model.ir.slots?.supporting) {

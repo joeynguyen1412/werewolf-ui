@@ -38,6 +38,20 @@ const swipe = useSheetSwipe(isBottom, () => swipeToDismiss, () => size)
 // The panel mounts only while open, so the keyboard inset and detent sizing follow the element.
 useKeyboardInset(isBottom, swipe.content)
 const showHandle = () => isBottom() && (swipeToDismiss || swipe.canExpand.value)
+const panelClassName = () => cn(sheetContentVariants({ side, size }), showHandle() && "pt-xs", className)
+const bodyClassName = () => {
+  const tokens = panelClassName().split(/\s+/)
+  const bleedX = !tokens.includes("p-0") && !tokens.includes("px-0")
+  const bleedY = !tokens.includes("p-0") && !tokens.includes("py-0")
+  const bodyGap = !tokens.includes("gap-0")
+  return cn(
+    "flex min-h-0 flex-1 flex-col overscroll-y-contain motion-safe:scroll-smooth",
+    bodyGap && "gap-lg",
+    bleedX && "-mx-xl px-xl",
+    bleedY && "-my-sm py-sm",
+    isBottom() && swipe.canExpand.value && swipe.detent.value === "resting" ? "overflow-y-hidden touch-none" : "overflow-y-auto",
+  )
+}
 const root = injectDialogRootContext()
 const descriptions = ref(0)
 provide(sheetDescriptionKey, () => {
@@ -82,7 +96,7 @@ const Footer = () => parts().footer
       :data-side="side"
       :data-size="size"
       :data-detent="isBottom() ? swipe.detent.value : undefined"
-      :class="cn(sheetContentVariants({ side, size }), className)"
+      :class="panelClassName()"
       @escape-key-down="emit('escapeKeyDown', $event)"
       @pointerdown="swipe.onPointerDown"
       @pointermove="swipe.onPointerMove"
@@ -122,19 +136,18 @@ const Footer = () => parts().footer
         v-if="parts().body.length > 0"
         :ref="(node) => (swipe.body.value = element(node))"
         data-slot="sheet-body"
-        :class="
-          cn(
-            'flex min-h-0 flex-1 flex-col gap-lg overscroll-y-contain motion-safe:scroll-smooth',
-            isBottom() && swipe.canExpand.value && swipe.detent.value === 'resting' ? 'overflow-y-hidden touch-none' : 'overflow-y-auto',
-          )
-        "
+        :class="bodyClassName()"
         @wheel="swipe.onBodyWheel"
         @focusin="swipe.onBodyFocus"
       >
         <Body />
       </div>
       <Footer />
-      <DialogClose v-if="showCloseButton" data-slot="sheet-close-button" :class="dialogCloseClassName">
+      <DialogClose
+        v-if="showCloseButton"
+        data-slot="sheet-close-button"
+        :class="cn(dialogCloseClassName, isBottom() && 'top-xl right-[calc(var(--spacing-xl)+var(--spacing-safe-right))]')"
+      >
         <IconX :size="16" />
         <span class="sr-only">{{ closeLabel }}</span>
       </DialogClose>
