@@ -69,10 +69,12 @@
   })
   const forgetRows = (gone: (item: FileUploadItem) => boolean) => (rows = rows.filter((item) => !gone(item)))
   const isLive = (id: string) => items.some((item) => item.id === id)
-  let listOpen = false
-  onMount(() => (listOpen = items.length > 0))
+  // Whether the list was open before the latest change, read as a row first renders: a row that joins an open list
+  // grows in, and the rows of a list that opens with them arrive with it. Not state, so the read stays the old value.
+  const list = { open: false }
+  onMount(() => (list.open = items.length > 0))
   $effect(() => {
-    listOpen = items.length > 0
+    list.open = items.length > 0
   })
   let dragging = $state(false)
   let notice = $state<string | null>(null)
@@ -248,7 +250,7 @@
         <FileUploadRow
           {item}
           open={isLive(item.id)}
-          arrives={listOpen}
+          arrives={list.open}
           {words}
           {disabled}
           {formatSize}

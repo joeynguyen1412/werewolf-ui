@@ -108,7 +108,9 @@
   const submittedValue = $derived(formatSubmittedPhone(selected.dialCode, currentValue))
   const iconSize = $derived(size === "xl" ? 20 : 16)
   const popupStyle = $derived(
-    `position: fixed; left: ${placement?.x ?? 0}px; top: ${placement?.y ?? 0}px;${placement ? ` max-height: ${placement.maxHeight}px;` : ""} pointer-events: auto`,
+    [`position: fixed`, `left: ${placement?.x ?? 0}px`, `top: ${placement?.y ?? 0}px`, placement ? `max-height: ${placement.maxHeight}px` : "", `pointer-events: auto`]
+      .filter(Boolean)
+      .join("; "),
   )
 
   // Places the list under the field, or over it when there is more room there, before paint and again when the page

@@ -86,6 +86,44 @@
     "CollapsibleContent",
     "CollapsibleTrigger"
   ],
+  "color-picker": [
+    "ColorPicker",
+    "ColorPickerArea",
+    "ColorPickerHue",
+    "ColorPickerInput",
+    "ColorPickerSwatch",
+    "ColorPickerSwatches"
+  ],
+  "combobox": [
+    "Combobox",
+    "ComboboxGroup",
+    "ComboboxItem",
+    "measure"
+  ],
+  "command": [
+    "Command",
+    "CommandDialog",
+    "CommandGroup",
+    "CommandItem",
+    "CommandSeparator",
+    "CommandShortcut"
+  ],
+  "context-menu": [
+    "ContextMenu",
+    "ContextMenuCheckboxItem",
+    "ContextMenuContent",
+    "ContextMenuGroup",
+    "ContextMenuItem",
+    "ContextMenuLabel",
+    "ContextMenuRadioGroup",
+    "ContextMenuRadioItem",
+    "ContextMenuSeparator",
+    "ContextMenuShortcut",
+    "ContextMenuSub",
+    "ContextMenuSubContent",
+    "ContextMenuSubTrigger",
+    "ContextMenuTrigger"
+  ],
   "conversation-list": [
     "ConversationList",
     "ConversationListItem"
@@ -142,6 +180,10 @@
     "FieldError",
     "FieldLabel"
   ],
+  "file-upload": [
+    "FileUpload",
+    "FileUploadRow"
+  ],
   "group-avatar": [
     "GroupAvatar"
   ],
@@ -185,6 +227,19 @@
     "Metadata",
     "MetadataItem"
   ],
+  "navbar": [
+    "Navbar",
+    "NavbarActions",
+    "NavbarBrand",
+    "NavbarIndicatorList",
+    "NavbarLink",
+    "NavbarLinks",
+    "NavbarMenu",
+    "NavbarProvide"
+  ],
+  "number-input": [
+    "NumberInput"
+  ],
   "otp-input": [
     "OtpInput"
   ],
@@ -196,6 +251,9 @@
     "PaginationLink",
     "PaginationNext",
     "PaginationPrevious"
+  ],
+  "phone-input": [
+    "PhoneInput"
   ],
   "popover": [
     "Popover",
@@ -283,6 +341,15 @@
     "Timeline",
     "TimelineItem"
   ],
+  "toast": [
+    "Toast",
+    "ToastAction",
+    "ToastClose",
+    "ToastDescription",
+    "ToastTitle",
+    "Toaster",
+    "ToasterGroup"
+  ],
   "toggle": [
     "Toggle"
   ],
@@ -307,5 +374,10 @@
   "tooltip": [
     "Tooltip",
     "TooltipGroup"
+  ],
+  "tree": [
+    "Tree",
+    "TreeBranch",
+    "TreeItem"
   ]
 }

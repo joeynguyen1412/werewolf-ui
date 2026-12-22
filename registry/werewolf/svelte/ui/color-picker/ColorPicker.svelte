@@ -127,6 +127,8 @@
 {/snippet}
 
 {#snippet trigger(props: Record<string, unknown>)}
+  <!-- An input trigger stands for a form field, so it carries the field's invalid state, as React's does. -->
+  <!-- svelte-ignore a11y_role_supports_aria_props_implicit -->
   <button
     {...props}
     type="button"

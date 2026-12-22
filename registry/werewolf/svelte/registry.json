@@ -850,6 +850,262 @@
       ]
     },
     {
+      "name": "color-picker",
+      "type": "registry:ui",
+      "title": "ColorPicker",
+      "description": "Picks a color from a 2D saturation and brightness area, a hue bar and a hex field, in a Popover. value is a hex string; onValueChange fires while dragging, onValueCommit on release. Variants: input, swatch, inline. Sizes: sm, md, lg, xl.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/popover",
+        "@werewolf/sheet",
+        "@werewolf/input",
+        "@werewolf/label"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/ui/color-picker/ColorPicker.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/color-picker/ColorPicker.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/color-picker/ColorPickerArea.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/color-picker/ColorPickerArea.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/color-picker/ColorPickerHue.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/color-picker/ColorPickerHue.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/color-picker/ColorPickerInput.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/color-picker/ColorPickerInput.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/color-picker/ColorPickerSwatch.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/color-picker/ColorPickerSwatch.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/color-picker/ColorPickerSwatches.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/color-picker/ColorPickerSwatches.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/color-picker/index.ts",
+          "type": "registry:ui",
+          "target": "components/ui/color-picker/index.ts"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/color-picker/state.svelte.ts",
+          "type": "registry:ui",
+          "target": "components/ui/color-picker/state.svelte.ts"
+        }
+      ]
+    },
+    {
+      "name": "combobox",
+      "type": "registry:ui",
+      "title": "Combobox",
+      "description": "Picks one value from a long list by typing to filter it: Combobox (value, defaultValue, onValueChange, open, emptyText, placeholder, size, name) with ComboboxItem and ComboboxGroup children. Sizes: sm, md, lg, xl.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "@tabler/icons-svelte-runes@^3.61.0",
+        "bits-ui@^2.24.3"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/input",
+        "@werewolf/select"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/ui/combobox/Combobox.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/combobox/Combobox.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/combobox/ComboboxGroup.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/combobox/ComboboxGroup.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/combobox/ComboboxItem.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/combobox/ComboboxItem.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/combobox/index.ts",
+          "type": "registry:ui",
+          "target": "components/ui/combobox/index.ts"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/combobox/measure.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/combobox/measure.svelte"
+        }
+      ]
+    },
+    {
+      "name": "command",
+      "type": "registry:ui",
+      "title": "Command",
+      "description": "Searches and runs actions inline or in a dialog.",
+      "categories": [
+        "Overlays"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/combobox",
+        "@werewolf/select",
+        "@werewolf/dialog",
+        "@werewolf/kbd"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/ui/command/Command.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/command/Command.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/command/CommandDialog.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/command/CommandDialog.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/command/CommandGroup.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/command/CommandGroup.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/command/CommandItem.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/command/CommandItem.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/command/CommandSeparator.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/command/CommandSeparator.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/command/CommandShortcut.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/command/CommandShortcut.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/command/index.ts",
+          "type": "registry:ui",
+          "target": "components/ui/command/index.ts"
+        }
+      ]
+    },
+    {
+      "name": "context-menu",
+      "type": "registry:ui",
+      "title": "ContextMenu",
+      "description": "Opens a menu at a pointer on right click, a keyboard context key or a touch long press, with the same items and submenus as DropdownMenu.",
+      "categories": [
+        "Actions"
+      ],
+      "dependencies": [
+        "bits-ui@^2.24.3"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/props",
+        "@werewolf/dropdown-menu"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/ui/context-menu/ContextMenu.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/context-menu/ContextMenu.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/context-menu/ContextMenuCheckboxItem.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/context-menu/ContextMenuCheckboxItem.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/context-menu/ContextMenuContent.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/context-menu/ContextMenuContent.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/context-menu/ContextMenuGroup.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/context-menu/ContextMenuGroup.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/context-menu/ContextMenuItem.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/context-menu/ContextMenuItem.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/context-menu/ContextMenuLabel.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/context-menu/ContextMenuLabel.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/context-menu/ContextMenuRadioGroup.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/context-menu/ContextMenuRadioGroup.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/context-menu/ContextMenuRadioItem.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/context-menu/ContextMenuRadioItem.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/context-menu/ContextMenuSeparator.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/context-menu/ContextMenuSeparator.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/context-menu/ContextMenuShortcut.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/context-menu/ContextMenuShortcut.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/context-menu/ContextMenuSub.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/context-menu/ContextMenuSub.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/context-menu/ContextMenuSubContent.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/context-menu/ContextMenuSubContent.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/context-menu/ContextMenuSubTrigger.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/context-menu/ContextMenuSubTrigger.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/context-menu/ContextMenuTrigger.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/context-menu/ContextMenuTrigger.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/context-menu/index.ts",
+          "type": "registry:ui",
+          "target": "components/ui/context-menu/index.ts"
+        }
+      ]
+    },
+    {
       "name": "conversation-list",
       "type": "registry:ui",
       "title": "ConversationList",
@@ -1280,6 +1536,46 @@
       ]
     },
     {
+      "name": "file-upload",
+      "type": "registry:ui",
+      "title": "FileUpload",
+      "description": "A dropzone around a real file input, with accept, maxSize, maxFiles and multiple, and a list of files with upload progress, retry and remove buttons. Sizes: sm, md, lg.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "@tabler/icons-svelte-runes@^3.61.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/reveal",
+        "@werewolf/attachment-preview",
+        "@werewolf/button",
+        "@werewolf/mark-swap",
+        "@werewolf/presence",
+        "@werewolf/progress"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/ui/file-upload/FileUpload.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/file-upload/FileUpload.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/file-upload/FileUploadRow.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/file-upload/FileUploadRow.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/file-upload/index.ts",
+          "type": "registry:ui",
+          "target": "components/ui/file-upload/index.ts"
+        }
+      ]
+    },
+    {
       "name": "group-avatar",
       "type": "registry:ui",
       "title": "GroupAvatar",
@@ -1658,6 +1954,105 @@
       ]
     },
     {
+      "name": "navbar",
+      "type": "registry:ui",
+      "title": "Navbar",
+      "description": "Site navigation across the top of the page: brand, links, one submenu of links and actions. The links move into a slide-in menu when the bar is narrower than sm.",
+      "categories": [
+        "Navigation"
+      ],
+      "dependencies": [
+        "@tabler/icons-svelte-runes@^3.61.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/indicator",
+        "@werewolf/button",
+        "@werewolf/sheet",
+        "@werewolf/presence",
+        "@werewolf/popover"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/ui/navbar/Navbar.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/navbar/Navbar.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/navbar/NavbarActions.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/navbar/NavbarActions.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/navbar/NavbarBrand.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/navbar/NavbarBrand.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/navbar/NavbarIndicatorList.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/navbar/NavbarIndicatorList.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/navbar/NavbarLink.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/navbar/NavbarLink.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/navbar/NavbarLinks.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/navbar/NavbarLinks.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/navbar/NavbarMenu.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/navbar/NavbarMenu.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/navbar/NavbarProvide.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/navbar/NavbarProvide.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/navbar/index.ts",
+          "type": "registry:ui",
+          "target": "components/ui/navbar/index.ts"
+        }
+      ]
+    },
+    {
+      "name": "number-input",
+      "type": "registry:ui",
+      "title": "NumberInput",
+      "description": "A formatted numeric field with a ruled stepper. The value sits at the start. The stepper sits at the end, split from the value by a vertical line and split into up and down by a horizontal line. The lines use the same border as the field. An optional ruler handle drags the value. Supports locale-aware values and keyboard stepping. Sizes: sm, md, lg, xl.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "@tabler/icons-svelte-runes@^3.61.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/button",
+        "@werewolf/input"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/ui/number-input/NumberInput.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/number-input/NumberInput.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/number-input/index.ts",
+          "type": "registry:ui",
+          "target": "components/ui/number-input/index.ts"
+        }
+      ]
+    },
+    {
       "name": "otp-input",
       "type": "registry:ui",
       "title": "OtpInput",
@@ -1741,6 +2136,37 @@
           "path": "registry/werewolf/svelte/ui/pagination/index.ts",
           "type": "registry:ui",
           "target": "components/ui/pagination/index.ts"
+        }
+      ]
+    },
+    {
+      "name": "phone-input",
+      "type": "registry:ui",
+      "title": "PhoneInput",
+      "description": "Telephone field pairing a searchable country dial-code selector with a national number input inside one unified raised field box. Sizes: sm, md, lg, xl. Supports defaultCountry, country, countries allowlist, invalid, disabled, readOnly and name.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "@tabler/icons-svelte-runes@^3.61.0",
+        "bits-ui@^2.24.3",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/logo"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/ui/phone-input/PhoneInput.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/phone-input/PhoneInput.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/phone-input/index.ts",
+          "type": "registry:ui",
+          "target": "components/ui/phone-input/index.ts"
         }
       ]
     },
@@ -2431,6 +2857,72 @@
       ]
     },
     {
+      "name": "toast",
+      "type": "registry:ui",
+      "title": "Toast",
+      "description": "A short message after an action, in the corner of the screen: mount one Toaster at the root and call toast({ title, description, variant, action, duration }). Variants: default, success, danger, warning, info. Also Toast, ToastTitle, ToastDescription, ToastAction (altText required), ToastClose for toasts shown with state.",
+      "categories": [
+        "Overlays"
+      ],
+      "dependencies": [
+        "@tabler/icons-svelte-runes@^3.61.0",
+        "bits-ui@^2.24.3",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/button"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/ui/toast/Toast.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/toast/Toast.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/toast/ToastAction.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/toast/ToastAction.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/toast/ToastClose.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/toast/ToastClose.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/toast/ToastDescription.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/toast/ToastDescription.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/toast/ToastTitle.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/toast/ToastTitle.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/toast/Toaster.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/toast/Toaster.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/toast/ToasterGroup.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/toast/ToasterGroup.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/toast/index.ts",
+          "type": "registry:ui",
+          "target": "components/ui/toast/index.ts"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/toast/store.svelte.ts",
+          "type": "registry:ui",
+          "target": "components/ui/toast/store.svelte.ts"
+        }
+      ]
+    },
+    {
       "name": "toggle",
       "type": "registry:ui",
       "title": "Toggle",
@@ -2650,6 +3142,46 @@
           "path": "registry/werewolf/svelte/ui/tooltip/index.ts",
           "type": "registry:ui",
           "target": "components/ui/tooltip/index.ts"
+        }
+      ]
+    },
+    {
+      "name": "tree",
+      "type": "registry:ui",
+      "title": "Tree",
+      "description": "Nested items that open and close, such as a file tree or an outline. Arrow keys move and open branches, typing jumps to a name. Selection: none, single or multiple with Shift ranges, or check boxes that cascade to children. Sizes: sm, md.",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [
+        "@tabler/icons-svelte-runes@^3.61.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/presence",
+        "@werewolf/combobox"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/ui/tree/Tree.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/tree/Tree.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/tree/TreeBranch.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/tree/TreeBranch.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/tree/TreeItem.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/tree/TreeItem.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/tree/index.ts",
+          "type": "registry:ui",
+          "target": "components/ui/tree/index.ts"
         }
       ]
     }

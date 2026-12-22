@@ -246,7 +246,6 @@ export type ColorPickerProps = {
   onValueChange?: (value: string) => void
   /** Fires on release, after a key step, on a valid hex commit and when the panel closes with a changed color. */
   onValueCommit?: (value: string) => void
-  /** Open or closed: bind it with bind:open. */
   open?: boolean
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void

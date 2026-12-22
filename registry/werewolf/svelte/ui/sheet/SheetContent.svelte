@@ -58,8 +58,8 @@
   <DialogPrimitive.Content trapFocus={modal()} preventScroll={modal()} preventBodyPointerEvents={modal()} {...rest}>
     {#snippet child({ props })}
       <div
+        data-slot="sheet-content"
         {...props}
-        data-slot={(props["data-slot"] as string | undefined) ?? "sheet-content"}
         aria-describedby={descriptions > 0 ? (props["aria-describedby"] as string | undefined) : describedBy}
         data-side={side}
         data-size={size}

@@ -98,7 +98,7 @@
     "aria-expanded": disabled ? undefined : context.open,
     tabindex: disabled ? tabindex : (tabindex ?? 0),
     class: cn(contextMenuTriggerClassName, className),
-    style: `-webkit-touch-callout: none; user-select: none;${style ? ` ${style}` : ""}`,
+    style: [`-webkit-touch-callout: none`, `user-select: none`, style].filter(Boolean).join("; "),
     oncontextmenu,
     onkeydown,
     onpointerdown,
