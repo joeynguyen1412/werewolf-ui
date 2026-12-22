@@ -64,11 +64,10 @@ describe("hero", () => {
     expect(html).not.toContain('var(--ruler)')
   })
 
-  test("the canvas is a soft light and a dot grid in tokens only: no lines, no crosses", () => {
-    const backdrop = html.match(/<div data-slot="hero-backdrop" aria-hidden="true"[\s\S]*?<\/svg><\/div>/)![0]
+  test("the decorative canvas keeps its soft light without a dot grid", () => {
+    const backdrop = html.match(/<div data-slot="hero-backdrop" aria-hidden="true"[\s\S]*?<\/div><\/div>/)![0]
     expect(backdrop).toContain('data-slot="hero-spotlight"')
-    expect(backdrop).toContain('fill="url(#hero-dots)"')
-    expect(backdrop).toContain('<circle cx="10" cy="10" r="1" fill="var(--color-border-strong)"')
+    expect(backdrop).not.toMatch(/hero-dots|<svg|<pattern|<circle/)
     expect(backdrop).not.toMatch(/<path|stroke=/)
     expect(backdrop).not.toMatch(/#[0-9a-f]{3,8}"|rgb\(/i)
   })

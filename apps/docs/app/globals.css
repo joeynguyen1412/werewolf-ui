@@ -273,21 +273,8 @@ html.lenis body {
   overflow: clip;
 }
 
-/* The homepage hero's canvas (Joey, 2026-11-15): a light gray sunken surface with a soft light from above and a grid of
-   dots, background and border tokens only. */
 [data-slot="hero-spotlight"] {
   background-image: radial-gradient(ellipse 70% 80% at 28% -10%, var(--color-background-surface) 0%, transparent 70%);
-}
-[data-slot="hero-dots"] {
-  --dots-mask: radial-gradient(ellipse 85% 85% at 50% 45%, black 35%, transparent 100%);
-  -webkit-mask-image: var(--dots-mask);
-  mask-image: var(--dots-mask);
-}
-
-@media (forced-colors: active) {
-  [data-slot="hero-dots"] {
-    display: none;
-  }
 }
 
 /* The hero's scripted sequence (components/home/hero-sequence.ts). The server HTML is the end state. While the script
