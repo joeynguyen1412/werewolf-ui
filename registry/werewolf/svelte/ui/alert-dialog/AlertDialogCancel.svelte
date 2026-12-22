@@ -1,9 +1,9 @@
 <script lang="ts">
   import { AlertDialog as AlertDialogPrimitive } from "bits-ui"
 
+  import { omitProps } from "@/registry/werewolf/svelte/lib/props"
   import { Button, type ButtonProps } from "@/registry/werewolf/svelte/ui/button"
-  import { omitProps } from "@/registry/werewolf/svelte/ui/dialog"
-
+  
   // Only closes. It gets focus when the dialog opens, so a stray Enter loses nothing.
   let { variant = "secondary", children, onclick, ...rest }: ButtonProps = $props()
   type Press = (event: MouseEvent & { currentTarget: EventTarget & HTMLButtonElement }) => void

@@ -51,6 +51,20 @@
       ]
     },
     {
+      "name": "props",
+      "type": "registry:lib",
+      "title": "Props",
+      "description": "omitProps for Svelte: passes on a primitive's props without the attributes the part leaves out.",
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/lib/props.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "reveal",
       "type": "registry:lib",
       "title": "Reveal",
@@ -180,6 +194,7 @@
       "registryDependencies": [
         "@werewolf/utils",
         "@werewolf/tokens",
+        "@werewolf/props",
         "@werewolf/button",
         "@werewolf/dialog"
       ],
@@ -651,6 +666,7 @@
       "registryDependencies": [
         "@werewolf/utils",
         "@werewolf/tokens",
+        "@werewolf/props",
         "@werewolf/button"
       ],
       "files": [
@@ -1226,6 +1242,72 @@
           "path": "registry/werewolf/svelte/ui/scroll-area/index.ts",
           "type": "registry:ui",
           "target": "components/ui/scroll-area/index.ts"
+        }
+      ]
+    },
+    {
+      "name": "select",
+      "type": "registry:ui",
+      "title": "Select",
+      "description": "Picks one value from a list. Sizes: sm, md, lg, xl. Options can be grouped under headings (SelectGroup, SelectLabel, SelectSeparator).",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "@tabler/icons-svelte-runes@^3.61.0",
+        "bits-ui@^2.24.3",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/props"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/ui/select/Select.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/select/Select.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/select/SelectContent.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/select/SelectContent.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/select/SelectGroup.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/select/SelectGroup.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/select/SelectItem.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/select/SelectItem.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/select/SelectLabel.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/select/SelectLabel.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/select/SelectSeparator.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/select/SelectSeparator.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/select/SelectTrigger.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/select/SelectTrigger.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/select/SelectValue.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/select/SelectValue.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/select/index.ts",
+          "type": "registry:ui",
+          "target": "components/ui/select/index.ts"
         }
       ]
     },

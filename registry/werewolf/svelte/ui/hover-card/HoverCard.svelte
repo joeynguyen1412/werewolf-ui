@@ -21,7 +21,7 @@
   function setOpen(next: boolean) {
     if (next === isOpen) return
     own = next
-    if (open !== undefined) open = next
+    open = next
     onOpenChange?.(next)
   }
   $effect(() => clearTimer)

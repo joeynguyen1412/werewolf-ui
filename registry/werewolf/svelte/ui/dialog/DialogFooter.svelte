@@ -2,8 +2,9 @@
   import { Dialog as DialogPrimitive } from "bits-ui"
 
   import { cn } from "@/registry/werewolf/lib/utils"
+  import { omitProps } from "@/registry/werewolf/svelte/lib/props"
   import { Button } from "@/registry/werewolf/svelte/ui/button"
-  import { dialogFooterClassName, omitProps, type DialogFooterProps } from "."
+  import { dialogFooterClassName, type DialogFooterProps } from "."
 
   // Hide the corner close (showCloseButton={false} on DialogContent) only when the footer has a Cancel or Close.
   let { showCloseButton = false, closeLabel = "Close", class: className, children, ...rest }: DialogFooterProps = $props()

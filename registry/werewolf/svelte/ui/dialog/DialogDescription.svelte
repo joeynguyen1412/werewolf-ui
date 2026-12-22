@@ -2,7 +2,8 @@
   import { Dialog as DialogPrimitive } from "bits-ui"
 
   import { cn } from "@/registry/werewolf/lib/utils"
-  import { dialogDescriptionClassName, omitProps, type DialogDescriptionProps } from "."
+  import { omitProps } from "@/registry/werewolf/svelte/lib/props"
+  import { dialogDescriptionClassName, type DialogDescriptionProps } from "."
 
   let { class: className, children, ...rest }: DialogDescriptionProps = $props()
 </script>

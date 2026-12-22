@@ -147,6 +147,16 @@
   "scroll-area": [
     "ScrollArea"
   ],
+  "select": [
+    "Select",
+    "SelectContent",
+    "SelectGroup",
+    "SelectItem",
+    "SelectLabel",
+    "SelectSeparator",
+    "SelectTrigger",
+    "SelectValue"
+  ],
   "separator": [
     "Separator"
   ],
