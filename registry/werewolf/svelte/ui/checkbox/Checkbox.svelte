@@ -59,6 +59,7 @@
 
 {#snippet box(extraClass?: CheckboxProps["class"])}
   <button
+    data-slot="checkbox"
     {...rest}
     type="button"
     role="checkbox"
@@ -68,7 +69,6 @@
     data-disabled={disabled ? "" : undefined}
     {disabled}
     {value}
-    data-slot="checkbox"
     {id}
     aria-describedby={describedBy}
     aria-invalid={invalid ? true : ariaInvalidAttr}
