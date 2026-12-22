@@ -1,5 +1,6 @@
 <script lang="ts">
   import { cn } from "@/registry/werewolf/lib/utils"
+  import { sliderControl, useAgentControl } from "@/registry/werewolf/svelte/lib/agent-control"
   import SliderThumb from "./SliderThumb.svelte"
   import {
     rangeClassName,
@@ -91,6 +92,18 @@
     }
     if (commit) onValueCommit?.(next)
   }
+  useAgentControl(() =>
+    sliderControl({
+      element: () => root,
+      values,
+      min,
+      max,
+      step: resolvedStep,
+      orientation,
+      minStepsBetweenThumbs,
+      onCommit: (next) => setValues(next, true),
+    }),
+  )
   function snap(raw: number) {
     const stepped = Math.round((raw - min) / resolvedStep) * resolvedStep + min
     const decimals = (String(resolvedStep).split(".")[1] ?? "").length

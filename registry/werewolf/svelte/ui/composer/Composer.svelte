@@ -6,6 +6,7 @@
   import IconX from "@tabler/icons-svelte-runes/icons/x"
 
   import { cn } from "@/registry/werewolf/lib/utils"
+  import { fieldControl, useAgentControl } from "@/registry/werewolf/svelte/lib/agent-control"
   import Reveal from "@/registry/werewolf/svelte/lib/reveal.svelte"
   import MarkSwap from "@/registry/werewolf/svelte/lib/mark-swap.svelte"
   import { Button } from "@/registry/werewolf/svelte/ui/button"
@@ -59,6 +60,7 @@
   const stoppable = $derived(pending && onStop !== undefined && !disabled)
 
   let textarea: HTMLTextAreaElement | null = $state(null)
+  useAgentControl(() => fieldControl(() => textarea, { kind: "composer", extra: () => ({ canSend: sendable, ...(pending ? { pending: true } : {}) }) }))
   let attachmentsBox: HTMLElement | null = $state(null)
 
   // Typing is reported once when it starts and once when it stops, never on every key.

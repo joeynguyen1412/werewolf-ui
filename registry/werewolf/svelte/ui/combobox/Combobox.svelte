@@ -5,6 +5,7 @@
   import IconChevronDown from "@tabler/icons-svelte-runes/icons/chevron-down"
 
   import { cn } from "@/registry/werewolf/lib/utils"
+  import { comboboxControl, useAgentControl } from "@/registry/werewolf/svelte/lib/agent-control"
   import { inputGroupVariants, inputInGroupClassName } from "@/registry/werewolf/svelte/ui/input"
   import { selectIndicatorClassName, selectLabelClassName } from "@/registry/werewolf/svelte/ui/select"
   import {
@@ -181,6 +182,27 @@
       setOpen(false)
     } else if (event.key === "Tab" && isOpen) setOpen(false)
   }
+
+  function clear() {
+    query = null
+    const changed = current !== ""
+    ownValue = ""
+    value = ""
+    if (changed) onValueChange?.("")
+    setOpen(false)
+  }
+  useAgentControl(() =>
+    comboboxControl({
+      input: () => input,
+      value: current,
+      options: options.map((option) => ({ value: option.value, label: option.text.replace(/\s+/g, " ").trim(), disabled: option.disabled })),
+      onSelect: (picked) => {
+        const target = options.find((option) => option.value === picked.value)
+        if (target) pick(target)
+      },
+      onClear: clear,
+    }),
+  )
 
   function onInteractOutside(event: Event) {
     if (box?.contains(event.target as Node)) event.preventDefault()

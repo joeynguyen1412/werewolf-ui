@@ -2,6 +2,7 @@
   import { setContext } from "svelte"
 
   import { cn } from "@/registry/werewolf/lib/utils"
+  import { accordionControl, useAgentControl } from "@/registry/werewolf/svelte/lib/agent-control"
   import { accordionClassName, accordionKey, type AccordionContext, type AccordionProps } from "."
 
   let {
@@ -37,6 +38,9 @@
     value = next
     onValueChange?.(next)
   }
+
+  let root = $state<HTMLDivElement | null>(null)
+  useAgentControl(() => accordionControl(() => root, { type }))
 
   setContext<AccordionContext>(accordionKey, {
     get headingLevel() {
@@ -80,6 +84,6 @@
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions: the keys move focus between the triggers inside, which are buttons. -->
-<div {...rest} data-slot="accordion" data-orientation={orientation} {...dir ? { dir } : {}} class={cn(accordionClassName, className)} onkeydown={keydown}>
+<div {...rest} bind:this={root} data-slot="accordion" data-orientation={orientation} {...dir ? { dir } : {}} class={cn(accordionClassName, className)} onkeydown={keydown}>
   {@render children?.()}
 </div>

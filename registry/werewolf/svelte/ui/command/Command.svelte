@@ -2,6 +2,7 @@
   import { getContext, onDestroy, setContext, tick } from "svelte"
 
   import { cn } from "@/registry/werewolf/lib/utils"
+  import { setFieldValue, useAgentControl } from "@/registry/werewolf/svelte/lib/agent-control"
   import { comboboxEmptyClassName, comboboxListClassName } from "@/registry/werewolf/svelte/ui/combobox"
   import { selectLabelClassName } from "@/registry/werewolf/svelte/ui/select"
   import CommandShortcut from "./CommandShortcut.svelte"
@@ -176,6 +177,28 @@
     option.onSelect?.(option.value)
     dialog?.close()
   }
+
+  // The bridge lists the options a person sees for the current search; select takes any option, as Enter on a search
+  // for it would.
+  useAgentControl(() => ({
+    kind: "command",
+    element: () => input ?? null,
+    state: () => ({
+      search: query,
+      options: options.map((option) => ({ value: option.value, label: option.text, disabled: Boolean(option.disabled) })),
+    }),
+    actions: {
+      search: ({ value }) => {
+        if (input) setFieldValue(input, String(value ?? ""))
+      },
+      select: ({ value }) => {
+        const option = optionsIn(parts.map((part) => part())).find((item) => item.value === String(value))
+        if (!option) throw new Error(`No option ${String(value)}.`)
+        if (option.disabled) throw new Error(`${String(value)} is disabled.`)
+        activate(option)
+      },
+    },
+  }))
 
   function handleKeydown(event: KeyboardEvent & { currentTarget: EventTarget & HTMLDivElement }) {
     onkeydown?.(event)

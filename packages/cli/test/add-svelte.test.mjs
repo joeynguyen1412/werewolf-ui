@@ -89,6 +89,12 @@ for (const [framework, base, lib] of [['svelte', 'src', '@/lib'], ['sveltekit', 
       assert.ok(files.includes(file), `${file} in ${files.join(', ')}`);
     }
     assert.ok(!files.some(file => /\.tsx$|\.vue$/.test(file)), files.join(', '));
+    // The Svelte agent-control, on the framework-free agent-core, never the React one.
+    const agentControl = await app.read(`${libDir}/agent-control.ts`);
+    assert.match(agentControl, /from "svelte"/);
+    assert.ok(agentControl.includes(`from "${lib}/agent-core"`), agentControl);
+    assert.doesNotMatch(agentControl, /react/i);
+    assert.doesNotMatch(await app.read(`${libDir}/agent-core.ts`), /from "(svelte|vue|react)/);
     const component = await app.read(`${ui}/checkbox/Checkbox.svelte`);
     assert.ok(component.includes(`from "${lib}/utils"`), component);
     assert.ok(component.includes(`from "${lib}/presence.svelte"`), component);
@@ -107,6 +113,17 @@ test('add brings the Svelte helpers and the parts a component imports', async t 
   }
   const fieldError = await app.read('src/lib/components/ui/field/FieldError.svelte');
   assert.ok(fieldError.includes('from "$lib/reveal.svelte"'), fieldError);
+});
+
+test('add agent-bridge installs the Svelte AgentBridge', async t => {
+  const { app, io } = await initialized(t, 'sveltekit');
+  io.installDependencies = async ({ specs }) => ({ installed: specs });
+  const result = await runCli(['add', 'agent-bridge', '--yes', '--json'], io);
+  assert.equal(result.exitCode, 0, JSON.stringify(result));
+  assert.ok(result.result.data.changedFiles.includes('src/lib/agent-bridge.svelte'), result.result.data.changedFiles.join(', '));
+  const bridge = await app.read('src/lib/agent-bridge.svelte');
+  assert.ok(bridge.includes('from "$lib/agent-control"'), bridge);
+  assert.ok(bridge.includes('from "$lib/agent-core"'), bridge);
 });
 
 test('a component with no Svelte version yet says so', async t => {

@@ -2,6 +2,7 @@
   import { setContext, untrack } from "svelte"
 
   import { cn } from "@/registry/werewolf/lib/utils"
+  import { toggleGroupControl, useAgentControl } from "@/registry/werewolf/svelte/lib/agent-control"
   import { indicatorStyle, useIndicatorBox } from "@/registry/werewolf/svelte/lib/indicator.svelte"
   import { useInsideCompositeFocus } from "@/registry/werewolf/svelte/lib/composite-focus.svelte"
   import { rovingKeydown } from "@/registry/werewolf/svelte/lib/roving-focus"
@@ -73,6 +74,7 @@
   })
 
   let element = $state<HTMLDivElement | null>(null)
+  useAgentControl(() => toggleGroupControl(() => element, { type }))
   const indicator = useIndicatorBox(() => element, {
     selected: '[data-slot="toggle-group-item"][data-state="on"]:not(:disabled)',
     items: '[data-slot="toggle-group-item"]',

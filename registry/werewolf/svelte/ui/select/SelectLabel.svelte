@@ -1,10 +1,16 @@
 <script lang="ts">
+  import { getContext } from "svelte"
   import { Select as SelectPrimitive } from "bits-ui"
 
   import { cn } from "@/registry/werewolf/lib/utils"
-  import { selectLabelClassName, type SelectPartProps } from "."
+  import { selectCollectKey, selectLabelClassName, type SelectPartProps } from "."
 
   let { class: className, children, ...rest }: SelectPartProps = $props()
+  const collecting = getContext<boolean | undefined>(selectCollectKey)
 </script>
 
-<SelectPrimitive.GroupHeading {...rest} data-slot="select-label" class={cn(selectLabelClassName, className)}>{@render children?.()}</SelectPrimitive.GroupHeading>
+{#if collecting}
+  <div data-slot="select-label">{@render children?.()}</div>
+{:else}
+  <SelectPrimitive.GroupHeading {...rest} data-slot="select-label" class={cn(selectLabelClassName, className)}>{@render children?.()}</SelectPrimitive.GroupHeading>
+{/if}

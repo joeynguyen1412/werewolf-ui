@@ -2,6 +2,7 @@
   import IconCalendar from "@tabler/icons-svelte-runes/icons/calendar"
 
   import { cn } from "@/registry/werewolf/lib/utils"
+  import { datePickerControl, useAgentControl } from "@/registry/werewolf/svelte/lib/agent-control"
   import { Calendar, type DateRange } from "@/registry/werewolf/svelte/ui/calendar"
   import { Popover, PopoverContent, PopoverTrigger } from "@/registry/werewolf/svelte/ui/popover"
   import { datePickerTriggerClassNames, formatValue, isEmpty, type DatePickerProps } from "."
@@ -86,6 +87,24 @@
     // A picked date is the answer; close so the popover never needs a Done button.
     if (next) open = false
   }
+
+  let trigger = $state<HTMLButtonElement | null>(null)
+  useAgentControl(() =>
+    datePickerControl({
+      trigger: () => trigger,
+      mode,
+      value: current,
+      placeholder,
+      minDate,
+      maxDate,
+      disabled,
+      onCommit: (next) => {
+        commit(next)
+        draft = next instanceof Date ? undefined : next
+        if (open) open = false
+      },
+    }),
+  )
 </script>
 
 <Popover {open} {onOpenChange} {modal}>
@@ -94,6 +113,7 @@
       <button
         {...props}
         {...rest}
+        bind:this={trigger}
         type="button"
         data-slot="date-picker-trigger"
         data-placeholder={empty ? "" : undefined}

@@ -6,6 +6,7 @@
   import IconX from "@tabler/icons-svelte-runes/icons/x"
 
   import { cn } from "@/registry/werewolf/lib/utils"
+  import { fieldControl, useAgentControl } from "@/registry/werewolf/svelte/lib/agent-control"
   import { useInitial } from "@/registry/werewolf/svelte/lib/presence.svelte"
   import {
     focusInput,
@@ -59,6 +60,8 @@
   const uid = $props.id()
   const leadingTextId = `${uid}-leading`
   const trailingTextId = `${uid}-trailing`
+
+  useAgentControl(() => fieldControl(() => ref, { kind: "input", sensitive: type === "password" }))
 
   const current = $derived(String(value ?? defaultValue ?? ""))
   const hasValue = $derived(current.length > 0)

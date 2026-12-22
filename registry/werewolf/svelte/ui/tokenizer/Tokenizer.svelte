@@ -1,5 +1,6 @@
 <script lang="ts">
   import { cn } from "@/registry/werewolf/lib/utils"
+  import { tokensControl, useAgentControl } from "@/registry/werewolf/svelte/lib/agent-control"
   import { Token } from "@/registry/werewolf/svelte/ui/token"
   import { TOKENIZER_SEPARATORS, tokenizerInputClassName, tokenizerVariants, type TokenizerProps } from "."
 
@@ -34,6 +35,8 @@
     value = next
     onValueChange?.(next)
   }
+
+  useAgentControl(() => tokensControl({ input: () => ref, values, max, change }))
 
   function add() {
     const next = text.trim()

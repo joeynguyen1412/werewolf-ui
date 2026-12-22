@@ -5,6 +5,7 @@
   import IconRuler3 from "@tabler/icons-svelte-runes/icons/ruler-3"
 
   import { cn } from "@/registry/werewolf/lib/utils"
+  import { numberControl, useAgentControl } from "@/registry/werewolf/svelte/lib/agent-control"
   import { Button } from "@/registry/werewolf/svelte/ui/button"
   import { inputTextDisabledClassName, inputTextVariants } from "@/registry/werewolf/svelte/ui/input"
   import {
@@ -167,6 +168,27 @@
     // Only switch to the raw editing text while the input has focus; a step button press keeps the formatted display.
     settle(next, typeof document !== "undefined" && document.activeElement === input)
   }
+
+  let root = $state<HTMLDivElement | null>(null)
+  useAgentControl(() =>
+    numberControl({
+      kind: "numberinput",
+      element: () => root,
+      input: () => input,
+      value: currentValue,
+      min,
+      max,
+      step: actualStep,
+      readOnly,
+      // The value an agent gives lands as a typed value followed by Enter: clamped and rounded to the step.
+      set: (next) => {
+        if (next === null) commit("", "enter")
+        else settle(normalize(next, true), editing)
+      },
+      stepBy: (direction) => stepValue(direction),
+      clearable: true,
+    }),
+  )
 
   function clearRepeat() {
     if (repeatDelay !== undefined) window.clearTimeout(repeatDelay)
@@ -398,6 +420,7 @@
 {#snippet text(content: string | Snippet)}{#if typeof content === "function"}{@render content()}{:else}{content}{/if}{/snippet}
 
 <div
+  bind:this={root}
   data-slot="number-input"
   data-size={size}
   data-disabled={disabled || undefined}

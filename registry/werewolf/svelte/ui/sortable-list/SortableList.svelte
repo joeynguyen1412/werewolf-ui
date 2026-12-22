@@ -3,6 +3,7 @@
   import IconGripVertical from "@tabler/icons-svelte-runes/icons/grip-vertical"
 
   import { cn } from "@/registry/werewolf/lib/utils"
+  import { useAgentControl, type AgentControl } from "@/registry/werewolf/svelte/lib/agent-control"
   import {
     defaultSortableListLabels,
     fillSortableListLabel,
@@ -76,6 +77,50 @@
     onValueChange?.(next)
     void tick().then(afterMove)
   }
+  let listElement = $state<HTMLUListElement | null>(null)
+  useAgentControl((): AgentControl => {
+    const current = order
+    const labelOf = (itemValue: string) => byValue.get(itemValue)?.label ?? itemValue
+    const isItemDisabled = (itemValue: string) => disabled || Boolean(byValue.get(itemValue)?.disabled)
+    // A person moves only items whose handle is enabled, so disabled items can be passed but keep their order.
+    const keepsDisabledOrder = (next: readonly string[]) => {
+      const before = current.filter(isItemDisabled)
+      const after = next.filter(isItemDisabled)
+      return before.every((itemValue, index) => after[index] === itemValue)
+    }
+    const step = (name: unknown, by: -1 | 1) => {
+      const key = String(name)
+      const itemValue = current.includes(key) ? key : current.find((entry) => labelOf(entry) === key)
+      if (itemValue === undefined) throw new Error(`No item ${key}.`)
+      if (isItemDisabled(itemValue)) throw new Error(`${key} is disabled.`)
+      const from = current.indexOf(itemValue)
+      const to = from + by
+      if (to < 0 || to >= current.length) throw new Error(`${key} is already ${by < 0 ? "first" : "last"}.`)
+      commit(moveValue(current, from, to))
+    }
+    return {
+      kind: "sortablelist",
+      element: () => listElement,
+      state: () => ({
+        value: [...current],
+        items: current.map((itemValue) => ({ value: itemValue, label: labelOf(itemValue), disabled: isItemDisabled(itemValue) })),
+      }),
+      actions: disabled
+        ? {}
+        : {
+            moveUp: ({ value: name }) => step(name, -1),
+            moveDown: ({ value: name }) => step(name, 1),
+            setValue: ({ value: next }) => {
+              if (!Array.isArray(next)) throw new Error("Give the order as a list of values.")
+              const wanted = next.map(String)
+              const complete = wanted.length === current.length && new Set(wanted).size === wanted.length && wanted.every((entry) => current.includes(entry))
+              if (!complete) throw new Error(`Give each of the ${current.length} values once.`)
+              if (!keepsDisabledOrder(wanted)) throw new Error("Disabled items keep their order.")
+              commit(wanted)
+            },
+          },
+    }
+  })
   const position = (list: readonly string[], itemValue: string) => ({ position: list.indexOf(itemValue) + 1, total: list.length })
   const say = (template: string, itemLabel: string, list: readonly string[], itemValue: string) => {
     announcement = fillSortableListLabel(template, { label: itemLabel, ...position(list, itemValue) })
@@ -240,7 +285,7 @@
 
 {@render children?.()}
 <div data-slot="sortable-list" data-size={size} class={cn(sortableListRootClassName, className)} {...rest}>
-  <ul aria-label={label} data-slot="sortable-list-list" data-disabled={disabled || undefined} data-sorting={drag ? true : undefined} class={sortableListListClassName}>
+  <ul bind:this={listElement} aria-label={label} data-slot="sortable-list-list" data-disabled={disabled || undefined} data-sorting={drag ? true : undefined} class={sortableListListClassName}>
     {#each order as itemValue, index (itemValue)}
       {#each [byValue.get(itemValue)] as item (itemValue)}
         {#if item}

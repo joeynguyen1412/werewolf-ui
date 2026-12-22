@@ -4,11 +4,14 @@
   import IconX from "@tabler/icons-svelte-runes/icons/x"
 
   import { cn } from "@/registry/werewolf/lib/utils"
+  import { layerControl, useAgentControl } from "@/registry/werewolf/svelte/lib/agent-control"
   import { omitProps } from "@/registry/werewolf/svelte/lib/props"
   import { dialogCloseClassName, dialogContentVariants, dialogModalKey, dialogOverlayClassName, type DialogContentProps } from "."
 
   let { size = "md", showCloseButton = true, overlayClass, dismissible = true, closeLabel = "Close", class: className, onInteractOutside: interactOutside, children, ...rest }: DialogContentProps = $props()
   const modal = getContext<(() => boolean) | undefined>(dialogModalKey) ?? (() => true)
+  let panel = $state<HTMLElement | null>(null)
+  useAgentControl(() => layerControl(() => panel, { kind: "dialog" }))
 
   function onInteractOutside(event: PointerEvent) {
     interactOutside?.(event)
@@ -21,6 +24,7 @@
   {#if modal()}<DialogPrimitive.Overlay data-slot="dialog-overlay" class={cn(dialogOverlayClassName, overlayClass)} />{/if}
   <DialogPrimitive.Content
     {...rest}
+    bind:ref={panel}
     data-slot="dialog-content"
     data-size={size}
     data-dismissible={dismissible ? undefined : "false"}

@@ -1,10 +1,16 @@
 <script lang="ts">
+  import { getContext } from "svelte"
   import { Select as SelectPrimitive } from "bits-ui"
 
-  import type { SelectPartProps } from "."
+  import { selectCollectKey, type SelectPartProps } from "."
 
   // Options under one heading. role="group", labelled by the SelectLabel inside it.
   let { children, ...rest }: SelectPartProps = $props()
+  const collecting = getContext<boolean | undefined>(selectCollectKey)
 </script>
 
-<SelectPrimitive.Group {...rest} data-slot="select-group">{@render children?.()}</SelectPrimitive.Group>
+{#if collecting}
+  <div data-slot="select-group">{@render children?.()}</div>
+{:else}
+  <SelectPrimitive.Group {...rest} data-slot="select-group">{@render children?.()}</SelectPrimitive.Group>
+{/if}

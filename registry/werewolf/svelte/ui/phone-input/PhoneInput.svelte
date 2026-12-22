@@ -6,6 +6,7 @@
   import IconSearch from "@tabler/icons-svelte-runes/icons/search"
 
   import { cn } from "@/registry/werewolf/lib/utils"
+  import { fieldControl, useAgentControl } from "@/registry/werewolf/svelte/lib/agent-control"
   import { Logo } from "@/registry/werewolf/svelte/ui/logo"
   import {
     DEFAULT_LABELS,
@@ -74,6 +75,7 @@
   const selected = $derived(resolveCountry(country ?? ownCountry, available))
 
   let input = $state<HTMLInputElement>()
+  useAgentControl(() => fieldControl(() => input ?? null, { kind: "input" }))
   let group = $state<HTMLDivElement>()
   let trigger = $state<HTMLButtonElement>()
   let popup = $state<HTMLDivElement>()

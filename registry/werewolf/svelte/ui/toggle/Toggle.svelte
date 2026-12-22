@@ -1,5 +1,6 @@
 <script lang="ts">
   import { cn } from "@/registry/werewolf/lib/utils"
+  import { pressableControl, useAgentControl } from "@/registry/werewolf/svelte/lib/agent-control"
   import { toggleVariants, type ToggleProps } from "."
 
   let {
@@ -22,6 +23,9 @@
   let own = $state(defaultPressed)
   const on = $derived(pressed ?? own)
 
+  let button = $state<HTMLButtonElement | null>(null)
+  useAgentControl(() => pressableControl(() => button))
+
   function press(event: MouseEvent & { currentTarget: HTMLButtonElement }) {
     onclick?.(event)
     if (event.defaultPrevented || disabled) return
@@ -34,6 +38,7 @@
 <button
   data-slot="toggle"
   {...rest}
+  bind:this={button}
   {type}
   aria-pressed={on}
   data-state={on ? "on" : "off"}

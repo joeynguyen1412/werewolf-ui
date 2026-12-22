@@ -27,10 +27,12 @@ const PACKAGES = {
 const LIB_ITEMS = {
   utils: {
     title: 'cn',
-    description: 'Class joining and Tailwind conflict resolution, configured with every class Werewolf generates from its tokens, and the shared class constants of the raised field box (field-surface).',
+    description: 'Class joining and Tailwind conflict resolution, configured with every class Werewolf generates from its tokens, and the shared class constants of the raised field box (field-surface). And agent-control: what components use to register with an AgentBridge, on agent-core, the framework-free part React and Svelte share; without a bridge on the page they register nothing.',
     dependencies: ['cn@0.4.0'],
-    files: ['registry/werewolf/lib/utils.ts', 'registry/werewolf/lib/field-surface.ts'],
+    files: ['registry/werewolf/lib/utils.ts', 'registry/werewolf/lib/field-surface.ts', 'registry/werewolf/lib/agent-core.ts', `${SVELTE}/lib/agent-control.ts`],
   },
+  // Added by the app, not by a component, so it is listed whether or not a component imports it.
+  'agent-bridge': { from: 'agent-bridge', dependencies: [], files: [`${SVELTE}/lib/agent-bridge.svelte`], registryDependencies: ['@werewolf/utils'], always: true },
   'composite-focus': { title: 'Composite focus', description: 'useCompositeFocus for Svelte: one Tab stop for a row of controls, moved through with the arrow keys.', dependencies: [], files: [`${SVELTE}/lib/composite-focus.svelte.ts`], registryDependencies: [] },
   indicator: { title: 'Sliding indicator', description: 'useIndicatorBox and indicatorStyle for Svelte: one mark that slides to the selected tab or item.', dependencies: [], files: [`${SVELTE}/lib/indicator.svelte.ts`], registryDependencies: [] },
   'mark-swap': { title: 'Mark swap', description: 'MarkSwap for Svelte: changes an icon or a line of text in place, the old mark fading out as the new one fades in.', dependencies: [], files: [`${SVELTE}/lib/mark-swap.svelte`], registryDependencies: ['@werewolf/utils'] },

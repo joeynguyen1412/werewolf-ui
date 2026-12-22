@@ -2,6 +2,7 @@
   import IconClock from "@tabler/icons-svelte-runes/icons/clock"
 
   import { cn } from "@/registry/werewolf/lib/utils"
+  import { useAgentControl } from "@/registry/werewolf/svelte/lib/agent-control"
   import { Popover, PopoverContent, PopoverTrigger } from "@/registry/werewolf/svelte/ui/popover"
   import TimePickerColumn from "./TimePickerColumn.svelte"
   import { MINUTE_STEPS, formatTime, minuteSteps, parseTime, timePickerTriggerClassNames, type TimePickerParts, type TimePickerProps } from "."
@@ -46,6 +47,22 @@
     onValueChange?.(next)
   }
 
+  let trigger = $state<HTMLButtonElement | null>(null)
+  useAgentControl(() => ({
+    kind: "timepicker",
+    element: () => trigger,
+    state: () => ({ value: current ? formatTime(current.hour, current.minute) : null, minuteStep: Number(minuteStep) }),
+    actions: {
+      // The same value a person's hour and minute picks commit, so the time has to fall on the minute step.
+      setValue: ({ value: next }) => {
+        const parts = typeof next === "string" ? parseTime(next.trim()) : undefined
+        if (!parts) throw new Error(`${String(next)} is not a time of day in hours and minutes.`)
+        if (parts.minute % Number(minuteStep) !== 0) throw new Error(`Minutes go in steps of ${Number(minuteStep)}.`)
+        commit(formatTime(parts.hour, parts.minute))
+      },
+    },
+  }))
+
   function onOpenChange(next: boolean) {
     if (next) draft = { ...(current ?? {}) }
     open = next
@@ -65,6 +82,7 @@
     {#snippet child({ props })}
       <button
         {...props}
+        bind:this={trigger}
         type="button"
         data-slot="time-picker-trigger"
         data-placeholder={current ? undefined : ""}

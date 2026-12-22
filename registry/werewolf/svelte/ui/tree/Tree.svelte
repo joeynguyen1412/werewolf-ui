@@ -5,6 +5,7 @@
   import IconMinus from "@tabler/icons-svelte-runes/icons/minus"
 
   import { cn } from "@/registry/werewolf/lib/utils"
+  import { labelledName, useAgentControl, type AgentControl } from "@/registry/werewolf/svelte/lib/agent-control"
   import TreeBranch from "./TreeBranch.svelte"
   import {
     checkState,
@@ -188,6 +189,77 @@
     focusItem(visible[match])
   }
 
+  let root = $state<HTMLDivElement | null>(null)
+  // An item an agent names by value or by label. Like a person, it reaches only the rows on screen.
+  const agentItem = (name: unknown) => {
+    const key = String(name)
+    const item = nodes.has(key) ? key : keys.find((entry) => labelOf(entry) === key)
+    if (item === undefined) throw new Error(`No item ${key}.`)
+    if (!visible.includes(item)) throw new Error(`${key} is in a closed branch. Expand the branch first.`)
+    if (isDisabled(item)) throw new Error(`${key} is disabled.`)
+    return item
+  }
+  const agentBranch = (name: unknown) => {
+    const item = agentItem(name)
+    if (!nodes.get(item)!.children.length) throw new Error(`${String(name)} has no items under it.`)
+    return item
+  }
+  useAgentControl(
+    (): AgentControl => ({
+      kind: "tree",
+      name: () => (root ? labelledName(root) : "") || "tree",
+      element: () => root,
+      state: () => ({
+        selectionMode: mode,
+        ...(checkboxes ? { checkboxes: true } : {}),
+        value: [...selected],
+        expanded: [...expandedList],
+        items: visible.map((item) => {
+          const node = nodes.get(item)!
+          return {
+            value: item,
+            label: labelOf(item),
+            level: node.depth + 1,
+            ...(node.children.length ? { expanded: open.has(item) } : {}),
+            ...(checkboxes ? { checked: checkState(nodes, item, selectedSet) } : mode !== "none" ? { selected: selectedSet.has(item) } : {}),
+            disabled: isDisabled(item),
+          }
+        }),
+      }),
+      actions: {
+        expand: ({ value: name }) => setOpen(agentBranch(name), true),
+        collapse: ({ value: name }) => setOpen(agentBranch(name), false),
+        ...(mode === "none"
+          ? {}
+          : {
+              select: ({ value: name }) => {
+                const item = agentItem(name)
+                if (!checkboxes) return select(item)
+                if (checkState(nodes, item, selectedSet) !== true) setSelected(toggleChecked(nodes, selected, item))
+              },
+              deselect: ({ value: name }) => {
+                const item = agentItem(name)
+                if (!checkboxes) return setSelected(selected.filter((entry) => entry !== item))
+                const state = checkState(nodes, item, selectedSet)
+                if (state === false) return
+                // A mixed branch checks everything on the first toggle, so it takes two to clear it.
+                const all = state === "mixed" ? toggleChecked(nodes, selected, item) : selected
+                setSelected(toggleChecked(nodes, all, item))
+              },
+            }),
+        ...(onAction
+          ? {
+              activate: ({ value: name }) => {
+                const item = agentItem(name)
+                if (!checkboxes && mode !== "none") select(item)
+                onAction?.(item)
+              },
+            }
+          : {}),
+      },
+    }),
+  )
+
   // What one row shows, from the item's place in the tree and the selection.
   function view(item: string) {
     const node = nodes.get(item)!
@@ -275,6 +347,6 @@
 {/snippet}
 
 {@render children?.()}
-<div {...rest} role="tree" aria-multiselectable={mode === "multiple" || undefined} data-slot="tree" data-size={size} class={cn(treeClassName, className)}>
+<div {...rest} bind:this={root} role="tree" aria-multiselectable={mode === "multiple" || undefined} data-slot="tree" data-size={size} class={cn(treeClassName, className)}>
   {@render level(roots)}
 </div>

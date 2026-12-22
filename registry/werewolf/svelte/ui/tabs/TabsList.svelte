@@ -2,6 +2,7 @@
   import { getContext, setContext } from "svelte"
 
   import { cn } from "@/registry/werewolf/lib/utils"
+  import { choiceControl, useAgentControl } from "@/registry/werewolf/svelte/lib/agent-control"
   import { indicatorStyle, useIndicatorBox } from "@/registry/werewolf/svelte/lib/indicator.svelte"
   import { rovingKeydown } from "@/registry/werewolf/svelte/lib/roving-focus"
   import {
@@ -31,6 +32,14 @@
   })
 
   let element = $state<HTMLDivElement | null>(null)
+  useAgentControl(() =>
+    choiceControl(() => element, {
+      kind: "tabs",
+      option: '[role="tab"]',
+      selected: (tab) => tab.getAttribute("aria-selected") === "true",
+      valueOf: (tab) => tab.getAttribute("data-value") ?? "",
+    }),
+  )
   // Null until measured, and wherever there is no layout, so the selected tab keeps drawing its own mark.
   const indicator = useIndicatorBox(() => element, { selected: "[role=tab][data-state=active]", items: "[role=tab]" })
   const segmented = $derived(variant === "segmented")

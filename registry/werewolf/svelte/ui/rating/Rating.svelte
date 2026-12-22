@@ -2,6 +2,7 @@
   import { onMount } from "svelte"
 
   import { cn } from "@/registry/werewolf/lib/utils"
+  import { useAgentControl, type AgentControl } from "@/registry/werewolf/svelte/lib/agent-control"
   import { rovingKeydown } from "@/registry/werewolf/svelte/lib/roving-focus"
   import RatingStar from "./RatingStar.svelte"
   import { defaultItemLabel, defaultValueText, ratingItemClassName, ratingOptionClassName, ratingRootClassName, type RatingProps } from "."
@@ -87,6 +88,22 @@
     value = next
     onValueChange?.(next)
   }
+
+  useAgentControl((): AgentControl => ({
+    kind: "rating",
+    element: () => root ?? null,
+    state: () => ({ value: selected, max, step: stepSize, ...(readOnly ? { readOnly: true } : {}) }),
+    actions: readOnly
+      ? {}
+      : {
+          setValue: ({ value: next }) => {
+            if (typeof next !== "number" || !isStepValid(next)) {
+              throw new Error(`Expected a number from 0 to ${max} in ${allowHalf ? "half" : "whole"} steps.`)
+            }
+            commit(next)
+          },
+        },
+  }))
 
   function keydown(event: KeyboardEvent & { currentTarget: EventTarget & HTMLDivElement }) {
     onkeydown?.(event)
