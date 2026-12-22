@@ -4,6 +4,7 @@ import { Presence } from "reka-ui"
 import { IconAlertTriangle, IconChevronRight, IconCircleCheck } from "@tabler/icons-vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { MarkSwap } from "@/registry/werewolf/vue/lib/mark-swap"
 import { useInitial } from "@/registry/werewolf/vue/lib/presence"
 import { Spinner } from "@/registry/werewolf/vue/ui/spinner"
 import {
@@ -80,15 +81,12 @@ function toggle() {
       @click="toggle"
     >
       <span data-slot="tool-call-status" :data-status="status" :class="toolCallStatusClassNames[status]">
-        <Spinner v-if="status === 'running'" size="sm" :label="words.running" />
-        <template v-else-if="status === 'error'">
-          <IconAlertTriangle :size="16" aria-hidden="true" />
-          <span class="sr-only">{{ words.error }}</span>
-        </template>
-        <template v-else>
-          <IconCircleCheck :size="16" aria-hidden="true" />
-          <span class="sr-only">{{ words.success }}</span>
-        </template>
+        <MarkSwap :mark="status">
+          <Spinner v-if="status === 'running'" size="sm" tone="current" :label="words.running" />
+          <IconAlertTriangle v-else-if="status === 'error'" :size="16" aria-hidden="true" />
+          <IconCircleCheck v-else :size="16" aria-hidden="true" />
+        </MarkSwap>
+        <span v-if="status !== 'running'" class="sr-only">{{ words[status] }}</span>
       </span>
       <span class="flex min-w-0 flex-1 items-baseline gap-sm">
         <span data-slot="tool-call-title" :class="toolCallTitleClassName"><slot name="title">{{ title }}</slot></span>
@@ -103,15 +101,12 @@ function toggle() {
     </button>
     <div v-else data-slot="tool-call-header" :class="toolCallHeaderBaseClassName">
       <span data-slot="tool-call-status" :data-status="status" :class="toolCallStatusClassNames[status]">
-        <Spinner v-if="status === 'running'" size="sm" :label="words.running" />
-        <template v-else-if="status === 'error'">
-          <IconAlertTriangle :size="16" aria-hidden="true" />
-          <span class="sr-only">{{ words.error }}</span>
-        </template>
-        <template v-else>
-          <IconCircleCheck :size="16" aria-hidden="true" />
-          <span class="sr-only">{{ words.success }}</span>
-        </template>
+        <MarkSwap :mark="status">
+          <Spinner v-if="status === 'running'" size="sm" tone="current" :label="words.running" />
+          <IconAlertTriangle v-else-if="status === 'error'" :size="16" aria-hidden="true" />
+          <IconCircleCheck v-else :size="16" aria-hidden="true" />
+        </MarkSwap>
+        <span v-if="status !== 'running'" class="sr-only">{{ words[status] }}</span>
       </span>
       <span class="flex min-w-0 flex-1 items-baseline gap-sm">
         <span data-slot="tool-call-title" :class="toolCallTitleClassName"><slot name="title">{{ title }}</slot></span>

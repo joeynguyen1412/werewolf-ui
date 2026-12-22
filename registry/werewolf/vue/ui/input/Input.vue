@@ -3,14 +3,17 @@ import { Comment, Fragment, Text, computed, getCurrentInstance, inject, nextTick
 import { IconEye, IconEyeOff, IconLoader2, IconX } from "@tabler/icons-vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { useInitial } from "@/registry/werewolf/vue/lib/presence"
 import { fieldControl, useAgentControl } from "@/registry/werewolf/vue/lib/agent-control"
 import {
   focusInput,
+  inputClearClassName,
   inputGroupButtonClassName,
   inputGroupKey,
   inputGroupVariants,
   inputIconClassName,
   inputInGroupClassName,
+  inputSpinnerClassName,
   inputTextDisabledClassName,
   inputTextVariants,
   inputVariants,
@@ -75,6 +78,7 @@ const isReadOnly = computed(() => Boolean(readonly || readOnly))
 // The toggle reveals a password; on any other type it has nothing to reveal.
 const showPasswordToggle = computed(() => showPasswordToggleProp && type === "password")
 const passwordShown = ref(false)
+const loadingInitially = useInitial(() => loading)
 
 function hasNodes(nodes: unknown): boolean {
   if (!Array.isArray(nodes)) return nodes != null
@@ -170,13 +174,15 @@ const inputBindings = computed(() => ({
       @keydown="onKeydown"
     />
     <!-- The Spinner arc inline (16px, secondary icon color), so Input adds no registry dependency. -->
-    <span v-if="loading" role="status" data-slot="input-spinner" class="inline-flex shrink-0 items-center text-icon-secondary">
+    <span v-if="loading" role="status" data-slot="input-spinner" :data-initial="loadingInitially || undefined" :class="inputSpinnerClassName">
       <IconLoader2 :size="16" aria-hidden="true" class="motion-safe:animate-spin" />
       <span class="sr-only">{{ loadingLabel }}</span>
     </span>
-    <button v-if="clearable && hasValue && !disabled && !isReadOnly" type="button" data-slot="input-clear" :aria-label="clearLabel" :class="inputGroupButtonClassName" @click="clear">
-      <IconX :size="iconSize" aria-hidden="true" />
-    </button>
+    <span v-if="clearable && !disabled && !isReadOnly" data-slot="input-clear-slot" :inert="!hasValue || undefined" :class="inputClearClassName">
+      <button type="button" data-slot="input-clear" :aria-label="clearLabel" :class="inputGroupButtonClassName" @click="clear">
+        <IconX :size="iconSize" aria-hidden="true" />
+      </button>
+    </span>
     <button
       v-if="showPasswordToggle"
       type="button"

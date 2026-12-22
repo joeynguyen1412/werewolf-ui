@@ -24,7 +24,7 @@ export type FileUploadItem = {
   status?: FileUploadStatus
   /** Upload progress from 0 to 100 while uploading; null for an unknown length. */
   progress?: number | null
-  /** Why the upload failed or why the file was turned down. */
+  /** Shown in the row of a failed upload or a rejected file. */
   error?: string
   /** Set on files turned down by accept or maxSize. They can be removed but not retried, because the same file would be turned down again. */
   rejected?: boolean
@@ -131,7 +131,10 @@ export const fileUploadInputClassName = "sr-only"
 export const fileUploadErrorClassName = "text-xs text-text-danger"
 export const fileUploadListClassName = "flex flex-col gap-xs"
 export const fileUploadItemClassName = cn(attachmentPreviewRootClassName, "w-full")
-export const fileUploadDoneClassName = "flex shrink-0 items-center text-text-success"
+export const fileUploadDoneClassName =
+  "flex shrink-0 items-center text-text-success transition-opacity duration-fast ease-standard not-data-initial:starting:opacity-0"
+// Holds the check's place while the file uploads, so the name keeps its width.
+export const fileUploadDoneSlotClassName = "flex size-icon-md shrink-0 items-center"
 
 // Button's own disabled look, for the browse span, which is not a control.
 export const fileUploadBrowseDisabledClassName =
@@ -156,7 +159,7 @@ export type FileUploadProps = {
   disabled?: boolean
   /** Marks the field invalid. Give it error too, so the danger edge always comes with words that say why. */
   invalid?: boolean
-  /** Why the field is invalid, shown under the dropzone and read with it. */
+  /** Shown under the dropzone and read with it. */
   error?: string
   /** A line under the prompt, such as the types and the size limit. */
   hint?: string

@@ -3,6 +3,8 @@ import { computed, h, inject, onBeforeUnmount, onMounted, ref, useId, watch, typ
 import { IconAlertCircle, IconArrowForwardUp, IconCheck, IconChecks, IconClock, IconPin } from "@tabler/icons-vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { MarkSwap } from "@/registry/werewolf/vue/lib/mark-swap"
+import { useInitial } from "@/registry/werewolf/vue/lib/presence"
 import { Checkbox } from "@/registry/werewolf/vue/ui/checkbox"
 import {
   MESSAGE_BUBBLE_OWN_PRESS,
@@ -13,6 +15,7 @@ import {
   messageBubbleBodyClassName,
   messageBubbleBubbleClassName,
   messageBubbleContentVariants,
+  messageBubbleFailedClassName,
   messageBubbleFooterClassName,
   messageBubbleForwardedClassName,
   messageBubblePinnedClassName,
@@ -107,6 +110,7 @@ function onSelectClick(event: MouseEvent) {
 }
 
 const STATUS_ICONS = { sending: IconClock, sent: IconCheck, delivered: IconChecks, read: IconChecks, failed: IconAlertCircle } as const
+const failedInitially = useInitial(() => status === "failed")
 const statusIcon = computed(() => (status ? STATUS_ICONS[status] : undefined))
 const hasTime = computed(() => time !== undefined || Boolean(slots.time))
 const hasFooter = computed(() => hasTime.value || status !== undefined || Boolean(slots.actions) || edited || pinned)
@@ -198,8 +202,10 @@ const Reply: FunctionalComponent = (_, { slots: inner }) =>
           <span class="sr-only">{{ words.pinned }}</span>
         </span>
         <span v-if="status && statusIcon" data-slot="message-bubble-status" :data-status="status" :class="messageBubbleStatusClassName">
-          <component :is="statusIcon" :size="12" aria-hidden="true" />
-          <span :class="status === 'failed' ? undefined : 'sr-only'">{{ words[status] }}</span>
+          <!-- Delivered and read share their icon, so only its color changes. -->
+          <MarkSwap :mark="status === 'read' ? 'delivered' : status"><component :is="statusIcon" :size="12" aria-hidden="true" /></MarkSwap>
+          <span v-if="status === 'failed'" key="shown" :data-initial="failedInitially || undefined" :class="messageBubbleFailedClassName">{{ words[status] }}</span>
+          <span v-else key="hidden" class="sr-only">{{ words[status] }}</span>
         </span>
         <button v-if="status === 'failed' && onRetry" type="button" data-slot="message-bubble-retry" :class="messageBubbleRetryClassName" @click="onRetry">
           {{ words.retry }}

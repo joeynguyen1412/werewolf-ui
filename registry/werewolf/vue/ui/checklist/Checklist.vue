@@ -3,6 +3,7 @@ import { Comment, Fragment, Text, computed, getCurrentInstance, ref, useId, type
 import { IconCircleCheckFilled, IconCircleDashed } from "@tabler/icons-vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { MarkSwap } from "@/registry/werewolf/vue/lib/mark-swap"
 import { Checkbox } from "@/registry/werewolf/vue/ui/checkbox"
 import { Progress } from "@/registry/werewolf/vue/ui/progress"
 import {
@@ -103,10 +104,10 @@ function toggle(id: string, checked: boolean) {
             :data-completed="done.has(item.id) || undefined"
             :class="cn(checklistControlClassName, readOnly && checklistIconClassName)"
           >
-            <template v-if="readOnly">
+            <MarkSwap v-if="readOnly" :mark="done.has(item.id) ? 'done' : 'open'">
               <IconCircleCheckFilled v-if="done.has(item.id)" :size="16" aria-hidden="true" />
               <IconCircleDashed v-else :size="16" aria-hidden="true" />
-            </template>
+            </MarkSwap>
             <Checkbox
               v-else
               :id="`${baseId}_${item.id}`"

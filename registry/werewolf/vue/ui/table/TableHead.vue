@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { cn } from "@/registry/werewolf/lib/utils"
+import { MarkSwap } from "@/registry/werewolf/vue/lib/mark-swap"
 import { SORT_ICONS, tableHeadVariants, tableSortButtonClassName, type TableHeadProps } from "."
 
 // Column headers default to scope="col", so screen readers read them with each cell. aria-sort only on the column
@@ -17,7 +18,7 @@ const emit = defineEmits<{ sort: [] }>()
   >
     <button v-if="sortable" type="button" data-slot="table-sort" :class="tableSortButtonClassName" @click="emit('sort')">
       <slot />
-      <component :is="SORT_ICONS[sortDirection ?? 'none']" :size="16" aria-hidden="true" />
+      <MarkSwap :mark="sortDirection ?? 'none'"><component :is="SORT_ICONS[sortDirection ?? 'none']" :size="16" aria-hidden="true" /></MarkSwap>
     </button>
     <slot v-else />
   </th>

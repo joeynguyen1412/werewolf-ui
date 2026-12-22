@@ -5,6 +5,8 @@ import { IconCircleCheck, IconRefresh, IconUpload, IconX } from "@tabler/icons-r
 import { cva } from "class-variance-authority"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { MarkSwap } from "@/registry/werewolf/lib/mark-swap"
+import { useInitial } from "@/registry/werewolf/lib/presence"
 import {
   attachmentPreviewBodyClassName,
   attachmentPreviewErrorClassName,
@@ -37,7 +39,7 @@ export type FileUploadItem = {
   status?: FileUploadStatus
   /** Upload progress from 0 to 100 while uploading; null for an unknown length. */
   progress?: number | null
-  /** Why the upload failed or why the file was turned down. */
+  /** Shown in the row of a failed upload or a rejected file. */
   error?: string
   /** Set on files turned down by accept or maxSize. They can be removed but not retried, because the same file would be turned down again. */
   rejected?: boolean
@@ -144,7 +146,10 @@ export const fileUploadInputClassName = "sr-only"
 export const fileUploadErrorClassName = "text-xs text-text-danger"
 export const fileUploadListClassName = "flex flex-col gap-xs"
 export const fileUploadItemClassName = cn(attachmentPreviewRootClassName, "w-full")
-export const fileUploadDoneClassName = "flex shrink-0 items-center text-text-success"
+export const fileUploadDoneClassName =
+  "flex shrink-0 items-center text-text-success transition-opacity duration-fast ease-standard not-data-initial:starting:opacity-0"
+// Holds the check's place while the file uploads, so the name keeps its width.
+export const fileUploadDoneSlotClassName = "flex size-icon-md shrink-0 items-center"
 
 export type FileUploadProps = Omit<React.ComponentPropsWithoutRef<"div">, "defaultValue" | "onChange"> & {
   /** The files, controlled. */
@@ -177,7 +182,7 @@ export type FileUploadProps = Omit<React.ComponentPropsWithoutRef<"div">, "defau
 } & (
     | {
         invalid?: false
-        /** Why the field is invalid, shown under the dropzone and read with it. */
+        /** Shown under the dropzone and read with it. */
         error?: React.ReactNode
       }
     | {
@@ -413,6 +418,9 @@ function FileUploadRow({
   const uploading = item.status === "uploading"
   const Icon = attachmentPreviewIconFor(item.type, item.name)
   const describedBy = failed && item.error ? errorId : undefined
+  const done = item.status === "done"
+  const doneInitially = useInitial(done)
+  const line = failed ? "error" : uploading ? "progress" : item.size !== undefined ? "size" : undefined
 
   return (
     <li
@@ -433,24 +441,30 @@ function FileUploadRow({
         <span data-slot="file-upload-name" className={attachmentPreviewNameClassName}>
           {item.name}
         </span>
-        {failed ? (
-          <span id={errorId} data-slot="file-upload-item-error" className={attachmentPreviewErrorClassName}>
-            {item.error}
-          </span>
-        ) : uploading ? (
-          <Progress size="sm" value={item.progress ?? null} aria-label={fill(words.uploading, { name: item.name })} />
-        ) : (
-          item.size !== undefined && (
-            <span data-slot="file-upload-meta" className={attachmentPreviewMetaClassName}>
-              {formatSize(item.size)}
-            </span>
-          )
+        {line && (
+          <MarkSwap mark={line} className="min-h-4" markClassName="*:min-w-0 *:flex-1">
+            {line === "error" ? (
+              <span id={errorId} data-slot="file-upload-item-error" className={attachmentPreviewErrorClassName}>
+                {item.error}
+              </span>
+            ) : line === "progress" ? (
+              <Progress size="sm" value={item.progress ?? null} aria-label={fill(words.uploading, { name: item.name })} />
+            ) : (
+              <span data-slot="file-upload-meta" className={attachmentPreviewMetaClassName}>
+                {formatSize(item.size ?? 0)}
+              </span>
+            )}
+          </MarkSwap>
         )}
       </div>
-      {item.status === "done" && (
-        <span data-slot="file-upload-done" className={fileUploadDoneClassName}>
-          <IconCircleCheck size={16} aria-hidden="true" />
-          <span className="sr-only">{words.done}</span>
+      {(uploading || done) && (
+        <span data-slot="file-upload-done-slot" className={fileUploadDoneSlotClassName}>
+          {done && (
+            <span data-slot="file-upload-done" data-initial={doneInitially || undefined} className={fileUploadDoneClassName}>
+              <IconCircleCheck size={16} aria-hidden="true" />
+              <span className="sr-only">{words.done}</span>
+            </span>
+          )}
         </span>
       )}
       {failed && onRetry && (

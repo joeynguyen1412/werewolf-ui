@@ -1,6 +1,6 @@
 # Motion gaps: plan
 
-Owner: Joey. Status: PR 1 built, pending review; PRs 2 to 5 not started. Audited at `6e99c3ab` (0.2.0).
+Owner: Joey. Status: PR 1 merged ([#663](https://github.com/joeynguyen1412/werewolf-ui/pull/663)); PR 2 built, pending review. Audited at `6e99c3ab` (0.2.0).
 
 ## Summary
 
@@ -60,17 +60,17 @@ Each PR stands alone and can ship without the ones after it. PR 3 is the excepti
 | --- | --- | --- |
 | ToolCall | Spinner to check or warning | Cross-fade in one 16px cell |
 | FileUpload row | Progress to file size, then a check appears | Cross-fade the second line; keep the check's space so the name does not shift |
-| MessageBubble | Clock, check, double check, alert | Cross-fade the icon; `failed` also opens the width of its label |
-| Composer | Send to Stop | One cell for both. Keep focus on the button when it changes |
+| MessageBubble | Clock, check, double check, alert | Cross-fade the icon; the words of `failed` fade in |
+| Composer | Send to Stop | One button for both, so focus stays on it |
 | Table header | Sort arrows | Cross-fade the three carets |
 | Checklist, read only | Dashed circle to check | Cross-fade |
-| Input | Clear button and loading spinner | Fade in and out; the text keeps its width |
+| Input | Clear button and loading spinner | The clear button keeps its space and fades. The spinner fades in, and still takes space when it appears |
 
 **Change**
 
-- Keep the marks mounted in one grid cell and fade opacity over `duration-fast ease-standard`, as CopyButton does. Hidden marks are `aria-hidden`, and hidden buttons are `inert`.
-- The spinner runs only while it is visible, so a long chat holds no hidden loops.
-- Use the check that draws itself (`icon-check-draw`) for ToolCall and FileUpload only. A message status changes too often for it.
+- One shared part, `MarkSwap` (`lib/mark-swap.ts`), keeps every mark shown so far in one grid cell and fades opacity over `duration-fast ease-standard`. A mark that has not shown is not rendered, so a long chat stays light. Hidden marks are `aria-hidden` and `inert`.
+- A hidden spinner is paused, so a long chat runs no hidden loops.
+- No drawn check here: `icon-check-draw` needs both marks mounted from the start. A cross-fade is enough.
 - Fades stay under reduced motion. Nothing moves.
 
 **Done when** each swap has a test that both marks share one cell, screen readers get one status, and the row's width does not change between states.

@@ -5,6 +5,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { IconEye, IconEyeOff, IconLoader2, IconX } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { useInitial } from "@/registry/werewolf/lib/presence"
 import { useAgentField } from "@/registry/werewolf/lib/agent-control"
 import {
   fieldSurfaceClassName,
@@ -130,6 +131,12 @@ const inputGroupButtonClassName = [
   "disabled:pointer-events-none disabled:text-text-disabled disabled:[&_svg]:text-icon-disabled",
 ].join(" ")
 
+const inputSpinnerClassName =
+  "inline-flex shrink-0 items-center text-icon-secondary transition-opacity duration-fast ease-standard not-data-initial:starting:opacity-0"
+
+// The clear button keeps its space while the field is empty, so the text never changes width as it fades.
+const inputClearClassName = "inline-flex shrink-0 transition-opacity duration-fast ease-standard inert:opacity-0"
+
 // A real control or a hint (Kbd) inside an InputGroup. Unlike leadingIcon it is not hidden from screen readers.
 const inputGroupAddonClassName = "flex shrink-0 items-center gap-xs"
 
@@ -235,6 +242,7 @@ function Input({
   )
   const [typed, setTyped] = React.useState(() => String(defaultValue ?? "").length > 0)
   const hasValue = value === undefined ? typed : String(value).length > 0
+  const loadingInitially = useInitial(loading)
   const [passwordShown, setPasswordShown] = React.useState(false)
   const fieldSize = group?.size ?? size ?? "md"
 
@@ -308,21 +316,28 @@ function Input({
       />
       {loading && (
         // The Spinner arc inline (16px, secondary icon color), so Input adds no registry dependency.
-        <span role="status" data-slot="input-spinner" className="inline-flex shrink-0 items-center text-icon-secondary">
+        <span
+          role="status"
+          data-slot="input-spinner"
+          data-initial={loadingInitially || undefined}
+          className={inputSpinnerClassName}
+        >
           <IconLoader2 size={16} aria-hidden="true" className="motion-safe:animate-spin" />
           <span className="sr-only">{loadingLabel}</span>
         </span>
       )}
-      {clearable && hasValue && !props.disabled && !props.readOnly && (
-        <button
-          type="button"
-          data-slot="input-clear"
-          aria-label={clearLabel}
-          className={inputGroupButtonClassName}
-          onClick={clear}
-        >
-          <IconX size={fieldSize === "xl" ? 20 : 16} aria-hidden="true" />
-        </button>
+      {clearable && !props.disabled && !props.readOnly && (
+        <span data-slot="input-clear-slot" inert={!hasValue || undefined} className={inputClearClassName}>
+          <button
+            type="button"
+            data-slot="input-clear"
+            aria-label={clearLabel}
+            className={inputGroupButtonClassName}
+            onClick={clear}
+          >
+            <IconX size={fieldSize === "xl" ? 20 : 16} aria-hidden="true" />
+          </button>
+        </span>
       )}
       {showPasswordToggle && (
         <button

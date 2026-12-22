@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from "vue"
 import { IconArrowBackUp, IconPlayerStop, IconSend, IconX } from "@tabler/icons-vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { MarkSwap } from "@/registry/werewolf/vue/lib/mark-swap"
 import { fieldControl, useAgentControl } from "@/registry/werewolf/vue/lib/agent-control"
 import { Button } from "@/registry/werewolf/vue/ui/button"
 import {
@@ -60,6 +61,12 @@ const words = computed(() => ({ ...defaultComposerLabels, ...labels }))
 const sendable = computed(() => !disabled && !pending && (canSubmit ?? text.value.trim().length > 0))
 useAgentControl(() => fieldControl(() => textarea.value, { kind: "composer", extra: () => ({ canSend: sendable.value, ...(pending ? { pending: true } : {}) }) }))
 const stoppable = computed(() => pending && onStop !== undefined && !disabled)
+function onButtonClick(event: MouseEvent) {
+  if (!stoppable.value) return
+  // onStop can turn this into the submit button before the click ends; the press must not send.
+  event.preventDefault()
+  onStop?.()
+}
 
 // Typing is reported once when it starts and once when it stops, never on every key.
 let typing = false
@@ -189,12 +196,22 @@ function onPointerdown(event: PointerEvent) {
     />
     <div data-slot="composer-toolbar" :class="composerToolbarClassName">
       <div data-slot="composer-actions" :class="composerActionsClassName"><slot name="actions" /></div>
-      <Button v-if="stoppable" key="stop" size="sm" variant="secondary" icon-only :aria-label="words.stop" @click="onStop">
-        <IconPlayerStop :size="16" aria-hidden="true" />
-      </Button>
-      <!-- aria-disabled, not disabled: the button keeps its place in the tab order while there is nothing to send. -->
-      <Button v-else key="send" type="submit" size="sm" icon-only :aria-label="words.send" :aria-disabled="!sendable || undefined" :disabled="disabled">
-        <IconSend :size="16" aria-hidden="true" />
+      <!-- One button for both, so focus stays on it. aria-disabled, not disabled: it keeps its place in the tab order
+           while there is nothing to send. -->
+      <Button
+        :type="stoppable ? 'button' : 'submit'"
+        size="sm"
+        :variant="stoppable ? 'secondary' : 'solid'"
+        icon-only
+        :aria-label="stoppable ? words.stop : words.send"
+        :aria-disabled="(!stoppable && !sendable) || undefined"
+        :disabled="disabled"
+        @click="onButtonClick"
+      >
+        <MarkSwap :mark="stoppable ? 'stop' : 'send'">
+          <IconPlayerStop v-if="stoppable" :size="16" aria-hidden="true" />
+          <IconSend v-else :size="16" aria-hidden="true" />
+        </MarkSwap>
       </Button>
     </div>
   </form>

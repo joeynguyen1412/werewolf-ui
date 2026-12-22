@@ -328,8 +328,8 @@ describe("Input P2 props", () => {
     expect(html(<Input />)).not.toContain("aria-invalid=")
   })
 
-  test("clearable shows a named clear button only with a value, and clearing empties, calls onClear and refocuses", () => {
-    expect(html(<Input clearable />)).not.toContain("input-clear")
+  test("clearable offers a named clear button only with a value, and clearing empties, calls onClear and refocuses", () => {
+    expect(html(<Input clearable />)).toMatch(/data-slot="input-clear-slot" inert/)
     let cleared = 0
     const { host, unmount } = mount(<Input clearable clearLabel="Clear search" defaultValue="wolf" onClear={() => cleared++} />)
     const button = host.querySelector<HTMLButtonElement>('[data-slot="input-clear"]')!
@@ -340,7 +340,7 @@ describe("Input P2 props", () => {
     expect(input.value).toBe("")
     expect(cleared).toBe(1)
     expect(document.activeElement).toBe(input)
-    expect(host.querySelector('[data-slot="input-clear"]')).toBeNull()
+    expect(button.closest("[inert]")).not.toBeNull()
     unmount()
   })
 
