@@ -93,14 +93,16 @@ for (const [framework, base, lib] of [['svelte', 'src', '@/lib'], ['sveltekit', 
 }
 
 test('add brings the Svelte helpers and the parts a component imports', async t => {
-  const { io } = await initialized(t, 'sveltekit');
+  const { app, io } = await initialized(t, 'sveltekit');
   io.installDependencies = async ({ specs }) => ({ installed: specs });
-  const result = await runCli(['add', 'tabs', 'alert-dialog', '--yes', '--json'], io);
+  const result = await runCli(['add', 'tabs', 'alert-dialog', 'field', '--yes', '--json'], io);
   assert.equal(result.exitCode, 0, JSON.stringify(result));
   const files = result.result.data.changedFiles;
-  for (const file of ['src/lib/indicator.svelte.ts', 'src/lib/roving-focus.ts', 'src/lib/components/ui/tabs/TabsList.svelte', 'src/lib/components/ui/dialog/DialogTitle.svelte', 'src/lib/components/ui/button/Button.svelte', 'src/lib/components/ui/alert-dialog/AlertDialogAction.svelte']) {
+  for (const file of ['src/lib/indicator.svelte.ts', 'src/lib/roving-focus.ts', 'src/lib/components/ui/tabs/TabsList.svelte', 'src/lib/components/ui/dialog/DialogTitle.svelte', 'src/lib/components/ui/button/Button.svelte', 'src/lib/components/ui/alert-dialog/AlertDialogAction.svelte', 'src/lib/reveal.svelte', 'src/lib/components/ui/field/text.svelte.ts']) {
     assert.ok(files.includes(file), `${file} in ${files.join(', ')}`);
   }
+  const fieldError = await app.read('src/lib/components/ui/field/FieldError.svelte');
+  assert.ok(fieldError.includes('from "$lib/reveal.svelte"'), fieldError);
 });
 
 test('a component with no Svelte version yet says so', async t => {

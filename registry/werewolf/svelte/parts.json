@@ -64,6 +64,12 @@
     "CollapsibleContent",
     "CollapsibleTrigger"
   ],
+  "copy-button": [
+    "CopyButton"
+  ],
+  "data-trend": [
+    "DataTrend"
+  ],
   "dialog": [
     "Dialog",
     "DialogBody",
@@ -77,6 +83,21 @@
   ],
   "empty-state": [
     "EmptyState"
+  ],
+  "field": [
+    "Field",
+    "FieldControl",
+    "FieldDescription",
+    "FieldError",
+    "FieldLabel"
+  ],
+  "group-avatar": [
+    "GroupAvatar"
+  ],
+  "hover-card": [
+    "HoverCard",
+    "HoverCardContent",
+    "HoverCardTrigger"
   ],
   "input": [
     "Input",
@@ -94,6 +115,19 @@
   ],
   "link": [
     "Link"
+  ],
+  "metadata": [
+    "Metadata",
+    "MetadataItem"
+  ],
+  "pagination": [
+    "Pagination",
+    "PaginationContent",
+    "PaginationEllipsis",
+    "PaginationItem",
+    "PaginationLink",
+    "PaginationNext",
+    "PaginationPrevious"
   ],
   "popover": [
     "Popover",
@@ -141,6 +175,9 @@
   "toggle-group": [
     "ToggleGroup",
     "ToggleGroupItem"
+  ],
+  "token": [
+    "Token"
   ],
   "tooltip": [
     "Tooltip",

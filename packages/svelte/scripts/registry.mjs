@@ -29,6 +29,7 @@ const LIB_ITEMS = {
   },
   indicator: { title: 'Sliding indicator', description: 'useIndicatorBox and indicatorStyle for Svelte: one mark that slides to the selected tab or item.', dependencies: [], files: [`${SVELTE}/lib/indicator.svelte.ts`], registryDependencies: [] },
   presence: { title: 'Presence', description: 'useInitial and usePresence for Svelte: tells what was already on at the first render, so its entrance does not play, and keeps a part mounted while its exit animation runs.', dependencies: [], files: [`${SVELTE}/lib/presence.svelte.ts`], registryDependencies: [] },
+  reveal: { title: 'Reveal', description: 'Reveal for Svelte: a row or a bar opens its own space and gives it back.', dependencies: [], files: [`${SVELTE}/lib/reveal.svelte`], registryDependencies: ['@werewolf/utils', '@werewolf/presence'] },
   'roving-focus': { title: 'Roving focus', description: 'rovingKeydown for Svelte: moves focus between the items of a group with the arrow keys, Home and End.', dependencies: [], files: [`${SVELTE}/lib/roving-focus.ts`], registryDependencies: [] },
 };
 
