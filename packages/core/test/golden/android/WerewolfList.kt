@@ -238,7 +238,7 @@ fun WerewolfListItem(
         WerewolfListVariant.Grouped -> run {
             // werewolf:state=selected
             if (selected) {
-                return@run t.colorBackgroundSeatTop
+                return@run t.colorBackgroundPickedTop
             }
             // werewolf:state=default
             null
@@ -247,7 +247,7 @@ fun WerewolfListItem(
         WerewolfListVariant.Cards -> run {
             // werewolf:state=selected
             if (selected) {
-                return@run t.colorBackgroundSeatTop
+                return@run t.colorBackgroundPickedTop
             }
             // werewolf:state=default
             t.colorBackgroundSurface
@@ -273,7 +273,7 @@ fun WerewolfListItem(
         WerewolfListVariant.Grouped -> run {
             // werewolf:state=selected
             if (selected) {
-                return@run t.shadowSeat
+                return@run t.shadowPicked
             }
             // werewolf:state=default
             null
@@ -282,7 +282,7 @@ fun WerewolfListItem(
         WerewolfListVariant.Cards -> run {
             // werewolf:state=selected
             if (selected) {
-                return@run t.shadowSeat
+                return@run t.shadowPicked
             }
             // werewolf:state=default
             t.shadowPanel
@@ -461,7 +461,7 @@ fun WerewolfListItem(
                     modifier = Modifier
                         .heightIn(min = listItemMinHeight)
                         .werewolfShadow(listItemBoxShadow, listItemShape)
-                        .werewolfSeatBackground(animatedListItemBackgroundColor, listItemBackgroundColor == t.colorBackgroundSeatTop, t, listItemShape)
+                        .werewolfSeatBackground(animatedListItemBackgroundColor, listItemBackgroundColor == t.colorBackgroundPickedTop, t, listItemShape, picked = true)
                         .werewolfInsetShadow(listItemBoxShadow, listItemShape, (listItemBorderWidth ?: 0.dp))
                         .werewolfOverlay(listItemOverlay ?: Color.Transparent, listItemShape, listItemOverlay != null)
                         .werewolfFocusRing(

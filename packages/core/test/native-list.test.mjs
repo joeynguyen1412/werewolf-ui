@@ -131,7 +131,7 @@ test('states: pressed, hover, selected, disabled and focus come from the spec to
     const grouped = { variant: 'grouped' };
     assert.equal(evaluate(blocks.get('listItem.overlay'), grouped, 'pressed'), 't.colorOverlayPressed', platform);
     assert.equal(evaluate(blocks.get('listItem.overlay'), grouped, 'hover'), 't.colorOverlayHover', platform);
-    assert.equal(evaluate(blocks.get('listItem.background-color'), grouped, 'selected'), 't.colorBackgroundSeatTop', platform);
+    assert.equal(evaluate(blocks.get('listItem.background-color'), grouped, 'selected'), 't.colorBackgroundPickedTop', platform);
     assert.equal(evaluate(blocks.get('title.color'), grouped, 'selected'), 't.colorTextPrimary', platform);
     assert.equal(evaluate(blocks.get('title.color'), grouped, 'disabled'), 't.colorTextDisabled', platform);
     assert.equal(evaluate(blocks.get('leading.color'), grouped, 'disabled'), 't.colorIconDisabled', platform);

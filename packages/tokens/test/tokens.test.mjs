@@ -51,12 +51,12 @@ for (const [name, accent] of Object.entries(SEEDS)) {
     for (const mode of ['dark', 'light']) {
       const { tokens: t, chartPalette } = JSON.parse(fs.readFileSync(path.join(dir, 'out/json', `${mode}.json`), 'utf8'));
       const cr = (fg, bg) => wcagContrast(t[fg], t[bg]);
-      const core = ['page', 'surface', 'raised', 'sunken', 'inverse', 'seat-top', 'seat-bottom', 'well', 'track', 'knob'].map((k) => `color-background-${k}`)
+      const core = ['page', 'surface', 'raised', 'sunken', 'inverse', 'seat-top', 'seat-bottom', 'picked-top', 'picked-bottom', 'well', 'track', 'knob'].map((k) => `color-background-${k}`)
         .concat(['primary', 'secondary', 'tertiary', 'disabled', 'inverse'].map((k) => `color-text-${k}`))
         .concat(['color-icon-primary', 'color-icon-secondary', 'color-border', 'color-border-strong', 'color-border-control', 'color-focus-ring'])
         .concat(['hover', 'pressed', 'scrim'].map((k) => `color-overlay-${k}`))
         .concat(['color-accent', 'color-accent-hot', 'color-accent-deep', 'color-accent-muted', 'color-text-accent', 'color-icon-accent', 'color-text-on-accent', 'color-icon-on-accent', 'color-text-on-muted']);
-      assert.equal(core.length, 33);
+      assert.equal(core.length, 35);
       const hue = HUES.flatMap((h) => [`color-${h}`, `color-background-${h}`, `color-border-${h}`, `color-text-${h}`, `color-text-on-${h}`]);
       assert.equal(hue.length, 45);
       const status = STATUS.flatMap((s) => [`color-${s}`, `color-background-${s}`, `color-border-${s}`, `color-text-${s}`]);
@@ -72,7 +72,7 @@ for (const [name, accent] of Object.entries(SEEDS)) {
       const all = [...core, ...hue, ...status, ...onStatus, ...states, ...gloss, ...material, "color-border-chart-marker", "color-overlay-scrim-sheet", ...chart, ...CHART.map((_, i) => `color-background-chart-${i + 1}`), ...CHART.map((_, i) => `color-background-chart-strong-${i + 1}`), ...[1, 2, 3, 4].map((i) => `color-chart-band-${i}`), ...CHART.map((_, i) => `color-text-on-chart-${i + 1}`)];
       for (const k of all) assert.ok(t[k], `${mode}: missing ${k}`);
       const colorNames = Object.keys(t).filter((k) => k.startsWith('color-'));
-      assert.equal(colorNames.length, 165, `${mode}: color token count`);
+      assert.equal(colorNames.length, 167, `${mode}: color token count`);
       assert.equal(t["color-border-chart-marker"], "#ffffff");
       assert.deepEqual(new Set(colorNames), new Set(all), `${mode}: unexpected color tokens`);
       assert.ok(!Object.keys(t).some((k) => k.startsWith('_derived')), 'internal tokens leaked');
@@ -91,6 +91,25 @@ for (const [name, accent] of Object.entries(SEEDS)) {
         // Elevation through lightness: each layer above the page is lighter than the one below it.
         const L = (k) => parse(t[`color-background-${k}`]).r;
         assert.ok(L('page') < L('surface') && L('surface') < L('raised'), `${mode}: page < surface < raised`);
+      }
+      // Keys (surface-seat) and picked rows (surface-picked) carry text at both stops.
+      for (const stop of ['seat-top', 'seat-bottom', 'picked-top', 'picked-bottom']) {
+        at('color-text-primary', `color-background-${stop}`, 7);
+        at('color-text-secondary', `color-background-${stop}`, 4.5);
+      }
+      const fill = (k) => parse(t[`color-background-${k}`]).r;
+      if (mode === 'light') {
+        // A key has to look lifted: lighter than the page, the rail and a disabled control, at both stops.
+        for (const under of ['page', 'sunken', 'disabled']) assert.ok(fill('seat-bottom') > fill(under), `light: seat is lighter than ${under}`);
+        // Native tells a seat from a plain fill by its color, so the top stop can't equal the white surface.
+        assert.notEqual(t['color-background-seat-top'], t['color-background-surface']);
+        // A picked row lies flat in a white panel, so it is darker than the panel, with one stop and no visible shadow.
+        assert.ok(fill('picked-top') < fill('surface'), 'light: picked is darker than surface');
+        assert.equal(t['color-background-picked-top'], t['color-background-picked-bottom']);
+        assert.match(t['shadow-seat'], /^0px 0px 0px 1px /, 'light: a hairline keeps the key visible on a white card');
+      } else {
+        for (const stop of ['top', 'bottom']) assert.equal(t[`color-background-picked-${stop}`], t[`color-background-seat-${stop}`], `dark: picked-${stop} = seat-${stop}`);
+        assert.equal(t['shadow-picked'], t['shadow-seat']);
       }
       at('color-text-on-accent', 'color-accent', 4.5);
       at('color-text-on-muted', 'color-accent-muted', 4.5);

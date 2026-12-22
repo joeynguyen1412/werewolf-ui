@@ -6,7 +6,7 @@ import { generateTheme, HUES as HUE_SPEC, STATUS, CONTENT_SOLIDS, GLOSSY_SOLIDS 
 // Fixed OKLCH hues of the hue palette (gray uses the seed hue).
 export const HUES = Object.fromEntries(Object.entries(HUE_SPEC).filter(([, v]) => v).map(([k, v]) => [k, v.h]));
 
-const NEUTRAL_KEYS = ['page', 'surface', 'raised', 'sunken', 'inverse', 'seat-top', 'seat-bottom', 'well', 'track', 'knob'];
+const NEUTRAL_KEYS = ['page', 'surface', 'raised', 'sunken', 'inverse', 'seat-top', 'seat-bottom', 'picked-top', 'picked-bottom', 'well', 'track', 'knob'];
 const TEXT_KEYS = ['text-primary', 'text-secondary', 'text-tertiary', 'text-disabled', 'text-inverse', 'border', 'border-strong', 'border-control'];
 const PALETTE = ['gray', ...Object.keys(HUES)];
 
@@ -240,19 +240,22 @@ export const SHADOW_EDGE = {
   light: [],
   dark: [{ inset: true, color: '#ffffff1a', offsetX: '0px', offsetY: '1px', blur: '0px', spread: '0px' }],
 };
-// Sculpted borderless panel & selected metallic seat shadows (v2).
+// Sculpted borderless panel & selected metallic seat shadows (v2). The light seat is near white, so its first layer is
+// a hairline: without it the key's top edge disappears on a white card.
 export const SHADOW_PANEL = {
   light: [drop('0a', 1, 2), drop('08', 4, 12, -2)],
   dark: [drop('40', 1, 2), { inset: true, color: '#ffffff0c', offsetX: '0px', offsetY: '1px', blur: '0px', spread: '0px' }],
 };
 export const SHADOW_SEAT = {
   light: [
-    drop('14', 1, 3),
-    drop('0f', 2, 6, -1),
-    { inset: true, color: '#ffffffcc', offsetX: '0px', offsetY: '1px', blur: '0px', spread: '0px' },
+    drop('14', 0, 0, 1),
+    drop('14', 1, 2),
+    drop('0f', 2, 4, -1),
   ],
   dark: [drop('80', 8, 20, -8), { inset: true, color: '#ffffff1a', offsetX: '0px', offsetY: '1px', blur: '0px', spread: '0px' }],
 };
+// A picked row in a panel: flat in light (one transparent layer, since a shadow token needs a layer), the seat in dark.
+export const SHADOW_PICKED = { light: [drop('00', 0, 0)], dark: SHADOW_SEAT.dark };
 // A recessed rail or track (tactile controls): one inset layer, darker in dark where black on near-black barely shows.
 const inset = (alpha, y, blur) => ({ inset: true, color: `#000000${alpha}`, offsetX: '0px', offsetY: `${y}px`, blur: `${blur}px`, spread: '0px' });
 export const SHADOW_INSET = { light: [inset('24', 1, 2)], dark: [inset('cc', 1, 3)] };
@@ -273,6 +276,7 @@ export function deriveShadows(mode, colors) {
     ...Object.fromEntries(Object.entries(SHADOW_DROP[mode]).map(([level, d]) => [level, edge.length ? [d, ...edge] : d])),
     panel: SHADOW_PANEL[mode],
     seat: SHADOW_SEAT[mode],
+    picked: SHADOW_PICKED[mode],
     'glow-accent': glowAccent,
     inset: SHADOW_INSET[mode],
   };

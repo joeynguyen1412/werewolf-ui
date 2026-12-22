@@ -17,7 +17,7 @@ export const radioGroupCva = cva("min-w-0", {
     },
     variant: {
       default: "",
-      // Grouped sculpted obsidian/ceramic container: unselected rows stay open with no border; only the checked row lifts into a concentric seat.
+      // Grouped sculpted obsidian/ceramic container: unselected rows stay open with no border; only the checked row fills with surface-picked.
       card: "gap-2xs rounded-shell border border-transparent bg-background-surface [--ring-offset-color:var(--color-background-surface)] p-sm shadow-panel",
     },
   },
@@ -53,12 +53,12 @@ export const radioGroupIndicatorClassName = [
   "data-disabled:bg-current data-disabled:shadow-none",
 ].join(" ")
 
-// Unselected rows sit borderless and flush inside the grouped RadioGroup panel; only the active row lifts into the concentric metallic seat.
+// Unselected rows sit borderless and flush inside the grouped RadioGroup panel; only the picked row fills, with surface-picked.
 export const radioGroupCardClassName = [
   "relative min-w-0 rounded-[calc(var(--radius-shell)-var(--spacing-sm)-var(--border-width))] border border-transparent bg-transparent p-md",
   "transition-control duration-fast ease-standard hover:overlay-hover",
   "[&_label]:cursor-pointer [&_label]:after:absolute [&_label]:after:inset-0",
-  "has-aria-checked:surface-seat",
+  "has-aria-checked:surface-picked",
   "has-disabled:pointer-events-none",
   "in-data-[orientation=horizontal]:flex-1",
 ].join(" ")

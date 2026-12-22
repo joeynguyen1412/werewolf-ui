@@ -102,7 +102,7 @@ Paths are relative to this folder.
 
 ### Core token classes (quick reference)
 
-- **Surfaces:** `bg-background-page`, `bg-background-surface`, `bg-background-raised`, `bg-background-well` (fields), `surface-panel` (borderless page Card), `surface-seat` (selected card/row), `bg-background-track shadow-inset` (recessed rail).
+- **Surfaces:** `bg-background-page`, `bg-background-surface`, `bg-background-raised`, `bg-background-well` (fields), `surface-panel` (borderless page Card), `surface-seat` (lifted key or segment), `surface-picked` (picked card/row), `bg-background-track shadow-inset` (recessed rail).
 - **Text & icons:** `text-text-primary`, `text-text-secondary`, `text-text-tertiary`, `text-text-disabled`, `text-icon-primary`, `text-icon-secondary`. On `bg-accent` use only `text-text-on-accent` / `text-icon-on-accent`. On status solids (`bg-danger`, `bg-success`, `bg-warning`, `bg-info`) use `text-text-on-<status>`. Soft badges use `bg-background-<hue>` + `text-text-<hue>`.
 - **Borders & focus:** `border-border`, `border-border-strong`, `focus-visible:focus-ring`, `rounded-element`, `rounded-shell`, `rounded-full`.
 - **Spacing & type:** `gap-xs` / `sm` / `md` / `lg` / `xl`, `p-xs` / `sm` / `md` / `lg` / `xl`; `text-display`, `text-heading-1` / `2` / `3`, `text-sm`, `text-md`, `text-lg`, `font-medium` (no `font-bold`, no Tailwind palette colors like `bg-gray-500` or `text-white`).
@@ -114,7 +114,7 @@ Paths are relative to this folder.
 - Every value is a token class; no hex, no px outside arbitrary values the rules above show (rules 3, 17 and 20).
 - No `font-bold`, no `tracking-*` of your own (only `tracking-display` with `text-display`), no Title Case headings (rules 2, 3 and 4).
 - No `border` together with a `shadow-*` on the same floating layer: it takes `ring-1 ring-border`. A page Card is a borderless `surface-panel` with no border, ring or shadow class of your own (rule 9).
-- Fields sit on `bg-background-well` with `border-border-strong` and focus with `border-focus-ring`, `ring-4 ring-border` and `glow-accent`, never `ring-accent`. Rails are `bg-background-track shadow-inset` with `surface-heat-track` for the active part. A picked card or row is `surface-seat` (rule 9).
+- Fields sit on `bg-background-well` with `border-border-strong` and focus with `border-focus-ring`, `ring-4 ring-border` and `glow-accent`, never `ring-accent`. Rails are `bg-background-track shadow-inset` with `surface-heat-track` for the active part. A picked card or row is `surface-picked` (rule 9).
 - At most one glossy Button per view, and never next to a solid one: `glossy` replaces `solid`, it doesn't add a level (rule 9).
 - Inner gaps are smaller than outer gaps (rule 6).
 - Nested radii follow rule 10: Dialog, Sheet and grouped RadioGroup are `rounded-shell`, and what sits inside them is the shell radius less the gap.

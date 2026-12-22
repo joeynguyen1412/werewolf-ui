@@ -381,6 +381,7 @@ export function utilityFor(property: string, token: string): string {
       const material = token.match(/^color-background-(material-(?:thin|thick|refract|clear|chrome))$/)
       if (material) return material[1]
       if (token === "color-background-seat-top" || token === "color-background-seat-bottom") return "surface-seat"
+      if (token === "color-background-picked-top" || token === "color-background-picked-bottom") return "surface-picked"
       if (token === "color-accent-deep") return "surface-heat-track"
       // Border colors live in the border-color theme namespace, so a fill in one reads the variable (the Sheet handle).
       if (/^color-border(-|$)/.test(token)) return `bg-(--${token})`
@@ -503,6 +504,7 @@ export function utilityFor(property: string, token: string): string {
     case "box-shadow":
       if (token === "shadow-glow-accent") return "glow-accent"
       if (token === "shadow-seat") return "surface-seat"
+      if (token === "shadow-picked") return "surface-picked"
       // Other shadow-* tokens (low/med/high/panel) already match the Tailwind class name.
       return token
     case "transition-duration":
@@ -593,7 +595,8 @@ const flatten = (
               token,
               stateAttribute: state ? attributes[state] : undefined,
               stateVariant: state ? variants[state]?.[part] : undefined,
-            }),
+              // Only surface-seat draws the fill, so a part with the shadow alone (an attached ButtonGroup) uses the plain class.
+            }).replace(token === "shadow-seat" && !("background-color" in props) ? "surface-seat" : /$^/, "shadow-seat"),
           }]
     )
   )

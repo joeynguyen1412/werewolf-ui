@@ -316,7 +316,7 @@ private struct WerewolfListItemRendering<TitleContent: View>: View {
             .applying(listItemPaddingBlock) { $0.padding(.vertical, $1) }
             .applying(listItemMinHeight) { $0.frame(minHeight: $1) }
             .applying(listItemBoxShadow) { $0.werewolfInsetShadow($1, in: listItemShape, edge: listItemBorderWidth ?? 0) }
-            .werewolfSeatBackground(listItemShape, color: listItemBackgroundColor, seated: listItemBackgroundColor == t.colorBackgroundSeatTop, theme: t)
+            .werewolfSeatBackground(listItemShape, color: listItemBackgroundColor, seated: listItemBackgroundColor == t.colorBackgroundPickedTop, theme: t, picked: true)
             .overlay(listItemShape.strokeBorder(.clear, lineWidth: listItemBorderWidth ?? 0))
             .werewolfOverlay(listItemOverlay ?? .clear, in: listItemShape, active: listItemOverlay != nil)
             .applying(listItemBoxShadow) { $0.applyingShadows($1) }
@@ -362,7 +362,7 @@ private struct WerewolfListItemRendering<TitleContent: View>: View {
         case .grouped:
             // werewolf:state=selected
             if selected {
-                return t.colorBackgroundSeatTop
+                return t.colorBackgroundPickedTop
             }
             // werewolf:state=default
             return nil
@@ -370,7 +370,7 @@ private struct WerewolfListItemRendering<TitleContent: View>: View {
         case .cards:
             // werewolf:state=selected
             if selected {
-                return t.colorBackgroundSeatTop
+                return t.colorBackgroundPickedTop
             }
             // werewolf:state=default
             return t.colorBackgroundSurface
@@ -408,7 +408,7 @@ private struct WerewolfListItemRendering<TitleContent: View>: View {
         case .grouped:
             // werewolf:state=selected
             if selected {
-                return t.shadowSeat
+                return t.shadowPicked
             }
             // werewolf:state=default
             return nil
@@ -416,7 +416,7 @@ private struct WerewolfListItemRendering<TitleContent: View>: View {
         case .cards:
             // werewolf:state=selected
             if selected {
-                return t.shadowSeat
+                return t.shadowPicked
             }
             // werewolf:state=default
             return t.shadowPanel

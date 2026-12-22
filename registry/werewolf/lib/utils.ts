@@ -14,7 +14,7 @@ const chartBands = [1, 2, 3, 4].map((n) => `chart-band-${n}`)
 const statuses = ["danger", "success", "warning", "info"]
 const solids = ["accent", "accent-hot", "accent-deep", ...hues, ...charts, ...statuses]
 const fills = [
-  ...["page", "surface", "raised", "sunken", "inverse", "disabled", "seat-top", "seat-bottom", "well", "track", "knob", ...hues, ...charts, ...chartStrong, ...statuses].map((n) => `background-${n}`),
+  ...["page", "surface", "raised", "sunken", "inverse", "disabled", "seat-top", "seat-bottom", "picked-top", "picked-bottom", "well", "track", "knob", ...hues, ...charts, ...chartStrong, ...statuses].map((n) => `background-${n}`),
   ...chartBands,
   "accent-muted",
   "overlay-scrim",
@@ -35,7 +35,7 @@ const glosses = [...["accent", "danger"].map((s) => `gloss-on-${s}`), "bevel-rai
 // Glass layers: fill, backdrop blur and saturation, the 1px border, and the solid fallbacks in one class.
 const materials = ["thin", "thick", "refract", "clear", "chrome"].map((l) => `material-${l}`)
 // Tactile surfaces and utility treatments (v2).
-const surfaces = ["surface-panel", "surface-seat"]
+const surfaces = ["surface-panel", "surface-seat", "surface-picked"]
 const heights = ["element-sm", "element-md", "element-lg", "element-xl"]
 // Inline sizes for badges, keys, tokens and counts: h-inline-sm, min-w-inline-md, size-inline-xs. The same on touch.
 const inlines = ["inline-xs", "inline-sm", "inline-md"]
@@ -56,7 +56,7 @@ export const werewolfClasses = {
     tracking: ["display", "heading", "body", "normal", "wide"],
     "font-weight": ["light", "regular", "medium", "semibold"],
     radius: ["none", "inner", "item", "element", "container", "page", "shell", "full"],
-    shadow: ["low", "med", "high", "panel", "seat", "glow-accent", "inset"],
+    shadow: ["low", "med", "high", "panel", "seat", "picked", "glow-accent", "inset"],
     "drop-shadow": ["low", "med", "high"],
     ease: ["standard", "enter", "exit", "tactile", "seat", "spring"],
     spacing: ["2xs", "xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl", "5xl", "safe-top", "safe-right", "safe-bottom", "safe-left"], // p-md, gap-sm, m-lg, space-y-xs, top-md, pb-safe-bottom

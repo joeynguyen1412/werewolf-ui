@@ -14,6 +14,8 @@ object WerewolfDark {
     val colorBackgroundDisabled = Color(0xFF1A1A1C)
     val colorBackgroundSeatTop = Color(0xFF2C2C2E)
     val colorBackgroundSeatBottom = Color(0xFF222224)
+    val colorBackgroundPickedTop = Color(0xFF2C2C2E)
+    val colorBackgroundPickedBottom = Color(0xFF222224)
     val colorBackgroundWell = Color(0x0FFFFFFF)
     val colorBackgroundTrack = Color(0x14FFFFFF)
     val colorBackgroundKnob = Color(0xFF0A0A0B)

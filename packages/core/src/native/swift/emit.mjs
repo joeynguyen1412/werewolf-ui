@@ -324,6 +324,7 @@ function emitButtonGroup(source, version) {
       writer.line('.frame(maxWidth: fullWidth ? .infinity : nil)');
       writer.line('.werewolfButtonGroupSeams(attached && variant == .secondary, isVertical: isVertical)');
       writer.line('.applying(attached ? rootShape : nil) { $0.clipShape($1) }');
+      writer.line('.werewolfSeatHairline(rootShape, active: attached && variant == .secondary, theme: t)');
       writer.line('.applying(attached ? rootBoxShadow : nil) { $0.applyingShadows($1) }');
       writer.line('.werewolfButtonGroupFocusRing(attached, cornerRadius: rootBorderRadius ?? t.radiusElement)');
       writer.line('.environment(\\.werewolfButtonGroup, WerewolfButtonGroupContext(attached: attached, isVertical: isVertical, fillsWidth: fullWidth, size: groupSize, variant: groupVariant))');
@@ -4842,9 +4843,17 @@ function emitShapes(writer, model) {
   }
 }
 
-function paintsSeat(model, part) {
+// The gradient surface a part can take: surface-seat (a key or segment) or surface-picked (a row of a panel).
+function seatOf(model, part) {
   const group = model.groups.find(candidate => candidate.part === part && candidate.property === 'background-color');
-  return Boolean(group) && [...group.entries.values()].includes('t.colorBackgroundSeatTop');
+  const codes = group ? [...group.entries.values()] : [];
+  if (codes.includes('t.colorBackgroundSeatTop')) return { top: 't.colorBackgroundSeatTop', flag: '' };
+  if (codes.includes('t.colorBackgroundPickedTop')) return { top: 't.colorBackgroundPickedTop', flag: ', picked: true' };
+  return null;
+}
+
+function paintsSeat(model, part) {
+  return Boolean(seatOf(model, part));
 }
 
 function paintsGlass(model, part) {
@@ -4979,12 +4988,12 @@ function partModifiers(model, part, { isShape = false, textOnly = false, filled 
       // and the Carousel pill call werewolfGlass without it.
       out.push(`.applying(${bgVal} == t.colorBackgroundMaterialChrome ? ${bgVal} : nil) { $0.werewolfGlass(in: ${shape}, fill: $1${glassControl}) }`);
       if (paintsSeat(model, part)) {
-        out.push(`.werewolfSeatBackground(${shape}, color: ${bgVal} == t.colorBackgroundMaterialChrome ? nil : ${bgVal}, seated: ${bgVal} == t.colorBackgroundSeatTop, theme: t)`);
+        out.push(`.werewolfSeatBackground(${shape}, color: ${bgVal} == t.colorBackgroundMaterialChrome ? nil : ${bgVal}, seated: ${bgVal} == ${seatOf(model, part).top}, theme: t${seatOf(model, part).flag}${joinsButtonGroup(model) ? ', hairline: buttonGroup?.attached != true' : ''})`);
       } else {
         out.push(`.background(${shape}.fill((${bgVal} == t.colorBackgroundMaterialChrome ? nil : ${bgVal}) ?? .clear))`);
       }
     } else out.push(paintsSeat(model, part)
-      ? `.werewolfSeatBackground(${shape}, color: ${value(part, 'background-color')}, seated: ${value(part, 'background-color')} == t.colorBackgroundSeatTop, theme: t)`
+      ? `.werewolfSeatBackground(${shape}, color: ${value(part, 'background-color')}, seated: ${value(part, 'background-color')} == ${seatOf(model, part).top}, theme: t${seatOf(model, part).flag})`
       : `.background(${shape}.fill(${value(part, 'background-color')} ?? .clear))`);
     if (model.addons && part !== 'root' && part !== 'addon') out.push(`.clipShape(${shape})`);
     // A field with step buttons clips them to its corners right after its fill, before the border, the glow and the
@@ -5356,7 +5365,7 @@ function emitNode(writer, model, node, isRoot, unwrapped = new Set(), stretched 
       writer.indent(() => {
         if (part && paintsSeat(model, part)) {
           writer.line('.fill(.clear)');
-          writer.line(`.werewolfSeatBackground(${shapeExpr}, color: ${value(part, 'background-color')}, seated: ${value(part, 'background-color')} == t.colorBackgroundSeatTop, theme: t)`);
+          writer.line(`.werewolfSeatBackground(${shapeExpr}, color: ${value(part, 'background-color')}, seated: ${value(part, 'background-color')} == ${seatOf(model, part).top}, theme: t${seatOf(model, part).flag})`);
           if (has(model, part, 'box-shadow')) {
             writer.line(`.applying(${value(part, 'box-shadow')}) { $0.werewolfInsetShadow($1, in: ${shapeExpr}, edge: 0) }`);
           }

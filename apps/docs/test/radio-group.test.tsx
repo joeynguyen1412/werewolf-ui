@@ -219,7 +219,7 @@ describe("RadioGroup variant card", () => {
 
   test("the picked tile lifts into a concentric metallic seat inside the grouped panel", () => {
     const tile = radioGroupCardClassName.split(" ")
-    for (const c of ["has-aria-checked:surface-seat", "hover:overlay-hover", "has-disabled:pointer-events-none"]) {
+    for (const c of ["has-aria-checked:surface-picked", "hover:overlay-hover", "has-disabled:pointer-events-none"]) {
       expect(tile, c).toContain(c)
     }
   })

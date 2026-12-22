@@ -81,7 +81,7 @@ fun WerewolfButtonGroup(
     // werewolf:property=root.box-shadow
     val rootBoxShadow: List<WerewolfShadowLayer>? = when (variant) {
         // werewolf:variant=secondary
-        WerewolfButtonGroupVariant.Secondary -> t.shadowLow
+        WerewolfButtonGroupVariant.Secondary -> t.shadowSeat
         // werewolf:variant=solid
         WerewolfButtonGroupVariant.Solid -> t.shadowLow
         // werewolf:variant=soft

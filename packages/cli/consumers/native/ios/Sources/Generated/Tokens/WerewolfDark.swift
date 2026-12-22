@@ -10,6 +10,8 @@ public enum WerewolfDark {
     public static let colorBackgroundDisabled = Color(.sRGB, red: 0.102, green: 0.102, blue: 0.1098, opacity: 1)
     public static let colorBackgroundSeatTop = Color(.sRGB, red: 0.1725, green: 0.1725, blue: 0.1804, opacity: 1)
     public static let colorBackgroundSeatBottom = Color(.sRGB, red: 0.1333, green: 0.1333, blue: 0.1412, opacity: 1)
+    public static let colorBackgroundPickedTop = Color(.sRGB, red: 0.1725, green: 0.1725, blue: 0.1804, opacity: 1)
+    public static let colorBackgroundPickedBottom = Color(.sRGB, red: 0.1333, green: 0.1333, blue: 0.1412, opacity: 1)
     public static let colorBackgroundWell = Color(.sRGB, red: 1, green: 1, blue: 1, opacity: 0.0588)
     public static let colorBackgroundTrack = Color(.sRGB, red: 1, green: 1, blue: 1, opacity: 0.0784)
     public static let colorBackgroundKnob = Color(.sRGB, red: 0.0392, green: 0.0392, blue: 0.0431, opacity: 1)

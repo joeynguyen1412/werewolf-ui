@@ -5093,9 +5093,17 @@ function stateNode(entries) {
   return { kind: 'states', branches, base: base ?? null };
 }
 
-function paintsSeat(model, part) {
+// The gradient surface a part can take: surface-seat (a key or segment) or surface-picked (a row of a panel).
+function seatOf(model, part) {
   const group = model.groups.find((candidate) => candidate.part === part && candidate.property === 'background-color');
-  return Boolean(group) && [...group.entries.values()].includes('t.colorBackgroundSeatTop');
+  const codes = group ? [...group.entries.values()] : [];
+  if (codes.includes('t.colorBackgroundSeatTop')) return { top: 't.colorBackgroundSeatTop', flag: '' };
+  if (codes.includes('t.colorBackgroundPickedTop')) return { top: 't.colorBackgroundPickedTop', flag: ', picked = true' };
+  return null;
+}
+
+function paintsSeat(model, part) {
+  return Boolean(seatOf(model, part));
 }
 
 function paintsGlass(model, part) {
@@ -5679,13 +5687,13 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
       const glassControl = model.ir.name === 'button' ? ', control = true' : '';
       if (paintsSeat(model, part)) {
         use('dev.werewolfui.runtime.werewolfSeatBackground');
-        add(`then(if (${bgExpr} == t.colorBackgroundMaterialChrome) Modifier.werewolfGlass(${shape}, ${color}${glassControl}) else Modifier.werewolfSeatBackground(${color}, ${bgExpr} == t.colorBackgroundSeatTop, t, ${shape}))`);
+        add(`then(if (${bgExpr} == t.colorBackgroundMaterialChrome) Modifier.werewolfGlass(${shape}, ${color}${glassControl}) else Modifier.werewolfSeatBackground(${color}, ${bgExpr} == ${seatOf(model, part).top}, t, ${shape}${seatOf(model, part).flag}))`);
       } else {
         add(`then(if (${bgExpr} == t.colorBackgroundMaterialChrome) Modifier.werewolfGlass(${shape}, ${color}${glassControl}) else Modifier.background(${color}, ${shape}))`);
       }
     } else if (paintsSeat(model, part)) {
       use('dev.werewolfui.runtime.werewolfSeatBackground');
-      add(`werewolfSeatBackground(${color}, ${value(part, 'background-color')} == t.colorBackgroundSeatTop, t, ${shape})`);
+      add(`werewolfSeatBackground(${color}, ${value(part, 'background-color')} == ${seatOf(model, part).top}, t, ${shape}${seatOf(model, part).flag})`);
     } else add(`background(${color}, ${shape})`);
     for (const property of ['box-shadow', 'inset-shadow']) {
       if (!has(model, part, property)) continue;
@@ -6858,7 +6866,7 @@ function shapeNodeLines(node, model, use, animated = new Map()) {
   }
   if (paintsSeat(model, part)) {
     use('dev.werewolfui.runtime.werewolfSeatBackground');
-    chain.push(`.werewolfSeatBackground(${color}, ${value(part, 'background-color')} == t.colorBackgroundSeatTop, t, ${camel(part)}Shape)`);
+    chain.push(`.werewolfSeatBackground(${color}, ${value(part, 'background-color')} == ${seatOf(model, part).top}, t, ${camel(part)}Shape${seatOf(model, part).flag})`);
   } else {
     chain.push(`.background(${color}, ${camel(part)}Shape)`);
   }

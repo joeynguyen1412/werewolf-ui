@@ -330,14 +330,19 @@ export function generateTheme(seedIn) {
     t['background-raised']      = light ? make(1, 0, 0)       : nShell(0.242, 0.004); // #ffffff / #1f1f22
     t['background-sunken']      = light ? nShell(0.955, 0)    : nShell(0.118, 0.003); // #f0f0f0 / #050506
     t['background-inverse']     = light ? nInk(0.180, 0)      : nInk(0.959, 0.007);
-    t['background-seat-top']    = light ? nShell(0.968, 0)    : nShell(0.294, 0.004); // selected row/capsule top stop
-    t['background-seat-bottom'] = light ? nShell(0.938, 0)    : nShell(0.253, 0.004); // selected row/capsule bottom stop
+    // A key or moving segment lifts off its background, so in light it is lighter than the page and the rail. The top
+    // stop stays a hair under white: native tells a seat from a white surface by its color.
+    t['background-seat-top']    = light ? nShell(0.997, 0)    : nShell(0.294, 0.004); // #fefefe / #2c2c2e
+    t['background-seat-bottom'] = light ? nShell(0.985, 0)    : nShell(0.253, 0.004); // #fafafa / #222224
+    // A picked row sits in a white panel, where a white seat would vanish: flat gray in light, the seat in dark.
+    t['background-picked-top']    = light ? nShell(0.955, 0)  : t['background-seat-top'];
+    t['background-picked-bottom'] = light ? nShell(0.955, 0)  : t['background-seat-bottom'];
     t['background-well']        = light ? make(0, 0, 0, 0.04) : make(1, 0, 0, 0.06);  // circular icon wells
     // A rail, like background-well: translucent so it reads one step down from whatever it sits on, raised included.
     t['background-track']       = light ? make(0, 0, 0, 0.06) : make(1, 0, 0, 0.08);
     const surface = t['background-surface'], page = t['background-page'];
     const chromeOverRaised = composite(light ? make(1, 0, 0, 0.55) : make(1, 0, 0, 0.06), t['background-raised']);
-    const textSurfaces = light ? [surface, page, t['background-sunken'], t['background-seat-bottom'], chromeOverRaised] : [surface, t['background-raised'], t['background-seat-top'], chromeOverRaised];
+    const textSurfaces = light ? [surface, page, t['background-sunken'], t['background-picked-bottom'], chromeOverRaised] : [surface, t['background-raised'], t['background-seat-top'], chromeOverRaised];
 
     // text / icon
     t['text-primary']   = solveText({ H: inkH, C: grayC > 0 ? grayC : (light ? 0 : 0.007), bgs: textSurfaces, wcagMin: 7, preferL: light ? 0.180 : 0.959, dir });
