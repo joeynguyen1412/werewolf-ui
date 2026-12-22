@@ -11,7 +11,7 @@ function sourceFiles(dir: string): string[] {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
     const p = path.join(dir, e.name)
     if (e.isDirectory()) return sourceFiles(p)
-    return /\.(tsx?|vue|css)$/.test(e.name) ? [p] : []
+    return /\.(tsx?|vue|svelte|css)$/.test(e.name) ? [p] : []
   })
 }
 
@@ -298,6 +298,61 @@ describe.each(vueComponents)("%s", (dir) => {
 
   test("uses spacing, opacity and z-index tokens", () => {
     const candidates = vueCandidates(dir)
+    expect(candidates.filter((c) => NUMERIC_SPACING.test(c) && !safePaddingEdgeMatches(c)), `${rel(dir)}: spacing`).toEqual([])
+    expect(candidates.filter((c) => rawOpacity(c, opacityRoles)), `${rel(dir)}: opacity`).toEqual([])
+    expect(candidates.filter((c) => NUMERIC_Z.test(c) && !LOCAL_Z.has(c)), `${rel(dir)}: z-index`).toEqual([])
+  })
+})
+
+// A Svelte component is a folder too: its classes live in index.ts and in its .svelte files, where the markup writes
+// them as class="..." and as the double-quoted strings inside class={...} expressions, so the files are read like
+// scripts. Comments, inline styles, attribute and data keys, ids made from $props.id() and imports are not classes.
+const svelteRoot = path.join(repoRoot, "registry/werewolf/svelte/ui")
+const svelteComponents = fs.existsSync(svelteRoot)
+  ? fs.readdirSync(svelteRoot, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => path.join(svelteRoot, e.name))
+  : []
+
+export function svelteCandidates(source: string): string[] {
+  return classCandidates(
+    source
+      .replace(/<!--[\s\S]*?-->/g, "")
+      .replace(/^\s*import .*$/gm, "")
+      .replace(/\bstyle="[^"]*"/g, "")
+      .replace(/\bstyle:[\w-]+=\{(?:[^{}]|\{[^{}]*\})*\}/g, "")
+      // A CSS value given to a style directive, and a prop read by its attribute name (rest["aria-labelledby"]).
+      .replace(/"var\([^"]*\)"/g, "")
+      .replace(/\[\s*"[^"]*"\s*\]/g, "")
+      .replace(/"(?:data|aria)-[\w-]+"\??\s*:/g, "")
+      .replace(/\btabindex="[^"]*"/g, "")
+      // The attribute names an Omit<> leaves out of a part's own attributes.
+      .replace(/\bOmit<[^,]+,(?:\s*\|?\s*"[^"]*")+\s*>/g, "")
+      .replace(/\bslot\s*:\s*"[^"]*"/g, "")
+      .replace(/`[^`]*\$\{uid\}[^`]*`/g, "``")
+      .replace(/Symbol\("[^"]*"\)/g, ""),
+  )
+}
+
+function svelteFolderCandidates(dir: string): string[] {
+  const files = fs.readdirSync(dir).map((name) => path.join(dir, name))
+  return [...new Set(files.filter((f) => /\.(ts|svelte)$/.test(f)).flatMap((f) => svelteCandidates(fs.readFileSync(f, "utf8"))))]
+}
+
+test("the Svelte reader finds static classes and the strings in class expressions, not styles or ids", () => {
+  const source = `<script lang="ts">\n  import { x } from "bits-ui"\n  const uid = $props.id()\n  const labelId = \`\${uid}-label\`\n</script>\n\n<!-- a comment -->\n<div data-slot="x" id={labelId} class="flex gap-sm" style="pointer-events:none" style:width={w} class={cn("p-md", open && "opacity-0", className)}></div>`
+  expect(svelteCandidates(source).sort()).toEqual(["gap-sm", "opacity-0", "p-md"])
+})
+
+describe.each(svelteComponents)("%s", (dir) => {
+  test("every class resolves against the Werewolf Tailwind theme", async () => {
+    const candidates = svelteFolderCandidates(dir)
+    expect(candidates.length).toBeGreaterThan(0)
+    const unknown: string[] = []
+    for (const c of candidates) if (!(await generates(c))) unknown.push(c)
+    expect(unknown, `${rel(dir)}: classes with no CSS (typo, removed Tailwind default, or wrong property for the token)`).toEqual([])
+  }, 120_000)
+
+  test("uses spacing, opacity and z-index tokens", () => {
+    const candidates = svelteFolderCandidates(dir)
     expect(candidates.filter((c) => NUMERIC_SPACING.test(c) && !safePaddingEdgeMatches(c)), `${rel(dir)}: spacing`).toEqual([])
     expect(candidates.filter((c) => rawOpacity(c, opacityRoles)), `${rel(dir)}: opacity`).toEqual([])
     expect(candidates.filter((c) => NUMERIC_Z.test(c) && !LOCAL_Z.has(c)), `${rel(dir)}: z-index`).toEqual([])

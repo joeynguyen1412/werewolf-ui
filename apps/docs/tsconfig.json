@@ -29,5 +29,5 @@
     "../../registry/**/*.ts",
     "../../registry/**/*.tsx"
   ],
-  "exclude": ["node_modules", "../../registry/werewolf/vue"]
+  "exclude": ["node_modules", "../../registry/werewolf/vue", "../../registry/werewolf/svelte"]
 }

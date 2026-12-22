@@ -1,0 +1,18 @@
+{
+  "name": "@werewolf-ui/svelte",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Type checks and tests for the Svelte registry components in registry/werewolf/svelte, including parity with the React components.",
+  "scripts": {
+    "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings --threshold warning",
+    "test": "npm run typecheck && vitest run"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
+    "@tabler/icons-svelte-runes": "^3.61.0",
+    "bits-ui": "^2.24.3",
+    "svelte": "^5.63.0",
+    "svelte-check": "^4.8.2"
+  }
+}
