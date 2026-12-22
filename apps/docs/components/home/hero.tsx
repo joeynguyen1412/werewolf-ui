@@ -32,22 +32,10 @@ function Selection({ children }: { children: React.ReactNode }) {
   )
 }
 
-/**
- * The canvas of a design tool (Joey, 2026-11-15): a sunken fill with a soft light from above and a grid of dots, background and border tokens only.
- * Decorative.
- */
 function Backdrop() {
   return (
     <div data-slot="hero-backdrop" aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
       <div data-slot="hero-spotlight" className="absolute inset-0" />
-      <svg data-slot="hero-dots" className="absolute inset-0 size-full">
-        <defs>
-          <pattern id="hero-dots" width="20" height="20" patternUnits="userSpaceOnUse">
-            <circle cx="10" cy="10" r="1" fill="var(--color-border-strong)" />
-          </pattern>
-        </defs>
-        <rect width="100%" height="100%" fill="url(#hero-dots)" />
-      </svg>
     </div>
   )
 }
