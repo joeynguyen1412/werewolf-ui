@@ -9,7 +9,7 @@
 
 <!-- With no text the children wait in an empty hidden span, so the description comes back as soon as they have some. -->
 {#if text.shown}
-  <p {...rest} data-slot="field-description" id={text.field.descriptionId} class={cn(fieldDescriptionClassName, className)} {@attach text.hold}>{@render children?.()}</p>
+  <p data-slot="field-description" {...rest} id={text.field.descriptionId} class={cn(fieldDescriptionClassName, className)} {@attach text.hold}>{@render children?.()}</p>
 {:else}
   <span hidden {@attach text.hold}>{@render children?.()}</span>
 {/if}

@@ -17,13 +17,13 @@
 </script>
 
 {#if country !== undefined && flag}
-  <span {...rest} data-slot="logo" data-kind="flag" data-country={country} data-size={size} {...a11y} class={cn(logoCva({ kind: "flag", size }), className)}>
+  <span data-slot="logo" {...rest} data-kind="flag" data-country={country} data-size={size} {...a11y} class={cn(logoCva({ kind: "flag", size }), className)}>
     <svg viewBox="0 0 640 480" class="size-full" aria-hidden="true" focusable="false">{@html scopeIds(flag, scope)}</svg>
   </span>
 {:else if brand}
   <span
-    {...rest}
     data-slot="logo"
+    {...rest}
     data-kind="brand"
     data-name={name}
     data-size={size}

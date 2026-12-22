@@ -6,4 +6,4 @@
   let { class: className, children, ...rest }: SheetPartProps = $props()
 </script>
 
-<div {...rest} data-slot="sheet-header" class={cn("shrink-0", dialogHeaderClassName, className)}>{@render children?.()}</div>
+<div data-slot="sheet-header" {...rest} class={cn("shrink-0", dialogHeaderClassName, className)}>{@render children?.()}</div>

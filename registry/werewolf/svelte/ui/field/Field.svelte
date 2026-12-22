@@ -49,8 +49,8 @@
 </script>
 
 <div
-  {...rest}
   data-slot="field"
+  {...rest}
   data-orientation={orientation}
   data-disabled={disabled ? "" : undefined}
   data-invalid={isInvalid ? "" : undefined}

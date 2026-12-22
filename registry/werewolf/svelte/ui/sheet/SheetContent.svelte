@@ -4,6 +4,7 @@
   import IconX from "@tabler/icons-svelte-runes/icons/x"
 
   import { cn } from "@/registry/werewolf/lib/utils"
+  import { layerControl, useAgentControl } from "@/registry/werewolf/svelte/lib/agent-control"
   import { omitProps } from "@/registry/werewolf/svelte/lib/props"
   import { dialogCloseClassName, dialogModalKey } from "@/registry/werewolf/svelte/ui/dialog"
   import { sheetContentVariants, sheetDescriptionKey, sheetHandleClassName, sheetHandleRowClassName, sheetOverlayClassName, type SheetContentProps } from "."
@@ -30,6 +31,7 @@
   const modal = getContext<(() => boolean) | undefined>(dialogModalKey) ?? (() => true)
   const isBottom = () => side === "bottom"
   const swipe = useSheetSwipe(isBottom, () => swipeToDismiss, () => size)
+  useAgentControl(() => layerControl(() => swipe.content.value, { kind: "sheet" }))
   // The panel mounts only while open, so the keyboard inset and detent sizing follow the element.
   useKeyboardInset(isBottom, swipe.content)
   const showHandle = $derived(isBottom() && (swipeToDismiss || swipe.canExpand.value))

@@ -186,8 +186,8 @@
 {#snippet text(content: string | Snippet)}{#if typeof content === "function"}{@render content()}{:else}{content}{/if}{/snippet}
 
 <div
-  {...rest}
   data-slot="file-upload"
+  {...rest}
   data-size={size}
   data-dragging={dragging || undefined}
   data-disabled={disabled || undefined}

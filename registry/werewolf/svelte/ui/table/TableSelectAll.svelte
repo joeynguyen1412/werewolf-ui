@@ -5,7 +5,7 @@
   import { Checkbox } from "@/registry/werewolf/svelte/ui/checkbox"
   import { tableSelectionKey, type TableSelectCheckboxProps, type TableSelectionContext } from "."
 
-  let { disabled, class: className }: TableSelectCheckboxProps = $props()
+  let { "aria-label": ariaLabel = "Select all rows", disabled, class: className, ...aria }: TableSelectCheckboxProps = $props()
   const selection = getContext<TableSelectionContext | undefined>(tableSelectionKey)
   if (!selection) throw new Error("TableSelectAll must be inside a TableSelection")
 
@@ -31,4 +31,4 @@
   }
 </script>
 
-<Checkbox {...box} data-slot="table-select-all" aria-label="Select all rows" {checked} disabled={disabled || selection.rows.size === 0} class={className} onCheckedChange={toggle} />
+<Checkbox {...aria} {...box} data-slot="table-select-all" aria-label={ariaLabel} {checked} disabled={disabled || selection.rows.size === 0} class={className} onCheckedChange={toggle} />

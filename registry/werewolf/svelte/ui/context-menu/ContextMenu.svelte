@@ -1,9 +1,9 @@
 <script lang="ts">
   import { onMount, setContext } from "svelte"
-  import { Portal } from "bits-ui"
 
-  import { omitProps } from "@/registry/werewolf/svelte/lib/props"
-  import { DropdownMenu, DropdownMenuTrigger } from "@/registry/werewolf/svelte/ui/dropdown-menu"
+  import { labelledName, type AgentMenuOwner } from "@/registry/werewolf/svelte/lib/agent-control"
+  import { DropdownMenu } from "@/registry/werewolf/svelte/ui/dropdown-menu"
+  import Anchor from "./anchor.svelte"
   import { contextMenuKey, type ContextMenuContext, type ContextMenuProps } from "."
 
   let { modal = true, longPressDelay = 500, onOpenChange, children }: ContextMenuProps = $props()
@@ -35,6 +35,22 @@
     },
   })
 
+  // For an agent the menu stands for ContextMenuTrigger, named by its aria-label, and opens by a right click on it, so
+  // the trigger's own handlers decide as they do for a person.
+  const agentOwner: AgentMenuOwner = {
+    kind: "contextmenu",
+    name: () => (trigger ? labelledName(trigger) : "") || "context menu",
+    trigger: () => trigger ?? null,
+    open: () => {
+      const element = trigger
+      if (!element) return
+      const rect = element.getBoundingClientRect()
+      element.dispatchEvent(
+        new MouseEvent("contextmenu", { bubbles: true, cancelable: true, button: 2, clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2 }),
+      )
+    },
+  }
+
   const anchorStyle = $derived(`position: fixed; left: ${position.x}px; top: ${position.y}px; width: 1px; height: 1px; opacity: 0; pointer-events: none`)
 
   // The primitive gives its trigger type="button"; this one is a span. The point the menu opens from lives in document.body, not beside the trigger, so the trigger can be any element,
@@ -45,12 +61,6 @@
 </script>
 
 <DropdownMenu {open} {modal} onOpenChange={setOpen}>
-  {#if client}
-    <Portal>
-      <DropdownMenuTrigger data-slot="context-menu-anchor" tabindex={-1} aria-hidden="true">
-        {#snippet child({ props })}<span {...omitProps(props, ["type"])} aria-hidden="true" style={anchorStyle}></span>{/snippet}
-      </DropdownMenuTrigger>
-    </Portal>
-  {/if}
+  {#if client}<Anchor owner={agentOwner} style={anchorStyle} />{/if}
   {@render children?.()}
 </DropdownMenu>

@@ -9,7 +9,7 @@
   let { class: className, children, ...rest }: AlertDialogDescriptionProps = $props()
 </script>
 
-<AlertDialogPrimitive.Description {...rest} data-slot="alert-dialog-description" class={cn(dialogDescriptionClassName, className)}>
+<AlertDialogPrimitive.Description data-slot="alert-dialog-description" {...rest} class={cn(dialogDescriptionClassName, className)}>
   {#snippet child({ props })}
     <p {...omitProps(props, ["data-state"])}>{@render children?.()}</p>
   {/snippet}

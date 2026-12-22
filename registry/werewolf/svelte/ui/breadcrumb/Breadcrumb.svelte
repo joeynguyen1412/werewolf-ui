@@ -6,4 +6,4 @@
 </script>
 
 <!-- Named Breadcrumb unless aria-label says otherwise. -->
-<nav aria-label="Breadcrumb" {...rest} data-slot="breadcrumb">{@render children?.()}</nav>
+<nav aria-label="Breadcrumb" data-slot="breadcrumb" {...rest}>{@render children?.()}</nav>

@@ -25,6 +25,7 @@
   class="flex"
 >
   <button
+    data-slot="accordion-trigger"
     {...rest}
     type="button"
     aria-controls={item.open ? item.contentId : undefined}
@@ -34,7 +35,6 @@
     disabled={item.disabled || undefined}
     data-orientation={root.orientation}
     id={item.triggerId}
-    data-slot="accordion-trigger"
     class={cn(accordionTriggerClassName, className)}
     onclick={press}
   >

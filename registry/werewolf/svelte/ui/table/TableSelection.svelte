@@ -39,7 +39,7 @@
   })
 </script>
 
-<div {...rest} data-slot="table-selection" class={cn(tableSelectionClassName, className)}>
+<div data-slot="table-selection" {...rest} class={cn(tableSelectionClassName, className)}>
   {@render children?.()}
   <!-- Persistent, so a count that changes is read out; a region that mounts with its text often is not. -->
   <p role="status" class="sr-only">{current.length > 0 && rows.size > 0 ? tableSelectionCountText(current.length, rows.size) : ""}</p>

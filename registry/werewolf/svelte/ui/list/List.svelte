@@ -31,6 +31,6 @@
   })
 </script>
 
-<ul {...rest} data-slot="list" data-variant={variant} aria-label={label} class={cn(listRootClassName, listVariantClassNames[variant], className)}>
+<ul data-slot="list" {...rest} data-variant={variant} aria-label={label} class={cn(listRootClassName, listVariantClassNames[variant], className)}>
   {@render children?.()}
 </ul>

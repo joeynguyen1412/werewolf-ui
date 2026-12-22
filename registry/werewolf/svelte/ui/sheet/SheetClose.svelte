@@ -9,7 +9,7 @@
 </script>
 
 <!-- A plain button, as in React: type="button", and the open state stays on the panel. -->
-<DialogPrimitive.Close {...rest} data-slot="sheet-close">
+<DialogPrimitive.Close data-slot="sheet-close" {...rest}>
   {#snippet child({ props })}
     {#if own}{@render own({ props })}{:else}<button {...omitProps(props, ["data-state"])} type="button">{@render children?.()}</button>{/if}
   {/snippet}

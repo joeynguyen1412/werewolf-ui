@@ -90,7 +90,7 @@
   {#if flyout}
     <SidebarGroupFlyout {label} {leadingIcon} {disabled} class={className} {...rest}>{@render children?.()}</SidebarGroupFlyout>
   {:else}
-    <div {...rest} data-orientation="vertical" data-slot="sidebar-group" class={className}>
+    <div data-slot="sidebar-group" {...rest} data-orientation="vertical" class={className}>
       <div data-state={dataState} data-disabled={disabled ? "" : undefined} data-orientation="vertical">
         <h3 data-orientation="vertical" data-state={dataState} data-disabled={disabled ? "" : undefined}>
           {#if sidebar.rail}

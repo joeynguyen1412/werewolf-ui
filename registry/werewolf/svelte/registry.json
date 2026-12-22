@@ -7,7 +7,7 @@
       "name": "utils",
       "type": "registry:lib",
       "title": "cn",
-      "description": "Class joining and Tailwind conflict resolution, configured with every class Werewolf generates from its tokens, and the shared class constants of the raised field box (field-surface).",
+      "description": "Class joining and Tailwind conflict resolution, configured with every class Werewolf generates from its tokens, and the shared class constants of the raised field box (field-surface). And agent-control: what components use to register with an AgentBridge, on agent-core, the framework-free part React and Svelte share; without a bridge on the page they register nothing.",
       "dependencies": [
         "cn@0.4.0"
       ],
@@ -18,6 +18,30 @@
         },
         {
           "path": "registry/werewolf/lib/field-surface.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/werewolf/lib/agent-core.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/werewolf/svelte/lib/agent-control.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "agent-bridge",
+      "type": "registry:lib",
+      "title": "Agent bridge",
+      "description": "AgentBridge provider: Input, Textarea, Select, Switch, Checkbox, RadioGroup, Slider, Tabs, Combobox, DatePicker, Toggle, ToggleGroup, Rating, Accordion, Command, NumberInput, Counter, TimePicker, Composer, Tokenizer, Collapsible, Tree, SortableList, DropdownMenu, ContextMenu, Dialog, AlertDialog and Sheet register their name, kind, state and actions, Stepper, every Button, a Table column's sort, a Token's remove, a pressable List row and its swipe actions, Link, Breadcrumb links, a Button given a link, the links of Sidebar, Navbar, BottomNav and Pagination, and any element marked data-agent-control are found in the page, data-agent-risk marks an action's risk (payment, approval and the rest), elements CSS does not draw are left out, and a Toast is listed read-only, so an agent reads the page with snapshot() and acts with invoke() through the components' own change handlers, without screenshots. Read-only unless the app passes allow; password, payment and one-time-code fields never register. No dependency.",
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/lib/agent-bridge.svelte",
           "type": "registry:lib"
         }
       ]
@@ -1153,8 +1177,8 @@
       "registryDependencies": [
         "@werewolf/utils",
         "@werewolf/tokens",
-        "@werewolf/props",
-        "@werewolf/dropdown-menu"
+        "@werewolf/dropdown-menu",
+        "@werewolf/props"
       ],
       "files": [
         {
@@ -1226,6 +1250,11 @@
           "path": "registry/werewolf/svelte/ui/context-menu/ContextMenuTrigger.svelte",
           "type": "registry:ui",
           "target": "components/ui/context-menu/ContextMenuTrigger.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/context-menu/anchor.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/context-menu/anchor.svelte"
         },
         {
           "path": "registry/werewolf/svelte/ui/context-menu/index.ts",
@@ -2676,6 +2705,11 @@
           "path": "registry/werewolf/svelte/ui/select/SelectValue.svelte",
           "type": "registry:ui",
           "target": "components/ui/select/SelectValue.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/select/collect.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/select/collect.svelte"
         },
         {
           "path": "registry/werewolf/svelte/ui/select/index.ts",

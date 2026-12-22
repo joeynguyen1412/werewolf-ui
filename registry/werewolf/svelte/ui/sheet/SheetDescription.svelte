@@ -13,7 +13,7 @@
   $effect(() => register?.())
 </script>
 
-<DialogPrimitive.Description {...rest} data-slot="sheet-description" class={cn(dialogDescriptionClassName, className)}>
+<DialogPrimitive.Description data-slot="sheet-description" {...rest} class={cn(dialogDescriptionClassName, className)}>
   {#snippet child({ props })}
     <p {...omitProps(props, ["data-state"])}>{@render children?.()}</p>
   {/snippet}

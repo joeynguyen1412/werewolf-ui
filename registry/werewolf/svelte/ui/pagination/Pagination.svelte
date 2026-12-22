@@ -15,7 +15,7 @@
         }
 </script>
 
-<nav {...rest} data-slot="pagination" aria-label="Pagination">
+<nav data-slot="pagination" {...rest} aria-label="Pagination">
   {#if page === undefined || pageCount === undefined}
     {@render children?.()}
   {:else}

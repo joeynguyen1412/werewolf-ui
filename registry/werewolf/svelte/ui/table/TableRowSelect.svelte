@@ -5,7 +5,7 @@
   import { tableSelectionKey, type TableRowSelectProps, type TableSelectionContext } from "."
 
   // The row's checkbox. Its row takes the muted accent through :has() on TableRow, so TableRow needs no prop.
-  let { value: rowValue, label, disabled, class: className }: TableRowSelectProps = $props()
+  let { value: rowValue, label, "aria-label": ariaLabel, disabled, class: className, ...aria }: TableRowSelectProps = $props()
   const selection = getContext<TableSelectionContext | undefined>(tableSelectionKey)
   if (!selection) throw new Error("TableRowSelect must be inside a TableSelection")
   // Rows register once they mount, so the server and the first render show no bar.
@@ -14,8 +14,9 @@
 </script>
 
 <Checkbox
+  {...aria}
   data-slot="table-row-select"
-  aria-label={`Select ${label}`}
+  aria-label={ariaLabel ?? `Select ${label}`}
   {checked}
   {disabled}
   class={className}

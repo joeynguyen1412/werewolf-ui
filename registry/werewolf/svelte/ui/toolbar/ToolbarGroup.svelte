@@ -6,4 +6,4 @@
   let { class: className, children, ...rest }: ToolbarPartProps = $props()
 </script>
 
-<div {...rest} role="group" data-slot="toolbar-group" class={cn(toolbarGroupClassName, className)}>{@render children?.()}</div>
+<div data-slot="toolbar-group" {...rest} role="group" class={cn(toolbarGroupClassName, className)}>{@render children?.()}</div>

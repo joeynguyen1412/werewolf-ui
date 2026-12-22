@@ -3,6 +3,7 @@
   import IconMinus from "@tabler/icons-svelte-runes/icons/minus"
 
   import { cn } from "@/registry/werewolf/lib/utils"
+  import { toggleControl, useAgentControl } from "@/registry/werewolf/svelte/lib/agent-control"
   import { useInitial, usePresence } from "@/registry/werewolf/svelte/lib/presence.svelte"
   import { LabelRow } from "@/registry/werewolf/svelte/ui/label"
   import { checkboxClassName, checkboxIndicatorClassName, type CheckboxChecked, type CheckboxProps } from "."
@@ -41,6 +42,8 @@
   const dataState = $derived(current === "indeterminate" ? "indeterminate" : current ? "checked" : "unchecked")
   const initial = useInitial(() => Boolean(current))
   const indicator = usePresence(() => current !== false)
+  let button = $state<HTMLButtonElement | null>(null)
+  useAgentControl(() => toggleControl(() => button, { kind: "checkbox" }))
 
   function toggle(event: MouseEvent & { currentTarget: HTMLButtonElement }) {
     onclick?.(event)
@@ -61,6 +64,7 @@
   <button
     data-slot="checkbox"
     {...rest}
+    bind:this={button}
     type="button"
     role="checkbox"
     aria-checked={current === "indeterminate" ? "mixed" : current}

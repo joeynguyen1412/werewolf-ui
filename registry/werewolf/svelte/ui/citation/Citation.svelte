@@ -41,9 +41,9 @@
     {#snippet child({ props })}
       <button
         {...omitProps(props, ["data-popover-trigger"])}
+        data-slot="citation"
         {...rest}
         type="button"
-        data-slot="citation"
         data-show-domain={showDomain || undefined}
         aria-label={ariaLabel ?? (resolvedDomain ? `${title} (${resolvedDomain})` : title)}
         class={cn(citationTriggerClassName, className)}

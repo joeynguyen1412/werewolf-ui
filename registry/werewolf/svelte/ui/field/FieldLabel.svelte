@@ -9,6 +9,6 @@
   if (!field) throw new Error("FieldLabel must be inside a Field")
 </script>
 
-<Label {...rest} data-slot="field-label" for={field.id} disabled={field.disabled} required={field.required} optional={field.required ? false : optional}>
+<Label data-slot="field-label" {...rest} for={field.id} disabled={field.disabled} required={field.required} optional={field.required ? false : optional}>
   {@render children?.()}
 </Label>

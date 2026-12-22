@@ -2327,24 +2327,27 @@ export function variantTrees(spec: ComponentSpec, prop: string, lang: Lang = "en
   }))
 }
 
-// A Stepper sample flow as code: one step per line, its icon as an element. Vue draws the icons in the #icon slot.
+// A Stepper sample flow as code: one step per line, its icon as an element. Vue draws the icons in the #icon slot;
+// Svelte names a snippet the component's markup declares.
 function stepsDeclaration(name: string, steps: SampleStep[], framework: SetupFramework = "react"): string {
   const step = ({ id, label, description, icon }: SampleStep) => {
     const fields = [`id: ${JSON.stringify(id)}`, `label: ${JSON.stringify(label)}`]
     if (description) fields.push(`description: ${JSON.stringify(description)}`)
     if (icon && framework === "react") fields.push(`icon: <${icon} size={16} />`)
+    if (icon && framework === "svelte") fields.push(`icon: ${snippetName(name, id, "Icon")}`)
     return `  { ${fields.join(", ")} },`
   }
   return [`const ${name} = [`, ...steps.map(step), "]"].join("\n")
 }
 
 // A Checklist sample task set as code: one task per line, its action as a small Button. Vue names each task's action
-// in a map that the #action slot reads.
+// in a map that the #action slot reads; Svelte names a snippet the component's markup declares.
 function tasksDeclaration(name: string, tasks: SampleTask[], framework: SetupFramework = "react"): string {
   const task = ({ id, label, description, action }: SampleTask) => {
     const fields = [`id: ${JSON.stringify(id)}`, `label: ${JSON.stringify(label)}`]
     if (description) fields.push(`description: ${JSON.stringify(description)}`)
     if (action && framework === "react") fields.push(`action: <Button size="sm" variant="secondary">${action}</Button>`)
+    if (action && framework === "svelte") fields.push(`action: ${snippetName(name, id, "Action")}`)
     return `  { ${fields.join(", ")} },`
   }
   return [`const ${name} = [`, ...tasks.map(task), "]"].join("\n")
@@ -2364,7 +2367,35 @@ function taskActionsDeclaration(name: string, tasks: SampleTask[]): string {
   return `const ${taskActionsName(name)}: Record<string, string> = { ${tasks.flatMap((task) => (task.action ? [`${task.id}: ${JSON.stringify(task.action)}`] : [])).join(", ")} }`
 }
 
-export type SetupFramework = "react" | "vue"
+export type SetupFramework = "react" | "vue" | "svelte"
+
+// For Svelte: the snippet that draws one step's icon or one task's action, named for its set and its id.
+const snippetName = (set: string, id: string, kind: "Icon" | "Action") =>
+  `${set}${id.replace(/(?:^|[^a-zA-Z0-9]+)([a-zA-Z0-9])/g, (_, char: string) => char.toUpperCase())}${kind}`
+
+/**
+ * For Svelte: the snippets the declarations name, written at the top of the component's markup so its script can read
+ * them: a step's icon, a task's action.
+ */
+export function exampleSnippets(roots: Set<string>): { snippets: string[]; parts: string[] } {
+  const snippets: string[] = []
+  const parts = new Set<string>()
+  for (const name of Object.keys(sampleSteps).filter((set) => roots.has(set))) {
+    for (const step of sampleSteps[name]) {
+      if (!step.icon) continue
+      parts.add(step.icon)
+      snippets.push(`{#snippet ${snippetName(name, step.id, "Icon")}()}<${step.icon} size={16} />{/snippet}`)
+    }
+  }
+  for (const name of Object.keys(sampleTasks).filter((set) => roots.has(set))) {
+    for (const task of sampleTasks[name]) {
+      if (!task.action) continue
+      parts.add("Button")
+      snippets.push(`{#snippet ${snippetName(name, task.id, "Action")}()}<Button size="sm" variant="secondary">${task.action}</Button>{/snippet}`)
+    }
+  }
+  return { snippets, parts: [...parts] }
+}
 
 /**
  * The declarations of the data, state and handlers a tree names, in the order the code shows them. React and Vue share
@@ -2373,19 +2404,23 @@ export type SetupFramework = "react" | "vue"
  */
 export function exampleSetup(roots: Set<string>, lang: Lang, framework: SetupFramework = "react"): string[] {
   const vue = framework === "vue"
+  const svelte = framework === "svelte"
   const stepSets = Object.keys(sampleSteps).filter((name) => roots.has(name))
   const taskSets = Object.keys(sampleTasks).filter((name) => roots.has(name))
   const taskValues = Object.keys(sampleTaskValues).filter((name) => roots.has(name))
   return [
-    ...(roots.has("destination") ? (vue ? [
+    ...(roots.has("destination") ? (svelte ? [
+      'let destination = $state("#home")',
+      'const selectDestination = (event: MouseEvent) => { event.preventDefault(); destination = (event.currentTarget as HTMLElement).getAttribute("href") ?? "#home" }',
+    ] : vue ? [
       'const destination = ref("#home")',
       'const selectDestination = (event: MouseEvent) => { event.preventDefault(); destination.value = (event.currentTarget as HTMLElement).getAttribute("href") ?? "#home" }',
     ] : [
       'const [destination, setDestination] = useState("#home")',
       'const selectDestination = (event: MouseEvent<HTMLAnchorElement>) => { event.preventDefault(); setDestination(event.currentTarget.getAttribute("href") ?? "#home") }',
     ]) : []),
-    ...(roots.has("menuPinned") ? [vue ? 'const menuPinned = ref(false)' : 'const [menuPinned, setMenuPinned] = useState(false)'] : []),
-    ...(roots.has("menuSort") ? [vue ? 'const menuSort = ref("name")' : 'const [menuSort, setMenuSort] = useState("name")'] : []),
+    ...(roots.has("menuPinned") ? [svelte ? "let menuPinned = $state(false)" : vue ? 'const menuPinned = ref(false)' : 'const [menuPinned, setMenuPinned] = useState(false)'] : []),
+    ...(roots.has("menuSort") ? [svelte ? 'let menuSort = $state("name")' : vue ? 'const menuSort = ref("name")' : 'const [menuSort, setMenuSort] = useState("name")'] : []),
     ...(roots.has("user") ? [`const user = { name: ${JSON.stringify(sampleUser.name)} }`] : []),
     ...(roots.has("photo") ? [`const photo = ${JSON.stringify(samplePhoto, null, 2).replace(/"(\w+)":/g, "$1:")}`] : []),
     ...(roots.has("places") ? [`const places = ${JSON.stringify(samplePlaces, null, 2).replace(/"(\w+)":/g, "$1:")}`] : []),
@@ -2398,8 +2433,11 @@ export function exampleSetup(roots: Set<string>, lang: Lang, framework: SetupFra
       "  indicator: (current: number) => `Hiện ảnh ${current}`,",
       "}",
     ] : []),
-    ...(roots.has("open") ? [vue ? "const open = ref(true)" : `const [open, setOpen] = useState(true)`] : []),
-    ...(roots.has("commandOpen") || roots.has("openCommand") ? (vue ? [
+    ...(roots.has("open") ? [svelte ? "let open = $state(true)" : vue ? "const open = ref(true)" : `const [open, setOpen] = useState(true)`] : []),
+    ...(roots.has("commandOpen") || roots.has("openCommand") ? (svelte ? [
+      "let commandOpen = $state(false)",
+      "const openCommand = () => { commandOpen = true }",
+    ] : vue ? [
       "const commandOpen = ref(false)",
       "const openCommand = () => { commandOpen.value = true }",
     ] : [
@@ -2433,7 +2471,9 @@ export function exampleSetup(roots: Set<string>, lang: Lang, framework: SetupFra
     ...(roots.has("sampleReply") ? [`const sampleReply = { author: "Linh Tran", text: ${JSON.stringify(codeNote(lang, "Can you send the brief before the call?", "Bạn gửi bản brief trước buổi gọi được không?"))} }`] : []),
     ...(roots.has("sendTyping") ? [`const sendTyping = (typing: boolean) => { /* ${codeNote(lang, "Tell the others in the conversation, such as over a websocket.", "Báo cho những người khác trong cuộc trò chuyện, như qua websocket.")} */ }`] : []),
     ...(roots.has("typingPeople")
-      ? vue
+      ? svelte
+        ? ['const typingPeople = [', '  { name: "Linh", avatar: { alt: "", name: "Linh Tran", color: "blue" as const } },', '  { name: "An", avatar: { alt: "", name: "An Pham", color: "green" as const } },', "]"]
+        : vue
         ? ['const typingPeople = [{ name: "Linh" }, { name: "An" }]', 'const typingAvatars: Record<string, { initials: string; color: "blue" | "green" }> = { Linh: { initials: "LT", color: "blue" }, An: { initials: "AP", color: "green" } }']
         : ['const typingPeople = [', '  { name: "Linh", avatar: <Avatar alt="" color="blue">LT</Avatar> },', '  { name: "An", avatar: <Avatar alt="" color="green">AP</Avatar> },', "]"]
       : []),

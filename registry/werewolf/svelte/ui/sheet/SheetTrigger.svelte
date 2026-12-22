@@ -7,4 +7,4 @@
   let { child, children, ...rest }: SheetTriggerProps = $props()
 </script>
 
-<DialogPrimitive.Trigger {...rest} data-slot="sheet-trigger" {child} {children} />
+<DialogPrimitive.Trigger data-slot="sheet-trigger" {...rest} {child} {children} />

@@ -6,4 +6,4 @@
   let { iconOnly = false, type = "button", class: className, children, ...rest }: InputGroupButtonProps = $props()
 </script>
 
-<button {...rest} data-slot="input-group-button" data-icon-only={iconOnly || undefined} {type} class={cn(inputGroupButtonClassName, iconOnly && "px-0", className)}>{@render children?.()}</button>
+<button data-slot="input-group-button" {...rest} data-icon-only={iconOnly || undefined} {type} class={cn(inputGroupButtonClassName, iconOnly && "px-0", className)}>{@render children?.()}</button>

@@ -6,4 +6,4 @@
   let { class: className, children, ...rest }: BreadcrumbPartProps = $props()
 </script>
 
-<span {...rest} data-slot="breadcrumb-page" aria-current="page" class={cn(breadcrumbPageClassName, className)}>{@render children?.()}</span>
+<span data-slot="breadcrumb-page" {...rest} aria-current="page" class={cn(breadcrumbPageClassName, className)}>{@render children?.()}</span>

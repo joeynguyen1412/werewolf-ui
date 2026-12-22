@@ -6,8 +6,8 @@
 </script>
 
 <div
-  {...rest}
   data-slot="card"
+  {...rest}
   data-variant={variant}
   data-size={size}
   data-dense={size === "sm" ? "" : undefined}

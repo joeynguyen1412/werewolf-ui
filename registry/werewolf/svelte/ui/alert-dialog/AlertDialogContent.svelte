@@ -2,6 +2,7 @@
   import { AlertDialog as AlertDialogPrimitive } from "bits-ui"
 
   import { cn } from "@/registry/werewolf/lib/utils"
+  import { layerControl, useAgentControl } from "@/registry/werewolf/svelte/lib/agent-control"
   import { dialogOverlayClassName } from "@/registry/werewolf/svelte/ui/dialog"
   import { alertDialogContentClassName, alertDialogSizeClassNames, type AlertDialogContentProps } from "."
 
@@ -9,6 +10,7 @@
   // close: Cancel or Escape are the way out.
   let { size = "md", class: className, children, ...rest }: AlertDialogContentProps = $props()
   let panel = $state<HTMLElement | null>(null)
+  useAgentControl(() => layerControl(() => panel, { kind: "alertdialog" }))
 
   // Focus goes to Cancel when it opens, so a stray Enter loses nothing.
   function onOpenAutoFocus(event: Event) {
@@ -22,9 +24,9 @@
 <AlertDialogPrimitive.Portal>
   <AlertDialogPrimitive.Overlay data-slot="alert-dialog-overlay" class={dialogOverlayClassName} />
   <AlertDialogPrimitive.Content
+    data-slot="alert-dialog-content"
     {...rest}
     bind:ref={panel}
-    data-slot="alert-dialog-content"
     data-size={size}
     class={cn(alertDialogContentClassName, alertDialogSizeClassNames[size], className)}
     {onOpenAutoFocus}

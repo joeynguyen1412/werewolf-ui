@@ -130,7 +130,8 @@
     "ContextMenuSub",
     "ContextMenuSubContent",
     "ContextMenuSubTrigger",
-    "ContextMenuTrigger"
+    "ContextMenuTrigger",
+    "anchor"
   ],
   "conversation-list": [
     "ConversationList",
@@ -307,7 +308,8 @@
     "SelectLabel",
     "SelectSeparator",
     "SelectTrigger",
-    "SelectValue"
+    "SelectValue",
+    "collect"
   ],
   "separator": [
     "Separator"

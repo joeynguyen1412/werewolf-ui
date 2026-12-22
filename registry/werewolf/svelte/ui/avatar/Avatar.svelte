@@ -43,8 +43,8 @@
 <!-- The name sits on the root, so it is the same for the photo and the initials, and the initials are never read out
      letter by letter. alt="" hides the avatar instead. -->
 <span
-  {...rest}
   data-slot="avatar"
+  {...rest}
   data-variant={variant}
   data-color={hue}
   data-shape={shape}

@@ -19,8 +19,8 @@
 </script>
 
 <div
-  {...rest}
   data-slot="group-avatar"
+  {...rest}
   data-size={size}
   data-count={tiles}
   role={alt ? "img" : undefined}

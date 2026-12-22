@@ -8,7 +8,7 @@
   let { class: className, children, ...rest }: DialogDescriptionProps = $props()
 </script>
 
-<DialogPrimitive.Description {...rest} data-slot="dialog-description" class={cn(dialogDescriptionClassName, className)}>
+<DialogPrimitive.Description data-slot="dialog-description" {...rest} class={cn(dialogDescriptionClassName, className)}>
   {#snippet child({ props })}
     <p {...omitProps(props, ["data-state"])}>{@render children?.()}</p>
   {/snippet}

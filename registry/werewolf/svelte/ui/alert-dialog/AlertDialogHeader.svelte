@@ -6,4 +6,4 @@
   let { class: className, children, ...rest }: AlertDialogPartProps = $props()
 </script>
 
-<div {...rest} data-slot="alert-dialog-header" class={cn(dialogHeaderClassName, className)}>{@render children?.()}</div>
+<div data-slot="alert-dialog-header" {...rest} class={cn(dialogHeaderClassName, className)}>{@render children?.()}</div>

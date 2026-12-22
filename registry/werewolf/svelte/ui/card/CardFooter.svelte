@@ -5,4 +5,4 @@
   let { class: className, children, ...rest }: CardPartProps = $props()
 </script>
 
-<div {...rest} data-slot="card-footer" class={cn(cardFooterClassName, className)}>{@render children?.()}</div>
+<div data-slot="card-footer" {...rest} class={cn(cardFooterClassName, className)}>{@render children?.()}</div>

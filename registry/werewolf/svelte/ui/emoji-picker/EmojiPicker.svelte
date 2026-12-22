@@ -173,7 +173,7 @@
   }
 </script>
 
-<div bind:this={root} {...rest} data-slot="emoji-picker" role="group" aria-label={words.picker} class={cn(emojiPickerRootClassName, className)}>
+<div bind:this={root} data-slot="emoji-picker" {...rest} role="group" aria-label={words.picker} class={cn(emojiPickerRootClassName, className)}>
   <Input size="sm" type="search" aria-label={words.search} placeholder={words.searchPlaceholder} value={query} onValueChange={onQuery} onkeydown={onSearchKeydown}>
     {#snippet leadingIcon()}<IconSearch size={16} aria-hidden="true" />{/snippet}
   </Input>

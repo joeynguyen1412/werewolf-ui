@@ -7,8 +7,8 @@
 </script>
 
 <section
-  {...rest}
   data-slot="empty-state"
+  {...rest}
   aria-label={ariaLabel}
   aria-labelledby={ariaLabelledBy ?? (ariaLabel ? undefined : titleId)}
   class={cn("flex flex-col items-center gap-lg p-2xl text-center font-sans", className)}

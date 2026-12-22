@@ -16,6 +16,7 @@
      It is always there, empty until pending, so screen readers are already listening when the label arrives. -->
 <span data-slot="tabs-pending-status" role="status" aria-live="polite" class={tabsPendingStatusClassName}>{pending ? pendingLabel : null}</span>
 <div
+  data-slot="tabs-content"
   {...rest}
   data-state={selected ? "active" : "inactive"}
   data-orientation={tabs.orientation}
@@ -24,7 +25,6 @@
   hidden={selected || forceMount ? (selected ? undefined : true) : true}
   id={tabsContentId(tabs.baseId, value)}
   tabindex={0}
-  data-slot="tabs-content"
   data-initial={initial.current || undefined}
   data-pending={pending || undefined}
   aria-busy={pending || undefined}

@@ -15,6 +15,6 @@
 </script>
 
 <!-- Screen readers hear altText in its place when the toast arrives. -->
-<Button {...rest} data-slot="toast-action" variant="secondary" size="sm" class={className} data-toast-announce-exclude="" data-toast-announce-alt={altText} onclick={press}>
+<Button data-slot="toast-action" {...rest} variant="secondary" size="sm" class={className} data-toast-announce-exclude="" data-toast-announce-alt={altText} onclick={press}>
   {@render children?.()}
 </Button>

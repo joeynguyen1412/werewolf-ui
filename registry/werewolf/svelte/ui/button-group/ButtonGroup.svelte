@@ -19,9 +19,9 @@
 </script>
 
 <div
+  data-slot="button-group"
   {...rest}
   role="group"
-  data-slot="button-group"
   data-orientation={orientation}
   data-attached={attached || undefined}
   data-size={size}

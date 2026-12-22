@@ -35,6 +35,7 @@
 
 {#snippet radio(extraClass?: RadioGroupItemProps["class"])}
   <button
+    data-slot="radio-group-item"
     {...rest}
     type="button"
     role="radio"
@@ -43,7 +44,6 @@
     data-disabled={disabled ? "" : undefined}
     disabled={disabled || undefined}
     {value}
-    data-slot="radio-group-item"
     {id}
     aria-describedby={describedBy}
     tabindex={tabStop ? 0 : -1}

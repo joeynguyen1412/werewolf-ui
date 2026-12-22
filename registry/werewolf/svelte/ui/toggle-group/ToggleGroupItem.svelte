@@ -21,6 +21,7 @@
 </script>
 
 <button
+  data-slot="toggle-group-item"
   {...rest}
   type="button"
   data-state={on ? "on" : "off"}
@@ -29,7 +30,6 @@
   role={group.single ? "radio" : undefined}
   aria-checked={group.single ? on : undefined}
   aria-pressed={group.single ? undefined : on}
-  data-slot="toggle-group-item"
   data-variant={itemVariant}
   data-size={itemSize}
   data-icon-only={iconOnly || undefined}

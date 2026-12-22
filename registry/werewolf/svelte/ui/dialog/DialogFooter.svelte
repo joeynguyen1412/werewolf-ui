@@ -10,7 +10,7 @@
   let { showCloseButton = false, closeLabel = "Close", class: className, children, ...rest }: DialogFooterProps = $props()
 </script>
 
-<div {...rest} data-slot="dialog-footer" class={cn(dialogFooterClassName, className)}>
+<div data-slot="dialog-footer" {...rest} class={cn(dialogFooterClassName, className)}>
   {@render children?.()}
   {#if showCloseButton}
     <DialogPrimitive.Close>

@@ -28,6 +28,6 @@
   })
 </script>
 
-<div {...rest} data-slot="collapsible" data-state={isOpen ? "open" : "closed"} data-disabled={disabled ? "" : undefined} class={cn(collapsibleClassName, className)}>
+<div data-slot="collapsible" {...rest} data-state={isOpen ? "open" : "closed"} data-disabled={disabled ? "" : undefined} class={cn(collapsibleClassName, className)}>
   {@render children?.()}
 </div>

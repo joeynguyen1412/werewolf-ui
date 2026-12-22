@@ -3,6 +3,7 @@
   import IconPlus from "@tabler/icons-svelte-runes/icons/plus"
 
   import { cn } from "@/registry/werewolf/lib/utils"
+  import { numberControl, useAgentControl } from "@/registry/werewolf/svelte/lib/agent-control"
   import { counterStepButtonClassName, counterValueClassName, counterVariants, formatCount, parseCount, roundedToStep, type CounterProps } from "."
 
   let {
@@ -74,6 +75,24 @@
     const parsed = draft == null ? current : parseCount(draft)
     apply((parsed == null || Number.isNaN(parsed) ? current : parsed) + direction * step)
   }
+
+  useAgentControl(() =>
+    numberControl({
+      kind: "counter",
+      element: () => input,
+      input: () => input,
+      value: current,
+      min,
+      max,
+      step,
+      readOnly,
+      set: (next) => {
+        if (next !== null) apply(next)
+      },
+      stepBy,
+      clearable: false,
+    }),
+  )
 
   function onKeydown(event: KeyboardEvent & { currentTarget: EventTarget & HTMLInputElement }) {
     if (disabled || readOnly) return

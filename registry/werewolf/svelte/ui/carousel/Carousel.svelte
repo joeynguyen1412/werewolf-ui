@@ -159,8 +159,8 @@
 <!-- svelte-ignore a11y_no_redundant_roles -->
 <section
   bind:this={root}
-  {...rest}
   data-slot="carousel"
+  {...rest}
   role="region"
   aria-roledescription="carousel"
   aria-label={label}

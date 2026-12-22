@@ -138,7 +138,7 @@
   {/if}
 {/snippet}
 
-<figure {...rest} data-slot="code-block" data-variant={variant} data-size={size} data-wrap={wrapped} class={cn(codeBlockVariants({ variant, size }), "m-0", className)}>
+<figure data-slot="code-block" {...rest} data-variant={variant} data-size={size} data-wrap={wrapped} class={cn(codeBlockVariants({ variant, size }), "m-0", className)}>
   {#if hasHeader}
     <figcaption data-slot="code-block-header" class={codeBlockHeaderVariants({ size })}>
       <span id={captionId} class="flex min-w-0 items-baseline gap-sm">

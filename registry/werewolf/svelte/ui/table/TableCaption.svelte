@@ -5,4 +5,4 @@
   let { class: className, children, ...rest }: TablePartProps = $props()
 </script>
 
-<caption {...rest} data-slot="table-caption" class={cn(tableCaptionClassName, className)}>{@render children?.()}</caption>
+<caption data-slot="table-caption" {...rest} class={cn(tableCaptionClassName, className)}>{@render children?.()}</caption>

@@ -41,6 +41,6 @@
   })
 </script>
 
-<div {...rest} {dir} data-orientation={orientation} data-slot="tabs" class={cn(tabsRootClassName, className)}>
+<div data-slot="tabs" {...rest} {dir} data-orientation={orientation} class={cn(tabsRootClassName, className)}>
   {@render children?.()}
 </div>

@@ -9,6 +9,7 @@ import {
   fieldHoverClassName,
   fieldSurfaceClassName,
 } from "@/registry/werewolf/lib/field-surface"
+import type { selectParts } from "@/registry/werewolf/svelte/lib/agent-control"
 
 export { default as Select } from "./Select.svelte"
 export { default as SelectTrigger } from "./SelectTrigger.svelte"
@@ -21,14 +22,33 @@ export { default as SelectItem } from "./SelectItem.svelte"
 
 // Token bindings mirror components/select.spec.json. The trigger shares Input's fill, border and sizes.
 /**
- * What a Select's trigger, value and items register with, so the AgentBridge lists every option even while the list
- * is closed. Provided only while an AgentBridge is mounted.
+ * What the parts read from Select: the value, whether the list is open, and the label each option last showed, for
+ * SelectValue.
  */
-/** What the parts read from Select: the value, and the label each option last showed, for SelectValue. */
-export type SelectContext = { readonly value: string | undefined; readonly dir: "ltr" | "rtl" | undefined; labels: Map<string, string> }
+export type SelectContext = {
+  readonly value: string | undefined
+  readonly open: boolean
+  readonly dir: "ltr" | "rtl" | undefined
+  labels: Map<string, string>
+}
 
 /** Context key for SelectContext. */
 export const selectKey = Symbol("werewolf-select")
+
+/**
+ * What a Select's trigger, value and items register with, so the AgentBridge lists every option even while the list
+ * is closed. Set only while an AgentBridge is mounted.
+ */
+export type SelectAgent = { parts: ReturnType<typeof selectParts>; trigger: () => HTMLElement | null }
+
+/** Context key for SelectAgent. */
+export const selectAgentKey = Symbol("werewolf-select-agent")
+
+/**
+ * Set around the copy of the options SelectContent draws off the page while the list is closed: the parts draw plain
+ * markup there, so the items can show their words and register without the primitive's open list.
+ */
+export const selectCollectKey = Symbol("werewolf-select-collect")
 
 export const selectTriggerVariants = cva(
   [

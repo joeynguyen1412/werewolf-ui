@@ -60,9 +60,9 @@
 
 {#if variant === "bar"}
   <div
+    data-slot="progress"
     {...rest}
     role="progressbar"
-    data-slot="progress"
     data-variant="bar"
     data-size={size}
     data-state={current.state}
@@ -88,9 +88,9 @@
   </div>
 {:else}
   <div
+    data-slot="progress"
     {...rest}
     role="progressbar"
-    data-slot="progress"
     data-variant={semicircle ? "semicircle" : "circle"}
     data-size={size}
     data-state={current.state}

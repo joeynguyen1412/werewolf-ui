@@ -2,6 +2,7 @@
   import { setContext } from "svelte"
 
   import { cn } from "@/registry/werewolf/lib/utils"
+  import { choiceControl, useAgentControl } from "@/registry/werewolf/svelte/lib/agent-control"
   import { rovingKeydown } from "@/registry/werewolf/svelte/lib/roving-focus"
   import { radioGroupKey, radioGroupVariants, type RadioGroupContext, type RadioGroupProps } from "."
 
@@ -54,6 +55,16 @@
     select,
   })
 
+  let group = $state<HTMLDivElement | null>(null)
+  useAgentControl(() =>
+    choiceControl(() => group, {
+      kind: "radiogroup",
+      option: '[role="radio"]',
+      selected: (element) => element.getAttribute("aria-checked") === "true",
+      valueOf: (element) => (element as HTMLButtonElement).value,
+    }),
+  )
+
   // The arrow keys move between the options and pick the one they land on, as native radios do.
   function keydown(event: KeyboardEvent & { currentTarget: EventTarget & HTMLDivElement }) {
     onkeydown?.(event)
@@ -63,13 +74,14 @@
 </script>
 
 <div
+  data-slot="radio-group"
   {...rest}
+  bind:this={group}
   role="radiogroup"
   aria-required={required}
   aria-orientation={orientation}
   {dir}
   data-roving-group=""
-  data-slot="radio-group"
   data-variant={variant}
   data-orientation={orientation}
   data-disabled={disabled ? "" : undefined}

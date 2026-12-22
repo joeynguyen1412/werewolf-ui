@@ -5,4 +5,4 @@
   let { class: className, children, ...rest }: PaginationPartProps = $props()
 </script>
 
-<ul {...rest} data-slot="pagination-content" class={cn(paginationContentClassName, className)}>{@render children?.()}</ul>
+<ul data-slot="pagination-content" {...rest} class={cn(paginationContentClassName, className)}>{@render children?.()}</ul>

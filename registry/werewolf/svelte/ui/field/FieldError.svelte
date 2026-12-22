@@ -14,7 +14,7 @@
 
 <!-- Renders only with text. With text it sets aria-invalid on the control and joins its description. -->
 <Reveal open={text.shown} {arrives} class={fieldErrorRevealClassName}>
-  <p {...rest} data-slot="field-error" id={text.field.errorId} class={cn(fieldErrorClassName, className)}>
+  <p data-slot="field-error" {...rest} id={text.field.errorId} class={cn(fieldErrorClassName, className)}>
     <span data-slot="field-error-icon" aria-hidden="true" class={fieldErrorIconClassName}><IconAlertCircle size={12} /></span>
     <span {@attach text.shown ? text.hold : undefined}>{@render children?.()}</span>
   </p>

@@ -29,8 +29,8 @@
 </script>
 
 <section
-  {...rest}
   data-slot="alert"
+  {...rest}
   data-variant={variant}
   aria-label={ariaLabel}
   aria-labelledby={ariaLabelledBy ?? (ariaLabel ? undefined : titleId)}

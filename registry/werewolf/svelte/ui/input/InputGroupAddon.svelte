@@ -5,4 +5,4 @@
   let { class: className, children, ...rest }: InputGroupAddonProps = $props()
 </script>
 
-<span {...rest} data-slot="input-group-addon" class={cn(inputGroupAddonClassName, className)}>{@render children?.()}</span>
+<span data-slot="input-group-addon" {...rest} class={cn(inputGroupAddonClassName, className)}>{@render children?.()}</span>

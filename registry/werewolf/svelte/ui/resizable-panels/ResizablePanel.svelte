@@ -16,6 +16,6 @@
 </script>
 
 <!-- Panels grow by their share of the space the handles leave. -->
-<div {...rest} {id} data-slot="resizable-panel" class={cn(resizablePanelClassName, className)} style:flex-grow={size} style:flex-shrink="1" style:flex-basis="0">
+<div data-slot="resizable-panel" {...rest} {id} class={cn(resizablePanelClassName, className)} style:flex-grow={size} style:flex-shrink="1" style:flex-basis="0">
   {@render children?.()}
 </div>

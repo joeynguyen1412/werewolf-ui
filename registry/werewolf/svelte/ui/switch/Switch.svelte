@@ -1,5 +1,6 @@
 <script lang="ts">
   import { cn } from "@/registry/werewolf/lib/utils"
+  import { toggleControl, useAgentControl } from "@/registry/werewolf/svelte/lib/agent-control"
   import { LabelRow } from "@/registry/werewolf/svelte/ui/label"
   import { switchThumbVariants, switchVariants, type SwitchProps } from "."
 
@@ -33,6 +34,8 @@
   const id = $derived(idProp ?? (labelled ? uid : undefined))
   const describedBy = $derived([ariaDescribedBy, described ? descriptionId : undefined].filter(Boolean).join(" ") || undefined)
   const dataState = $derived(on ? "checked" : "unchecked")
+  let button = $state<HTMLButtonElement | null>(null)
+  useAgentControl(() => toggleControl(() => button, { kind: "switch" }))
 
   function toggle(event: MouseEvent & { currentTarget: HTMLButtonElement }) {
     onclick?.(event)
@@ -45,7 +48,9 @@
 
 {#snippet track(extraClass?: SwitchProps["class"])}
   <button
+    data-slot="switch"
     {...rest}
+    bind:this={button}
     type="button"
     role="switch"
     aria-checked={on}
@@ -54,7 +59,6 @@
     data-disabled={disabled ? "" : undefined}
     {disabled}
     {value}
-    data-slot="switch"
     data-size={size}
     {id}
     aria-describedby={describedBy}

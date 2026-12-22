@@ -49,6 +49,18 @@ const expose = import.meta.env.DEV
   </AgentBridge>
 </template>`
 
+const SVELTE_BRIDGE_SETUP = `<script lang="ts">
+  import { dev } from "$app/environment"
+  import AgentBridge, { type AgentRequest } from "$lib/agent-bridge.svelte"
+
+  let { children } = $props()
+  const allow = (request: AgentRequest) => request.risk === undefined
+</script>
+
+<AgentBridge {allow} expose={dev}>
+  {@render children()}
+</AgentBridge>`
+
 const names = (list: readonly string[], and: string) => `${list.slice(0, -1).join(", ")} ${and} ${list[list.length - 1]}`
 
 const AGENT_FILE_ROWS = [
@@ -109,6 +121,7 @@ const en = {
     expose: "`expose` publishes the bridge on `window.__werewolfAgentBridge`, where `operate_page` and any script on the page find it. With `expose={process.env.NODE_ENV !== \"production\"}`, as above, `operate_page` works only against the development server. Inside the app, `useAgentBridge()` gives an in-app assistant the same snapshot and actions, and `currentAgentRequest()` tells an agent's change from a person's inside a change handler.",
 
     vue: "In a Vue or Nuxt app the same command installs the Vue `AgentBridge`, with the same props, snapshot and actions. Wrap the app once, in `App.vue` or a Nuxt layout. `@request` takes the place of `onRequest`, and `useAgentBridge()` and `currentAgentRequest()` work as in React:",
+    svelte: "In a Svelte or SvelteKit app it installs the Svelte `AgentBridge`, with the same props, snapshot and actions. Wrap the app once, in `+layout.svelte` or your root component. `useAgentBridge()` and `currentAgentRequest()` come from the same file and work as in React:",
   },
   markdown: {
     title: "Docs as Markdown",
@@ -167,6 +180,7 @@ const vi: typeof en = {
     safety: "Không có `allow` thì mọi hành động trả về `read-only`. Button submit hoặc reset form hay dùng variant destructive, mục menu destructive và swipe action tone danger đến `allow` kèm `risk`. Những chỗ còn lại bạn tự đánh dấu bằng `data-agent-risk` (`submit`, `reset`, `destructive`, `payment` hoặc `approval`; giá trị khác được đọc là `destructive`), ví dụ `data-agent-risk=\"payment\"` trên nút Thanh toán. Một `allow` duyệt mọi thứ cũng cho agent bấm nút submit và nút xoá, nên hãy kiểm tra `request.risk` ở đó. Trường mật khẩu, thanh toán, mã OTP và mọi thứ nằm trong `data-agent-sensitive` không bao giờ được liệt kê.",
     expose: "`expose` công khai bridge ở `window.__werewolfAgentBridge`, nơi `operate_page` và mọi script trên trang tìm thấy nó. Với `expose={process.env.NODE_ENV !== \"production\"}` như trên, `operate_page` chỉ chạy với dev server. Trong app, `useAgentBridge()` cho trợ lý trong app cùng snapshot và hành động đó, còn `currentAgentRequest()` giúp phân biệt thay đổi của agent với thay đổi của người dùng trong change handler.",
     vue: "Trong app Vue hoặc Nuxt, cùng lệnh đó cài `AgentBridge` cho Vue, với cùng props, snapshot và hành động. Bọc app một lần, trong `App.vue` hoặc một layout của Nuxt. `@request` thay cho `onRequest`, còn `useAgentBridge()` và `currentAgentRequest()` dùng như trong React:",
+    svelte: "Trong app Svelte hoặc SvelteKit, lệnh đó cài `AgentBridge` cho Svelte, với cùng props, snapshot và hành động. Bọc app một lần, trong `+layout.svelte` hoặc component gốc. `useAgentBridge()` và `currentAgentRequest()` lấy từ cùng file đó và dùng như trong React:",
   },
   markdown: {
     title: "Tài liệu dạng Markdown",
@@ -217,6 +231,8 @@ export function agentsDoc(lang: Lang): Doc {
         { type: "p", text: c.bridge.expose },
         { type: "p", text: c.bridge.vue },
         { type: "code", lang: "vue", code: VUE_BRIDGE_SETUP },
+        { type: "p", text: c.bridge.svelte },
+        { type: "code", lang: "svelte", code: SVELTE_BRIDGE_SETUP },
       ] },
       { id: "discovery", title: c.discovery.title, blocks: [{ type: "p", text: c.discovery.text }] },
       { id: "markdown", title: c.markdown.title, blocks: [{ type: "p", text: c.markdown.text }] },

@@ -5,4 +5,4 @@
   let { class: className, children, ...rest }: TablePartProps = $props()
 </script>
 
-<div {...rest} data-slot="table-actions" class={cn(tableActionsClassName, className)}>{@render children?.()}</div>
+<div data-slot="table-actions" {...rest} class={cn(tableActionsClassName, className)}>{@render children?.()}</div>

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { cn } from "@/registry/werewolf/lib/utils"
+  import { fieldControl, useAgentControl } from "@/registry/werewolf/svelte/lib/agent-control"
   import {
     ANNOUNCE_DELAY_MS,
     announceFrom,
@@ -33,6 +34,7 @@
     oninput,
     ...rest
   }: TextareaProps = $props()
+  useAgentControl(() => fieldControl(() => ref, { kind: "textarea" }))
 
   const uid = $props.id()
   const countId = `${uid}-count`

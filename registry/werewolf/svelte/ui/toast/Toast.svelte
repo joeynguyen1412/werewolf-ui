@@ -3,6 +3,7 @@
   import { Portal } from "bits-ui"
 
   import { cn } from "@/registry/werewolf/lib/utils"
+  import { useAgentControl } from "@/registry/werewolf/svelte/lib/agent-control"
   import ToastClose from "./ToastClose.svelte"
   import ToastDescription from "./ToastDescription.svelte"
   import ToastTitle from "./ToastTitle.svelte"
@@ -58,6 +59,18 @@
   const vertical = $derived(position.endsWith("center"))
   const Icon = $derived(variant === "default" ? undefined : STATUS_ICONS[variant])
   let root = $state<HTMLLIElement | null>(null)
+  // Read-only for an agent: the feedback a person reads after an action. Its action Button is listed on its own.
+  const slotText = (selector: string) => (root?.querySelector(selector)?.textContent ?? "").replace(/\s+/g, " ").trim()
+  useAgentControl(() => ({
+    kind: "toast",
+    name: () => slotText('[data-slot="toast-title"]'),
+    element: () => (root?.getAttribute("data-state") === "closed" ? null : root),
+    state: () => {
+      const text = slotText('[data-slot="toast-description"]')
+      return { variant, title: slotText('[data-slot="toast-title"]'), ...(text ? { description: text } : {}) }
+    },
+    actions: {},
+  }))
 
   // Stays in the list with data-state closed until its exit animation has played.
   // svelte-ignore state_referenced_locally

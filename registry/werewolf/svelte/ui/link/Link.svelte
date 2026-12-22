@@ -8,8 +8,9 @@
 
   // A link that opens a new tab gets noopener and noreferrer, whatever rel says.
   const linkProps = $derived({
-    ...rest,
+    // A wrapper that gives its own data-slot (HoverCardTrigger) names the link, as Slot does in React.
     "data-slot": "link",
+    ...rest,
     "data-variant": variant,
     "data-external": external || undefined,
     href,

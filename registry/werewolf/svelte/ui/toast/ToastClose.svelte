@@ -17,7 +17,7 @@
 </script>
 
 <!-- Left out of what screen readers hear when the toast arrives: its name is a word, not news. -->
-<button {...rest} type="button" data-slot="toast-close" data-toast-announce-exclude="" class={cn(toastCloseClassName, className)} onclick={press}>
+<button data-slot="toast-close" {...rest} type="button" data-toast-announce-exclude="" class={cn(toastCloseClassName, className)} onclick={press}>
   <IconX size={16} aria-hidden="true" />
   <span class="sr-only">{labels?.words.dismiss ?? DEFAULT_LABELS.dismiss}</span>
 </button>

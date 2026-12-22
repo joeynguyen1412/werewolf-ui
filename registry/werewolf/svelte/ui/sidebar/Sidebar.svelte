@@ -96,8 +96,8 @@
 
 <aside
   bind:this={aside}
-  {...rest}
   data-slot="sidebar"
+  {...rest}
   data-collapsible={sidebar.collapsible}
   data-variant={variant}
   data-inset={inset || undefined}

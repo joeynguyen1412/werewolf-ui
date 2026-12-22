@@ -5,4 +5,4 @@
   let { class: className, children, ...rest }: BreadcrumbPartProps = $props()
 </script>
 
-<ol {...rest} data-slot="breadcrumb-list" class={cn(breadcrumbListClassName, className)}>{@render children?.()}</ol>
+<ol data-slot="breadcrumb-list" {...rest} class={cn(breadcrumbListClassName, className)}>{@render children?.()}</ol>
