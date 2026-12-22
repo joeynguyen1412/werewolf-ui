@@ -11,7 +11,7 @@
   const isOpen = $derived(open ?? own)
   function setOpen(next: boolean) {
     own = next
-    if (open !== undefined) open = next
+    open = next
     onOpenChange?.(next)
   }
   // The content reads it: a dialog that is not modal neither traps focus nor locks the page's scroll.

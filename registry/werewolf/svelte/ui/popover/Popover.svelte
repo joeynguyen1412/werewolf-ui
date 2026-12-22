@@ -11,7 +11,7 @@
   const isOpen = $derived(open ?? own)
   function setOpen(next: boolean) {
     own = next
-    if (open !== undefined) open = next
+    open = next
     onOpenChange?.(next)
   }
   let anchor = $state<HTMLElement | null>(null)

@@ -11,7 +11,7 @@
   const isOpen = $derived(open ?? own)
   function setOpen(next: boolean) {
     own = next
-    if (open !== undefined) open = next
+    open = next
     onOpenChange?.(next)
   }
   // The Action closes the dialog once its own handler has run, as Cancel does.

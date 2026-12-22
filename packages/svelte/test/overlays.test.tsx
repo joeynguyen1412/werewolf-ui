@@ -67,3 +67,13 @@ describe("Popover", () => {
     )
   })
 })
+
+describe("Popover, bound", () => {
+  test("bind:open that starts undefined follows the popover", async () => {
+    const { host, destroy } = await mountSvelte(sv(popover, `<Popover bind:open><PopoverTrigger>Filter</PopoverTrigger><PopoverContent>Body</PopoverContent></Popover><output>{String(open)}</output>`, "let open = $state<boolean | undefined>()"))
+    host.querySelector<HTMLButtonElement>('[data-slot="popover-trigger"]')!.click()
+    flushSync()
+    expect(host.querySelector("output")!.textContent).toBe("true")
+    destroy()
+  })
+})
