@@ -31,9 +31,9 @@ export const toolCallTriggerClassName = cn(
 )
 
 export const toolCallStatusClassNames: Record<ToolCallStatus, string> = {
-  running: "inline-flex shrink-0 items-center justify-center text-icon-secondary",
-  success: "inline-flex shrink-0 items-center justify-center text-text-success",
-  error: "inline-flex shrink-0 items-center justify-center text-text-danger",
+  running: "inline-flex shrink-0 items-center justify-center text-icon-secondary transition-[color] duration-fast ease-standard",
+  success: "inline-flex shrink-0 items-center justify-center text-text-success transition-[color] duration-fast ease-standard",
+  error: "inline-flex shrink-0 items-center justify-center text-text-danger transition-[color] duration-fast ease-standard",
 }
 
 export const toolCallTitleClassName = "min-w-0 truncate text-sm font-medium text-text-primary"

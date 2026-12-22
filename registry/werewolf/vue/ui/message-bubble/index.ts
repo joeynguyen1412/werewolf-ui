@@ -145,10 +145,11 @@ export const messageBubbleFooterClassName = "flex flex-wrap items-center gap-sm 
 // The status icon is 12px, the size of the footer text, as in Badge. Seen takes the accent icon color, so it reads
 // apart from delivered; a failed message says so in words, in danger.
 export const messageBubbleStatusClassName = cn(
-  "inline-flex items-center gap-2xs [&_svg]:text-icon-secondary",
+  "inline-flex items-center gap-2xs [&_svg]:text-icon-secondary [&_svg]:transition-[color] [&_svg]:duration-fast [&_svg]:ease-standard",
   "data-[status=read]:[&_svg]:text-icon-accent",
   "data-[status=failed]:text-text-danger data-[status=failed]:[&_svg]:text-text-danger"
 )
+export const messageBubbleFailedClassName = "transition-opacity duration-fast ease-standard not-data-initial:starting:opacity-0"
 export const messageBubblePinnedClassName = "inline-flex items-center [&_svg]:text-icon-secondary"
 export const messageBubbleRetryClassName = cn(
   "relative font-medium text-text-primary underline",

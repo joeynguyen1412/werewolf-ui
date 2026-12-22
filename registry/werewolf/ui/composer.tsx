@@ -4,6 +4,7 @@ import * as React from "react"
 import { IconArrowBackUp, IconPlayerStop, IconSend, IconX } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { MarkSwap } from "@/registry/werewolf/lib/mark-swap"
 import { useAgentField } from "@/registry/werewolf/lib/agent-control"
 import {
   fieldSurfaceClassName,
@@ -61,7 +62,7 @@ export type ComposerProps = Omit<React.ComponentPropsWithoutRef<"form">, "onSubm
   value?: string
   defaultValue?: string
   onValueChange?: (value: string) => void
-  /** Called with the text when the message is sent. Note: an uncontrolled composer then clears itself. */
+  /** An uncontrolled composer clears itself after it. */
   onSubmit?: (value: string) => void
   placeholder?: string
   /** Whether the message can be sent. Default: the text is not blank. Pass true to send attachments without text. */
@@ -271,16 +272,27 @@ function Composer({
         <div data-slot="composer-actions" className={composerActionsClassName}>
           {actions}
         </div>
-        {stoppable ? (
-          <Button key="stop" size="sm" variant="secondary" iconOnly aria-label={words.stop} onClick={onStop}>
-            <IconPlayerStop size={16} aria-hidden="true" />
-          </Button>
-        ) : (
-          // aria-disabled, not disabled: the button keeps its place in the tab order while there is nothing to send.
-          <Button key="send" type="submit" size="sm" iconOnly aria-label={words.send} aria-disabled={!sendable || undefined} disabled={disabled}>
-            <IconSend size={16} aria-hidden="true" />
-          </Button>
-        )}
+        {/* One button for both, so focus stays on it. aria-disabled, not disabled: it keeps its place in the tab order
+            while there is nothing to send. */}
+        <Button
+          type={stoppable ? "button" : "submit"}
+          size="sm"
+          variant={stoppable ? "secondary" : "solid"}
+          iconOnly
+          aria-label={stoppable ? words.stop : words.send}
+          aria-disabled={(!stoppable && !sendable) || undefined}
+          disabled={disabled}
+          onClick={(event) => {
+            if (!stoppable) return
+            // onStop can turn this into the submit button before the click ends; the press must not send.
+            event.preventDefault()
+            onStop?.()
+          }}
+        >
+          <MarkSwap mark={stoppable ? "stop" : "send"}>
+            {stoppable ? <IconPlayerStop size={16} aria-hidden="true" /> : <IconSend size={16} aria-hidden="true" />}
+          </MarkSwap>
+        </Button>
       </div>
     </form>
   )

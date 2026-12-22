@@ -130,6 +130,12 @@ export const inputGroupButtonClassName = [
   "disabled:pointer-events-none disabled:text-text-disabled disabled:[&_svg]:text-icon-disabled",
 ].join(" ")
 
+export const inputSpinnerClassName =
+  "inline-flex shrink-0 items-center text-icon-secondary transition-opacity duration-fast ease-standard not-data-initial:starting:opacity-0"
+
+// The clear button keeps its space while the field is empty, so the text never changes width as it fades.
+export const inputClearClassName = "inline-flex shrink-0 transition-opacity duration-fast ease-standard inert:opacity-0"
+
 // A real control or a hint (Kbd) inside an InputGroup. Unlike leadingIcon it is not hidden from screen readers.
 export const inputGroupAddonClassName = "flex shrink-0 items-center gap-xs"
 
@@ -186,7 +192,6 @@ export type InputProps = {
   readonly?: boolean
   readOnly?: boolean
   ariaDescribedby?: string
-  /** Set by a Field with an error, the same as invalid. */
   ariaInvalid?: boolean | "true" | "false"
   class?: HTMLAttributes["class"]
 }

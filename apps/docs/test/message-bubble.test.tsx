@@ -68,7 +68,7 @@ describe("MessageBubble", () => {
     expect(status.className).toContain("data-[status=read]:[&_svg]:text-icon-accent")
 
     const failed = dom(<MessageBubble side="end" status="failed" labels={{ failed: "Chưa gửi được" }}>Hi</MessageBubble>)
-    const words = slot(failed, "message-bubble-status")!.querySelector("span")!
+    const words = slot(failed, "message-bubble-status")!.lastElementChild!
     expect(words.className).not.toContain("sr-only")
     expect(words.textContent).toBe("Chưa gửi được")
     expect(slot(failed, "message-bubble-status")!.className).toContain("data-[status=failed]:text-text-danger")

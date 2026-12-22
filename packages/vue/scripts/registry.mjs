@@ -32,6 +32,7 @@ const LIB_ITEMS = {
   },
   'composite-focus': { title: 'Composite focus', description: 'useCompositeFocus for Vue: one Tab stop for a row of controls, moved through with the arrow keys.', dependencies: [], files: [`${VUE}/lib/composite-focus.ts`], registryDependencies: [] },
   presence: { title: 'Presence', description: 'useInitial for Vue: tells what was already on at the first render, so its entrance does not play.', dependencies: [], files: [`${VUE}/lib/presence.ts`], registryDependencies: [] },
+  'mark-swap': { title: 'Mark swap', description: 'MarkSwap for Vue: cross-fades an icon or a line of text in one cell when its state changes.', dependencies: [], files: [`${VUE}/lib/mark-swap.ts`], registryDependencies: ['@werewolf/utils'] },
   // Always listed, because no component imports it: the app installs it.
   'agent-bridge': { from: 'agent-bridge', dependencies: [], files: [`${VUE}/lib/agent-bridge.ts`], registryDependencies: ['@werewolf/utils'], always: true },
   indicator: { title: 'Sliding indicator', description: 'useIndicatorBox and indicatorStyle for Vue: one mark that slides to the selected tab or item.', dependencies: [], files: [`${VUE}/lib/indicator.ts`], registryDependencies: [] },

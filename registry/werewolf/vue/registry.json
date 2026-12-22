@@ -59,6 +59,22 @@
       ]
     },
     {
+      "name": "mark-swap",
+      "type": "registry:lib",
+      "title": "Mark swap",
+      "description": "MarkSwap for Vue: cross-fades an icon or a line of text in one cell when its state changes.",
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/vue/lib/mark-swap.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "agent-bridge",
       "type": "registry:lib",
       "title": "Agent bridge",
@@ -788,6 +804,7 @@
       "registryDependencies": [
         "@werewolf/utils",
         "@werewolf/tokens",
+        "@werewolf/mark-swap",
         "@werewolf/checkbox",
         "@werewolf/progress"
       ],
@@ -1068,6 +1085,7 @@
       "registryDependencies": [
         "@werewolf/utils",
         "@werewolf/tokens",
+        "@werewolf/mark-swap",
         "@werewolf/button"
       ],
       "files": [
@@ -1628,6 +1646,8 @@
         "@werewolf/tokens",
         "@werewolf/attachment-preview",
         "@werewolf/button",
+        "@werewolf/mark-swap",
+        "@werewolf/presence",
         "@werewolf/progress"
       ],
       "files": [
@@ -1754,7 +1774,8 @@
       ],
       "registryDependencies": [
         "@werewolf/utils",
-        "@werewolf/tokens"
+        "@werewolf/tokens",
+        "@werewolf/presence"
       ],
       "files": [
         {
@@ -2006,6 +2027,8 @@
       "registryDependencies": [
         "@werewolf/utils",
         "@werewolf/tokens",
+        "@werewolf/mark-swap",
+        "@werewolf/presence",
         "@werewolf/checkbox"
       ],
       "files": [
@@ -3028,6 +3051,7 @@
       "registryDependencies": [
         "@werewolf/utils",
         "@werewolf/tokens",
+        "@werewolf/mark-swap",
         "@werewolf/checkbox",
         "@werewolf/button"
       ],
@@ -3457,6 +3481,7 @@
       "registryDependencies": [
         "@werewolf/utils",
         "@werewolf/tokens",
+        "@werewolf/mark-swap",
         "@werewolf/presence",
         "@werewolf/spinner"
       ],

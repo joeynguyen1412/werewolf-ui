@@ -4,6 +4,7 @@ import * as React from "react"
 import { IconCircleCheckFilled, IconCircleDashed } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { MarkSwap } from "@/registry/werewolf/lib/mark-swap"
 import { Checkbox } from "@/registry/werewolf/ui/checkbox"
 import { Progress } from "@/registry/werewolf/ui/progress"
 
@@ -137,11 +138,9 @@ function Checklist({
                   className={cn(checklistControlClassName, readOnly && checklistIconClassName)}
                 >
                   {readOnly ? (
-                    completed ? (
-                      <IconCircleCheckFilled size={16} aria-hidden="true" />
-                    ) : (
-                      <IconCircleDashed size={16} aria-hidden="true" />
-                    )
+                    <MarkSwap mark={completed ? "done" : "open"}>
+                      {completed ? <IconCircleCheckFilled size={16} aria-hidden="true" /> : <IconCircleDashed size={16} aria-hidden="true" />}
+                    </MarkSwap>
                   ) : (
                     <Checkbox
                       id={controlId}

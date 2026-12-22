@@ -5,6 +5,8 @@ import { cva } from "class-variance-authority"
 import { IconAlertCircle, IconArrowForwardUp, IconCheck, IconChecks, IconClock, IconPin } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { MarkSwap } from "@/registry/werewolf/lib/mark-swap"
+import { useInitial } from "@/registry/werewolf/lib/presence"
 import { Checkbox } from "@/registry/werewolf/ui/checkbox"
 
 export type MessageStatus = "sending" | "sent" | "delivered" | "read" | "failed"
@@ -147,10 +149,11 @@ export const messageBubbleFooterClassName = "flex flex-wrap items-center gap-sm 
 // The status icon is 12px, the size of the footer text, as in Badge. Seen takes the accent icon color, so it reads
 // apart from delivered; a failed message says so in words, in danger.
 export const messageBubbleStatusClassName = cn(
-  "inline-flex items-center gap-2xs [&_svg]:text-icon-secondary",
+  "inline-flex items-center gap-2xs [&_svg]:text-icon-secondary [&_svg]:transition-[color] [&_svg]:duration-fast [&_svg]:ease-standard",
   "data-[status=read]:[&_svg]:text-icon-accent",
   "data-[status=failed]:text-text-danger data-[status=failed]:[&_svg]:text-text-danger"
 )
+export const messageBubbleFailedClassName = "transition-opacity duration-fast ease-standard not-data-initial:starting:opacity-0"
 export const messageBubblePinnedClassName = "inline-flex items-center [&_svg]:text-icon-secondary"
 export const messageBubbleRetryClassName = cn(
   "relative font-medium text-text-primary underline",
@@ -266,6 +269,7 @@ function MessageBubble({
   }, [active])
 
   const StatusIcon = status ? STATUS_ICONS[status] : undefined
+  const failedInitially = useInitial(status === "failed")
   const hasFooter = time !== undefined || status !== undefined || actions !== undefined || edited || pinned
   const ReplyTag = replyTo?.onClick ? "button" : "div"
 
@@ -396,8 +400,17 @@ function MessageBubble({
             )}
             {status && StatusIcon && (
               <span data-slot="message-bubble-status" data-status={status} className={messageBubbleStatusClassName}>
-                <StatusIcon size={12} aria-hidden="true" />
-                <span className={status === "failed" ? undefined : "sr-only"}>{words[status]}</span>
+                {/* Delivered and read share their icon, so only its color changes. */}
+                <MarkSwap mark={status === "read" ? "delivered" : status}>
+                  <StatusIcon size={12} aria-hidden="true" />
+                </MarkSwap>
+                <span
+                  key={status === "failed" ? "shown" : "hidden"}
+                  data-initial={failedInitially || undefined}
+                  className={status === "failed" ? messageBubbleFailedClassName : "sr-only"}
+                >
+                  {words[status]}
+                </span>
               </span>
             )}
             {status === "failed" && onRetry && (

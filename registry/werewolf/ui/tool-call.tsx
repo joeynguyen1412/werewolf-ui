@@ -4,6 +4,7 @@ import * as React from "react"
 import { IconAlertTriangle, IconChevronRight, IconCircleCheck } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { MarkSwap } from "@/registry/werewolf/lib/mark-swap"
 import { useInitial, usePresence } from "@/registry/werewolf/lib/presence"
 import { useControllableState } from "@/registry/werewolf/lib/behaviors-state"
 import { Spinner } from "@/registry/werewolf/ui/spinner"
@@ -35,9 +36,9 @@ export const toolCallTriggerClassName = cn(
 )
 
 export const toolCallStatusClassNames: Record<ToolCallStatus, string> = {
-  running: "inline-flex shrink-0 items-center justify-center text-icon-secondary",
-  success: "inline-flex shrink-0 items-center justify-center text-text-success",
-  error: "inline-flex shrink-0 items-center justify-center text-text-danger",
+  running: "inline-flex shrink-0 items-center justify-center text-icon-secondary transition-[color] duration-fast ease-standard",
+  success: "inline-flex shrink-0 items-center justify-center text-text-success transition-[color] duration-fast ease-standard",
+  error: "inline-flex shrink-0 items-center justify-center text-text-danger transition-[color] duration-fast ease-standard",
 }
 
 export const toolCallTitleClassName = "min-w-0 truncate text-sm font-medium text-text-primary"
@@ -122,19 +123,16 @@ function ToolCall({
   const headerContent = (
     <>
       <span data-slot="tool-call-status" data-status={status} className={toolCallStatusClassNames[status]}>
-        {status === "running" ? (
-          <Spinner size="sm" label={words.running} />
-        ) : status === "error" ? (
-          <>
+        <MarkSwap mark={status}>
+          {status === "running" ? (
+            <Spinner size="sm" tone="current" label={words.running} />
+          ) : status === "error" ? (
             <IconAlertTriangle size={16} aria-hidden="true" />
-            <span className="sr-only">{words.error}</span>
-          </>
-        ) : (
-          <>
+          ) : (
             <IconCircleCheck size={16} aria-hidden="true" />
-            <span className="sr-only">{words.success}</span>
-          </>
-        )}
+          )}
+        </MarkSwap>
+        {status !== "running" && <span className="sr-only">{words[status]}</span>}
       </span>
       <span className="flex min-w-0 flex-1 items-baseline gap-sm">
         <span data-slot="tool-call-title" className={toolCallTitleClassName}>

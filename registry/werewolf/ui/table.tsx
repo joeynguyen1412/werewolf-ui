@@ -4,6 +4,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { IconChevronDown, IconArrowsUpDown, IconChevronUp } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { MarkSwap } from "@/registry/werewolf/lib/mark-swap"
 
 // Token bindings mirror components/table.spec.json. Rows of data edge to edge: a divider under each row, secondary
 // header text, the neutral hover overlay on body rows. No outer border or corners; put it on a surface that has them.
@@ -98,7 +99,7 @@ type TableProps = React.ComponentProps<"table"> & {
 function Table({ className, pending = false, pendingLabel = "Loading", ...props }: TableProps) {
   return (
     <>
-      {/* Next to the table, not inside it, because some screen readers hold back what changes inside an aria-busy region. */}
+      {/* Outside the table: some screen readers hold back what changes inside an aria-busy region. */}
       {/* Always there, empty until pending, so screen readers are already listening when the label arrives. */}
       <span data-slot="table-pending-status" role="status" aria-live="polite" className={tablePendingStatusClassName}>
         {pending ? pendingLabel : null}
@@ -163,7 +164,9 @@ function TableHead({ className, align, numeric, fit, scope = "col", sortDirectio
       {onSort ? (
         <button type="button" data-slot="table-sort" onClick={onSort} className={tableSortButtonClassName}>
           {children}
-          <IconArrowsSort size={16} aria-hidden="true" />
+          <MarkSwap mark={sortDirection ?? "none"}>
+            <IconArrowsSort size={16} aria-hidden="true" />
+          </MarkSwap>
         </button>
       ) : (
         children

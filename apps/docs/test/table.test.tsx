@@ -105,7 +105,7 @@ describe("Table slots", () => {
         Name
       </TableHead>
     )
-    expect(sorted).toMatch(/^<th data-slot="table-head" scope="col" aria-sort="descending"[^>]*><button type="button" data-slot="table-sort"[^>]*>Name<svg/)
+    expect(sorted).toMatch(/^<th data-slot="table-head" scope="col" aria-sort="descending"[^>]*><button type="button" data-slot="table-sort"[^>]*>Name<span data-slot="mark-swap"[^>]*><span data-slot="mark"[^>]*><svg/)
     const unsorted = html(<TableHead onSort={() => {}}>Role</TableHead>)
     expect(unsorted).not.toContain("aria-sort")
     expect(unsorted).toContain("<button")
