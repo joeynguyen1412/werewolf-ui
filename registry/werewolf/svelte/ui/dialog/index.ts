@@ -99,14 +99,6 @@ export type DialogFooterProps = DialogPartProps & {
   closeLabel?: string
 }
 
-/** The props a part passes on from the primitive's child snippet, less the keys it leaves to another part. */
-export function omitProps<T extends Record<string, unknown>>(props: T, keys: string[]): T {
-  // A copy, so the primitive's attachments (symbol keys) come along.
-  const kept: Record<PropertyKey, unknown> = { ...props }
-  for (const key of keys) delete kept[key]
-  return kept as T
-}
-
 export type DialogContentProps = Omit<DialogPrimitive.ContentProps, "child" | "children" | "class"> & {
   children?: Snippet
   size?: NonNullable<VariantProps<typeof dialogContentVariants>["size"]>

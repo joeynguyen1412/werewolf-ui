@@ -2,7 +2,8 @@
   import { AlertDialog as AlertDialogPrimitive } from "bits-ui"
 
   import { cn } from "@/registry/werewolf/lib/utils"
-  import { dialogTitleClassName, omitProps } from "@/registry/werewolf/svelte/ui/dialog"
+  import { omitProps } from "@/registry/werewolf/svelte/lib/props"
+  import { dialogTitleClassName } from "@/registry/werewolf/svelte/ui/dialog"
   import type { AlertDialogTitleProps } from "."
 
   let { class: className, children, ...rest }: AlertDialogTitleProps = $props()

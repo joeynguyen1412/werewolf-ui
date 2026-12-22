@@ -2,9 +2,9 @@
   import { getContext } from "svelte"
   import { AlertDialog as AlertDialogPrimitive } from "bits-ui"
 
+  import { omitProps } from "@/registry/werewolf/svelte/lib/props"
   import { Button, type ButtonProps } from "@/registry/werewolf/svelte/ui/button"
-  import { omitProps } from "@/registry/werewolf/svelte/ui/dialog"
-  import { alertDialogCloseKey } from "."
+    import { alertDialogCloseKey } from "."
 
   // The button that does the destructive thing. Label it with the action ("Delete project"), never "Continue" or "OK".
   let { variant = "destructive", children, onclick, ...rest }: ButtonProps = $props()

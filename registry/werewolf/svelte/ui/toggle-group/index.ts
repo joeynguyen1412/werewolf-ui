@@ -30,6 +30,8 @@ export type ToggleGroupContext = Readonly<ToggleStyle> & {
   register(value: string): () => void
   /** The item that holds the group's one Tab stop: the one last focused, else the first that is on, else the first. */
   isTabStop(value: string): boolean
+  /** False inside a Toolbar, which sets the tab stops itself. */
+  readonly roving: boolean
   focused(value: string): void
 }
 

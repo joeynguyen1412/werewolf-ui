@@ -59,10 +59,19 @@
   "checkbox": [
     "Checkbox"
   ],
+  "citation": [
+    "Citation"
+  ],
   "collapsible": [
     "Collapsible",
     "CollapsibleContent",
     "CollapsibleTrigger"
+  ],
+  "copy-button": [
+    "CopyButton"
+  ],
+  "data-trend": [
+    "DataTrend"
   ],
   "dialog": [
     "Dialog",
@@ -77,6 +86,24 @@
   ],
   "empty-state": [
     "EmptyState"
+  ],
+  "field": [
+    "Field",
+    "FieldControl",
+    "FieldDescription",
+    "FieldError",
+    "FieldLabel"
+  ],
+  "group-avatar": [
+    "GroupAvatar"
+  ],
+  "hover-card": [
+    "HoverCard",
+    "HoverCardContent",
+    "HoverCardTrigger"
+  ],
+  "image": [
+    "Image"
   ],
   "input": [
     "Input",
@@ -94,6 +121,19 @@
   ],
   "link": [
     "Link"
+  ],
+  "metadata": [
+    "Metadata",
+    "MetadataItem"
+  ],
+  "pagination": [
+    "Pagination",
+    "PaginationContent",
+    "PaginationEllipsis",
+    "PaginationItem",
+    "PaginationLink",
+    "PaginationNext",
+    "PaginationPrevious"
   ],
   "popover": [
     "Popover",
@@ -113,12 +153,37 @@
   "scroll-area": [
     "ScrollArea"
   ],
+  "select": [
+    "Select",
+    "SelectContent",
+    "SelectGroup",
+    "SelectItem",
+    "SelectLabel",
+    "SelectSeparator",
+    "SelectTrigger",
+    "SelectValue"
+  ],
   "separator": [
     "Separator"
+  ],
+  "sheet": [
+    "Sheet",
+    "SheetClose",
+    "SheetContent",
+    "SheetDescription",
+    "SheetFooter",
+    "SheetHeader",
+    "SheetTitle",
+    "SheetTrigger"
   ],
   "skeleton": [
     "Skeleton",
     "SkeletonGroup"
+  ],
+  "slider": [
+    "Slider",
+    "SliderGroup",
+    "SliderThumb"
   ],
   "spinner": [
     "Spinner"
@@ -141,6 +206,14 @@
   "toggle-group": [
     "ToggleGroup",
     "ToggleGroupItem"
+  ],
+  "token": [
+    "Token"
+  ],
+  "toolbar": [
+    "Toolbar",
+    "ToolbarGroup",
+    "ToolbarSeparator"
   ],
   "tooltip": [
     "Tooltip",
