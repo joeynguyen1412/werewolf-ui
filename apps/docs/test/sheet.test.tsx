@@ -97,7 +97,7 @@ describe("Sheet markup", () => {
 
   test("the drag handle is a small rounded bar with a hit area of at least size-target-min", () => {
     expect(sheetHandleClassName.split(" ")).toEqual(
-      expect.arrayContaining(["w-element-xl", "h-(--spacing-xs)", "rounded-full", "bg-(--color-border-strong)", "before:min-h-(--size-target-min)", "before:min-w-(--size-target-min)"])
+      expect.arrayContaining(["w-11", "h-(--spacing-xs)", "rounded-full", "bg-(--color-border-strong)", "before:min-h-(--size-target-min)", "before:min-w-(--size-target-min)"])
     )
   })
 
@@ -641,5 +641,43 @@ describe("a bottom Sheet stays above the on-screen keyboard", () => {
     )
     const panel = content()
     expect(panel.querySelector('[data-slot="sheet-body"]')).toBeNull()
+  })
+
+  test("a bottom sheet with a handle uses pt-xs, aligns its close button with the header, and bleeds sheet-body so field halos are never clipped", async () => {
+    await act(async () =>
+      root.render(
+        <Sheet defaultOpen>
+          <SheetContent side="bottom" size="md">
+            <SheetHeader>
+              <SheetTitle>Edit project</SheetTitle>
+            </SheetHeader>
+            <input id="name" aria-label="Name" />
+          </SheetContent>
+        </Sheet>
+      )
+    )
+    const panel = content()
+    expect(panel.className.split(" ")).toEqual(expect.arrayContaining(["pt-xs", "sm:border-x"]))
+    const close = panel.querySelector<HTMLElement>('[data-slot="sheet-close-button"]')!
+    expect(close.className.split(" ")).toEqual(expect.arrayContaining(["top-xl", "right-[calc(var(--spacing-xl)+var(--spacing-safe-right))]"]))
+    const body = panel.querySelector<HTMLElement>('[data-slot="sheet-body"]')!
+    expect(body.className.split(" ")).toEqual(expect.arrayContaining(["-mx-xl", "px-xl", "-my-sm", "py-sm", "gap-lg"]))
+
+    await act(async () =>
+      root.render(
+        <Sheet defaultOpen>
+          <SheetContent side="bottom" swipeToDismiss={false} className="gap-0 p-0">
+            <SheetTitle>Custom</SheetTitle>
+            <div>Flush body</div>
+          </SheetContent>
+        </Sheet>
+      )
+    )
+    const flushPanel = content()
+    expect(flushPanel.className.split(" ")).not.toContain("pt-xs")
+    const flushBody = flushPanel.querySelector<HTMLElement>('[data-slot="sheet-body"]')!
+    expect(flushBody.className.split(" ")).not.toContain("-mx-xl")
+    expect(flushBody.className.split(" ")).not.toContain("-my-sm")
+    expect(flushBody.className.split(" ")).not.toContain("gap-lg")
   })
 })

@@ -107,7 +107,7 @@ fun WerewolfSheet(
         // werewolf:property=handle.height
         val handleHeight = t.spacingXs
         // werewolf:property=handle.width
-        val handleWidth = t.sizeElementXl
+        val handleWidth = t.spacing2xl + t.spacingMd
         // werewolf:property=header.gap
         val headerGap = t.spacingSm
         // werewolf:property=title.color
@@ -140,7 +140,7 @@ fun WerewolfSheet(
                     .background(contentBackgroundColor, contentShape)
                     .werewolfInsetShadow(contentBoxShadow, contentShape)
                     .werewolfTopBorder(contentBorderTopWidth, contentBorderColor, contentShape, contentBorderTopRadius)
-                    .padding(start = contentPadding, end = contentPadding, bottom = contentPadding, top = if (swipeToDismiss || sheetController?.canExpand == true) t.spacingSm else contentPadding),
+                    .padding(start = contentPadding, end = contentPadding, bottom = contentPadding, top = if (swipeToDismiss || sheetController?.canExpand == true) t.spacingXs + t.spacing2xs else contentPadding),
                 verticalArrangement = Arrangement.spacedBy(contentGap, Alignment.Top),
                 horizontalAlignment = Alignment.Start,
             ) {

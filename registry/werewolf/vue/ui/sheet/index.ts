@@ -41,7 +41,7 @@ export const sheetContentCva = cva(
         // While the on-screen keyboard is open (data-keyboard, useKeyboardInset) it sits on top of the keyboard, no
         // taller than the visible viewport minus the top safe area, and drops the home indicator inset that the keyboard covers.
         bottom: [
-          "inset-x-0 mx-auto w-full max-w-panel-xl bottom-[var(--sheet-keyboard-inset,0)] overflow-hidden border-t pb-[calc(var(--spacing-xl)+var(--spacing-safe-bottom))] pl-[calc(var(--spacing-xl)+var(--spacing-safe-left))] pr-[calc(var(--spacing-xl)+var(--spacing-safe-right))]",
+          "inset-x-0 mx-auto w-full max-w-panel-xl bottom-[var(--sheet-keyboard-inset,0)] overflow-hidden border-t sm:border-x pb-[calc(var(--spacing-xl)+var(--spacing-safe-bottom))] pl-[calc(var(--spacing-xl)+var(--spacing-safe-left))] pr-[calc(var(--spacing-xl)+var(--spacing-safe-right))]",
           "motion-safe:starting:translate-y-full motion-safe:transition-[translate,height,max-height] motion-safe:duration-spring motion-safe:ease-spring data-[state=closed]:animate-exit-spring-bottom",
           "data-[detent=expanded]:max-h-[calc(100dvh-var(--spacing-safe-top)-var(--spacing-lg))]",
           "data-[resizing=true]:max-h-[calc(100dvh-var(--spacing-safe-top)-var(--spacing-lg))]",
@@ -105,10 +105,10 @@ export const sheetOverlayClassName = cn(
 // sheet has two detents (resting and expanded), tapping or activating it toggles between them; when it has only one
 // detent, it stays a decorative drag cue. The row is where a drag can always start, and the bar's hit area keeps it easy
 // to grab.
-export const sheetHandleRowClassName = "flex touch-none select-none justify-center self-stretch"
+export const sheetHandleRowClassName = "flex touch-none select-none justify-center self-stretch pt-2xs"
 
 export const sheetHandleClassName = [
-  "relative w-element-xl h-(--spacing-xs) shrink-0 cursor-grab rounded-full bg-(--color-border-strong)",
+  "relative w-11 h-(--spacing-xs) shrink-0 cursor-grab rounded-full bg-(--color-border-strong)",
   "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
 ].join(" ")
 

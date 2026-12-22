@@ -33,6 +33,20 @@
   // The panel mounts only while open, so the keyboard inset and detent sizing follow the element.
   useKeyboardInset(isBottom, swipe.content)
   const showHandle = $derived(isBottom() && (swipeToDismiss || swipe.canExpand.value))
+  const panelClassName = $derived(cn(sheetContentVariants({ side, size }), showHandle && "pt-xs", className))
+  const bodyClassName = $derived.by(() => {
+    const tokens = panelClassName.split(/\s+/)
+    const bleedX = !tokens.includes("p-0") && !tokens.includes("px-0")
+    const bleedY = !tokens.includes("p-0") && !tokens.includes("py-0")
+    const bodyGap = !tokens.includes("gap-0")
+    return cn(
+      "flex min-h-0 flex-1 flex-col overscroll-y-contain motion-safe:scroll-smooth",
+      bodyGap && "gap-lg",
+      bleedX && "-mx-xl px-xl",
+      bleedY && "-my-sm py-sm",
+      isBottom() && swipe.canExpand.value && swipe.detent.value === "resting" ? "overflow-y-hidden touch-none" : "overflow-y-auto",
+    )
+  })
   let descriptions = $state(0)
   setContext(sheetDescriptionKey, () => {
     untrack(() => (descriptions += 1))
@@ -64,7 +78,7 @@
         data-side={side}
         data-size={size}
         data-detent={isBottom() ? swipe.detent.value : undefined}
-        class={cn(sheetContentVariants({ side, size }), className)}
+        class={panelClassName}
         onpointerdown={(event) => {
           onpointerdown?.(event)
           swipe.onPointerDown(event)
@@ -119,10 +133,7 @@
         {#if children}
           <div
             data-slot="sheet-body"
-            class={cn(
-              "flex min-h-0 flex-1 flex-col gap-lg overscroll-y-contain motion-safe:scroll-smooth",
-              isBottom() && swipe.canExpand.value && swipe.detent.value === "resting" ? "overflow-y-hidden touch-none" : "overflow-y-auto",
-            )}
+            class={bodyClassName}
             onwheel={swipe.onBodyWheel}
             onfocusin={swipe.onBodyFocus}
             {@attach hold(swipe.body)}
@@ -134,7 +145,12 @@
         {#if showCloseButton}
           <DialogPrimitive.Close>
             {#snippet child({ props: closeProps })}
-              <button {...omitProps(closeProps, ["data-state"])} type="button" data-slot="sheet-close-button" class={dialogCloseClassName}>
+              <button
+                {...omitProps(closeProps, ["data-state"])}
+                type="button"
+                data-slot="sheet-close-button"
+                class={cn(dialogCloseClassName, isBottom() && "top-xl right-[calc(var(--spacing-xl)+var(--spacing-safe-right))]")}
+              >
                 <IconX size={16} />
                 <span class="sr-only">{closeLabel}</span>
               </button>

@@ -1287,6 +1287,7 @@ const TEMPLATES: Record<string, Template> = {
     content: [text("title", "Edit project")],
     build: (spec, v) => {
       const { open, ...contentAttrs } = propAttrs(spec, v, ["defaultOpen"])
+      const controlSize = v.side === "bottom" ? { size: "lg" } : {}
       return [
         el(
           "Sheet",
@@ -1301,12 +1302,12 @@ const TEMPLATES: Record<string, Template> = {
               el("SheetTitle", {}, String(v.title) || "Edit project"),
               el("SheetDescription", {}, "Changes are visible to everyone on your team.")
             ),
-            el("Field", {}, el("FieldLabel", {}, "Name"), el("FieldControl", {}, el("Input", { defaultValue: "Werewolf" }))),
+            el("Field", {}, el("FieldLabel", {}, "Name"), el("FieldControl", {}, el("Input", { ...controlSize, defaultValue: "Werewolf" }))),
             el(
               "SheetFooter",
               {},
-              el("SheetClose", { asChild: true }, el("Button", { variant: "secondary" }, "Cancel")),
-              el("Button", {}, "Save")
+              el("SheetClose", { asChild: true }, el("Button", { variant: "secondary", ...controlSize }, "Cancel")),
+              el("Button", controlSize, "Save")
             )
           )
         ),

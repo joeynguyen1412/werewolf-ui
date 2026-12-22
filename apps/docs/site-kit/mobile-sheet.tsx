@@ -96,13 +96,15 @@ export function MobileSheetContent({
     >
       <div
         data-slot="mobile-sheet-header"
-        className="shrink-0 cursor-grab touch-none select-none pl-[calc(var(--spacing-xl)+var(--spacing-safe-left))] pr-[calc(var(--spacing-md)+var(--spacing-safe-right))] pt-sm pb-md active:cursor-grabbing"
+        className="shrink-0 cursor-grab touch-none select-none pl-[calc(var(--spacing-xl)+var(--spacing-safe-left))] pr-[calc(var(--spacing-md)+var(--spacing-safe-right))] pt-xs pb-md active:cursor-grabbing"
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerEnd}
         onPointerCancel={onPointerEnd}
       >
-        <div aria-hidden data-slot="mobile-sheet-handle" className="mx-auto mb-sm h-1 w-10 rounded-full border-2 border-border-strong" />
+        <div className="pt-2xs">
+          <div aria-hidden data-slot="mobile-sheet-handle" className="mx-auto mb-sm h-(--spacing-xs) w-11 rounded-full bg-(--color-border-strong)" />
+        </div>
         <div className="flex min-h-element-md items-center gap-sm">
           {titleStart}
           <SheetTitle className="min-w-0 flex-1 truncate">{title}</SheetTitle>

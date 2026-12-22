@@ -44,7 +44,7 @@ const sheetContentCva = cva(
         // While the on-screen keyboard is open (data-keyboard, useKeyboardInset) it sits on top of the keyboard, no
         // taller than the visible viewport minus the top safe area, and drops the home indicator inset that the keyboard covers.
         bottom: [
-          "inset-x-0 mx-auto w-full max-w-panel-xl bottom-[var(--sheet-keyboard-inset,0)] overflow-hidden border-t pb-[calc(var(--spacing-xl)+var(--spacing-safe-bottom))] pl-[calc(var(--spacing-xl)+var(--spacing-safe-left))] pr-[calc(var(--spacing-xl)+var(--spacing-safe-right))]",
+          "inset-x-0 mx-auto w-full max-w-panel-xl bottom-[var(--sheet-keyboard-inset,0)] overflow-hidden border-t sm:border-x pb-[calc(var(--spacing-xl)+var(--spacing-safe-bottom))] pl-[calc(var(--spacing-xl)+var(--spacing-safe-left))] pr-[calc(var(--spacing-xl)+var(--spacing-safe-right))]",
           "motion-safe:starting:translate-y-full motion-safe:transition-[translate,height,max-height] motion-safe:duration-spring motion-safe:ease-spring data-[state=closed]:animate-exit-spring-bottom",
           "data-[detent=expanded]:max-h-[calc(100dvh-var(--spacing-safe-top)-var(--spacing-lg))]",
           "data-[resizing=true]:max-h-[calc(100dvh-var(--spacing-safe-top)-var(--spacing-lg))]",
@@ -108,10 +108,10 @@ const sheetOverlayClassName = cn(
 // sheet has two detents (resting and expanded), tapping or activating it toggles between them; when it has only one
 // detent, it stays a decorative drag cue. The row is where a drag can always start, and the bar's hit area keeps it easy
 // to grab.
-const sheetHandleRowClassName = "flex touch-none select-none justify-center self-stretch"
+const sheetHandleRowClassName = "flex touch-none select-none justify-center self-stretch pt-2xs"
 
 const sheetHandleClassName = [
-  "relative w-element-xl h-(--spacing-xs) shrink-0 cursor-grab rounded-full bg-(--color-border-strong)",
+  "relative w-11 h-(--spacing-xs) shrink-0 cursor-grab rounded-full bg-(--color-border-strong)",
   "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
 ].join(" ")
 
@@ -599,6 +599,11 @@ function SheetContent({
     [ref, swipe.contentRef]
   )
   const showHandle = isBottom && (swipeToDismiss || swipe.canExpand)
+  const panelClassName = cn(sheetContentVariants({ side, size: resolvedSize }), showHandle && "pt-xs", className)
+  const panelTokens = panelClassName.split(/\s+/)
+  const bleedX = !panelTokens.includes("p-0") && !panelTokens.includes("px-0")
+  const bleedY = !panelTokens.includes("p-0") && !panelTokens.includes("py-0")
+  const bodyGap = !panelTokens.includes("gap-0")
   const headerNodes: React.ReactNode[] = []
   const bodyNodes: React.ReactNode[] = []
   const footerNodes: React.ReactNode[] = []
@@ -617,7 +622,7 @@ function SheetContent({
         data-size={resolvedSize}
         data-detent={isBottom ? swipe.detent : undefined}
         ref={setRefs}
-        className={cn(sheetContentVariants({ side, size: resolvedSize }), className)}
+        className={panelClassName}
         onPointerDown={composeHandlers(onPointerDown, swipe.onPointerDown)}
         onPointerMove={composeHandlers(onPointerMove, swipe.onPointerMove)}
         onPointerUp={composeHandlers(onPointerUp, swipe.onPointerEnd)}
@@ -663,7 +668,10 @@ function SheetContent({
             onWheel={swipe.onBodyWheel}
             onFocusCapture={swipe.onBodyFocusCapture}
             className={cn(
-              "flex min-h-0 flex-1 flex-col gap-lg overscroll-y-contain motion-safe:scroll-smooth",
+              "flex min-h-0 flex-1 flex-col overscroll-y-contain motion-safe:scroll-smooth",
+              bodyGap && "gap-lg",
+              bleedX && "-mx-xl px-xl",
+              bleedY && "-my-sm py-sm",
               isBottom && swipe.canExpand && swipe.detent === "resting" ? "overflow-y-hidden touch-none" : "overflow-y-auto"
             )}
           >
@@ -672,7 +680,10 @@ function SheetContent({
         )}
         {footerNodes}
         {showCloseButton && (
-          <DialogPrimitive.Close data-slot="sheet-close-button" className={dialogCloseClassName}>
+          <DialogPrimitive.Close
+            data-slot="sheet-close-button"
+            className={cn(dialogCloseClassName, isBottom && "top-xl right-[calc(var(--spacing-xl)+var(--spacing-safe-right))]")}
+          >
             <IconX size={16} />
             <span className="sr-only">Close</span>
           </DialogPrimitive.Close>
