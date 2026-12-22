@@ -60,11 +60,13 @@ const SEARCH_KINDS = ['all', 'component', 'token', 'rule', ...REMOTE_KINDS];
 const ADDABLE_LIBS = new Set(['agent-bridge']);
 const addable = item => item?.type === 'registry:ui' || (item?.type === 'registry:lib' && ADDABLE_LIBS.has(item.name));
 
+const FRAMEWORK_NAMES = { vue: 'Vue', svelte: 'Svelte' };
+
 const remoteFilter = remote => remote.length ? { remote: remoteFingerprint(remote) } : {};
 
 export function createCatalog(manifest) {
   const byName = new Map(manifest.items.map(item => [item.name, item]));
-  // A Vue app installs the Vue items, which share the React items' names (button is ui/button/ in Vue).
+  // A Vue or Svelte app installs that framework's items, which share the React items' names (button is ui/button/ there).
   const byFramework = {
     react: byName,
     ...Object.fromEntries(Object.entries(manifest.frameworks ?? {}).map(([framework, group]) => [framework, new Map(group.items.map(item => [item.name, item]))])),
@@ -101,7 +103,7 @@ export function createCatalog(manifest) {
       for (const name of names) {
         if (addable(byName.get(name))) continue;
         if (framework !== 'react' && addable(byFramework.react.get(name))) {
-          throw new WerewolfError('WW_COMPONENT', `${name} has no ${framework === 'vue' ? 'Vue' : framework} version yet.`, { exitCode: 2, details: { name, framework } });
+          throw new WerewolfError('WW_COMPONENT', `${name} has no ${FRAMEWORK_NAMES[framework] ?? framework} version yet.`, { exitCode: 2, details: { name, framework } });
         }
         throw new WerewolfError('WW_COMPONENT', `Unknown component: ${name}.`, { exitCode: 2 });
       }

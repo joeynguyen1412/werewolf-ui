@@ -1,0 +1,15 @@
+<script lang="ts">
+  import { Dialog as DialogPrimitive } from "bits-ui"
+
+  import { cn } from "@/registry/werewolf/lib/utils"
+  import { dialogTitleClassName, omitProps, type DialogTitleProps } from "."
+
+  let { class: className, children, ...rest }: DialogTitleProps = $props()
+</script>
+
+<!-- A real h2, as in React, so it needs no role="heading"; the open state stays on the panel. -->
+<DialogPrimitive.Title {...rest} data-slot="dialog-title" class={cn(dialogTitleClassName, className)}>
+  {#snippet child({ props })}
+    <h2 {...omitProps(props, ["role", "aria-level", "data-state"])}>{@render children?.()}</h2>
+  {/snippet}
+</DialogPrimitive.Title>

@@ -13,8 +13,9 @@ function moduleLiteral(node) {
 }
 
 function mappedSpecifier(specifier, aliases) {
-  // A Vue component's own imports (vue/ui/label, vue/lib/indicator) land in the same ui and lib folders as the shared ones.
-  const [kind, ...parts] = specifier.slice(PREFIX.length).replace(/^vue\//, '').split('/');
+  // A Vue or Svelte component's own imports (vue/ui/label, svelte/lib/presence.svelte) land in the same ui and lib
+  // folders as the shared ones.
+  const [kind, ...parts] = specifier.slice(PREFIX.length).replace(/^(?:vue|svelte)\//, '').split('/');
   if (!['ui', 'lib', 'hooks'].includes(kind) || !aliases[kind]) throw importError(`No configured mapping for registry module ${specifier}.`);
   const suffix = parts.join('/');
   try { validateRelativePath(suffix); }
@@ -59,8 +60,11 @@ export function remapImports({ source, aliases, fileName = 'component.tsx', remo
   return source;
 }
 
-/** The imports in each <script> block of a Vue single-file component; the template and styles are left as they are. */
-export function remapVueImports({ source, aliases, fileName = 'component.vue', remote = false }) {
+/**
+ * The imports in each <script> block of a Vue single-file component or a Svelte component; the markup and styles are
+ * left as they are.
+ */
+export function remapComponentImports({ source, aliases, fileName = 'component.vue', remote = false }) {
   return source.replace(/(<script\b[^>]*>)([\s\S]*?)(<\/script>)/g, (_, open, body, close) =>
     open + remapImports({ source: body, aliases, fileName: `${fileName}.ts`, remote }) + close);
 }

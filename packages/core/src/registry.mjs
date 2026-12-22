@@ -23,10 +23,10 @@ function sourceContent(root, file) {
 }
 
 /**
- * The React registry (registry.json, served at /r/{name}.json) or, with framework "vue", the Vue one
- * (registry/werewolf/vue/registry.json, served at /r/vue/{name}.json).
+ * The React registry (registry.json, served at /r/{name}.json) or, with framework "vue" or "svelte", the Vue or Svelte
+ * one (registry/werewolf/vue/registry.json, served at /r/vue/{name}.json, and the same for svelte).
  */
-export const REGISTRY_FILES = { react: 'registry.json', vue: 'registry/werewolf/vue/registry.json' };
+export const REGISTRY_FILES = { react: 'registry.json', vue: 'registry/werewolf/vue/registry.json', svelte: 'registry/werewolf/svelte/registry.json' };
 
 export function buildRegistry({ root, base, framework = 'react' } = {}) {
   const registry = JSON.parse(fs.readFileSync(path.join(root, REGISTRY_FILES[framework]), 'utf8'));

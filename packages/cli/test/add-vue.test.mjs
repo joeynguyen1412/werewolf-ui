@@ -9,7 +9,7 @@ import { runCli } from '../src/run.mjs';
 import { createCore } from '../../core/src/index.mjs';
 import { detectProject } from '../src/project.mjs';
 import { planAdd } from '../src/commands/add.mjs';
-import { remapVueImports } from '../src/imports.mjs';
+import { remapComponentImports } from '../src/imports.mjs';
 
 const core = await createCore({ dataUrl: new URL('../../core/data/manifest.json', import.meta.url) });
 const aliases = { ui: '@/components/ui', lib: '@/lib', hooks: '@/hooks' };
@@ -41,7 +41,7 @@ test('a Vue app needs Vue 3', async t => {
   await assert.rejects(detectProject({ cwd: app.root }), (error) => /vue/.test(error.message));
 });
 
-test('remapVueImports rewrites the script imports and leaves the template alone', () => {
+test('remapComponentImports rewrites the script imports and leaves the template alone', () => {
   const source = [
     '<script setup lang="ts">',
     'import { cn } from "@/registry/werewolf/lib/utils"',
@@ -54,7 +54,7 @@ test('remapVueImports rewrites the script imports and leaves the template alone'
     '  <a href="@/registry/werewolf/lib/utils">x</a>',
     '</template>',
   ].join('\n');
-  const out = remapVueImports({ source, aliases });
+  const out = remapComponentImports({ source, aliases });
   assert.match(out, /from "@\/lib\/utils"/);
   assert.match(out, /from "@\/components\/ui\/label"/);
   assert.match(out, /from "@\/lib\/indicator"/);

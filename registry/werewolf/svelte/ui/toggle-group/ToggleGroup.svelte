@@ -1,0 +1,105 @@
+<script lang="ts">
+  import { setContext, untrack } from "svelte"
+
+  import { cn } from "@/registry/werewolf/lib/utils"
+  import { indicatorStyle, useIndicatorBox } from "@/registry/werewolf/svelte/lib/indicator.svelte"
+  import { rovingKeydown } from "@/registry/werewolf/svelte/lib/roving-focus"
+  import { toggleGroupIndicatorClassName, toggleGroupKey, type ToggleGroupContext, type ToggleGroupProps } from "."
+
+  let {
+    type,
+    value = $bindable(),
+    defaultValue,
+    onValueChange,
+    variant = "default",
+    size = "md",
+    orientation = "horizontal",
+    loop = true,
+    disabled = false,
+    dir = "ltr",
+    class: className,
+    children,
+    onkeydown,
+    ...rest
+  }: ToggleGroupProps = $props()
+  // Uncontrolled, the group starts from defaultValue and keeps its own state.
+  // svelte-ignore state_referenced_locally
+  let own = $state(defaultValue)
+  const current = $derived(value ?? own)
+  const isOn = (item: string) => (Array.isArray(current) ? current.includes(item) : current === item)
+  let items = $state<string[]>([])
+  let lastFocused = $state<string | undefined>()
+  const tabStop = $derived(lastFocused !== undefined && items.includes(lastFocused) ? lastFocused : (items.find(isOn) ?? items[0]))
+
+  setContext<ToggleGroupContext>(toggleGroupKey, {
+    get variant() {
+      return variant
+    },
+    get size() {
+      return size
+    },
+    get single() {
+      return type === "single"
+    },
+    get disabled() {
+      return disabled
+    },
+    get orientation() {
+      return orientation
+    },
+    isOn,
+    // Untracked, so the item's effect that registers it never reruns on the list it writes.
+    register(item) {
+      untrack(() => items.push(item))
+      return () => untrack(() => (items = items.filter((v) => v !== item)))
+    },
+    isTabStop: (item) => item === tabStop,
+    focused(item) {
+      lastFocused = item
+    },
+    toggle(item) {
+      const list = [current ?? []].flat()
+      // A single group turns the item off on a second press, so nothing may be on.
+      const next = type === "single" ? (isOn(item) ? "" : item) : isOn(item) ? list.filter((v) => v !== item) : [...list, item]
+      own = next
+      value = next
+      onValueChange?.(next)
+    },
+  })
+
+  let element = $state<HTMLDivElement | null>(null)
+  const indicator = useIndicatorBox(() => element, {
+    selected: '[data-slot="toggle-group-item"][data-state="on"]:not(:disabled)',
+    items: '[data-slot="toggle-group-item"]',
+  })
+  // A single-choice group in the default variant is a segmented control: one seat slides to the item turned on.
+  const sliding = $derived(type === "single" && variant === "default")
+  const shown = $derived(sliding ? indicator.box : null)
+
+  function keydown(event: KeyboardEvent & { currentTarget: EventTarget & HTMLDivElement }) {
+    onkeydown?.(event)
+    rovingKeydown(event, event.currentTarget, { items: '[data-slot="toggle-group-item"]', orientation, loop, dir })
+  }
+</script>
+
+<!-- A single group is a radio group of radios; a multiple one a toolbar of toggle buttons. -->
+<div
+  {...rest}
+  bind:this={element}
+  {dir}
+  role={type === "single" ? "radiogroup" : "toolbar"}
+  data-roving-group=""
+  data-slot="toggle-group"
+  data-variant={variant}
+  data-size={size}
+  data-orientation={orientation}
+  data-indicator={shown ? "" : undefined}
+  class={cn("relative flex w-fit items-center gap-xs data-[orientation=vertical]:flex-col", className)}
+  onkeydown={keydown}
+>
+  <!-- Once the seat is placed the item that is on stops drawing its own, so the selection never shows twice. -->
+  {#if shown}
+    <span data-slot="toggle-group-indicator" aria-hidden="true" class={toggleGroupIndicatorClassName} style={indicatorStyle(shown, indicator.slide, "both")}></span>
+  {/if}
+  {@render children?.()}
+</div>

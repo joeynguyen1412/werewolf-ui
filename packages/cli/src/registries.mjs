@@ -282,8 +282,8 @@ export function remoteDestination(file, directories) {
   const ui = directories.ui.replaceAll('\\', '/');
   const components = ui.endsWith('/ui') ? ui.slice(0, -3) : ui === 'ui' ? null : ui;
   const base = file.path.split('/').pop();
-  // Registry source files in subfolders (vue/ui/<folder>/, lib/chart/) keep their subfolder when no target is set.
-  const subpath = /^registry\/werewolf\/(?:vue\/)?(ui|lib|hooks)\/(.+)$/.exec(file.path);
+  // Registry source files in subfolders (vue/ui/<folder>/, svelte/ui/<folder>/, lib/chart/) keep their subfolder when no target is set.
+  const subpath = /^registry\/werewolf\/(?:vue\/|svelte\/)?(ui|lib|hooks)\/(.+)$/.exec(file.path);
   const defaultTarget = subpath
     ? `${subpath[1] === 'ui' ? 'components/ui' : subpath[1]}/${subpath[2]}`
     : {

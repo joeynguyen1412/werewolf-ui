@@ -31,17 +31,20 @@ async function projectRoot(cwd, { optional = false } = {}) {
 }
 
 // "react" covers any other React setup (React Router, Astro, Electron, Storybook, a component package). "vue" is a Vue
-// app on Vite, "nuxt" a Nuxt app; both install the Vue components.
-export const FRAMEWORKS = ['next', 'vite', 'react', 'vue', 'nuxt'];
-const VUE_FRAMEWORKS = new Set(['vue', 'nuxt']);
-/** The component source an app framework installs: the React files or the Vue ones. */
-export const webFramework = framework => (VUE_FRAMEWORKS.has(framework) ? 'vue' : 'react');
+// app on Vite, "nuxt" a Nuxt app; both install the Vue components. "svelte" is a Svelte app on Vite, "sveltekit" a
+// SvelteKit app; both install the Svelte components.
+export const FRAMEWORKS = ['next', 'vite', 'react', 'vue', 'nuxt', 'svelte', 'sveltekit'];
+const COMPONENT_SOURCES = { vue: 'vue', nuxt: 'vue', svelte: 'svelte', sveltekit: 'svelte' };
+/** The component source an app framework installs: the React files, the Vue ones or the Svelte ones. */
+export const webFramework = framework => COMPONENT_SOURCES[framework] ?? 'react';
 const CSS_CANDIDATES = {
   next: ['app/globals.css', 'src/app/globals.css'],
   vite: ['src/index.css'],
   react: ['src/index.css', 'src/styles.css', 'src/app.css', 'app/globals.css', 'src/app/globals.css', 'app/app.css'],
   vue: ['src/style.css', 'src/assets/main.css'],
   nuxt: ['app/assets/css/main.css', 'assets/css/main.css'],
+  svelte: ['src/app.css'],
+  sveltekit: ['src/app.css'],
 };
 
 function frameworkFor(manifest, overrides) {
@@ -50,8 +53,9 @@ function frameworkFor(manifest, overrides) {
   const has = name => Object.hasOwn(dependencies, name);
   // Vue first: a Vue app on Vite also lists vite, and React is what tells a Vite app's components apart.
   const vue = has('nuxt') ? 'nuxt' : has('vue') && !has('react') ? 'vue' : null;
-  const frameworks = vue ? [vue] : ['next', 'vite'].filter(has);
-  if (frameworks.length > 1 || (has('nuxt') && has('next'))) throw projectError('WW_PROJECT_AMBIGUOUS', 'Multiple app frameworks found. Select an app manifest containing one supported framework.');
+  const svelte = has('@sveltejs/kit') ? 'sveltekit' : has('svelte') && !has('react') && !has('vue') ? 'svelte' : null;
+  const frameworks = vue || svelte ? [vue, svelte].filter(Boolean) : ['next', 'vite'].filter(has);
+  if (frameworks.length > 1 || (has('nuxt') && has('next')) || (has('@sveltejs/kit') && has('next'))) throw projectError('WW_PROJECT_AMBIGUOUS', 'Multiple app frameworks found. Select an app manifest containing one supported framework.');
   const detected = frameworks[0] ?? 'react';
   if (overrides.framework && overrides.framework !== detected) throw projectError('WW_PROJECT_CONFIG', `Configured framework ${overrides.framework} does not match package.json (${detected}).`);
   return detected;
@@ -174,7 +178,7 @@ export async function detectProject({ cwd = process.cwd(), overrides = {}, requi
   const { stored, registry, registries } = settings ?? {};
   const merged = validOverrides && settings && { ...registry, ...stored, ...overrides, aliases: { ...registry.aliases, ...stored?.aliases, ...overrides.aliases }, directories: { ...stored?.directories, ...overrides.directories } };
   const deps = { ...manifest?.devDependencies, ...manifest?.dependencies };
-  const hasWebDep = ['next', 'vite', 'react', 'vue', 'nuxt', 'tailwindcss'].some(name => Object.hasOwn(deps, name));
+  const hasWebDep = ['next', 'vite', 'react', 'vue', 'nuxt', 'svelte', '@sveltejs/kit', 'tailwindcss'].some(name => Object.hasOwn(deps, name));
   const wantsWeb = hasWebDep || merged?.css !== undefined || merged?.framework !== undefined;
   const output = merged?.output ?? 'styles/werewolf.css';
 
@@ -187,7 +191,7 @@ export async function detectProject({ cwd = process.cwd(), overrides = {}, requi
       ...(merged.platforms !== undefined && { platforms: merged.platforms }),
       ...(merged.native !== undefined && { native: merged.native }),
       ...(stored?.registries !== undefined && { registries: stored.registries }) };
-    return { root, standalone: true, framework: null, packageManager: merged.packageManager ?? null, config, colorMode, stored: stored ?? null, registries, reactVersion: null, vueVersion: null, tailwindVersion: null,
+    return { root, standalone: true, framework: null, packageManager: merged.packageManager ?? null, config, colorMode, stored: stored ?? null, registries, reactVersion: null, vueVersion: null, svelteVersion: null, tailwindVersion: null,
       paths: await resolveProjectPaths({ root, config }) };
   }
 
@@ -198,10 +202,11 @@ export async function detectProject({ cwd = process.cwd(), overrides = {}, requi
   const framework = await attempt(() => frameworkFor(manifest, merged || {}));
   const packageManager = !requirePackageManager ? merged?.packageManager ?? null
     : merged ? await attempt(() => detectPackageManager({ root, explicit: merged.packageManager, declared: manifest.packageManager })) : undefined;
-  // A Vue app needs Vue 3 instead of React 19.
-  const vueApp = framework !== undefined && webFramework(framework) === 'vue';
-  const reactVersion = vueApp ? null : await attempt(() => compatibleVersion(root, manifest, 'react', 19));
-  const vueVersion = vueApp ? await attempt(() => compatibleVueVersion(root, manifest, framework)) : null;
+  // A Vue app needs Vue 3 instead of React 19, and a Svelte app Svelte 5 (the components use runes).
+  const source = framework === undefined ? undefined : webFramework(framework);
+  const reactVersion = source === 'vue' || source === 'svelte' ? null : await attempt(() => compatibleVersion(root, manifest, 'react', 19));
+  const vueVersion = source === 'vue' ? await attempt(() => compatibleVueVersion(root, manifest, framework)) : null;
+  const svelteVersion = source === 'svelte' ? await attempt(() => compatibleVersion(root, manifest, 'svelte', 5)) : null;
   const tailwindVersion = await attempt(() => compatibleVersion(root, manifest, 'tailwindcss', 4));
   const css = merged && (framework || merged.css !== undefined) ? await attempt(() => cssPath(root, framework, merged.css)) : undefined;
   if (css && requireThemeImport) await attempt(() => themeImport(root, css, output));
@@ -212,6 +217,6 @@ export async function detectProject({ cwd = process.cwd(), overrides = {}, requi
     ...(merged.platforms !== undefined && { platforms: merged.platforms }),
     ...(merged.native !== undefined && { native: merged.native }),
     ...(stored?.registries !== undefined && { registries: stored.registries }) };
-  return { root, framework, packageManager, config, colorMode, stored: stored ?? null, registries, reactVersion, vueVersion, tailwindVersion,
+  return { root, framework, packageManager, config, colorMode, stored: stored ?? null, registries, reactVersion, vueVersion, svelteVersion, tailwindVersion,
     paths: await resolveProjectPaths({ root, config }) };
 }

@@ -120,10 +120,11 @@ export function validateAssets(manifest) {
   return manifest;
 }
 
-// Other web frameworks bring their own items under the same names as the React ones (frameworks.vue.items).
+// Other web frameworks bring their own items under the same names as the React ones (frameworks.vue.items,
+// frameworks.svelte.items).
 function checkFrameworks(manifest) {
   if (manifest.frameworks === undefined) return;
-  requireAsset(object(manifest.frameworks) && Object.keys(manifest.frameworks).every(key => key === 'vue'), 'Invalid framework catalog.');
+  requireAsset(object(manifest.frameworks) && Object.keys(manifest.frameworks).every(key => ['vue', 'svelte'].includes(key)), 'Invalid framework catalog.');
   const names = new Set(Object.keys(manifest.tokens.defaults.dark));
   const react = new Map(manifest.items.map(item => [item.name, item]));
   for (const [framework, group] of Object.entries(manifest.frameworks)) {

@@ -322,12 +322,17 @@ export function svelteCandidates(source: string): string[] {
       // A CSS value given to a style directive, and a prop read by its attribute name (rest["aria-labelledby"]).
       .replace(/"var\([^"]*\)"/g, "")
       .replace(/\[\s*"[^"]*"\s*\]/g, "")
-      .replace(/"(?:data|aria)-[\w-]+"\??\s*:/g, "")
+      // An attribute set by name in an object, with its value (an id or a data-slot), and a part's data-slot read back.
+      .replace(/"(?:data|aria)-[\w-]+"\??\s*:(?:\s*"[^"]*")?/g, "")
+      .replace(/\bdataset\.\w+\s*[!=]==?\s*"[^"]*"/g, "")
+      // A selector for a part, and the attribute names a part drops from the primitive's props.
+      .replace(/'\[[^']*'/g, "")
+      .replace(/\bomitProps\([^)]*\)/g, "")
       .replace(/\btabindex="[^"]*"/g, "")
       // The attribute names an Omit<> leaves out of a part's own attributes.
       .replace(/\bOmit<[^,]+,(?:\s*\|?\s*"[^"]*")+\s*>/g, "")
       .replace(/\bslot\s*:\s*"[^"]*"/g, "")
-      .replace(/`[^`]*\$\{uid\}[^`]*`/g, "``")
+      .replace(/`[^`]*\$\{(?:uid|baseId)\}[^`]*`/g, "``")
       .replace(/Symbol\("[^"]*"\)/g, ""),
   )
 }

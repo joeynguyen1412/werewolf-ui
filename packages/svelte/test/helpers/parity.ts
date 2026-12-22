@@ -64,16 +64,17 @@ export function dom(html: string) {
 const KEPT = /^(?:role|aria-(?!labelledby$|describedby$|controls$|owns$|activedescendant$)[\w-]+|data-(?!allow-mismatch|grace-area-trigger|[a-z-]+-collection-item$|[a-z]+-focus-guard$|[a-z]+-popper-[\w-]+$|bits-[\w-]+$)[\w-]+|type|disabled|readonly|tabindex|href|dir)$/
 // The headless primitives mark their parts with an empty attribute named for the part (data-tooltip-trigger,
 // data-dialog-content) and add a few of their own (data-delay-duration). They are hooks for the primitive, not state.
-const PRIMITIVE_MARK = /^data-[a-z-]+-(?:trigger|content|root|item|viewport|indicator|thumb|range|track|overlay|close|title|description|label|group|group-heading|separator|list|input|arrow|header|footer|cell|grid|grid-body|grid-head|grid-row|head-cell|heading|next-button|prev-button|anchor|wrapper|sub-trigger|sub-content|checkbox-item|radio-item|radio-group|handle|pane|segment|scrollbar|corner|link|menu|panel|image|fallback|hidden-input|value|icon|portal)$/
-const PRIMITIVE_ATTRS = new Set(["data-delay-duration", "data-orientation-hidden"])
+const PRIMITIVE_MARK = /^data-[a-z-]+-(?:trigger|content|root|item|viewport|indicator|thumb|range|track|overlay|close|title|description|label|group|group-heading|separator|list|input|arrow|header|footer|cell|grid|grid-body|grid-head|grid-row|head-cell|heading|next-button|prev-button|anchor|wrapper|sub-trigger|sub-content|checkbox-item|radio-item|radio-group|handle|pane|segment|scrollbar|corner|link|menu|panel|image|fallback|hidden-input|value|icon|portal|action|cancel)$/
+const PRIMITIVE_ATTRS = new Set(["data-delay-duration", "data-roving-group"])
 const FALSE_DEFAULTS = new Set(["aria-required", "aria-invalid", "aria-disabled", "aria-readonly", "aria-busy"])
 const POINTERS = ["aria-labelledby", "aria-describedby", "aria-controls"]
 
 export type SlotShape = { slot: string; tag: string; classes: string[]; attrs: Record<string, string>; points: Record<string, string> }
 
 // Ids React and Svelte make up differ by design, so a pointer at an element with no data-slot compares by kind.
-const GENERATED_ID = /^(?:_R_\w+_|«r\w+»|:r\w+:|bits-[\w-]+|s\d+|werewolf-\w+-\d+)$/
-const GENERATED_PART = /_R_[a-zA-Z0-9]+_|«r\w+»|:r\w+:|bits-[\w-]+|werewolf-\w+-\d+/g
+// Svelte's $props.id() is c1, c2 in the browser; React's primitive puts a word and a dash before its own (_R_0_).
+const GENERATED_ID = /^(?:_R_\w+_|«r\w+»|:r\w+:|bits-[\w-]+|[cs]\d+|werewolf-\w+-\d+)$/
+const GENERATED_PART = /^[a-z]+-(?=_R_)|_R_[a-zA-Z0-9]+_|«r\w+»|:r\w+:|bits-[\w-]+|^[cs]\d+(?=-)|werewolf-\w+-\d+/g
 
 /** Every element with a data-slot, in document order: its tag, its classes and the attributes in KEPT. */
 export function shape(html: string, options: { ignore?: RegExp } = {}): SlotShape[] {
@@ -103,7 +104,7 @@ export function shape(html: string, options: { ignore?: RegExp } = {}): SlotShap
         el
           .getAttribute(name)!
           .split(/\s+/)
-          .map((id) => host.querySelector<HTMLElement>(`[id="${id}"]`)?.dataset.slot ?? `missing:${GENERATED_ID.test(id) ? "generated" : id.replace(GENERATED_PART, "ID")}`)
+          .map((id) => host.querySelector<HTMLElement>(`[id="${id}"]`)?.dataset.slot ?? `missing:${GENERATED_ID.test(id) ? "generated" : id.replace(GENERATED_PART, (part) => (/^[a-z]+-$/.test(part) ? "" : "ID"))}`)
           .join(" "),
       ]),
     ),
