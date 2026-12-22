@@ -155,6 +155,8 @@
   }
 </script>
 
+<!-- React names the region with role too, so the markup matches. -->
+<!-- svelte-ignore a11y_no_redundant_roles -->
 <section
   bind:this={root}
   {...rest}
