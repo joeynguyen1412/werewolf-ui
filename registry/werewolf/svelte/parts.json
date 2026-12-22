@@ -20,6 +20,9 @@
     "AlertDialogTitle",
     "AlertDialogTrigger"
   ],
+  "attachment-preview": [
+    "AttachmentPreview"
+  ],
   "avatar": [
     "Avatar"
   ],
@@ -28,6 +31,10 @@
   ],
   "badge": [
     "Badge"
+  ],
+  "bottom-nav": [
+    "BottomNav",
+    "BottomNavItem"
   ],
   "breadcrumb": [
     "Breadcrumb",
@@ -59,6 +66,9 @@
   "checkbox": [
     "Checkbox"
   ],
+  "checklist": [
+    "Checklist"
+  ],
   "citation": [
     "Citation"
   ],
@@ -66,6 +76,10 @@
     "Collapsible",
     "CollapsibleContent",
     "CollapsibleTrigger"
+  ],
+  "conversation-list": [
+    "ConversationList",
+    "ConversationListItem"
   ],
   "copy-button": [
     "CopyButton"
@@ -121,6 +135,9 @@
   ],
   "link": [
     "Link"
+  ],
+  "logo": [
+    "Logo"
   ],
   "metadata": [
     "Metadata",
@@ -209,6 +226,9 @@
   ],
   "token": [
     "Token"
+  ],
+  "tokenizer": [
+    "Tokenizer"
   ],
   "toolbar": [
     "Toolbar",

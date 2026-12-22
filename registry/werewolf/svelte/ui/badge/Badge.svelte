@@ -8,8 +8,8 @@
 <!-- A dot with no label is the dot alone: no pill, padding or height. With aria-label it is an image with that name
      (a notification dot that means something); without one it is decorative, for a parent that names it. -->
 {#if dot && !children}
+  <!-- Your attributes come last, as in React, so a parent can rename the slot (BottomNav's dot). -->
   <span
-    {...rest}
     data-slot="badge"
     data-variant={variant}
     data-dot-only=""
@@ -17,9 +17,10 @@
     aria-label={ariaLabel}
     aria-hidden={ariaLabel ? undefined : "true"}
     class={cn(badgeDotClassName, "inline-block", badgeDotColors[variant], ring && badgeDotRingClassName, className)}
+    {...rest}
   ></span>
 {:else}
-  <span {...rest} data-slot="badge" data-variant={variant} data-size={size} aria-label={ariaLabel} class={cn(badgeVariants({ variant, size }), className)}>
+  <span data-slot="badge" data-variant={variant} data-size={size} aria-label={ariaLabel} class={cn(badgeVariants({ variant, size }), className)} {...rest}>
     {#if dot}<span data-slot="badge-dot" aria-hidden="true" class={cn(badgeDotClassName, badgeDotColors[variant])}></span>{/if}{@render children?.()}
   </span>
 {/if}
