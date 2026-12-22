@@ -1,0 +1,22 @@
+{
+  "$comment": "Type checks the Svelte registry components and their tests with svelte-check.",
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["dom", "dom.iterable", "ES2022"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "resolveJsonModule": true,
+    "types": ["node", "svelte"],
+    "paths": {
+      "@/registry/*": ["../../registry/*"],
+      "@/specs/*": ["../../components/*"]
+    }
+  },
+  "include": ["../../registry/werewolf/svelte/**/*.ts", "../../registry/werewolf/svelte/**/*.svelte", "test/**/*.ts", "test/**/*.tsx"]
+}

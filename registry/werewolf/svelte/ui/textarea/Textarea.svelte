@@ -1,0 +1,84 @@
+<script lang="ts">
+  import { cn } from "@/registry/werewolf/lib/utils"
+  import {
+    ANNOUNCE_DELAY_MS,
+    announceFrom,
+    defaultCountLabel,
+    focusTextarea,
+    textareaCountClassName,
+    textareaGroupVariants,
+    textareaInGroupCva,
+    textareaVariants,
+    type TextareaProps,
+  } from "."
+
+  // Attributes (placeholder, name, id, aria-label) go on the <textarea>, never on the box around it.
+  let {
+    size = "md",
+    resize = "vertical",
+    rows = 3,
+    value = $bindable(),
+    defaultValue,
+    maxlength,
+    showCount = false,
+    invalid = false,
+    countLabel = defaultCountLabel,
+    disabled,
+    readonly,
+    "aria-describedby": ariaDescribedBy,
+    "aria-invalid": ariaInvalid,
+    class: className,
+    onValueChange,
+    ref = $bindable(null),
+    oninput,
+    ...rest
+  }: TextareaProps = $props()
+
+  const uid = $props.id()
+  const countId = `${uid}-count`
+  const current = $derived(String(value ?? defaultValue ?? ""))
+  const length = $derived(current.length)
+  const remaining = $derived(maxlength === undefined ? undefined : maxlength - length)
+
+  function onInput(event: Event & { currentTarget: EventTarget & HTMLTextAreaElement }) {
+    oninput?.(event)
+    value = event.currentTarget.value
+    onValueChange?.(value)
+  }
+
+  // Announced once typing pauses, and only near the limit, so a screen reader is not read a number on every key.
+  let announcement = $state("")
+  $effect(() => {
+    const left = remaining
+    if (!showCount || left === undefined || maxlength === undefined || left > announceFrom(maxlength)) {
+      announcement = ""
+      return
+    }
+    const timer = setTimeout(() => (announcement = countLabel(left)), ANNOUNCE_DELAY_MS)
+    return () => clearTimeout(timer)
+  })
+
+  const fieldProps = $derived({
+    ...rest,
+    "data-slot": "textarea",
+    "data-size": size,
+    rows,
+    maxlength,
+    value: current,
+    disabled,
+    readonly: readonly || undefined,
+    "aria-invalid": invalid || ariaInvalid || undefined,
+    oninput: onInput,
+  })
+</script>
+
+{#if !showCount}
+  <textarea bind:this={ref} {...fieldProps} aria-describedby={ariaDescribedBy} class={cn(textareaVariants({ size, resize }), className)}></textarea>
+{:else}
+  <!-- svelte-ignore a11y_no_static_element_interactions: a press on the box focuses the textarea, which is the control. -->
+  <div data-slot="textarea-group" data-size={size} class={cn(textareaGroupVariants({ size }), className)} onpointerdown={focusTextarea}>
+    <textarea bind:this={ref} {...fieldProps} aria-describedby={[ariaDescribedBy, countId].filter(Boolean).join(" ")} class={textareaInGroupCva({ resize })}></textarea>
+    <span id={countId} data-slot="textarea-count" class={textareaCountClassName}>{maxlength === undefined ? length : `${length} / ${maxlength}`}</span>
+    <span data-slot="textarea-count-status" role="status" class="sr-only">{announcement}</span>
+  </div>
+{/if}
