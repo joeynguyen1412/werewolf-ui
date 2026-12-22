@@ -15,7 +15,8 @@
 </script>
 
 <DialogPrimitive.Portal>
-  <DialogPrimitive.Overlay data-slot="dialog-overlay" class={cn(dialogOverlayClassName, overlayClass)} />
+  <!-- As in React, a dialog that is not modal has no scrim, and the page behind it still takes presses. -->
+  {#if modal()}<DialogPrimitive.Overlay data-slot="dialog-overlay" class={cn(dialogOverlayClassName, overlayClass)} />{/if}
   <DialogPrimitive.Content
     {...rest}
     data-slot="dialog-content"
@@ -24,6 +25,7 @@
     class={cn(dialogContentVariants({ size }), className)}
     trapFocus={modal()}
     preventScroll={modal()}
+    preventBodyPointerEvents={modal()}
     {onInteractOutside}
   >
     {@render children?.()}

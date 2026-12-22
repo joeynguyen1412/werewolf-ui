@@ -45,3 +45,18 @@ describe("Dialog", () => {
     )
   })
 })
+
+describe("Dialog, not modal", () => {
+  test("draws no scrim, like React", async () => {
+    await expectClientParity(
+      <R.Dialog open modal={false}>
+        <R.DialogContent>
+          <R.DialogTitle>Rename</R.DialogTitle>
+          <R.DialogDescription>Pick a new name.</R.DialogDescription>
+        </R.DialogContent>
+      </R.Dialog>,
+      sv(parts, `<Dialog open modal={false}><DialogContent><DialogTitle>Rename</DialogTitle><DialogDescription>Pick a new name.</DialogDescription></DialogContent></Dialog>`),
+      { ignore: IGNORE },
+    )
+  })
+})
