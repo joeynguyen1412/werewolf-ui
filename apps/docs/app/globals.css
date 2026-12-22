@@ -534,12 +534,12 @@ html[data-theme-wipe]::view-transition-new(root) {
 @media (prefers-contrast: no-preference) {
   html[data-theme="dark"] {
     --glade-hero: url("/glade/night.webp");
-    --glade-closing: url("/glade/moon.webp");
+    --glade-closing: url("/glade/forest.webp");
   }
 
   html[data-theme="light"] {
     --glade-hero: url("/glade/dawn.webp");
-    --glade-closing: url("/glade/moon-day.webp");
+    --glade-closing: url("/glade/forest-day.webp");
   }
 
   html[data-theme] [data-slot="hero-backdrop"] {
