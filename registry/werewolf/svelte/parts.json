@@ -53,6 +53,9 @@
     "ButtonGroup",
     "ButtonGroupSeparator"
   ],
+  "calendar": [
+    "Calendar"
+  ],
   "card": [
     "Card",
     "CardAction",
@@ -63,6 +66,9 @@
     "CardMedia",
     "CardTitle"
   ],
+  "carousel": [
+    "Carousel"
+  ],
   "checkbox": [
     "Checkbox"
   ],
@@ -71,6 +77,9 @@
   ],
   "citation": [
     "Citation"
+  ],
+  "code-block": [
+    "CodeBlock"
   ],
   "collapsible": [
     "Collapsible",
@@ -90,6 +99,9 @@
   "data-trend": [
     "DataTrend"
   ],
+  "date-picker": [
+    "DatePicker"
+  ],
   "dialog": [
     "Dialog",
     "DialogBody",
@@ -100,6 +112,25 @@
     "DialogHeader",
     "DialogTitle",
     "DialogTrigger"
+  ],
+  "dropdown-menu": [
+    "DropdownMenu",
+    "DropdownMenuCheckboxItem",
+    "DropdownMenuContent",
+    "DropdownMenuGroup",
+    "DropdownMenuItem",
+    "DropdownMenuLabel",
+    "DropdownMenuRadioGroup",
+    "DropdownMenuRadioItem",
+    "DropdownMenuSeparator",
+    "DropdownMenuShortcut",
+    "DropdownMenuSub",
+    "DropdownMenuSubContent",
+    "DropdownMenuSubTrigger",
+    "DropdownMenuTrigger"
+  ],
+  "emoji-picker": [
+    "EmojiPicker"
   ],
   "empty-state": [
     "EmptyState"
@@ -139,8 +170,16 @@
   "link": [
     "Link"
   ],
+  "list": [
+    "List",
+    "ListItem",
+    "ListSwipeRow"
+  ],
   "logo": [
     "Logo"
+  ],
+  "message-actions": [
+    "MessageActions"
   ],
   "metadata": [
     "Metadata",
@@ -176,6 +215,11 @@
   "rating": [
     "Rating",
     "RatingStar"
+  ],
+  "resizable-panels": [
+    "ResizableHandle",
+    "ResizablePanel",
+    "ResizablePanelGroup"
   ],
   "scroll-area": [
     "ScrollArea"
@@ -214,6 +258,10 @@
   ],
   "spinner": [
     "Spinner"
+  ],
+  "stepper": [
+    "Stepper",
+    "StepperContent"
   ],
   "switch": [
     "Switch"

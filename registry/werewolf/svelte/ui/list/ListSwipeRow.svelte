@@ -1,0 +1,125 @@
+<script lang="ts">
+  import type { Snippet } from "svelte"
+
+  import { cn } from "@/registry/werewolf/lib/utils"
+  import { LIST_SWIPE_ACTION_WIDTH, listSwipeActionClassName, listSwipeActionToneClassNames, type ListSwipeAction } from "."
+
+  let { leadingActions = [], trailingActions = [], disabled = false, children }: { leadingActions?: ListSwipeAction[]; trailingActions?: ListSwipeAction[]; disabled?: boolean; children: Snippet } = $props()
+
+  let lead = $state<HTMLDivElement | null>(null)
+  let trail = $state<HTMLDivElement | null>(null)
+  let offset = $state(0)
+  let dragging = $state(false)
+  let suppressClick = false
+  let drag: { id: number; startX: number; startY: number; origin: number; locked: "h" | "v" | null } | null = null
+
+  const measureLead = () => (leadingActions.length > 0 ? lead?.offsetWidth || leadingActions.length * LIST_SWIPE_ACTION_WIDTH : 0)
+  const measureTrail = () => (trailingActions.length > 0 ? trail?.offsetWidth || trailingActions.length * LIST_SWIPE_ACTION_WIDTH : 0)
+
+  function onPointerDown(event: PointerEvent) {
+    if (disabled || event.button !== 0 || !event.isPrimary) return
+    drag = { id: event.pointerId, startX: event.clientX, startY: event.clientY, origin: offset, locked: null }
+  }
+
+  function onPointerMove(event: PointerEvent & { currentTarget: EventTarget & HTMLDivElement }) {
+    const current = drag
+    if (!current || current.id !== event.pointerId) return
+    const dx = event.clientX - current.startX
+    const dy = event.clientY - current.startY
+    if (!current.locked) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return
+      const canMoveHorizontal =
+        Math.abs(dx) > Math.abs(dy) &&
+        ((dx > 0 && (leadingActions.length > 0 || current.origin < 0)) || (dx < 0 && (trailingActions.length > 0 || current.origin > 0)))
+      if (!canMoveHorizontal) {
+        drag = null
+        return
+      }
+      current.locked = "h"
+      suppressClick = true
+      event.currentTarget.setPointerCapture?.(event.pointerId)
+      dragging = true
+    }
+    offset = Math.max(-measureTrail(), Math.min(measureLead(), current.origin + dx))
+  }
+
+  function finish(event: PointerEvent) {
+    const current = drag
+    if (!current || current.id !== event.pointerId) return
+    drag = null
+    if (current.locked !== "h") return
+    dragging = false
+    if (event.type === "pointercancel") {
+      offset = 0
+      return
+    }
+    // Past 45% of the actions' width the row opens all the way; short of it, it closes.
+    const maxLead = measureLead()
+    const maxTrail = measureTrail()
+    if (offset > maxLead * 0.45 && maxLead > 0) offset = maxLead
+    else if (offset < -maxTrail * 0.45 && maxTrail > 0) offset = -maxTrail
+    else offset = 0
+  }
+
+  // The click that ends a drag, or a press on an open row, closes the row instead of pressing it.
+  function onClickCapture(event: MouseEvent) {
+    if (suppressClick) {
+      suppressClick = false
+      event.preventDefault()
+      event.stopPropagation()
+      return
+    }
+    if (offset !== 0) {
+      event.preventDefault()
+      event.stopPropagation()
+      offset = 0
+    }
+  }
+
+  function onActionBlur(event: FocusEvent & { currentTarget: EventTarget & HTMLDivElement }) {
+    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) offset = 0
+  }
+
+  function press(action: ListSwipeAction) {
+    offset = 0
+    action.onPress()
+  }
+</script>
+
+{#snippet actions(list: ListSwipeAction[])}
+  {#each list as action (action.label)}
+    <button
+      type="button"
+      data-slot="list-swipe-action"
+      data-tone={action.tone ?? "default"}
+      class={cn(listSwipeActionClassName, listSwipeActionToneClassNames[action.tone ?? "default"])}
+      onclick={() => press(action)}>{@render action.icon?.()}<span>{action.label}</span></button
+    >
+  {/each}
+{/snippet}
+
+<div data-slot="list-swipe-container" class="relative overflow-hidden rounded-[inherit]">
+  {#if leadingActions.length > 0}
+    <div bind:this={lead} data-slot="list-leading-actions" class="absolute inset-y-0 start-0 flex items-stretch" onfocusin={() => (offset = measureLead())} onfocusout={onActionBlur}>
+      {@render actions(leadingActions)}
+    </div>
+  {/if}
+  {#if trailingActions.length > 0}
+    <div bind:this={trail} data-slot="list-trailing-actions" class="absolute inset-y-0 end-0 flex items-stretch" onfocusin={() => (offset = -measureTrail())} onfocusout={onActionBlur}>
+      {@render actions(trailingActions)}
+    </div>
+  {/if}
+  <!-- svelte-ignore a11y_no_static_element_interactions -->
+  <div
+    data-slot="list-swipe-foreground"
+    style:transform={offset !== 0 ? `translate3d(${offset}px, 0, 0)` : undefined}
+    class={cn("relative bg-background-surface touch-pan-y", !dragging && "transition-transform duration-fast ease-standard motion-reduce:transition-none")}
+    onpointerdown={onPointerDown}
+    onpointermove={onPointerMove}
+    onpointerup={finish}
+    onpointercancel={finish}
+    onclickcapture={onClickCapture}
+  >
+    {@render children()}
+  </div>
+</div>
