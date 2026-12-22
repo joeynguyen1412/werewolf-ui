@@ -62,8 +62,6 @@ type Size = { width: number; height: number };
 
 const OPEN_DELAY = 60;
 const CLOSE_DELAY = 160;
-/** Lines of one detail pane (group names count), three columns of at most ten. Past it the "all" link takes over. */
-const PANE_LINES = 30;
 
 const itemClassName = [
   "relative inline-flex h-element-md items-center gap-xs rounded-element px-md font-sans text-sm font-medium text-text-secondary",
@@ -163,14 +161,11 @@ function NavLink({ zone, href, children, ...props }: NavLinkProps) {
   );
 }
 
-/** The lines of one pane, cut at PANE_LINES. A group name never ends a column alone, so it goes with its first item. */
 function paneLines(groups: RailGroup[]) {
   const lines: ({ kind: "label"; text: string } | { kind: "item"; title: string; href: string })[] = [];
   for (const group of groups) {
-    if (lines.length + (group.label ? 2 : 1) > PANE_LINES) break;
     if (group.label) lines.push({ kind: "label", text: group.label });
     for (const item of group.items) {
-      if (lines.length >= PANE_LINES) break;
       lines.push({ kind: "item", ...item });
     }
   }

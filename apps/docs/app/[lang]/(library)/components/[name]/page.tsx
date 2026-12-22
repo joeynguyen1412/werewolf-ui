@@ -15,7 +15,6 @@ import { pageMetadata } from "@/lib/seo"
 import { SPECS } from "@/lib/specs"
 import { ComponentDoc } from "../component-doc"
 
-export const dynamicParams = false
 
 export function generateStaticParams() {
   return components.map((c) => ({ name: c.name }))

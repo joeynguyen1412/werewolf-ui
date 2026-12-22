@@ -37,7 +37,6 @@ const display = localFont({
   display: "swap",
 })
 
-export const dynamicParams = false
 export const generateStaticParams = () => locales.map((lang) => ({ lang }))
 
 export const metadata: Metadata = {

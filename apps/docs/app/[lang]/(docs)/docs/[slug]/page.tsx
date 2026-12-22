@@ -9,7 +9,6 @@ import type { Lang } from "@/lib/i18n"
 import { breadcrumbList, docsBreadcrumbs, faqPageJsonLd } from "@/lib/json-ld"
 import { pageMetadata } from "@/lib/seo"
 
-export const dynamicParams = false
 export const generateStaticParams = () => DOC_SLUGS.map((slug) => ({ slug }))
 
 type Props = { params: Promise<{ lang: string; slug: string }> }
