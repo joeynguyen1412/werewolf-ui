@@ -149,7 +149,8 @@ describe("Composer", () => {
   test("attachments sit above the text and actions at the start of the toolbar", () => {
     const out = dom(<Composer label="Message" attachments={<span>brief.pdf</span>} actions={<button type="button">Attach</button>} />)
     const box = slot(out, "composer")!
-    expect([...box.children].map((child) => child.getAttribute("data-slot"))).toEqual(["composer-attachments", "composer-input", "composer-toolbar"])
+    expect([...box.children].map((child) => child.getAttribute("data-slot"))).toEqual(["reveal", "composer-input", "composer-toolbar"])
+    expect(slot(box.firstElementChild!, "composer-attachments")).not.toBeNull()
     expect(slot(out, "composer-actions")?.textContent).toBe("Attach")
   })
 
@@ -166,7 +167,7 @@ describe("Composer", () => {
     await act(async () => cancel.click())
     expect(canceled).toBe(1)
     const box = container.querySelector('[data-slot="composer"]')!
-    expect(box.firstElementChild?.getAttribute("data-slot")).toBe("composer-reply")
+    expect(box.firstElementChild?.contains(bar)).toBe(true)
   })
 
   test("onTypingChange fires once when typing starts and once when it stops", async () => {

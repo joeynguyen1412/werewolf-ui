@@ -75,6 +75,23 @@
       ]
     },
     {
+      "name": "reveal",
+      "type": "registry:lib",
+      "title": "Reveal",
+      "description": "Reveal and useLeaving for Vue: a row or a bar opens its own space and gives it back, and a removed row stays until it has closed.",
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/presence"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/vue/lib/reveal.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "agent-bridge",
       "type": "registry:lib",
       "title": "Agent bridge",
@@ -1085,6 +1102,7 @@
       "registryDependencies": [
         "@werewolf/utils",
         "@werewolf/tokens",
+        "@werewolf/reveal",
         "@werewolf/mark-swap",
         "@werewolf/button"
       ],
@@ -1594,6 +1612,7 @@
       "registryDependencies": [
         "@werewolf/utils",
         "@werewolf/tokens",
+        "@werewolf/reveal",
         "@werewolf/label"
       ],
       "files": [
@@ -1644,6 +1663,7 @@
       "registryDependencies": [
         "@werewolf/utils",
         "@werewolf/tokens",
+        "@werewolf/reveal",
         "@werewolf/attachment-preview",
         "@werewolf/button",
         "@werewolf/mark-swap",
@@ -3053,6 +3073,7 @@
         "@werewolf/tokens",
         "@werewolf/mark-swap",
         "@werewolf/checkbox",
+        "@werewolf/reveal",
         "@werewolf/button"
       ],
       "files": [

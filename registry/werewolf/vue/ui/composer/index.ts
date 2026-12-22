@@ -45,8 +45,9 @@ export const composerActionsClassName = "flex min-w-0 flex-1 items-center gap-2x
 // and one line of the message, and a button that cancels the reply.
 export const composerReplyClassName = cn(
   "flex min-w-0 items-center gap-sm border-s border-border-strong ps-sm text-xs [&>svg]:text-icon-secondary",
-  "transition-opacity duration-fast ease-enter starting:opacity-0",
 )
+// The reply and the attachments open their own space above the text.
+export const composerRevealClassName = "-mb-sm *:pb-sm"
 export const composerReplyAuthorClassName = "truncate font-medium text-text-secondary"
 export const composerReplyTextClassName = "truncate text-text-tertiary"
 

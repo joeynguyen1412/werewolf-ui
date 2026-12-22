@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from "vue"
 import { IconArrowBackUp, IconPlayerStop, IconSend, IconX } from "@tabler/icons-vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { Reveal } from "@/registry/werewolf/vue/lib/reveal"
 import { MarkSwap } from "@/registry/werewolf/vue/lib/mark-swap"
 import { fieldControl, useAgentControl } from "@/registry/werewolf/vue/lib/agent-control"
 import { Button } from "@/registry/werewolf/vue/ui/button"
@@ -13,6 +14,7 @@ import {
   composerReplyAuthorClassName,
   composerReplyClassName,
   composerReplyTextClassName,
+  composerRevealClassName,
   composerRootClassName,
   composerToolbarClassName,
   defaultComposerLabels,
@@ -61,6 +63,10 @@ const words = computed(() => ({ ...defaultComposerLabels, ...labels }))
 const sendable = computed(() => !disabled && !pending && (canSubmit ?? text.value.trim().length > 0))
 useAgentControl(() => fieldControl(() => textarea.value, { kind: "composer", extra: () => ({ canSend: sendable.value, ...(pending ? { pending: true } : {}) }) }))
 const stoppable = computed(() => pending && onStop !== undefined && !disabled)
+function cancelReply() {
+  textarea.value?.focus()
+  onCancelReply?.()
+}
 function onButtonClick(event: MouseEvent) {
   if (!stoppable.value) return
   // onStop can turn this into the submit button before the click ends; the press must not send.
@@ -163,19 +169,23 @@ function onPointerdown(event: PointerEvent) {
     @pointerdown="onPointerdown"
     @submit.prevent="send"
   >
-    <div v-if="replyTo" data-slot="composer-reply" :class="composerReplyClassName">
-      <IconArrowBackUp :size="16" aria-hidden="true" class="shrink-0" />
-      <span :id="replyId" class="flex min-w-0 flex-1 flex-col">
-        <span data-slot="composer-reply-author" :class="composerReplyAuthorClassName"
-          ><span class="sr-only">{{ `${words.replyingTo} ` }}</span>{{ replyTo.author }}</span
-        >
-        <span data-slot="composer-reply-text" :class="composerReplyTextClassName">{{ replyTo.text }}</span>
-      </span>
-      <Button v-if="onCancelReply" size="sm" variant="ghost" icon-only :aria-label="words.cancelReply" @click="onCancelReply">
-        <IconX :size="16" aria-hidden="true" />
-      </Button>
-    </div>
-    <div v-if="slots.attachments" ref="attachments" data-slot="composer-attachments" :class="composerAttachmentsClassName"><slot name="attachments" /></div>
+    <Reveal :open="replyTo !== undefined" :class="composerRevealClassName">
+      <div data-slot="composer-reply" :class="composerReplyClassName">
+        <IconArrowBackUp :size="16" aria-hidden="true" class="shrink-0" />
+        <span :id="replyId" class="flex min-w-0 flex-1 flex-col">
+          <span data-slot="composer-reply-author" :class="composerReplyAuthorClassName"
+            ><span class="sr-only">{{ `${words.replyingTo} ` }}</span>{{ replyTo?.author }}</span
+          >
+          <span data-slot="composer-reply-text" :class="composerReplyTextClassName">{{ replyTo?.text }}</span>
+        </span>
+        <Button v-if="onCancelReply" size="sm" variant="ghost" icon-only :aria-label="words.cancelReply" @click="cancelReply">
+          <IconX :size="16" aria-hidden="true" />
+        </Button>
+      </div>
+    </Reveal>
+    <Reveal :open="Boolean(slots.attachments)" :class="composerRevealClassName">
+      <div ref="attachments" data-slot="composer-attachments" :class="composerAttachmentsClassName"><slot name="attachments" /></div>
+    </Reveal>
     <!-- The field says which message it answers. -->
     <textarea
       ref="textarea"

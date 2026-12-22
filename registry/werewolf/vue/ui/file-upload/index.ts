@@ -129,7 +129,10 @@ export const fileUploadRootClassName = "flex w-full flex-col gap-sm"
 export const fileUploadHintClassName = "text-xs text-text-secondary in-data-disabled:text-text-disabled"
 export const fileUploadInputClassName = "sr-only"
 export const fileUploadErrorClassName = "text-xs text-text-danger"
-export const fileUploadListClassName = "flex flex-col gap-xs"
+export const fileUploadListClassName = "flex flex-col"
+// The list, its rows and the error open their own space, so what sits below moves with them.
+export const fileUploadRevealClassName = "-mt-sm *:pt-sm"
+export const fileUploadRowRevealClassName = "not-first:*:pt-xs"
 export const fileUploadItemClassName = cn(attachmentPreviewRootClassName, "w-full")
 export const fileUploadDoneClassName =
   "flex shrink-0 items-center text-text-success transition-opacity duration-fast ease-standard not-data-initial:starting:opacity-0"

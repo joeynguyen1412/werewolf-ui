@@ -1,6 +1,6 @@
 # Motion gaps: plan
 
-Owner: Joey. Status: PR 1 merged ([#663](https://github.com/joeynguyen1412/werewolf-ui/pull/663)); PR 2 built, pending review. Audited at `6e99c3ab` (0.2.0).
+Owner: Joey. Status: PR 1 merged ([#663](https://github.com/joeynguyen1412/werewolf-ui/pull/663)); PRs 2 and 3 built, pending review. Audited at `6e99c3ab` (0.2.0).
 
 ## Summary
 
@@ -85,12 +85,13 @@ Each PR stands alone and can ship without the ones after it. PR 3 is the excepti
 | FileUpload rows | Appear and vanish in one frame | Same pattern for each row. A row stays mounted while it leaves |
 | FieldError | Pushes the form down in one frame | Same pattern, and the text stays while it leaves |
 | Composer reply bar and attachments | The reply fades in but the box jumps; both vanish at once | Same pattern |
-| Tokenizer | A removed token vanishes and the rest jump | Fade and close the width on a pointer removal only. Backspace and Enter stay instant (Frequency rule) |
+| Tokenizer | A removed token vanishes and the rest jump | Left as it is: a token that shrinks would rewrap the lines around it while it moves |
 
 **Change**
 
-- Use `usePresence` from PR 1. No animation package.
-- A leaving row is `inert` from its first frame. Focus moves before it leaves: to the next row, or to the control that opened the bar.
+- One shared part, `Reveal` (`lib/reveal.ts`), on `usePresence` from PR 1. `useLeaving` keeps a removed row in its place until it has closed. No animation package.
+- A leaving row is `inert` from its first frame. Focus moves before it leaves: to the file picker, the select-all box or the message field.
+- `{error && <FieldError>}` opens with motion but leaves at once, because the app removes it. `<FieldError>{error}</FieldError>` does both.
 - Screen readers hear an error once. The leaving copy is `aria-hidden`.
 - Put spacing inside the part that closes, so no gap is left to jump at the end.
 - Update DESIGN.md 11: Field is listed as a static container. Its error message becomes an exception.

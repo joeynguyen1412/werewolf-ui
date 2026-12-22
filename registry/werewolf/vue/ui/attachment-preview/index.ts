@@ -26,7 +26,7 @@ export type AttachmentPreviewLabels = {
 export const attachmentPreviewRootClassName = cn(
   "relative flex w-64 max-w-full min-w-0 items-center gap-sm font-sans",
   "rounded-container border border-transparent bg-background-surface shadow-panel p-sm",
-  "transition-[opacity,border-color] duration-medium ease-enter starting:opacity-0",
+  "transition-[opacity,border-color] duration-medium ease-enter not-data-initial:starting:opacity-0",
   "data-invalid:border-border-danger"
 )
 export const attachmentPreviewThumbnailClassName =
@@ -79,7 +79,7 @@ export type AttachmentPreviewProps = {
   src?: string
   /** Upload progress from 0 to 100. null is an upload of unknown length. Leave it out once the file is uploaded. */
   progress?: number | null
-  /** Why the upload failed. Turns the edge to danger and shows under the name. */
+  /** Turns the edge to danger and shows under the name. */
   error?: string
   href?: string
   formatSize?: (bytes: number) => string

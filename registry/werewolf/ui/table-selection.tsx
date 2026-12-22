@@ -4,6 +4,7 @@ import * as React from "react"
 import { flushSync } from "react-dom"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { Reveal } from "@/registry/werewolf/lib/reveal"
 import { Button } from "@/registry/werewolf/ui/button"
 import { Checkbox } from "@/registry/werewolf/ui/checkbox"
 
@@ -15,6 +16,8 @@ const tableSelectionClassName = "flex w-full flex-col gap-md"
 // A page surface like Card: border, no shadow. One step less padding top and bottom (DESIGN.md 15, rule 7).
 const tableSelectionBarClassName =
   "flex flex-wrap items-center gap-md rounded-container border border-border bg-background-surface [--ring-offset-color:var(--color-background-surface)] px-lg py-md font-sans shadow-panel"
+// The bar opens its own space and gives it back, above or below the table.
+const tableSelectionRevealClassName = "not-first:-mt-md not-first:*:pt-md first:-mb-md first:*:pb-md"
 // The count and names keep at least 16rem; on a narrow screen the buttons wrap under them instead of squeezing them.
 const tableSelectionSummaryClassName = "flex min-w-0 grow basis-64 flex-col gap-xs"
 const tableSelectionCountClassName = "text-sm font-medium text-text-primary"
@@ -167,7 +170,7 @@ function TableSelectionBar({ max = 3, className, children, ...props }: TableSele
   const { value, setValue, rows, selectAllRef } = useSelectionContext("TableSelectionBar")
   const clearRef = React.useRef<HTMLButtonElement | null>(null)
   // Rows register once they mount, so the server and the first render show no bar.
-  if (value.length === 0 || rows.size === 0) return null
+  if (rows.size === 0) return null
 
   const names = value.flatMap((v) => (rows.has(v) ? [rows.get(v)!] : []))
   const shown = names.slice(0, max)
@@ -185,33 +188,35 @@ function TableSelectionBar({ max = 3, className, children, ...props }: TableSele
   }
 
   return (
-    <div data-slot="table-selection-bar" className={cn(tableSelectionBarClassName, className)} {...props}>
-      <div className={tableSelectionSummaryClassName}>
-        <p className={tableSelectionCountClassName}>{countText(value.length, rows.size)}</p>
-        <p data-slot="table-selection-names" className={tableSelectionNamesClassName}>
-          <span data-slot="table-selection-list" className="truncate">
-            {shown.join(", ")}
-          </span>
-          {more > 0 && (
-            <span data-slot="table-selection-more" className="shrink-0">
-              +{more}
-              <span className="sr-only"> more</span>
+    <Reveal open={value.length > 0} className={tableSelectionRevealClassName}>
+      <div data-slot="table-selection-bar" className={cn(tableSelectionBarClassName, className)} {...props}>
+        <div className={tableSelectionSummaryClassName}>
+          <p className={tableSelectionCountClassName}>{countText(value.length, rows.size)}</p>
+          <p data-slot="table-selection-names" className={tableSelectionNamesClassName}>
+            <span data-slot="table-selection-list" className="truncate">
+              {shown.join(", ")}
             </span>
+            {more > 0 && (
+              <span data-slot="table-selection-more" className="shrink-0">
+                +{more}
+                <span className="sr-only"> more</span>
+              </span>
+            )}
+          </p>
+        </div>
+        <div className={tableSelectionActionsClassName}>
+          {!allPicked && (
+            <Button variant="ghost" size="sm" onClick={selectAll}>
+              Select all
+            </Button>
           )}
-        </p>
-      </div>
-      <div className={tableSelectionActionsClassName}>
-        {!allPicked && (
-          <Button variant="ghost" size="sm" onClick={selectAll}>
-            Select all
+          {children}
+          <Button ref={clearRef} variant="ghost" size="sm" onClick={clear}>
+            Clear selection
           </Button>
-        )}
-        {children}
-        <Button ref={clearRef} variant="ghost" size="sm" onClick={clear}>
-          Clear selection
-        </Button>
+        </div>
       </div>
-    </div>
+    </Reveal>
   )
 }
 
