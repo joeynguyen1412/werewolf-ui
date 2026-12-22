@@ -14,7 +14,7 @@ import { SKILL_VARIANTS, SKILL_DIR, CASES_FILE, REFERENCE_FILES } from './skill-
 export const RULES = Array.from({ length: 31 }, (_, i) => i + 1);
 export const FAILURES = ['Crowded', 'Boxed', 'Flat', 'Invented', 'Frozen', 'Generic'];
 export const LINT_CODES = ['WW_COLOR_LITERAL', 'WW_TOKEN_UNKNOWN', 'WW_TOKEN_PROPERTY', 'WW_CLASS_REMOVED', 'WW_SPACING', 'WW_OPACITY', 'WW_DARK_VARIANT', 'WW_SIZE', 'WW_SOLID_PAIR', 'WW_VIEWPORT_HEIGHT', 'WW_PLACEHOLDER', 'WW_TRANSITION', 'WW_Z_INDEX', 'WW_SURFACE', 'WW_SHADOW_BORDER', 'WW_GLASS'];
-export const RENDER_FINDINGS = ['overflow', 'small-target', 'heading-in-picture', 'hidden-text', 'near-tangent', 'page-error'];
+export const RENDER_FINDINGS = ['overflow', 'small-target', 'heading-in-picture', 'hidden-text', 'near-tangent', 'reduced-motion', 'page-error'];
 
 const KEBAB = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 

@@ -22,6 +22,7 @@ Question: static lint reads source. Some faults only show once a page is drawn: 
 | `heading-in-picture` | A heading inside a region that is both inert and hidden from screen readers, a picture of a screen. Its title belongs in a paragraph, out of the page outline | Page outline |
 | `hidden-text` | A heading or paragraph that is laid out but fully transparent once the page has settled | Skill rule 18 |
 | `near-tangent` | Two framed boxes stacked in one column whose left or right edges are 1 to 3px apart | Skill rule 26 |
+| `reduced-motion` | With reduced motion on, something still moves or resizes in the first 1.5 seconds. One extra load per width | DESIGN.md 11 |
 | `page-error` | An uncaught error while loading | |
 
 A clean report means none of these checks fired, not that the page is right. The screenshots are the point: they are what the skill's fresh-eye review looks at.

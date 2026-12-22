@@ -93,8 +93,8 @@ const valid = [
   '.x { color: var(--app-text); padding: var(--spacing-md); font-size: var(--font-size-md); border-color: var(--color-border); }',
   'const text = "#fff dark:bg-red-500"; export const App = () => <a href="#fff">#fff</a>;',
   jsx('h-dvh min-h-dvh max-h-svh h-[calc(100dvh-var(--spacing-lg))] min-h-[50dvh]'),
-  jsx('z-base z-sticky z-overlay z-popover z-toast z-tooltip focus-visible:z-tooltip after:-z-1 hover:after:-z-1 z-(--z-index-toast) hover:z-(--z-index-overlay) transition transition-control hover:transition-opacity transition-[color] transition-[translate,opacity] transition-[grid-template-rows]'),
-  '.x { z-index: var(--z-index-sticky); z-index: auto; transition-property: color, background-color; transition: opacity 160ms; }',
+  jsx('z-base z-sticky z-overlay z-popover z-toast z-tooltip focus-visible:z-tooltip after:-z-1 hover:after:-z-1 z-(--z-index-toast) hover:z-(--z-index-overlay) transition transition-control hover:transition-opacity transition-[color] motion-safe:transition-[translate,opacity] transition-[grid-template-rows]'),
+  '.x { z-index: var(--z-index-sticky); z-index: auto; transition-property: color, background-color; transition: opacity var(--duration-fast); }',
   'export const App = () => <div style={{ zIndex: "var(--z-index-overlay)", transitionProperty: "opacity" }} />;',
   '.x { min-height: 100dvh; height: 100svh; }',
   '// TODO: wire the API\nexport const App = () => <a href="#pricing" title="Pricing">Pricing <span>{/* FIXME later */}</span></a>;',
@@ -445,4 +445,49 @@ test('inline ignore comments apply after rules run and validate reportUnusedIgno
   assert.deepEqual((await run(unused, undefined, { reportUnusedIgnores: true })).diagnostics.map(d => d.code), ['WW_IGNORE_UNUSED']);
 
   await assert.rejects(run(unused, undefined, { reportUnusedIgnores: 'yes' }), { code: 'WW_ARGUMENT' });
+});
+
+test('WW_MOTION warns about motion outside the system and leaves token motion alone', async () => {
+  const warned = [
+    [jsx('transition-control duration-300'), 'duration-medium'],
+    [jsx('transition-opacity duration-[150ms]'), 'duration-fast'],
+    [jsx('hover:duration-500 transition-opacity'), 'hover:duration-slow'],
+    [jsx('animate-bounce'), 'motion-safe:animate-pulse'],
+    [jsx('motion-safe:animate-ping'), 'motion-safe:animate-pulse'],
+    [jsx('animate-spin'), 'motion-safe:animate-spin'],
+    [jsx('hover:scale-105'), 'hover:overlay-hover'],
+    [jsx('group-hover:scale-110'), 'hover:overlay-hover'],
+    [jsx('transition-transform duration-medium'), 'motion-safe:transition-transform'],
+    [jsx('transition-[opacity,translate] duration-medium'), 'motion-safe:transition-[opacity,translate]'],
+    [jsx('starting:-translate-y-full'), 'motion-safe:starting:-translate-y-full'],
+    [jsx('ease-spring duration-medium'), 'duration-spring'],
+    [jsx('motion-safe:transition-transform duration-medium'), 'transition-none'],
+    ['export const App = () => <div style={{ transition: "opacity 200ms" }} />;', 'var(--duration-fast)'],
+    ['.x { transition-duration: .3s; }', 'var(--duration-medium)', 'x.css'],
+  ];
+  for (const [content, suggestion, path] of warned) {
+    const found = (await run(content, path)).diagnostics.filter(d => d.code === 'WW_MOTION');
+    assert.equal(found.length, 1, content);
+    assert.equal(found[0].severity, 'warning', content);
+    assert.equal(found[0].fix, null, content);
+    assert.equal(found[0].suggestions[0], suggestion, content);
+  }
+  const clean = [
+    jsx('transition-control duration-fast ease-standard motion-safe:active:scale-pressed'),
+    jsx('duration-0 transition-opacity'),
+    jsx('duration-(--duration-loop) motion-safe:animate-pulse'),
+    jsx('animate-spin motion-reduce:animate-none'),
+    jsx('transition-transform motion-reduce:transition-none'),
+    jsx('transition-[translate,opacity] duration-slow ease-enter starting:opacity-0 motion-safe:starting:-translate-y-full'),
+    jsx('transition-none motion-safe:transition-[translate] duration-seat ease-seat'),
+    jsx('motion-safe:transition-[translate] motion-safe:duration-seat motion-safe:ease-seat'),
+    jsx('data-[state=closed]:animate-exit-collapse'),
+    '.x { transition: opacity var(--duration-fast) var(--ease-standard); }',
+    '.x { animation: marquee 80s linear infinite; }',
+    '.x { transition: none; animation-duration: 0s; }',
+  ];
+  for (const content of clean) {
+    const result = await run(content, content.startsWith('.') ? 'x.css' : undefined);
+    assert.deepEqual(result.diagnostics.filter(d => d.code === 'WW_MOTION'), [], content);
+  }
 });

@@ -181,7 +181,8 @@ test('check_page returns screenshot paths and findings for a page on this comput
     assert.ok(page.screenshot.startsWith(screenshotsDir));
     assert.deepEqual(page.findings, [{ name: 'overflow', where: 'page', note: '420px wide in a 390px window' }]);
   }
-  assert.deepEqual(chromium.calls.gotos, Array(4).fill('http://localhost:3000/settings'));
+  // One load per view and theme, and one per view with reduced motion on.
+  assert.deepEqual(chromium.calls.gotos, Array(6).fill('http://localhost:3000/settings'));
 
   const down = await toolHandlers({ core, projectRoot: process.cwd(), browser: { chromium: fakeChromium({ failGoto: true }), env: {} } })
     .check_page({ url: 'http://localhost:3999/' });
