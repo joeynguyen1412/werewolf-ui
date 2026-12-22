@@ -9,8 +9,8 @@
 </script>
 
 <MenuPrimitive.SubTrigger
-  {...rest}
   data-slot="dropdown-menu-sub-trigger"
+  {...rest}
   {disabled}
   {textValue}
   data-text-value={textValue}

@@ -7,4 +7,4 @@
   let { disabled, child, children, ...rest }: DropdownMenuTriggerProps = $props()
 </script>
 
-<MenuPrimitive.Trigger {...rest} data-slot="dropdown-menu-trigger" {disabled} data-disabled={disabled ? "" : undefined} {child} {children} />
+<MenuPrimitive.Trigger data-slot="dropdown-menu-trigger" {...rest} {disabled} data-disabled={disabled ? "" : undefined} {child} {children} />

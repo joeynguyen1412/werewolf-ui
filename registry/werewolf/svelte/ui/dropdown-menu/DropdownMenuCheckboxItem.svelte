@@ -19,10 +19,10 @@
 </script>
 
 <MenuPrimitive.CheckboxItem
+  data-slot="dropdown-menu-checkbox-item"
   {...rest}
   bind:checked
   bind:indeterminate
-  data-slot="dropdown-menu-checkbox-item"
   onSelect={select}
   closeOnSelect={closeOnSelect && !keepOpen}
   {disabled}

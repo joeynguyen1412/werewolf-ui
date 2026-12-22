@@ -1,0 +1,276 @@
+<script lang="ts">
+  import { onDestroy, setContext } from "svelte"
+  import { Popover as PopoverPrimitive } from "bits-ui"
+  import IconCheck from "@tabler/icons-svelte-runes/icons/check"
+  import IconChevronDown from "@tabler/icons-svelte-runes/icons/chevron-down"
+
+  import { cn } from "@/registry/werewolf/lib/utils"
+  import { inputGroupVariants, inputInGroupClassName } from "@/registry/werewolf/svelte/ui/input"
+  import { selectIndicatorClassName, selectLabelClassName } from "@/registry/werewolf/svelte/ui/select"
+  import {
+    COMBOBOX_COLLISION_PADDING,
+    COMBOBOX_SIDE_OFFSET,
+    comboboxContentClassName,
+    comboboxEmptyClassName,
+    comboboxItemClassName,
+    comboboxKey,
+    comboboxListClassName,
+    type ComboboxContext,
+    type ComboboxOption,
+    type ComboboxProps,
+  } from "."
+
+  // Attributes (aria-label, placeholder, id) go on the text field.
+  let {
+    value = $bindable(),
+    defaultValue = "",
+    onValueChange,
+    open = $bindable(),
+    defaultOpen = false,
+    onOpenChange,
+    emptyText,
+    invalid = false,
+    size = "md",
+    name,
+    disabled = false,
+    class: className,
+    "aria-invalid": ariaInvalid,
+    children,
+    ...rest
+  }: ComboboxProps = $props()
+
+  // The options, in the order their parts were drawn.
+  let entries = $state.raw<(() => ComboboxOption)[]>([])
+  setContext<ComboboxContext>(comboboxKey, {
+    register(option) {
+      entries = [...entries, option]
+      return () => (entries = entries.filter((entry) => entry !== option))
+    },
+  })
+  const options = $derived(entries.map((entry) => entry()))
+
+  // svelte-ignore state_referenced_locally
+  let ownValue = $state(defaultValue)
+  const current = $derived(value ?? ownValue)
+  // svelte-ignore state_referenced_locally
+  let ownOpen = $state(defaultOpen)
+  const isOpen = $derived(open ?? ownOpen)
+  // The text the user typed; null while they haven't, so the field shows the picked option.
+  let query = $state<string | null>(null)
+  let highlighted = $state<string | null>(null)
+  let width = $state<number>()
+  let availableHeight = $state<number>()
+  let box = $state<HTMLElement | null>(null)
+  let input = $state<HTMLInputElement | null>(null)
+  const listId = $props.id()
+
+  const selected = $derived(options.find((o) => o.value === current))
+  const shown = $derived(query ? options.filter((o) => o.text.toLowerCase().includes(query!.toLowerCase())) : options)
+  const enabled = $derived(shown.filter((o) => !o.disabled))
+  const idOf = (v: string) => `${listId}${options.findIndex((o) => o.value === v)}`
+  const groups = $derived([...new Set(shown.map((o) => o.group))])
+  const contentStyle = $derived(
+    [width === undefined ? "" : `width: ${width}px`, availableHeight === undefined ? "" : `--combobox-available-height: ${availableHeight}px`].filter(Boolean).join("; ") ||
+      undefined,
+  )
+
+  function updateHeight() {
+    const bounds = box?.getBoundingClientRect()
+    if (!bounds) return
+    const viewport = window.visualViewport
+    const top = viewport?.offsetTop ?? 0
+    const bottom = top + (viewport?.height ?? window.innerHeight)
+    const space = Math.max(bounds.top - top, bottom - bounds.bottom)
+    availableHeight = Math.max(0, space - COMBOBOX_SIDE_OFFSET - COMBOBOX_COLLISION_PADDING)
+  }
+  function listen(on: boolean) {
+    const method = on ? "addEventListener" : "removeEventListener"
+    window[method]("resize", updateHeight)
+    window[method]("scroll", updateHeight, true)
+    window.visualViewport?.[method]("resize", updateHeight)
+    window.visualViewport?.[method]("scroll", updateHeight)
+  }
+  $effect(() => {
+    if (!isOpen) {
+      query = null
+      return
+    }
+    width = box?.offsetWidth
+    updateHeight()
+    listen(true)
+    return () => listen(false)
+  })
+  onDestroy(() => {
+    if (typeof window !== "undefined") listen(false)
+  })
+
+  function setOpen(next: boolean) {
+    if (next === isOpen) return
+    // The list is as wide as the field.
+    if (next) width = box?.offsetWidth
+    else query = null
+    ownOpen = next
+    open = next
+    onOpenChange?.(next)
+  }
+
+  function pick(option: ComboboxOption) {
+    query = null
+    ownValue = option.value
+    value = option.value
+    onValueChange?.(option.value)
+    setOpen(false)
+  }
+
+  function openAt(start: "selected" | "first" | "last") {
+    setOpen(true)
+    const first = start === "last" ? enabled[enabled.length - 1] : enabled[0]
+    highlighted = start === "selected" && selected && !selected.disabled ? selected.value : (first?.value ?? null)
+  }
+
+  function highlight(next: string) {
+    highlighted = next
+    document.getElementById(idOf(next))?.scrollIntoView?.({ block: "nearest" })
+  }
+
+  // Up and down move through the options that can be picked; with none highlighted, down starts at the first.
+  function navigate(event: KeyboardEvent) {
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return false
+    event.preventDefault()
+    const items = enabled
+    const at = items.findIndex((o) => o.value === highlighted)
+    const down = event.key === "ArrowDown"
+    const next = at < 0 ? (down ? 0 : items.length - 1) : Math.min(Math.max(at + (down ? 1 : -1), 0), items.length - 1)
+    if (items[next]) highlight(items[next].value)
+    return true
+  }
+
+  // A press on the box or the caret focuses the field and opens or closes the list.
+  function onBoxMousedown(event: MouseEvent) {
+    if (disabled || event.target === input) return
+    event.preventDefault()
+    input?.focus()
+    if (isOpen) setOpen(false)
+    else openAt("selected")
+  }
+
+  function onInput(event: Event & { currentTarget: EventTarget & HTMLInputElement }) {
+    const text = event.currentTarget.value
+    query = text
+    setOpen(true)
+    highlighted = options.find((o) => !o.disabled && o.text.toLowerCase().includes(text.toLowerCase()))?.value ?? null
+  }
+
+  function onKeydown(event: KeyboardEvent) {
+    if (event.defaultPrevented) return
+    if (isOpen && navigate(event)) return
+    if (event.key === "ArrowDown") {
+      event.preventDefault()
+      openAt("selected")
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault()
+      openAt("last")
+    } else if (event.key === "Enter" && isOpen) {
+      const option = enabled.find((o) => o.value === highlighted)
+      if (option) {
+        event.preventDefault()
+        pick(option)
+      }
+    } else if (event.key === "Escape" && isOpen) {
+      event.preventDefault()
+      setOpen(false)
+    } else if (event.key === "Tab" && isOpen) setOpen(false)
+  }
+
+  function onInteractOutside(event: Event) {
+    if (box?.contains(event.target as Node)) event.preventDefault()
+  }
+</script>
+
+{@render children?.()}
+
+{#snippet item(option: ComboboxOption)}
+  <!-- Keeps focus in the field, so typing goes on. The keys that move between options go to the field. -->
+  <!-- svelte-ignore a11y_click_events_have_key_events -->
+  <li
+    id={idOf(option.value)}
+    role="option"
+    data-slot="combobox-item"
+    aria-selected={option.value === current}
+    aria-disabled={option.disabled || undefined}
+    data-disabled={option.disabled ? "" : undefined}
+    data-highlighted={option.value === highlighted ? "" : undefined}
+    class={comboboxItemClassName}
+    onmousedown={(event) => event.preventDefault()}
+    onpointermove={() => option.disabled || (highlighted = option.value)}
+    onclick={() => option.disabled || pick(option)}
+  >
+    {#if option.label}{@render option.label()}{:else}{option.text}{/if}
+    {#if option.value === current}<span data-slot="combobox-indicator" class={selectIndicatorClassName}><IconCheck size={16} /></span>{/if}
+  </li>
+{/snippet}
+
+<PopoverPrimitive.Root open={isOpen} onOpenChange={setOpen}>
+  <!-- svelte-ignore a11y_no_static_element_interactions -->
+  <div bind:this={box} data-slot="combobox" data-size={size} class={cn(inputGroupVariants({ size }), className)} onmousedown={onBoxMousedown}>
+    <input
+      bind:this={input}
+      {...rest}
+      role="combobox"
+      data-slot="combobox-input"
+      aria-expanded={isOpen}
+      aria-controls={listId}
+      aria-autocomplete="list"
+      aria-activedescendant={isOpen && highlighted !== null ? idOf(highlighted) : undefined}
+      autocomplete="off"
+      class={inputInGroupClassName}
+      value={query ?? selected?.text ?? ""}
+      {disabled}
+      aria-invalid={invalid ? true : ariaInvalid}
+      oninput={onInput}
+      onclick={() => (isOpen ? undefined : openAt("selected"))}
+      onkeydown={onKeydown}
+    />
+    <IconChevronDown size={size === "xl" ? 20 : 16} aria-hidden="true" />
+    {#if name}<input type="hidden" {name} value={current} />{/if}
+  </div>
+  <PopoverPrimitive.Portal>
+    <!-- A layer around the listbox, not a dialog: focus never moves into it, and a press on the field doesn't count as
+         outside. -->
+    <PopoverPrimitive.Content
+      side="bottom"
+      align="start"
+      sideOffset={COMBOBOX_SIDE_OFFSET}
+      collisionPadding={COMBOBOX_COLLISION_PADDING}
+      customAnchor={box}
+      trapFocus={false}
+      preventScroll={false}
+      onOpenAutoFocus={(event) => event.preventDefault()}
+      onCloseAutoFocus={(event) => event.preventDefault()}
+      onInteractOutside={onInteractOutside}
+    >
+      {#snippet child({ wrapperProps, props })}
+        <div {...wrapperProps}>
+          <!-- Its own element, so the layer keeps role presentation and no dialog name. -->
+          <div {...props} data-slot="combobox-content" role="presentation" aria-labelledby={undefined} class={comboboxContentClassName} style={[props.style, contentStyle].filter(Boolean).join("; ") || undefined}>
+            <ul id={listId} role="listbox" class={comboboxListClassName}>
+              {#each groups as group (group ?? "")}
+                {#if group === undefined}
+                  {#each shown.filter((o) => o.group === undefined) as option (option.value)}{@render item(option)}{/each}
+                {:else}
+                  <li role="presentation">
+                    <ul role="group" aria-label={group}>
+                      <li role="presentation" aria-hidden="true" data-slot="combobox-label" class={selectLabelClassName}>{group}</li>
+                      {#each shown.filter((o) => o.group === group) as option (option.value)}{@render item(option)}{/each}
+                    </ul>
+                  </li>
+                {/if}
+              {/each}
+            </ul>
+            {#if shown.length === 0}<p data-slot="combobox-empty" role="status" class={comboboxEmptyClassName}>{emptyText}</p>{/if}
+          </div>
+        </div>
+      {/snippet}
+    </PopoverPrimitive.Content>
+  </PopoverPrimitive.Portal>
+</PopoverPrimitive.Root>

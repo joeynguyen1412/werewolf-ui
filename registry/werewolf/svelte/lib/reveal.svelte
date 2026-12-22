@@ -10,6 +10,18 @@
     "data-[state=closed]:animate-exit-collapse",
   ].join(" ")
 
+  /** Puts each item that just left the list back after the one it followed, so its Reveal can close in place. */
+  export function withLeaving<T>(shown: readonly T[], items: readonly T[], keyOf: (item: T) => string): T[] {
+    const live = new Set(items.map(keyOf))
+    const result = [...items]
+    shown.forEach((item, index) => {
+      if (live.has(keyOf(item))) return
+      const previous = index > 0 ? keyOf(shown[index - 1]) : undefined
+      result.splice(result.findIndex((other) => keyOf(other) === previous) + 1, 0, item)
+    })
+    return result
+  }
+
   export type RevealProps = Omit<HTMLAttributes<HTMLElement>, "children"> & {
     open: boolean
     /** The part itself mounts to arrive, as a new row does. Without it, what is open at the first render shows at once. */

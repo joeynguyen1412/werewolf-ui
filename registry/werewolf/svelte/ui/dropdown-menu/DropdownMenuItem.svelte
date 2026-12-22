@@ -10,8 +10,8 @@
 </script>
 
 <MenuPrimitive.Item
-  {...rest}
   data-slot="dropdown-menu-item"
+  {...rest}
   {disabled}
   {textValue}
   data-text-value={textValue}
