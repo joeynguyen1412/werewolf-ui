@@ -72,9 +72,9 @@ const POINTERS = ["aria-labelledby", "aria-describedby", "aria-controls"]
 export type SlotShape = { slot: string; tag: string; classes: string[]; attrs: Record<string, string>; points: Record<string, string> }
 
 // Ids React and Svelte make up differ by design, so a pointer at an element with no data-slot compares by kind.
-// Svelte's $props.id() is c1, c2 in the browser; React's primitive puts radix- before its own.
+// Svelte's $props.id() is c1, c2 in the browser; React's primitive puts a word and a dash before its own (_R_0_).
 const GENERATED_ID = /^(?:_R_\w+_|«r\w+»|:r\w+:|bits-[\w-]+|[cs]\d+|werewolf-\w+-\d+)$/
-const GENERATED_PART = /^radix-|_R_[a-zA-Z0-9]+_|«r\w+»|:r\w+:|bits-[\w-]+|^[cs]\d+(?=-)|werewolf-\w+-\d+/g
+const GENERATED_PART = /^[a-z]+-(?=_R_)|_R_[a-zA-Z0-9]+_|«r\w+»|:r\w+:|bits-[\w-]+|^[cs]\d+(?=-)|werewolf-\w+-\d+/g
 
 /** Every element with a data-slot, in document order: its tag, its classes and the attributes in KEPT. */
 export function shape(html: string, options: { ignore?: RegExp } = {}): SlotShape[] {
@@ -104,7 +104,7 @@ export function shape(html: string, options: { ignore?: RegExp } = {}): SlotShap
         el
           .getAttribute(name)!
           .split(/\s+/)
-          .map((id) => host.querySelector<HTMLElement>(`[id="${id}"]`)?.dataset.slot ?? `missing:${GENERATED_ID.test(id) ? "generated" : id.replace(GENERATED_PART, (part) => (part === "radix-" ? "" : "ID"))}`)
+          .map((id) => host.querySelector<HTMLElement>(`[id="${id}"]`)?.dataset.slot ?? `missing:${GENERATED_ID.test(id) ? "generated" : id.replace(GENERATED_PART, (part) => (/^[a-z]+-$/.test(part) ? "" : "ID"))}`)
           .join(" "),
       ]),
     ),
