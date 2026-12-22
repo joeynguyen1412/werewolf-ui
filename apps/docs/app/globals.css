@@ -547,12 +547,12 @@ html[data-theme-wipe]::view-transition-new(root) {
 @media (prefers-contrast: no-preference) {
   html[data-theme="dark"] {
     --glade-hero: url("/glade/night.webp");
-    --glade-closing: url("/glade/moth.webp");
+    --glade-closing: url("/glade/moon.webp");
   }
 
   html[data-theme="light"] {
     --glade-hero: url("/glade/dawn.webp");
-    --glade-closing: url("/glade/moth-day.webp");
+    --glade-closing: url("/glade/moon-day.webp");
   }
 
   html[data-theme] [data-slot="hero-backdrop"] {
@@ -576,7 +576,10 @@ html[data-theme-wipe]::view-transition-new(root) {
   }
 
   @media (width >= 64rem) {
-    html[data-theme] [data-slot="hero-backdrop"]::before,
+    html[data-theme] [data-slot="hero-backdrop"]::before {
+      background-size: auto min(56.25cqw, 100cqh);
+    }
+
     html[data-theme] [data-slot="hero-backdrop"]::after {
       background-size: 100% min(60cqw, 100cqh);
     }
