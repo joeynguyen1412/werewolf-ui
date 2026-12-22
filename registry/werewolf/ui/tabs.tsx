@@ -70,8 +70,7 @@ const tabsTriggerVariants = cva(
       variant: {
         // Until the list has measured its tabs (the first paint, or no script yet), the selected tab draws its own
         // mark on its ::after; then the list's indicator takes over and slides between tabs. The bar sits over the
-        // list's baseline: -bottom-xs crosses the list's pb-xs, translate-y-px its 1px border. It is h-0.5 (2px)
-        // because no token sets the thickness of a bar.
+        // list's baseline: -bottom-xs crosses the list's pb-xs, translate-y-px its 1px border.
         underline: [
           "rounded-element hover:overlay-hover active:overlay-pressed",
           "after:absolute after:inset-x-0 after:-bottom-xs after:h-0.5 after:translate-y-px",

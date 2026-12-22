@@ -65,7 +65,6 @@ type CollapsibleProps = Omit<React.ComponentProps<"div">, "defaultValue"> & {
   open?: boolean
   /** Initial open state when uncontrolled. */
   defaultOpen?: boolean
-  /** Called with the next open state when the trigger is activated. */
   onOpenChange?: (open: boolean) => void
   /** Prevents opening or closing the section. */
   disabled?: boolean
@@ -173,7 +172,6 @@ function CollapsibleTrigger({
 }
 
 type CollapsibleContentProps = React.ComponentProps<"div"> & {
-  /** Keep the content mounted in the DOM when closed. */
   forceMount?: boolean
 }
 

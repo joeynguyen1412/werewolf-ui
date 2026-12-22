@@ -109,7 +109,6 @@ const phoneInputVariants = cva(
     "rounded-element",
     fieldSurfaceClassName,
     "font-sans text-input text-text-primary",
-    // Because transition-colors includes outline-color, listing properties prevents the focus ring from fading in.
     "transition-[color,background-color,border-color,box-shadow] duration-fast ease-standard",
     fieldHoverClassName,
     fieldHasFocusClassName,
@@ -233,13 +232,12 @@ export type PhoneInputProps = PhoneInputNativeProps &
     value?: string
     /** Initial national phone number string when uncontrolled. */
     defaultValue?: string
-    /** Called when the phone number input changes. */
     onValueChange?: (value: string) => void
     /** Controlled ISO 3166-1 alpha-2 country code (uppercase or lowercase, e.g. "US", "VN"). */
     country?: PhoneCountryCode | (string & {})
     /** Initial country code when uncontrolled. Default "US". */
     defaultCountry?: PhoneCountryCode | (string & {})
-    /** Called with the uppercase ISO country code when the selected country changes. */
+    /** country is an uppercase ISO code. */
     onCountryChange?: (country: string) => void
     /** Optional allowlist of ISO 3166-1 alpha-2 country codes to display. */
     countries?: readonly (PhoneCountryCode | (string & {}))[]

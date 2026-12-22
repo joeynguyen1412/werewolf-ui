@@ -1,7 +1,6 @@
 export type Arrivals = {
   /** False until the list has shown its first messages. A message that renders before that was already there. */
   readonly opened: boolean
-  /** Registers a message that mounted; returns the function that forgets it. */
   add: (node: HTMLElement) => () => void
   /** Marks the messages added since the last call. */
   settle: () => void
@@ -10,8 +9,7 @@ export type Arrivals = {
 /**
  * Tells new messages from ones that were already part of the conversation. Only messages after the last known one
  * arrive; older history loaded above it, or a whole conversation that replaces another, gets data-initial and shows at
- * once. One message in an empty list is the first one sent, so it arrives. Call settle before reading any layout,
- * because that read starts the entrance.
+ * once. One message in an empty list is the first one sent, so it arrives. Call settle before reading any layout.
  */
 export function createArrivals(): Arrivals {
   const known = new Set<HTMLElement>()

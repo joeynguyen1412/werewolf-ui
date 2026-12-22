@@ -45,7 +45,6 @@ export interface CollapsibleTriggerProps {
 }
 
 export interface CollapsibleContentProps {
-  /** Keep the content mounted in the DOM when closed. */
   forceMount?: boolean
   class?: HTMLAttributes["class"]
 }

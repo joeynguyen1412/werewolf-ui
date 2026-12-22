@@ -92,7 +92,7 @@ export const treeLabelClassName = "min-w-0 flex-1 truncate"
 export const treeTrailingClassName = "flex shrink-0 items-center gap-xs text-xs text-text-secondary"
 
 // The wrapper has no role, so the rows stay owned by the tree with their own aria-level. A closing branch is inert
-// from its first frame: its rows leave the tab order and the accessibility tree while they shrink away.
+// at once, because rows that shrink away must not take focus or be read.
 function TreeBranch({ open, children }: { open: boolean; children: React.ReactNode }) {
   const ref = React.useRef<HTMLDivElement>(null)
   const mounted = usePresence(open, ref)
@@ -136,7 +136,6 @@ function textOf(node: React.ReactNode): string {
   return ""
 }
 
-/** Reads nested TreeItems into one map in written order. */
 export function collectTree(children: React.ReactNode): { nodes: Map<string, TreeNode>; roots: string[] } {
   const nodes = new Map<string, TreeNode>()
   const walk = (list: React.ReactNode, depth: number, parent: string | null): string[] => {

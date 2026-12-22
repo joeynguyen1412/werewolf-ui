@@ -522,7 +522,7 @@ type MenuSurfaceProps = MenuDivProps & {
   /** Where focus goes on open when no key opened the menu: the root menu takes it, a hovered submenu leaves it. */
   defaultFocus: FocusTarget
   onOpenAutoFocus?: (event: Event) => void
-  /** Closes this surface from the keyboard, for a submenu's ArrowLeft (ArrowRight in right-to-left text). */
+  /** For a submenu's ArrowLeft, or ArrowRight in right-to-left text. */
   onCloseKey?: () => void
   closeKey?: string
   layer: HTMLDivElement
@@ -842,7 +842,7 @@ type MenuItemBaseProps = Omit<React.ComponentProps<"div">, "onSelect"> & {
   disabled?: boolean
   /** The text typeahead matches, when the item's text content is not it. */
   textValue?: string
-  /** Runs when the item is chosen. Call event.preventDefault() to keep the menu open. */
+  /** event.preventDefault() keeps the menu open. */
   onSelect?: (event: Event) => void
 }
 
