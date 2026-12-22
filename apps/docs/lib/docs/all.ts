@@ -90,6 +90,7 @@ export const LLMS_DOCS = [
   "/docs/foundations/colors",
   "/docs/typography",
   "/docs/iconography",
+  "/docs/motion",
   "/docs/tokens",
   "/docs/cli",
   "/docs/troubleshooting",

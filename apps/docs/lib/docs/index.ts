@@ -6,6 +6,7 @@ import { changelogDoc } from "./changelog"
 import { cliDoc } from "./cli"
 import { iconographyDoc } from "./iconography"
 import { migrationDoc } from "./migration"
+import { motionDoc } from "./motion"
 import { referencesDoc } from "./references"
 import { screenPatternsDoc } from "./screen-patterns"
 import { installationDoc } from "./installation"
@@ -30,6 +31,7 @@ export const DOC_SLUGS = [
   "accessibility",
   "typography",
   "iconography",
+  "motion",
   "cli",
   "troubleshooting",
   "changelog",
@@ -71,6 +73,8 @@ export function loadDoc(slug: DocSlug, lang: Lang): Doc {
       return typographyDoc(lang, readTokenValues("dark"), skillFor(lang))
     case "iconography":
       return iconographyDoc(lang)
+    case "motion":
+      return motionDoc(lang, readTokenValues("dark"))
   }
 }
 

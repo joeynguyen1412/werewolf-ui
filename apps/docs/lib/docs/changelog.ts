@@ -13,7 +13,9 @@ const en = {
     title: `Since ${CLI_VERSION}`,
     text: "On the site and registry, not yet in the published CLI. Install updated components from the registry, as shown in [Troubleshooting](/docs/troubleshooting). CLI changes arrive with the next version.",
     none: "Nothing yet: every component on the site is in the published CLI.",
-    rows: [] as string[][],
+    rows: [
+      ["2026-12-22", "New [Motion](/docs/motion) page. Content that was already there no longer animates when a page or a conversation opens. Status icons in ToolCall, FileUpload, MessageBubble, Composer, Table and Checklist cross-fade in place, and FileUpload rows, field errors, the table selection bar and the Composer reply open their own space. Nine components no longer move under reduced motion. New lint warning `WW_MOTION` and render finding `reduced-motion`."],
+    ] as string[][],
   },
   history: {
     title: "Site updates",
@@ -129,7 +131,9 @@ const vi: typeof en = {
     title: `Kể từ ${CLI_VERSION}`,
     text: "Đã có trên site và registry, chưa có trong bản CLI đã phát hành. Cài các component đã cập nhật qua registry như hướng dẫn ở [Xử lý sự cố](/docs/troubleshooting). Thay đổi của CLI có trong phiên bản tiếp theo.",
     none: "Chưa có gì: mọi component trên site đều đã có trong bản CLI đã phát hành.",
-    rows: [] as string[][],
+    rows: [
+      ["2026-12-22", "Trang [Chuyển động](/docs/motion) mới. Nội dung có sẵn không còn chạy animation khi mở trang hay mở hội thoại. Icon trạng thái trong ToolCall, FileUpload, MessageBubble, Composer, Table và Checklist mờ chéo tại chỗ; hàng của FileUpload, lỗi của field, thanh chọn của bảng và phần trả lời của Composer tự mở chỗ của mình. Chín component không còn di chuyển ở chế độ giảm chuyển động. Có thêm cảnh báo lint `WW_MOTION` và mục `reduced-motion` của lệnh check."],
+    ] as string[][],
   },
   history: {
     title: "Cập nhật site",

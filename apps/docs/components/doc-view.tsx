@@ -2,6 +2,7 @@ import * as React from "react"
 import Link from "next/link"
 import { IconSettings, IconHome, IconHomeFilled } from "@tabler/icons-react"
 import { CodeBlock } from "@/components/code-block"
+import { MotionTiming } from "@/components/motion-demo"
 import { RulePair } from "@/components/rule-pairs"
 import { ScreenPair } from "@/components/screen-pairs"
 
@@ -154,15 +155,17 @@ export function BlockView({ block, ctx }: { block: Block; ctx: Ctx }) {
         </blockquote>
       )
     case "demo":
-      return ctx.renderDemo?.(block.id, block.text) ?? <Demo id={block.id} text={block.text} />
+      return ctx.renderDemo?.(block.id, block.text) ?? <Demo id={block.id} text={block.text} lang={ctx.lang} />
   }
 }
 
 const panelClassName =
   "flex flex-col gap-md rounded-container border border-border bg-background-page p-lg text-text-primary"
 
-function Demo({ id, text }: { id: DemoId; text: string }) {
+function Demo({ id, text, lang }: { id: DemoId; text: string; lang: Lang }) {
   switch (id) {
+    case "motion-timing":
+      return <MotionTiming lang={lang} />
     case "rule-gaps":
     case "rule-nesting":
     case "rule-metrics":
