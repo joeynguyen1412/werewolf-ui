@@ -573,6 +573,35 @@
       ]
     },
     {
+      "name": "calendar",
+      "type": "registry:ui",
+      "title": "Calendar",
+      "description": "A month grid for picking one date or a range inline (mode: single, range), with month and year selects in the caption. value, defaultValue, onValueChange, disabled days, minDate, maxDate, locale, weekStartsOn and numberOfMonths.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "@tabler/icons-svelte-runes@^3.61.0",
+        "date-fns@^4"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/ui/calendar/Calendar.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/calendar/Calendar.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/calendar/index.ts",
+          "type": "registry:ui",
+          "target": "components/ui/calendar/index.ts"
+        }
+      ]
+    },
+    {
       "name": "card",
       "type": "registry:ui",
       "title": "Card",
@@ -630,6 +659,34 @@
           "path": "registry/werewolf/svelte/ui/card/index.ts",
           "type": "registry:ui",
           "target": "components/ui/card/index.ts"
+        }
+      ]
+    },
+    {
+      "name": "carousel",
+      "type": "registry:ui",
+      "title": "Carousel",
+      "description": "Shows one slide at a time, with previous and next buttons and a dot for each slide on a glass pill.",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [
+        "@tabler/icons-svelte-runes@^3.61.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/ui/carousel/Carousel.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/carousel/Carousel.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/carousel/index.ts",
+          "type": "registry:ui",
+          "target": "components/ui/carousel/index.ts"
         }
       ]
     },
@@ -722,6 +779,36 @@
           "path": "registry/werewolf/svelte/ui/citation/index.ts",
           "type": "registry:ui",
           "target": "components/ui/citation/index.ts"
+        }
+      ]
+    },
+    {
+      "name": "code-block",
+      "type": "registry:ui",
+      "title": "CodeBlock",
+      "description": "A block of code to read and copy: file name and language header, copy button with feedback, line numbers, highlighted lines, wrap or scroll, and a small pluggable highlighter. Variants: default, surface, plain. Sizes: sm, md, lg.",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [
+        "@tabler/icons-svelte-runes@^3.61.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/button"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/ui/code-block/CodeBlock.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/code-block/CodeBlock.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/code-block/index.ts",
+          "type": "registry:ui",
+          "target": "components/ui/code-block/index.ts"
         }
       ]
     },
@@ -880,6 +967,37 @@
       ]
     },
     {
+      "name": "date-picker",
+      "type": "registry:ui",
+      "title": "DatePicker",
+      "description": "A field-looking trigger that opens a Calendar in a Popover, for picking one date or a range in a form (mode: single, range). The same value props as Calendar, plus placeholder and modal. Sizes: sm, md, lg, xl.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "@tabler/icons-svelte-runes@^3.61.0",
+        "date-fns@^4"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/calendar",
+        "@werewolf/popover"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/ui/date-picker/DatePicker.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/date-picker/DatePicker.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/date-picker/index.ts",
+          "type": "registry:ui",
+          "target": "components/ui/date-picker/index.ts"
+        }
+      ]
+    },
+    {
       "name": "dialog",
       "type": "registry:ui",
       "title": "Dialog",
@@ -948,6 +1066,134 @@
           "path": "registry/werewolf/svelte/ui/dialog/index.ts",
           "type": "registry:ui",
           "target": "components/ui/dialog/index.ts"
+        }
+      ]
+    },
+    {
+      "name": "dropdown-menu",
+      "type": "registry:ui",
+      "title": "DropdownMenu",
+      "description": "A menu of actions behind a button: DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem (destructive, inset, leadingIcon, shortcut, asChild), DropdownMenuCheckboxItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuGroup, DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent, DropdownMenuPortal.",
+      "categories": [
+        "Actions"
+      ],
+      "dependencies": [
+        "@tabler/icons-svelte-runes@^3.61.0",
+        "bits-ui@^2.24.3"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/kbd"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/ui/dropdown-menu/DropdownMenu.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/dropdown-menu/DropdownMenu.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/dropdown-menu/DropdownMenuCheckboxItem.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/dropdown-menu/DropdownMenuCheckboxItem.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/dropdown-menu/DropdownMenuContent.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/dropdown-menu/DropdownMenuContent.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/dropdown-menu/DropdownMenuGroup.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/dropdown-menu/DropdownMenuGroup.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/dropdown-menu/DropdownMenuItem.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/dropdown-menu/DropdownMenuItem.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/dropdown-menu/DropdownMenuLabel.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/dropdown-menu/DropdownMenuLabel.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/dropdown-menu/DropdownMenuRadioGroup.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/dropdown-menu/DropdownMenuRadioGroup.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/dropdown-menu/DropdownMenuRadioItem.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/dropdown-menu/DropdownMenuRadioItem.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/dropdown-menu/DropdownMenuSeparator.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/dropdown-menu/DropdownMenuSeparator.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/dropdown-menu/DropdownMenuShortcut.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/dropdown-menu/DropdownMenuShortcut.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/dropdown-menu/DropdownMenuSub.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/dropdown-menu/DropdownMenuSub.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/dropdown-menu/DropdownMenuSubContent.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/dropdown-menu/DropdownMenuSubContent.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/dropdown-menu/DropdownMenuSubTrigger.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/dropdown-menu/DropdownMenuSubTrigger.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/dropdown-menu/DropdownMenuTrigger.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/dropdown-menu/DropdownMenuTrigger.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/dropdown-menu/index.ts",
+          "type": "registry:ui",
+          "target": "components/ui/dropdown-menu/index.ts"
+        }
+      ]
+    },
+    {
+      "name": "emoji-picker",
+      "type": "registry:ui",
+      "title": "EmojiPicker",
+      "description": "Search and pick an emoji from a grid in categories, with frequently used ones first and full keyboard support.",
+      "categories": [
+        "Chat"
+      ],
+      "dependencies": [
+        "@tabler/icons-svelte-runes@^3.61.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/input"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/ui/emoji-picker/EmojiPicker.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/emoji-picker/EmojiPicker.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/emoji-picker/index.ts",
+          "type": "registry:ui",
+          "target": "components/ui/emoji-picker/index.ts"
+        },
+        {
+          "path": "registry/werewolf/lib/emoji-data.ts",
+          "type": "registry:lib"
         }
       ]
     },
@@ -1266,6 +1512,46 @@
       ]
     },
     {
+      "name": "list",
+      "type": "registry:ui",
+      "title": "List",
+      "description": "A named list of rows for records, settings and choices: a leading mark, a title with a supporting line, trailing content and a chevron. A row is a link, a button or plain, and selectionMode puts a checkbox on every row. Variants: grouped, cards. grouped is one Card with a divider between rows; cards is one Card per row.",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [
+        "@tabler/icons-svelte-runes@^3.61.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/checkbox",
+        "@werewolf/separator"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/ui/list/List.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/list/List.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/list/ListItem.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/list/ListItem.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/list/ListSwipeRow.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/list/ListSwipeRow.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/list/index.ts",
+          "type": "registry:ui",
+          "target": "components/ui/list/index.ts"
+        }
+      ]
+    },
+    {
       "name": "logo",
       "type": "registry:ui",
       "title": "Logo",
@@ -1297,6 +1583,43 @@
         },
         {
           "path": "registry/werewolf/lib/logo-data.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "message-actions",
+      "type": "registry:ui",
+      "title": "MessageActions",
+      "description": "The toolbar a message shows on hover, focus or a tap: react with quick reactions or the full emoji picker, reply, forward, pin, select and your own menu.",
+      "categories": [
+        "Chat"
+      ],
+      "dependencies": [
+        "@tabler/icons-svelte-runes@^3.61.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/props",
+        "@werewolf/button",
+        "@werewolf/emoji-picker",
+        "@werewolf/popover",
+        "@werewolf/tooltip"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/ui/message-actions/MessageActions.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/message-actions/MessageActions.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/message-actions/index.ts",
+          "type": "registry:ui",
+          "target": "components/ui/message-actions/index.ts"
+        },
+        {
+          "path": "registry/werewolf/lib/emoji-data.ts",
           "type": "registry:lib"
         }
       ]
@@ -1569,6 +1892,44 @@
           "path": "registry/werewolf/svelte/ui/rating/index.ts",
           "type": "registry:ui",
           "target": "components/ui/rating/index.ts"
+        }
+      ]
+    },
+    {
+      "name": "resizable-panels",
+      "type": "registry:ui",
+      "title": "ResizablePanels",
+      "description": "Panels side by side or stacked, with a line between them that the user drags or moves with the arrow keys. Sizes are percents, with limits per panel.",
+      "categories": [
+        "Layout"
+      ],
+      "dependencies": [
+        "@tabler/icons-svelte-runes@^3.61.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/ui/resizable-panels/ResizableHandle.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/resizable-panels/ResizableHandle.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/resizable-panels/ResizablePanel.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/resizable-panels/ResizablePanel.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/resizable-panels/ResizablePanelGroup.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/resizable-panels/ResizablePanelGroup.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/resizable-panels/index.ts",
+          "type": "registry:ui",
+          "target": "components/ui/resizable-panels/index.ts"
         }
       ]
     },
@@ -1865,6 +2226,39 @@
           "path": "registry/werewolf/svelte/ui/spinner/index.ts",
           "type": "registry:ui",
           "target": "components/ui/spinner/index.ts"
+        }
+      ]
+    },
+    {
+      "name": "stepper",
+      "type": "registry:ui",
+      "title": "Stepper",
+      "description": "Shows progress through an ordered flow. Completed steps can be selected to go back; current and upcoming steps are not navigation targets. Orientations: horizontal, vertical. Sizes: sm, md, lg.",
+      "categories": [
+        "Navigation"
+      ],
+      "dependencies": [
+        "@tabler/icons-svelte-runes@^3.61.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/ui/stepper/Stepper.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/stepper/Stepper.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/stepper/StepperContent.svelte",
+          "type": "registry:ui",
+          "target": "components/ui/stepper/StepperContent.svelte"
+        },
+        {
+          "path": "registry/werewolf/svelte/ui/stepper/index.ts",
+          "type": "registry:ui",
+          "target": "components/ui/stepper/index.ts"
         }
       ]
     },

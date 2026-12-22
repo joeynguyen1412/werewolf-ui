@@ -79,7 +79,6 @@ export function moveEmojiGridIndex(current: number, count: number, columns: numb
 }
 
 export type EmojiPickerProps = {
-  /** Called with the emoji the user picks. */
   onEmojiSelect?: (emoji: string) => void
   /** Emoji the user picks most, shown first: ["👍", "❤️"]. Keep the list yourself, such as in local storage. */
   frequent?: readonly string[]

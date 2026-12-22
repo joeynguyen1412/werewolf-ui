@@ -81,8 +81,9 @@
   })
 
   const search = () => root?.querySelector<HTMLInputElement>('input[type="search"]') ?? null
-  const itemAt = (index: number) => root?.querySelector<HTMLButtonElement>(`[data-slot="emoji-picker-item"][data-index="${index}"]`) ?? null
-  const sectionAt = (id: string) => root?.querySelector<HTMLElement>(`[data-slot="emoji-picker-section"][data-section="${id}"]`) ?? null
+  const itemAt = (index: number) =>
+    [...(root?.querySelectorAll<HTMLButtonElement>('[data-slot="emoji-picker-item"]') ?? [])].find((item) => item.dataset.index === String(index)) ?? null
+  const sectionAt = (id: string) => [...(root?.querySelectorAll<HTMLElement>('[data-slot="emoji-picker-section"]') ?? [])].find((section) => section.dataset.section === id) ?? null
 
   onMount(() => {
     if (autofocus) search()?.focus({ preventScroll: true })
