@@ -6,13 +6,16 @@
   import IconX from "@tabler/icons-svelte-runes/icons/x"
 
   import { cn } from "@/registry/werewolf/lib/utils"
+  import { useInitial } from "@/registry/werewolf/svelte/lib/presence.svelte"
   import {
     focusInput,
+    inputClearClassName,
     inputGroupButtonClassName,
     inputGroupKey,
     inputGroupVariants,
     inputIconClassName,
     inputInGroupClassName,
+    inputSpinnerClassName,
     inputTextDisabledClassName,
     inputTextVariants,
     inputVariants,
@@ -62,6 +65,7 @@
   // The toggle reveals a password; on any other type it has nothing to reveal.
   const showPasswordToggle = $derived(showPasswordToggleProp && type === "password")
   let passwordShown = $state(false)
+  const loadingInitially = useInitial(() => loading)
 
   const hasEnd = $derived(clearable || loading || showPasswordToggle)
   const bare = $derived(!group && !leadingIcon && !trailingIcon && !leadingText && !trailingText && !hasEnd)
@@ -123,15 +127,17 @@
     <input bind:this={ref} {...inputProps} class={cn(inputInGroupClassName, type === "number" && numberSpinClassName, group && className)} />
     <!-- The Spinner arc inline (16px, secondary icon color), so Input adds no registry dependency. -->
     {#if loading}
-      <span role="status" data-slot="input-spinner" class="inline-flex shrink-0 items-center text-icon-secondary">
+      <span role="status" data-slot="input-spinner" data-initial={loadingInitially.current || undefined} class={inputSpinnerClassName}>
         <IconLoader2 size={16} aria-hidden="true" class="motion-safe:animate-spin" />
         <span class="sr-only">{loadingLabel}</span>
       </span>
     {/if}
-    {#if clearable && hasValue && !disabled && !readonly}
-      <button type="button" data-slot="input-clear" aria-label={clearLabel} class={inputGroupButtonClassName} onclick={clear}>
-        <IconX size={iconSize} aria-hidden="true" />
-      </button>
+    {#if clearable && !disabled && !readonly}
+      <span data-slot="input-clear-slot" inert={!hasValue || undefined} class={inputClearClassName}>
+        <button type="button" data-slot="input-clear" aria-label={clearLabel} class={inputGroupButtonClassName} onclick={clear}>
+          <IconX size={iconSize} aria-hidden="true" />
+        </button>
+      </span>
     {/if}
     {#if showPasswordToggle}
       <button
