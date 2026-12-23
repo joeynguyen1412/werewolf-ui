@@ -3392,7 +3392,7 @@ function emitCode(source, version) {
             });
             writer.line('Spacer(minLength: 0)');
             writer.block('if showCopyButton && hasHeader {', () => {
-              emitCodeCopyButton(writer, model, copyIcon, copyPress, copyLabel, { compactVertical: true });
+              emitCodeCopyButton(writer, model, copyIcon, copyPress, copyLabel);
             });
           });
           writer.line(`.padding(.vertical, ${value('header', 'padding-block')} ?? 0)`);
@@ -3458,16 +3458,13 @@ function emitCode(source, version) {
   return { path: `${model.typeName}.swift`, content: writer.toString() };
 }
 
-function emitCodeCopyButton(writer, model, copyIcon, press, label, { compactVertical = false } = {}) {
+function emitCodeCopyButton(writer, model, copyIcon, press, label) {
   writer.block(`Button(action: ${press}) {`, () => {
     if (copyIcon) emitIconNode(writer, model, copyIcon, copyIcon.part);
     writer.line('.werewolfHitArea()');
   });
   writer.line('.buttonStyle(.plain)');
   writer.line(`.accessibilityLabel(${label})`);
-  if (compactVertical && copyIcon) {
-    writer.line(`.werewolfCompactVerticalHitArea(iconHeight: ${value(copyIcon.part, 'height')} ?? 0)`);
-  }
 }
 
 const STEP_FIRST = ['min', 'max', 'step'];
@@ -5393,14 +5390,12 @@ function emitNode(writer, model, node, isRoot, unwrapped = new Set(), stretched 
 function emitPressBox(writer, model, node) {
   const icon = (node.children ?? []).find(child => child.kind === 'icon');
   if (!icon || (node.children ?? []).length !== 1) throw unsupported(`${model.ir.name}: a pressed box holds exactly one icon.`);
-  writer.block(`Button(action: ${node.press}) {`, () => emitIconNode(writer, model, icon, icon.part));
+  writer.block(`Button(action: ${node.press}) {`, () => {
+    emitIconNode(writer, model, icon, icon.part);
+    writer.line('.werewolfHitArea()');
+  });
   writer.line('.buttonStyle(.plain)');
   writer.line(`.accessibilityLabel(${node.label})`);
-  writer.line('.werewolfHitArea()');
-  if (model.ir.name === 'toast') {
-    writer.line(`.padding(.vertical, -max(0, t.sizeTargetMin - (${value(icon.part, 'height')} ?? 0)) / 2)`);
-    writer.line(`.padding(.horizontal, -max(0, t.sizeTargetMin - (${value(icon.part, 'width')} ?? 0)) / 2)`);
-  }
 }
 
 function emitIconNode(writer, model, node, part) {
@@ -6515,7 +6510,6 @@ function emitItemsRowView(writer, model) {
         writer.indent(() => {
           writer.line('.allowsHitTesting(false)');
           writer.line('.accessibilityHidden(true)');
-          writer.line('.werewolfCompactCheckbox()');
         });
         writer.line('if let leading { leading }');
       }, '})');
@@ -6925,7 +6919,6 @@ function emitChecklist(ir, version) {
             writer.line('.disabled(disabled)');
             writer.line('.allowsHitTesting(false)');
             writer.line('.accessibilityHidden(true)');
-            writer.line('.werewolfCompactCheckbox()');
           });
         });
         writer.line('}');

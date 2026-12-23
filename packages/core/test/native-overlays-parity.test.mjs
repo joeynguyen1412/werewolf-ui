@@ -127,7 +127,8 @@ test('Toast aligns icon to top with description, flushes content on Android and 
 
   assert.match(toast.swift, /HStack\(alignment: description == nil \? \.center : \.top, spacing: rootGap \?\? 0\)/);
   assert.match(toast.swift, /HStack\(alignment: description == nil \? \.center : \.top, spacing: 0\)/);
-  assert.match(toast.swift, /\.werewolfHitArea\(\)\n\s+\.padding\(\.vertical, -max\(0, t\.sizeTargetMin - \(closeIconHeight \?\? 0\)\) \/ 2\)\n\s+\.padding\(\.horizontal, -max\(0, t\.sizeTargetMin - \(closeIconWidth \?\? 0\)\) \/ 2\)/);
+  assert.match(toast.swift, /\.werewolfHitArea\(\)\n\s+\}\n\s+\.buttonStyle\(\.plain\)/);
+  assert.doesNotMatch(toast.swift, /\.padding\([^)]*-max\(/);
   assert.match(toast.kotlin, /verticalAlignment = if \(description != null\) Alignment\.Top else Alignment\.CenterVertically,/);
   assert.match(toast.kotlin, /Box\(Modifier\.weight\(1f\)\)/);
   assert.doesNotMatch(toast.kotlin, /Spacer\(Modifier\.weight\(1f\)\)/);
@@ -144,7 +145,8 @@ test('Toast aligns icon to top with description, flushes content on Android and 
   assert.match(iosToaster, /\.accessibilityElement\(children: \.contain\)/);
   assert.match(iosToaster, /@GestureState private var isDragging = false/);
   assert.match(iosToaster, /\.frame\(minHeight: theme\.sizeElementSm\)/);
-  assert.match(iosToaster, /\.werewolfHitArea\(\)\n\s+\.padding\(\.vertical, -max\(0, theme\.sizeTargetMin - theme\.sizeIconMd\) \/ 2\)\n\s+\.padding\(\.horizontal, -max\(0, theme\.sizeTargetMin - theme\.sizeIconMd\) \/ 2\)/);
+  assert.match(iosToaster, /\.werewolfHitArea\(\)\n\s+\}\n\s+\.buttonStyle\(\.plain\)\n\s+\.accessibilityLabel\(strings\.dismiss\)/);
+  assert.doesNotMatch(iosToaster, /\.padding\([^)]*-max\(/);
   assert.match(iosToaster, /\.werewolfSeatBackground\(actionShape, color: theme\.colorBackgroundSeatTop, seated: true, theme: theme\)/);
   assert.match(iosToaster, /\.werewolfInsetShadow\(theme\.shadowSeat, in: actionShape, edge: theme\.borderWidth\)/);
 

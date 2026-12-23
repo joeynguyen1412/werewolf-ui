@@ -89,7 +89,6 @@ public struct WerewolfCodeBlock: View {
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel((copyLabel ?? strings.copyCode))
-                        .werewolfCompactVerticalHitArea(iconHeight: copyIconHeight ?? 0)
                     }
                 }
                 .padding(.vertical, headerPaddingBlock ?? 0)

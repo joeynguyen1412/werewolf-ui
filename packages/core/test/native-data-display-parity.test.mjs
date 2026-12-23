@@ -93,7 +93,8 @@ test('CodeBlock fixes header truncation, floating clearance, clipping and Androi
   const code = emit('code-block');
 
   assert.match(code.swift, /Text\(language\)[\s\S]*?\.layoutPriority\(1\)/);
-  assert.match(code.swift, /\.werewolfCompactVerticalHitArea\(/);
+  assert.doesNotMatch(code.swift, /\.werewolfCompactVerticalHitArea\(/);
+  assert.match(code.swift, /\.werewolfHitArea\(\)/);
   assert.match(code.swift, /size == \.lg \? t\.spacingSm : t\.spacingXs/);
   assert.match(code.swift, /t\.sizeIconMd \+ t\.spacingLg \+ t\.spacingLg/);
   assert.match(code.swift, /\.clipShape\(rootShape\)/);
@@ -124,7 +125,7 @@ test('List, SortableList, Timeline, Checklist, Carousel, Table and Chart enforce
   const androidPlot = readRuntime('android', 'WerewolfPlot.kt');
 
   assert.match(list.swift, /isInteractive && isEnabled/);
-  assert.match(list.swift, /\.werewolfCompactCheckbox\(\)/);
+  assert.doesNotMatch(list.swift, /\.werewolfCompactCheckbox\(\)/);
   assert.match(list.kotlin, /enabled = enabled,/);
   assert.match(list.kotlin, /if \(selected\) this\.selected = true/);
   assert.match(iosListRuntime, /@Environment\(\\\.isEnabled\) private var isEnabled/);

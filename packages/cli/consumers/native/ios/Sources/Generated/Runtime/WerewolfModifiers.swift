@@ -378,11 +378,12 @@ extension View {
     }
 
     public func werewolfCompactVerticalHitArea(iconHeight: CGFloat) -> some View {
-        modifier(WerewolfCompactVerticalHitAreaModifier(iconHeight: iconHeight))
+        let _ = iconHeight
+        return self
     }
 
     public func werewolfCompactCheckbox() -> some View {
-        modifier(WerewolfCompactCheckboxModifier())
+        self
     }
 
     public func werewolfRowHitArea() -> some View {
@@ -403,26 +404,6 @@ private struct WerewolfTokenAvatarModifier: ViewModifier {
             .environment(\.werewolfAvatarOverride, WerewolfAvatarOverride(size: theme.sizeInlineXs, fontSize: theme.fontSizeXs))
             .frame(width: theme.sizeInlineXs, height: theme.sizeInlineXs)
             .padding(.leading, -theme.spacingXs)
-    }
-}
-
-private struct WerewolfCompactVerticalHitAreaModifier: ViewModifier {
-    @Environment(\.werewolfTheme) private var theme
-    let iconHeight: CGFloat
-
-    func body(content: Content) -> some View {
-        content.padding(.vertical, -max(0, theme.sizeTargetMin - iconHeight) / 2)
-    }
-}
-
-private struct WerewolfCompactCheckboxModifier: ViewModifier {
-    @Environment(\.werewolfTheme) private var theme
-
-    func body(content: Content) -> some View {
-        let inset = -max(0, theme.sizeTargetMin - theme.sizeIconMd) / 2
-        return content
-            .padding(.vertical, inset)
-            .padding(.horizontal, inset)
     }
 }
 
