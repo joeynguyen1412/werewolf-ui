@@ -103,3 +103,21 @@ test('platforms are kept, validated by the schema and a bad list drops its entry
     assert.deepEqual(normalizeIndex(remoteIndex([{ ...screen, platforms: bad }]), { namespace: '@acme', ...source }), { namespace: '@acme', entries: [], dropped: 1 }, JSON.stringify(bad));
   }
 });
+
+test('native additions and item overrides are bounded and tied to advertised platforms', () => {
+  const region = screen.recipe.regions[0];
+  const make = (platformComponents, platformItems = { ios: 'phone' }) => remoteIndex([{
+    ...screen, platforms: ['web', 'ios'], platformItems, recipe: { ...screen.recipe, regions: [{ ...region, platformComponents }] },
+  }]);
+  const valid = make({ ios: ['list'] });
+  assert.ok(validate(valid), JSON.stringify(validate.errors));
+  assert.deepEqual(normalizeIndex(valid, options).entries[0].recipe, valid.entries[0].recipe);
+  for (const invalid of [make({}), make({ web: ['list'] }), make({ ios: [] }), make({ ios: ['list', 'list'] }),
+    make({ ios: ['../escape'] }), make({ ios: ['a'.repeat(65)] }), make({ ios: Array.from({ length: 21 }, (_, i) => 'a' + i) }),
+    make({ ios: ['list'] }, { ios: '../escape' })]) {
+    assert.equal(validate(invalid), false);
+    assert.equal(normalizeIndex(invalid, options).dropped, 1);
+  }
+  assert.equal(normalizeIndex(make({ android: ['list'] }), options).dropped, 1);
+  assert.equal(normalizeIndex(make({ ios: ['list'] }, { android: 'phone' }), options).dropped, 1);
+});
