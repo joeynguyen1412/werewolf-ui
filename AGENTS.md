@@ -188,9 +188,22 @@ Vibe test commands are in [packages/vibe-test/README.md](packages/vibe-test/READ
    Do not touch other agents' worktrees.
 3. Branch names are `<type>/<topic>` only. The type is `feat`, `fix`, `docs` or `chore` (the commit type of the main change). The topic is a few kebab-case words that say what changes: `feat/theme-generator`, `docs/color-rules`, `feat/button-loading-crossfade`. Never use a tool prefix, a random two-word name, a session id or a hash. `claude/relaxed-dirac-h4h3ng`, `claude/tabs-component-segmented-underline-463070`, `codex/05bd` and `feat/upbeat-ramanujan` are all wrong. If your tool created the branch, rename it with `git branch -m <type>/<topic>` before the first commit (Joey, 2026-11-02, restated 2026-11-14).
 4. Commit messages: Conventional Commits with a scope where it helps, for example `feat(tokens): ...`, `docs(color): ...`, `chore(tokens): ...`.
-5. Joey approves before every push. Work and commit locally, then show Joey the result (screenshots for UI) and wait. Push and open or update the PR only after he says it is final. This holds for follow-up commits on an open PR too.
-   Open a draft PR. In the body say what changed, which tests ran with the pass count, and what is still open. Say if the PR is stacked on another branch.
-6. Agents do not merge their own PRs.
+5. What you may push on your own depends on what the change touches (Joey, 2026-12-23; replaces "Joey approves before every push"). Sort every push, follow-up commits on an open PR included:
+   - **Push without asking:** docs, tests and small bug fixes. Commit, run the checks for what you changed, push, and open or update a draft PR.
+     - Docs: written pages, guides, READMEs, `docs/` and code comments. Not docs: the layout or look of the docs site, a design rule in DESIGN.md, or anything the next two groups name.
+     - Tests: adding or correcting them. Loosening or deleting a check is never in this group (see Contrast and tests).
+     - A small bug fix makes one behavior match what the spec, docs or types already say, with a test that fails without it. It adds no prop, option or feature, and touches nothing in the next two groups.
+   - **Joey approves first:**
+     - UI: anything that changes how a component, the docs site or generated native code looks, moves or is laid out, a visual bug included. If a screenshot or a snapshot baseline would change, it is UI.
+     - Public tokens: adding, renaming or removing one, or changing its value or the default seed.
+     - Prices: any amount, discount or plan, wherever it is written.
+   - **Ask first, as before:** everything in neither list, such as CI workflows, dependencies, releases, refactors, new features, the public surface of the CLI, MCP server, registry or shipped design skill, and these approval rules.
+   - A mixed change follows its strictest part. Split it if the rest can ship alone. If you can't tell which group a change is in, ask.
+
+   To ask, work and commit locally, show Joey the result (screenshots for UI) and wait. Push and open or update the PR only after he says it is final.
+
+   PRs open as drafts. In the body say what changed, which tests ran with the pass count, and what is still open. Say if the PR is stacked on another branch.
+6. Joey merges. An agent merges a PR only when Joey tells it to merge that PR, and that word covers no other PR (Joey, 2026-12-23).
 7. When the PR is merged (`gh pr view <number> --json state,mergedAt`), delete the worktree and the local branch in the same step. Do the same if the PR is closed with no further work. Do not leave merged worktrees or their branches on disk.
    ```bash
    cd "$(git rev-parse --path-format=absolute --git-common-dir)/.."
