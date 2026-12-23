@@ -42,6 +42,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInRoot
@@ -52,9 +53,11 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import kotlin.math.abs
@@ -161,6 +164,12 @@ fun WerewolfListScope(cards: Boolean, selectionMode: Boolean, content: @Composab
         LocalWerewolfListRegistry provides registry,
         content = content,
     )
+}
+
+fun Modifier.werewolfCropTop(height: Dp): Modifier = layout { measurable, constraints ->
+    val crop = height.roundToPx()
+    val placeable = measurable.measure(constraints.offset(vertical = crop))
+    layout(placeable.width, (placeable.height - crop).coerceAtLeast(0)) { placeable.place(0, -crop) }
 }
 
 @Composable

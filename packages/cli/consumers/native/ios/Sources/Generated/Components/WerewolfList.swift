@@ -59,6 +59,7 @@ private struct WerewolfListRendering<ContentContent: View>: View {
         VStack(alignment: .leading, spacing: rootGap ?? 0) {
             content
         }
+        .padding(.top, -(separatorBorderTopWidth ?? 0))
         .werewolfFont(.sans, weight: .regular)
         .werewolfInsetShadow(rootBoxShadow ?? [], in: rootShape, edge: rootBorderWidth ?? 0)
         .background(rootShape.fill(rootBackgroundColor ?? .clear))
@@ -130,6 +131,18 @@ private struct WerewolfListRendering<ContentContent: View>: View {
         // werewolf:variant=cards
         case .cards:
             return t.spacingSm
+        }
+    }
+
+    private var separatorBorderTopWidth: CGFloat? {
+        // werewolf:property=separator.border-top-width
+        switch variant {
+        // werewolf:variant=grouped
+        case .grouped:
+            return t.borderWidth
+        // werewolf:variant=cards
+        case .cards:
+            return nil
         }
     }
 

@@ -60,6 +60,7 @@ import dev.werewolfui.runtime.rememberLargeText
 import dev.werewolfui.runtime.rememberReduceMotion
 import dev.werewolfui.runtime.toCubicBezierEasing
 import dev.werewolfui.runtime.werewolfCornerShape
+import dev.werewolfui.runtime.werewolfCropTop
 import dev.werewolfui.runtime.werewolfFocusRing
 import dev.werewolfui.runtime.werewolfFontWeight
 import dev.werewolfui.runtime.werewolfHitArea
@@ -128,6 +129,13 @@ fun WerewolfList(
         // werewolf:variant=cards
         WerewolfListVariant.Cards -> t.spacingSm
     }
+    // werewolf:property=separator.border-top-width
+    val separatorBorderTopWidth: Dp? = when (variant) {
+        // werewolf:variant=grouped
+        WerewolfListVariant.Grouped -> t.borderWidth
+        // werewolf:variant=cards
+        WerewolfListVariant.Cards -> null
+    }
     val rootShape = werewolfCornerShape(rootBorderRadius ?: 0.dp)
     val rootTextStyle = LocalWerewolfTextStyle.current.copy(
         fontFamily = LocalWerewolfFonts.current.resolve(when (rootFontFamily) {     t.fontFamilySans -> WerewolfFontRole.Sans     else -> WerewolfFontRole.Mono }),
@@ -148,7 +156,8 @@ fun WerewolfList(
                     .werewolfShadow(rootBoxShadow, rootShape)
                     .background(rootBackgroundColor ?: Color.Transparent, rootShape)
                     .werewolfInsetShadow(rootBoxShadow, rootShape, (rootBorderWidth ?: 0.dp))
-                    .clip(rootShape),
+                    .clip(rootShape)
+                    .werewolfCropTop((separatorBorderTopWidth ?: 0.dp)),
                 verticalArrangement = Arrangement.spacedBy((rootGap ?: 0.dp), Alignment.Top),
                 horizontalAlignment = Alignment.Start,
             ) {

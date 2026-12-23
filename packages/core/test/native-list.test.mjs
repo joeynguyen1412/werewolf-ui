@@ -90,6 +90,13 @@ test('every row draws its own divider on the top edge in grouped, and none in ca
   assert.match(kotlin, /if \(variant == WerewolfListVariant\.Grouped\)/);
 });
 
+test('grouped crops the first row divider inside the clip, so lines sit only between rows', () => {
+  assert.match(swift, /content\n\s+\}\n\s+\.padding\(\.top, -\(separatorBorderTopWidth \?\? 0\)\)\n/);
+  assert.match(kotlin, /\.clip\(rootShape\)\n\s+\.werewolfCropTop\(\(separatorBorderTopWidth \?: 0\.dp\)\),\n/);
+  assert.equal(swift.match(/\.padding\(\.top, -/g).length, 1);
+  assert.equal(kotlin.match(/\.werewolfCropTop\(/g).length, 1);
+});
+
 test('the outer panel shadow sits outside the clip so the grouped corners keep both the clip and the drop shadow', () => {
   assert.ok(swift.indexOf('.background(rootShape.fill') < swift.indexOf('.clipShape(rootShape)'));
   assert.ok(swift.indexOf('.clipShape(rootShape)') < swift.indexOf('.applyingShadows(rootBoxShadow)'));

@@ -5707,6 +5707,11 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
       use('androidx.compose.ui.draw.clip');
       add(`clip(${shape})`);
     }
+    if (model.ir.itemsLeadingDivider && part === 'root') {
+      use('androidx.compose.ui.unit.dp');
+      use('dev.werewolfui.runtime.werewolfCropTop');
+      add(`werewolfCropTop(${guarded(model, model.ir.itemsLeadingDivider, 'border-top-width', '0.dp', use)})`);
+    }
     if (model.addons && part !== 'root' && part !== 'addon' && has(model, part, 'border-radius')) {
       use('androidx.compose.ui.draw.clip');
       add(`clip(${shape})`);
