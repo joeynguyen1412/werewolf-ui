@@ -338,13 +338,31 @@ bundled license notice collector and license assertions remain in force.
 
 ## Release 0.2.2
 
-Prepared for the `latest` tag. Publication is pending.
+`werewolf-ui@0.2.2` is published on 2026-12-23 at 11:00:36 UTC from `main` at
+`7d08d65` (PR 687), through Publish runs 42 (51305807084, dry run) and 43
+(51311198206) and an approved stage with `--tag latest` (stage id recorded
+privately). Integrity
+`sha512-GnV2Z75yHiOwvegwnAv3EcB0EYdnV+10EVwwdQ8J+wclKN+mDHRarmsFlfp8A827+DozZID5HV7EWUhgS28bmw==`
+(shasum `a7f5644784d18263b7599ab9acfd702bcc1cb655`), the same in run 42's dry
+run stage, run 43's stage and on npm, with an SLSA v1 provenance attestation.
+`latest` moved to `0.2.2` automatically with no manual `dist-tag` step; old
+dist tags `beta` (`0.1.0-beta.9`) and `alpha` (`0.1.0-alpha.4`) remain. The
+tarball holds 219 files; the packed catalog counts are unchanged from 0.2.1
+(90 React items, 94 Vue items, 96 Svelte items and 69 native components per
+platform, with eight MCP tools).
 
 - PRs 684 and 685 fix iOS hit targets, focus loss when shadows change, and sheet presentation inside a ZStack. Regenerate affected Swift components with the updated CLI.
 - PR 686 adds optional native component lists and install items to remote registry metadata. MCP selects the item and components for the requested platform.
 - The catalog counts are unchanged. The version headers of all 69 Swift and 69 Kotlin fixtures are regenerated.
 
-After merge, run **Publish** on `main` with version `0.2.2` and `dry_run` checked. Staging requires a separate decision. Record the npm publication date in `RELEASES` only after publication.
+Steps, each after Joey's yes:
+
+1. Push `chore/release-0-2-2` and open a PR. Wait for CI, Pro guard, Native fixtures, Native, Gitleaks and Consumers to go green. Joey merges. Done on 2026-12-23 (PR 687, `7d08d65`).
+2. Actions, **Publish**, Run workflow on `main` with version `0.2.2` and `dry_run` checked. Wait for green. Done on 2026-12-23 (run 42, `51305807084`).
+3. Run it again with `dry_run` unchecked. Done on 2026-12-23 (run 43, `51311198206`).
+4. Confirm the run header shows `main` at the merge commit and approve the stage with two-factor authentication. Done on 2026-12-23 (stage approved by Joey).
+5. Verify `werewolf-ui@0.2.2` on npm with `latest` pointing to `0.2.2` and SLSA v1 provenance. Done on 2026-12-23.
+6. Record the publish here (time, commit, runs, integrity, tags), add the npm publish date (UTC) to the 0.2.2 entry in `RELEASES`, make `date` required again, update `docs/STATUS.md`, and record the release in `werewolf-pro`'s `docs/DECISIONS.md`. Done on 2026-12-23 (DECISIONS entry recorded separately in `werewolf-pro`).
 
 ## Release 0.2.1
 
