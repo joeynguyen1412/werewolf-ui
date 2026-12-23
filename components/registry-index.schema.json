@@ -127,6 +127,36 @@
                   "type": "string",
                   "pattern": "^[a-z][a-z0-9-]*$"
                 }
+              },
+              "platformComponents": {
+                "description": "Additional component names for each declared native platform. The base components stay unchanged for web.",
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": false,
+                "properties": {
+                  "ios": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 20,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "maxLength": 64,
+                      "pattern": "^[a-z][a-z0-9-]*$"
+                    }
+                  },
+                  "android": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 20,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "maxLength": 64,
+                      "pattern": "^[a-z][a-z0-9-]*$"
+                    }
+                  }
+                }
               }
             }
           }
@@ -299,6 +329,24 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 300
+        },
+        "platformItems": {
+          "description": "Install this item instead of the default item on the named native platform.",
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "ios": {
+              "description": "The registry item that installs this entry: npx werewolf-ui add <namespace>/<item>.",
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]*$"
+            },
+            "android": {
+              "description": "The registry item that installs this entry: npx werewolf-ui add <namespace>/<item>.",
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]*$"
+            }
+          }
         }
       },
       "allOf": [

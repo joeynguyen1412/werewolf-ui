@@ -44,7 +44,12 @@ function cleanUrl(value) {
 
 const lines = (value, max) => Array.isArray(value) ? value.map(line => cleanLine(line, 200)).filter(Boolean).slice(0, max) : [];
 
-function cleanRecipe(value) {
+function validPlatformMap(value, platforms, valid) {
+  return value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length > 0
+    && Object.entries(value).every(([key, item]) => key !== 'web' && platforms?.includes(key) && valid(item));
+}
+
+function cleanRecipe(value, platforms) {
   if (!value || typeof value !== 'object') return null;
   const hasShell = value.shell !== undefined;
   const hasShells = value.shells !== undefined;
@@ -53,9 +58,14 @@ function cleanRecipe(value) {
   if (hasShells && (!Array.isArray(value.shells) || !value.shells.length || value.shells.some(shell => !SHELLS.includes(shell)))) return null;
   if (value.layout !== undefined && !LAYOUTS.includes(value.layout)) return null;
   if (!Array.isArray(value.regions) || !value.regions.length) return null;
-  const regions = value.regions.slice(0, 12).map(region => region && typeof region.region === 'string' && REGION.test(region.region) && Array.isArray(region.components)
-    ? { region: region.region.slice(0, 64), components: region.components.filter(name => typeof name === 'string' && REGION.test(name)).slice(0, 20).map(name => name.slice(0, 64)) }
-    : null);
+  const regions = value.regions.slice(0, 12).map(region => {
+    if (!region || typeof region.region !== 'string' || !REGION.test(region.region) || !Array.isArray(region.components)) return null;
+    const components = region.components.filter(name => typeof name === 'string' && REGION.test(name)).slice(0, 20).map(name => name.slice(0, 64));
+    const extra = region.platformComponents;
+    if (extra !== undefined && !validPlatformMap(extra, platforms, names => Array.isArray(names) && names.length > 0 && names.length <= 20
+      && new Set(names).size === names.length && names.every(name => typeof name === 'string' && name.length <= 64 && REGION.test(name)))) return null;
+    return { region: region.region.slice(0, 64), components, ...(extra && { platformComponents: structuredClone(extra) }) };
+  });
   if (regions.includes(null)) return null;
   return { ...(hasShell ? { shell: value.shell } : { shells: [...new Set(value.shells)] }), ...(value.layout && { layout: value.layout }), regions };
 }
@@ -77,15 +87,18 @@ function cleanEntry(raw, { namespace, registry, index }) {
   const guide = cleanUrl(raw.guide);
   if (raw.platforms !== undefined && (!Array.isArray(raw.platforms) || !raw.platforms.length || new Set(raw.platforms).size !== raw.platforms.length
     || raw.platforms.some(platform => !PLATFORMS.includes(platform)))) return null;
+  if (raw.platformItems !== undefined && !validPlatformMap(raw.platformItems, raw.platforms,
+    item => typeof item === 'string' && item.length <= 64 && NAME.test(item))) return null;
   const avoidWhen = lines(raw.avoidWhen, 20);
   const entry = {
     name: `${namespace}/${raw.name}`, namespace, kind: raw.kind, title, summary, useWhen, ...(avoidWhen.length && { avoidWhen }),
+    ...(raw.platformItems && { platformItems: { ...raw.platformItems } }),
     ...(raw.platforms && { platforms: [...raw.platforms] }), item: raw.item, ...(Object.keys(preview).length && { preview }), usage, needs: { client: raw.needs.client, npm }, access: raw.access,
     ...(guide && { guide }),
   };
   if (raw.kind === 'screen') {
     if (raw.appliesTo !== undefined || raw.reducedMotion !== undefined || raw.forcedColors !== undefined) return null;
-    const recipe = cleanRecipe(raw.recipe);
+    const recipe = cleanRecipe(raw.recipe, raw.platforms);
     if (!recipe) return null;
     entry.recipe = recipe;
   } else {
@@ -122,7 +135,16 @@ export function normalizeIndex(data, { namespace, registry, index }) {
 }
 
 /** Entries that install on a platform. An entry without `platforms` is web only. */
-export const entriesForPlatform = (entries, platform) => entries.filter(entry => (entry.platforms ?? ['web']).includes(platform));
+export function entriesForPlatform(entries, platform) {
+  return entries.filter(entry => (entry.platforms ?? ['web']).includes(platform)).map(({ platformItems, recipe, ...entry }) => {
+    const item = platformItems?.[platform] ?? entry.item;
+    if (!recipe) return { ...entry, item };
+    const regions = recipe.regions.map(({ region, components, platformComponents }) => ({
+      region, components: platformComponents?.[platform] ? [...new Set([...components, ...platformComponents[platform]])] : components,
+    }));
+    return { ...entry, item, recipe: { ...recipe, regions } };
+  });
+}
 
 /** A short fingerprint of the remote set, so a cursor goes stale when the remote entries change. */
 export function remoteFingerprint(entries) {

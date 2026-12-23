@@ -1,5 +1,6 @@
 import { validatedHandler } from '../result.mjs';
 import { WerewolfError } from '../../../core/src/errors.mjs';
+import { entriesForPlatform } from '../../../core/src/registry-index.mjs';
 import { loadRemote, withWarnings } from '../remote-entries.mjs';
 
 // @<namespace>/<entry> names a remote index entry; the built-in namespace stays with the bundled catalog.
@@ -12,19 +13,22 @@ function destinations(files) {
 }
 
 /** Metadata, usage and how to install a remote entry. The source arrives only through npx werewolf-ui add, with a key. */
-async function remoteEntry(core, remote, name, signal) {
+async function remoteEntry(core, remote, name, platform = 'web', signal) {
   const unknown = suggestions => Object.assign(new WerewolfError('WW_COMPONENT', `Unknown component: ${name}.`, { exitCode: 2 }), { suggestions });
   if (!remote) throw unknown([]);
   const { entries, warnings } = await loadRemote(remote, signal);
-  const entry = entries.find(candidate => candidate.name === name);
-  if (!entry) {
+  const match = entries.find(candidate => candidate.name === name);
+  if (!match) {
     const [, namespace, short] = REMOTE_NAME.exec(name);
     const same = entries.filter(candidate => candidate.namespace === namespace);
     const close = same.filter(candidate => { const other = candidate.name.slice(namespace.length + 1); return other.includes(short) || short.includes(other); });
     throw unknown((close.length ? close : same).slice(0, 3).map(candidate => candidate.name));
   }
+  const [entry] = entriesForPlatform([match], platform);
+  if (!entry) throw new WerewolfError('WW_ARGUMENT', `${name} is unavailable on ${platform}.`, { exitCode: 2 });
+  const platformFlag = platform === 'web' ? '' : ` --platform ${platform}`;
   const key = await remote.keyStatus(entry.namespace, entry.source.registry);
-  return withWarnings({ ...entry, installCommand: `npx werewolf-ui add ${entry.namespace}/${entry.item}`,
+  return withWarnings({ ...entry, installCommand: `npx werewolf-ui add ${entry.namespace}/${entry.item}${platformFlag}`,
     keyAvailable: key.keyAvailable, signIn: key.signIn, dataVersion: core.dataVersion }, warnings);
 }
 
@@ -39,10 +43,7 @@ export function getComponent(core, remote) {
   return validatedHandler('get_component', core, async (args, { signal } = {}) => {
     const remoteName = REMOTE_NAME.exec(args.name);
     if (remoteName && remoteName[1] !== '@werewolf') {
-      if (args.platform === 'ios' || args.platform === 'android') {
-        throw new WerewolfError('WW_ARGUMENT', 'platform applies to a bundled component. A remote registry item has no generated native source.', { exitCode: 2 });
-      }
-      return remoteEntry(core, remote, args.name, signal);
+      return remoteEntry(core, remote, args.name, args.platform, signal);
     }
     try {
       const component = await core.getComponent({ name: args.name });

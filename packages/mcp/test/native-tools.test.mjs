@@ -181,16 +181,37 @@ test('platform ios and android keep the remote entries whose platforms include t
   assert.deepEqual(listed.items.find(item => item.name === '@acme/native-home').platforms, ['ios', 'android']);
 });
 
-test('platform ios on a remote name is an argument error and does not read the index', async () => {
-  let loaded = 0;
+test('remote details select one platform without mutating cached recipes or exposing source', async () => {
+  const entry = {
+    ...remoteIndex().entries[0], platforms: ['web', 'ios', 'android'], platformItems: { ios: 'phone', android: 'tablet' },
+    recipe: { shell: 'focus', regions: [{ region: 'main', components: ['button'], platformComponents: { ios: ['button', 'list'], android: ['badge'] } }] },
+  };
+  const entries = normalizeIndex(remoteIndex([entry]), { namespace: '@acme', ...source }).entries;
   const remote = {
-    async load() { loaded += 1; return { entries: [], warnings: [] }; },
-    async keyStatus() { return { keyAvailable: false, signIn: null }; },
+    async load() { return { entries, warnings: [] }; },
+    async keyStatus() { return { keyAvailable: true, signIn: null }; },
+  };
+  const tools = toolHandlers({ core, projectRoot: '/never-read', remote });
+  for (const [platform, item, components] of [['ios', 'phone', ['button', 'list']], ['android', 'tablet', ['button', 'badge']], [undefined, entry.item, ['button']]]) {
+    const detail = ok(await tools.get_component({ name: entries[0].name, platform, includeSource: true }), 'get_component');
+    assert.deepEqual(detail.recipe.regions, [{ region: 'main', components }]);
+    assert.equal(detail.item, item);
+    assert.equal(detail.installCommand, 'npx werewolf-ui add @acme/' + item + (platform ? ' --platform ' + platform : ''));
+    assert.equal(detail.files, undefined);
+    assert.equal(ok(await tools.list_components({ category: 'screen', platform }), 'list_components').items[0].item, item);
+    assert.equal(ok(await tools.search({ query: entry.title, kind: 'screen', platform }), 'search').items[0].item, item);
+  }
+});
+
+test('a native request for a web-only remote entry stops before key lookup', async () => {
+  const entries = normalizeIndex(remoteIndex(), { namespace: '@acme', ...source }).entries;
+  const remote = {
+    async load() { return { entries, warnings: [] }; },
+    async keyStatus() { assert.fail('unsupported platform'); },
   };
   const result = await toolHandlers({ core, projectRoot: '/never-read', remote }).get_component({ name: '@acme/glow', platform: 'ios' });
   assert.equal(result.structuredContent.diagnostics[0].code, 'WW_ARGUMENT');
-  assert.match(result.structuredContent.diagnostics[0].message, /bundled component/);
-  assert.equal(loaded, 0);
+  assert.match(result.structuredContent.diagnostics[0].message, /unavailable on ios/);
 });
 
 function cursorPlatform(cursor) {
