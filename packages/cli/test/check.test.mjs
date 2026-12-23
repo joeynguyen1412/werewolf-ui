@@ -118,16 +118,3 @@ test('a loopback check stops when the loaded page or a subrequest leaves this co
   assert.deepEqual(aborted, ['https://example.com/x', 'http://169.254.169.254/latest/meta-data']);
   assert.deepEqual(continued, ['http://127.0.0.1:3000/app.js', 'data:text/plain,hi']);
 });
-
-test('onPage sees each settled page and where its findings are; the result leaves the boxes out', async () => {
-  const box = { x: 8, y: 1200, width: 120, height: 20 };
-  const chromium = fakeChromium({ findings: [{ ...finding, box }], moving: [{ where: 'div', note: 'width still animates', box }] });
-  const seen = [];
-  const { pages } = await renderCheck({ urls: ['http://localhost:3000/'], projectRoot: '.', env: {}, chromium,
-    onPage: async ({ page, url, view, theme, findings }) => { seen.push([url, view, theme, findings.map(f => f.box?.y)]); assert.equal(typeof page.screenshot, 'function'); } });
-  assert.deepEqual(seen, [
-    ['http://localhost:3000/', 'desktop', 'dark', [1200, 1200]], ['http://localhost:3000/', 'desktop', 'light', [1200]],
-    ['http://localhost:3000/', 'phone', 'dark', [1200, 1200]], ['http://localhost:3000/', 'phone', 'light', [1200]],
-  ]);
-  assert.deepEqual(pages[0].findings, [finding, { name: 'reduced-motion', where: 'div', note: 'width still animates' }]);
-});

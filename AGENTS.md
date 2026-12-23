@@ -46,7 +46,6 @@ Shipped, pending and planned state lives in [docs/STATUS.md](docs/STATUS.md). If
 | `packages/mcp/` | Private MCP handlers, schemas and server factory |
 | `skills/werewolf-design/` | Design skill shipped to users (DESIGN.md 15): `SKILL.md` routes the task, `references/` holds the rules. `evals/` stays in this repository |
 | `packages/cli/src/render-check.mjs`, `apps/docs/scripts/render-check.mjs`, `docs/proposals/render-check.md` | Render check: desktop and phone screenshots in both themes, with findings static lint can't see. Behind `npx werewolf-ui check <url...>`, the MCP `check_page` tool and `npm run check:render -w @werewolf-ui/docs`. Browser not bundled (`playwright-core` or `CHROME_PATH`) |
-| `.github/workflows/render-check.yml`, `apps/docs/scripts/nightly-render-*` | The same check every night on every page of the docs site. Result and pictures: the `render-check` branch, one commit replaced each night. Rules and how to leave out an intended finding: `docs/proposals/render-check.md` |
 | `components/spec.schema.json` | JSON Schema for component specs |
 | `components/screen-recipe.schema.json` | JSON Schema for screen recipes: shell, layout, intents, regions, fill points, states, data (Pro screens use it from `werewolf-pro`) |
 | `components/registry-index.schema.json` | JSON Schema for a remote registry index (screens, effects, motion pieces). MCP reads it through `packages/mcp/src/remote-index.mjs`; the docs site serves `/.well-known/werewolf-registry.json` |

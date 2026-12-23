@@ -63,12 +63,6 @@ export function inspect({ touch }) {
     const s = getComputedStyle(el);
     return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none';
   };
-  // Where on the page the finding is, in page pixels, so a caller can point at it in a picture.
-  const boxOf = (...els) => {
-    const rects = els.map(el => el.getBoundingClientRect());
-    const x = Math.min(...rects.map(r => r.left)), y = Math.min(...rects.map(r => r.top));
-    return { x: x + window.scrollX, y: y + window.scrollY, width: Math.max(...rects.map(r => r.right)) - x, height: Math.max(...rects.map(r => r.bottom)) - y };
-  };
   // Out of reach: inert or hidden from screen readers (a modal's background, a picture of a screen).
   const outOfReach = el => el.closest('[inert], [aria-hidden="true"]');
   // A picture of a screen is both: hidden from screen readers and inert. A modal's background is only inert.
@@ -93,12 +87,12 @@ export function inspect({ touch }) {
     const extends_ = before.content !== 'none' && before.position === 'absolute';
     const w = Math.max(r.width, extends_ ? Math.max(parseFloat(before.minWidth) || 0, parseFloat(before.width) || 0) : 0);
     const h = Math.max(r.height, extends_ ? Math.max(parseFloat(before.minHeight) || 0, parseFloat(before.height) || 0) : 0);
-    if (w < target - 0.5 || h < target - 0.5) findings.push({ name: 'small-target', where: label(el), note: `${Math.round(w)}x${Math.round(h)}px, needs ${target}px`, box: boxOf(el) });
+    if (w < target - 0.5 || h < target - 0.5) findings.push({ name: 'small-target', where: label(el), note: `${Math.round(w)}x${Math.round(h)}px, needs ${target}px` });
   }
 
   // heading-in-picture: a heading inside a picture of a screen joins the page outline.
   for (const h of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
-    if (visible(h) && inPicture(h)) findings.push({ name: 'heading-in-picture', where: label(h), note: 'use a paragraph inside a picture of a screen', box: boxOf(h) });
+    if (visible(h) && inPicture(h)) findings.push({ name: 'heading-in-picture', where: label(h), note: 'use a paragraph inside a picture of a screen' });
   }
 
   // hidden-text: text that is laid out but fully transparent once the page has settled (a reveal that never ran).
@@ -110,7 +104,7 @@ export function inspect({ touch }) {
       opacity *= parseFloat(getComputedStyle(node).opacity);
       node = node.parentElement;
     }
-    if (opacity < 0.05) findings.push({ name: 'hidden-text', where: label(el), note: 'transparent after the page settled', box: boxOf(el) });
+    if (opacity < 0.05) findings.push({ name: 'hidden-text', where: label(el), note: 'transparent after the page settled' });
   }
 
   // near-tangent: two framed or sculpted boxes stacked in one column whose left or right edges are 1 to 3px apart.
@@ -133,7 +127,7 @@ export function inspect({ touch }) {
         const key = [label(a), label(b)].sort().join('|') + edge;
         if (d > 0.5 && d <= 3.5 && !seen.has(key)) {
           seen.add(key);
-          findings.push({ name: 'near-tangent', where: `${label(a)} / ${label(b)}`, note: `${edge} edges ${d.toFixed(1)}px apart: line them up or part them by a gap`, box: boxOf(a, b) });
+          findings.push({ name: 'near-tangent', where: `${label(a)} / ${label(b)}`, note: `${edge} edges ${d.toFixed(1)}px apart: line them up or part them by a gap` });
         }
       }
     }
@@ -156,10 +150,7 @@ export function watchMotion() {
       if (animation.playState !== 'running' || !effect?.target || effect.getComputedTiming().duration < 20) continue;
       const frames = effect.getKeyframes();
       const moving = Object.keys(frames[0] ?? {}).filter(name => moves.test(name) && new Set(frames.map(frame => frame[name])).size > 1);
-      if (!moving.length) continue;
-      const { x, y, width, height } = effect.target.getBoundingClientRect();
-      seen.set(`${label(effect.target)} ${moving.join(', ')}`, { where: label(effect.target), note: `${moving.join(', ')} still animates with reduced motion on`,
-        box: { x: x + window.scrollX, y: y + window.scrollY, width, height } });
+      if (moving.length) seen.set(`${label(effect.target)} ${moving.join(', ')}`, { where: label(effect.target), note: `${moving.join(', ')} still animates with reduced motion on` });
     }
     requestAnimationFrame(look);
   };
@@ -216,10 +207,8 @@ const fileName = (url, view, theme) => `${(url.host + url.pathname).replace(/\W+
 /**
  * Checks each URL in both views and themes. Screenshots go to a new folder under the system temp directory, never
  * into the app. Returns { screenshotsDir, pages: [{ url, view, theme, screenshot, findings }] }.
- * onPage({ page, url, view, theme, findings }) runs on each page after its screenshot, while it is still open. Only
- * there a finding also has its `box` on the page.
  */
-export async function renderCheck({ urls, projectRoot, env = process.env, signal, loopbackOnly = false, chromium, tmpdir = os.tmpdir(), onPage }) {
+export async function renderCheck({ urls, projectRoot, env = process.env, signal, loopbackOnly = false, chromium, tmpdir = os.tmpdir() }) {
   if (!urls.length || urls.length > MAX_URLS) throw new WerewolfError('WW_ARGUMENT', `Choose one to ${MAX_URLS} URLs: npx werewolf-ui check http://localhost:3000/.`, { exitCode: 2 });
   const parsed = urls.map(url => checkUrl(url, { loopbackOnly }));
   const engine = chromium ?? await loadChromium({ projectRoot });
@@ -265,8 +254,7 @@ export async function renderCheck({ urls, projectRoot, env = process.env, signal
             for (const message of errors) findings.push({ name: 'page-error', where: 'page', note: message });
             const screenshot = path.join(screenshotsDir, fileName(url, view.name, theme));
             await page.screenshot({ path: screenshot, fullPage: true });
-            await onPage?.({ page, url: url.href, view: view.name, theme, findings });
-            pages.push({ url: url.href, view: view.name, theme, screenshot, findings: findings.map(({ box: _, ...finding }) => finding) });
+            pages.push({ url: url.href, view: view.name, theme, screenshot, findings });
           } finally {
             await context.close();
           }
