@@ -42,6 +42,14 @@ test('iOS hit area modifiers use background instead of overlay so they never ste
   const hitAreaIdx = closeButton.indexOf('.werewolfHitArea()');
   const styleIdx = closeButton.indexOf('.buttonStyle(.plain)');
   assert.ok(hitAreaIdx > -1 && styleIdx > -1 && hitAreaIdx < styleIdx, 'WerewolfSheetCloseButton applies werewolfHitArea inside the Button label');
+  assert.doesNotMatch(closeButton, /\.padding\([^)]*-max\(/, 'WerewolfSheetCloseButton does not apply stale negative hit-area padding');
+
+  const systemSheet = structBody(layers, 'WerewolfSystemSheet');
+  assert.match(
+    systemSheet,
+    /surface\(\)\n\s+\.accessibilityElement\(children: \.contain\)\n\s+\.accessibilityLabel\(title\)/,
+    'WerewolfSystemSheet scopes its accessibility label with children: .contain so controls inside keep their own labels',
+  );
 
   const listSwift = emit('list');
   const listStyle = structBody(listSwift, 'WerewolfListItemButtonStyle');

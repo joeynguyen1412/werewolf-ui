@@ -627,8 +627,6 @@ public struct WerewolfSheetCloseButton: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(strings.close)
-        .padding(.vertical, -max(0, t.sizeTargetMin - t.sizeIconMd) / 2)
-        .padding(.horizontal, -max(0, t.sizeTargetMin - t.sizeIconMd) / 2)
     }
 }
 
@@ -653,6 +651,7 @@ private struct WerewolfSystemSheet<Surface: View>: ViewModifier {
             ) {
                 WerewolfLayerHost {
                     surface()
+                        .accessibilityElement(children: .contain)
                         .accessibilityLabel(title)
                 }
                 .onPreferenceChange(WerewolfSheetHeightKey.self) { height in
