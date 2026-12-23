@@ -117,14 +117,14 @@ describe("native code in the Code tab", () => {
     expect(section(host, "install").textContent).toContain("npx werewolf-ui add button")
   })
 
-  test("Svelte shows the component as a Svelte component, with its registry install command", async () => {
+  test("Svelte shows the component as a Svelte component, with the web install command", async () => {
     const { host, pick } = await open("button")
     const preview = await pick("Svelte")
     expect(preview.querySelector('[data-slot="framework-code"]')?.getAttribute("data-framework")).toBe("svelte")
     expect(preview.textContent).toContain('import { Button } from "$lib/components/ui/button"')
     expect(preview.textContent).toContain('<script lang="ts">')
     expect(preview.querySelector('[data-slot="native-code-footer"]')).toBeNull()
-    expect(section(host, "install").textContent).toContain("npx werewolf-ui add https://www.werewolf-ui.dev/r/svelte/button.json")
+    expect(section(host, "install").textContent).toContain("npx werewolf-ui add button")
   })
 
   test("a web component with no native code offers React, Vue and Svelte in its Code tab", async () => {

@@ -1,4 +1,4 @@
-// Generated file, must not be edited by hand. Source: components/dropdown-menu.spec.json (werewolf-ui 0.2.0).
+// Generated file, must not be edited by hand. Source: components/dropdown-menu.spec.json (werewolf-ui 0.2.1).
 import SwiftUI
 
 public struct WerewolfDropdownMenu<TriggerContent: View>: View {

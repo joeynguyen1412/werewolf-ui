@@ -37,7 +37,7 @@
 
 Werewolf UI is made for designers, design engineers and engineers who build apps with coding agents such as Cursor, Claude Code or Codex. Instead of letting an agent hardcode colors, spacing and sizes, Werewolf gives it semantic tokens, machine-readable specs, written rules and checks it can run itself.
 
-The CLI and offline MCP server are published on npm as `werewolf-ui@0.2.0` (dist tag `latest`).
+The CLI and offline MCP server are published on npm as `werewolf-ui@0.2.1` (dist tag `latest`).
 
 ## Quick start
 
@@ -59,7 +59,7 @@ npx werewolf-ui add button input dialog
 
 ### Svelte (Svelte 5 or SvelteKit, Tailwind CSS v4, Node 20+)
 
-The same commands in a Svelte or SvelteKit app install the Svelte version of each component, from the first CLI release after 0.2.0.
+The same commands in a Svelte or SvelteKit app install the Svelte version of each component.
 
 ```bash
 npx werewolf-ui init
