@@ -37,10 +37,11 @@ private struct WerewolfFocusRingModifier<S: InsettableShape>: ViewModifier {
     let color: Color?
     let visible: Bool
     var inside = false
+    var inset: CGFloat = 0
 
     func body(content: Content) -> some View {
         let stroke = visible ? (color ?? theme.colorFocusRing) : Color.clear
-        let grow = inside ? -(theme.outlineWidthFocusRing / 2) : theme.outlineOffsetFocusRing + theme.outlineWidthFocusRing / 2
+        let grow = inside ? -(theme.outlineWidthFocusRing / 2) - inset : theme.outlineOffsetFocusRing + theme.outlineWidthFocusRing / 2
         return content.overlay(
             shape
                 .inset(by: -grow)
@@ -146,6 +147,19 @@ extension View {
 
     public func werewolfFocusRing<S: InsettableShape>(_ visible: Bool, in shape: S, inside: Bool) -> some View {
         modifier(WerewolfFocusRingModifier(shape: shape, color: nil, visible: visible, inside: inside))
+    }
+
+    @ViewBuilder
+    public func werewolfClipped<S: Shape>(_ shape: S, when clips: Bool) -> some View {
+        if clips {
+            clipShape(shape)
+        } else {
+            self
+        }
+    }
+
+    public func werewolfFocusRing<S: InsettableShape>(_ visible: Bool, in shape: S, inside: Bool, inset: CGFloat) -> some View {
+        modifier(WerewolfFocusRingModifier(shape: shape, color: nil, visible: visible, inside: inside, inset: inset))
     }
 
     public func werewolfFocusRing<S: InsettableShape>(_ color: Color?, in shape: S) -> some View {

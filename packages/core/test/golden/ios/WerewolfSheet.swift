@@ -102,7 +102,11 @@ private struct WerewolfSheetRendering<ContentContent: View>: View {
                 content
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .werewolfMeasureHeight { bodyHeight = $0 }
+                    .padding(.horizontal, contentPadding ?? 0)
+                    .padding(.vertical, t.spacingSm)
             }
+            .padding(.horizontal, -(contentPadding ?? 0))
+            .padding(.vertical, -t.spacingSm)
             if let footer {
                 HStack(alignment: .center, spacing: footerGap ?? 0) {
                     Spacer(minLength: 0)

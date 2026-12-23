@@ -136,6 +136,10 @@ private struct WerewolfListRegistryKey: EnvironmentKey {
     static let defaultValue = WerewolfListRegistry()
 }
 
+private struct WerewolfRowClippedKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
 private struct WerewolfRowPressKey: EnvironmentKey {
     static let defaultValue = WerewolfRowPress(handler: { perform in perform() })
 }
@@ -149,6 +153,11 @@ extension EnvironmentValues {
     public var werewolfListRegistry: WerewolfListRegistry {
         get { self[WerewolfListRegistryKey.self] }
         set { self[WerewolfListRegistryKey.self] = newValue }
+    }
+
+    public var werewolfRowClipped: Bool {
+        get { self[WerewolfRowClippedKey.self] }
+        set { self[WerewolfRowClippedKey.self] = newValue }
     }
 
     public var werewolfRowPress: WerewolfRowPress {
@@ -283,6 +292,7 @@ private struct WerewolfSwipeRow<Content: View>: View {
 
     var body: some View {
         content
+            .environment(\.werewolfRowClipped, true)
             .background(clipShape.fill(theme.colorBackgroundSurface))
             .offset(x: (live ?? resting) * direction)
             .transaction { transaction in
@@ -290,6 +300,7 @@ private struct WerewolfSwipeRow<Content: View>: View {
             }
             .background(alignment: .center) { tiles }
             .clipShape(clipShape)
+            .werewolfOuterShadows(list.cards ? theme.shadowPanel : [])
             .onPreferenceChange(WerewolfSwipeWidthsKey.self) { widths = $0 }
             .environment(\.werewolfRowPress, WerewolfRowPress(handler: { perform in registry.press(rowID, perform: perform) }))
             .simultaneousGesture(drag)

@@ -4577,6 +4577,10 @@ function functionBody(model, use, warnings) {
     lines.push('@Suppress("NAME_SHADOWING") val variant = resolvedVariant');
   }
   if (model.ir.itemsRole === 'item') lines.push(...itemsEarlyLines(model, use));
+  if (model.ir.itemsRole) {
+    use('dev.werewolfui.runtime.LocalWerewolfInLayer');
+    lines.push('val inLayer = LocalWerewolfInLayer.current');
+  }
   if (model.ir.staticRole === 'item') lines.push(...staticItemEarlyLines(model, use));
   if (model.step) lines.push(...stepPreludeLines(model, model.step, use));
   if (model.progress) {
@@ -4682,6 +4686,13 @@ function functionBody(model, use, warnings) {
   }
   for (const line of shapeLines(model, use)) {
     if (!(model.mark?.ringPart && line.startsWith(`val ${camel(model.mark.ringPart)}Shape `))) lines.push(line);
+  }
+  if (model.ir.itemsRole === 'item' && model.ir.props?.variant) {
+    const fallback = model.ir.props.variant.default ?? model.ir.props.variant.values[0];
+    use('dev.werewolfui.runtime.LocalWerewolfRowClipped');
+    use('dev.werewolfui.runtime.werewolfCornerShape');
+    lines.push(`val focusInside = variant == ${enumTypeName(model, 'variant')}.${kotlinEnumCase(String(fallback))} || LocalWerewolfRowClipped.current`);
+    lines.push('val listItemFocusShape = if (focusInside) werewolfCornerShape(t.radiusContainer - t.borderWidth - t.outlineWidthFocusRing / 2) else listItemShape');
   }
   const animated = new Map();
   if (hasMotion) {
@@ -5657,11 +5668,9 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
       add('werewolfFocusRing(');
       const grouped = joinsButtonGroup(model) && part === 'root';
       lines.push(`${indent(1)}${value(part, 'outline-color')} != null${grouped ? ' && buttonGroup?.attached != true' : ''},`);
-      lines.push(`${indent(1)}${shape},`);
       if (model.ir.itemsRole === 'item' && model.ir.props?.variant) {
-        const fallback = model.ir.props.variant.default ?? model.ir.props.variant.values[0];
-        lines.push(`${indent(1)}inside = variant == ${enumTypeName(model, 'variant')}.${kotlinEnumCase(String(fallback))},`);
-      }
+        lines.push(`${indent(1)}${camel(part)}FocusShape,`, `${indent(1)}inside = focusInside,`, `${indent(1)}inset = t.borderWidth,`);
+      } else lines.push(`${indent(1)}${shape},`);
       lines.push(')');
       if (grouped) {
         use('dev.werewolfui.runtime.werewolfButtonGroupFocusBounds');
@@ -5705,7 +5714,16 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
     }
     if (part === 'root' && clipsContent(model, part)) {
       use('androidx.compose.ui.draw.clip');
-      add(`clip(${shape})`);
+      if (model.ir.itemsRole === 'group') {
+        use('androidx.compose.ui.Modifier');
+        add(`then(if (${value(part, 'border-radius')} != null) Modifier.clip(${shape}) else Modifier)`);
+      } else add(`clip(${shape})`);
+    }
+    if (model.ir.itemsRole && has(model, part, 'border-width') && !has(model, part, 'border-color')) {
+      use('androidx.compose.foundation.border');
+      use('androidx.compose.ui.Modifier');
+      const width = value(part, 'border-width');
+      add(`then(if (inLayer && ${width} != null) Modifier.border(${width}, t.colorBorder, ${shape}) else Modifier)`);
     }
     if (model.ir.itemsLeadingDivider && part === 'root') {
       use('androidx.compose.ui.unit.dp');

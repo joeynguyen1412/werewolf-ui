@@ -92,14 +92,14 @@ test('every row draws its own divider on the top edge in grouped, and none in ca
 
 test('grouped crops the first row divider inside the clip, so lines sit only between rows', () => {
   assert.match(swift, /content\n\s+\}\n\s+\.padding\(\.top, -\(separatorBorderTopWidth \?\? 0\)\)\n/);
-  assert.match(kotlin, /\.clip\(rootShape\)\n\s+\.werewolfCropTop\(\(separatorBorderTopWidth \?: 0\.dp\)\),\n/);
+  assert.match(kotlin, /Modifier\.clip\(rootShape\) else Modifier\)\n\s+\.then\(if \(inLayer [^\n]+rootShape\) else Modifier\)\n\s+\.werewolfCropTop\(\(separatorBorderTopWidth \?: 0\.dp\)\),\n/);
   assert.equal(swift.match(/\.padding\(\.top, -/g).length, 1);
   assert.equal(kotlin.match(/\.werewolfCropTop\(/g).length, 1);
 });
 
 test('the outer panel shadow sits outside the clip so the grouped corners keep both the clip and the drop shadow', () => {
-  assert.ok(swift.indexOf('.background(rootShape.fill') < swift.indexOf('.clipShape(rootShape)'));
-  assert.ok(swift.indexOf('.clipShape(rootShape)') < swift.indexOf('.applyingShadows(rootBoxShadow)'));
+  assert.ok(swift.indexOf('.background(rootShape.fill') < swift.indexOf('.werewolfClipped(rootShape'));
+  assert.ok(swift.indexOf('.werewolfClipped(rootShape') < swift.indexOf('.applyingShadows(rootBoxShadow)'));
   assert.ok(kotlin.indexOf('.werewolfShadow(rootBoxShadow, rootShape)') < kotlin.indexOf('.clip(rootShape)'));
 });
 
@@ -190,8 +190,9 @@ test('the chevron is the end glyph, drawn from the replaceable icons and hidden 
 });
 
 test('the Swift row focus ring sits inside the edge in grouped only', () => {
-  assert.match(swift, /\.werewolfFocusRing\(listItemOutlineColor != nil, in: listItemShape, inside: variant == \.grouped\)/);
-  assert.match(kotlin, /inside = variant == WerewolfListVariant\.Grouped/);
+  assert.match(swift, /\.werewolfFocusRing\(listItemOutlineColor != nil, in: listItemFocusShape, inside: variant == \.grouped \|\| rowClipped/);
+  assert.match(kotlin, /inside = focusInside/);
+  assert.match(kotlin, /val focusInside = variant == WerewolfListVariant\.Grouped \|\|/);
 });
 
 test('both outputs follow the generated output rules', () => {
@@ -220,4 +221,27 @@ test('compose: the row text takes the free width, so a row with no trailing cont
   const row = kotlin.slice(kotlin.indexOf('fun WerewolfListItem('));
   assert.match(row, /Box\(Modifier\.weight\(1f\)\) \{\n\s+Column\(/);
   assert.doesNotMatch(row, /Spacer\(Modifier\.weight\(1f\)\)/);
+});
+
+test('inside a Sheet or Dialog the panel and the card rows take a border, and keep their shadow', () => {
+  assert.match(swift, /@Environment\(\\\.werewolfInLayer\) private var inLayer/);
+  assert.match(swift, /strokeBorder\(inLayer \? t\.colorBorder : \.clear, lineWidth: rootBorderWidth \?\? 0\)/);
+  assert.match(swift, /strokeBorder\(inLayer \? t\.colorBorder : \.clear, lineWidth: listItemBorderWidth \?\? 0\)/);
+  assert.match(swift, /\.applyingShadows\(rootBoxShadow\)/);
+  assert.match(kotlin, /val inLayer = LocalWerewolfInLayer\.current/);
+  assert.match(kotlin, /\.then\(if \(inLayer && rootBorderWidth != null\) Modifier\.border\(rootBorderWidth, t\.colorBorder, rootShape\) else Modifier\)/);
+  assert.match(kotlin, /if \(inLayer && listItemBorderWidth != null\) Modifier\.border\(listItemBorderWidth, t\.colorBorder, listItemShape\) else Modifier/);
+});
+
+test('cards are not clipped by the list, so card shadows and focus rings show in full', () => {
+  assert.match(swift, /\.werewolfClipped\(rootShape, when: rootBorderRadius != nil\)/);
+  assert.doesNotMatch(swift, /\.clipShape\(rootShape\)/);
+  assert.match(kotlin, /\.then\(if \(rootBorderRadius != null\) Modifier\.clip\(rootShape\) else Modifier\)/);
+});
+
+test('the row focus ring follows the panel corners, so the clip cannot cut it', () => {
+  assert.match(swift, /\.werewolfFocusRing\(listItemOutlineColor != nil, in: listItemFocusShape, inside: variant == \.grouped \|\| rowClipped, inset: t\.borderWidth\)/);
+  assert.match(swift, /private var listItemFocusShape: some InsettableShape \{\n\s+WerewolfRoundedRectangle\(cornerRadius: t\.radiusContainer, theme: t\)/);
+  assert.match(kotlin, /val focusInside = variant == WerewolfListVariant\.Grouped \|\| LocalWerewolfRowClipped\.current/);
+  assert.match(kotlin, /val listItemFocusShape = if \(focusInside\) werewolfCornerShape\(t\.radiusContainer - t\.borderWidth - t\.outlineWidthFocusRing \/ 2\) else listItemShape/);
 });

@@ -50,6 +50,7 @@ public struct WerewolfList<ContentContent: View>: View {
 
 private struct WerewolfListRendering<ContentContent: View>: View {
     @Environment(\.werewolfTheme) private var t
+    @Environment(\.werewolfInLayer) private var inLayer
 
     let variant: WerewolfListVariant
     let isPressed: Bool
@@ -63,8 +64,8 @@ private struct WerewolfListRendering<ContentContent: View>: View {
         .werewolfFont(.sans, weight: .regular)
         .werewolfInsetShadow(rootBoxShadow ?? [], in: rootShape, edge: rootBorderWidth ?? 0)
         .background(rootShape.fill(rootBackgroundColor ?? .clear))
-        .clipShape(rootShape)
-        .overlay(rootShape.strokeBorder(.clear, lineWidth: rootBorderWidth ?? 0))
+        .werewolfClipped(rootShape, when: rootBorderRadius != nil)
+        .overlay(rootShape.strokeBorder(inLayer ? t.colorBorder : .clear, lineWidth: rootBorderWidth ?? 0))
         .applyingShadows(rootBoxShadow)
         .frame(maxWidth: .infinity)
     }
@@ -264,6 +265,8 @@ private struct WerewolfListItemButtonStyle: ButtonStyle {
 private struct WerewolfListItemRendering<TitleContent: View>: View {
     @Environment(\.werewolfTheme) private var t
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.werewolfInLayer) private var inLayer
+    @Environment(\.werewolfRowClipped) private var rowClipped
     @Environment(\.werewolfLargeText) private var largeText
     @Environment(\.werewolfIcons) private var werewolfIcons
     @State private var isHovered = false
@@ -328,10 +331,10 @@ private struct WerewolfListItemRendering<TitleContent: View>: View {
             .applying(listItemMinHeight) { $0.frame(minHeight: $1) }
             .werewolfInsetShadow(listItemBoxShadow ?? [], in: listItemShape, edge: listItemBorderWidth ?? 0)
             .werewolfSeatBackground(listItemShape, color: listItemBackgroundColor, seated: listItemBackgroundColor == t.colorBackgroundPickedTop, theme: t, picked: true)
-            .overlay(listItemShape.strokeBorder(.clear, lineWidth: listItemBorderWidth ?? 0))
+            .overlay(listItemShape.strokeBorder(inLayer ? t.colorBorder : .clear, lineWidth: listItemBorderWidth ?? 0))
             .werewolfOverlay(listItemOverlay ?? .clear, in: listItemShape, active: listItemOverlay != nil)
             .applyingShadows(listItemBoxShadow)
-            .werewolfFocusRing(listItemOutlineColor != nil, in: listItemShape, inside: variant == .grouped)
+            .werewolfFocusRing(listItemOutlineColor != nil, in: listItemFocusShape, inside: variant == .grouped || rowClipped, inset: t.borderWidth)
             .animation(listItemTransitionTimingFunction.flatMap { easing in listItemTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)
         }
         .onHover { isHovered = isInteractive && isEnabled ? $0 : false }
@@ -610,6 +613,10 @@ private struct WerewolfListItemRendering<TitleContent: View>: View {
 
     private var listItemShape: some InsettableShape {
         WerewolfRoundedRectangle(cornerRadius: listItemBorderRadius ?? 0, theme: t)
+    }
+
+    private var listItemFocusShape: some InsettableShape {
+        WerewolfRoundedRectangle(cornerRadius: t.radiusContainer, theme: t)
     }
 }
 

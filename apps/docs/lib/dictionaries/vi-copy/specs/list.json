@@ -27,8 +27,8 @@
     "trailing": "Nội dung tùy chọn ở cuối hàng."
   },
   "anatomy": {
-    "root": "Thẻ ul, đặt tên bằng label. Với grouped nó vẽ hộp Card (surface, viền, radius-container); với cards nó là một cột có spacing-sm giữa các hàng.",
-    "listItem": "Một hàng trong li của nó: liên kết, nút hoặc div thường. Cao ít nhất size-target-min, và cao thêm khi có dòng thứ hai. Với cards mỗi hàng tự vẽ hộp Card; với grouped có một đường Separator phía trên ngăn nó với hàng trước.",
+    "root": "Thẻ ul, đặt tên bằng label. Với grouped nó vẽ hộp Card (surface, viền, radius-container); với cards nó là một cột có spacing-sm giữa các hàng. Trong Sheet hoặc Dialog, hộp grouped và từng card có thêm viền color-border và vẫn giữ bóng, vì màu surface trùng với lớp phía sau.",
+    "listItem": "Một hàng trong li của nó: liên kết, nút hoặc div thường. Cao ít nhất size-target-min, và cao thêm khi có dòng thứ hai. Với cards mỗi hàng tự vẽ hộp Card; với grouped có một đường Separator phía trên ngăn nó với hàng trước. Vòng focus của hàng grouped và hàng vuốt được vẽ bên trong hàng, nên hàng kế tiếp hay khung cắt không làm mất nó.",
     "separator": "Với grouped, đường Separator phía trên mọi hàng trừ hàng đầu, màu viền.",
     "leading": "Slot tùy chọn ở đầu: một icon, một Avatar hoặc một Checkbox. Nó giữ cỡ riêng và không co lại.",
     "title": "Chữ chính của hàng, trên một dòng, đậm vừa, cắt bằng dấu ba chấm.",

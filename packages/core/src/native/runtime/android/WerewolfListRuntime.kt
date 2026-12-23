@@ -150,6 +150,8 @@ val LocalWerewolfListRegistry = staticCompositionLocalOf { WerewolfListRegistry(
 
 val LocalWerewolfLineLimit = compositionLocalOf { Int.MAX_VALUE }
 
+val LocalWerewolfRowClipped = compositionLocalOf { false }
+
 val LocalWerewolfRowPress = staticCompositionLocalOf<(() -> Unit) -> Unit> { { perform -> perform() } }
 
 @Composable
@@ -395,9 +397,9 @@ fun WerewolfSwipeRow(
         return
     }
     val shape = WerewolfCornerShape(if (list.cards) theme.radiusContainer else 0.dp, theme.cornerSmoothing)
-    Box(modifier = modifier.clip(shape)) {
+    Box(modifier = modifier.then(if (list.cards) Modifier.werewolfShadow(theme.shadowPanel, shape) else Modifier).clip(shape)) {
         WerewolfSwipeTiles(activeLeading, activeTrailing, state, Modifier.matchParentSize())
-        CompositionLocalProvider(LocalWerewolfRowPress provides press) {
+        CompositionLocalProvider(LocalWerewolfRowPress provides press, LocalWerewolfRowClipped provides true) {
             content(Modifier.werewolfSwipeActions(activeLeading, activeTrailing, state))
         }
     }
