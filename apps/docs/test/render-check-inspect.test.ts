@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest"
 
+import { PLANTED } from "../scripts/nightly-render-check.mjs"
 import { inspect } from "../../../packages/cli/src/render-check.mjs"
 
 /** jsdom has no layout: each element takes the box in its data-box attribute, and an ::after only with a size in data-after. */
@@ -32,6 +33,13 @@ describe("which small controls are findings", () => {
     expect(small()).toEqual([])
     layout('<a href="#f" data-box="10,10,122,18" data-after="256,56,none" style="padding:1px">invoice.pdf</a>')
     expect(small()).toEqual(['a "invoice.pdf"'])
+  })
+
+  it("still sees the control planted to prove that the nightly check works", () => {
+    const [, body] = PLANTED.split(/<body[^>]*>/)
+    layout(body.replace(/<(a|button) /, '<$1 data-box="0,0,10,10" '))
+    expect(small()).toHaveLength(1)
+    expect(small(false)).toHaveLength(1)
   })
 
   it("lets a link of plain text be one line tall while nothing else is within reach", () => {

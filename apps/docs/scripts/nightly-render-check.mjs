@@ -62,10 +62,12 @@ async function takePicture(page, box, file) {
   await page.evaluate(clearRing)
 }
 
-/** A page with two faults on purpose. If the check misses them, a night without findings means nothing. */
+/** Two faults on purpose: a page wider than its window, and a button no rule excuses. */
+export const PLANTED = '<!doctype html><title>canary</title><body style="margin:0"><button style="all:unset;display:block;width:10px;height:10px">x</button><div style="width:3000px;height:10px"></div>'
+
+/** If the check misses the planted faults, a night without findings means nothing. */
 async function proveItSees(check, out) {
-  const server = http.createServer((_, res) => res.setHeader('content-type', 'text/html').end(
-    '<!doctype html><title>canary</title><body style="margin:0"><a href="/" style="display:block;width:10px;height:10px">x</a><div style="width:3000px;height:10px"></div>'))
+  const server = http.createServer((_, res) => res.setHeader('content-type', 'text/html').end(PLANTED))
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
   try {
     const { pages } = await check({ urls: [`http://127.0.0.1:${server.address().port}/`], projectRoot: process.cwd(), loopbackOnly: true, tmpdir: out })
