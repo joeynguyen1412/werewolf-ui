@@ -152,8 +152,6 @@ struct WerewolfSortableListControl: View {
                                 : (isDragging ? t.colorIconPrimary : t.colorIconSecondary)
                         )
                         .werewolfHitArea()
-                        .padding(.vertical, -max(0, t.sizeTargetMin - t.spacingXl) / 2)
-                        .padding(.horizontal, -max(0, t.sizeTargetMin - t.spacingXl) / 2)
                         .gesture(
                             // Measured in the list's own space: the row moves under the finger, so its local space
                             // would shift with every frame and the drag would feed back on itself.

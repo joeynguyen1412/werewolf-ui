@@ -257,9 +257,9 @@ private struct WerewolfToastCard: View {
                             .werewolfInsetShadow(theme.shadowSeat, in: actionShape, edge: theme.borderWidth)
                             .werewolfSeatBackground(actionShape, color: theme.colorBackgroundSeatTop, seated: true, theme: theme)
                             .modifier(WerewolfToastOuterShadow(layers: theme.shadowSeat))
+                            .werewolfHitArea()
                     }
                     .buttonStyle(.plain)
-                    .werewolfHitArea()
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -270,12 +270,10 @@ private struct WerewolfToastCard: View {
                         .scaledToFit()
                         .frame(width: theme.sizeIconMd, height: theme.sizeIconMd)
                         .foregroundStyle(theme.colorIconSecondary)
+                        .werewolfHitArea()
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(strings.dismiss)
-                .werewolfHitArea()
-                .padding(.vertical, -max(0, theme.sizeTargetMin - theme.sizeIconMd) / 2)
-                .padding(.horizontal, -max(0, theme.sizeTargetMin - theme.sizeIconMd) / 2)
             }
         }
         .padding(.horizontal, theme.spacingLg)

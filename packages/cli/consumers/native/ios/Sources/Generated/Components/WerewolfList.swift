@@ -160,7 +160,6 @@ private struct WerewolfListItemRow<TitleContent: View>: View {
             WerewolfCheckbox(checked: selected, onCheckedChange: { _ in })
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
-                .werewolfCompactCheckbox()
             if let leading { leading }
         })
     }

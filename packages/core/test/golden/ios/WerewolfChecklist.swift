@@ -277,7 +277,6 @@ public struct WerewolfChecklistItem<LabelContent: View>: View {
                     .disabled(disabled)
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
-                    .werewolfCompactCheckbox()
             }
             WerewolfTightVStack(compact: true) {
                 label

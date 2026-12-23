@@ -58,6 +58,14 @@ test('iOS hit area modifiers use background instead of overlay so they never ste
   const bottomNavSwift = emit('bottom-nav');
   const bottomNavStyle = structBody(bottomNavSwift, 'WerewolfBottomNavItemButtonStyle');
   assert.match(bottomNavStyle, /\.werewolfHitArea\(\)/, 'WerewolfBottomNavItemButtonStyle applies werewolfHitArea inside the Button');
+
+  assert.doesNotMatch(modifiers, /sizeTargetMin\s*-/, 'WerewolfModifiers has no stale negative hit-area padding');
+  assert.doesNotMatch(readRuntime('WerewolfToaster'), /sizeTargetMin\s*-/, 'WerewolfToaster has no stale negative hit-area padding');
+  assert.doesNotMatch(readRuntime('WerewolfSortableListRuntime'), /sizeTargetMin\s*-/, 'WerewolfSortableListRuntime has no stale negative hit-area padding');
+  for (const name of ['toast', 'code-block', 'checklist', 'list']) {
+    const swift = emit(name);
+    assert.doesNotMatch(swift, /sizeTargetMin\s*-|werewolfCompactVerticalHitArea|werewolfCompactCheckbox/, `${name} has no stale negative hit-area padding`);
+  }
 });
 
 test('iOS focus-bearing and text-field components never wrap shadows in .applying or AnyView', () => {
