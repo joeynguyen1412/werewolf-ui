@@ -149,11 +149,11 @@ private struct WerewolfAccordionItemRendering<ContentContent: View>: View {
                 .applying(triggerPaddingBlock) { $0.padding(.vertical, $1) }
                 .applying(triggerMinHeight) { $0.frame(minHeight: $1) }
                 .contentShape(Rectangle())
+                .werewolfHitArea()
                 .werewolfFocusRing(triggerOutlineColor != nil, in: triggerShape)
             }
             .buttonStyle(.plain)
             .focused($isFocused)
-            .werewolfHitArea()
             .accessibilityAddTraits(.isHeader)
             .accessibilityValue(Text(open ? strings.expanded : strings.collapsed))
             if open {

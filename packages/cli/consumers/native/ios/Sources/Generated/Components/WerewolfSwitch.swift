@@ -300,18 +300,18 @@ private struct WerewolfSwitchRendering: View {
                     .fill(thumbColor ?? .clear)
                     .applying(thumbWidth) { $0.frame(width: $1) }
                     .applying(thumbHeight) { $0.frame(height: $1) }
-                    .applying(thumbBoxShadow) { $0.applyingShadows($1) }
+                    .applyingShadows(thumbBoxShadow)
                     .applying(thumbOffsetInlineStart) { $0.offset(x: layoutDirection == .rightToLeft ? -$1 : $1) }
             }
             .applying(rootColor) { $0.foregroundStyle($1) }
             .applying(rootWidth) { $0.frame(width: $1, alignment: .leading) }
             .applying(rootHeight) { $0.frame(height: $1) }
-            .applying(rootBoxShadow) { $0.werewolfInsetShadow($1, in: rootShape, edge: rootBorderWidth ?? 0) }
-            .applying(rootInsetShadow) { $0.werewolfInsetShadow($1, in: rootShape, edge: rootBorderWidth ?? 0) }
+            .werewolfInsetShadow(rootBoxShadow ?? [], in: rootShape, edge: rootBorderWidth ?? 0)
+            .werewolfInsetShadow(rootInsetShadow ?? [], in: rootShape, edge: rootBorderWidth ?? 0)
             .werewolfTrackBackground(rootShape, color: rootBackgroundColor ?? .clear, heat: checked && isEnabled, theme: t)
             .overlay(rootShape.strokeBorder(rootBorderColor ?? .clear, lineWidth: rootBorderWidth ?? 0))
             .werewolfOverlay(rootOverlay ?? .clear, in: rootShape, active: rootOverlay != nil)
-            .applying(rootBoxShadow) { $0.applyingShadows($1) }
+            .applyingShadows(rootBoxShadow)
             .werewolfPressScale(rootScale != nil)
             .werewolfFocusRing(rootOutlineColor != nil, in: rootShape)
             .animation(rootTransitionTimingFunction.flatMap { easing in rootTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)
@@ -775,12 +775,8 @@ private extension View {
         }
     }
 
-    func applyingShadows(_ layers: [WerewolfShadowLayer]) -> some View {
-        let outer = layers.filter { !$0.inset }
-        guard !outer.isEmpty else { return AnyView(self) }
-        return outer.reduce(AnyView(self.compositingGroup())) { view, layer in
-            AnyView(view.shadow(color: layer.color, radius: layer.blur / 2, x: layer.x, y: layer.y))
-        }
+    func applyingShadows(_ layers: [WerewolfShadowLayer]?) -> some View {
+        werewolfOuterShadows(layers)
     }
 
     @ViewBuilder

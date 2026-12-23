@@ -88,7 +88,7 @@ private struct WerewolfBadgeRendering<LabelContent: View>: View {
                 .fill(dotBackgroundColor ?? .clear)
                 .applying(dotWidth) { $0.frame(width: $1) }
                 .applying(dotHeight) { $0.frame(height: $1) }
-                .applying(dotBoxShadow) { $0.applyingShadows($1) }
+                .applyingShadows(dotBoxShadow)
                 .applying(ring ? ringPadding : nil) { $0.padding($1) }
                 .background(ringShape.fill((ring ? ringBackgroundColor : nil) ?? .clear))
                 .accessibilityElement()
@@ -102,7 +102,7 @@ private struct WerewolfBadgeRendering<LabelContent: View>: View {
                         .fill(dotBackgroundColor ?? .clear)
                         .applying(dotWidth) { $0.frame(width: $1) }
                         .applying(dotHeight) { $0.frame(height: $1) }
-                        .applying(dotBoxShadow) { $0.applyingShadows($1) }
+                        .applyingShadows(dotBoxShadow)
                 }
                 if let icon {
                     icon
@@ -546,11 +546,7 @@ private extension View {
         }
     }
 
-    func applyingShadows(_ layers: [WerewolfShadowLayer]) -> some View {
-        let outer = layers.filter { !$0.inset }
-        guard !outer.isEmpty else { return AnyView(self) }
-        return outer.reduce(AnyView(self.compositingGroup())) { view, layer in
-            AnyView(view.shadow(color: layer.color, radius: layer.blur / 2, x: layer.x, y: layer.y))
-        }
+    func applyingShadows(_ layers: [WerewolfShadowLayer]?) -> some View {
+        werewolfOuterShadows(layers)
     }
 }

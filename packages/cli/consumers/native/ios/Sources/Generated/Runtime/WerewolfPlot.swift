@@ -1300,9 +1300,9 @@ public struct WerewolfChartLegendItem: View {
                 row
                     .padding(.horizontal, t.spacingSm)
                     .frame(maxWidth: dynamicTypeSize.isAccessibilitySize ? .infinity : nil, minHeight: style.legendItemMinHeight, alignment: .leading)
+                    .werewolfHitArea()
             }
             .buttonStyle(WerewolfChartLegendButtonStyle(overlay: t.colorOverlayPressed, radius: style.legendItemRadius))
-            .werewolfHitArea()
             .accessibilityLabel(label)
             .accessibilityAddTraits(hidden ? [] : .isSelected)
         } else {

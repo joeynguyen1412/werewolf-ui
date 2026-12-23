@@ -127,10 +127,10 @@ public struct WerewolfAttachmentPreview: View {
         }
         .padding(rootPadding ?? t.spacingSm)
         .frame(maxWidth: rootWidth ?? (t.spacing4xl * (1 + 1 + 1 + 1)), alignment: .leading)
-        .applying(rootBoxShadow) { $0.werewolfInsetShadow($1, in: rootShape, edge: rootBorderWidth ?? t.borderWidth) }
+        .werewolfInsetShadow(rootBoxShadow ?? [], in: rootShape, edge: rootBorderWidth ?? t.borderWidth)
         .background(rootBackgroundColor ?? t.colorBackgroundSurface, in: rootShape)
         .overlay(rootShape.strokeBorder(rootBorderColor ?? Color.clear, lineWidth: rootBorderWidth ?? t.borderWidth))
-        .applying(rootBoxShadow) { $0.applyingShadows($1) }
+        .applyingShadows(rootBoxShadow)
         .opacity(appeared ? 1 : 0)
         .animation(motion.animation(rootTransitionTimingFunction ?? t.easeEnter, duration: rootTransitionDuration ?? t.durationMedium), value: appeared)
         .animation(motion.animation(rootTransitionTimingFunction ?? t.easeEnter, duration: rootTransitionDuration ?? t.durationMedium), value: invalid)
@@ -329,11 +329,7 @@ private extension View {
         }
     }
 
-    func applyingShadows(_ layers: [WerewolfShadowLayer]) -> some View {
-        let outer = layers.filter { !$0.inset }
-        guard !outer.isEmpty else { return AnyView(self) }
-        return outer.reduce(AnyView(self.compositingGroup())) { view, layer in
-            AnyView(view.shadow(color: layer.color, radius: layer.blur / 2, x: layer.x, y: layer.y))
-        }
+    func applyingShadows(_ layers: [WerewolfShadowLayer]?) -> some View {
+        werewolfOuterShadows(layers)
     }
 }

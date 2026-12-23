@@ -178,7 +178,7 @@ private struct WerewolfButtonRendering<LabelContent: View>: View {
     @ViewBuilder
     private var buttonSurface: some View {
         buttonSizedContent
-            .applying(rootBoxShadow) { $0.werewolfInsetShadow($1, in: rootShape, edge: rootBorderWidth ?? 0) }
+            .werewolfInsetShadow(rootBoxShadow ?? [], in: rootShape, edge: rootBorderWidth ?? 0)
             .applying(rootBackgroundColor == t.colorBackgroundMaterialChrome ? rootBackgroundColor : nil) { $0.werewolfGlass(in: rootShape, fill: $1, control: true) }
             .werewolfSeatBackground(rootShape, color: rootBackgroundColor == t.colorBackgroundMaterialChrome ? nil : rootBackgroundColor, seated: rootBackgroundColor == t.colorBackgroundSeatTop, theme: t, hairline: buttonGroup?.attached != true)
             .overlay(rootShape.strokeBorder(rootBackgroundColor == t.colorBackgroundMaterialChrome ? .clear : (rootBorderColor ?? .clear), lineWidth: rootBackgroundColor == t.colorBackgroundMaterialChrome ? 0 : (rootBorderWidth ?? 0)))
@@ -833,11 +833,7 @@ private extension View {
         }
     }
 
-    func applyingShadows(_ layers: [WerewolfShadowLayer]) -> some View {
-        let outer = layers.filter { !$0.inset }
-        guard !outer.isEmpty else { return AnyView(self) }
-        return outer.reduce(AnyView(self.compositingGroup())) { view, layer in
-            AnyView(view.shadow(color: layer.color, radius: layer.blur / 2, x: layer.x, y: layer.y))
-        }
+    func applyingShadows(_ layers: [WerewolfShadowLayer]?) -> some View {
+        werewolfOuterShadows(layers)
     }
 }

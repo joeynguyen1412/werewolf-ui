@@ -85,10 +85,10 @@ public struct WerewolfCodeBlock: View {
                                 .frame(width: copyIconWidth ?? 0, height: copyIconHeight ?? 0)
                                 .foregroundStyle(copyIconColor ?? .clear)
                                 .accessibilityHidden(true)
+                            .werewolfHitArea()
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel((copyLabel ?? strings.copyCode))
-                        .werewolfHitArea()
                         .werewolfCompactVerticalHitArea(iconHeight: copyIconHeight ?? 0)
                     }
                 }
@@ -137,10 +137,10 @@ public struct WerewolfCodeBlock: View {
                             .frame(width: copyIconWidth ?? 0, height: copyIconHeight ?? 0)
                             .foregroundStyle(copyIconColor ?? .clear)
                             .accessibilityHidden(true)
+                        .werewolfHitArea()
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel((copyLabel ?? strings.copyCode))
-                    .werewolfHitArea()
                     .padding(t.spacingXs)
                 }
             }

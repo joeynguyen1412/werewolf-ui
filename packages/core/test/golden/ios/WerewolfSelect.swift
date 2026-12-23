@@ -204,10 +204,10 @@ private struct WerewolfSelectTriggerRendering: View {
         .applying(triggerPaddingInline) { $0.padding(.horizontal, $1) }
         .werewolfDynamicVerticalPadding()
         .applying(triggerHeight) { $0.frame(minHeight: $1) }
-        .applying(triggerBoxShadow) { $0.werewolfInsetShadow($1, in: triggerShape, edge: triggerBorderWidth ?? 0) }
+        .werewolfInsetShadow(triggerBoxShadow ?? [], in: triggerShape, edge: triggerBorderWidth ?? 0)
         .background(triggerShape.fill(triggerBackgroundColor ?? .clear))
         .werewolfBorder(triggerBorderColor ?? .clear, width: triggerBorderWidth ?? 0, dashed: !isEnabled, in: triggerShape)
-        .applying(triggerBoxShadow) { $0.applyingShadows($1) }
+        .applyingShadows(triggerBoxShadow)
         .werewolfRing(triggerRingColor, width: triggerRingWidth, in: triggerShape)
         .onHover { isHovered = $0 }
         .animation(triggerTransitionTimingFunction.flatMap { easing in triggerTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)
@@ -500,11 +500,7 @@ private extension View {
         }
     }
 
-    func applyingShadows(_ layers: [WerewolfShadowLayer]) -> some View {
-        let outer = layers.filter { !$0.inset }
-        guard !outer.isEmpty else { return AnyView(self) }
-        return outer.reduce(AnyView(self.compositingGroup())) { view, layer in
-            AnyView(view.shadow(color: layer.color, radius: layer.blur / 2, x: layer.x, y: layer.y))
-        }
+    func applyingShadows(_ layers: [WerewolfShadowLayer]?) -> some View {
+        werewolfOuterShadows(layers)
     }
 }

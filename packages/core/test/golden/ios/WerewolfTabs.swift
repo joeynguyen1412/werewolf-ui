@@ -118,7 +118,7 @@ private struct WerewolfTabsRendering<ListContent: View, ContentContent: View>: V
             .applying(listPaddingBottom) { $0.padding(.bottom, $1) }
             .applying(listHeight) { $0.frame(minHeight: $1) }
             .frame(maxWidth: fullWidth ? .infinity : nil)
-            .applying(listInsetShadow) { $0.werewolfInsetShadow($1, in: listShape, edge: listBorderWidth ?? 0) }
+            .werewolfInsetShadow(listInsetShadow ?? [], in: listShape, edge: listBorderWidth ?? 0)
             .background(listShape.fill(listBackgroundColor ?? .clear))
             .overlay(listShape.strokeBorder(listBorderColor ?? .clear, lineWidth: listBorderWidth ?? 0))
             .overlay(alignment: .bottom) { Rectangle().fill(listBorderColor ?? .clear).frame(height: listBorderBottomWidth ?? 0) }
@@ -336,9 +336,9 @@ private struct WerewolfTabsTriggerRendering: View {
                     markShape
                         .fill(.clear)
                         .werewolfSeatBackground(markShape, color: markBackgroundColor, seated: markBackgroundColor == t.colorBackgroundSeatTop, theme: t)
-                        .applying(markBoxShadow) { $0.werewolfInsetShadow($1, in: markShape, edge: 0) }
+                        .werewolfInsetShadow(markBoxShadow ?? [], in: markShape, edge: 0)
                         .applying(markHeight) { $0.frame(height: $1) }
-                        .applying(markBoxShadow) { $0.applyingShadows($1) }
+                        .applyingShadows(markBoxShadow)
                         .offset(y: markHeight == nil ? 0 : markOffsetY)
                         .applying(markNamespace) { $0.matchedGeometryEffect(id: "mark", in: $1) }
                 }
@@ -754,11 +754,7 @@ private extension View {
         }
     }
 
-    func applyingShadows(_ layers: [WerewolfShadowLayer]) -> some View {
-        let outer = layers.filter { !$0.inset }
-        guard !outer.isEmpty else { return AnyView(self) }
-        return outer.reduce(AnyView(self.compositingGroup())) { view, layer in
-            AnyView(view.shadow(color: layer.color, radius: layer.blur / 2, x: layer.x, y: layer.y))
-        }
+    func applyingShadows(_ layers: [WerewolfShadowLayer]?) -> some View {
+        werewolfOuterShadows(layers)
     }
 }

@@ -164,11 +164,11 @@ private struct WerewolfInputRendering: View {
         .applying(groupColor) { $0.foregroundStyle($1) }
         .applying(groupHeight) { $0.frame(minHeight: $1) }
         .fixedSize(horizontal: false, vertical: true)
-        .applying(groupBoxShadow) { $0.werewolfInsetShadow($1, in: groupShape, edge: groupBorderWidth ?? 0) }
+        .werewolfInsetShadow(groupBoxShadow ?? [], in: groupShape, edge: groupBorderWidth ?? 0)
         .background(groupShape.fill(groupBackgroundColor ?? .clear))
         .clipShape(groupShape)
         .werewolfBorder(groupBorderColor ?? .clear, width: groupBorderWidth ?? 0, dashed: !isEnabled, in: groupShape)
-        .applying(groupBoxShadow) { $0.applyingShadows($1) }
+        .applyingShadows(groupBoxShadow)
         .werewolfRing(groupRingColor, width: groupRingWidth, in: groupShape)
         .onHover { isHovered = $0 }
         .animation(groupTransitionTimingFunction.flatMap { easing in groupTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)
@@ -647,29 +647,31 @@ private struct WerewolfInputRendering: View {
                         isFocused = true
                     }) {
                         glyph(werewolfIcons.clear)
+                        .frame(height: groupButtonHeight ?? 0)
+                        .frame(minWidth: groupButtonMinWidth ?? 0)
+                        .werewolfHitArea()
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(clearLabel)
-                    .frame(height: groupButtonHeight ?? 0)
-                    .frame(minWidth: groupButtonMinWidth ?? 0)
-                    .werewolfHitArea()
                 }
             }
             if showPasswordToggle {
                 Button(action: { passwordShown.toggle() }) {
-                    if passwordShown {
-                        glyph(werewolfIcons.eyeOff)
+                    Group {
+                        if passwordShown {
+                            glyph(werewolfIcons.eyeOff)
+                        }
+                        else {
+                            glyph(werewolfIcons.eye)
+                        }
                     }
-                    else {
-                        glyph(werewolfIcons.eye)
-                    }
+                    .frame(height: groupButtonHeight ?? 0)
+                    .frame(minWidth: groupButtonMinWidth ?? 0)
+                    .werewolfHitArea()
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(showPasswordLabel)
                 .accessibilityValue(Text(passwordShown ? strings.pressed : ""))
-                .frame(height: groupButtonHeight ?? 0)
-                .frame(minWidth: groupButtonMinWidth ?? 0)
-                .werewolfHitArea()
             }
             if let trailingIcon {
                 trailingIcon
@@ -791,11 +793,7 @@ private extension View {
         }
     }
 
-    func applyingShadows(_ layers: [WerewolfShadowLayer]) -> some View {
-        let outer = layers.filter { !$0.inset }
-        guard !outer.isEmpty else { return AnyView(self) }
-        return outer.reduce(AnyView(self.compositingGroup())) { view, layer in
-            AnyView(view.shadow(color: layer.color, radius: layer.blur / 2, x: layer.x, y: layer.y))
-        }
+    func applyingShadows(_ layers: [WerewolfShadowLayer]?) -> some View {
+        werewolfOuterShadows(layers)
     }
 }

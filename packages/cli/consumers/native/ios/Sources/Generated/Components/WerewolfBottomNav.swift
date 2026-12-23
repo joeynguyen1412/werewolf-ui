@@ -178,7 +178,6 @@ public struct WerewolfBottomNavItem: View {
         .buttonStyle(WerewolfBottomNavItemButtonStyle(destination: destination, selected: selected, isHovered: isHovered, isFocused: isFocused, icon: icon, activeIcon: activeIcon, label: label, count: count, dot: dot, showLabels: navigation.showLabels))
         .onHover { isHovered = $0 }
         .focused($isFocused)
-        .werewolfHitArea()
         .accessibilityLabel(accessibleName)
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
@@ -465,6 +464,7 @@ private struct WerewolfBottomNavItemButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         WerewolfBottomNavItemRendering(destination: destination, selected: selected, isPressed: configuration.isPressed, isHovered: isHovered, isFocused: isFocused, icon: icon, activeIcon: activeIcon, label: label, count: count, dot: dot, showLabels: showLabels)
+            .werewolfHitArea()
     }
 }
 

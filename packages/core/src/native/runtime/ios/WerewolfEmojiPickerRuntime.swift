@@ -204,9 +204,9 @@ struct WerewolfEmojiPickerView: View {
                         .scaledToFit()
                         .frame(width: t.sizeIconMd, height: t.sizeIconMd)
                         .foregroundStyle(t.colorIconSecondary)
+                        .werewolfHitArea()
                 }
                 .buttonStyle(.plain)
-                .werewolfHitArea()
                 .accessibilityLabel(strings.clear)
             }
         }

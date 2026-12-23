@@ -52,10 +52,10 @@ private struct WerewolfPopoverRendering<ContentContent: View>: View {
         .applying(contentPaddingInline) { $0.padding(.horizontal, $1) }
         .applying(contentPaddingBlock) { $0.padding(.vertical, $1) }
         .frame(maxWidth: .infinity)
-        .applying(contentBoxShadow) { $0.werewolfInsetShadow($1, in: contentShape, edge: contentBorderWidth ?? 0) }
+        .werewolfInsetShadow(contentBoxShadow ?? [], in: contentShape, edge: contentBorderWidth ?? 0)
         .background(contentShape.fill(contentBackgroundColor ?? .clear))
         .overlay(contentShape.strokeBorder(contentBorderColor ?? .clear, lineWidth: contentBorderWidth ?? 0))
-        .applying(contentBoxShadow) { $0.applyingShadows($1) }
+        .applyingShadows(contentBoxShadow)
     }
 
     private var contentBackgroundColor: Color? {
@@ -123,11 +123,7 @@ private extension View {
         }
     }
 
-    func applyingShadows(_ layers: [WerewolfShadowLayer]) -> some View {
-        let outer = layers.filter { !$0.inset }
-        guard !outer.isEmpty else { return AnyView(self) }
-        return outer.reduce(AnyView(self.compositingGroup())) { view, layer in
-            AnyView(view.shadow(color: layer.color, radius: layer.blur / 2, x: layer.x, y: layer.y))
-        }
+    func applyingShadows(_ layers: [WerewolfShadowLayer]?) -> some View {
+        werewolfOuterShadows(layers)
     }
 }

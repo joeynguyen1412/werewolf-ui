@@ -80,10 +80,10 @@ struct WerewolfPaginationControl: View {
                     canGoPrevious ? Color.clear : t.colorBackgroundDisabled,
                     in: shape
                 )
+                .werewolfHitArea()
             }
             .buttonStyle(.plain)
             .disabled(!canGoPrevious)
-            .werewolfHitArea()
             .accessibilityLabel(previousLabel)
 
             ForEach(rangeItems, id: \.self) { item in
@@ -103,9 +103,9 @@ struct WerewolfPaginationControl: View {
                             .werewolfInsetShadow(isCurrent ? t.shadowSeat : [], in: shape)
                             .werewolfSeatBackground(shape, color: isCurrent ? t.colorBackgroundSeatTop : .clear, seated: isCurrent, theme: t)
                             .werewolfOuterShadows(isCurrent ? t.shadowSeat : nil)
+                            .werewolfHitArea()
                     }
                     .buttonStyle(.plain)
-                    .werewolfHitArea()
                     .accessibilityLabel(strings.format(strings.page, ["page": "\(number)"]))
                     .accessibilityAddTraits(isCurrent ? [.isSelected] : [])
                 case .ellipsis:
@@ -140,10 +140,10 @@ struct WerewolfPaginationControl: View {
                     canGoNext ? Color.clear : t.colorBackgroundDisabled,
                     in: shape
                 )
+                .werewolfHitArea()
             }
             .buttonStyle(.plain)
             .disabled(!canGoNext)
-            .werewolfHitArea()
             .accessibilityLabel(nextLabel)
         }
         .accessibilityElement(children: .contain)

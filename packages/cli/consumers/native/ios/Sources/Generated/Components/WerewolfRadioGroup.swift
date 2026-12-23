@@ -199,7 +199,7 @@ private struct WerewolfRadioGroupItemRendering: View {
                         .fill(indicatorBackgroundColor ?? .clear)
                         .applying(indicatorWidth) { $0.frame(width: $1) }
                         .applying(indicatorHeight) { $0.frame(height: $1) }
-                        .applying(indicatorBoxShadow) { $0.applyingShadows($1) }
+                        .applyingShadows(indicatorBoxShadow)
                         .animation(indicatorTransitionTimingFunction.flatMap { easing in indicatorTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)
                 }
             }
@@ -498,11 +498,7 @@ private extension View {
         }
     }
 
-    func applyingShadows(_ layers: [WerewolfShadowLayer]) -> some View {
-        let outer = layers.filter { !$0.inset }
-        guard !outer.isEmpty else { return AnyView(self) }
-        return outer.reduce(AnyView(self.compositingGroup())) { view, layer in
-            AnyView(view.shadow(color: layer.color, radius: layer.blur / 2, x: layer.x, y: layer.y))
-        }
+    func applyingShadows(_ layers: [WerewolfShadowLayer]?) -> some View {
+        werewolfOuterShadows(layers)
     }
 }

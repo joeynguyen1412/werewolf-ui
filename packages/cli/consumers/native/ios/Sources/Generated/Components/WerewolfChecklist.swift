@@ -243,10 +243,10 @@ public struct WerewolfChecklistItem<LabelContent: View>: View {
                 } else {
                     Button(action: { onCheckedChange?(!checked) }) {
                         mainContent
+                            .werewolfRowHitArea()
                     }
                     .buttonStyle(.plain)
                     .disabled(disabled)
-                    .werewolfRowHitArea()
                     .accessibilityElement(children: .combine)
                     .accessibilityValue(Text(checked ? strings.checked : strings.unchecked))
                     .werewolfToggleTrait()

@@ -317,11 +317,11 @@ private struct WerewolfToggleRendering: View {
         .werewolfDynamicVerticalPadding(!iconOnly)
         .applying(rootHeight) { $0.frame(minHeight: $1) }
         .applying(iconOnly ? rootHeight : nil) { $0.frame(width: $1) }
-        .applying(rootBoxShadow) { $0.werewolfInsetShadow($1, in: rootShape, edge: rootBorderWidth ?? 0) }
+        .werewolfInsetShadow(rootBoxShadow ?? [], in: rootShape, edge: rootBorderWidth ?? 0)
         .werewolfSeatBackground(rootShape, color: rootBackgroundColor, seated: rootBackgroundColor == t.colorBackgroundSeatTop, theme: t)
         .overlay(rootShape.strokeBorder(rootBorderColor ?? .clear, lineWidth: rootBorderWidth ?? 0))
         .werewolfOverlay(rootOverlay ?? .clear, in: rootShape, active: rootOverlay != nil)
-        .applying(rootBoxShadow) { $0.applyingShadows($1) }
+        .applyingShadows(rootBoxShadow)
         .werewolfPressScale(rootScale != nil)
         .werewolfFocusRing(rootOutlineColor != nil, in: rootShape)
         .onHover { isHovered = $0 }
@@ -685,12 +685,8 @@ private extension View {
         }
     }
 
-    func applyingShadows(_ layers: [WerewolfShadowLayer]) -> some View {
-        let outer = layers.filter { !$0.inset }
-        guard !outer.isEmpty else { return AnyView(self) }
-        return outer.reduce(AnyView(self.compositingGroup())) { view, layer in
-            AnyView(view.shadow(color: layer.color, radius: layer.blur / 2, x: layer.x, y: layer.y))
-        }
+    func applyingShadows(_ layers: [WerewolfShadowLayer]?) -> some View {
+        werewolfOuterShadows(layers)
     }
 
     @ViewBuilder

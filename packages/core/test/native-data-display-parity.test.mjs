@@ -54,7 +54,7 @@ test('Badge dot-only, Kbd and Image match web shadow, blur, spacing and accessib
   const kbd = emit('kbd');
   const image = emit('image');
 
-  assert.match(badge.swift, /\.applying\(dotBoxShadow\) \{ \$0\.applyingShadows\(\$1\) \}/);
+  assert.match(badge.swift, /\.applyingShadows\(dotBoxShadow\)/);
   assert.match(badge.swift, /\.accessibilityHidden\(accessibilityLabel\.isEmpty\)/);
   assert.match(badge.swift, /\.accessibilityAddTraits\(\.isImage\)/);
   assert.match(badge.kotlin, /\.werewolfShadow\(dotBoxShadow, dotShape\)/);
