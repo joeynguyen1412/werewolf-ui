@@ -98,7 +98,8 @@ test('Android draws the adjustable handle when swipeToDismiss or expandable; iOS
 
 test('the height is never fixed on the surface or its content, only the handle has one', () => {
   const { swift, kotlin } = emitted();
-  for (const line of swift.split('\n').filter(line => /\.frame\((?:[^)]*\b)?(?:height|maxHeight)\b/.test(line))) {
+  const rendering = swift.slice(swift.indexOf('private struct'));
+  for (const line of rendering.split('\n').filter(line => /\.frame\((?:[^)]*\b)?(?:height|maxHeight)\b/.test(line))) {
     assert.match(line, /handle/i, line);
   }
   for (const line of kotlin.content.split('\n').filter(line => /Modifier\.height\(|\.height\(|fillMaxHeight|fillMaxSize|heightIn/.test(line))) {

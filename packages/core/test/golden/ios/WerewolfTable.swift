@@ -65,10 +65,10 @@ public struct WerewolfTable<Content: View, EmptyContent: View, SelectionBarConte
                     .applying(selectionBarPaddingInline) { $0.padding(.horizontal, $1) }
                     .applying(selectionBarPaddingBlock) { $0.padding(.vertical, $1) }
                     .frame(maxWidth: .infinity)
-                    .applying(selectionBarBoxShadow) { $0.werewolfInsetShadow($1, in: selectionBarShape, edge: selectionBarBorderWidth ?? 0) }
+                    .werewolfInsetShadow(selectionBarBoxShadow ?? [], in: selectionBarShape, edge: selectionBarBorderWidth ?? 0)
                     .background(selectionBarShape.fill(selectionBarBackgroundColor ?? .clear))
                     .overlay(selectionBarShape.strokeBorder(selectionBarBorderColor ?? .clear, lineWidth: selectionBarBorderWidth ?? 0))
-                    .applying(selectionBarBoxShadow) { $0.applyingShadows($1) }
+                    .applyingShadows(selectionBarBoxShadow)
                     .werewolfMeasure($barSize)
                     .padding(.horizontal, (selectionBarGap ?? 0))
                     .padding(.bottom, bottomInset + (selectionBarGap ?? 0))
@@ -194,11 +194,7 @@ private extension View {
         }
     }
 
-    func applyingShadows(_ layers: [WerewolfShadowLayer]) -> some View {
-        let outer = layers.filter { !$0.inset }
-        guard !outer.isEmpty else { return AnyView(self) }
-        return outer.reduce(AnyView(self.compositingGroup())) { view, layer in
-            AnyView(view.shadow(color: layer.color, radius: layer.blur / 2, x: layer.x, y: layer.y))
-        }
+    func applyingShadows(_ layers: [WerewolfShadowLayer]?) -> some View {
+        werewolfOuterShadows(layers)
     }
 }

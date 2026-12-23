@@ -41,10 +41,10 @@ private struct WerewolfKbdRendering<ChildrenContent: View>: View {
             .werewolfDynamicVerticalPadding()
             .applying(rootHeight) { $0.frame(minHeight: $1) }
             .applying(rootMinWidth) { $0.frame(minWidth: $1) }
-            .applying(rootBoxShadow) { $0.werewolfInsetShadow($1, in: rootShape, edge: rootBorderWidth ?? 0) }
+            .werewolfInsetShadow(rootBoxShadow ?? [], in: rootShape, edge: rootBorderWidth ?? 0)
             .background(rootShape.fill(rootBackgroundColor ?? .clear))
             .overlay(rootShape.strokeBorder(rootBorderColor ?? .clear, lineWidth: rootBorderWidth ?? 0))
-            .applying(rootBoxShadow) { $0.applyingShadows($1) }
+            .applyingShadows(rootBoxShadow)
         }
     }
 
@@ -142,11 +142,7 @@ private extension View {
         }
     }
 
-    func applyingShadows(_ layers: [WerewolfShadowLayer]) -> some View {
-        let outer = layers.filter { !$0.inset }
-        guard !outer.isEmpty else { return AnyView(self) }
-        return outer.reduce(AnyView(self.compositingGroup())) { view, layer in
-            AnyView(view.shadow(color: layer.color, radius: layer.blur / 2, x: layer.x, y: layer.y))
-        }
+    func applyingShadows(_ layers: [WerewolfShadowLayer]?) -> some View {
+        werewolfOuterShadows(layers)
     }
 }

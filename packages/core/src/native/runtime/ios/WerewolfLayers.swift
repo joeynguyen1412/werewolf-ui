@@ -623,10 +623,10 @@ public struct WerewolfSheetCloseButton: View {
                 .scaledToFit()
                 .frame(width: t.sizeIconMd, height: t.sizeIconMd)
                 .foregroundStyle(t.colorIconSecondary)
+                .werewolfHitArea()
         }
         .buttonStyle(.plain)
         .accessibilityLabel(strings.close)
-        .werewolfHitArea()
         .padding(.vertical, -max(0, t.sizeTargetMin - t.sizeIconMd) / 2)
         .padding(.horizontal, -max(0, t.sizeTargetMin - t.sizeIconMd) / 2)
     }

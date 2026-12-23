@@ -54,7 +54,7 @@ private struct WerewolfHitAreaModifier: ViewModifier {
     @Environment(\.werewolfTheme) private var theme
 
     func body(content: Content) -> some View {
-        content.overlay(
+        content.background(
             Color.clear
                 .frame(minWidth: theme.sizeTargetMin, minHeight: theme.sizeTargetMin)
                 .contentShape(Rectangle())
@@ -68,7 +68,7 @@ private struct WerewolfDirectionalHitAreaModifier: ViewModifier {
     let vertical: Bool
 
     func body(content: Content) -> some View {
-        content.overlay(
+        content.background(
             Color.clear
                 .frame(
                     minWidth: horizontal ? theme.sizeTargetMin : nil,
@@ -104,6 +104,22 @@ private struct WerewolfDynamicVerticalPaddingModifier: ViewModifier {
         } else {
             content
         }
+    }
+}
+
+private struct WerewolfOuterShadowsModifier: ViewModifier {
+    let layers: [WerewolfShadowLayer]
+
+    func body(content: Content) -> some View {
+        let outer = layers.filter { !$0.inset }
+        let first = outer.indices.contains(0) ? outer[0] : nil
+        let second = outer.indices.contains(1) ? outer[1] : nil
+        let third = outer.indices.contains(2) ? outer[2] : nil
+        content
+            .compositingGroup()
+            .shadow(color: first?.color ?? .clear, radius: (first?.blur ?? 0) / 2, x: first?.x ?? 0, y: first?.y ?? 0)
+            .shadow(color: second?.color ?? .clear, radius: (second?.blur ?? 0) / 2, x: second?.x ?? 0, y: second?.y ?? 0)
+            .shadow(color: third?.color ?? .clear, radius: (third?.blur ?? 0) / 2, x: third?.x ?? 0, y: third?.y ?? 0)
     }
 }
 
@@ -154,11 +170,7 @@ extension View {
     }
 
     public func werewolfOuterShadows(_ layers: [WerewolfShadowLayer]?) -> some View {
-        let outer = (layers ?? []).filter { !$0.inset }
-        guard !outer.isEmpty else { return AnyView(self) }
-        return outer.reduce(AnyView(self.compositingGroup())) { view, layer in
-            AnyView(view.shadow(color: layer.color, radius: layer.blur / 2, x: layer.x, y: layer.y))
-        }
+        modifier(WerewolfOuterShadowsModifier(layers: layers ?? []))
     }
 
     public func werewolfHitArea() -> some View {

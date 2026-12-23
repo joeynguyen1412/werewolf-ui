@@ -52,7 +52,10 @@ public struct WerewolfSheet<ContentContent: View>: View {
     }
 
     public var body: some View {
-        EmptyView()
+        Color.clear
+            .frame(width: 0, height: 0)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
             .werewolfPresent(isPresented, layer: .sheet, title: title, detent: detent, dismissOnScrim: true, swipeToDismiss: swipeToDismiss) {
                 WerewolfSheetRendering(description: description, footer: footer, handleLabel: handleLabel ?? strings.sheetHandle, showCloseButton: showCloseButton, size: size, swipeToDismiss: swipeToDismiss, title: title, isPressed: false, content: content)
             }

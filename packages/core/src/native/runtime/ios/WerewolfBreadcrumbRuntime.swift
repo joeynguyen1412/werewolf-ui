@@ -68,9 +68,9 @@ struct WerewolfBreadcrumbControl: View {
                             Text(item.label)
                                 .werewolfFont(.sans, size: t.fontSizeSm, weight: WerewolfFonts.weight(forToken: t.fontWeightRegular))
                                 .foregroundStyle(t.colorTextSecondary)
+                                .werewolfHitArea()
                         }
                         .buttonStyle(.plain)
-                        .werewolfHitArea()
                     }
                 case .ellipsis(let hidden):
                     Menu {

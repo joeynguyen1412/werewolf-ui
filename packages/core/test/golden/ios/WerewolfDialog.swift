@@ -23,7 +23,10 @@ public struct WerewolfDialog: View {
     }
 
     public var body: some View {
-        EmptyView()
+        Color.clear
+            .frame(width: 0, height: 0)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
             .werewolfPresent(isPresented, layer: .dialog, title: title, dismissOnScrim: true) {
                 WerewolfDialogRendering(description: description, title: title, content: content, footer: footer, isPressed: false)
             }
@@ -64,10 +67,10 @@ private struct WerewolfDialogRendering: View {
         .applying(contentColor) { $0.foregroundStyle($1) }
         .applying(contentPadding) { $0.padding($1) }
         .frame(maxWidth: .infinity)
-        .applying(contentBoxShadow) { $0.werewolfInsetShadow($1, in: contentShape, edge: contentBorderWidth ?? 0) }
+        .werewolfInsetShadow(contentBoxShadow ?? [], in: contentShape, edge: contentBorderWidth ?? 0)
         .background(contentShape.fill(contentBackgroundColor ?? .clear))
         .overlay(contentShape.strokeBorder(contentBorderColor ?? .clear, lineWidth: contentBorderWidth ?? 0))
-        .applying(contentBoxShadow) { $0.applyingShadows($1) }
+        .applyingShadows(contentBoxShadow)
     }
 
     private var contentBackgroundColor: Color? {
@@ -170,11 +173,7 @@ private extension View {
         }
     }
 
-    func applyingShadows(_ layers: [WerewolfShadowLayer]) -> some View {
-        let outer = layers.filter { !$0.inset }
-        guard !outer.isEmpty else { return AnyView(self) }
-        return outer.reduce(AnyView(self.compositingGroup())) { view, layer in
-            AnyView(view.shadow(color: layer.color, radius: layer.blur / 2, x: layer.x, y: layer.y))
-        }
+    func applyingShadows(_ layers: [WerewolfShadowLayer]?) -> some View {
+        werewolfOuterShadows(layers)
     }
 }

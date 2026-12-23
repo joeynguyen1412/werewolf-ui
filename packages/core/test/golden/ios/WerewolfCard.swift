@@ -89,11 +89,11 @@ private struct WerewolfCardRendering<ContentContent: View>: View {
         }
         .werewolfFont(.sans, weight: .regular)
         .applying(rootColor) { $0.foregroundStyle($1) }
-        .applying(rootBoxShadow) { $0.werewolfInsetShadow($1, in: rootShape, edge: rootBorderWidth ?? 0) }
+        .werewolfInsetShadow(rootBoxShadow ?? [], in: rootShape, edge: rootBorderWidth ?? 0)
         .applying(rootBackgroundColor == t.colorBackgroundMaterialChrome ? rootBackgroundColor : nil) { $0.werewolfGlass(in: rootShape, fill: $1) }
         .background(rootShape.fill((rootBackgroundColor == t.colorBackgroundMaterialChrome ? nil : rootBackgroundColor) ?? .clear))
         .overlay(rootShape.strokeBorder(rootBackgroundColor == t.colorBackgroundMaterialChrome ? .clear : (rootBorderColor ?? .clear), lineWidth: rootBackgroundColor == t.colorBackgroundMaterialChrome ? 0 : (rootBorderWidth ?? 0)))
-        .applying(rootBoxShadow) { $0.applyingShadows($1) }
+        .applying(rootBackgroundColor == t.colorBackgroundMaterialChrome ? nil : rootBoxShadow) { $0.applyingShadows($1) }
     }
 
     private var rootBackgroundColor: Color? {
@@ -283,11 +283,7 @@ private extension View {
         }
     }
 
-    func applyingShadows(_ layers: [WerewolfShadowLayer]) -> some View {
-        let outer = layers.filter { !$0.inset }
-        guard !outer.isEmpty else { return AnyView(self) }
-        return outer.reduce(AnyView(self.compositingGroup())) { view, layer in
-            AnyView(view.shadow(color: layer.color, radius: layer.blur / 2, x: layer.x, y: layer.y))
-        }
+    func applyingShadows(_ layers: [WerewolfShadowLayer]?) -> some View {
+        werewolfOuterShadows(layers)
     }
 }

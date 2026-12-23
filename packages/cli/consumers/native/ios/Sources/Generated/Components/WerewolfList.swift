@@ -60,11 +60,11 @@ private struct WerewolfListRendering<ContentContent: View>: View {
             content
         }
         .werewolfFont(.sans, weight: .regular)
-        .applying(rootBoxShadow) { $0.werewolfInsetShadow($1, in: rootShape, edge: rootBorderWidth ?? 0) }
+        .werewolfInsetShadow(rootBoxShadow ?? [], in: rootShape, edge: rootBorderWidth ?? 0)
         .background(rootShape.fill(rootBackgroundColor ?? .clear))
         .clipShape(rootShape)
         .overlay(rootShape.strokeBorder(.clear, lineWidth: rootBorderWidth ?? 0))
-        .applying(rootBoxShadow) { $0.applyingShadows($1) }
+        .applyingShadows(rootBoxShadow)
         .frame(maxWidth: .infinity)
     }
 
@@ -173,7 +173,6 @@ private struct WerewolfListItemRow<TitleContent: View>: View {
             }
             .buttonStyle(WerewolfListItemButtonStyle(chevron: false, leading: markedLeading, selected: selected, supporting: supporting, trailing: trailing, variant: inherited.variant, isFocused: isFocused))
             .focused($isFocused)
-            .werewolfHitArea()
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(selected ? .isSelected : [])
         } else if let action {
@@ -182,7 +181,6 @@ private struct WerewolfListItemRow<TitleContent: View>: View {
             }
             .buttonStyle(WerewolfListItemButtonStyle(chevron: chevron, leading: markedLeading, selected: selected, supporting: supporting, trailing: trailing, variant: inherited.variant, isFocused: isFocused))
             .focused($isFocused)
-            .werewolfHitArea()
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(selected ? .isSelected : [])
         } else {
@@ -247,6 +245,7 @@ private struct WerewolfListItemButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         WerewolfListItemRendering(chevron: chevron, leading: leading, selected: selected, supporting: supporting, trailing: trailing, variant: variant, isFocused: isFocused, isInteractive: true, isPressed: configuration.isPressed, title: configuration.label)
+            .werewolfHitArea()
     }
 }
 
@@ -315,11 +314,11 @@ private struct WerewolfListItemRendering<TitleContent: View>: View {
             .applying(listItemPaddingInline) { $0.padding(.horizontal, $1) }
             .applying(listItemPaddingBlock) { $0.padding(.vertical, $1) }
             .applying(listItemMinHeight) { $0.frame(minHeight: $1) }
-            .applying(listItemBoxShadow) { $0.werewolfInsetShadow($1, in: listItemShape, edge: listItemBorderWidth ?? 0) }
+            .werewolfInsetShadow(listItemBoxShadow ?? [], in: listItemShape, edge: listItemBorderWidth ?? 0)
             .werewolfSeatBackground(listItemShape, color: listItemBackgroundColor, seated: listItemBackgroundColor == t.colorBackgroundPickedTop, theme: t, picked: true)
             .overlay(listItemShape.strokeBorder(.clear, lineWidth: listItemBorderWidth ?? 0))
             .werewolfOverlay(listItemOverlay ?? .clear, in: listItemShape, active: listItemOverlay != nil)
-            .applying(listItemBoxShadow) { $0.applyingShadows($1) }
+            .applyingShadows(listItemBoxShadow)
             .werewolfFocusRing(listItemOutlineColor != nil, in: listItemShape, inside: variant == .grouped)
             .animation(listItemTransitionTimingFunction.flatMap { easing in listItemTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)
         }
@@ -612,11 +611,7 @@ private extension View {
         }
     }
 
-    func applyingShadows(_ layers: [WerewolfShadowLayer]) -> some View {
-        let outer = layers.filter { !$0.inset }
-        guard !outer.isEmpty else { return AnyView(self) }
-        return outer.reduce(AnyView(self.compositingGroup())) { view, layer in
-            AnyView(view.shadow(color: layer.color, radius: layer.blur / 2, x: layer.x, y: layer.y))
-        }
+    func applyingShadows(_ layers: [WerewolfShadowLayer]?) -> some View {
+        werewolfOuterShadows(layers)
     }
 }

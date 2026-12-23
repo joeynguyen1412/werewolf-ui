@@ -80,7 +80,8 @@ test('the panel is not focusable itself: web focus ring bindings are deferred', 
 
 test('heights are minimums only and the panel draws its own surface from tokens', () => {
   const { swift, kotlin } = emitted();
-  assert.doesNotMatch(swift, /\.frame\(height:|\.frame\(width:/);
+  const rendering = swift.slice(swift.indexOf('private struct'));
+  assert.doesNotMatch(rendering, /\.frame\(height:|\.frame\(width:/);
   assert.doesNotMatch(kotlin.content, /\.height\(|\.size\(|\.width\(/);
   for (const token of ['colorBackgroundRaised', 'radiusShell', 'shadowHigh', 'spacingXl', 'spacingLg', 'colorBorder']) {
     assert.match(swift, new RegExp(`t\\.${token}\\b`), `swift ${token}`);

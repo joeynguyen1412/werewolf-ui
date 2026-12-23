@@ -92,7 +92,7 @@ test('every row draws its own divider on the top edge in grouped, and none in ca
 
 test('the outer panel shadow sits outside the clip so the grouped corners keep both the clip and the drop shadow', () => {
   assert.ok(swift.indexOf('.background(rootShape.fill') < swift.indexOf('.clipShape(rootShape)'));
-  assert.ok(swift.indexOf('.clipShape(rootShape)') < swift.indexOf('.applying(rootBoxShadow) { $0.applyingShadows($1) }'));
+  assert.ok(swift.indexOf('.clipShape(rootShape)') < swift.indexOf('.applyingShadows(rootBoxShadow)'));
   assert.ok(kotlin.indexOf('.werewolfShadow(rootBoxShadow, rootShape)') < kotlin.indexOf('.clip(rootShape)'));
 });
 
@@ -141,7 +141,7 @@ test('states: pressed, hover, selected, disabled and focus come from the spec to
 });
 
 test('the hit area is called on the pressable paths only, never on the plain row', () => {
-  assert.equal(swift.split('.werewolfHitArea()').length - 1, 2);
+  assert.match(swift, /struct WerewolfListItemButtonStyle: ButtonStyle \{[\s\S]*?\.werewolfHitArea\(\)/);
   const plain = swift.slice(swift.indexOf('} else {\n            WerewolfListItemRendering'));
   assert.doesNotMatch(plain.split('public struct')[0], /werewolfHitArea/);
   assert.match(kotlin, /werewolfHitArea\(\)/);

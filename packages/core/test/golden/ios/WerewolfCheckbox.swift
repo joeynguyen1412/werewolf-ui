@@ -303,12 +303,12 @@ private struct WerewolfCheckboxRendering: View {
             .applying(rootWidth) { $0.frame(width: $1) }
             .applying(rootHeight) { $0.frame(height: $1) }
             .frame(maxWidth: rootWidth == nil ? .infinity : nil)
-            .applying(rootBoxShadow) { $0.werewolfInsetShadow($1, in: rootShape, edge: rootBorderWidth ?? 0) }
-            .applying(rootInsetShadow) { $0.werewolfInsetShadow($1, in: rootShape, edge: rootBorderWidth ?? 0) }
+            .werewolfInsetShadow(rootBoxShadow ?? [], in: rootShape, edge: rootBorderWidth ?? 0)
+            .werewolfInsetShadow(rootInsetShadow ?? [], in: rootShape, edge: rootBorderWidth ?? 0)
             .background(rootShape.fill(rootBackgroundColor ?? .clear))
             .overlay(rootShape.strokeBorder(rootBorderColor ?? .clear, lineWidth: rootBorderWidth ?? 0))
             .werewolfOverlay(rootOverlay ?? .clear, in: rootShape, active: rootOverlay != nil)
-            .applying(rootBoxShadow) { $0.applyingShadows($1) }
+            .applyingShadows(rootBoxShadow)
             .werewolfPressScale(rootScale != nil)
             .werewolfFocusRing(rootOutlineColor != nil, in: rootShape)
             .animation(rootTransitionTimingFunction.flatMap { easing in rootTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)
@@ -722,12 +722,8 @@ private extension View {
         }
     }
 
-    func applyingShadows(_ layers: [WerewolfShadowLayer]) -> some View {
-        let outer = layers.filter { !$0.inset }
-        guard !outer.isEmpty else { return AnyView(self) }
-        return outer.reduce(AnyView(self.compositingGroup())) { view, layer in
-            AnyView(view.shadow(color: layer.color, radius: layer.blur / 2, x: layer.x, y: layer.y))
-        }
+    func applyingShadows(_ layers: [WerewolfShadowLayer]?) -> some View {
+        werewolfOuterShadows(layers)
     }
 
     @ViewBuilder

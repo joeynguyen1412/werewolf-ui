@@ -260,8 +260,7 @@ function emitSwiftFile(ir, { version } = {}) {
   if (model.pressable) emitButtonStyle(writer, model);
   emitRendering(writer, model);
   if (model.toggle) emitToggleStyle(writer, model);
-  const text = writer.toString();
-  if (text.includes('.applying(') || text.includes('.keyboardFocus(') || text.includes('.werewolfToggleTrait(')) emitHelpers(writer, text);
+  emitHelpers(writer, writer.toString());
   return { path: `${model.typeName}.swift`, content: writer.toString() };
 }
 
@@ -293,6 +292,7 @@ function emitButtonGroup(source, version) {
       args.push('isPressed: false');
       for (const slot of model.slots) args.push(`${slot}: ${slot}`);
       writer.line(`${model.typeName}Rendering(${args.join(', ')})`);
+      if (model.ir.itemsRole === 'item') writer.indent(() => writer.line('.werewolfHitArea()'));
     });
   });
   writer.blank();
@@ -368,8 +368,7 @@ function emitButtonGroup(source, version) {
     });
     emitGroups(writer, { ...model, groups: model.groups.filter(g => g.part === 'separator') });
   });
-  const text = writer.toString();
-  if (text.includes('.applying(') || text.includes('.keyboardFocus(') || text.includes('.werewolfToggleTrait(')) emitHelpers(writer, text);
+  emitHelpers(writer, writer.toString());
   return { path: `${model.typeName}.swift`, content: writer.toString() };
 }
 
@@ -1638,7 +1637,7 @@ function emitBarRendering(writer, model, select) {
       writer.line('.applying(listPadding) { $0.padding($1) }');
       writer.line(`.werewolfSelectionIndicator(selected: ${select.prop}, fill: ${indicatorFill ? `${indicatorFill} ?? .clear` : '.clear'}, in: indicatorShape, animation: indicatorAnimation)`);
       writer.line('.werewolfRequireBarItems()');
-      if (hasListShadow) writer.line('.applying(listBoxShadow) { $0.werewolfInsetShadow($1, in: listShape) }');
+      if (hasListShadow) writer.line('.werewolfInsetShadow(listBoxShadow ?? [], in: listShape)');
       writer.line('.werewolfGlass(in: listShape, fill: listBackgroundColor ?? .clear)');
       if (hasListShadow) writer.line('.applying(listBoxShadow) { $0.applyingShadows($1) }');
       writer.line('.werewolfBarWidth()');
@@ -1700,7 +1699,6 @@ function emitBarItem(writer, model, select, dot) {
       writer.line(`.buttonStyle(${model.typeName}ButtonStyle(${key}: ${key}, selected: selected, isHovered: isHovered, isFocused: isFocused, icon: icon, activeIcon: activeIcon, label: label, count: count, ${dot ? 'dot: dot, ' : ''}showLabels: navigation.showLabels))`);
       writer.line('.onHover { isHovered = $0 }');
       writer.line('.focused($isFocused)');
-      writer.line('.werewolfHitArea()');
       writer.line('.accessibilityLabel(accessibleName)');
       writer.line('.accessibilityAddTraits(selected ? .isSelected : [])');
     });
@@ -1805,6 +1803,7 @@ function emitBarItemStyle(writer, model, select, dot) {
     writer.blank();
     writer.block('func makeBody(configuration: Configuration) -> some View {', () => {
       writer.line(`${model.typeName}Rendering(${key}: ${key}, selected: selected, isPressed: configuration.isPressed, isHovered: isHovered, isFocused: isFocused, icon: icon, activeIcon: activeIcon, label: label, count: count, ${dot ? 'dot: dot, ' : ''}showLabels: showLabels)`);
+      writer.indent(() => writer.line('.werewolfHitArea()'));
     });
   });
 }
@@ -1827,8 +1826,7 @@ function emitSelect(source, version) {
   emitSelectItemView(writer, itemModel, select);
   emitRendering(writer, itemModel);
   emitToggleStyle(writer, itemModel);
-  const text = writer.toString();
-  if (text.includes('.applying(') || text.includes('.keyboardFocus(') || text.includes('.werewolfToggleTrait(')) emitHelpers(writer, text);
+  emitHelpers(writer, writer.toString());
   return { path: `${groupModel.typeName}.swift`, content: writer.toString() };
 }
 
@@ -2037,12 +2035,12 @@ function emitDiscloseItemRendering(writer, model, disclose) {
           if (hasGroup(trigger, 'padding-block')) writer.line(`.applying(${trigger}PaddingBlock) { $0.padding(.vertical, $1) }`);
           if (hasGroup(trigger, 'min-height')) writer.line(`.applying(${trigger}MinHeight) { $0.frame(minHeight: $1) }`);
           writer.line('.contentShape(Rectangle())');
+          writer.line('.werewolfHitArea()');
           if (hasGroup(trigger, 'outline-color')) writer.line(`.werewolfFocusRing(${trigger}OutlineColor != nil, in: ${trigger}Shape)`);
         });
         writer.line('}');
         writer.line('.buttonStyle(.plain)');
         writer.line('.focused($isFocused)');
-        writer.line('.werewolfHitArea()');
         writer.line('.accessibilityAddTraits(.isHeader)');
         writer.line('.accessibilityValue(Text(open ? strings.expanded : strings.collapsed))');
         writer.block('if open {', () => {
@@ -3279,10 +3277,10 @@ function emitAttachmentPreview(source, version) {
       });
       writer.line(`.padding(${value('root', 'padding')} ?? t.spacingSm)`);
       writer.line(`.frame(maxWidth: ${value('root', 'width')} ?? (t.spacing4xl * (1 + 1 + 1 + 1)), alignment: .leading)`);
-      writer.line(`.applying(${value('root', 'box-shadow')}) { $0.werewolfInsetShadow($1, in: rootShape, edge: ${value('root', 'border-width')} ?? t.borderWidth) }`);
+      writer.line(`.werewolfInsetShadow(${value('root', 'box-shadow')} ?? [], in: rootShape, edge: ${value('root', 'border-width')} ?? t.borderWidth)`);
       writer.line(`.background(${value('root', 'background-color')} ?? t.colorBackgroundSurface, in: rootShape)`);
       writer.line(`.overlay(rootShape.strokeBorder(${value('root', 'border-color')} ?? Color.clear, lineWidth: ${value('root', 'border-width')} ?? t.borderWidth))`);
-      writer.line(`.applying(${value('root', 'box-shadow')}) { $0.applyingShadows($1) }`);
+      writer.line(`.applyingShadows(${value('root', 'box-shadow')})`);
       writer.line('.opacity(appeared ? 1 : 0)');
       writer.line(`.animation(motion.animation(${value('root', 'transition-timing-function')} ?? t.easeEnter, duration: ${value('root', 'transition-duration')} ?? t.durationMedium), value: appeared)`);
       writer.line(`.animation(motion.animation(${value('root', 'transition-timing-function')} ?? t.easeEnter, duration: ${value('root', 'transition-duration')} ?? t.durationMedium), value: invalid)`);
@@ -3309,8 +3307,7 @@ function emitAttachmentPreview(source, version) {
     emitShapes(writer, model);
   });
   writer.blank();
-  const text = writer.toString();
-  if (text.includes('.applying(')) emitHelpers(writer, text);
+  emitHelpers(writer, writer.toString());
   return { path: `${model.typeName}.swift`, content: writer.toString() };
 }
 
@@ -3464,10 +3461,10 @@ function emitCode(source, version) {
 function emitCodeCopyButton(writer, model, copyIcon, press, label, { compactVertical = false } = {}) {
   writer.block(`Button(action: ${press}) {`, () => {
     if (copyIcon) emitIconNode(writer, model, copyIcon, copyIcon.part);
+    writer.line('.werewolfHitArea()');
   });
   writer.line('.buttonStyle(.plain)');
   writer.line(`.accessibilityLabel(${label})`);
-  writer.line('.werewolfHitArea()');
   if (compactVertical && copyIcon) {
     writer.line(`.werewolfCompactVerticalHitArea(iconHeight: ${value(copyIcon.part, 'height')} ?? 0)`);
   }
@@ -3581,6 +3578,7 @@ function emitStepView(writer, model, step) {
       args.push('onStep: { commit($0) }');
       if (stepField) args.push('onCommitValue: { commitValue($0) }');
       writer.line(`${model.typeName}Rendering(${args.join(', ')})`);
+      if (model.ir.itemsRole === 'item') writer.indent(() => writer.line('.werewolfHitArea()'));
     });
   });
   writer.blank();
@@ -4380,8 +4378,11 @@ function emitPresentView(writer, model) {
         options.push(`dismissOnScrim: ${present.dismissOnScrim}`);
         if (present.swipe) options.push(`swipeToDismiss: ${present.swipe}`);
         const layer = present.layer === 'dialog' ? '.dialog' : '.sheet';
-        writer.line('EmptyView()');
+        writer.line('Color.clear');
         writer.indent(() => {
+          writer.line('.frame(width: 0, height: 0)');
+          writer.line('.allowsHitTesting(false)');
+          writer.line('.accessibilityHidden(true)');
           writer.block(`.werewolfPresent(isPresented, layer: ${layer}, title: title, ${options.join(', ')}) {`, () => {
             writer.line(`${model.typeName}Rendering(${renderingArguments(model, members).join(', ')})`);
           }, '}');
@@ -4525,7 +4526,7 @@ function emitMarkBody(writer, model) {
     writer.line(`.fill(${value(part, 'background-color')} ?? .clear)`);
     if (has(model, part, 'width')) writer.line(`.applying(${value(part, 'width')}) { $0.frame(width: $1) }`);
     if (has(model, part, 'height')) writer.line(`.applying(${value(part, 'height')}) { $0.frame(height: $1) }`);
-    if (has(model, part, 'box-shadow')) writer.line(`.applying(${value(part, 'box-shadow')}) { $0.applyingShadows($1) }`);
+    if (has(model, part, 'box-shadow')) writer.line(`.applyingShadows(${value(part, 'box-shadow')})`);
     if (mark.ring) {
       const ring = mark.ringPart;
       if (has(model, ring, 'padding')) writer.line(`.applying(${mark.ring} ? ${value(ring, 'padding')} : nil) { $0.padding($1) }`);
@@ -4608,6 +4609,7 @@ function emitButtonStyle(writer, model) {
         for (const slot of others) args.push(`${slot}: ${slot}`);
       }
       writer.line(`${model.typeName}Rendering(${args.join(', ')})`);
+      if (model.ir.itemsRole === 'item') writer.indent(() => writer.line('.werewolfHitArea()'));
     });
   });
   writer.blank();
@@ -4977,7 +4979,7 @@ function partModifiers(model, part, { isShape = false, textOnly = false, filled 
       if (!has(model, part, property)) continue;
       const layers = value(part, property);
       const edge = has(model, part, 'border-width') ? `${value(part, 'border-width')} ?? 0` : '0';
-      out.push(`.applying(${layers}) { $0.werewolfInsetShadow($1, in: ${shape}, edge: ${edge}) }`);
+      out.push(`.werewolfInsetShadow(${layers} ?? [], in: ${shape}, edge: ${edge})`);
     }
     if (model.ir.name === 'switch' && part === 'root') {
       out.push(`.werewolfTrackBackground(${shape}, color: rootBackgroundColor ?? .clear, heat: checked && isEnabled, theme: t)`);
@@ -5026,13 +5028,15 @@ function partModifiers(model, part, { isShape = false, textOnly = false, filled 
     if (has(model, part, 'outline-color')) out.push(`.werewolfButtonGroupFocusBounds(buttonGroup?.attached == true && ${value(part, 'outline-color')} != nil)`);
   }
   if (model.ir.name === 'switch' && part === 'thumb' && has(model, part, 'box-shadow')) {
-    out.push(`.applying(${value(part, 'box-shadow')}) { $0.applyingShadows($1) }`);
+    out.push(`.applyingShadows(${value(part, 'box-shadow')})`);
   }
   else if (has(model, part, 'box-shadow')) {
     if (joinsButtonGroup(model) && part === 'root') {
       out.push(`.applying((buttonGroup?.attached == true || ${value(part, 'background-color')} == t.colorBackgroundMaterialChrome) ? nil : ${value(part, 'box-shadow')}) { $0.applyingShadows($1) }`);
+    } else if (usesGlass) {
+      out.push(`.applying(${value(part, 'background-color')} == t.colorBackgroundMaterialChrome ? nil : ${value(part, 'box-shadow')}) { $0.applyingShadows($1) }`);
     } else {
-      apply('box-shadow', '$0.applyingShadows($1)');
+      out.push(`.applyingShadows(${value(part, 'box-shadow')})`);
     }
   }
   if (has(model, part, 'offset-inline-start')) {
@@ -5367,7 +5371,7 @@ function emitNode(writer, model, node, isRoot, unwrapped = new Set(), stretched 
           writer.line('.fill(.clear)');
           writer.line(`.werewolfSeatBackground(${shapeExpr}, color: ${value(part, 'background-color')}, seated: ${value(part, 'background-color')} == ${seatOf(model, part).top}, theme: t${seatOf(model, part).flag})`);
           if (has(model, part, 'box-shadow')) {
-            writer.line(`.applying(${value(part, 'box-shadow')}) { $0.werewolfInsetShadow($1, in: ${shapeExpr}, edge: 0) }`);
+            writer.line(`.werewolfInsetShadow(${value(part, 'box-shadow')} ?? [], in: ${shapeExpr}, edge: 0)`);
           }
         } else {
           writer.line(fill);
@@ -5588,22 +5592,29 @@ function emitBehaviorButton(writer, model, part, behavior) {
         writer.line('onClear()');
         writer.line('isFocused = true');
       }, '}) {');
-      writer.indent(() => emitIcon(writer, 'werewolfIcons.clear'));
+      writer.indent(() => {
+        emitIcon(writer, 'werewolfIcons.clear');
+        writer.line(`.frame(height: ${height})`);
+        writer.line(`.frame(minWidth: ${minWidth})`);
+        writer.line('.werewolfHitArea()');
+      });
       writer.line('}');
       writer.line('.buttonStyle(.plain)');
       writer.line('.accessibilityLabel(clearLabel)');
     } else {
       writer.block('Button(action: { passwordShown.toggle() }) {', () => {
-        writer.block('if passwordShown {', () => emitIcon(writer, 'werewolfIcons.eyeOff'));
-        writer.block('else {', () => emitIcon(writer, 'werewolfIcons.eye'));
+        writer.block('Group {', () => {
+          writer.block('if passwordShown {', () => emitIcon(writer, 'werewolfIcons.eyeOff'));
+          writer.block('else {', () => emitIcon(writer, 'werewolfIcons.eye'));
+        });
+        writer.line(`.frame(height: ${height})`);
+        writer.line(`.frame(minWidth: ${minWidth})`);
+        writer.line('.werewolfHitArea()');
       });
       writer.line('.buttonStyle(.plain)');
       writer.line('.accessibilityLabel(showPasswordLabel)');
       writer.line('.accessibilityValue(Text(passwordShown ? strings.pressed : ""))');
     }
-    writer.line(`.frame(height: ${height})`);
-    writer.line(`.frame(minWidth: ${minWidth})`);
-    writer.line('.werewolfHitArea()');
   };
   if (behavior === 'clear') writer.block('if !value.isEmpty && isEnabled && !readOnly {', draw);
   else draw();
@@ -6176,51 +6187,48 @@ function emitToggleStyle(writer, model) {
 }
 
 function emitHelpers(writer, text) {
+  const helpers = [];
+  if (text.includes('.applying(')) {
+    helpers.push(() => {
+      writer.line('@ViewBuilder');
+      writer.block('func applying<Value, Result: View>(_ value: Value?, _ transform: (Self, Value) -> Result) -> some View {', () => {
+        writer.block('if let value {', () => writer.line('transform(self, value)'), '} else {');
+        writer.indent(() => writer.line('self'));
+        writer.line('}');
+      });
+    });
+  }
+  if (text.includes('applyingShadows')) {
+    helpers.push(() => {
+      writer.block('func applyingShadows(_ layers: [WerewolfShadowLayer]?) -> some View {', () => {
+        writer.line('werewolfOuterShadows(layers)');
+      });
+    });
+  }
+  if (text.includes('.keyboardFocus(')) {
+    helpers.push(() => {
+      writer.line('@ViewBuilder');
+      writer.block('func keyboardFocus(_ focused: FocusState<Bool>.Binding) -> some View {', () => {
+        writer.block('if #available(iOS 17.0, *) {', () => writer.line('self.focusable().focused(focused)'), '} else {');
+        writer.indent(() => writer.line('self'));
+        writer.line('}');
+      });
+    });
+  }
+  if (text.includes('.werewolfToggleTrait(')) {
+    helpers.push(() => {
+      writer.line('@ViewBuilder');
+      writer.block('func werewolfToggleTrait() -> some View {', () => {
+        writer.block('if #available(iOS 17.0, *) {', () => writer.line('self.accessibilityAddTraits(.isToggle)'), '} else {');
+        writer.indent(() => writer.line('self'));
+        writer.line('}');
+      });
+    });
+  }
+  if (helpers.length === 0) return;
   writer.blank();
   writer.line('private extension View {');
   writer.indent(() => {
-    const helpers = [];
-    if (text.includes('.applying(')) {
-      helpers.push(() => {
-        writer.line('@ViewBuilder');
-        writer.block('func applying<Value, Result: View>(_ value: Value?, _ transform: (Self, Value) -> Result) -> some View {', () => {
-          writer.block('if let value {', () => writer.line('transform(self, value)'), '} else {');
-          writer.indent(() => writer.line('self'));
-          writer.line('}');
-        });
-      });
-    }
-    if (text.includes('applyingShadows')) {
-      helpers.push(() => {
-        writer.block('func applyingShadows(_ layers: [WerewolfShadowLayer]) -> some View {', () => {
-          writer.line('let outer = layers.filter { !$0.inset }');
-          writer.line('guard !outer.isEmpty else { return AnyView(self) }');
-          writer.block('return outer.reduce(AnyView(self.compositingGroup())) { view, layer in', () => {
-            writer.line('AnyView(view.shadow(color: layer.color, radius: layer.blur / 2, x: layer.x, y: layer.y))');
-          });
-        });
-      });
-    }
-    if (text.includes('.keyboardFocus(')) {
-      helpers.push(() => {
-        writer.line('@ViewBuilder');
-        writer.block('func keyboardFocus(_ focused: FocusState<Bool>.Binding) -> some View {', () => {
-          writer.block('if #available(iOS 17.0, *) {', () => writer.line('self.focusable().focused(focused)'), '} else {');
-          writer.indent(() => writer.line('self'));
-          writer.line('}');
-        });
-      });
-    }
-    if (text.includes('.werewolfToggleTrait(')) {
-      helpers.push(() => {
-        writer.line('@ViewBuilder');
-        writer.block('func werewolfToggleTrait() -> some View {', () => {
-          writer.block('if #available(iOS 17.0, *) {', () => writer.line('self.accessibilityAddTraits(.isToggle)'), '} else {');
-          writer.indent(() => writer.line('self'));
-          writer.line('}');
-        });
-      });
-    }
     helpers.forEach((emitHelper, index) => {
       if (index > 0) writer.blank();
       emitHelper();
@@ -6245,8 +6253,7 @@ function emitItems(source, version) {
   emitItemsItemView(writer, itemModel);
   emitButtonStyle(writer, itemModel);
   emitRendering(writer, itemModel);
-  const text = writer.toString();
-  if (text.includes('.applying(') || text.includes('.keyboardFocus(') || text.includes('.werewolfToggleTrait(')) emitHelpers(writer, text);
+  emitHelpers(writer, writer.toString());
   return { path: `${groupModel.typeName}.swift`, content: writer.toString() };
 }
 
@@ -6270,8 +6277,7 @@ function emitStaticItems(source, version) {
   emitStaticItemView(writer, itemModel);
   if (itemModel.ir.a11y?.native?.action) emitStaticButtonStyle(writer, itemModel);
   emitRendering(writer, itemModel);
-  const text = writer.toString();
-  if (text.includes('.applying(') || text.includes('.keyboardFocus(') || text.includes('.werewolfToggleTrait(')) emitHelpers(writer, text);
+  emitHelpers(writer, writer.toString());
   return { path: `${groupModel.typeName}.swift`, content: writer.toString() };
 }
 
@@ -6522,7 +6528,6 @@ function emitItemsRowView(writer, model) {
         writer.block('Button(action: { rowPress { onSelectedChange?(!selected) } }) {', () => writer.line(slot));
         writer.line(`.buttonStyle(${model.typeName}ButtonStyle(${styleArgs.map(arg => arg.startsWith('chevron:') ? 'chevron: false' : arg).join(', ')}))`);
         if (hasExternalFocus) writer.line('.focused($isFocused)');
-        writer.line('.werewolfHitArea()');
         writer.line('.accessibilityElement(children: .combine)');
         writer.line('.accessibilityAddTraits(selected ? .isSelected : [])');
       }, '} else if let action {');
@@ -6530,7 +6535,6 @@ function emitItemsRowView(writer, model) {
         writer.block('Button(action: { rowPress(action) }) {', () => writer.line(slot));
         writer.line(`.buttonStyle(${model.typeName}ButtonStyle(${styleArgs.join(', ')}))`);
         if (hasExternalFocus) writer.line('.focused($isFocused)');
-        writer.line('.werewolfHitArea()');
         writer.line('.accessibilityElement(children: .combine)');
         writer.line('.accessibilityAddTraits(selected ? .isSelected : [])');
       });
@@ -6882,10 +6886,10 @@ function emitChecklist(ir, version) {
           writer.indent(() => {
             writer.block('Button(action: { onCheckedChange?(!checked) }) {', () => {
               writer.line('mainContent');
+              writer.indent(() => writer.line('.werewolfRowHitArea()'));
             });
             writer.line('.buttonStyle(.plain)');
             writer.line('.disabled(disabled)');
-            writer.line('.werewolfRowHitArea()');
             writer.line('.accessibilityElement(children: .combine)');
             writer.line('.accessibilityValue(Text(checked ? strings.checked : strings.unchecked))');
             writer.line('.werewolfToggleTrait()');
@@ -8299,10 +8303,10 @@ function emitComposer(ir, version) {
         writer.line('.werewolfFont(.sans, size: t.fontSizeInput, weight: .regular)');
         writer.line('.padding(.horizontal, t.spacingMd)');
         writer.line('.padding(.vertical, t.spacingSm)');
-        writer.line('.applying(rootShadows) { $0.werewolfInsetShadow($1, in: rootShape, edge: t.borderWidth) }');
+        writer.line('.werewolfInsetShadow(rootShadows ?? [], in: rootShape, edge: t.borderWidth)');
         writer.line('.background(rootShape.fill(rootFill))');
         writer.line('.overlay(rootShape.strokeBorder(rootBorderColor, style: StrokeStyle(lineWidth: t.borderWidth, dash: rootDash)))');
-        writer.line('.applying(rootShadows) { $0.applyingShadows($1) }');
+        writer.line('.applyingShadows(rootShadows)');
         writer.line('.werewolfRing(ringColor, width: ringWidth, in: rootShape)');
       });
     });

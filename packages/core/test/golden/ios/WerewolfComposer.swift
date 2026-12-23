@@ -231,10 +231,10 @@ public struct WerewolfComposer: View {
             .werewolfFont(.sans, size: t.fontSizeInput, weight: .regular)
             .padding(.horizontal, t.spacingMd)
             .padding(.vertical, t.spacingSm)
-            .applying(rootShadows) { $0.werewolfInsetShadow($1, in: rootShape, edge: t.borderWidth) }
+            .werewolfInsetShadow(rootShadows ?? [], in: rootShape, edge: t.borderWidth)
             .background(rootShape.fill(rootFill))
             .overlay(rootShape.strokeBorder(rootBorderColor, style: StrokeStyle(lineWidth: t.borderWidth, dash: rootDash)))
-            .applying(rootShadows) { $0.applyingShadows($1) }
+            .applyingShadows(rootShadows)
             .werewolfRing(ringColor, width: ringWidth, in: rootShape)
     }
 
@@ -253,20 +253,7 @@ public struct WerewolfComposer: View {
 }
 
 private extension View {
-    @ViewBuilder
-    func applying<Value, Result: View>(_ value: Value?, _ transform: (Self, Value) -> Result) -> some View {
-        if let value {
-            transform(self, value)
-        } else {
-            self
-        }
-    }
-
-    func applyingShadows(_ layers: [WerewolfShadowLayer]) -> some View {
-        let outer = layers.filter { !$0.inset }
-        guard !outer.isEmpty else { return AnyView(self) }
-        return outer.reduce(AnyView(self.compositingGroup())) { view, layer in
-            AnyView(view.shadow(color: layer.color, radius: layer.blur / 2, x: layer.x, y: layer.y))
-        }
+    func applyingShadows(_ layers: [WerewolfShadowLayer]?) -> some View {
+        werewolfOuterShadows(layers)
     }
 }
