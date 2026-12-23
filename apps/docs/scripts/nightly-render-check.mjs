@@ -124,8 +124,8 @@ export async function nightlyCheck({ base, out, previousDir, known, commit, runU
   if (downCount > paths.length * MAX_DOWN) throw new Error(`${downCount} of ${paths.length} pages did not load: the site or the check is broken, so there is no result.`)
 
   const seen = placesOf(withoutKnown(first, known).looks)
-  const changed = changedPaths(previous, seen)
-  const before = openBefore(previous)
+  const changed = changedPaths(previous, seen, known)
+  const before = openBefore(previous, known)
   const pictures = new Map()
   await mkdir(path.join(out, 'pictures'), { recursive: true })
   log(`Second look at ${changed.length} pages`)

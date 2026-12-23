@@ -94,6 +94,13 @@ describe("what counts as fixed", () => {
   })
 })
 
+it("reads a report from before faults were grouped, when a place had no control of its own", () => {
+  const night = look({ ...quiet, "/": [target()] })
+  const previous = report(night)
+  const old = { ...previous, faults: previous.faults.map((fault) => ({ ...fault, note: target().note, places: fault.places.map(({ where: _w, note: _n, ...place }) => place) })) } as unknown as typeof previous
+  expect(report(night, { previous: old }).counts).toMatchObject({ new: 0, open: 1, fixed: 0 })
+})
+
 describe("known findings", () => {
   const known: Known = { paths: ["/"], views: ["phone"], name: "small-target", where: 'a "Home"', notes: ["120x20px, needs 44px"], reason: "On purpose", added: "2026-12-24" }
 
@@ -117,6 +124,12 @@ describe("known findings", () => {
     expect(next.faults.map((f) => f.where)).toEqual(['a "Home"'])
   })
 
+  it("does not call an open fault fixed on the night it is added to the list", () => {
+    const night = look({ ...quiet, "/": [target()] })
+    const next = report(night, { previous: report(night), known: [known] })
+    expect(next.counts).toMatchObject({ new: 0, open: 0, fixed: 0, known: 1 })
+  })
+
   it("has a reason, a date and a real width for every committed entry", () => {
     for (const entry of committedKnown as Known[]) {
       expect(entry.reason.length, entry.where).toBeGreaterThan(10)
@@ -131,7 +144,7 @@ describe("known findings", () => {
 
 it("looks again only at pages with something new or something gone", () => {
   const previous = report(look({ "/": [target()], "/a": [target()], "/b": [] }))
-  expect(changedPaths(previous, placesOf(look({ "/": [target()], "/a": [], "/b": [target()] })))).toEqual(["/a", "/b"])
+  expect(changedPaths(previous, placesOf(look({ "/": [target()], "/a": [], "/b": [target()] })), [])).toEqual(["/a", "/b"])
 })
 
 it("writes a page with the picture of each new fault and a plain line for a quiet night", () => {

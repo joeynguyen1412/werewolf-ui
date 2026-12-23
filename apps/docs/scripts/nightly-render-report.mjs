@@ -51,6 +51,9 @@ export function placesOf(looks) {
   return places
 }
 
+const knownEntry = (known, { name, where, note, path, view }) => known.find(k => k.paths.includes(path) && k.views.includes(view) && k.name === name
+  && [plain(where), plain(kindOf(where))].includes(plain(k.where)) && (!k.notes || k.notes.includes(note)))
+
 /**
  * Takes the known findings out. An entry names pages, widths and one control or kind of control. With notes, a control
  * that gets smaller is reported again; without them any size is left out.
@@ -62,8 +65,7 @@ export function withoutKnown(looks, known) {
   const rest = looks.map(look => ({
     ...look,
     findings: look.findings.filter(finding => {
-      const entry = known.find(k => k.paths.includes(look.path) && k.views.includes(look.view) && k.name === finding.name
-        && [plain(finding.where), plain(kindOf(finding.where))].includes(plain(k.where)) && (!k.notes || k.notes.includes(finding.note)))
+      const entry = knownEntry(known, { ...finding, path: look.path, view: look.view })
       if (entry) hit.add(entry)
       return !entry
     }),
@@ -71,17 +73,26 @@ export function withoutKnown(looks, known) {
   return { looks: rest, hit: known.filter(k => hit.has(k)), stale: known.filter(k => !hit.has(k)) }
 }
 
-/** @param {Report | null} previous */
-export const openBefore = previous => new Map((previous?.faults ?? []).flatMap(fault => fault.places.map(place => [idOf({ ...place, name: fault.name }), { fault, place }])))
+/**
+ * Every place that was open last night, by id. One that the known list covers since then is left out, or it would read as
+ * fixed. The first published report kept the control and the note on the fault, not on each place.
+ * @param {Report | null} previous
+ * @param {Known[]} known
+ */
+export const openBefore = (previous, known) => new Map((previous?.faults ?? []).flatMap(fault => fault.places
+  .map(place => ({ where: fault.where, note: fault.note, ...place, name: fault.name }))
+  .filter(place => !knownEntry(known, place))
+  .map(place => [idOf(place), { fault, place }])))
 
 /**
  * Pages worth a second look: something is there that was not there last night, or the other way round.
  * @param {Report | null} previous
  * @param {Map<string, Seen>} seen
+ * @param {Known[]} known
  * @returns {string[]}
  */
-export function changedPaths(previous, seen) {
-  const before = openBefore(previous)
+export function changedPaths(previous, seen, known) {
+  const before = openBefore(previous, known)
   const paths = new Set()
   for (const [id, { path }] of seen) if (!before.has(id)) paths.add(path)
   for (const [id, { place }] of before) if (!seen.has(id)) paths.add(place.path)
@@ -101,7 +112,7 @@ export function buildReport({ first, second, previous, known, paths, run }) {
   const two = withoutKnown(second, known)
   const seen = placesOf(one.looks)
   const again = placesOf(two.looks)
-  const before = openBefore(previous)
+  const before = openBefore(previous, known)
   const today = run.finishedAt.slice(0, 10)
   const down = new Set([...seen.values()].filter(place => place.name === 'page-load').map(place => place.path))
 
@@ -121,9 +132,9 @@ export function buildReport({ first, second, previous, known, paths, run }) {
     else unconfirmed.push(listed(place))
   }
   const fixed = []
-  for (const [id, { fault, place }] of before) {
+  for (const [id, { place }] of before) {
     if (seen.has(id)) continue
-    const old = { ...place, name: fault.name, key: fault.key }
+    const old = { ...place, key: keyOf(place) }
     if (paths.includes(place.path) && (again.has(id) || down.has(place.path))) add(old, place.since, false)
     else fixed.push(listed(old))
   }
