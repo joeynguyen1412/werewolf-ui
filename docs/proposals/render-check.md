@@ -47,6 +47,27 @@ False positives removed while building it, so they don't come back: skip links (
 
 Recommendation: option 1 now, option 2 after the alpha has users who ask for it, option 3 only if agents keep skipping the review step with option 2 available.
 
+## Every night
+
+**Render check** (`.github/workflows/render-check.yml`) runs this check once a night on GitHub Actions, on a production build of `main`, against every page in the sitemap in both languages. The Pro app under `/pro` is another repository and is left out. The build runs on the Actions machine and the check opens nothing else, so the live site, its analytics and its hosting are not part of the result.
+
+The result is the [`render-check` branch](https://github.com/joeynguyen1412/werewolf-ui/tree/render-check): a page to read (`README.md`), `report.json` for a program, and a picture of each open fault with a ring around it. The branch is one commit that every night replaces. Full-page screenshots of the pages that changed stay with the run for 7 days.
+
+| In the report | Meaning |
+| --- | --- |
+| New | Not there last night, and seen again on a second look at the page |
+| On more pages | Open already, and now also on a page or width where it was not |
+| Still open | Reported before and still there, with the date it was first seen |
+| Fixed | Open last night, and neither look sees it any more |
+| Seen in one look only | Not counted. A control that shows up here often points at a check that needs work |
+| Known, left out | Listed in `apps/docs/scripts/nightly-render-known.json` |
+
+One finding exists only here: `page-load`, a page that answers with an error, does not finish loading, or whose scripts never start.
+
+**A run without a result is red, never a quiet night.** The run fails when the browser or the build fails, when the sitemap is empty, when more than one page in ten does not load, when last night's report can't be read, or when the check misses the two faults on a page built to have them. The branch then keeps the older report, so check the date in it.
+
+**To leave out an intended finding**, add an entry to `nightly-render-known.json`: `path`, `view`, `name`, `where` and `note` copied from `report.json`, a `reason` and the date in `added`. It matches that page, width, control and size only, so the same control is reported again if it gets smaller. An entry that no longer matches anything is named in the report. The list starts empty: the one finding called intentional in November has to show up again on the current homepage first.
+
 ## Limits
 
 - Heuristics, not proof. `near-tangent` looks only at framed siblings in one column; `small-target` trusts the `::before` size and ignores spacing that WCAG 2.5.8 also accepts.
