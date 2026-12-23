@@ -66,7 +66,11 @@ One finding exists only here: `page-load`, a page that answers with an error, do
 
 **A run without a result is red, never a quiet night.** The run fails when the browser or the build fails, when the sitemap is empty, when more than one page in ten does not load, when last night's report can't be read, or when the check misses the two faults on a page built to have them. The branch then keeps the older report, so check the date in it.
 
-**To leave out an intended finding**, add an entry to `nightly-render-known.json`: `path`, `view`, `name`, `where` and `note` copied from `report.json`, a `reason` and the date in `added`. It matches that page, width, control and size only, so the same control is reported again if it gets smaller. An entry that no longer matches anything is named in the report. The list starts empty: the one finding called intentional in November has to show up again on the current homepage first.
+**One fault is one kind of control.** Every cell of a grid shares a `data-slot`, so a picker with hundreds of emoji buttons that are too small is one fault, not hundreds. Last night is still compared control by control and page by page: a new one makes the fault news again.
+
+**To leave out an intended finding**, add an entry to `nightly-render-known.json`: `paths`, `views`, `name`, a `reason`, the date in `added`, and `where` as one control or its kind (`button[data-slot=carousel-indicator]`). With `notes`, it matches those sizes only, so a control that gets smaller is reported again. Without `notes` any size matches: use that only where the size means nothing, such as the scaled-down cards on `/components`. An entry that no longer matches anything is named in the report. The list holds only what a spec or the code already says is on purpose.
+
+First full run, on the pull request that added the workflow (2026-12-23): 42 minutes for 220 pages, no page failed to load and no finding showed up in only one look. 26 pages had findings, nearly all of them `small-target`.
 
 ## Limits
 

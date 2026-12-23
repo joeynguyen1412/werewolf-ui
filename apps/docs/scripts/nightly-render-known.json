@@ -1,1 +1,36 @@
-[]
+[
+  {
+    "paths": ["/components", "/vi/components"],
+    "views": ["desktop", "phone"],
+    "name": "small-target",
+    "where": "button[data-slot=emoji-picker-item]",
+    "reason": "The cards on this page show the component scaled down to fit. Its own page shows it at its real size and is checked there.",
+    "added": "2026-12-23"
+  },
+  {
+    "paths": ["/components", "/vi/components"],
+    "views": ["desktop", "phone"],
+    "name": "small-target",
+    "where": "button[data-slot=sidebar-item]",
+    "reason": "The cards on this page show the component scaled down to fit. Its own page shows it at its real size and is checked there.",
+    "added": "2026-12-23"
+  },
+  {
+    "paths": ["/components", "/vi/components", "/components/carousel", "/vi/components/carousel"],
+    "views": ["desktop", "phone"],
+    "name": "small-target",
+    "where": "button[data-slot=carousel-indicator]",
+    "notes": ["16x16px, needs 24px", "16x16px, needs 44px"],
+    "reason": "The dot is a fixed 16px button on mouse and on touch, so the pill does not grow (components/carousel.spec.json).",
+    "added": "2026-12-23"
+  },
+  {
+    "paths": ["/components/rating", "/vi/components/rating"],
+    "views": ["desktop", "phone"],
+    "name": "small-target",
+    "where": "button[data-slot=rating-option]",
+    "notes": ["12x24px, needs 24px", "22x44px, needs 44px"],
+    "reason": "A half star is half of a full-size target: two options share one star's cell (registry/werewolf/ui/rating.tsx).",
+    "added": "2026-12-23"
+  }
+]
