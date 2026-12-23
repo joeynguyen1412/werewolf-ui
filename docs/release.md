@@ -336,6 +336,94 @@ tarball. App fixtures otherwise use the repository's existing dependency
 versions. No existing repository dependency is upgraded. The public package's
 bundled license notice collector and license assertions remain in force.
 
+## Release 0.2.1
+
+Prepared on 2026-12-23 from `main` at `cb10a00` (PR 681), not published yet.
+`npm pack` of the candidate holds 219 files. The packed catalog
+(`data/manifest.json` in the npm tarball) has 90 React items (equal to
+`CLI_CATALOG`), 94 Vue items (85 components, 9 support items), 96 Svelte items
+(85 components, 11 support items) and 69 native components per platform.
+
+The version is bumped from `0.2.0` to `0.2.1` in the same places as 0.2.0: the
+package, the lockfile, the `version` fallbacks in `run.mjs`, the SARIF
+`version` default in `output.mjs`, the release, catalog and native emit tests,
+and the version header of the native consumer fixtures (header only,
+regenerated with `scripts/native-gate.mjs`, 69 iOS and 69 Android). The
+stale-data check in `package-data` now asks for `0.2.2`. The private workspace
+packages keep `0.0.0`. The docs move in the same PR: `CLI_VERSION`, an undated
+`RELEASES` entry (with `docs-pages.test.tsx` and the changelog heading allowing
+the newest entry to stay undated until the publish record), the changelog note
+and Site updates rows in English and Vietnamese, `svelte` in `CLI_FRAMEWORKS`
+(component pages now show `npx werewolf-ui add <name>` for Svelte instead of the
+registry URL), removing the "next CLI release" Svelte note on the Installation
+page and in `README.md`, `docs/cli.md`, `docs/mcp.md` and `docs/STATUS.md`.
+
+Changelog against `0.2.0` (`git log 9e8f714..cb10a00` on `main`, PR 662 to
+PR 681):
+
+- Svelte 5 and SvelteKit support (PR 669, PR 671 to PR 674, PR 676, PR 678,
+  PR 681): all 85 web components ship in Svelte 5
+  (`registry/werewolf/svelte/ui/`), tested for parity against React
+  (`packages/svelte`). `init` and `add` detect Svelte apps on Vite and SvelteKit
+  apps and install Svelte component folders (one `.svelte` file per part plus
+  `index.ts`), including registry URL installs. Svelte `AgentBridge` and agent
+  registration for 30 Svelte components share `lib/agent-core.ts` with React and
+  Vue.
+- Motion (PR 663, PR 665 to PR 667): entrances play only for content that
+  arrives; status marks cross-fade in one cell; rows, errors and bars open and
+  fold their own space; nine components and the Slider thumbs keep still under
+  reduced motion. React, Vue and Svelte change together.
+- Checks (PR 667): the lint warning `WW_MOTION`, and the render finding
+  `reduced-motion` in `check` and `check_page`.
+- Tokens (PR 675): the light `surface-seat` is a near-white key with a
+  hairline, and picked List rows and RadioGroup cards take the new
+  `surface-picked` utility (`color-background-picked-top`,
+  `color-background-picked-bottom`, `shadow-picked`), on web, iOS and Android.
+  Dark values do not change.
+- Components (PR 680, PR 681): the bottom `Sheet` aligns its grabber, header,
+  close button and body bleed on web, with the matching grabber width and top
+  padding on native; `Logo` adds the Svelte mark.
+- Breaking: no command, option or exit code is removed, and there are still
+  eight MCP tools. `check` now exits 1 when a page still moves under reduced
+  motion. `list` and `radio-group` need the new `surface-picked` utility, so an
+  existing app runs `init` first, then `add <name>` again with
+  `--overwrite <path>` for each changed file; native apps rerun
+  `init --platform ios|android` and `add <name> --platform ios|android`.
+- Not in the tarball: the 0.2.0 publish record (PR 662), the Select test fix
+  (PR 664), the Motion docs page (PR 668), the 404 page and Pro menu (PR 677),
+  the homepage artwork (PR 679) and the Svelte cells of the docs Code tab
+  (PR 681).
+
+Checked by hand with the packed candidate, outside the automated gate, which has
+no packed Svelte app yet: a new SvelteKit 2 app with Svelte 5 and Vite 8 runs
+`init`, installs all 85 components and `agent-bridge` in one `add`, passes
+`svelte-check` with no errors and builds. The app needs a `src/lib` folder
+before `svelte-kit sync`, or SvelteKit writes no `$lib` alias and `init` stops
+with `WW_PROJECT_ALIAS`. A React app made with 0.2.0 has no `surface-picked`
+until it runs `init` again.
+
+Steps, each after Joey's yes:
+
+1. Push `chore/release-0-2-1` and open a draft PR. Wait for CI, Pro guard,
+   Native fixtures, Native, Gitleaks and Consumers to go green. Joey merges.
+2. Actions, **Publish**, Run workflow on `main` with version `0.2.1` and
+   `dry_run` checked. Wait for green, the `native` and `platforms` jobs
+   included. The summary should say "Dry run: nothing was staged (tag latest)."
+3. Run it again with `dry_run` unchecked. The stage step runs
+   `npm stage publish ./candidate/werewolf-ui-0.2.1.tgz --tag latest`.
+4. Confirm the run header shows `main` at the merge commit, then
+   `npm stage list werewolf-ui`, `npm stage view <stage-id>` and, if the
+   integrity equals the run summary, `npm stage approve <stage-id>` (two-factor
+   prompt).
+5. Check `npm view werewolf-ui dist-tags`: `latest` should point to `0.2.1`
+   with no hand move. Run the clean public install check: a fresh directory,
+   then `npx werewolf-ui@0.2.1 --version`, `init` and the MCP tools (eight), and
+   `add button` in a SvelteKit app.
+6. Record the publish here (time, commit, runs, integrity, tags), add the npm
+   publish date (UTC) to the 0.2.1 entry in `RELEASES`, make `date` required
+   again, update `docs/STATUS.md`, and record the release in `werewolf-pro`'s
+   `docs/DECISIONS.md`.
+
 ## Release 0.2.0
 
 `werewolf-ui@0.2.0` is published on 2026-12-21 at 17:52:54 UTC from `main` at

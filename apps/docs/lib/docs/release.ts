@@ -4,7 +4,7 @@ import { components } from "@/lib/nav"
 import { registryItemUrl } from "@/lib/site-url.mjs"
 
 /** The version `latest` points to on npm. */
-export const CLI_VERSION = "0.2.0"
+export const CLI_VERSION = "0.2.1"
 
 /** Every registry item packed into CLI_VERSION (`data/manifest.json`), components and support items alike. */
 export const CLI_CATALOG: readonly string[] = [
@@ -21,10 +21,12 @@ export const CLI_CATALOG: readonly string[] = [
   "utils",
 ]
 
-export type Release = { version: string; date: string }
+/** `date` is left out until the version is on npm; the publish record adds it. */
+export type Release = { version: string; date?: string }
 
-/** Published versions, newest first. Dates are the npm publish dates (UTC). */
+/** Versions, newest first. Dates are the npm publish dates (UTC); only the newest may be undated. */
 export const RELEASES: readonly Release[] = [
+  { version: "0.2.1" },
   { version: "0.2.0", date: "2026-12-21" },
   { version: "0.1.0", date: "2026-12-13" },
   { version: "0.1.0-beta.9", date: "2026-12-11" },
@@ -50,8 +52,8 @@ export const componentsNewerThanCli = () =>
     .filter((c) => !CLI_CATALOG.includes(c.name))
     .sort((a, b) => a.title.localeCompare(b.title, "en"))
 
-/** The frameworks the published CLI installs into. The PR that publishes Svelte support adds "svelte". */
-export const CLI_FRAMEWORKS: readonly string[] = ["react", "vue"]
+/** The frameworks the published CLI installs into. A new framework joins in the PR that publishes its support. */
+export const CLI_FRAMEWORKS: readonly string[] = ["react", "vue", "svelte"]
 
 /** True when the published CLI can `add` the component. */
 export const inCliCatalog = (name: string) => CLI_CATALOG.includes(name)

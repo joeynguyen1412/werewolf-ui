@@ -71,7 +71,8 @@ describe("the Svelte framework on a component page", () => {
     expect(frameworksFor({ ...SPECS.button, name: "no-svelte-folder" })).not.toContain("svelte")
   })
 
-  test("installCommand points Svelte at /r/svelte/<name>.json until the published CLI installs into Svelte", () => {
-    expect(installCommand("button", "svelte")).toBe("npx werewolf-ui add https://www.werewolf-ui.dev/r/svelte/button.json")
+  test("installCommand points newer Svelte components at /r/svelte/<name>.json", () => {
+    expect(installCommand("button", "svelte")).toBe("npx werewolf-ui add button")
+    expect(installCommand("future-widget", "svelte")).toBe("npx werewolf-ui add https://www.werewolf-ui.dev/r/svelte/future-widget.json")
   })
 })

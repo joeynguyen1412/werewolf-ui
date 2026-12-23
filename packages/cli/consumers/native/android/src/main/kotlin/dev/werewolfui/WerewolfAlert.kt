@@ -1,4 +1,4 @@
-// Generated file, must not be edited by hand. Source: components/alert.spec.json (werewolf-ui 0.2.0).
+// Generated file, must not be edited by hand. Source: components/alert.spec.json (werewolf-ui 0.2.1).
 package dev.werewolfui
 
 import androidx.compose.foundation.Image

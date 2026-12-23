@@ -6,7 +6,7 @@ import { nativeComponentTitles } from "@/lib/native-page"
 import { SPECS } from "@/lib/specs"
 import { hasSvelte } from "@/lib/svelte-code"
 import { hasVue } from "@/lib/vue-code"
-import { CLI_FRAMEWORKS, CLI_VERSION } from "./release"
+import { CLI_VERSION } from "./release"
 import type { Doc, Translated } from "./types"
 
 const en = {
@@ -36,7 +36,6 @@ const en = {
     text: "After init, add one or more components by name. Add installs their component and package dependencies, maps imports to your app's compiler aliases (by default `@/components/ui/<name>`) and preserves your seed and generated theme. Identical files are skipped.",
     vue: "In a Vue or Nuxt app, `add` installs the Vue version of each component: a folder with one `.vue` file per part and an `index.ts` (`@/components/ui/button`), with the same names and props as React, and slots where React takes an element. {n} components have a Vue version, and their pages show it in the Code tab. A component without one returns `WW_COMPONENT`.",
     svelte: "In a Svelte or SvelteKit app, `add` installs the Svelte version of each component: a folder with one `.svelte` file per part and an `index.ts` (`$lib/components/ui/button` in SvelteKit), with the same names and props as React, and snippets where React takes an element. {n} components have a Svelte version, and their pages show it in the Code tab.",
-    sveltePending: "Svelte support comes with the next CLI release: `werewolf-ui@{version}` does not install into a Svelte app yet.",
     newer: "The CLI carries its own copy of the catalog. A component that is newer than your CLI version returns `WW_COMPONENT`; install it from the registry instead, as shown in [Troubleshooting](/docs/troubleshooting).",
   },
   native: {
@@ -108,7 +107,6 @@ const vi: typeof en = {
     text: "Sau init, thêm một hoặc nhiều component theo tên. `add` cài component cùng các package nó cần, ánh xạ import theo compiler alias của app (mặc định `@/components/ui/<name>`) và giữ nguyên seed cùng theme đã tạo. File có nội dung giống nhau được bỏ qua.",
     vue: "Trong app Vue hoặc Nuxt, `add` cài bản Vue của từng component: một thư mục với mỗi phần là một file `.vue` và một `index.ts` (`@/components/ui/button`), cùng tên và prop như bản React, còn chỗ React nhận một element thì Vue dùng slot. {n} component đã có bản Vue, và trang của chúng hiện code Vue trong tab Code. Component chưa có bản Vue sẽ báo `WW_COMPONENT`.",
     svelte: "Trong app Svelte hoặc SvelteKit, `add` cài bản Svelte của từng component: một thư mục với mỗi phần là một file `.svelte` và một `index.ts` (`$lib/components/ui/button` với SvelteKit), cùng tên và prop như bản React, còn chỗ React nhận một element thì Svelte dùng snippet. {n} component đã có bản Svelte, và trang của chúng hiện code Svelte trong tab Code.",
-    sveltePending: "Bản CLI kế tiếp mới hỗ trợ Svelte: `werewolf-ui@{version}` chưa cài được vào app Svelte.",
     newer: "CLI mang theo bản catalog của riêng nó. Component mới hơn phiên bản CLI của bạn sẽ báo `WW_COMPONENT`; khi đó cài qua registry như hướng dẫn ở [Xử lý sự cố](/docs/troubleshooting).",
   },
   native: {
@@ -183,13 +181,7 @@ export function installationDoc(lang: Lang): Doc {
         { type: "code", lang: "bash", code: "npx werewolf-ui add button\nnpx werewolf-ui add button input dialog" },
         { type: "p", text: c.add.text },
         { type: "p", text: format(c.add.vue, { n: String(Object.values(SPECS).filter(hasVue).length) }) },
-        {
-          type: "p",
-          text: [
-            format(c.add.svelte, { n: String(Object.values(SPECS).filter(hasSvelte).length) }),
-            ...(CLI_FRAMEWORKS.includes("svelte") ? [] : [format(c.add.sveltePending, { version: CLI_VERSION })]),
-          ].join(" "),
-        },
+        { type: "p", text: format(c.add.svelte, { n: String(Object.values(SPECS).filter(hasSvelte).length) }) },
         { type: "p", text: c.add.newer },
       ] },
       { id: "native-apps", title: c.native.title, blocks: [
