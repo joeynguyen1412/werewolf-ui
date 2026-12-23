@@ -4880,6 +4880,7 @@ function partModifiers(model, part, { isShape = false, textOnly = false, filled 
   const out = [];
   const apply = (property, body) => out.push(`.applying(${value(part, property)}) { ${body} }`);
   const avatarRoot = model.ir.name === 'avatar' && part === 'root';
+  if (model.ir.itemsLeadingDivider && part === 'root') out.push(`.padding(.top, -(${value(model.ir.itemsLeadingDivider, 'border-top-width')} ?? 0))`);
   if (has(model, part, 'font-size')) {
     const weight = has(model, part, 'font-weight') ? `${value(part, 'font-weight')}.map(WerewolfFonts.weight(forToken:)) ?? .regular` : '.regular';
     const lineHeight = has(model, part, 'line-height') ? `, lineHeight: ${value(part, 'line-height')}` : '';

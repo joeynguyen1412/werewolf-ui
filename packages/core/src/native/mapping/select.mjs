@@ -41,7 +41,7 @@ function changesState(ir, row, keep) {
   return !base || shown(base) !== shown(row);
 }
 
-function restrict(ir, parts, { states, axes }) {
+function restrict(ir, parts, { states, axes, also = () => false }) {
   const keep = new Set([...parts, 'hitArea']);
   const first = new Map();
   for (const name of axes) {
@@ -53,7 +53,7 @@ function restrict(ir, parts, { states, axes }) {
     if (states === false && row.state !== 'default') continue;
     if (states === 'bound' && row.state !== 'default' && !changesState(ir, row, keep)) continue;
     if ([...first].some(([name, value]) => row[name] !== value)) continue;
-    const next = { ...row, bindings: row.bindings.filter(binding => keep.has(binding.part)) };
+    const next = { ...row, bindings: row.bindings.filter(binding => keep.has(binding.part) || also(binding)) };
     for (const name of axes) delete next[name];
     combinations.push(next);
   }
@@ -112,8 +112,8 @@ export function splitSelect(ir) {
   const axes = axisNames(ir);
   const itemParts = treeParts(itemTree);
   const inherited = inheritedAxes(ir, axes.filter(name => !itemProps.has(name) && ir.props?.[name]?.type === 'enum'), itemParts);
-  // A prop that both the group's box and the item's box fill by is set once on the group, like size: the items read it
-  // from the group, so every item takes an equal share of a row that fills.
+  // A prop that both the group's box and the item's box fill by is set once on the group, like size, and the
+  // items read it there, so every item takes an equal share of a row that fills.
   const groupFills = fillProps(ir.structure.root);
   for (const name of [...fillProps(itemTree)].sort()) {
     if (groupFills.has(name) && ir.props?.[name]?.type === 'boolean' && !inherited.includes(name)) inherited.push(name);
@@ -302,6 +302,8 @@ export function splitItems(ir) {
   for (const name of [...inherited, ...groupAffecting]) groupProps.add(name);
   const itemAxes = axes.filter(name => !itemProps.has(name));
   const groupAxes = axes.filter(name => !groupProps.has(name));
+  const leadingDivider = itemTree.children?.[0]?.kind === 'divider' ? itemTree.children[0].part : null;
+  const dividerWidth = binding => binding.part === leadingDivider && binding.property === 'border-top-width';
   const contentSlot = Object.entries(ir.props ?? {}).find(([name, prop]) => prop.type === 'node' && prop.required === true && itemNames.has(name))?.[0] ?? null;
   const itemPropMap = pick(itemProps);
   if (contentSlot) delete itemPropMap[contentSlot];
@@ -313,11 +315,12 @@ export function splitItems(ir) {
     itemsBase: ir.name,
     itemsInherited: inherited,
     itemsSkip: ['label', 'selectionMode'],
+    itemsLeadingDivider: leadingDivider,
     structure: groupTree,
     props: pick(groupProps),
     slots: slotsOf(groupNames),
     parts: ir.parts?.filter(entry => groupParts.has(entry.part)),
-    combinations: restrict(ir, groupParts, { states: 'bound', axes: groupAxes }),
+    combinations: restrict(ir, groupParts, { states: 'bound', axes: groupAxes, also: dividerWidth }),
   };
   const item = {
     ...ir,
