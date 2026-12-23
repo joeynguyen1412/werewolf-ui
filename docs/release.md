@@ -338,11 +338,19 @@ bundled license notice collector and license assertions remain in force.
 
 ## Release 0.2.1
 
-Prepared on 2026-12-23 from `main` at `cb10a00` (PR 681), not published yet.
-`npm pack` of the candidate holds 219 files. The packed catalog
-(`data/manifest.json` in the npm tarball) has 90 React items (equal to
-`CLI_CATALOG`), 94 Vue items (85 components, 9 support items), 96 Svelte items
-(85 components, 11 support items) and 69 native components per platform.
+`werewolf-ui@0.2.1` is published on 2026-12-23 at 03:41:54 UTC from `main` at
+`8d11577` (PR 682), through Publish runs 40 (51232075213, dry run) and 41
+(51236538348) and an approved stage with `--tag latest` (stage id recorded
+privately). Integrity
+`sha512-RANKoTRmF1sLnwaVJy3thjsIuQYNq6NErsk2owkYyfqGCMNFLV2Nkh9e4nRgWjH6iG6M/sPAqMkiHo74VOgW4g==`
+(shasum `a31a958490eebbda749dc854cd562a24419d830b`), the same in run 40's dry
+run stage, run 41's stage and on npm, with an SLSA v1 provenance attestation.
+`latest` moved to `0.2.1` automatically with no manual `dist-tag` step; old
+dist tags `beta` (`0.1.0-beta.9`) and `alpha` (`0.1.0-alpha.4`) remain. The
+tarball holds 219 files; the packed catalog (`data/manifest.json` in the npm
+tarball) has 90 React items (equal to `CLI_CATALOG`), 94 Vue items (85
+components, 9 support items), 96 Svelte items (85 components, 11 support
+items) and 69 native components per platform.
 
 The version is bumped from `0.2.0` to `0.2.1` in the same places as 0.2.0: the
 package, the lockfile, the `version` fallbacks in `run.mjs`, the SARIF
@@ -406,23 +414,29 @@ Steps, each after Joey's yes:
 
 1. Push `chore/release-0-2-1` and open a draft PR. Wait for CI, Pro guard,
    Native fixtures, Native, Gitleaks and Consumers to go green. Joey merges.
+   Done on 2026-12-23 (PR 682, `8d11577`).
 2. Actions, **Publish**, Run workflow on `main` with version `0.2.1` and
    `dry_run` checked. Wait for green, the `native` and `platforms` jobs
    included. The summary should say "Dry run: nothing was staged (tag latest)."
+   Done on 2026-12-23 (run 40, `51232075213`).
 3. Run it again with `dry_run` unchecked. The stage step runs
-   `npm stage publish ./candidate/werewolf-ui-0.2.1.tgz --tag latest`.
+   `npm stage publish ./candidate/werewolf-ui-0.2.1.tgz --tag latest`. Done on
+   2026-12-23 (run 41, `51236538348`).
 4. Confirm the run header shows `main` at the merge commit, then
    `npm stage list werewolf-ui`, `npm stage view <stage-id>` and, if the
    integrity equals the run summary, `npm stage approve <stage-id>` (two-factor
-   prompt).
+   prompt). Done on 2026-12-23 (stage approved by Joey).
 5. Check `npm view werewolf-ui dist-tags`: `latest` should point to `0.2.1`
    with no hand move. Run the clean public install check: a fresh directory,
    then `npx werewolf-ui@0.2.1 --version`, `init` and the MCP tools (eight), and
-   `add button` in a SvelteKit app.
+   `add button` in a SvelteKit app. Done on 2026-12-23: `latest` points to
+   `0.2.1`, `init` succeeded, `mcp` listed all eight tools, and `add button`
+   installed the Svelte Button files in a SvelteKit app.
 6. Record the publish here (time, commit, runs, integrity, tags), add the npm
    publish date (UTC) to the 0.2.1 entry in `RELEASES`, make `date` required
    again, update `docs/STATUS.md`, and record the release in `werewolf-pro`'s
-   `docs/DECISIONS.md`.
+   `docs/DECISIONS.md`. Done on 2026-12-23 (DECISIONS entry recorded separately
+   in `werewolf-pro`).
 
 ## Release 0.2.0
 
