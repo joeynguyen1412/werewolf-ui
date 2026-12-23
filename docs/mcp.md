@@ -1,6 +1,6 @@
 # Local MCP tools
 
-The CLI includes a stdio server with eight tools, seven of them read-only. `operate_page`, the eighth and the only one that is not read-only, ships in `0.1.0-beta.6`. `check_page` shipped in `0.1.0-beta.0`. `get_skill_file` reads one file of the design skill. D1 handlers, D2 transport and D3 packed equivalence and connection documentation ship on main through PRs #131, #132 and #133. The CLI is published on npm as `werewolf-ui@0.2.1` (the docs site pins this version in its MCP entry); the verification below was run against `0.1.0-alpha.0`. Component APIs remain draft.
+The CLI includes a stdio server with eight tools, seven of them read-only. `operate_page`, the eighth and the only one that is not read-only, ships in `0.1.0-beta.6`. `check_page` shipped in `0.1.0-beta.0`. `get_skill_file` reads one file of the design skill. D1 handlers, D2 transport and D3 packed equivalence and connection documentation ship on main through PRs #131, #132 and #133. The CLI is published on npm as `werewolf-ui@0.2.2` (the docs site pins this version in its MCP entry); the verification below was run against `0.1.0-alpha.0`. Component APIs remain draft.
 
 ## Connect the published package
 
@@ -9,7 +9,7 @@ Node 20 or newer and npx must be available to the client process. Configure this
 ```json
 {
   "command": "npx",
-  "args": ["--yes", "werewolf-ui@0.2.1", "mcp", "--cwd", "/absolute/path/to/app"]
+  "args": ["--yes", "werewolf-ui@0.2.2", "mcp", "--cwd", "/absolute/path/to/app"]
 }
 ```
 
@@ -49,7 +49,7 @@ Pass a returned `nextCursor` back with the same search or list filters, includin
 
 `platform` is `web`, `ios` or `android`. Omit it, or pass `web`, for the React registry. `ios` and `android` keep a component only when its spec has a native status for that platform. `search` includes matching tokens and design rules on every platform. Remote screens, effects and motion pieces are left out of an `ios` or `android` page.
 
-`get_component` returns `native.status` for `ios` and `android` (`draft`, `pilot`, `stable` or `deprecated`), `native.deferred` (the variants, props and components left out of generation) and `native.dataVersion` (the packaged catalog version). Status and deferred are empty objects when the spec has no `native` block. With `platform` set to `ios` or `android`, `native.source` is the packaged catalog file (`path`, such as `ios/WerewolfButton.swift`, and `content`). That `content` is the file `npx werewolf-ui add button --platform ios` writes. `npx werewolf-ui add button --platform android` writes the same `content` when `native.android.package` is `dev.werewolfui`. `installCommand` is `npx werewolf-ui add button --platform ios`. The React `files` stay in the result. A component with no native status for that platform returns `WW_NATIVE_UNSUPPORTED`, with the status and the deferred list in the message. `platform` `ios` or `android` on a remote name (`@namespace/entry`) returns `WW_ARGUMENT`. The app folder for the file comes from `werewolf.json` when you run that install command.
+`get_component` returns `native.status` for `ios` and `android` (`draft`, `pilot`, `stable` or `deprecated`), `native.deferred` (the variants, props and components left out of generation) and `native.dataVersion` (the packaged catalog version). Status and deferred are empty objects when the spec has no `native` block. With `platform` set to `ios` or `android`, `native.source` is the packaged catalog file (`path`, such as `ios/WerewolfButton.swift`, and `content`). That `content` is the file `npx werewolf-ui add button --platform ios` writes. `npx werewolf-ui add button --platform android` writes the same `content` when `native.android.package` is `dev.werewolfui`. `installCommand` is `npx werewolf-ui add button --platform ios`. The React `files` stay in the result. A component with no native status for that platform returns `WW_NATIVE_UNSUPPORTED`, with the status and the deferred list in the message. For a remote name (`@namespace/entry`), a supported platform selects its install item and adds its components to the recipe. An unsupported platform returns `WW_ARGUMENT`. The app folder for the file comes from `werewolf.json` when you run that install command.
 
 Lint also accepts submitted source:
 

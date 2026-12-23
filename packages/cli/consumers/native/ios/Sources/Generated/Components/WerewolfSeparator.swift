@@ -1,4 +1,4 @@
-// Generated file, must not be edited by hand. Source: components/separator.spec.json (werewolf-ui 0.2.1).
+// Generated file, must not be edited by hand. Source: components/separator.spec.json (werewolf-ui 0.2.2).
 import SwiftUI
 
 public enum WerewolfSeparatorOrientation {
