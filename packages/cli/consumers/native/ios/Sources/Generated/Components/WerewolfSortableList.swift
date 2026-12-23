@@ -1,4 +1,4 @@
-// Generated file, must not be edited by hand. Source: components/sortable-list.spec.json (werewolf-ui 0.2.1).
+// Generated file, must not be edited by hand. Source: components/sortable-list.spec.json (werewolf-ui 0.2.2).
 import SwiftUI
 
 public enum WerewolfSortableListSize: String, CaseIterable, Sendable {

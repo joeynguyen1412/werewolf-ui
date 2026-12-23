@@ -336,6 +336,16 @@ tarball. App fixtures otherwise use the repository's existing dependency
 versions. No existing repository dependency is upgraded. The public package's
 bundled license notice collector and license assertions remain in force.
 
+## Release 0.2.2
+
+Prepared for the `latest` tag. Publication is pending.
+
+- PRs 684 and 685 fix iOS hit targets, focus loss when shadows change, and sheet presentation inside a ZStack. Regenerate affected Swift components with the updated CLI.
+- PR 686 adds optional native component lists and install items to remote registry metadata. MCP selects the item and components for the requested platform.
+- The catalog counts are unchanged. The version headers of all 69 Swift and 69 Kotlin fixtures are regenerated.
+
+After merge, run **Publish** on `main` with version `0.2.2` and `dry_run` checked. Staging requires a separate decision. Record the npm publication date in `RELEASES` only after publication.
+
 ## Release 0.2.1
 
 `werewolf-ui@0.2.1` is published on 2026-12-23 at 03:41:54 UTC from `main` at
