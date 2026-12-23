@@ -35,6 +35,11 @@ describe("which small controls are findings", () => {
     expect(small()).toEqual(['a "invoice.pdf"'])
   })
 
+  it("measures a disabled control with its hit area, though nothing on it takes a press", () => {
+    layout('<button disabled style="pointer-events:none" data-box="10,10,36,36" data-after="44,44,none">Save</button>')
+    expect(small()).toEqual([])
+  })
+
   it("still sees the control planted to prove that the nightly check works", () => {
     const [, body] = PLANTED.split(/<body[^>]*>/)
     layout(body.replace(/<(a|button) /, '<$1 data-box="0,0,10,10" '))

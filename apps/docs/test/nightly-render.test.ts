@@ -36,6 +36,11 @@ describe("what counts as a new fault", () => {
     expect(next.faults[0].places.filter((p) => p.new).map((p) => p.path)).toEqual(["/b"])
   })
 
+  it("keeps two Buttons apart, because their data-slot does not say which control they are", () => {
+    const button = (label: string): Finding => ({ name: "small-target", where: `button[data-slot=button] "${label}"`, note: "31x15px, needs 24px" })
+    expect(report(look({ ...quiet, "/": [button("Increase")], "/a": [button("Close")] })).faults.map((f) => f.where)).toEqual(['button[data-slot=button] "Close"', 'button[data-slot=button] "Increase"'])
+  })
+
   it("keeps last night's fault open with its first date, and out of the news", () => {
     const nights = look({ ...quiet, "/": [target()] })
     const previous = report(nights)

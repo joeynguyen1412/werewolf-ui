@@ -88,9 +88,11 @@ export function inspect({ touch }) {
   const size = touch ? 44 : 24;
   const hitArea = el => {
     let { width, height } = el.getBoundingClientRect();
+    // A disabled control turns presses off for itself and its pseudo-elements alike. It is judged as when it is enabled.
+    const live = getComputedStyle(el).pointerEvents !== 'none';
     for (const name of ['::before', '::after']) {
       const s = getComputedStyle(el, name);
-      if (s.content === 'none' || s.position !== 'absolute' || s.pointerEvents === 'none') continue;
+      if (s.content === 'none' || s.position !== 'absolute' || (live && s.pointerEvents === 'none')) continue;
       width = Math.max(width, parseFloat(s.minWidth) || 0, parseFloat(s.width) || 0);
       height = Math.max(height, parseFloat(s.minHeight) || 0, parseFloat(s.height) || 0);
     }

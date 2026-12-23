@@ -24,8 +24,8 @@ const DATE_WORDS = /\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|ju
 /** The demos show today's date and live counts, so a label is compared without its numbers, months and weekdays. */
 const plain = text => text.replace(DATE_WORDS, '*').replace(/\d+(?:st|nd|rd|th)?/g, '#')
 
-/** The control without its text, when its data-slot already says what it is: every cell of a grid is one kind. */
-const kindOf = where => where.replace(/(\[data-slot=[^\]]+\]) "[^"]*"/g, '$1')
+/** The control without its text, when its data-slot already says what it is: every cell of a grid is one kind. Button is every kind. */
+const kindOf = where => where.replace(/(\[data-slot=(?!button\])[^\]]+\]) "[^"]*"/g, '$1')
 
 const joined = ({ name, note }, where, ...rest) => [name, plain(where), ...(NOTE_IS_IDENTITY.has(name) ? [plain(note)] : []), ...rest].join(' | ')
 /** One fault: a kind of control and what is wrong with it. */
