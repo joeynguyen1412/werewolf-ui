@@ -301,3 +301,8 @@ test('the Android ColorPicker opens its panel in a sheet, as on iOS', () => {
   assert.match(code, /WerewolfPresent\(\s+open = isOpen && enabled,\s+layer = WerewolfLayer\.Sheet,/);
   assert.doesNotMatch(code, /if \(isOpen\) \{\s+WerewolfColorPickerPanel\(/);
 });
+
+test('Sheet and Dialog content is marked as inside a layer', () => {
+  assert.equal(swift.layers.match(/\.environment\(\\\.werewolfInLayer, true\)/g)?.length, 2);
+  assert.equal(kotlin.layers.match(/LocalWerewolfInLayer provides true/g)?.length, 2);
+});

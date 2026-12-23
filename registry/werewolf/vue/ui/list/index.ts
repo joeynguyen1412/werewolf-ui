@@ -10,11 +10,11 @@ export { default as ListItem } from "./ListItem.vue"
 // with its second line, so it never has a fixed height.
 export const listRootClassName = "flex min-w-0 list-none flex-col p-0 font-sans"
 export const listVariantClassNames = {
-  grouped: "rounded-container border border-transparent bg-background-surface [--ring-offset-color:var(--color-background-surface)] shadow-panel",
+  grouped: "rounded-container border border-transparent bg-background-surface [--ring-offset-color:var(--color-background-surface)] shadow-panel in-data-[slot=sheet-content]:border-border in-data-[slot=dialog-content]:border-border in-data-[slot=alert-dialog-content]:border-border",
   cards: "gap-sm",
 } as const
 export const listCardRowClassName =
-  "rounded-container border border-transparent bg-background-surface [--ring-offset-color:var(--color-background-surface)] shadow-panel"
+  "rounded-container border border-transparent bg-background-surface [--ring-offset-color:var(--color-background-surface)] shadow-panel in-data-[slot=sheet-content]:border-border in-data-[slot=dialog-content]:border-border in-data-[slot=alert-dialog-content]:border-border"
 // In a grouped list the first and last rows follow the panel's concentric corners.
 export const listGroupedEdgeClassName =
   "first:rounded-t-[calc(var(--radius-container)-1px)] last:rounded-b-[calc(var(--radius-container)-1px)]"
@@ -24,7 +24,7 @@ export const listItemClassName = cn(
   "has-[[data-slot=list-supporting]]:py-md",
   "data-selected:surface-picked",
 )
-export const listItemInteractiveClassName = "cursor-pointer pointer-fine:hover:overlay-hover active:overlay-pressed focus-visible:focus-ring"
+export const listItemInteractiveClassName = "cursor-pointer pointer-fine:hover:overlay-hover active:overlay-pressed focus-visible:focus-ring in-data-[variant=grouped]:focus-visible:-outline-offset-(--outline-width-focus-ring) in-data-[variant=grouped]:focus-visible:rounded-[calc(var(--radius-container)-1px)] in-data-[slot=list-swipe-container]:focus-visible:-outline-offset-(--outline-width-focus-ring)"
 export const listLeadingClassName = "flex shrink-0 items-center text-icon-secondary in-data-disabled:text-icon-disabled"
 export const listMainClassName = "flex min-w-0 flex-1 flex-col"
 export const listTitleClassName = "truncate text-sm font-medium text-text-primary in-data-disabled:text-text-disabled"
@@ -32,7 +32,7 @@ export const listSupportingClassName = "truncate text-xs text-text-secondary in-
 export const listTrailingClassName = "flex shrink-0 items-center gap-sm text-sm text-text-secondary in-data-disabled:text-text-disabled"
 export const listChevronClassName = "shrink-0 text-icon-secondary in-data-disabled:text-icon-disabled rtl:-scale-x-100"
 export const listSwipeActionClassName =
-  "flex min-w-(--size-target-min) flex-col items-center justify-center gap-2xs px-md text-xs font-medium outline-hidden focus-visible:focus-ring"
+  "flex min-w-(--size-target-min) flex-col items-center justify-center gap-2xs px-md text-xs font-medium outline-hidden focus-visible:focus-ring in-data-[slot=list-swipe-container]:focus-visible:-outline-offset-(--outline-width-focus-ring)"
 export const listSwipeActionToneClassNames = { default: "bg-accent text-text-on-accent", danger: "bg-danger text-text-on-danger" } as const
 
 export const LIST_SWIPE_ACTION_WIDTH = 76

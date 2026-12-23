@@ -54,6 +54,42 @@ describe("List", () => {
     expect(cards.match(/rounded-container/g)).toHaveLength(3)
   })
 
+  test("inside a Sheet or Dialog the box takes a light border and keeps its shadow", () => {
+    for (const variant of ["grouped", "cards"] as const) {
+      const out = html(
+        <List variant={variant} label="x">
+          <ListItem title="A" />
+        </List>
+      )
+      for (const layer of ["sheet-content", "dialog-content", "alert-dialog-content"]) {
+        expect(out).toContain(`in-data-[slot=${layer}]:border-border`)
+        expect(out).not.toContain(`in-data-[slot=${layer}]:shadow-none`)
+      }
+      expect(out).toContain("shadow-panel")
+    }
+  })
+
+  test("a swipe row and its actions draw the focus ring inside, where the clip cannot cut it", () => {
+    const out = html(
+      <List label="x">
+        <ListItem title="A" onPress={() => {}} trailingActions={[{ label: "Delete", onPress: () => {} }]} />
+      </List>
+    )
+    const inward = "in-data-[slot=list-swipe-container]:focus-visible:-outline-offset-(--outline-width-focus-ring)"
+    expect(out.split(inward)).toHaveLength(3)
+    expect(out).toContain("relative rounded-[inherit] bg-background-surface")
+  })
+
+  test("a grouped row draws the focus ring inside and rounded, where the next row cannot paint over it", () => {
+    const out = html(
+      <List label="x">
+        <ListItem title="A" onPress={() => {}} />
+      </List>
+    )
+    expect(out).toContain("in-data-[variant=grouped]:focus-visible:-outline-offset-(--outline-width-focus-ring)")
+    expect(out).toContain("in-data-[variant=grouped]:focus-visible:rounded-[calc(var(--radius-container)-1px)]")
+  })
+
   test("href renders a link, onPress a button, neither a plain row", () => {
     const out = html(
       <List label="x">

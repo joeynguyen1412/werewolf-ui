@@ -271,6 +271,17 @@ private struct WerewolfDialogScrollBehavior: ViewModifier {
     }
 }
 
+private struct WerewolfInLayerKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    public var werewolfInLayer: Bool {
+        get { self[WerewolfInLayerKey.self] }
+        set { self[WerewolfInLayerKey.self] = newValue }
+    }
+}
+
 private struct WerewolfDialogLayer: View {
     @Environment(\.werewolfTheme) private var theme
     @State private var appeared = false
@@ -297,6 +308,7 @@ private struct WerewolfDialogLayer: View {
             GeometryReader { proxy in
                 ScrollView(.vertical) {
                     live.view
+                        .environment(\.werewolfInLayer, true)
                         .background(
                             Color.clear
                                 .contentShape(Rectangle())
@@ -653,6 +665,7 @@ private struct WerewolfSystemSheet<Surface: View>: ViewModifier {
                     surface()
                         .accessibilityElement(children: .contain)
                         .accessibilityLabel(title)
+                        .environment(\.werewolfInLayer, true)
                 }
                 .onPreferenceChange(WerewolfSheetHeightKey.self) { height in
                     if height > 0 { measuredHeight = height }

@@ -113,7 +113,7 @@
   <div
     data-slot="list-swipe-foreground"
     style:transform={offset !== 0 ? `translate3d(${offset}px, 0, 0)` : undefined}
-    class={cn("relative bg-background-surface touch-pan-y", !dragging && "transition-transform duration-fast ease-standard motion-reduce:transition-none")}
+    class={cn("relative rounded-[inherit] bg-background-surface touch-pan-y", !dragging && "transition-transform duration-fast ease-standard motion-reduce:transition-none")}
     onpointerdown={onPointerDown}
     onpointermove={onPointerMove}
     onpointerup={finish}

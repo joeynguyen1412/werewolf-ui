@@ -4720,6 +4720,8 @@ function renderingFlags(model) {
   if (joinsButtonGroup(model)) environment.push('@Environment(\\.werewolfButtonGroup) private var buttonGroup');
   if (model.ir.name === 'avatar') environment.push('@Environment(\\.werewolfAvatarOverride) private var avatarOverride');
   if (states.has('disabled')) environment.push('@Environment(\\.isEnabled) private var isEnabled');
+  if (model.ir.itemsRole) environment.push('@Environment(\\.werewolfInLayer) private var inLayer');
+  if (model.ir.itemsRole === 'item') environment.push('@Environment(\\.werewolfRowClipped) private var rowClipped');
   if (model.ir.itemsRole === 'item') environment.push('@Environment(\\.werewolfLargeText) private var largeText');
   if (model.groups.some(group => group.property === 'offset-inline-start')) {
     environment.push('@Environment(\\.layoutDirection) private var layoutDirection');
@@ -4834,6 +4836,10 @@ function emitShapes(writer, model) {
         : circleExpr;
     }
     writer.block(`private var ${camel(part)}Shape: some InsettableShape {`, () => writer.line(body));
+    if (model.ir.itemsRole === 'item' && has(model, part, 'outline-color')) {
+      writer.blank();
+      writer.block(`private var ${camel(part)}FocusShape: some InsettableShape {`, () => writer.line('WerewolfRoundedRectangle(cornerRadius: t.radiusContainer, theme: t)'));
+    }
   }
   if (model.circle) {
     writer.blank();
@@ -4998,10 +5004,12 @@ function partModifiers(model, part, { isShape = false, textOnly = false, filled 
     if (model.addons && part !== 'root' && part !== 'addon') out.push(`.clipShape(${shape})`);
     // A field with step buttons clips them to its corners right after its fill, before the border, the glow and the
     // focus halo, which sit outside the box as the web's box-shadow does past overflow-hidden.
-    if ((model.step || model.ir.itemsRole === 'group' || model.ir.name === 'code-block') && part === 'root' && has(model, part, 'border-radius')) out.push(`.clipShape(${shape})`);
+    if ((model.step || model.ir.itemsRole === 'group' || model.ir.name === 'code-block') && part === 'root' && has(model, part, 'border-radius')) {
+      out.push(model.ir.itemsRole === 'group' ? `.werewolfClipped(${shape}, when: ${value(part, 'border-radius')} != nil)` : `.clipShape(${shape})`);
+    }
   }
   if (has(model, part, 'border-width') || has(model, part, 'border-color')) {
-    const color = has(model, part, 'border-color') ? `${value(part, 'border-color')} ?? .clear` : '.clear';
+    const color = has(model, part, 'border-color') ? `${value(part, 'border-color')} ?? .clear` : model.ir.itemsRole ? 'inLayer ? t.colorBorder : .clear' : '.clear';
     const width = has(model, part, 'border-width') ? `${value(part, 'border-width')} ?? 0` : '0';
     if (usesGlass && has(model, part, 'background-color')) {
       const bgVal = value(part, 'background-color');
@@ -5046,7 +5054,9 @@ function partModifiers(model, part, { isShape = false, textOnly = false, filled 
   if (has(model, part, 'outline-color')) {
     const inside = model.ir.itemsRole === 'item' && model.ir.props?.variant ? `, inside: variant == .${swiftEnumCase(String(model.ir.props.variant.default ?? model.ir.props.variant.values[0]))}` : '';
     const grouped = joinsButtonGroup(model) && part === 'root' ? ' && buttonGroup?.attached != true' : '';
-    out.push(`.werewolfFocusRing(${value(part, 'outline-color')} != nil${grouped}, in: ${shape}${inside})`);
+    out.push(model.ir.itemsRole === 'item' && inside
+      ? `.werewolfFocusRing(${value(part, 'outline-color')} != nil, in: ${camel(part)}FocusShape${inside} || rowClipped, inset: t.borderWidth)`
+      : `.werewolfFocusRing(${value(part, 'outline-color')} != nil${grouped}, in: ${shape}${inside})`);
   }
   if (has(model, part, 'ring-color')) {
     // A spec that gives the ring its width draws it flush, as the web's ring-N; without one it is a focus ring.
@@ -5338,8 +5348,12 @@ function emitNode(writer, model, node, isRoot, unwrapped = new Set(), stretched 
             ...modifiers,
             '.frame(maxWidth: .infinity, alignment: .leading)',
             '.werewolfMeasureHeight { bodyHeight = $0 }',
+            '.padding(.horizontal, contentPadding ?? 0)',
+            '.padding(.vertical, t.spacingSm)',
           ]);
         });
+        writer.line('.padding(.horizontal, -(contentPadding ?? 0))');
+        writer.line('.padding(.vertical, -t.spacingSm)');
         return;
       }
       emitContent(writer, prop?.type === 'string' && node.kind === 'text' ? `Text(${node.slot})` : node.slot, modifiers);

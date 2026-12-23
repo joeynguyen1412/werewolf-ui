@@ -32,8 +32,8 @@
     ]
   },
   "anatomy": {
-    "root": "The ul, named by label. With grouped it draws the Card box (surface, border, radius-container); with cards it is a column with spacing-sm between the rows.",
-    "listItem": "One row inside its li: a link, a button or a plain div. At least size-target-min tall, it grows with a second line. With cards each row draws its own Card box; with grouped a Separator line above it divides it from the previous row.",
+    "root": "The ul, named by label. With grouped it draws the Card box (surface, border, radius-container); with cards it is a column with spacing-sm between the rows. Inside a Sheet or Dialog the grouped box and each card take a color-border edge and keep their shadow, because the surface matches the layer behind.",
+    "listItem": "One row inside its li: a link, a button or a plain div. At least size-target-min tall, it grows with a second line. With cards each row draws its own Card box; with grouped a Separator line above it divides it from the previous row. The focus ring of a grouped row and of a swipe row is drawn inside the row, so neither the next row nor a clip can cut it.",
     "separator": "With grouped, the Separator line above every row but the first, in the border color.",
     "leading": "Optional slot at the start: an icon, an Avatar or a Checkbox. It keeps its own size and does not shrink.",
     "title": "The main text of the row, on one line, medium weight, cut with an ellipsis.",

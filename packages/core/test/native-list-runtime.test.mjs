@@ -148,3 +148,10 @@ test('Android swipe row does not mirror its offset a second time in RTL', () => 
   assert.match(kotlin, /\.offset \{ IntOffset\(\(state\.live \?: state\.offset\.value\)\.roundToInt\(\), 0\) \}/);
   assert.doesNotMatch(kotlin, /state\.offset\.value\)\)? \* direction\)\.roundToInt/);
 });
+
+test('a swipe row keeps the card shadow outside its clip and tells the row it is clipped', () => {
+  assert.match(swift, /\.clipShape\(clipShape\)\n\s+\.werewolfOuterShadows\(list\.cards \? theme\.shadowPanel : \[\]\)/);
+  assert.match(swift, /\.environment\(\\\.werewolfRowClipped, true\)/);
+  assert.match(kotlin, /Box\(modifier = modifier\.then\(if \(list\.cards\) Modifier\.werewolfShadow\(theme\.shadowPanel, shape\) else Modifier\)\.clip\(shape\)\)/);
+  assert.match(kotlin, /LocalWerewolfRowClipped provides true/);
+});

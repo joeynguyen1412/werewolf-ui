@@ -6,6 +6,7 @@ import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -48,8 +49,10 @@ import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfContentColor
 import dev.werewolfui.runtime.LocalWerewolfFonts
 import dev.werewolfui.runtime.LocalWerewolfIcons
+import dev.werewolfui.runtime.LocalWerewolfInLayer
 import dev.werewolfui.runtime.LocalWerewolfLineLimit
 import dev.werewolfui.runtime.LocalWerewolfList
+import dev.werewolfui.runtime.LocalWerewolfRowClipped
 import dev.werewolfui.runtime.LocalWerewolfRowPress
 import dev.werewolfui.runtime.LocalWerewolfTextStyle
 import dev.werewolfui.runtime.WerewolfFontRole
@@ -92,6 +95,7 @@ fun WerewolfList(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val t = LocalWerewolf.current
+    val inLayer = LocalWerewolfInLayer.current
     // werewolf:property=root.background-color
     val rootBackgroundColor: Color? = when (variant) {
         // werewolf:variant=grouped
@@ -156,7 +160,8 @@ fun WerewolfList(
                     .werewolfShadow(rootBoxShadow, rootShape)
                     .background(rootBackgroundColor ?: Color.Transparent, rootShape)
                     .werewolfInsetShadow(rootBoxShadow, rootShape, (rootBorderWidth ?: 0.dp))
-                    .clip(rootShape)
+                    .then(if (rootBorderRadius != null) Modifier.clip(rootShape) else Modifier)
+                    .then(if (inLayer && rootBorderWidth != null) Modifier.border(rootBorderWidth, t.colorBorder, rootShape) else Modifier)
                     .werewolfCropTop((separatorBorderTopWidth ?: 0.dp)),
                 verticalArrangement = Arrangement.spacedBy((rootGap ?: 0.dp), Alignment.Top),
                 horizontalAlignment = Alignment.Start,
@@ -189,6 +194,7 @@ fun WerewolfListItem(
     val selectionMode = list.selectionMode
     val rowPress = LocalWerewolfRowPress.current
     val largeText = rememberLargeText()
+    val inLayer = LocalWerewolfInLayer.current
     val reduced = rememberReduceMotion()
     val interactionSource = remember { MutableInteractionSource() }
     val pressable = enabled && (selectionMode || onClick != null)
@@ -415,6 +421,8 @@ fun WerewolfListItem(
     // werewolf:property=chevron.width
     val chevronWidth = t.sizeIconMd
     val listItemShape = werewolfCornerShape(listItemBorderRadius ?: 0.dp)
+    val focusInside = variant == WerewolfListVariant.Grouped || LocalWerewolfRowClipped.current
+    val listItemFocusShape = if (focusInside) werewolfCornerShape(t.radiusContainer - t.borderWidth - t.outlineWidthFocusRing / 2) else listItemShape
     val animatedListItemBackgroundColor by animateColorAsState(
         targetValue = listItemBackgroundColor ?: Color.Transparent,
         animationSpec = if (reduced) snap() else tween(durationMillis = listItemTransitionDuration, easing = listItemTransitionTimingFunction.toCubicBezierEasing()),
@@ -472,11 +480,13 @@ fun WerewolfListItem(
                         .werewolfShadow(listItemBoxShadow, listItemShape)
                         .werewolfSeatBackground(animatedListItemBackgroundColor, listItemBackgroundColor == t.colorBackgroundPickedTop, t, listItemShape, picked = true)
                         .werewolfInsetShadow(listItemBoxShadow, listItemShape, (listItemBorderWidth ?: 0.dp))
+                        .then(if (inLayer && listItemBorderWidth != null) Modifier.border(listItemBorderWidth, t.colorBorder, listItemShape) else Modifier)
                         .werewolfOverlay(listItemOverlay ?: Color.Transparent, listItemShape, listItemOverlay != null)
                         .werewolfFocusRing(
                             listItemOutlineColor != null,
-                            listItemShape,
-                            inside = variant == WerewolfListVariant.Grouped,
+                            listItemFocusShape,
+                            inside = focusInside,
+                            inset = t.borderWidth,
                         )
                         .padding(start = listItemPaddingInline, end = listItemPaddingInline)
                         .padding(top = if (supporting != null) t.spacingMd else listItemPaddingBlock, bottom = if (supporting != null) t.spacingMd else listItemPaddingBlock)

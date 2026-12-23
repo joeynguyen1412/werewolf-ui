@@ -215,6 +215,8 @@ object WerewolfSheetDismiss {
 
 val LocalWerewolfBottomInset = compositionLocalOf { 0.dp }
 
+val LocalWerewolfInLayer = compositionLocalOf { false }
+
 val LocalWerewolfBottomInsetReporter = compositionLocalOf<(Dp) -> Unit> { { } }
 
 internal class WerewolfLayerSpec(
@@ -524,7 +526,7 @@ private fun WerewolfLayerView(entry: WerewolfLayerEntry, center: WerewolfLayerCe
                             dismiss { spec.onDismissRequest(); true }
                         },
                 ) {
-                    spec.content()
+                    CompositionLocalProvider(LocalWerewolfInLayer provides true) { spec.content() }
                 }
             }
         }
@@ -992,7 +994,7 @@ private fun WerewolfSheetSurface(
                     Modifier
                         .weight(1f, fill = full)
                         .then(if (full) Modifier.fillMaxHeight().background(theme.colorBackgroundRaised) else Modifier),
-                ) { spec.content() }
+                ) { CompositionLocalProvider(LocalWerewolfInLayer provides true) { spec.content() } }
                 Spacer(
                     Modifier
                         .fillMaxWidth()
