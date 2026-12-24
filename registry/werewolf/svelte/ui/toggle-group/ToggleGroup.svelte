@@ -6,7 +6,7 @@
   import { indicatorStyle, useIndicatorBox } from "@/registry/werewolf/svelte/lib/indicator.svelte"
   import { useInsideCompositeFocus } from "@/registry/werewolf/svelte/lib/composite-focus.svelte"
   import { rovingKeydown } from "@/registry/werewolf/svelte/lib/roving-focus"
-  import { toggleGroupIndicatorClassName, toggleGroupKey, type ToggleGroupContext, type ToggleGroupProps } from "."
+  import { toggleGroupIndicatorClassName, toggleGroupKey, type ToggleGroupContext, type ToggleGroupEntry, type ToggleGroupProps } from "."
 
   let {
     type,
@@ -30,9 +30,10 @@
   const current = $derived(value ?? own)
   const isOn = (item: string) => (Array.isArray(current) ? current.includes(item) : current === item)
   const insideComposite = useInsideCompositeFocus()
-  let items = $state<string[]>([])
+  let items = $state.raw<ToggleGroupEntry[]>([])
   let lastFocused = $state<string | undefined>()
-  const tabStop = $derived(lastFocused !== undefined && items.includes(lastFocused) ? lastFocused : (items.find(isOn) ?? items[0]))
+  const enabled = $derived(items.filter((item) => !item.disabled))
+  const tabStop = $derived(enabled.find((item) => item.value === lastFocused) ?? enabled.find((item) => isOn(item.value)) ?? enabled[0])
 
   setContext<ToggleGroupContext>(toggleGroupKey, {
     get variant() {
@@ -53,8 +54,8 @@
     isOn,
     // Untracked, so the item's effect that registers it never reruns on the list it writes.
     register(item) {
-      untrack(() => items.push(item))
-      return () => untrack(() => (items = items.filter((v) => v !== item)))
+      untrack(() => (items = [...items, item]))
+      return () => untrack(() => (items = items.filter((other) => other !== item)))
     },
     isTabStop: (item) => item === tabStop,
     get roving() {

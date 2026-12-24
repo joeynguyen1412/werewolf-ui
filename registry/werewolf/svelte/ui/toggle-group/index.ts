@@ -22,14 +22,15 @@ export type ToggleStyle = {
   isOn: (value: string) => boolean
 }
 export const toggleGroupKey = Symbol("werewolf-toggle-group")
+export type ToggleGroupEntry = { readonly value: string; readonly disabled: boolean }
 export type ToggleGroupContext = Readonly<ToggleStyle> & {
   readonly disabled: boolean
   readonly orientation: "horizontal" | "vertical"
   toggle(value: string): void
   /** Adds an item, in order, and returns a function that takes it out. */
-  register(value: string): () => void
-  /** The item that holds the group's one Tab stop: the one last focused, else the first that is on, else the first. */
-  isTabStop(value: string): boolean
+  register(item: ToggleGroupEntry): () => void
+  /** The item that holds the group's one Tab stop: the one last focused, else the first that is on, else the first. Never a disabled one. */
+  isTabStop(item: ToggleGroupEntry): boolean
   /** False inside a Toolbar, which sets the tab stops itself. */
   readonly roving: boolean
   focused(value: string): void

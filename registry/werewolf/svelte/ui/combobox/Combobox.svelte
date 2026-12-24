@@ -235,6 +235,7 @@
 <PopoverPrimitive.Root open={isOpen} onOpenChange={setOpen}>
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div bind:this={box} data-slot="combobox" data-size={size} class={cn(inputGroupVariants({ size }), className)} onmousedown={onBoxMousedown}>
+    <!-- defaultValue follows the value, so a form reset leaves the text in step with what is submitted. -->
     <input
       bind:this={input}
       {...rest}
@@ -247,6 +248,7 @@
       autocomplete="off"
       class={inputInGroupClassName}
       value={query ?? selected?.text ?? ""}
+      defaultValue={query ?? selected?.text ?? ""}
       {disabled}
       aria-invalid={invalid ? true : ariaInvalid}
       oninput={onInput}

@@ -165,12 +165,17 @@ export type TabsListSize = NonNullable<VariantProps<typeof tabsListVariants>["si
 // What the parts of Tabs share: the selected tab, the orientation, how a tab gets selected, and the look the list gives
 // its tabs.
 export const tabsKey = Symbol("werewolf-tabs")
+export type TabsEntry = { readonly value: string; readonly disabled: boolean }
 export type TabsContext = {
   readonly value: string | undefined
   readonly orientation: "horizontal" | "vertical"
   readonly activationMode: "automatic" | "manual"
   readonly baseId: string
   select(value: string): void
+  /** Adds a tab to the list; returns what takes it out again. */
+  register(item: TabsEntry): () => void
+  /** One tab takes the Tab key: the selected one, or the first that is not disabled while none is. */
+  isTabStop(item: TabsEntry): boolean
 }
 export const tabsListKey = Symbol("werewolf-tabs-list")
 export type TabsListContext = { readonly variant: TabsListVariant; readonly size: TabsListSize; readonly fullWidth: boolean }

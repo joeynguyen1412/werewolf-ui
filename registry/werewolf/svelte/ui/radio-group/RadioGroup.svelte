@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { setContext } from "svelte"
+  import { setContext, untrack } from "svelte"
 
   import { cn } from "@/registry/werewolf/lib/utils"
   import { choiceControl, useAgentControl } from "@/registry/werewolf/svelte/lib/agent-control"
   import { rovingKeydown } from "@/registry/werewolf/svelte/lib/roving-focus"
-  import { radioGroupKey, radioGroupVariants, type RadioGroupContext, type RadioGroupProps } from "."
+  import { radioGroupKey, radioGroupVariants, type RadioGroupContext, type RadioGroupEntry, type RadioGroupProps } from "."
 
   let {
     value = $bindable(),
@@ -26,6 +26,11 @@
   // svelte-ignore state_referenced_locally
   let own = $state(defaultValue)
   const current = $derived(value ?? own)
+  // svelte-ignore state_referenced_locally
+  const initialValue = current ?? ""
+  let items = $state.raw<RadioGroupEntry[]>([])
+  const enabled = $derived(items.filter((item) => !item.disabled))
+  const tabStop = $derived(enabled.find((item) => item.value === current) ?? enabled[0])
 
   function select(next: string) {
     if (next === current) return
@@ -52,7 +57,14 @@
     get orientation() {
       return orientation
     },
+    initialValue,
     select,
+    // Untracked, so the item's effect that registers it never reruns on the list it writes.
+    register(item) {
+      untrack(() => (items = [...items, item]))
+      return () => untrack(() => (items = items.filter((other) => other !== item)))
+    },
+    isTabStop: (item) => item === tabStop,
   })
 
   let group = $state<HTMLDivElement | null>(null)
@@ -64,6 +76,17 @@
       valueOf: (element) => (element as HTMLButtonElement).value,
     }),
   )
+
+  // A form reset puts it back to what it started with, as a native control goes back to its default.
+  $effect(() => {
+    const page = group?.getRootNode()
+    const reset = (event: Event) => {
+      if (event.defaultPrevented || event.target !== group?.closest("form")) return
+      if ((current ?? "") !== initialValue) select(initialValue)
+    }
+    page?.addEventListener("reset", reset)
+    return () => page?.removeEventListener("reset", reset)
+  })
 
   // The arrow keys move between the options and pick the one they land on, as native radios do.
   function keydown(event: KeyboardEvent & { currentTarget: EventTarget & HTMLDivElement }) {

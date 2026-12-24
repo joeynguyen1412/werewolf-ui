@@ -443,6 +443,7 @@
       <IconRuler3 size={size === "xl" ? 20 : 16} aria-hidden="true" class={size === "xl" ? "size-icon-lg shrink-0" : "size-icon-md shrink-0"} />
     </span>
   {/if}
+  <!-- defaultValue follows the value, so a form reset leaves the text in step with what is submitted. -->
   <input
     {...rest}
     id={inputId}
@@ -458,6 +459,7 @@
     aria-valuetext={currentValue == null ? undefined : formatNumber(currentValue, locale, formatOptions)}
     aria-invalid={isInvalid || undefined}
     value={visibleValue}
+    defaultValue={visibleValue}
     {disabled}
     readonly={readOnly || scrubbing}
     {required}

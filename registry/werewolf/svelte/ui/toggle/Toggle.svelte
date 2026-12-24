@@ -29,9 +29,10 @@
   function press(event: MouseEvent & { currentTarget: HTMLButtonElement }) {
     onclick?.(event)
     if (event.defaultPrevented || disabled) return
-    own = !on
-    if (pressed !== undefined) pressed = !on
-    onPressedChange?.(own)
+    const next = !on
+    own = next
+    pressed = next
+    onPressedChange?.(next)
   }
 </script>
 

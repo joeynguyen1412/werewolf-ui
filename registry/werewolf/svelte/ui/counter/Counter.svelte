@@ -135,6 +135,7 @@
 
 <div data-slot="counter" data-size={size} data-disabled={disabled || undefined} data-read-only={readOnly || undefined} class={cn(counterVariants({ size }), className)}>
   {@render stepButton(-1)}
+  <!-- defaultValue follows the value, so a form reset leaves the text in step with what is submitted. -->
   <input
     {id}
     bind:this={input}
@@ -153,6 +154,7 @@
     aria-valuetext={formatCount(current)}
     class={counterValueClassName}
     value={draft ?? formatCount(current)}
+    defaultValue={draft ?? formatCount(current)}
     {disabled}
     readonly={readOnly}
     required={required || undefined}

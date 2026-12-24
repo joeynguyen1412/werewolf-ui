@@ -35,6 +35,8 @@
   // svelte-ignore state_referenced_locally
   let own = $state<CheckboxChecked>(defaultChecked)
   const current = $derived<CheckboxChecked>(checked ?? own)
+  // svelte-ignore state_referenced_locally
+  const initialChecked = current
   const labelled = $derived(Boolean(label))
   const described = $derived(labelled && Boolean(description))
   const id = $derived(idProp ?? (labelled ? uid : undefined))
@@ -49,10 +51,23 @@
     onclick?.(event)
     if (event.defaultPrevented) return
     const next = current === "indeterminate" ? true : !current
+    set(next)
+  }
+  function set(next: CheckboxChecked) {
     own = next
-    if (checked !== undefined) checked = next
+    checked = next
     onCheckedChange?.(next)
   }
+  // A form reset puts it back to what it started with, as a native control goes back to its default.
+  $effect(() => {
+    const page = button?.getRootNode()
+    const reset = (event: Event) => {
+      if (event.defaultPrevented || event.target !== button?.form) return
+      if (current !== initialChecked) set(initialChecked)
+    }
+    page?.addEventListener("reset", reset)
+    return () => page?.removeEventListener("reset", reset)
+  })
   // A checkbox does not take Enter (WAI-ARIA): only Space presses it, as the button does natively.
   function keydown(event: KeyboardEvent & { currentTarget: HTMLButtonElement }) {
     onkeydown?.(event)
@@ -105,6 +120,7 @@
     {name}
     {value}
     checked={current === true}
+    defaultChecked={initialChecked === true}
     {required}
     {disabled}
   />

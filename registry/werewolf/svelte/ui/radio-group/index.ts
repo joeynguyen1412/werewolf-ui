@@ -69,6 +69,7 @@ export type RadioGroupVariant = NonNullable<VariantProps<typeof radioGroupCva>["
 // A disabled group dims every option's label, not only the circles. The variant tells each option whether to draw itself
 // as a card.
 export const radioGroupKey = Symbol("werewolf-radio-group")
+export type RadioGroupEntry = { readonly value: string; readonly disabled: boolean }
 export type RadioGroupContext = {
   readonly disabled: boolean
   readonly variant: RadioGroupVariant
@@ -76,7 +77,13 @@ export type RadioGroupContext = {
   readonly required: boolean
   readonly name: string | undefined
   readonly orientation: "horizontal" | "vertical"
+  /** The value the group started with, which a form reset goes back to. */
+  readonly initialValue: string
   select(value: string): void
+  /** Adds an option to the group; returns what takes it out again. */
+  register(item: RadioGroupEntry): () => void
+  /** One option takes the Tab key: the picked one, or the first that is not disabled while none is. */
+  isTabStop(item: RadioGroupEntry): boolean
 }
 
 // A group must be named, by the visible heading over it (aria-labelledby) or by its own text (aria-label).
