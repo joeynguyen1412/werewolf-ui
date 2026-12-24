@@ -85,7 +85,6 @@
     "data-size": size,
     rows,
     maxlength,
-    value: current,
     disabled,
     readonly: readonly || undefined,
     "aria-invalid": invalid || ariaInvalid || undefined,
@@ -94,11 +93,11 @@
 </script>
 
 {#if !showCount}
-  <textarea bind:this={ref} {...fieldProps} aria-describedby={ariaDescribedBy} class={cn(textareaVariants({ size, resize }), className)}></textarea>
+  <textarea bind:this={ref} {...fieldProps} value={current} aria-describedby={ariaDescribedBy} class={cn(textareaVariants({ size, resize }), className)}></textarea>
 {:else}
   <!-- svelte-ignore a11y_no_static_element_interactions: a press on the box focuses the textarea, which is the control. -->
   <div data-slot="textarea-group" data-size={size} class={cn(textareaGroupVariants({ size }), className)} onpointerdown={focusTextarea}>
-    <textarea bind:this={ref} {...fieldProps} aria-describedby={[ariaDescribedBy, countId].filter(Boolean).join(" ")} class={textareaInGroupCva({ resize })}></textarea>
+    <textarea bind:this={ref} {...fieldProps} value={current} aria-describedby={[ariaDescribedBy, countId].filter(Boolean).join(" ")} class={textareaInGroupCva({ resize })}></textarea>
     <span id={countId} data-slot="textarea-count" class={textareaCountClassName}>{maxlength === undefined ? length : `${length} / ${maxlength}`}</span>
     <span data-slot="textarea-count-status" role="status" class="sr-only">{announcement}</span>
   </div>

@@ -136,7 +136,7 @@
   // so everything follows it with no transition.
   let pressing = $state(false)
   let dragging = $state(false)
-  let pressed = false
+  let before: readonly number[] | null = null
   // The thumbs find their place after the first render, so they start to glide only once it has shown.
   let ready = $state(false)
   $effect(() => {
@@ -152,8 +152,9 @@
       if (root) active = update(valueAt(event), active, false)
     }
     const stop = () => {
-      if (pressed) onValueCommit?.(values)
-      pressed = false
+      // A press that leaves the values as they were commits nothing.
+      if (before && values.some((v, i) => v !== before![i])) onValueCommit?.(values)
+      before = null
       pressing = false
       dragging = false
     }
@@ -169,7 +170,7 @@
   function press(event: PointerEvent & { currentTarget: EventTarget & HTMLSpanElement }) {
     onpointerdown?.(event)
     if (disabled || event.button !== 0) return
-    pressed = true
+    before = [...values]
     pressing = true
     const raw = valueAt(event)
     // The thumb nearest the press moves to it and takes focus.
@@ -277,7 +278,7 @@
         valueText={text(current, index)}
         announceValueText={formatValue !== undefined}
         {pressing}
-        pressed={() => pressed}
+        pressed={() => before !== null}
         {inline}
         onkeydown={(event) => key(index, event)}
         onfocusthumb={() => (active = index)}

@@ -18,12 +18,23 @@
       value,
       disabled: Boolean(disabled),
       element: () => item,
-      label: () => (textValue ?? text?.textContent ?? "").replace(/\s+/g, " ").trim(),
+      label: () => label,
     }),
   )
-  // The trigger shows the option's own words once it has drawn them.
+  // The option's words, read from the page once it has drawn them and again when they change, as with another language.
+  // The trigger shows them, and typing finds the option by them.
+  let words = $state("")
   $effect(() => {
-    const label = (textValue ?? text?.textContent ?? "").replace(/\s+/g, " ").trim()
+    const element = text
+    if (!element) return
+    const read = () => (words = element.textContent ?? "")
+    read()
+    const observer = new MutationObserver(read)
+    observer.observe(element, { characterData: true, childList: true, subtree: true })
+    return () => observer.disconnect()
+  })
+  const label = $derived((textValue ?? words).replace(/\s+/g, " ").trim())
+  $effect(() => {
     if (label) select.labels.set(value, label)
   })
 </script>
@@ -31,10 +42,10 @@
 {#if collecting}
   <div bind:this={item} data-slot="select-item"><span bind:this={text}>{@render content?.()}</span></div>
 {:else}
-  <!-- The option's value and label stay in the primitive, so the markup carries only what React's does. -->
-  <SelectPrimitive.Item data-slot="select-item" {...rest} {value} label={textValue ?? value} {disabled} class={cn(selectItemClassName, className)}>
+  <!-- data-value and data-label stay on the option: the primitive reads them back to highlight and pick by keyboard. -->
+  <SelectPrimitive.Item data-slot="select-item" {...rest} {value} label={label || value} {disabled} class={cn(selectItemClassName, className)}>
     {#snippet child({ props, selected })}
-      <div {...omitProps(props, ["data-label", "data-value", "data-selected"])} bind:this={item}>
+      <div {...omitProps(props, ["data-selected"])} bind:this={item}>
         <span bind:this={text}>{@render content?.()}</span>
         {#if selected}<span data-slot="select-indicator" aria-hidden="true" class={selectIndicatorClassName}><IconCheck size={16} /></span>{/if}
       </div>

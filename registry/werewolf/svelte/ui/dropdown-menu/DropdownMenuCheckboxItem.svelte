@@ -6,7 +6,7 @@
   import { dropdownMenuIndicatorClassName, dropdownMenuInsetClassName, dropdownMenuItemClassName, type DropdownMenuCheckboxItemProps } from "."
 
   // The indicator's slot stays in place when the item is off, so checked and unchecked labels line up.
-  let { checked = $bindable(false), indeterminate = $bindable(false), disabled = false, textValue, class: className, children: content, onSelect, closeOnSelect = true, ...rest }: DropdownMenuCheckboxItemProps = $props()
+  let { checked = $bindable(), indeterminate = $bindable(), disabled = false, textValue, class: className, children: content, onSelect, closeOnSelect = true, ...rest }: DropdownMenuCheckboxItemProps = $props()
   // As in React, preventDefault in onSelect keeps the menu open; the item is still checked. The primitive would skip
   // the check too, so it hears the select only after onSelect has run on its own event.
   let keepOpen = $state(false)
@@ -21,8 +21,8 @@
 <MenuPrimitive.CheckboxItem
   data-slot="dropdown-menu-checkbox-item"
   {...rest}
-  bind:checked
-  bind:indeterminate
+  bind:checked={() => checked ?? false, (next) => (checked = next)}
+  bind:indeterminate={() => indeterminate ?? false, (next) => (indeterminate = next)}
   onSelect={select}
   closeOnSelect={closeOnSelect && !keepOpen}
   {disabled}

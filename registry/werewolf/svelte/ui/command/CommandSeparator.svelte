@@ -6,5 +6,8 @@
   // A line between a Command's groups, shown only between entries that match the search.
   const command = getContext<CommandContext | undefined>(commandKey)
   if (!command) throw new Error("CommandSeparator must be inside Command")
-  onDestroy(command.register(() => ({ kind: "separator" })))
+  let marker = $state<HTMLElement>()
+  onDestroy(command.register(() => ({ kind: "separator" }), () => marker))
 </script>
+
+<span hidden bind:this={marker}></span>

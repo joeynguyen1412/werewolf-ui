@@ -68,7 +68,8 @@
       const list = [current ?? []].flat()
       // A single group turns the item off on a second press, so nothing may be on.
       const next = type === "single" ? (isOn(item) ? "" : item) : isOn(item) ? list.filter((v) => v !== item) : [...list, item]
-      own = next
+      // From here on the prop holds it, so an app that sets the prop back to undefined clears it.
+      own = undefined
       value = next
       onValueChange?.(next)
     },

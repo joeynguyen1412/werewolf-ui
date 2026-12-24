@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { setContext, untrack } from "svelte"
+  import { setContext, tick, untrack } from "svelte"
 
   import { cn } from "@/registry/werewolf/lib/utils"
   import { choiceControl, useAgentControl } from "@/registry/werewolf/svelte/lib/agent-control"
@@ -34,9 +34,21 @@
 
   function select(next: string) {
     if (next === current) return
-    own = next
+    // From here on the prop holds it, so an app that sets the prop back to undefined clears it.
+    own = undefined
     value = next
     onValueChange?.(next)
+  }
+  function pick(next: string) {
+    if (next === current) return
+    select(next)
+    announce(next)
+  }
+  // A form that listens for input or change hears a pick, as it would from a native control.
+  async function announce(next: string) {
+    await tick()
+    const input = [...(group?.querySelectorAll<HTMLInputElement>('input[type="radio"]') ?? [])].find((radio) => radio.value === String(next))
+    for (const type of ["input", "change"]) input?.dispatchEvent(new Event(type, { bubbles: true }))
   }
   setContext<RadioGroupContext>(radioGroupKey, {
     get disabled() {
@@ -58,7 +70,7 @@
       return orientation
     },
     initialValue,
-    select,
+    select: pick,
     // Untracked, so the item's effect that registers it never reruns on the list it writes.
     register(item) {
       untrack(() => (items = [...items, item]))
@@ -92,7 +104,7 @@
   function keydown(event: KeyboardEvent & { currentTarget: EventTarget & HTMLDivElement }) {
     onkeydown?.(event)
     const radio = rovingKeydown(event, event.currentTarget, { items: "[role=radio]", orientation: "both", loop, dir })
-    if (radio) select((radio as HTMLButtonElement).value)
+    if (radio) pick((radio as HTMLButtonElement).value)
   }
 </script>
 

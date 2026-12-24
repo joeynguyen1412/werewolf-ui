@@ -13,5 +13,8 @@
   // svelte-ignore state_referenced_locally
   const drawn = textValue === undefined && children ? snippetText(children) : ""
   const option = (): Option => ({ value, text: textValue ?? drawn, keywords, disabled, label: children, leadingIcon, shortcut, onSelect })
-  onDestroy(group ? group.register(option) : command.register(() => ({ kind: "item", option: option() })))
+  let marker = $state<HTMLElement>()
+  onDestroy(group ? group.register(option, () => marker) : command.register(() => ({ kind: "item", option: option() }), () => marker))
 </script>
+
+<span hidden bind:this={marker}></span>

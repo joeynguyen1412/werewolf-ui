@@ -1,8 +1,9 @@
 <script lang="ts">
+  import { getContext } from "svelte"
   import { DropdownMenu as MenuPrimitive } from "bits-ui"
 
   import { cn } from "@/registry/werewolf/lib/utils"
-  import { DROPDOWN_MENU_COLLISION_PADDING, DROPDOWN_MENU_SIDE_OFFSET, dropdownMenuContentClassName, type DropdownMenuContentProps } from "."
+  import { DROPDOWN_MENU_COLLISION_PADDING, DROPDOWN_MENU_SIDE_OFFSET, dropdownMenuContentClassName, dropdownMenuModalKey, type DropdownMenuContentProps } from "."
 
   // Attributes (an aria-label, a data-slot of a menu built on this one) go on the menu, not on the portal around it.
   let {
@@ -18,11 +19,14 @@
     children,
     ...rest
   }: DropdownMenuContentProps = $props()
+  const modal = getContext<(() => boolean) | undefined>(dropdownMenuModalKey) ?? (() => true)
 </script>
 
 <MenuPrimitive.Portal>
   <MenuPrimitive.Content
     data-slot="dropdown-menu-content"
+    preventScroll={modal()}
+    strategy="fixed"
     {...rest}
     {side}
     {align}

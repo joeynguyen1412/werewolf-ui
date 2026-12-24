@@ -84,10 +84,10 @@ export type ResizableGroupContext = {
   readonly sizes: number[]
   readonly panels: ResizablePanelConfig[]
   readonly keyboardStep: number
-  /** A panel joins in document order and learns its place; the getter keeps its limits current. */
-  registerPanel: (panel: () => ResizablePanelRegistration) => { index: number; unregister: () => void }
-  /** A handle sits after the last panel that has joined, and resizes that panel and the next. */
-  handleIndex: () => number
+  /** A panel joins and learns its place in the page, which moves when panels come before it; the getters stay current. */
+  registerPanel: (panel: () => ResizablePanelRegistration, element: () => Element | undefined) => { index: () => number; unregister: () => void }
+  /** The panel a handle follows. It resizes that panel and the next. Without an element, the last panel that has joined. */
+  handleIndex: (handle?: Element) => number
   resize: (index: number, target: number) => void
   group: () => HTMLElement | null
   commit: () => void

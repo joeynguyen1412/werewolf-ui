@@ -5,11 +5,11 @@
   import { Button, type ButtonProps } from "@/registry/werewolf/svelte/ui/button"
   
   // Only closes. It gets focus when the dialog opens, so a stray Enter loses nothing.
-  let { variant = "secondary", children, onclick, ...rest }: ButtonProps = $props()
+  let { id, variant = "secondary", children, onclick, ...rest }: ButtonProps = $props()
   type Press = (event: MouseEvent & { currentTarget: EventTarget & HTMLButtonElement }) => void
 </script>
 
-<AlertDialogPrimitive.Cancel>
+<AlertDialogPrimitive.Cancel id={id ?? undefined}>
   {#snippet child({ props })}
     <!-- Your handler runs first; event.preventDefault() in it keeps the dialog open. -->
     <Button
