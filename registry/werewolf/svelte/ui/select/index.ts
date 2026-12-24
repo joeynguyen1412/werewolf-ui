@@ -25,11 +25,16 @@ export { default as SelectItem } from "./SelectItem.svelte"
  * What the parts read from Select: the value, whether the list is open, and the label each option last showed, for
  * SelectValue.
  */
+export type SelectOption = { value: string; label: string; disabled: boolean; element: HTMLElement | null }
+
 export type SelectContext = {
   readonly value: string | undefined
   readonly open: boolean
   readonly dir: "ltr" | "rtl" | undefined
   labels: Map<string, string>
+  /** The options of the closed list, so typing on the trigger can pick one. Joined in any order: read their place from the page. */
+  options: Set<SelectOption>
+  pick: (value: string) => void
   /** The trigger, which says which form the Select belongs to. */
   trigger: HTMLElement | null
 }

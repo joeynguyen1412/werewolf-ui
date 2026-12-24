@@ -75,6 +75,8 @@
       return dir
     },
     labels,
+    options: new Set(),
+    pick,
     get trigger() {
       return trigger
     },

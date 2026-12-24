@@ -4,7 +4,7 @@ import { IconEye, IconEyeOff, IconLoader2, IconX } from "@tabler/icons-vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { useInitial } from "@/registry/werewolf/vue/lib/presence"
-import { fieldControl, useAgentControl } from "@/registry/werewolf/vue/lib/agent-control"
+import { fieldControl, useAgentControl, useFormReset } from "@/registry/werewolf/vue/lib/agent-control"
 import {
   focusInput,
   inputClearClassName,
@@ -133,6 +133,17 @@ function onInput(event: Event) {
     if (target.value !== shown.value) target.value = shown.value
   })
 }
+const initialText = current.value
+useFormReset(
+  () => input.value ?? null,
+  async () => {
+    if (type === "file") return
+    draft.value = null
+    if (current.value !== initialText) set(initialText)
+    await nextTick()
+    if (input.value) input.value.value = shown.value
+  },
+)
 // Empties the field the way typing would, then hands focus back to it.
 function clear() {
   set("")

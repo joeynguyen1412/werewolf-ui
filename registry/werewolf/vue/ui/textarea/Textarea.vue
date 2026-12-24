@@ -2,7 +2,7 @@
 import { computed, getCurrentInstance, nextTick, onBeforeUnmount, ref, useAttrs, useId, watch } from "vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
-import { fieldControl, useAgentControl } from "@/registry/werewolf/vue/lib/agent-control"
+import { fieldControl, useAgentControl, useFormReset } from "@/registry/werewolf/vue/lib/agent-control"
 import {
   ANNOUNCE_DELAY_MS,
   announceFrom,
@@ -74,13 +74,15 @@ function fieldAttrs() {
 const length = computed(() => String(current.value).length)
 const remaining = computed(() => (maxlength === undefined ? undefined : maxlength - length.value))
 
-function onInput(event: Event) {
-  const target = event.target as HTMLTextAreaElement
-  const next = target.value
-  draft.value = modifiers() ? next : null
+function set(next: string) {
   if (!isModelControlled() && !isValueControlled()) typed.value = next
   emit("update:modelValue", next)
   emit("update:value", next)
+}
+function onInput(event: Event) {
+  const target = event.target as HTMLTextAreaElement
+  draft.value = modifiers() ? target.value : null
+  set(target.value)
   nextTick(() => {
     if (target.value !== shown.value) target.value = shown.value
   })
@@ -116,6 +118,16 @@ const fieldBindings = computed(() => ({
 }))
 const field = ref<HTMLTextAreaElement | null>(null)
 useAgentControl(() => fieldControl(() => field.value, { kind: "textarea" }))
+const initialText = current.value
+useFormReset(
+  () => field.value,
+  async () => {
+    draft.value = null
+    if (current.value !== initialText) set(initialText)
+    await nextTick()
+    if (field.value) field.value.value = shown.value
+  },
+)
 </script>
 
 <template>
