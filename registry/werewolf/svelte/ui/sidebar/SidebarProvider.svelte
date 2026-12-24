@@ -65,7 +65,8 @@
     },
     setSelectedValue(next) {
       if (next === selectedValue) return
-      ownValue = next
+      // From here on the prop holds it, so an app that sets the prop back to undefined clears it.
+      ownValue = undefined
       value = next
       onValueChange?.(next)
     },

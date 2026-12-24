@@ -3,7 +3,7 @@
 
   import type { DropdownMenuSubProps } from "."
 
-  let { open = $bindable(false), children, ...rest }: DropdownMenuSubProps = $props()
+  let { open = $bindable(), children, ...rest }: DropdownMenuSubProps = $props()
 </script>
 
-<MenuPrimitive.Sub {...rest} bind:open>{@render children?.()}</MenuPrimitive.Sub>
+<MenuPrimitive.Sub {...rest} bind:open={() => open ?? false, (next) => (open = next)}>{@render children?.()}</MenuPrimitive.Sub>

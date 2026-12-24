@@ -30,7 +30,8 @@
     onclick?.(event)
     if (event.defaultPrevented || disabled) return
     const next = !on
-    own = next
+    // From here on the prop holds it, so an app that sets the prop back to undefined clears it.
+    own = false
     pressed = next
     onPressedChange?.(next)
   }

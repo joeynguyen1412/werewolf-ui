@@ -54,7 +54,8 @@
   function toggle(id: string, checked: boolean) {
     // The value follows the item order, because it must read the same whatever order the tasks were ticked in.
     const next = items.map((item) => item.id).filter((itemId) => (itemId === id ? checked : done.has(itemId)))
-    own = next
+    // From here on the prop holds it, so an app that sets the prop back to undefined clears it.
+    own = []
     value = next
     onValueChange?.(next)
   }

@@ -84,6 +84,9 @@ export const DROPDOWN_MENU_SUB_ALIGN_OFFSET = -5
 type Side = "top" | "right" | "bottom" | "left"
 type Align = "start" | "center" | "end"
 
+/** Set by DropdownMenu, so its content knows whether the page under it stays usable. */
+export const dropdownMenuModalKey = Symbol("werewolf-dropdown-menu-modal")
+
 export type DropdownMenuProps = {
   /** Open or closed: bind it with bind:open, or pass it with onOpenChange. Left out, the menu keeps its own state. */
   open?: boolean

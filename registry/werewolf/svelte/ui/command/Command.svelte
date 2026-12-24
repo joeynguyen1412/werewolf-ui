@@ -3,7 +3,7 @@
 
   import { cn } from "@/registry/werewolf/lib/utils"
   import { setFieldValue, useAgentControl } from "@/registry/werewolf/svelte/lib/agent-control"
-  import { comboboxEmptyClassName, comboboxListClassName } from "@/registry/werewolf/svelte/ui/combobox"
+  import { comboboxEmptyClassName, comboboxListClassName, orderedParts } from "@/registry/werewolf/svelte/ui/combobox"
   import { selectLabelClassName } from "@/registry/werewolf/svelte/ui/select"
   import CommandShortcut from "./CommandShortcut.svelte"
   import {
@@ -49,14 +49,9 @@
   }: CommandProps = $props()
 
   const dialog = getContext<CommandDialogContext | undefined>(commandDialogKey)
-  // The items, groups and separators, in the order their parts were drawn.
-  let parts = $state.raw<(() => Entry)[]>([])
-  setContext<CommandContext>(commandKey, {
-    register(entry) {
-      parts = [...parts, entry]
-      return () => (parts = parts.filter((part) => part !== entry))
-    },
-  })
+  // The items, groups and separators, in the order their parts stand.
+  const parts = orderedParts<Entry>()
+  setContext<CommandContext>(commandKey, { register: parts.register, moved: parts.moved })
 
   const listId = $props.id()
   // svelte-ignore state_referenced_locally
@@ -70,7 +65,7 @@
     if (dialog) dialog.input = input
   })
 
-  const entries = $derived(filterEntries(parts.map((part) => part()), query))
+  const entries = $derived(filterEntries(parts.list, query))
   const options = $derived(optionsIn(entries))
   const enabled = $derived(options.filter((option) => !option.disabled))
   const activeValue = $derived(enabled.some((option) => option.value === highlighted) ? highlighted : enabled[0]?.value)
@@ -168,7 +163,8 @@
 
   function changeSearch(next: string) {
     highlighted = undefined
-    ownSearch = next
+    // From here on the prop holds it, so an app that sets the prop back to undefined clears it.
+    ownSearch = ""
     search = next
     onSearchChange?.(next)
   }
@@ -192,7 +188,7 @@
         if (input) setFieldValue(input, String(value ?? ""))
       },
       select: ({ value }) => {
-        const option = optionsIn(parts.map((part) => part())).find((item) => item.value === String(value))
+        const option = optionsIn(parts.list).find((item) => item.value === String(value))
         if (!option) throw new Error(`No option ${String(value)}.`)
         if (option.disabled) throw new Error(`${String(value)} is disabled.`)
         activate(option)
@@ -282,7 +278,7 @@
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div data-slot="command" {...rest} class={cn(commandClassName, className)} onkeydown={handleKeydown}>
-  {@render children?.()}
+  <span hidden {@attach parts.host}>{@render children?.()}</span>
   <input
     bind:this={input}
     data-slot="command-input"

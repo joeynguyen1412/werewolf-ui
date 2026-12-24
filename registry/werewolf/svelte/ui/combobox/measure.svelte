@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { mount, unmount, type Snippet } from "svelte"
+  import { mount, unmount, untrack, type Snippet } from "svelte"
 
   import Measure from "./measure.svelte"
 
@@ -11,6 +11,44 @@
     const text = host.textContent ?? ""
     unmount(instance)
     return text
+  }
+
+  type Part<T> = { read: () => T; marker: () => Element | undefined }
+
+  /**
+   * What the parts written inside a component list, in the order they stand in the page: an option added in front, or an
+   * each block that sorts again, moves its part's marker, and the list follows. A part draws only that hidden marker.
+   * Give `host` to the element around the parts. Parts nested in a part take `moved` from the list above them.
+   */
+  export function orderedParts<T>(moved?: () => number) {
+    let parts = $state.raw<Part<T>[]>([])
+    let own = $state(0)
+    const version = moved ?? (() => own)
+    const list = $derived.by(() => {
+      void version()
+      const placed = parts.map((part) => ({ part, marker: part.marker() }))
+      // On the server, and until the page has drawn them all, they come in the order they were written.
+      if (placed.some(({ marker }) => !marker)) return parts
+      return placed
+        .sort((a, b) => (a.marker!.compareDocumentPosition(b.marker!) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))
+        .map(({ part }) => part)
+    })
+    return {
+      get list() {
+        return list.map((part) => part.read())
+      },
+      moved: version,
+      register(read: () => T, marker: () => Element | undefined) {
+        const part = { read, marker }
+        untrack(() => (parts = [...parts, part]))
+        return () => untrack(() => (parts = parts.filter((entry) => entry !== part)))
+      },
+      host(element: HTMLElement) {
+        const observer = new MutationObserver(() => own++)
+        observer.observe(element, { childList: true, subtree: true })
+        return () => observer.disconnect()
+      },
+    }
   }
 </script>
 

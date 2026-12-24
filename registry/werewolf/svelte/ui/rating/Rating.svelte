@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from "svelte"
+  import { onMount, tick } from "svelte"
 
   import { cn } from "@/registry/werewolf/lib/utils"
   import { useAgentControl, type AgentControl } from "@/registry/werewolf/svelte/lib/agent-control"
@@ -84,9 +84,21 @@
     }),
   )
 
+  function pick(next: number) {
+    if (next === selected) return
+    commit(next)
+    announce(next)
+  }
+  // A form that listens for input or change hears a pick, as it would from a native control.
+  async function announce(next: number) {
+    await tick()
+    const input = [...(root?.querySelectorAll<HTMLInputElement>('input[type="radio"]') ?? [])].find((radio) => radio.value === String(next))
+    for (const type of ["input", "change"]) input?.dispatchEvent(new Event(type, { bubbles: true }))
+  }
   function commit(next: number) {
     if (next === selected) return
-    own = next
+    // From here on the prop holds it, so an app that sets the prop back to undefined clears it.
+    own = 0
     value = next
     onValueChange?.(next)
   }
@@ -123,7 +135,7 @@
     if (event.defaultPrevented || disabled) return
     // The arrow keys, Home and End move between the choices and pick the one they land on, as native radios do.
     const option = rovingKeydown(event, event.currentTarget, { items: "[role=radio]", orientation: "both", loop: true, dir: shownDir })
-    if (option) commit(Number((option as HTMLButtonElement).value))
+    if (option) pick(Number((option as HTMLButtonElement).value))
   }
 </script>
 
@@ -179,7 +191,7 @@
             data-slot="rating-option"
             tabindex={tabStop === option.next ? 0 : -1}
             class={cn(ratingOptionClassName, option.lower ? "start-0" : "end-0", !allowHalf && "start-0 w-full")}
-            onclick={() => !disabled && commit(option.next)}
+            onclick={() => !disabled && pick(option.next)}
             onkeydown={(event) => {
               // A radio does not take Enter (WAI-ARIA): Space picks it, as the button does natively.
               if (event.key === "Enter") event.preventDefault()

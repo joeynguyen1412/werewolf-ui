@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tick } from "svelte"
   import IconCheck from "@tabler/icons-svelte-runes/icons/check"
   import IconMinus from "@tabler/icons-svelte-runes/icons/minus"
 
@@ -45,6 +46,7 @@
   const initial = useInitial(() => Boolean(current))
   const indicator = usePresence(() => current !== false)
   let button = $state<HTMLButtonElement | null>(null)
+  let input = $state<HTMLInputElement | null>(null)
   useAgentControl(() => toggleControl(() => button, { kind: "checkbox" }))
 
   function toggle(event: MouseEvent & { currentTarget: HTMLButtonElement }) {
@@ -52,9 +54,16 @@
     if (event.defaultPrevented) return
     const next = current === "indeterminate" ? true : !current
     set(next)
+    announce()
+  }
+  // A form that listens for input or change hears a pick, as it would from a native control.
+  async function announce() {
+    await tick()
+    for (const type of ["input", "change"]) input?.dispatchEvent(new Event(type, { bubbles: true }))
   }
   function set(next: CheckboxChecked) {
-    own = next
+    // From here on the prop holds it, so an app that sets the prop back to undefined clears it.
+    own = false
     checked = next
     onCheckedChange?.(next)
   }
@@ -113,6 +122,7 @@
   </button>
   <!-- Takes part in a form like a native checkbox: the button is what people press. -->
   <input
+    bind:this={input}
     type="checkbox"
     aria-hidden="true"
     tabindex="-1"

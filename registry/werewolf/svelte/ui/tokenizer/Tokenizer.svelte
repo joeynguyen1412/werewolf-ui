@@ -26,12 +26,15 @@
   // svelte-ignore state_referenced_locally
   let own = $state<string[]>(defaultValue ?? [])
   const values = $derived(value ?? own)
+  // An app may pass the same text twice, so a repeat gets a key of its own.
+  const keyed = $derived(values.map((item, index) => ({ item, key: values.indexOf(item) === index ? item : `${item} ${index}` })))
   let text = $state("")
   const full = $derived(max !== undefined && values.length >= max)
   const labelFor = (item: string) => (removeLabel ? removeLabel(item) : `Remove ${item}`)
 
   function change(next: string[]) {
-    own = next
+    // From here on the prop holds it, so an app that sets the prop back to undefined clears it.
+    own = []
     value = next
     onValueChange?.(next)
   }
@@ -74,7 +77,7 @@
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div data-slot="tokenizer" data-size={size} class={cn(tokenizerVariants({ size }), className)} onmousedown={onMousedown}>
-  {#each values as item, index (item)}
+  {#each keyed as { item, key }, index (key)}
     {#if disabled}
       <Token>{item}</Token>
     {:else}
@@ -95,7 +98,7 @@
     onkeydown={onKeydown}
   />
   {#if name}
-    {#each values as item (item)}
+    {#each keyed as { item, key } (key)}
       <input type="hidden" {name} value={item} />
     {/each}
   {/if}

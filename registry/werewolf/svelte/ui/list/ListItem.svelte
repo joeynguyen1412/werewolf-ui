@@ -46,7 +46,8 @@
   let own = $state(false)
   const isSelected = $derived(selected ?? own)
   function setSelected(next: boolean) {
-    own = next
+    // From here on the prop holds it, so an app that sets the prop back to undefined clears it.
+    own = false
     selected = next
     onSelectedChange?.(next)
   }

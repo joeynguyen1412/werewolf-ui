@@ -4,10 +4,14 @@
   import IconSelector from "@tabler/icons-svelte-runes/icons/selector"
 
   import { cn } from "@/registry/werewolf/lib/utils"
-  import { selectAgentKey, selectLeadingClassName, selectLeadingGaps, selectLeadingIconSizes, selectTriggerVariants, type SelectAgent, type SelectTriggerProps } from "."
+  import { selectAgentKey, selectKey, selectLeadingClassName, selectLeadingGaps, selectLeadingIconSizes, selectTriggerVariants, type SelectAgent, type SelectContext, type SelectTriggerProps } from "."
 
   let { size = "md", invalid, "aria-invalid": ariaInvalid, class: className, children, leadingIcon, ...rest }: SelectTriggerProps = $props()
   let trigger = $state<HTMLElement | null>(null)
+  const select = getContext<SelectContext>(selectKey)
+  $effect(() => {
+    select.trigger = trigger
+  })
   const agent = getContext<SelectAgent | undefined>(selectAgentKey)
   if (agent) agent.trigger = () => trigger
 </script>

@@ -7,7 +7,7 @@ import { selectContentClassName, selectItemClassName } from "@/registry/werewolf
 export { default as Combobox } from "./Combobox.svelte"
 export { default as ComboboxItem } from "./ComboboxItem.svelte"
 export { default as ComboboxGroup } from "./ComboboxGroup.svelte"
-export { snippetText } from "./measure.svelte"
+export { orderedParts, snippetText } from "./measure.svelte"
 
 // Token bindings mirror components/combobox.spec.json. A text field with Input's box and a caret, over Select's list:
 // typing filters the options, the arrow keys move through them and Enter picks one.
@@ -63,7 +63,7 @@ export type ComboboxProps = Omit<HTMLInputAttributes, "value" | "size" | "class"
   children?: Snippet
 }
 
-export type ComboboxContext = { register: (option: () => ComboboxOption) => () => void }
+export type ComboboxContext = { register: (option: () => ComboboxOption, marker: () => Element | undefined) => () => void }
 export const comboboxKey = Symbol("Combobox")
 export type ComboboxGroupContext = { readonly heading: string }
 export const comboboxGroupKey = Symbol("ComboboxGroup")

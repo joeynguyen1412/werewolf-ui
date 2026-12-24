@@ -6,8 +6,8 @@ import * as RS from "@/registry/werewolf/ui/select"
 import { expectClientParity, expectParity, mountSvelte, sv, ui } from "./helpers/parity"
 
 // The two primitives write the trigger's own bookkeeping (dir, the listbox it controls, autocomplete, the popup it
-// opens) differently.
-const IGNORE = /^(?:dir|aria-controls|aria-autocomplete|aria-haspopup|data-state|tabindex|style|data-aria-hidden|aria-hidden|data-dismissable-layer|aria-labelledby|data-side|data-align|data-highlighted)$/
+// opens) differently. Svelte's also keeps the option's value and label on the option, and reads them back for the keyboard.
+const IGNORE = /^(?:dir|aria-controls|aria-autocomplete|aria-haspopup|data-state|tabindex|style|data-aria-hidden|aria-hidden|data-dismissable-layer|aria-labelledby|data-side|data-align|data-highlighted|data-value|data-label)$/
 
 // jsdom lays nothing out, so the lists' scrolling calls get no-ops.
 Element.prototype.scrollIntoView ||= () => {}

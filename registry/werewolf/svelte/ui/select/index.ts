@@ -30,6 +30,8 @@ export type SelectContext = {
   readonly open: boolean
   readonly dir: "ltr" | "rtl" | undefined
   labels: Map<string, string>
+  /** The trigger, which says which form the Select belongs to. */
+  trigger: HTMLElement | null
 }
 
 /** Context key for SelectContext. */
