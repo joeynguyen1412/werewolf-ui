@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, provide, ref } from "vue"
+import { computed, onBeforeUnmount, onMounted, provide, ref, watch } from "vue"
 
 import { DESKTOP_QUERY, sidebarKey, type SidebarProviderProps } from "."
 
@@ -12,6 +12,14 @@ const collapsedModel = defineModel<boolean | undefined>("collapsed", { default: 
 const valueModel = defineModel<string | undefined>("value", { default: undefined })
 const ownCollapsed = ref(defaultCollapsed)
 const ownValue = ref(defaultValue)
+// Once the app holds the value, the own copy lets go of it, so setting it back to undefined clears the control.
+watch(
+  valueModel,
+  (next) => {
+    if (next !== undefined) ownValue.value = undefined
+  },
+  { flush: "sync" },
+)
 const mobileOpen = ref(false)
 const mobileTrigger = { value: null as HTMLElement | null }
 

@@ -112,9 +112,10 @@ function onSelectClick(event: MouseEvent) {
 const STATUS_ICONS = { sending: IconClock, sent: IconCheck, delivered: IconChecks, read: IconChecks, failed: IconAlertCircle } as const
 const failedInitially = useInitial(() => status === "failed")
 const statusIcon = computed(() => (status ? STATUS_ICONS[status] : undefined))
-const hasTime = computed(() => time !== undefined || Boolean(slots.time))
-const hasFooter = computed(() => hasTime.value || status !== undefined || Boolean(slots.actions) || edited || pinned)
-const hasAuthor = computed(() => author !== undefined || Boolean(slots.author))
+// Functions, read on every render: a computed can't see a slot that comes or goes.
+const hasTime = () => time !== undefined || Boolean(slots.time)
+const hasFooter = () => hasTime() || status !== undefined || Boolean(slots.actions) || edited || pinned
+const hasAuthor = () => author !== undefined || Boolean(slots.author)
 
 // The quote is a button only when it scrolls somewhere. A plain tag through h(), so a globally registered Button
 // component never stands in for it.
@@ -154,7 +155,7 @@ const Reply: FunctionalComponent = (_, { slots: inner }) =>
       <slot v-if="!grouped" name="avatar" />
     </div>
     <div data-slot="message-bubble-body" :class="messageBubbleBodyClassName">
-      <template v-if="hasAuthor">
+      <template v-if="hasAuthor()">
         <span v-if="grouped" class="sr-only"><slot name="author">{{ author }}</slot></span>
         <div v-else data-slot="message-bubble-author" :class="messageBubbleAuthorClassName"><slot name="author">{{ author }}</slot></div>
       </template>
@@ -194,8 +195,8 @@ const Reply: FunctionalComponent = (_, { slots: inner }) =>
           </span>
         </template>
       </div>
-      <div v-if="hasFooter" data-slot="message-bubble-footer" :class="messageBubbleFooterClassName">
-        <time v-if="hasTime" :datetime="dateTime"><slot name="time">{{ time }}</slot></time>
+      <div v-if="hasFooter()" data-slot="message-bubble-footer" :class="messageBubbleFooterClassName">
+        <time v-if="hasTime()" :datetime="dateTime"><slot name="time">{{ time }}</slot></time>
         <span v-if="edited" data-slot="message-bubble-edited">{{ words.edited }}</span>
         <span v-if="pinned" data-slot="message-bubble-pinned" :class="messageBubblePinnedClassName">
           <IconPin :size="12" aria-hidden="true" />

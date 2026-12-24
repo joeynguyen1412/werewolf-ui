@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { Comment, Fragment, Text, computed, ref, useAttrs, useId, type VNode } from "vue"
+import { Comment, Fragment, Text, computed, nextTick, ref, useAttrs, useId, type VNode } from "vue"
 import { CheckboxIndicator, CheckboxRoot } from "reka-ui"
 import { IconCheck, IconMinus } from "@tabler/icons-vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { useInitial } from "@/registry/werewolf/vue/lib/presence"
-import { elementOf, toggleControl, useAgentControl } from "@/registry/werewolf/vue/lib/agent-control"
+import { elementOf, toggleControl, useAgentControl, useFormReset } from "@/registry/werewolf/vue/lib/agent-control"
 import { LabelRow } from "@/registry/werewolf/vue/ui/label"
 import { checkboxClassName, checkboxIndicatorClassName, type CheckboxChecked, type CheckboxProps } from "."
 
@@ -41,20 +41,31 @@ const generatedId = useId()
 const descriptionId = useId()
 const hasLabelSlot = () => Boolean(slots.label && hasNodes(slots.label()))
 const hasDescriptionSlot = () => Boolean(slots.description && hasNodes(slots.description()))
-const labelled = computed(() => Boolean(label) || hasLabelSlot())
-const described = computed(() => labelled.value && (Boolean(description) || hasDescriptionSlot()))
-const id = computed(() => idProp ?? (labelled.value ? generatedId : undefined))
-const describedBy = computed(() => [ariaDescribedby, described.value ? descriptionId : undefined].filter(Boolean).join(" ") || undefined)
+// Functions, read on every render: a computed can't see a slot that comes or goes.
+const labelled = () => Boolean(label) || hasLabelSlot()
+const described = () => labelled() && (Boolean(description) || hasDescriptionSlot())
+const id = () => idProp ?? (labelled() ? generatedId : undefined)
+const describedBy = () => [ariaDescribedby, described() ? descriptionId : undefined].filter(Boolean).join(" ") || undefined
 const ariaInvalid = computed(() => (invalid ? true : (attrs["aria-invalid"] as boolean | "true" | "false" | undefined)))
 const initial = useInitial(() => Boolean(checked.value ?? defaultChecked))
 const box = ref()
+const initialChecked = checked.value ?? defaultChecked ?? false
+useFormReset(
+  () => elementOf(box.value),
+  async () => {
+    if ((checked.value ?? initialChecked) !== initialChecked) checked.value = initialChecked
+    await nextTick()
+    const field = elementOf(box.value)?.nextElementSibling
+    if (field instanceof HTMLInputElement && field.name === name) field.checked = Boolean(checked.value ?? initialChecked)
+  },
+)
 useAgentControl(() => toggleControl(() => elementOf(box.value), { kind: "checkbox" }))
 </script>
 
 <template>
   <LabelRow
-    v-if="labelled"
-    :id="id!"
+    v-if="labelled()"
+    :id="id()!"
     :label="label"
     :description="description"
     :description-id="descriptionId"
@@ -69,14 +80,14 @@ useAgentControl(() => toggleControl(() => elementOf(box.value), { kind: "checkbo
       ref="box"
       data-slot="checkbox"
       v-bind="$attrs"
-      :id="id"
+      :id="id()"
       v-model="checked"
       :default-value="defaultChecked"
       :disabled="disabled"
       :required="required"
       :name="name"
       :value="value"
-      :aria-describedby="describedBy"
+      :aria-describedby="describedBy()"
       :aria-invalid="ariaInvalid"
       :class="checkboxClassName"
     >
@@ -92,14 +103,14 @@ useAgentControl(() => toggleControl(() => elementOf(box.value), { kind: "checkbo
     v-else
     data-slot="checkbox"
     v-bind="$attrs"
-    :id="id"
+    :id="id()"
     v-model="checked"
     :default-value="defaultChecked"
     :disabled="disabled"
     :required="required"
     :name="name"
     :value="value"
-    :aria-describedby="describedBy"
+    :aria-describedby="describedBy()"
     :aria-invalid="ariaInvalid"
     :class="cn(checkboxClassName, className)"
   >

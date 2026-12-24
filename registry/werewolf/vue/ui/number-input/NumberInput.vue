@@ -63,6 +63,14 @@ onMounted(() => {
 })
 const locale = computed(() => localeProp || documentLocale.value)
 const uncontrolledValue = ref<number | null>(defaultValue)
+// Once the app holds the value, the own copy lets go of it, so setting it back to undefined clears the control.
+watch(
+  () => value,
+  (next) => {
+    if (next !== undefined) uncontrolledValue.value = null
+  },
+  { flush: "sync" },
+)
 const currentValue = computed(() => (value !== undefined ? (value ?? null) : uncontrolledValue.value))
 const editing = ref(false)
 const draft = ref(defaultValue == null ? "" : formatEditingNumber(defaultValue, localeProp || "en", formatOptions))
@@ -86,11 +94,10 @@ const generatedId = useId()
 const leadingTextId = useId()
 const trailingTextId = useId()
 const inputId = computed(() => id ?? generatedId)
-const hasLeading = computed(() => Boolean(leadingText) || Boolean(slots["leading-text"]))
-const hasTrailing = computed(() => Boolean(trailingText) || Boolean(slots["trailing-text"]))
-const describedByAll = computed(
-  () => [ariaDescribedby, hasLeading.value ? leadingTextId : undefined, hasTrailing.value ? trailingTextId : undefined].filter(Boolean).join(" ") || undefined,
-)
+// Functions, read on every render: a computed can't see a slot that comes or goes.
+const hasLeading = () => Boolean(leadingText) || Boolean(slots["leading-text"])
+const hasTrailing = () => Boolean(trailingText) || Boolean(slots["trailing-text"])
+const describedByAll = () => [ariaDescribedby, hasLeading() ? leadingTextId : undefined, hasTrailing() ? trailingTextId : undefined].filter(Boolean).join(" ") || undefined
 const textClassName = (position: "leading" | "trailing") => cn(inputTextVariants({ position, size }), disabled && inputTextDisabledClassName)
 
 // The value as last set, ahead of the parent's update, so steps in a row build on each other.
@@ -420,17 +427,17 @@ useAgentControl(() =>
     :class="
       cn(
         numberInputVariants({ size }),
-        (hasLeading || hasTrailing) && 'gap-0 overflow-hidden',
+        (hasLeading() || hasTrailing()) && 'gap-0 overflow-hidden',
         showButtons && 'overflow-hidden',
         showScrubber && cn(numberInputScrubCursorClassName, 'touch-none select-none data-disabled:cursor-default'),
-        hasLeading && 'ps-0',
-        hasTrailing && 'pe-0',
+        hasLeading() && 'ps-0',
+        hasTrailing() && 'pe-0',
         className,
       )
     "
     @pointerdown.capture="onPointerdownCapture"
   >
-    <span v-if="hasLeading" :id="leadingTextId" data-slot="number-input-leading" data-position="leading" :class="textClassName('leading')"
+    <span v-if="hasLeading()" :id="leadingTextId" data-slot="number-input-leading" data-position="leading" :class="textClassName('leading')"
       ><slot name="leading-text">{{ leadingText }}</slot></span
     >
     <span v-if="showScrubber" data-slot="number-input-scrubber" aria-hidden="true" :class="numberInputScrubberClassName">
@@ -454,7 +461,7 @@ useAgentControl(() =>
       :disabled="disabled"
       :readonly="readOnly || scrubbing"
       :required="required"
-      :aria-describedby="describedByAll"
+      :aria-describedby="describedByAll()"
       :class="cn(numberInputInputClassName, showScrubber && cn(numberInputScrubCursorClassName, 'touch-none select-none disabled:cursor-default'))"
       @focus="onFocus"
       @input="onInput"
@@ -464,7 +471,7 @@ useAgentControl(() =>
     <span
       v-if="showButtons"
       data-slot="number-input-buttons"
-      :class="cn(numberInputStepButtonsClassName, !(hasLeading || hasTrailing) && '-ms-xs', !hasTrailing && (size === 'xl' ? '-me-sm' : '-me-xs'))"
+      :class="cn(numberInputStepButtonsClassName, !(hasLeading() || hasTrailing()) && '-ms-xs', !hasTrailing() && (size === 'xl' ? '-me-sm' : '-me-xs'))"
     >
       <Button
         v-for="direction in [-1, 1] as const"
@@ -489,7 +496,7 @@ useAgentControl(() =>
         <IconChevronUp v-else :size="12" aria-hidden="true" class="size-icon-sm shrink-0" />
       </Button>
     </span>
-    <span v-if="hasTrailing" :id="trailingTextId" data-slot="number-input-trailing" data-position="trailing" :class="textClassName('trailing')"
+    <span v-if="hasTrailing()" :id="trailingTextId" data-slot="number-input-trailing" data-position="trailing" :class="textClassName('trailing')"
       ><slot name="trailing-text">{{ trailingText }}</slot></span
     >
     <input v-if="name" type="hidden" :name="name" :value="currentValue ?? ''" :disabled="disabled" />

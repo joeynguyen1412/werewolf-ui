@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { Comment, Fragment, Text, computed, ref, useId, type VNode } from "vue"
+import { Comment, Fragment, Text, nextTick, ref, useId, type VNode } from "vue"
 import { SwitchRoot, SwitchThumb } from "reka-ui"
 
 import { cn } from "@/registry/werewolf/lib/utils"
-import { elementOf, toggleControl, useAgentControl } from "@/registry/werewolf/vue/lib/agent-control"
+import { elementOf, toggleControl, useAgentControl, useFormReset } from "@/registry/werewolf/vue/lib/agent-control"
 import { LabelRow } from "@/registry/werewolf/vue/ui/label"
 import { switchThumbVariants, switchVariants, type SwitchProps } from "."
 
@@ -38,18 +38,29 @@ const generatedId = useId()
 const descriptionId = useId()
 const hasLabelSlot = () => Boolean(slots.label && hasNodes(slots.label()))
 const hasDescriptionSlot = () => Boolean(slots.description && hasNodes(slots.description()))
-const labelled = computed(() => Boolean(label) || hasLabelSlot())
-const described = computed(() => labelled.value && (Boolean(description) || hasDescriptionSlot()))
-const id = computed(() => idProp ?? (labelled.value ? generatedId : undefined))
-const describedBy = computed(() => [ariaDescribedby, described.value ? descriptionId : undefined].filter(Boolean).join(" ") || undefined)
+// Functions, read on every render: a computed can't see a slot that comes or goes.
+const labelled = () => Boolean(label) || hasLabelSlot()
+const described = () => labelled() && (Boolean(description) || hasDescriptionSlot())
+const id = () => idProp ?? (labelled() ? generatedId : undefined)
+const describedBy = () => [ariaDescribedby, described() ? descriptionId : undefined].filter(Boolean).join(" ") || undefined
 const track = ref()
+const initialChecked = checked.value ?? defaultChecked ?? false
+useFormReset(
+  () => elementOf(track.value),
+  async () => {
+    if ((checked.value ?? initialChecked) !== initialChecked) checked.value = initialChecked
+    await nextTick()
+    const field = elementOf(track.value)?.nextElementSibling
+    if (field instanceof HTMLInputElement && field.name === name) field.checked = Boolean(checked.value ?? initialChecked)
+  },
+)
 useAgentControl(() => toggleControl(() => elementOf(track.value), { kind: "switch" }))
 </script>
 
 <template>
   <LabelRow
-    v-if="labelled"
-    :id="id!"
+    v-if="labelled()"
+    :id="id()!"
     :label="label"
     :description="description"
     :description-id="descriptionId"
@@ -65,7 +76,7 @@ useAgentControl(() => toggleControl(() => elementOf(track.value), { kind: "switc
       ref="track"
       data-slot="switch"
       v-bind="$attrs"
-      :id="id"
+      :id="id()"
       v-model="checked"
       :data-size="size"
       :default-value="defaultChecked"
@@ -73,7 +84,7 @@ useAgentControl(() => toggleControl(() => elementOf(track.value), { kind: "switc
       :required="required"
       :name="name"
       :value="value"
-      :aria-describedby="describedBy"
+      :aria-describedby="describedBy()"
       :class="switchVariants({ size })"
     >
       <SwitchThumb data-slot="switch-thumb" :class="switchThumbVariants({ size })" />
@@ -84,7 +95,7 @@ useAgentControl(() => toggleControl(() => elementOf(track.value), { kind: "switc
     v-else
     data-slot="switch"
     v-bind="$attrs"
-    :id="id"
+    :id="id()"
     v-model="checked"
     :data-size="size"
     :default-value="defaultChecked"
@@ -92,7 +103,7 @@ useAgentControl(() => toggleControl(() => elementOf(track.value), { kind: "switc
     :required="required"
     :name="name"
     :value="value"
-    :aria-describedby="describedBy"
+    :aria-describedby="describedBy()"
     :class="cn(switchVariants({ size }), className)"
   >
     <SwitchThumb data-slot="switch-thumb" :class="switchThumbVariants({ size })" />

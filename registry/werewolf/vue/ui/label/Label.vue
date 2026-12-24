@@ -29,7 +29,8 @@ const {
 // leading-icon: a decorative Tabler icon before the text, :size="16". Hidden from screen readers.
 const slots = defineSlots<{ default?(): unknown; "leading-icon"?(): unknown; tooltip?(): unknown }>()
 const attrs = useAttrs()
-const hasTooltip = computed(() => Boolean(tooltip) || Boolean(slots.tooltip))
+// A function, read on every render: a computed can't see a slot that comes or goes.
+const hasTooltip = () => Boolean(tooltip) || Boolean(slots.tooltip)
 // A data-slot passed in (FieldLabel's) goes on the outer element, so a Field lays out the label and its button as one part.
 const labelAttrs = computed(() => {
   const { "data-slot": _slot, ...rest } = attrs
@@ -45,7 +46,7 @@ function toggle(event: MouseEvent) {
 </script>
 
 <template>
-  <label v-if="!hasTooltip" data-slot="label" :data-disabled="disabled ? '' : undefined" :for="htmlFor" v-bind="attrs" :class="cn(labelClassName, className)">
+  <label v-if="!hasTooltip()" data-slot="label" :data-disabled="disabled ? '' : undefined" :for="htmlFor" v-bind="attrs" :class="cn(labelClassName, className)">
     <span v-if="slots['leading-icon']" data-slot="label-icon" aria-hidden="true" :class="labelIconClassName"><slot name="leading-icon" /></span>
     <slot />
     <!-- Hidden from screen readers: the control's required attribute says it once, in their words. -->

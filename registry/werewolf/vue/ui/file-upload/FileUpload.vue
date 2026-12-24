@@ -56,6 +56,14 @@ const slots = defineSlots<{ hint?(): unknown; error?(): unknown }>()
 
 const words = computed(() => ({ ...defaultFileUploadLabels, ...labels }))
 const inner = ref<FileUploadItem[]>(defaultValue ?? [])
+// Once the app holds the value, the own copy lets go of it, so setting it back to undefined clears the control.
+watch(
+  () => value,
+  (next) => {
+    if (next !== undefined) inner.value = []
+  },
+  { flush: "sync" },
+)
 const items = computed(() => value ?? inner.value)
 const [rows, forgetRows] = useLeaving(
   () => items.value,
