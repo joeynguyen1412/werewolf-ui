@@ -2,7 +2,9 @@ import fs from "node:fs"
 import path from "node:path"
 import { describe, expect, test } from "vitest"
 
-import { activeIndex, exampleId, sectionsFor, variantId } from "@/lib/doc-sections"
+import { activeIndex } from "@/lib/active-heading"
+import { sectionsFor } from "@/lib/doc-sections"
+import { exampleId, variantId } from "@/lib/heading-ids"
 import type { ComponentSpec } from "@/lib/spec"
 import { repoRoot } from "./helpers/tokens"
 

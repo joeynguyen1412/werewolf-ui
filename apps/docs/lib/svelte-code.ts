@@ -36,11 +36,6 @@ const RENAMED: Record<string, string> = {
 /** React DOM events, which Svelte writes in lower case. A component's own callbacks (onSubmit, onRemove) keep their names. */
 const DOM_EVENTS = new Set(["onClick", "onDoubleClick", "onKeyDown", "onKeyUp", "onFocus", "onBlur", "onMouseEnter", "onMouseLeave", "onPointerDown", "onPointerUp", "onInput"])
 
-/** True when the component has a Svelte folder, so its page offers Svelte code. */
-export function hasSvelte(spec: ComponentSpec): boolean {
-  return spec.name in svelteParts
-}
-
 /**
  * readOnly is a prop of many Svelte components (Rating, Counter, NumberInput) and the HTML attribute of a native field,
  * which Input and Textarea take under its HTML name.

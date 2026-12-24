@@ -3,7 +3,7 @@
 import * as React from "react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
-import { activeIndex } from "@/lib/doc-sections"
+import { activeIndex } from "@/lib/active-heading"
 
 const RAIL_INDENT = 12
 const RAIL_GUTTER = 8
