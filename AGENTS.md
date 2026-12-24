@@ -47,6 +47,7 @@ Shipped, pending and planned state lives in [docs/STATUS.md](docs/STATUS.md). If
 | `skills/werewolf-design/` | Design skill shipped to users (DESIGN.md 15): `SKILL.md` routes the task, `references/` holds the rules. `evals/` stays in this repository |
 | `packages/cli/src/render-check.mjs`, `apps/docs/scripts/render-check.mjs`, `docs/proposals/render-check.md` | Render check: desktop and phone screenshots in both themes, with findings static lint can't see. Behind `npx werewolf-ui check <url...>`, the MCP `check_page` tool and `npm run check:render -w @werewolf-ui/docs`. Browser not bundled (`playwright-core` or `CHROME_PATH`) |
 | `.github/workflows/render-check.yml`, `apps/docs/scripts/nightly-render-*` | The same check every night on every page of the docs site. Result and pictures: the `render-check` branch, one commit replaced each night. Rules and how to leave out an intended finding: `docs/proposals/render-check.md` |
+| `.claude/skills/verify/` | How to see a change working in the real product, by what changed: a browser playground for the React, Vue and Svelte components, the docs site, the CLI and MCP server in a fresh app, native. Claude Code runs it as `/verify`; other agents read `SKILL.md` |
 | `components/spec.schema.json` | JSON Schema for component specs |
 | `components/screen-recipe.schema.json` | JSON Schema for screen recipes: shell, layout, intents, regions, fill points, states, data (Pro screens use it from `werewolf-pro`) |
 | `components/registry-index.schema.json` | JSON Schema for a remote registry index (screens, effects, motion pieces). MCP reads it through `packages/mcp/src/remote-index.mjs`; the docs site serves `/.well-known/werewolf-registry.json` |
@@ -75,6 +76,7 @@ npm test -w @werewolf-ui/docs            # registry, spec, class and Button test
 npm run build:tokens                     # build from tokens/seed.json (accent #111111)
 node packages/tokens/src/build.mjs --seed tokens/fixtures/seed.violet.json --out dist/tokens   # build from another seed
 
+npm run verify                           # CLI build, all tests, docs typecheck; opens nothing, see .claude/skills/verify/ for that
 npm run dev                              # docs at http://localhost:3100 (builds tokens, registry and theme variants first)
 ```
 
