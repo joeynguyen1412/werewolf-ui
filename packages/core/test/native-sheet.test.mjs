@@ -144,5 +144,5 @@ test('both outputs follow the generated output rules', () => {
 
 test('the iOS body scrolls inside a bleed, so shadows and focus rings are not cut at its edges', () => {
   const { swift } = emitted();
-  assert.match(swift, /\.werewolfMeasureHeight \{ bodyHeight = \$0 \}\n\s+\.padding\(\.horizontal, contentPadding \?\? 0\)\n\s+\.padding\(\.vertical, t\.spacingSm\)\n\s+\}\n\s+\.padding\(\.horizontal, -\(contentPadding \?\? 0\)\)\n\s+\.padding\(\.vertical, -t\.spacingSm\)/);
+  assert.match(swift, /\.werewolfMeasureHeight \{ bodyHeight = \$0 \}\n\s+\.padding\(\.horizontal, contentPadding \?\? 0\)\n\s+\.padding\(\.vertical, t\.spacingSm\)\n\s+\}\n\s+\.modifier\(WerewolfSheetDecoration\(viewport: true\)\)\n\s+\.padding\(\.horizontal, -\(contentPadding \?\? 0\)\)\n\s+\.padding\(\.vertical, -t\.spacingSm\)/);
 });

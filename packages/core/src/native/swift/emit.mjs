@@ -5352,6 +5352,7 @@ function emitNode(writer, model, node, isRoot, unwrapped = new Set(), stretched 
             '.padding(.vertical, t.spacingSm)',
           ]);
         });
+        writer.line('.modifier(WerewolfSheetDecoration(viewport: true))');
         writer.line('.padding(.horizontal, -(contentPadding ?? 0))');
         writer.line('.padding(.vertical, -t.spacingSm)');
         return;

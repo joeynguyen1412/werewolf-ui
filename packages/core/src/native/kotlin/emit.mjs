@@ -4564,6 +4564,7 @@ function functionBody(model, use, warnings) {
   }
   if (model.present?.layer === 'sheet') {
     use('dev.werewolfui.runtime.LocalWerewolfSheetController');
+    use('dev.werewolfui.runtime.LocalWerewolfSheetStyle');
     lines.push('val sheetController = LocalWerewolfSheetController.current');
   }
   if (joinsButtonGroup(model)) {
@@ -6695,6 +6696,7 @@ function slotLines(node, model, use, parentPart = null, animated = new Map()) {
       `${indent(1)}modifier = Modifier`,
       `${indent(2)}.weight(1f, fill = false)`,
       `${indent(2)}.werewolfBleed(t.spacingSm)`,
+      `${indent(2)}.then(LocalWerewolfSheetStyle.current?.viewport(sheetBodyScroll) ?: Modifier)`,
       `${indent(2)}.verticalScroll(sheetBodyScroll),`,
       ') {',
       `${indent(1)}Box(modifier = Modifier.padding(t.spacingSm)) {`,
