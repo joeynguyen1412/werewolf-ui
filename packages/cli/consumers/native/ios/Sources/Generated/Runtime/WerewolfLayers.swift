@@ -642,6 +642,40 @@ public struct WerewolfSheetCloseButton: View {
     }
 }
 
+/// Optional decoration of the presented root and its scroll viewport. Scope to the presenter.
+public struct WerewolfSheetStyle {
+    public var surface: (AnyView) -> AnyView
+    public var viewport: (AnyView) -> AnyView
+
+    public init(surface: @escaping (AnyView) -> AnyView = { $0 }, viewport: @escaping (AnyView) -> AnyView = { $0 }) {
+        self.surface = surface
+        self.viewport = viewport
+    }
+}
+
+private struct WerewolfSheetStyleKey: EnvironmentKey {
+    static let defaultValue: WerewolfSheetStyle? = nil
+}
+
+public extension EnvironmentValues {
+    var werewolfSheetStyle: WerewolfSheetStyle? {
+        get { self[WerewolfSheetStyleKey.self] }
+        set { self[WerewolfSheetStyleKey.self] = newValue }
+    }
+}
+
+struct WerewolfSheetDecoration: ViewModifier {
+    @Environment(\.werewolfSheetStyle) private var style
+    let viewport: Bool
+
+    @ViewBuilder func body(content: Content) -> some View {
+        if let style {
+            if viewport { style.viewport(AnyView(content)) }
+            else { style.surface(AnyView(content)) }
+        } else { content }
+    }
+}
+
 private struct WerewolfSystemSheet<Surface: View>: ViewModifier {
     @Environment(\.werewolfTheme) private var theme
     @State private var measuredHeight: CGFloat = 0
@@ -679,6 +713,7 @@ private struct WerewolfSystemSheet<Surface: View>: ViewModifier {
                         cornerRadius: theme.radiusShell
                     )
                 )
+                .modifier(WerewolfSheetDecoration(viewport: false))
             }
     }
 }

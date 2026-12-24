@@ -105,6 +105,7 @@ private struct WerewolfSheetRendering<ContentContent: View>: View {
                     .padding(.horizontal, contentPadding ?? 0)
                     .padding(.vertical, t.spacingSm)
             }
+            .modifier(WerewolfSheetDecoration(viewport: true))
             .padding(.horizontal, -(contentPadding ?? 0))
             .padding(.vertical, -t.spacingSm)
             if let footer {

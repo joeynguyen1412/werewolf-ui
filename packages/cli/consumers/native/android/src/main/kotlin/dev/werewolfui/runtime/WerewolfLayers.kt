@@ -12,6 +12,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -219,6 +220,14 @@ val LocalWerewolfInLayer = compositionLocalOf { false }
 
 val LocalWerewolfBottomInsetReporter = compositionLocalOf<(Dp) -> Unit> { { } }
 
+/** A custom surface owns its placement. Returning null preserves the default slide. */
+interface WerewolfSheetStyle {
+    @Composable fun surface(progress: Float, dragOffsetPx: Float): Modifier? = null
+    @Composable fun viewport(scroll: ScrollState): Modifier = Modifier
+}
+
+val LocalWerewolfSheetStyle = compositionLocalOf<WerewolfSheetStyle?> { null }
+
 internal class WerewolfLayerSpec(
     val layer: WerewolfLayer,
     val title: String,
@@ -230,6 +239,7 @@ internal class WerewolfLayerSpec(
     val side: WerewolfOverlaySide,
     val align: WerewolfOverlayAlign,
     val anchorBounds: Rect?,
+    val sheetStyle: WerewolfSheetStyle?,
     val onDismissRequest: () -> Unit,
     val content: @Composable () -> Unit,
 )
@@ -395,7 +405,7 @@ fun WerewolfPresent(
     val center = LocalWerewolfLayerCenter.current
         ?: error("WerewolfPresent needs WerewolfTheme or WerewolfLayerHost above it.")
     val spec = rememberUpdatedState(
-        WerewolfLayerSpec(layer, title, detent, dismissOnScrim, swipeToDismiss, dismissLabel, modal, side, align, anchorBounds, onDismissRequest, content),
+        WerewolfLayerSpec(layer, title, detent, dismissOnScrim, swipeToDismiss, dismissLabel, modal, side, align, anchorBounds, LocalWerewolfSheetStyle.current, onDismissRequest, content),
     )
     DisposableEffect(open) {
         val entry = if (open) center.open(spec) else null
@@ -928,7 +938,8 @@ private fun WerewolfSheetSurface(
         val currentMaxDp = with(density) { ((if (full) expandedCapPx else restingCapPx + expandOffset.value).coerceAtLeast(0f) + bottomInsetPx).toDp() }
         val gestureEnabled = spec.swipeToDismiss || canExpand
 
-        CompositionLocalProvider(LocalWerewolfSheetController provides controller) {
+        val placement = if (reduced) null else spec.sheetStyle?.surface(progress, dragged.value)
+        CompositionLocalProvider(LocalWerewolfSheetController provides controller, LocalWerewolfSheetStyle provides spec.sheetStyle) {
             Column(
                 Modifier
                     .widthIn(max = theme.sizePanelXl)
@@ -938,11 +949,10 @@ private fun WerewolfSheetSurface(
                         height = it.height
                         onHeight(it.height)
                     }
-                    .graphicsLayer {
-                        // Slide without fading on Android; keep the fade under reduce motion.
+                    .then(placement ?: Modifier.graphicsLayer {
                         alpha = if (reduced) progress else 1f
                         translationY = dragged.value + (1f - progress) * hiddenOffset * height
-                    }
+                    })
                     .nestedScroll(sheetNestedScroll)
                     .pointerInput(gestureEnabled) {
                         detectTapGestures { }

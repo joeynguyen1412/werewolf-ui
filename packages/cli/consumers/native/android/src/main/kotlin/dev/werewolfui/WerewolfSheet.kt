@@ -28,6 +28,7 @@ import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfContentColor
 import dev.werewolfui.runtime.LocalWerewolfFonts
 import dev.werewolfui.runtime.LocalWerewolfSheetController
+import dev.werewolfui.runtime.LocalWerewolfSheetStyle
 import dev.werewolfui.runtime.LocalWerewolfStrings
 import dev.werewolfui.runtime.LocalWerewolfTextStyle
 import dev.werewolfui.runtime.WerewolfDetent
@@ -198,6 +199,7 @@ fun WerewolfSheet(
                     modifier = Modifier
                         .weight(1f, fill = false)
                         .werewolfBleed(t.spacingSm)
+                        .then(LocalWerewolfSheetStyle.current?.viewport(sheetBodyScroll) ?: Modifier)
                         .verticalScroll(sheetBodyScroll),
                 ) {
                     Box(modifier = Modifier.padding(t.spacingSm)) {
