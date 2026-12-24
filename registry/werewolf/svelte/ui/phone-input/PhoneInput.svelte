@@ -61,7 +61,8 @@
   let ownValue = $state(defaultValue)
   const currentValue = $derived(value !== undefined ? String(value) : ownValue)
   function setValue(next: string) {
-    ownValue = next
+    // From here on the prop holds it, so an app that sets the prop back to undefined clears it.
+    ownValue = ""
     value = next
     onValueChange?.(next)
     // A parent that keeps the old value gets it back in the field.

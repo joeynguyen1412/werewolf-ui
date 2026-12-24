@@ -57,7 +57,7 @@ export type TreeEntry = {
   children: TreeEntry[]
 }
 /** Where a TreeItem lists itself: the Tree, or the TreeItem it is nested in. */
-export type TreeLevelContext = { register: (entry: () => TreeEntry) => () => void }
+export type TreeLevelContext = { register: (entry: () => TreeEntry, marker: () => Element | undefined) => () => void; moved: () => number }
 export const treeLevelKey = Symbol("TreeLevel")
 
 // Token bindings mirror components/tree.spec.json. Rows are flat siblings indented by spacing-lg per level, so the focus

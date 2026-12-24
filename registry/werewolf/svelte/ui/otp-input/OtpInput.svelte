@@ -62,7 +62,8 @@
     const target = event.currentTarget
     const next = filterValue(target.value, pattern, length)
     if (next !== code) {
-      own = next
+      // From here on the prop holds it, so an app that sets the prop back to undefined clears it.
+      own = ""
       value = next
       onValueChange?.(next)
     }

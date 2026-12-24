@@ -3664,8 +3664,8 @@
       "registryDependencies": [
         "@werewolf/utils",
         "@werewolf/tokens",
-        "@werewolf/presence",
-        "@werewolf/combobox"
+        "@werewolf/combobox",
+        "@werewolf/presence"
       ],
       "files": [
         {

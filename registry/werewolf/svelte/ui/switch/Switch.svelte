@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { tick } from "svelte"
+
   import { cn } from "@/registry/werewolf/lib/utils"
   import { toggleControl, useAgentControl } from "@/registry/werewolf/svelte/lib/agent-control"
   import { LabelRow } from "@/registry/werewolf/svelte/ui/label"
@@ -37,15 +39,23 @@
   const describedBy = $derived([ariaDescribedBy, described ? descriptionId : undefined].filter(Boolean).join(" ") || undefined)
   const dataState = $derived(on ? "checked" : "unchecked")
   let button = $state<HTMLButtonElement | null>(null)
+  let input = $state<HTMLInputElement | null>(null)
   useAgentControl(() => toggleControl(() => button, { kind: "switch" }))
 
   function toggle(event: MouseEvent & { currentTarget: HTMLButtonElement }) {
     onclick?.(event)
     if (event.defaultPrevented) return
     set(!on)
+    announce()
+  }
+  // A form that listens for input or change hears a pick, as it would from a native control.
+  async function announce() {
+    await tick()
+    for (const type of ["input", "change"]) input?.dispatchEvent(new Event(type, { bubbles: true }))
   }
   function set(next: boolean) {
-    own = next
+    // From here on the prop holds it, so an app that sets the prop back to undefined clears it.
+    own = false
     checked = next
     onCheckedChange?.(next)
   }
@@ -84,6 +94,7 @@
   </button>
   <!-- Takes part in a form like a native checkbox: the button is what people press. -->
   <input
+    bind:this={input}
     type="checkbox"
     aria-hidden="true"
     tabindex="-1"

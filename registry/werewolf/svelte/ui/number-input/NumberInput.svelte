@@ -110,7 +110,8 @@
   })
   function setValue(next: number | null) {
     latest = next
-    own = next
+    // From here on the prop holds it, so an app that sets the prop back to undefined clears it.
+    own = null
     value = next
     onValueChange?.(next)
   }

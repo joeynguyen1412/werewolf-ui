@@ -13,5 +13,8 @@
   // svelte-ignore state_referenced_locally
   const drawn = textValue === undefined && children ? snippetText(children) : ""
   const text = $derived(textValue ?? drawn)
-  onDestroy(combobox.register(() => ({ value, label: children, text, disabled, group: group?.heading })))
+  let marker = $state<HTMLElement>()
+  onDestroy(combobox.register(() => ({ value, label: children, text, disabled, group: group?.heading }), () => marker))
 </script>
+
+<span hidden bind:this={marker}></span>

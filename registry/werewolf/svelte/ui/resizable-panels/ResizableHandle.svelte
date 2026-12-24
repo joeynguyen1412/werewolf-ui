@@ -20,9 +20,14 @@
   const injected = getContext<ResizableGroupContext | undefined>(resizableGroupKey)
   if (!injected) throw new Error("ResizablePanel and ResizableHandle must be used inside ResizablePanelGroup")
   const group = injected
-  const index = group.handleIndex()
+  let element = $state<HTMLDivElement>()
+  const written = group.handleIndex()
+  const index = $derived(element ? group.handleIndex(element) : written)
   onMount(() => {
-    if (!group.panels[index] || !group.panels[index + 1]) throw new Error("ResizableHandle must sit between two ResizablePanels")
+    const page = element!.getRootNode() as Document | ShadowRoot
+    const sides = group.panels.map(({ id }) => page.getElementById(id)?.compareDocumentPosition(element!) ?? 0)
+    const between = [Node.DOCUMENT_POSITION_FOLLOWING, Node.DOCUMENT_POSITION_PRECEDING].every((side) => sides.some((found) => found & side))
+    if (!between) throw new Error("ResizableHandle must sit between two ResizablePanels")
   })
 
   const horizontal = $derived(group.orientation === "horizontal")
@@ -107,6 +112,7 @@
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
 <div
+  bind:this={element}
   data-slot="resizable-handle"
   {...rest}
   role="separator"

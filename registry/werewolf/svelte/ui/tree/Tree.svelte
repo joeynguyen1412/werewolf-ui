@@ -6,6 +6,7 @@
 
   import { cn } from "@/registry/werewolf/lib/utils"
   import { labelledName, useAgentControl, type AgentControl } from "@/registry/werewolf/svelte/lib/agent-control"
+  import { orderedParts } from "@/registry/werewolf/svelte/ui/combobox"
   import TreeBranch from "./TreeBranch.svelte"
   import {
     checkState,
@@ -48,14 +49,9 @@
     ...rest
   }: TreeProps = $props()
 
-  // The items, in the order their parts were drawn.
-  let entries = $state.raw<(() => TreeEntry)[]>([])
-  setContext<TreeLevelContext>(treeLevelKey, {
-    register(entry) {
-      entries = [...entries, entry]
-      return () => (entries = entries.filter((item) => item !== entry))
-    },
-  })
+  // The items, in the order their parts stand.
+  const parts = orderedParts<TreeEntry>()
+  setContext<TreeLevelContext>(treeLevelKey, { register: parts.register, moved: parts.moved })
 
   const baseId = $props.id()
   const mode = $derived<SelectionMode>(checkboxes ? "multiple" : selectionMode)
@@ -66,7 +62,8 @@
   function setSelected(next: string[]) {
     const same = next.length === selected.length && next.every((item, index) => item === selected[index])
     if (same) return
-    ownSelected = next
+    // From here on the prop holds it, so an app that sets the prop back to undefined clears it.
+    ownSelected = []
     value = next
     onValueChange?.(next)
   }
@@ -74,7 +71,8 @@
   let ownExpanded = $state.raw<readonly string[]>(defaultExpanded)
   const expandedList = $derived(expanded ?? ownExpanded)
   function setExpanded(next: string[]) {
-    ownExpanded = next
+    // From here on the prop holds it, so an app that sets the prop back to undefined clears it.
+    ownExpanded = []
     expanded = next
     onExpandedChange?.(next)
   }
@@ -84,7 +82,7 @@
   let anchor: string | null = null
   let typeahead = { buffer: "", at: 0 }
 
-  const tree = $derived(collectTree(entries.map((entry) => entry())))
+  const tree = $derived(collectTree(parts.list))
   const nodes = $derived(tree.nodes)
   const roots = $derived(tree.roots)
   const open = $derived(new Set(expandedList))
@@ -346,7 +344,7 @@
   {/each}
 {/snippet}
 
-{@render children?.()}
 <div data-slot="tree" {...rest} bind:this={root} role="tree" aria-multiselectable={mode === "multiple" || undefined} data-size={size} class={cn(treeClassName, className)}>
+  <span hidden {@attach parts.host}>{@render children?.()}</span>
   {@render level(roots)}
 </div>

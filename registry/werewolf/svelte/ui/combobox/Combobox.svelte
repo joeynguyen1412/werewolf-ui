@@ -8,6 +8,7 @@
   import { comboboxControl, useAgentControl } from "@/registry/werewolf/svelte/lib/agent-control"
   import { inputGroupVariants, inputInGroupClassName } from "@/registry/werewolf/svelte/ui/input"
   import { selectIndicatorClassName, selectLabelClassName } from "@/registry/werewolf/svelte/ui/select"
+  import { orderedParts } from "./measure.svelte"
   import {
     COMBOBOX_COLLISION_PADDING,
     COMBOBOX_SIDE_OFFSET,
@@ -40,15 +41,10 @@
     ...rest
   }: ComboboxProps = $props()
 
-  // The options, in the order their parts were drawn.
-  let entries = $state.raw<(() => ComboboxOption)[]>([])
-  setContext<ComboboxContext>(comboboxKey, {
-    register(option) {
-      entries = [...entries, option]
-      return () => (entries = entries.filter((entry) => entry !== option))
-    },
-  })
-  const options = $derived(entries.map((entry) => entry()))
+  // The options, in the order their parts stand.
+  const parts = orderedParts<ComboboxOption>()
+  setContext<ComboboxContext>(comboboxKey, { register: parts.register })
+  const options = $derived(parts.list)
 
   // svelte-ignore state_referenced_locally
   let ownValue = $state(defaultValue)
@@ -117,7 +113,8 @@
 
   function pick(option: ComboboxOption) {
     query = null
-    ownValue = option.value
+    // From here on the prop holds it, so an app that sets the prop back to undefined clears it.
+    ownValue = ""
     value = option.value
     onValueChange?.(option.value)
     setOpen(false)
@@ -209,8 +206,6 @@
   }
 </script>
 
-{@render children?.()}
-
 {#snippet item(option: ComboboxOption)}
   <!-- Keeps focus in the field, so typing goes on. The keys that move between options go to the field. -->
   <!-- svelte-ignore a11y_click_events_have_key_events -->
@@ -235,6 +230,7 @@
 <PopoverPrimitive.Root open={isOpen} onOpenChange={setOpen}>
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div bind:this={box} data-slot="combobox" data-size={size} class={cn(inputGroupVariants({ size }), className)} onmousedown={onBoxMousedown}>
+    <span hidden {@attach parts.host}>{@render children?.()}</span>
     <!-- defaultValue follows the value, so a form reset leaves the text in step with what is submitted. -->
     <input
       bind:this={input}

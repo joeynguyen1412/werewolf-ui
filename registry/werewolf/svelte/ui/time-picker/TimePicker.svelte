@@ -42,7 +42,8 @@
   const minutes = $derived(minuteSteps(Number(minuteStep)))
 
   function commit(next: string) {
-    own = next
+    // From here on the prop holds it, so an app that sets the prop back to undefined clears it.
+    own = undefined
     value = next
     onValueChange?.(next)
   }

@@ -33,7 +33,7 @@
     typingAvatar,
     typingVariant = "default",
     stickToBottom = true,
-    selectionMode = $bindable(false),
+    selectionMode = $bindable(),
     onSelectionModeChange,
     selected = $bindable(),
     defaultSelected,
@@ -74,7 +74,7 @@
 
   setContext<MessageSelection>(messageSelectionKey, {
     get selectionMode() {
-      return selectionMode
+      return selectionMode ?? false
     },
     isSelected: (value) => pickedSet.has(value),
     toggle: (value, range) => {
@@ -93,7 +93,8 @@
       else next.delete(value)
       anchor = value
       const ordered = values.filter((item) => next.has(item))
-      own = ordered
+      // From here on the prop holds it, so an app that sets the prop back to undefined clears it.
+      own = []
       selected = ordered
       onSelectedChange?.(ordered)
     },

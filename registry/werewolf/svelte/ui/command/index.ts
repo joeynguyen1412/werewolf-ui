@@ -101,8 +101,8 @@ export type Entry =
   | { kind: "separator" }
 
 /** Where the parts of a Command list themselves, in the order they are drawn: the Command, or a group inside it. */
-export type CommandContext = { register: (entry: () => Entry) => () => void }
-export type CommandGroupContext = { register: (option: () => Option) => () => void }
+export type CommandContext = { register: (entry: () => Entry, marker: () => Element | undefined) => () => void; moved: () => number }
+export type CommandGroupContext = { register: (option: () => Option, marker: () => Element | undefined) => () => void }
 export const commandKey = Symbol("Command")
 export const commandGroupKey = Symbol("CommandGroup")
 /** Set by CommandDialog: choosing an option closes the dialog, and the search field takes focus when it opens. */
