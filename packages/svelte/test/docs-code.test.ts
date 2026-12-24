@@ -70,8 +70,9 @@ async function sveltePage(code: string): Promise<string> {
 
 const withSvelte = Object.values(SPECS).filter(hasSvelte).map((spec) => spec.name)
 // What the primitives write on their own, which the component tests compare one by one. Here only the props and
-// snippets the printed code passes matter.
-const IGNORE = /^(?:tabindex|dir|style|data-active|data-orientation|aria-orientation|aria-controls|data-disabled|aria-disabled|data-aria-hidden|aria-hidden|data-dismissable-layer|data-side|data-align|data-state|data-initial|aria-autocomplete|aria-haspopup|aria-labelledby|aria-describedby)$/
+// snippets the printed code passes matter. data-ready comes two frames after Slider draws, so a slow run reads it on one
+// side only.
+const IGNORE = /^(?:tabindex|dir|style|data-active|data-orientation|aria-orientation|aria-controls|data-disabled|aria-disabled|data-aria-hidden|aria-hidden|data-dismissable-layer|data-side|data-align|data-state|data-initial|data-ready|aria-autocomplete|aria-haspopup|aria-labelledby|aria-describedby)$/
 // The React image is added in the browser once it loads; the Svelte one is on the page from the start, hidden.
 const slotsOf = (html: string) => shape(html, { ignore: IGNORE }).filter((part) => part.slot !== "avatar-image")
 let printedCells = 0
