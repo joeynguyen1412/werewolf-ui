@@ -77,11 +77,13 @@ export const sidebarSectionClassName = "flex flex-col gap-xs"
 export const sidebarSectionListClassName = "flex flex-col gap-xs"
 
 export const sidebarSectionLabelClassName = "px-sm py-xs font-sans text-xs font-medium text-text-secondary"
-export const sidebarGroupTriggerClassName = "group relative w-full text-start before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2"
+export const sidebarGroupTriggerClassName = "group w-full text-start"
 export const SUBMENU_CLOSE_DELAY = 150
 
 export const sidebarItemClassName = [
   "relative flex min-h-(--size-element-md) items-center gap-sm rounded-element px-sm",
+  // A transparent layer centered on the item keeps a 36px row or rail icon a 44px target on touch, size unchanged.
+  "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
   "font-sans text-sm font-medium text-text-secondary",
   "[&_svg]:shrink-0 [&_svg]:text-icon-secondary",
   // transition-control, not transition-colors: it fades the hover and pressed overlays, never the focus ring.
