@@ -132,7 +132,7 @@ let cb = $state(false), sw = $state(false), rg = $state(""), ra = $state(0), inp
   <NumberInput name="n" defaultValue={3} aria-label="n" />
   <Counter name="c" defaultValue={2} aria-label="c" />
   <PhoneInput name="p" defaultValue="912345678" aria-label="p" />
-  <Combobox name="b" defaultValue="a" aria-label="b"><ComboboxItem value="a" textValue="Apple">Apple</ComboboxItem></Combobox>
+  <Combobox name="b" defaultValue="a" aria-label="b"><ComboboxItem value="a" textValue="Pear">Pear</ComboboxItem></Combobox>
   <Composer name="m" defaultValue="Hello" label="m" />
   <OtpInput name="o" defaultValue="1234" aria-label="o" />
   <button type="reset">Reset</button>
@@ -141,7 +141,7 @@ let cb = $state(false), sw = $state(false), rg = $state(""), ra = $state(0), inp
     )
     const fields = () => [...host.querySelectorAll<HTMLInputElement>('input:not([type="hidden"]), textarea')].map((field) => field.value)
     const before = [fields(), submitted(host)]
-    expect(before[0]).toEqual(expect.arrayContaining(["3", "2", "912345678", "Apple", "Hello", "1234"]))
+    expect(before[0]).toEqual(expect.arrayContaining(["3", "2", "912345678", "Pear", "Hello", "1234"]))
     reset(host)
     expect([fields(), submitted(host)]).toEqual(before)
     destroy()
