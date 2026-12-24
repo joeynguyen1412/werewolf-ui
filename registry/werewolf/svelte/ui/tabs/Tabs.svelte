@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { setContext } from "svelte"
+  import { setContext, untrack } from "svelte"
 
   import { cn } from "@/registry/werewolf/lib/utils"
-  import { tabsKey, tabsRootClassName, type TabsContext, type TabsProps } from "."
+  import { tabsKey, tabsRootClassName, type TabsContext, type TabsEntry, type TabsProps } from "."
 
   let {
     value = $bindable(),
@@ -20,6 +20,9 @@
   let own = $state(defaultValue)
   const current = $derived(value ?? own)
   const uid = $props.id()
+  let items = $state.raw<TabsEntry[]>([])
+  const enabled = $derived(items.filter((item) => !item.disabled))
+  const tabStop = $derived(enabled.find((item) => item.value === current) ?? enabled[0])
 
   setContext<TabsContext>(tabsKey, {
     get value() {
@@ -38,6 +41,12 @@
       value = next
       onValueChange?.(next)
     },
+    // Untracked, so the item's effect that registers it never reruns on the list it writes.
+    register(item) {
+      untrack(() => (items = [...items, item]))
+      return () => untrack(() => (items = items.filter((other) => other !== item)))
+    },
+    isTabStop: (item) => item === tabStop,
   })
 </script>
 

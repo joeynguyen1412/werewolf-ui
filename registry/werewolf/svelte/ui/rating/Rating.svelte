@@ -61,6 +61,8 @@
     if (!Number.isFinite(current) || current < 0 || current > max) throw new RangeError(`Rating value must be between 0 and ${max}`)
     return current
   })
+  // svelte-ignore state_referenced_locally
+  const initialValue = selected
   const values = $derived(Array.from({ length: max * (allowHalf ? 2 : 1) }, (_, index) => (index + 1) * stepSize))
   const starSize = $derived(size === "lg" ? 20 : 16)
   const formatItem = (next: number) => (itemLabel ? itemLabel(next, max) : defaultItemLabel(next, max, localeName))
@@ -88,6 +90,17 @@
     value = next
     onValueChange?.(next)
   }
+
+  // A form reset puts it back to what it started with, as a native control goes back to its default.
+  $effect(() => {
+    const page = root?.getRootNode()
+    const reset = (event: Event) => {
+      if (event.defaultPrevented || event.target !== root?.closest("form")) return
+      if (!readOnly) commit(initialValue)
+    }
+    page?.addEventListener("reset", reset)
+    return () => page?.removeEventListener("reset", reset)
+  })
 
   useAgentControl((): AgentControl => ({
     kind: "rating",
@@ -185,6 +198,7 @@
             {name}
             value={String(option.next)}
             checked={selected === option.next}
+            defaultChecked={initialValue === option.next}
             {required}
             {disabled}
           />

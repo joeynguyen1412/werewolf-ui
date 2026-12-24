@@ -64,6 +64,8 @@
   useAgentControl(() => fieldControl(() => ref, { kind: "input", sensitive: type === "password" }))
 
   const current = $derived(String(value ?? defaultValue ?? ""))
+  // svelte-ignore state_referenced_locally
+  const initialValue = current
   const hasValue = $derived(current.length > 0)
   // The toggle reveals a password; on any other type it has nothing to reveal.
   const showPasswordToggle = $derived(showPasswordToggleProp && type === "password")
@@ -89,6 +91,16 @@
     if (type === "file") return
     set(event.currentTarget.value)
   }
+  // A form reset puts it back to what it started with, as a native control goes back to its default.
+  $effect(() => {
+    const page = ref?.getRootNode()
+    const reset = (event: Event) => {
+      if (event.defaultPrevented || event.target !== ref?.form) return
+      if (type !== "file" && current !== initialValue) set(initialValue)
+    }
+    page?.addEventListener("reset", reset)
+    return () => page?.removeEventListener("reset", reset)
+  })
   // Empties the field the way typing would, then hands focus back to it.
   function clear() {
     set("")
@@ -108,7 +120,7 @@
     "data-slot": "input",
     "data-size": fieldSize,
     type: showPasswordToggle && passwordShown ? "text" : type,
-    ...(type === "file" ? {} : { value: current }),
+    ...(type === "file" ? {} : { value: current, defaultValue: initialValue }),
     disabled,
     readonly: readonly || undefined,
     "aria-invalid": invalid || ariaInvalid || undefined,

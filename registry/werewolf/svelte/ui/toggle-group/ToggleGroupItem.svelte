@@ -8,11 +8,19 @@
 
   let { value, variant, size, iconOnly = false, disabled: disabledProp = false, class: className, children, onclick, onfocus, ...rest }: ToggleGroupItemProps = $props()
   const group = getContext<ToggleGroupContext>(toggleGroupKey)
-  $effect(() => group.register(value))
   const itemVariant = $derived(variant ?? group.variant)
   const itemSize = $derived(size ?? group.size)
   const on = $derived(group.isOn(value))
   const disabled = $derived(group.disabled || disabledProp)
+  const entry = {
+    get value() {
+      return value
+    },
+    get disabled() {
+      return disabled
+    },
+  }
+  $effect(() => group.register(entry))
 
   function press(event: MouseEvent & { currentTarget: EventTarget & HTMLButtonElement }) {
     onclick?.(event)
@@ -35,7 +43,7 @@
   data-icon-only={iconOnly || undefined}
   data-value={value}
   data-orientation={group.roving ? group.orientation : undefined}
-  tabindex={group.roving ? (group.isTabStop(value) ? 0 : -1) : undefined}
+  tabindex={group.roving ? (group.isTabStop(entry) ? 0 : -1) : undefined}
   class={cn(toggleVariants({ variant: itemVariant, size: itemSize, iconOnly }), toggleGroupSlidingItemClassName, className)}
   onclick={press}
   onfocus={(event) => {

@@ -29,6 +29,8 @@
   // svelte-ignore state_referenced_locally
   let own = $state(defaultChecked)
   const on = $derived(checked ?? own)
+  // svelte-ignore state_referenced_locally
+  const initialChecked = on
   const labelled = $derived(Boolean(label))
   const described = $derived(labelled && Boolean(description))
   const id = $derived(idProp ?? (labelled ? uid : undefined))
@@ -40,10 +42,23 @@
   function toggle(event: MouseEvent & { currentTarget: HTMLButtonElement }) {
     onclick?.(event)
     if (event.defaultPrevented) return
-    own = !on
-    if (checked !== undefined) checked = !on
-    onCheckedChange?.(own)
+    set(!on)
   }
+  function set(next: boolean) {
+    own = next
+    checked = next
+    onCheckedChange?.(next)
+  }
+  // A form reset puts it back to what it started with, as a native control goes back to its default.
+  $effect(() => {
+    const page = button?.getRootNode()
+    const reset = (event: Event) => {
+      if (event.defaultPrevented || event.target !== button?.form) return
+      if (on !== initialChecked) set(initialChecked)
+    }
+    page?.addEventListener("reset", reset)
+    return () => page?.removeEventListener("reset", reset)
+  })
 </script>
 
 {#snippet track(extraClass?: SwitchProps["class"])}
@@ -76,6 +91,7 @@
     {name}
     {value}
     checked={on}
+    defaultChecked={initialChecked}
     {required}
     {disabled}
   />

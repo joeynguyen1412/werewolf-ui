@@ -19,8 +19,15 @@
   const described = $derived(labelled && Boolean(description))
   const id = $derived(idProp ?? (labelled ? uid : undefined))
   const describedBy = $derived([ariaDescribedBy, described ? descriptionId : undefined].filter(Boolean).join(" ") || undefined)
-  // The option that is picked holds the group's Tab stop, or the first one while nothing is picked.
-  const tabStop = $derived(checked || (group.value === undefined && !disabled))
+  const entry = {
+    get value() {
+      return value
+    },
+    get disabled() {
+      return disabled
+    },
+  }
+  $effect(() => group.register(entry))
 
   function press(event: MouseEvent & { currentTarget: EventTarget & HTMLButtonElement }) {
     onclick?.(event)
@@ -46,7 +53,7 @@
     {value}
     {id}
     aria-describedby={describedBy}
-    tabindex={tabStop ? 0 : -1}
+    tabindex={(checked && !disabled) || group.isTabStop(entry) ? 0 : -1}
     data-orientation={group.orientation}
     class={cn(radioGroupItemClassName, extraClass)}
     onclick={press}
@@ -65,6 +72,7 @@
     name={group.name}
     {value}
     {checked}
+    defaultChecked={group.initialValue === value}
     required={group.required}
     {disabled}
   />

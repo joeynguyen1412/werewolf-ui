@@ -9,6 +9,15 @@
   const tabs = getContext<TabsContext>(tabsKey)
   const list = getContext<TabsListContext | undefined>(tabsListKey)
   const selected = $derived(tabs.value === value)
+  const entry = {
+    get value() {
+      return value
+    },
+    get disabled() {
+      return disabled
+    },
+  }
+  $effect(() => tabs.register(entry))
 
   // A press selects on mouse down, like a native tab; Enter and Space select too, and with automatic activation focus
   // alone does.
@@ -40,7 +49,7 @@
   id={tabsTriggerId(tabs.baseId, value)}
   data-value={value}
   data-icon-only={iconOnly || undefined}
-  tabindex={selected ? 0 : -1}
+  tabindex={(selected && !disabled) || tabs.isTabStop(entry) ? 0 : -1}
   data-orientation={tabs.orientation}
   class={cn(tabsTriggerVariants({ variant: list?.variant ?? "underline", size: list?.size ?? "md", fullWidth: list?.fullWidth ?? false, iconOnly }), className)}
   onmousedown={mousedown}

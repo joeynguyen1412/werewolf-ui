@@ -314,6 +314,7 @@
         <IconChevronDown size={iconSize} />
       </span>
     </button>
+    <!-- defaultValue follows the value, so a form reset leaves the text in step with what is submitted. -->
     <input
       {...rest}
       bind:this={input}
@@ -323,6 +324,7 @@
       inputmode="tel"
       {autocomplete}
       value={currentValue}
+      defaultValue={currentValue}
       {placeholder}
       {disabled}
       readonly={readOnly}

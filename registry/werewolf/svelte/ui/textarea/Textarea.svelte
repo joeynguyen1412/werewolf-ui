@@ -39,14 +39,33 @@
   const uid = $props.id()
   const countId = `${uid}-count`
   const current = $derived(String(value ?? defaultValue ?? ""))
+  // svelte-ignore state_referenced_locally
+  const initialValue = current
   const length = $derived(current.length)
   const remaining = $derived(maxlength === undefined ? undefined : maxlength - length)
 
   function onInput(event: Event & { currentTarget: EventTarget & HTMLTextAreaElement }) {
     oninput?.(event)
-    value = event.currentTarget.value
-    onValueChange?.(value)
+    set(event.currentTarget.value)
   }
+  function set(next: string) {
+    value = next
+    onValueChange?.(next)
+  }
+  // Set on the element, because server rendering would write it as an attribute no textarea has.
+  $effect(() => {
+    if (ref) ref.defaultValue = initialValue
+  })
+  // A form reset puts it back to what it started with, as a native control goes back to its default.
+  $effect(() => {
+    const page = ref?.getRootNode()
+    const reset = (event: Event) => {
+      if (event.defaultPrevented || event.target !== ref?.form) return
+      if (current !== initialValue) set(initialValue)
+    }
+    page?.addEventListener("reset", reset)
+    return () => page?.removeEventListener("reset", reset)
+  })
 
   // Announced once typing pauses, and only near the limit, so a screen reader is not read a number on every key.
   let announcement = $state("")

@@ -99,10 +99,12 @@
       {/each}
     </div>
   {/each}
+  <!-- defaultValue follows the value, so a form reset leaves the text in step with what is submitted. -->
   <input
     {...rest}
     data-slot="otp-input-input"
     value={code}
+    defaultValue={code}
     {disabled}
     inputmode={pattern === "numeric" ? "numeric" : "text"}
     {autocomplete}

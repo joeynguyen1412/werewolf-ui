@@ -202,6 +202,7 @@
   </Reveal>
   <!-- The field says which message it answers. -->
   <!-- svelte-ignore a11y_autofocus -->
+  <!-- defaultValue follows the value, so a form reset leaves the text in step with what is submitted. -->
   <textarea
     bind:this={textarea}
     data-slot="composer-input"
@@ -210,6 +211,7 @@
     {name}
     rows={1}
     value={text}
+    defaultValue={text}
     {placeholder}
     {disabled}
     {autofocus}
