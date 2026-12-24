@@ -1,8 +1,8 @@
 ---
-title: "Benchmark 108 lần với 3 coding agent: Werewolf UI tác động thế nào đến cách agents viết UI"
-description: "Điểm AXIS đứng yên ở 96, nhưng khi có Werewolf UI cùng skill và MCP, agent không để lại mã màu viết cứng, class màu Tailwind hay giá trị tùy ý nào, và code ngắn hơn tới 43%."
+title: "AI dựng giao diện khác gì khi có Werewolf UI?"
+description: "Mình cho 3 AI agent dựng đi dựng lại 4 màn hình để xem Werewolf UI có giúp chúng dùng màu sắc và khoảng cách nhất quán hơn không."
 date: 2026-12-15
-updated: 2026-12-19
+updated: 2026-12-24
 author: Joey Nguyen
 tags: AXIS, benchmark, Agent Experience
 cover: /blog/axis-benchmark/cover.webp
@@ -15,57 +15,67 @@ Text from the Claude Doc "Bài blog AXIS viết lại có số liệu (preview)"
 numbers, same sections. The numbers come from docs/axis/2026-12-12-baseline-beta9.md.
 -->
 
-Điểm tổng thì không đổi. Cả ba cách mình thử đều được 96/100. Cái thay đổi là code. Với Tailwind thường, 36 lần chạy để lại 718 mã màu viết cứng, 2.502 class màu của Tailwind, 924 giá trị tùy ý và 5.690 lỗi lint. Khi có Werewolf UI cùng skill và MCP, cả bốn con số đều về 0, và code ngắn hơn tới 43%. Đổi lại, agent chạy lâu hơn và với Claude Code thì tốn gấp đôi tiền.
+Sau 108 lần chạy, mình nhận được ba con số giống hệt nhau. Chỉ dùng Tailwind, AXIS chấm 96/100. Cài thêm Werewolf UI, vẫn 96. Thêm cả skill và MCP, cũng 96.
 
-Đây là nghiên cứu của mình về việc đo thế nào, ra kết quả gì, và những gì lần đo này chưa trả lời được.
+Nếu chỉ nhìn điểm, chắc mình đã nghĩ cài Werewolf cũng chẳng khác gì. Nhưng đọc code thì lại là chuyện khác.
+
+Trong 36 lần chỉ dùng Tailwind, ba agent ghi thẳng mã màu vào code 718 lần, dùng 2.502 class màu của Tailwind và 924 giá trị tùy ý. Linter của Werewolf báo tổng cộng 5.690 lỗi.
+
+Khi mình cài Werewolf, thêm skill và MCP rồi yêu cầu agent tự sửa lỗi trước khi hoàn tất, cả bốn con số đều về 0. Với Antigravity, số dòng code còn giảm tới 43%. Đổi lại, cả ba agent đều mất nhiều thời gian hơn và chi phí chạy Claude Code tăng hơn gấp đôi.
 
 ## Vì sao mình đo
 
-Mình là product designer. Werewolf UI ra đời vì mình chán cảnh nhờ agent dựng thêm một màn hình là nó tự chọn một màu xám mới, một khoảng cách mới, một cỡ chữ mới.
+Mình là product designer. Có một dạo, cứ nhờ AI dựng thêm màn hình là mình lại phải đi chỉnh cho khớp với màn hình trước. Vẫn là màu xám mà sang trang này lại đậm hơn một chút. Hai cái thẻ cũng cách nhau xa hơn. Có khi đến cỡ chữ cũng khác.
 
-Phần so sánh trên trang chủ cho thấy chuyện đó trông ra sao. Đó là ví dụ minh họa; lần đo này là để xem nó có đúng khi đếm bằng số không.
+Đó là lý do mình làm Werewolf UI. Trên trang chủ, mình đặt hai phiên bản của cùng một màn hình danh bạ cạnh nhau để minh họa.
 
 ```demo home-compare
-Cùng một prompt, khác hẳn kết quả: một màn danh bạ AI tự làm, đặt cạnh cùng màn đó khi có cài Werewolf. Bản AI tự làm có gradient, glow và emoji khắp nơi, mỗi thẻ một mã hex, không có dark mode. Bản có Werewolf dùng token cho mọi màu, nên theo theme và dark mode của bạn. Đây là ví dụ minh họa trên trang chủ, không phải kết quả đo được.
+Cùng một prompt, AI dựng hai phiên bản màn hình danh bạ. Ở bản đầu, mỗi thẻ dùng một mã màu riêng, có cả gradient, hiệu ứng phát sáng và emoji, nhưng lại thiếu chế độ tối. Ở bản có Werewolf, mọi màu sắc đều lấy từ token nên tự đổi theo theme, kể cả khi bạn chuyển sang chế độ tối. Đây là ví dụ minh họa trên trang chủ, không phải kết quả đo được.
 ```
+
+Nhưng đó mới là một màn hình, lại do mình chọn. Nếu đổi cả màn hình lẫn agent rồi thử đi thử lại, kết quả sẽ ra sao?
 
 ## Mình đo thế nào
 
-AXIS (Agent Experience Index Score) là framework mã nguồn mở của Netlify để đo agent làm việc với một công cụ tốt đến đâu. Mình viết bộ kịch bản và cấu hình cho Werewolf để chạy trên AXIS 1.21.0. Lần chạy ngày 12/12/2026 dùng Werewolf UI 0.1.0-beta.9 và gồm:
+Để thử, mình dùng AXIS (Agent Experience Index Score). Đây là bộ công cụ mã nguồn mở của Netlify giúp đo xem agent sử dụng một công cụ cụ thể hiệu quả đến đâu. Mình tự viết kịch bản và cấu hình cho Werewolf, rồi chạy thử vào ngày 12/12/2026 với AXIS 1.21.0 và Werewolf UI 0.1.0-beta.9.
 
-- **3 agent:** Claude Code chạy `claude-sonnet-5-5`, Antigravity chạy `gemini-4-hydrogen-medium`, Codex chạy `gpt-6.2-sol`. Cả ba đều để effort ở medium, nhưng mỗi CLI có thang effort riêng, nên ba mức này gần nhau chứ không bằng hẳn.
-- **4 màn hình:** form đăng nhập, bảng có bộ lọc, trang cài đặt và dashboard dạng thẻ. Mỗi màn hình chạy 3 lần cho mỗi agent.
-- **Giới hạn mỗi lần chạy:** 10 phút và 3 triệu token, chạy song song 4 lần một lúc.
-- **3 cấu hình**, cả ba dùng đúng các model và mức effort ở trên, chỉ khác phần Werewolf:
-  - **A:** Tailwind thường, không có Werewolf.
-  - **B:** có Werewolf UI (token, CSS và CLI) nhưng không có skill, MCP hay AGENTS.md.
-  - **C:** như B, thêm skill werewolf-design, MCP server, và prompt dặn agent chạy `werewolf-ui lint --fix` trước khi xong.
+Mình nhờ Claude Code, Antigravity và Codex dựng cùng 4 màn hình gồm form đăng nhập, bảng có bộ lọc, trang cài đặt và dashboard dạng thẻ. Với từng cấu hình dưới đây, mỗi agent dựng mỗi màn hình 3 lần.
 
-Tổng cộng 108 lần chạy. 107 lần chạy xong; một lần của Codex ở cấu hình C, màn dashboard, chạy quá 10 phút nên bị dừng.
+- **A.** Chỉ dùng Tailwind.
+- **B.** Cài thêm Werewolf UI (token, CSS và CLI), chưa có skill, MCP hay `AGENTS.md`.
+- **C.** Giữ nguyên cấu hình B, thêm skill `werewolf-design` và MCP server của Werewolf. Trong prompt, mình dặn agent chạy `npx werewolf-ui lint --fix` trước khi hoàn tất.
 
-Luật là: điểm tổng do AXIS chấm, và agent không được chấm bài của chính nó. Antigravity chấm Claude Code và Codex, còn Claude Code chấm Antigravity. Phần độ bám design system thì do script đo mình viết đếm bằng chính linter của Werewolf, không dùng token LLM nào. Phần đó là người làm sản phẩm tự chấm bằng công cụ của mình; toàn bộ mã đo nằm trong [thư mục axis của repo](https://github.com/joeynguyen1412/werewolf-ui/tree/main/axis).
+Ở cả ba cấu hình, Claude Code dùng `claude-sonnet-5-5`, Antigravity dùng `gemini-4-hydrogen-medium`, còn Codex dùng `gpt-6.2-sol`. Mình đặt mức effort là `medium` cho cả ba, dù mỗi CLI định nghĩa mức này hơi khác nhau.
 
-Cấu hình C dặn agent tự chạy `lint --fix`, nên các con số 0 bên dưới có được là vì agent được bảo tự sửa. Mình thấy vậy vẫn công bằng, vì đó đúng là cách Werewolf được dùng, nhưng bạn nên biết trước khi đọc bảng.
+Tổng cộng có 108 lượt chạy. Mình cho chạy song song 4 lượt, mỗi lượt tối đa 10 phút và 3 triệu token. Có 107 lượt hoàn thành. Lần duy nhất hết giờ là khi Codex dựng dashboard ở cấu hình C.
 
-## Kết quả tổng
+AXIS tính điểm tổng dựa trên kết quả chấm chéo. Antigravity chấm bài của Claude Code và Codex, còn Claude Code chấm bài của Antigravity.
 
-| Cấu hình | Điểm AXIS | Màu viết cứng | Class màu Tailwind | Giá trị tùy ý | Inline style | Lỗi lint | Số lần chạy |
+Để kiểm tra xem code có tuân thủ các quy tắc của design system không, mình viết một script dùng linter của Werewolf. Phần này không tốn token của mô hình ngôn ngữ. Điểm cần lưu ý là mình vừa làm ra Werewolf, vừa dùng linter của nó để chấm. Bạn có thể xem cách mình tính trong [thư mục axis](https://github.com/joeynguyen1412/werewolf-ui/tree/main/axis).
+
+Chỉ ở cấu hình C mình mới yêu cầu agent chạy `lint --fix`, vì đó là cách mình dùng Werewolf trong thực tế. Con số 0 ở cột lỗi lint cho biết sau bước này không còn lỗi nào. Có thể lúc mới viết xong, code vẫn có lỗi.
+
+## Kết quả chung
+
+| Cấu hình | Điểm AXIS | Mã màu ghi trực tiếp | Class màu của Tailwind | Giá trị tùy ý | Inline style | Lỗi lint | Số lượt hoàn thành |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| A: Tailwind thường | 96 | 718 | 2.502 | 924 | 13 | 5.690 | 36 |
-| B: Werewolf, không skill và MCP | 96 | 29 | 0 | 38 | 7 | 199 | 36 |
-| C: Werewolf, có skill và MCP | 96 | 0 | 0 | 0 | 2 | 0 | 35 |
+| A. Chỉ dùng Tailwind | 96 | 718 | 2.502 | 924 | 13 | 5.690 | 36 |
+| B. Werewolf, chưa có skill và MCP | 96 | 29 | 0 | 38 | 7 | 199 | 36 |
+| C. Werewolf, có skill, MCP và `lint --fix` | 96 | 0 | 0 | 0 | 2 | 0 | 35 |
 
-Màu viết cứng là mã hex hoặc hàm màu như `rgb()` viết thẳng vào code. Class màu Tailwind là class kiểu `bg-slate-100`, lấy màu từ bảng màu của Tailwind thay vì từ token. Giá trị tùy ý là class kiểu `p-[13px]`. Inline style là thuộc tính `style={{...}}`.
+Mình tách riêng hai cách dùng màu. Viết thẳng mã hex hay hàm `rgb()` vào code thì tính là ghi trực tiếp mã màu. Dùng `bg-slate-100` thì tính là dùng class màu của Tailwind vì màu lấy từ bảng màu có sẵn của Tailwind. Một class như `p-[13px]` là ví dụ về giá trị tùy ý. Cột inline style đếm số lần agent dùng thuộc tính `style={{...}}`.
 
-Điểm tổng bằng nhau ở cả ba. Nghĩa là Werewolf không làm agent dựng màn hình đạt hơn theo cách AXIS chấm. Khác biệt nằm hết ở chỗ code có bám design system hay không.
+Vậy vì sao từ 5.690 lỗi lint xuống 0 mà điểm AXIS vẫn là 96?
 
 ## Điểm AXIS theo từng agent
 
-Điểm tổng của AXIS gộp bốn phần: Goal Achievement chiếm 40%, còn Environment, Service và Agent mỗi phần 20%. Netlify giải thích chi tiết ở [trang cách AXIS chấm điểm](https://axis.run/scoring). Phần Goal Achievement chấm màn hình có đủ chức năng, có đạt accessibility và đúng bố cục yêu cầu không, chứ không chấm việc có dùng token của Werewolf hay không.
+Theo [cách tính điểm của AXIS](https://axis.run/scoring), Goal Achievement chiếm 40% tổng điểm. Ba phần còn lại là Environment, Service và Agent, mỗi phần chiếm 20%.
 
-Điểm trung bình của 4 màn hình, mỗi agent:
+Ở phần Goal Achievement, AXIS xem màn hình có đủ chức năng, đúng bố cục và đáp ứng yêu cầu về khả năng tiếp cận hay không. Việc agent lấy màu từ token của Werewolf hay ghi thẳng mã màu vào code không ảnh hưởng trực tiếp đến điểm này.
 
-| Cấu hình | Agent | AXIS | Goal | Environment | Service | Agent |
+Đây là điểm trung bình của từng agent trên 4 màn hình.
+
+| Cấu hình | Công cụ | AXIS | Goal | Environment | Service | Agent |
 | --- | --- | --- | --- | --- | --- | --- |
 | A | Claude Code | 97,8 | 99,3 | 95,3 | 100,0 | 96,0 |
 | A | Antigravity | 94,3 | 88,3 | 100,0 | 100,0 | 94,5 |
@@ -77,15 +87,15 @@ Màu viết cứng là mã hex hoặc hàm màu như `rgb()` viết thẳng vào
 | C | Antigravity | 94,3 | 91,5 | 100,0 | 97,0 | 91,3 |
 | C | Codex | 96,0 | 100,0 | 91,8 | 95,8 | 93,0 |
 
-Có vài điểm đáng để ý, dù với 3 lần chạy mỗi màn hình thì chưa nên đọc quá nhiều:
+Ở cả ba cấu hình, Claude Code đều có điểm AXIS cao nhất, Antigravity thấp nhất. Nhìn chung, điểm giữa các agent chênh nhau nhiều hơn giữa các cấu hình.
 
-- Goal Achievement của Antigravity tăng từ 88,3 ở A lên 91,5 ở C. Của Codex tăng từ 96,0 lên 100 ở cả B và C. Claude Code thì gần như chạm trần từ đầu, khoảng 99,3 đến 99,5.
-- Service của Claude Code và Codex giảm ở cấu hình C, còn 95,5 và 95,8. Mình chưa tìm hiểu vì sao.
-- Chênh lệch giữa các agent lớn hơn chênh lệch giữa các cấu hình. Claude Code luôn cao nhất, Antigravity luôn thấp nhất.
+Nếu xét riêng Goal Achievement, Antigravity tăng từ 88,3 điểm ở A lên 91,5 ở C. Codex tăng từ 96,0 ở A lên 100 ở cả B và C. Claude Code thì ngay từ đầu đã gần đạt điểm tối đa, chỉ dao động từ 99,3 đến 99,5.
 
-## Median của từng màn hình
+Riêng điểm Service của Claude Code và Codex lại giảm ở C, lần lượt còn 95,5 và 95,8. Mình chưa rõ vì sao. Với 3 lần chạy cho mỗi màn hình, mình cũng chưa dám kết luận gì từ những chênh lệch nhỏ như vậy.
 
-Mỗi ô là median của 3 lần chạy, trong ngoặc là thấp nhất và cao nhất:
+## Điểm trung vị theo từng màn hình
+
+Mình xếp điểm của 3 lần chạy từ thấp đến cao rồi lấy điểm ở giữa, tức là trung vị. Hai số trong ngoặc là điểm thấp nhất và cao nhất. Riêng dashboard của Codex ở C chỉ có 2 lần chạy xong, cả hai đều được 96 điểm.
 
 | Màn hình | Agent | A | B | C |
 | --- | --- | --- | --- | --- |
@@ -102,11 +112,11 @@ Mỗi ô là median của 3 lần chạy, trong ngoặc là thấp nhất và ca
 | Trang cài đặt | Antigravity | 92 (91-95) | 93 (93-94) | 93 (93-93) |
 | Trang cài đặt | Codex | 94 (92-95) | 97 (97-97) | 96 (96-97) |
 
-Hầu hết các ô chỉ dao động vài điểm. Ngoại lệ là bảng có bộ lọc của Codex ở cấu hình A: một lần chỉ được 76, hai lần kia 95 và 96. Ở cấu hình B và C, điểm của Codex trên mỗi màn hình dao động không quá 3 điểm.
+Hầu hết các lần chạy chỉ chênh nhau vài điểm. Riêng khi dựng bảng có bộ lọc ở A, Codex được 95 và 96 điểm trong hai lần, còn một lần chỉ được 76. Sang B và C, điểm của Codex trên từng màn hình chỉ dao động trong khoảng 3 điểm trở lại.
 
-## Độ bám design system theo từng agent
+## Mỗi agent viết code theo cách nào?
 
-| Cấu hình | Agent | Màu viết cứng | Class màu Tailwind | Giá trị tùy ý | Inline style | Lỗi lint |
+| Cấu hình | Agent | Mã màu ghi trực tiếp | Class màu của Tailwind | Giá trị tùy ý | Inline style | Lỗi lint |
 | --- | --- | --- | --- | --- | --- | --- |
 | A | Claude Code | 12 | 650 | 3 | 3 | 1.156 |
 | A | Antigravity | 30 | 1.640 | 9 | 0 | 2.831 |
@@ -118,13 +128,17 @@ Hầu hết các ô chỉ dao động vài điểm. Ngoại lệ là bảng có 
 | C | Antigravity | 0 | 0 | 0 | 0 | 0 |
 | C | Codex | 0 | 0 | 0 | 2 | 0 |
 
-Mỗi agent "trượt" theo một kiểu riêng khi không có design system. Codex viết cứng mã màu nhiều nhất: 676 trong tổng 718 mã ở cấu hình A, kèm 912 giá trị tùy ý. Antigravity thì dùng class màu của Tailwind nhiều nhất, 1.640 class. Claude Code ít lỗi nhất nhưng vẫn để lại 650 class màu và 1.156 lỗi lint.
+Khi chỉ dùng Tailwind, mỗi agent có một thói quen riêng. Trong 718 lần ghi thẳng mã màu vào code, riêng Codex đã chiếm 676 lần. Codex cũng dùng tới 912 giá trị tùy ý. Antigravity lại chuộng bảng màu của Tailwind nhất, với 1.640 class màu. Claude Code có ít lỗi lint nhất, dù vẫn còn 1.156 lỗi và 650 class màu.
 
-Chỉ cần cài Werewolf, class màu Tailwind về 0 ở cả ba agent. Nhưng thiếu skill thì Codex vẫn để lại 17 mã màu, 35 giá trị tùy ý và toàn bộ 199 lỗi lint của cấu hình B. Có đủ skill và MCP thì chỉ còn 2 inline style, cả hai trong cùng một lần chạy dashboard của Codex.
+Sang cấu hình B, cả ba agent đều ngừng dùng class màu của Tailwind. Điều mình để ý là cả 199 lỗi lint còn lại đều nằm trong code của Codex. Agent này cũng ghi trực tiếp mã màu 17 lần và dùng 35 giá trị tùy ý.
 
-Mình gộp các con số trên thành một điểm "vệ sinh code" từ 0 đến 100: 25 điểm nếu qua `tsc --noEmit`, 25 điểm nếu qua `vite build`, và 50 điểm cho phần style, trừ dần theo số lỗi đếm được. Mọi lần chạy có code đều qua cả `tsc` và `vite build`, nên khác biệt chỉ nằm ở phần style.
+Đến cấu hình C thì chỉ còn 2 chỗ dùng inline style, cùng nằm trong một bản dashboard do Codex dựng.
 
-| Cấu hình | Agent | Điểm vệ sinh code | Component Werewolf mỗi lần chạy | Số dòng code mỗi lần chạy |
+Ngoài việc đếm từng loại lỗi, mình còn chấm code theo thang 100 điểm. Chạy `tsc --noEmit` thành công được 25 điểm, chạy `vite build` thành công được thêm 25 điểm. Phần style chiếm 50 điểm còn lại, cứ gặp lỗi thì trừ dần. Cả 107 lượt hoàn thành đều qua được hai bước đầu, nên điểm chỉ khác nhau ở phần style.
+
+Bảng dưới đây cho biết trung bình mỗi lượt chạy, agent được bao nhiêu điểm, dùng bao nhiêu component của Werewolf và viết bao nhiêu dòng code.
+
+| Cấu hình | Agent | Điểm kiểm tra code | Số component Werewolf | Số dòng code |
 | --- | --- | --- | --- | --- |
 | A | Claude Code | 50,0 | 0 | 312 |
 | A | Antigravity | 50,0 | 0 | 840 |
@@ -136,48 +150,50 @@ Mình gộp các con số trên thành một điểm "vệ sinh code" từ 0 đ�
 | C | Antigravity | 100,0 | 8,8 | 479 |
 | C | Codex | 99,5 | 8,9 | 314 |
 
-Tính chung, điểm vệ sinh code trung bình là 50,0 ở A, 92,4 ở B và 99,8 ở C. Ở cấu hình C, 34 trên 35 lần chạy được 100 điểm.
+Tính chung cả ba agent, điểm kiểm tra code tăng từ 50,0 ở A lên 92,4 ở B và 99,8 ở C. Trong 35 lượt hoàn thành ở C, có tới 34 lượt đạt trọn 100 điểm.
 
-Khi có skill và MCP, agent dùng nhiều component của Werewolf hơn: trung bình 7,4 component mỗi lần chạy ở B, lên 8,6 ở C. Code cũng ngắn hơn so với Tailwind thường: Claude Code viết 211 dòng thay vì 312, ít hơn 32%. Antigravity 479 thay vì 840, ít hơn 43%. Codex 314 thay vì 374, ít hơn 16%. Mình đoán phần lớn là vì agent dùng component có sẵn thay vì tự dựng lại từ đầu, nhưng mình chưa tách riêng để kiểm. Riêng ở cấu hình B, khi chưa có skill, Codex lại viết dài hơn cả Tailwind thường: 440 dòng.
+Mỗi lần chạy ở B, một agent dùng trung bình 7,4 component của Werewolf. Sang C, con số này tăng lên 8,6.
 
-## Đánh đổi là gì?
+So với lúc chỉ dùng Tailwind, ở C cả ba agent đều viết ít code hơn. Antigravity giảm nhiều nhất, từ 840 xuống 479 dòng (43%). Claude Code giảm từ 312 xuống 211 dòng (32%), còn Codex từ 374 xuống 314 dòng (16%).
 
-Bám design system thì chậm hơn và tốn hơn.
+Mình đoán code ngắn đi phần lớn là nhờ agent dùng lại component có sẵn. Nhưng mình chưa kiểm chứng riêng giả thuyết này. Ở B, Codex cũng dùng component của Werewolf mà vẫn viết tới 440 dòng, nhiều hơn cả khi chỉ dùng Tailwind.
 
-| Agent | Thời gian trung bình mỗi lần chạy, A | B | C |
+## Mất thêm bao nhiêu thời gian và chi phí?
+
+Chạy hết các bài ở A mất khoảng 23 phút. Sang B, mình mất 30 phút, còn C mất 33 phút. Cả ba agent đều chạy lâu hơn khi có Werewolf. Dưới đây là thời gian trung bình mỗi lượt, chỉ tính những lượt chạy xong.
+
+| Agent | A | B | C |
 | --- | --- | --- | --- |
 | Claude Code | 35,9 giây | 66,9 giây | 56,8 giây |
 | Antigravity | 54,3 giây | 91,7 giây | 90,7 giây |
 | Codex | 259,4 giây | 289,1 giây | 307,9 giây |
 
-Với Claude Code, 12 lần chạy ở cấu hình A tốn 1,62 USD, cấu hình B 2,81 USD, cấu hình C 3,45 USD, tức hơn gấp đôi. Antigravity và Codex mình chạy bằng tài khoản đăng nhập nên AXIS không ghi được chi phí; muốn có số đó thì phải chạy lại bằng API key.
+Với Claude Code, 12 lượt chạy ở A tốn 1,62 USD. Cũng 12 lượt như vậy, mình tốn 2,81 USD ở B và 3,45 USD ở C. Như vậy, từ A sang C, chi phí đã tăng hơn gấp đôi.
 
-Mình nghĩ phần lớn thời gian và chi phí thêm đến từ skill và dữ liệu MCP gửi cho agent. Cả bộ chạy của một cấu hình mất khoảng 23 phút ở A, 30 phút ở B và 33 phút ở C.
+Với Antigravity và Codex, mình đăng nhập bằng tài khoản nên AXIS không ghi nhận được chi phí. Muốn biết hai agent này tốn bao nhiêu, mình phải chạy lại bằng API key.
 
-## Lần đo này chưa nói được gì
+Mình đoán phần lớn thời gian và chi phí phát sinh là do agent phải đọc thêm hướng dẫn trong skill và dữ liệu từ MCP. Mình chưa đo riêng từng phần nên chưa biết chúng chiếm bao nhiêu.
 
-Mỗi cặp agent và cấu hình chỉ chạy 3 lần cho mỗi màn hình. Đủ để thấy hướng, chưa đủ để chắc chắn.
+## Những câu hỏi còn bỏ ngỏ
 
-Mình mới chấm code bằng linter và script đếm, chưa cho một agent đọc và chấm toàn bộ code.
+Mỗi bài mình chỉ chạy 3 lần nên mới thấy được xu hướng. Chẳng hạn, nếu chạy thêm vài chục lần nữa, liệu Codex có còn lần nào chỉ được 76 điểm khi dựng bảng có bộ lọc?
 
-Mình chưa có số token của từng lần chạy trong bài này, và chưa có chi phí của Antigravity và Codex.
+Còn 199 lỗi lint của Codex ở B, liệu có cần đến skill để sửa hết không? Ở C, mình thêm cả skill, MCP lẫn yêu cầu chạy `lint --fix` cùng lúc nên chưa biết riêng từng thứ giúp được bao nhiêu.
 
-Mình chưa đo phần agent thao tác giao diện, tức là agent bấm, điền, đọc trạng thái màn hình qua agent bridge. Đó là nửa còn lại của agent experience, và mình sẽ viết riêng khi có số.
+Mình cũng mới dùng linter và script để kiểm tra code, chưa nhờ một agent đọc và đánh giá toàn bộ. Bài này còn thiếu số token của từng lượt chạy và chi phí của Antigravity và Codex. Kết quả trên là của bản 0.1.0-beta.9. Mình chưa chạy lại với bản 0.1.0 ra mắt sau đó.
 
-Lần đo dùng bản 0.1.0-beta.9. Bản 0.1.0 ra sau đó, mình chưa đo lại.
+Còn một việc khác mình muốn thử. Khi đã có giao diện, agent có thể tự bấm nút, điền form và đọc trạng thái trên màn hình qua Agent Bridge tốt đến đâu? Mình sẽ viết riêng về phần này khi có số liệu.
 
-Thiếu skill thì Codex vẫn để lại lỗi. Người cài component mà bỏ qua phần skill sẽ mất phần lớn lợi ích ở trên. Mình sẽ sửa để `init` tự cài luôn skill trong một bản cập nhật tới.
+## Nếu bạn muốn tự chạy lại
 
-## Tự chạy lại
+Mình để sẵn kịch bản và cấu hình trong [thư mục axis](https://github.com/joeynguyen1412/werewolf-ui/tree/main/axis). Bạn có thể tìm hiểu thêm về AXIS tại [axis.run](https://axis.run).
 
-Mọi thứ để chạy lại nằm trong [thư mục axis của repo](https://github.com/joeynguyen1412/werewolf-ui/tree/main/axis), còn bản thân AXIS ở [axis.run](https://axis.run). Nếu bạn chạy ra số khác, mình rất muốn biết.
+Có ba chuyện làm mình mất khá nhiều thời gian khi chạy thử. Mình ghi lại ở đây để bạn đỡ gặp phải.
 
-Ba chuyện mình gặp lúc chạy, để bạn đỡ mất thời gian:
+- **Khi đổi phiên bản Werewolf**, nhớ xóa `axis/.axis/npm-cache` trước khi chạy. Lần mình đổi phiên bản, npm cứ báo không tìm thấy bản mới vì vẫn dùng cache cũ.
+- **Nếu dùng Claude Code**, bạn nên đăng nhập lại ngay trước khi chạy. Nếu phiên đăng nhập đã hết hạn, lượt đầu sẽ dùng mất refresh token. Token này chỉ dùng được một lần nên các lượt sau không đăng nhập được. Dùng API key thì tránh được lỗi này.
+- **Để ý hạn mức 5 giờ của Claude Pro và ChatGPT.** Mình chạy liền một mạch và hết hạn mức của cả hai gói khi đến cấu hình C. Mình phải chờ sang khung 5 giờ tiếp theo mới chạy tiếp được.
 
-- **Đổi phiên bản Werewolf:** xóa `axis/.axis/npm-cache` trước khi chạy, không thì npm báo không tìm thấy phiên bản mới.
-- **Đăng nhập Claude Code:** đăng nhập lại ngay trước khi chạy. Nếu phiên đăng nhập đã hết hạn từ trước, lần chạy đầu tiên dùng hết token làm mới và các lần sau báo lỗi đăng nhập. Chạy bằng API key thì không gặp.
-- **Hạn mức 5 giờ:** chạy liền cả ba cấu hình thì hết hạn mức 5 giờ của gói Claude Pro và ChatGPT. Mình phải chờ hạn mức làm mới rồi mới chạy cấu hình C.
+Bạn có thể tải [tệp số liệu results.json](/blog/axis-benchmark/results.json) hoặc đọc [nhật ký chạy benchmark](https://github.com/joeynguyen1412/werewolf-ui/blob/main/docs/axis/2026-12-12-baseline-beta9.md), trong đó mình ghi cả những lần gặp lỗi. Báo cáo gốc của từng lượt chỉ lưu trên máy mình dùng để chạy benchmark. Nếu bạn chạy ra kết quả khác, mình rất muốn biết.
 
-Số liệu của lần đo này nằm trong [results.json](/blog/axis-benchmark/results.json). Bản ghi đầy đủ, kể cả những trục trặc lúc chạy, ở [docs/axis trong repo](https://github.com/joeynguyen1412/werewolf-ui/blob/main/docs/axis/2026-12-12-baseline-beta9.md). Report gốc của từng lần chạy chỉ nằm trên máy chạy benchmark, nên không có trong repo.
-
-Còn nếu muốn thử Werewolf trên dự án của bạn: `npx werewolf-ui init`. Cần React 19 và Tailwind CSS v4.
+Nếu dự án của bạn đang dùng React 19 và Tailwind CSS v4, bạn có thể thử Werewolf bằng lệnh `npx werewolf-ui init`. Lệnh này hiện cài luôn cả skill `werewolf-design`.
