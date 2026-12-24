@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useId } from "vue"
+import { computed, ref, useId, watch } from "vue"
 import { IconClock } from "@tabler/icons-vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -31,6 +31,14 @@ const emit = defineEmits<{ "update:value": [value: string] }>()
 if (!MINUTE_STEPS.includes(Number(minuteStep) as (typeof MINUTE_STEPS)[number])) throw new RangeError("TimePicker minuteStep must be 1, 5, 15 or 30")
 
 const internal = ref(defaultValue)
+// Once the app holds the value, the own copy lets go of it, so setting it back to undefined clears the control.
+watch(
+  () => value,
+  (next) => {
+    if (next !== undefined) internal.value = undefined
+  },
+  { flush: "sync" },
+)
 const open = ref(false)
 const draft = ref<Partial<TimePickerParts>>({})
 const current = computed(() => parseTime(value !== undefined ? value : internal.value))

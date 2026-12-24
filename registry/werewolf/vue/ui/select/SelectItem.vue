@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { inject, onBeforeUnmount, onMounted, ref, watch } from "vue"
-import { SelectItem, SelectItemIndicator, SelectItemText } from "reka-ui"
+import { SelectItem, SelectItemIndicator, SelectItemText, injectSelectRootContext } from "reka-ui"
 import { IconCheck } from "@tabler/icons-vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -26,12 +26,25 @@ onMounted(() => {
     { immediate: true },
   )
 })
-onBeforeUnmount(() => unregister?.())
+// The trigger shows the words an option had when it was drawn, so new words are handed over when they change.
+const select = injectSelectRootContext()
+const text = ref()
+let observer: MutationObserver | undefined
+onMounted(() => {
+  const words = elementOf(text.value)
+  if (!words) return
+  observer = new MutationObserver(() => select.onOptionAdd({ value, disabled, textContent: words.textContent ?? "" }))
+  observer.observe(words, { childList: true, characterData: true, subtree: true })
+})
+onBeforeUnmount(() => {
+  unregister?.()
+  observer?.disconnect()
+})
 </script>
 
 <template>
   <SelectItem ref="item" data-slot="select-item" :value="value" :disabled="disabled" :text-value="textValue" :class="cn(selectItemClassName, className)">
-    <SelectItemText><slot /></SelectItemText>
+    <SelectItemText ref="text"><slot /></SelectItemText>
     <SelectItemIndicator data-slot="select-indicator" :class="selectIndicatorClassName"><IconCheck :size="16" /></SelectItemIndicator>
   </SelectItem>
 </template>

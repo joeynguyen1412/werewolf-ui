@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { computed, provide, ref } from "vue"
+import { computed, nextTick, provide, ref } from "vue"
 import { RadioGroupRoot } from "reka-ui"
 
 import { cn } from "@/registry/werewolf/lib/utils"
-import { choiceControl, elementOf, useAgentControl } from "@/registry/werewolf/vue/lib/agent-control"
+import { choiceControl, elementOf, useAgentControl, useFormReset } from "@/registry/werewolf/vue/lib/agent-control"
 import { radioGroupKey, radioGroupVariants, type RadioGroupProps } from "."
 
 const { defaultValue, orientation = "vertical", variant = "default", disabled = false, required, name, loop = true, class: className } = defineProps<RadioGroupProps>()
@@ -14,6 +14,17 @@ provide(
   computed(() => ({ disabled, variant, value: value.value ?? defaultValue })),
 )
 const group = ref()
+const initialValue = value.value ?? defaultValue
+useFormReset(
+  () => elementOf(group.value),
+  async () => {
+    if ((value.value ?? initialValue) !== initialValue) value.value = initialValue
+    await nextTick()
+    for (const field of elementOf(group.value)?.querySelectorAll("input") ?? []) {
+      if (field.name === name) field.value = value.value ?? initialValue ?? ""
+    }
+  },
+)
 useAgentControl(() =>
   choiceControl(() => elementOf(group.value), {
     kind: "radiogroup",

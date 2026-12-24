@@ -20,18 +20,19 @@ const slots = defineSlots<{ label?(): unknown }>()
 
 const labelId = useId()
 const valueText = computed(() => progressState(value, max).valueText)
-const hasLabel = computed(() => Boolean(label) || Boolean(slots.label))
+// A function, read on every render: a computed can't see a slot that comes or goes.
+const hasLabel = () => Boolean(label) || Boolean(slots.label)
 const headerValue = computed(() => showValue && variant === "bar" && valueText.value)
-const framed = computed(() => hasLabel.value || Boolean(headerValue.value))
+const framed = () => hasLabel() || Boolean(headerValue.value)
 </script>
 
 <template>
-  <div v-if="framed" data-slot="progress-wrapper" :class="cn(variant === 'bar' ? progressWrapperClassName : progressShapeWrapperClassName, className)">
+  <div v-if="framed()" data-slot="progress-wrapper" :class="cn(variant === 'bar' ? progressWrapperClassName : progressShapeWrapperClassName, className)">
     <div data-slot="progress-header" :class="progressHeaderClassName">
-      <span v-if="hasLabel" :id="labelId" data-slot="progress-label" :class="progressLabelClassName"><slot name="label">{{ label }}</slot></span>
+      <span v-if="hasLabel()" :id="labelId" data-slot="progress-label" :class="progressLabelClassName"><slot name="label">{{ label }}</slot></span>
       <span v-if="headerValue" data-slot="progress-value" aria-hidden="true" :class="cn(progressValueClassName, 'ms-auto')">{{ valueText }}</span>
     </div>
-    <ProgressMeter v-bind="$attrs" :variant :size :value :max :show-value="showValue" :labelledby="hasLabel ? labelId : undefined" />
+    <ProgressMeter v-bind="$attrs" :variant :size :value :max :show-value="showValue" :labelledby="hasLabel() ? labelId : undefined" />
   </div>
   <ProgressMeter v-else v-bind="$attrs" :variant :size :value :max :show-value="showValue" :class="className" />
 </template>

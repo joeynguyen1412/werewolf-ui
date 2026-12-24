@@ -28,8 +28,9 @@ const words = inject(
 )
 const count = computed(() => (typeof unread === "number" && unread > 0 ? unread : undefined))
 const isUnread = computed(() => count.value !== undefined || unread === true)
-const hasTime = computed(() => time !== undefined || Boolean(slots.time))
-const hasPreview = computed(() => preview !== undefined || Boolean(slots.preview))
+// Functions, read on every render: a computed can't see a slot that comes or goes.
+const hasTime = () => time !== undefined || Boolean(slots.time)
+const hasPreview = () => preview !== undefined || Boolean(slots.preview)
 // A plain tag through h(), so a globally registered Button component never stands in for the button.
 const Root: FunctionalComponent = (_, { slots: inner, attrs }) =>
   h(href !== undefined ? "a" : "button", { ...attrs, href, type: href === undefined ? "button" : undefined }, inner.default?.())
@@ -49,9 +50,9 @@ Root.inheritAttrs = false
     <span :class="conversationListMainClassName">
       <span :class="conversationListRowClassName">
         <span data-slot="conversation-list-title" :class="conversationListTitleClassName"><slot name="title">{{ title }}</slot></span>
-        <time v-if="hasTime" data-slot="conversation-list-time" :datetime="dateTime" :class="conversationListTimeClassName"><slot name="time">{{ time }}</slot></time>
+        <time v-if="hasTime()" data-slot="conversation-list-time" :datetime="dateTime" :class="conversationListTimeClassName"><slot name="time">{{ time }}</slot></time>
       </span>
-      <span v-if="hasPreview || isUnread || typing !== false" :class="conversationListRowClassName">
+      <span v-if="hasPreview() || isUnread || typing !== false" :class="conversationListRowClassName">
         <span v-if="typing !== false" data-slot="conversation-list-typing" :class="conversationListTypingClassName">
           <span aria-hidden="true" class="flex items-center gap-2xs">
             <span v-for="(delay, index) in conversationListTypingDotDelays" :key="index" :class="cn(conversationListTypingDotClassName, delay)" />

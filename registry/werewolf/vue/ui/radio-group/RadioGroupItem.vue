@@ -33,16 +33,17 @@ const generatedId = useId()
 const descriptionId = useId()
 const hasLabelSlot = () => Boolean(slots.label && hasNodes(slots.label()))
 const hasDescriptionSlot = () => Boolean(slots.description && hasNodes(slots.description()))
-const labelled = computed(() => Boolean(label) || hasLabelSlot())
-const described = computed(() => labelled.value && (Boolean(description) || hasDescriptionSlot()))
-const id = computed(() => idProp ?? (labelled.value ? generatedId : undefined))
-const describedBy = computed(() => [ariaDescribedby, described.value ? descriptionId : undefined].filter(Boolean).join(" ") || undefined)
+// Functions, read on every render: a computed can't see a slot that comes or goes.
+const labelled = () => Boolean(label) || hasLabelSlot()
+const described = () => labelled() && (Boolean(description) || hasDescriptionSlot())
+const id = () => idProp ?? (labelled() ? generatedId : undefined)
+const describedBy = () => [ariaDescribedby, described() ? descriptionId : undefined].filter(Boolean).join(" ") || undefined
 </script>
 
 <template>
   <LabelRow
-    v-if="labelled"
-    :id="id!"
+    v-if="labelled()"
+    :id="id()!"
     :label="label"
     :description="description"
     :description-id="descriptionId"
@@ -51,11 +52,11 @@ const describedBy = computed(() => [ariaDescribedby, described.value ? descripti
   >
     <template v-if="hasLabelSlot()" #label><slot name="label" /></template>
     <template v-if="hasDescriptionSlot()" #description><slot name="description" /></template>
-    <RadioGroupItem data-slot="radio-group-item" v-bind="$attrs" :id="id" :value="value" :disabled="disabled" :aria-describedby="describedBy" :class="radioGroupItemClassName">
+    <RadioGroupItem data-slot="radio-group-item" v-bind="$attrs" :id="id()" :value="value" :disabled="disabled" :aria-describedby="describedBy()" :class="radioGroupItemClassName">
       <RadioGroupIndicator data-slot="radio-group-indicator" :data-initial="initial || undefined" :class="radioGroupIndicatorClassName" />
     </RadioGroupItem>
   </LabelRow>
-  <RadioGroupItem v-else data-slot="radio-group-item" v-bind="$attrs" :id="id" :value="value" :disabled="disabled" :aria-describedby="describedBy" :class="cn(radioGroupItemClassName, className)">
+  <RadioGroupItem v-else data-slot="radio-group-item" v-bind="$attrs" :id="id()" :value="value" :disabled="disabled" :aria-describedby="describedBy()" :class="cn(radioGroupItemClassName, className)">
     <RadioGroupIndicator data-slot="radio-group-indicator" :data-initial="initial || undefined" :class="radioGroupIndicatorClassName" />
   </RadioGroupItem>
 </template>

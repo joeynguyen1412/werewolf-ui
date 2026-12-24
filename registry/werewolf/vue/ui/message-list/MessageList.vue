@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Comment, Fragment, Text, computed, getCurrentInstance, h, nextTick, onBeforeUnmount, onMounted, onUpdated, provide, ref, watch, type VNode } from "vue"
+import { Comment, Fragment, Text, computed, getCurrentInstance, h, nextTick, onBeforeUnmount, onMounted, onUpdated, provide, ref, watch, type FunctionalComponent, type VNode } from "vue"
 import { IconArrowDown } from "@tabler/icons-vue"
 
 import { createArrivals } from "@/registry/werewolf/lib/arrivals"
@@ -98,11 +98,10 @@ const typingAvatars = () =>
   (typingUsers ?? []).flatMap((user, index) => flatten(slots["typing-user-avatar"]?.({ user, index }) ?? []))
 const hasTypingAvatar = () =>
   Boolean(slots["typing-avatar"] && flatten((slots["typing-avatar"]() as VNode[]) ?? []).length > 0) || typingAvatars().length > 0
-const TypingAvatar = () => {
-  if (slots["typing-avatar"]) return slots["typing-avatar"]()
-  const avatars = typingAvatars()
-  return avatars.length > 1 ? h(AvatarStack, { max: 3 }, () => avatars) : avatars[0]
-}
+// It takes its nodes as props, so it draws again when the people typing change.
+const TypingAvatar: FunctionalComponent<{ custom?: unknown; avatars: VNode[] }> = ({ custom, avatars }) =>
+  (custom as VNode[] | undefined) ?? (avatars.length > 1 ? h(AvatarStack, { max: 3 }, () => avatars) : avatars[0])
+TypingAvatar.props = ["custom", "avatars"]
 
 // The last message toggled, where a Shift range starts.
 let anchor: string | null = null
@@ -230,7 +229,7 @@ function jump() {
         <slot />
         <!-- Drawn only: the words go to the status region below, outside the log, so they are read once. -->
         <div v-if="typing" data-slot="message-list-typing" :data-initial="typingInitial || undefined" aria-hidden="true" :class="messageListTypingClassName">
-          <div v-if="hasTypingAvatar()" data-slot="message-list-typing-avatar" class="flex min-w-8 shrink-0 justify-center"><TypingAvatar /></div>
+          <div v-if="hasTypingAvatar()" data-slot="message-list-typing-avatar" class="flex min-w-8 shrink-0 justify-center"><TypingAvatar :custom="slots['typing-avatar']?.()" :avatars="typingAvatars()" /></div>
           <div :class="messageListTypingMainClassName">
             <div data-slot="message-list-typing-bubble" :data-variant="typingVariant" :class="messageListTypingBubbleClassName">
               <span v-for="(delay, index) in messageListDotDelays" :key="index" data-slot="message-list-dot" :class="cn(messageListDotClassName, delay)" />

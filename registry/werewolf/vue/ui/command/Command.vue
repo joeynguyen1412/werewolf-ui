@@ -132,6 +132,14 @@ export default defineComponent({
     const closeDialog = inject(commandDialogKey, null)
     const listId = useId()
     const innerSearch = ref(props.defaultSearch)
+    // Once the app holds the value, the own copy lets go of it, so setting it back to undefined clears the control.
+    watch(
+      () => props.search,
+      (next) => {
+        if (next !== undefined) innerSearch.value = ""
+      },
+      { flush: "sync" },
+    )
     const query = computed(() => props.search ?? innerSearch.value)
     const highlighted = ref<string>()
     const input = ref<HTMLInputElement>()

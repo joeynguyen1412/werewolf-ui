@@ -41,16 +41,17 @@ const timeline = inject(
 const orientation = computed(() => timeline.value.orientation)
 const size = computed(() => timeline.value.size)
 const vertical = computed(() => orientation.value === "vertical")
-const marker = computed(() => (slots.avatar ? "avatar" : slots.icon ? "icon" : "dot"))
-const hasTitle = computed(() => Boolean(title || slots.title))
-const hasTime = computed(() => Boolean(time || slots.time))
+// Functions, read on every render: a computed can't see a slot that comes or goes.
+const marker = () => (slots.avatar ? "avatar" : slots.icon ? "icon" : "dot")
+const hasTitle = () => Boolean(title || slots.title)
+const hasTime = () => Boolean(time || slots.time)
 </script>
 
 <template>
   <li
     data-slot="timeline-item"
     :data-status="status"
-    :data-marker="marker"
+    :data-marker="marker()"
     :data-current="current || undefined"
     :data-last="last || undefined"
     :aria-current="current ? 'step' : undefined"
@@ -65,9 +66,9 @@ const hasTime = computed(() => Boolean(time || slots.time))
       <span v-if="!last" data-slot="timeline-connector" :class="timelineConnectorClassNames[orientation]" />
     </div>
     <div data-slot="timeline-body" :class="cn(timelineBodyClassName, !last && bodySpacingClassNames[orientation][size])">
-      <div v-if="hasTitle || hasTime" data-slot="timeline-header" :class="cn(timelineHeaderClassNames[orientation], vertical && verticalHeaderSizeClassNames[size])">
-        <span v-if="hasTitle" data-slot="timeline-title" :class="cn(timelineTitleClassName, timelineTitleSizeClassNames[size])"><slot name="title">{{ title }}</slot></span>
-        <template v-if="hasTime">
+      <div v-if="hasTitle() || hasTime()" data-slot="timeline-header" :class="cn(timelineHeaderClassNames[orientation], vertical && verticalHeaderSizeClassNames[size])">
+        <span v-if="hasTitle()" data-slot="timeline-title" :class="cn(timelineTitleClassName, timelineTitleSizeClassNames[size])"><slot name="title">{{ title }}</slot></span>
+        <template v-if="hasTime()">
           <time v-if="dateTime" data-slot="timeline-time" :datetime="dateTime" :class="cn(timelineTimeClassName, timelineTimeSizeClassNames[size])"><slot name="time">{{ time }}</slot></time>
           <span v-else data-slot="timeline-time" :class="cn(timelineTimeClassName, timelineTimeSizeClassNames[size])"><slot name="time">{{ time }}</slot></span>
         </template>

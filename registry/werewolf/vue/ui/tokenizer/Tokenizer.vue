@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue"
+import { computed, ref, watch } from "vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { tokensControl, useAgentControl } from "@/registry/werewolf/vue/lib/agent-control"
@@ -14,6 +14,14 @@ const { size = "md", defaultValue, max, name, disabled = false, placeholder, inv
 const model = defineModel<string[] | undefined>("value", { default: undefined })
 
 const inner = ref<string[]>(defaultValue ?? [])
+// Once the app holds the value, the own copy lets go of it, so setting it back to undefined clears the control.
+watch(
+  model,
+  (next) => {
+    if (next !== undefined) inner.value = []
+  },
+  { flush: "sync" },
+)
 const values = computed(() => model.value ?? inner.value)
 const text = ref("")
 const input = ref<HTMLInputElement>()

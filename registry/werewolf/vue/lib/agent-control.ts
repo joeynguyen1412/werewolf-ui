@@ -63,3 +63,22 @@ export function elementOf(target: unknown): HTMLElement | null {
   while (node && !(node instanceof HTMLElement)) node = node.nextSibling
   return node
 }
+
+/**
+ * Runs once the browser has reset the form around a control. A control with state of its own then goes back to what it
+ * started with, as a native one does, and sets its hidden field, which the browser has just put back to its markup.
+ */
+export function useFormReset(element: () => HTMLElement | null, reset: () => void) {
+  let page: Node | undefined
+  const listen = (event: Event) => {
+    const control = element()
+    const form = (control as HTMLButtonElement | null)?.form ?? control?.closest("form")
+    // The browser resets its fields after this event, so wait for it.
+    if (form && event.target === form) setTimeout(() => !event.defaultPrevented && element() && reset())
+  }
+  onMounted(() => {
+    page = element()?.getRootNode()
+    page?.addEventListener("reset", listen)
+  })
+  onBeforeUnmount(() => page?.removeEventListener("reset", listen))
+}
