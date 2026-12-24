@@ -58,10 +58,17 @@ beforeAll(async () => {
   emptyLength = (await compile(css, { base: docsRoot, onDependency() {} })).build([]).length
 }, 60_000)
 
-/** True when Tailwind emits CSS for the class. A fresh compiler each time: build() is incremental. */
-async function generates(candidate: string) {
-  const compiler = await compile(css, { base: docsRoot, onDependency() {} })
-  return compiler.build([candidate]).length > emptyLength
+/** Each class is compiled once: the React, Vue and Svelte versions of a component share most of theirs. */
+const generated = new Map<string, Promise<boolean>>()
+
+/** True when Tailwind emits CSS for the class. A fresh compiler for each class: build() is incremental. */
+function generates(candidate: string) {
+  let result = generated.get(candidate)
+  if (!result) {
+    result = compile(css, { base: docsRoot, onDependency() {} }).then((compiler) => compiler.build([candidate]).length > emptyLength)
+    generated.set(candidate, result)
+  }
+  return result
 }
 
 describe.each(registryFiles.filter((f) => f.endsWith(".tsx")))("%s", (file) => {
