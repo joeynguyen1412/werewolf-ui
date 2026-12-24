@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Comment, Fragment, computed, type VNode } from "vue"
+import { Comment, Fragment, computed, onBeforeUpdate, shallowRef, type VNode } from "vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { avatarVariants } from "@/registry/werewolf/vue/ui/avatar"
@@ -8,12 +8,19 @@ import { OVERLAP, avatarStackItemClassName, avatarStackRootClassName, type Avata
 const { max = 3, size: sizeProp, label, class: className } = defineProps<AvatarStackProps>()
 // Avatars of the same size as size. alt="" on each when label or text nearby names them.
 const slots = defineSlots<{ default?: () => VNode[] }>()
+// Slots are not reactive: new slot content only re-renders this component. The version lets what reads the slot outside
+// that render (a computed, a child) follow it.
+const slotVersion = shallowRef(0)
+onBeforeUpdate(() => {
+  slotVersion.value++
+})
 
 function flatten(nodes: VNode[]): VNode[] {
   return nodes.flatMap((node) => (node.type === Fragment ? flatten(node.children as VNode[]) : node.type === Comment ? [] : [node]))
 }
 
 const layout = computed(() => {
+  void slotVersion.value
   const items = flatten(slots.default?.() ?? [])
   const childSize = items[0]?.props?.size
   const size: "sm" | "md" | "lg" = sizeProp ?? (childSize === "sm" || childSize === "lg" ? childSize : "md")

@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { Comment, Fragment, Text, computed, h, provide, type VNode } from "vue"
+import { Comment, Fragment, Text, computed, h, provide, type FunctionalComponent, type VNode } from "vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Separator } from "@/registry/werewolf/vue/ui/separator"
 import { listCardRowClassName, listGroupedEdgeClassName, listKey, listRootClassName, listVariantClassNames, type ListProps } from "."
 
 const { label, variant = "grouped", selectionMode = false, class: className } = defineProps<ListProps>()
-const slots = defineSlots<{ default?: () => VNode[] }>()
+defineSlots<{ default?: () => VNode[] }>()
 provide(
   listKey,
   computed(() => ({ selectionMode })),
@@ -21,8 +21,9 @@ function flatten(nodes: VNode[]): VNode[] {
         : [node],
   )
 }
+// The rows come through this component's own slot, so they follow the slot when it changes.
 // Each row sits in its own list item; in a grouped list a Separator draws the line above every row but the first.
-const Rows = () =>
+const Rows: FunctionalComponent = (_, { slots }) =>
   flatten(slots.default?.() ?? []).map((row, index) =>
     h(
       "li",
@@ -38,6 +39,6 @@ const Rows = () =>
 
 <template>
   <ul data-slot="list" :data-variant="variant" :aria-label="label" :class="cn(listRootClassName, listVariantClassNames[variant], className)">
-    <Rows />
+    <Rows><slot /></Rows>
   </ul>
 </template>

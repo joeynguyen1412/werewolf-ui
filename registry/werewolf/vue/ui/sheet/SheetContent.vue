@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Comment, Fragment, Text, provide, ref, type VNode } from "vue"
+import { Comment, Fragment, Text, provide, ref, type FunctionalComponent, type VNode } from "vue"
 import { DialogClose, DialogContent, DialogOverlay, DialogPortal, injectDialogRootContext } from "reka-ui"
 import { IconX } from "@tabler/icons-vue"
 
@@ -69,8 +69,8 @@ function flatten(nodes: VNode[]): VNode[] {
   return nodes.flatMap((node) => (node.type === Fragment ? flatten(node.children as VNode[]) : [node]))
 }
 // The header and footer stay put; everything else goes in the body, which scrolls.
-function parts() {
-  const nodes = flatten(slots.default?.() ?? []).filter(
+function parts(content = slots.default) {
+  const nodes = flatten((content?.() as VNode[] | undefined) ?? []).filter(
     (node) => node.type !== Comment && !(node.type === Text && String(node.children).trim() === ""),
   )
   return {
@@ -80,9 +80,10 @@ function parts() {
   }
 }
 useAgentControl(() => layerControl(() => swipe.content.value, { kind: "sheet" }))
-const Header = () => parts().header
-const Body = () => parts().body
-const Footer = () => parts().footer
+// Each takes the content through its own slot, so it follows that content when it changes.
+const Header: FunctionalComponent = (_, { slots: own }) => parts(own.default as typeof slots.default).header
+const Body: FunctionalComponent = (_, { slots: own }) => parts(own.default as typeof slots.default).body
+const Footer: FunctionalComponent = (_, { slots: own }) => parts(own.default as typeof slots.default).footer
 </script>
 
 <template>
@@ -131,7 +132,7 @@ const Footer = () => parts().footer
           data-slot="sheet-swipe-close"
         />
       </div>
-      <Header />
+      <Header><slot /></Header>
       <div
         v-if="parts().body.length > 0"
         :ref="(node) => (swipe.body.value = element(node))"
@@ -140,9 +141,9 @@ const Footer = () => parts().footer
         @wheel="swipe.onBodyWheel"
         @focusin="swipe.onBodyFocus"
       >
-        <Body />
+        <Body><slot /></Body>
       </div>
-      <Footer />
+      <Footer><slot /></Footer>
       <DialogClose
         v-if="showCloseButton"
         data-slot="sheet-close-button"

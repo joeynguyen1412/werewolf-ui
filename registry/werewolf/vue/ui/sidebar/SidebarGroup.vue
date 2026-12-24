@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, h, inject, ref, type VNode } from "vue"
+import { computed, h, inject, ref, type FunctionalComponent, type VNode } from "vue"
 import { AccordionHeader, AccordionItem, AccordionRoot, AccordionTrigger } from "reka-ui"
 import { IconChevronDown } from "@tabler/icons-vue"
 
@@ -23,7 +23,7 @@ import {
 // the rail instead; on any other rail, pressing it opens the sidebar.
 const { label, defaultOpen = false, disabled, class: className } = defineProps<SidebarGroupProps>()
 // leading-icon: the icon before the label, and the whole trigger on the rail.
-const slots = defineSlots<{ default?(): VNode[]; "leading-icon"?(): VNode[] }>()
+defineSlots<{ default?(): VNode[]; "leading-icon"?(): VNode[] }>()
 const openModel = defineModel<boolean | undefined>("open", { default: undefined })
 const localOpen = ref(defaultOpen)
 const open = computed(() => openModel.value ?? localOpen.value)
@@ -43,7 +43,8 @@ function changeOpen(value: string | string[] | undefined) {
   openModel.value = next
 }
 
-const Items = () => slotNodes(slots.default?.()).map((node) => h("li", null, [node]))
+// Each item in the slot becomes a list item. They come through the slot of Items, so they follow it when it changes.
+const Items: FunctionalComponent = (_, { slots }) => slotNodes(slots.default?.()).map((node) => h("li", null, [node]))
 const triggerClass = computed(() =>
   cn(sidebarItemClassName, sidebarGroupTriggerClassName, sidebarCompactItemClassName, "max-md:in-data-compact:w-element-md", sidebar.value.rail && "w-element-md justify-center px-0"),
 )
@@ -90,7 +91,7 @@ const triggerClass = computed(() =>
           class="relative ms-md flex flex-col gap-xs py-xs ps-lg pe-sm before:absolute before:inset-y-0 before:border-s before:border-border before:left-(--sidebar-rail)"
           style="--sidebar-rail: calc(var(--sidebar-item-pad) + var(--size-icon-lg) / 2 - var(--spacing-md))"
         >
-          <Items />
+          <Items><slot /></Items>
         </ul>
       </SidebarGroupContent>
     </AccordionItem>

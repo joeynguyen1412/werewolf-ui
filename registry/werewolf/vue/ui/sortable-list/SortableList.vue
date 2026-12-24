@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Comment, Fragment, Text, cloneVNode, computed, onUpdated, provide, ref, useId, type VNode } from "vue"
+import { Comment, Fragment, Text, cloneVNode, computed, onBeforeUpdate, onUpdated, provide, ref, shallowRef, useId, type VNode } from "vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { useAgentControl, type AgentControl } from "@/registry/werewolf/vue/lib/agent-control"
@@ -21,6 +21,12 @@ import {
 const { label, value, defaultValue, size = "md", disabled = false, labels, class: className } = defineProps<SortableListProps>()
 const emit = defineEmits<{ "update:value": [value: string[]] }>()
 const slots = defineSlots<{ default?: () => VNode[] }>()
+// Slots are not reactive: new slot content only re-renders this component. The version lets what reads the slot outside
+// that render (a computed, a child) follow it.
+const slotVersion = shallowRef(0)
+onBeforeUpdate(() => {
+  slotVersion.value++
+})
 const instructionsId = useId()
 
 function flatten(nodes: VNode[]): VNode[] {
@@ -32,7 +38,10 @@ function flatten(nodes: VNode[]): VNode[] {
         : [node],
   )
 }
-const itemNodes = () => flatten(slots.default?.() ?? []).filter((node) => node.type === SortableListItem && typeof node.props?.value === "string")
+const itemNodes = () => {
+  void slotVersion.value
+  return flatten(slots.default?.() ?? []).filter((node) => node.type === SortableListItem && typeof node.props?.value === "string")
+}
 // Avoid invoking slots.default during setup; resolveOrder appends any present items not in inner.
 const inner = ref<readonly string[]>(defaultValue ?? [])
 const words = computed(() => ({ ...defaultSortableListLabels, ...labels }))

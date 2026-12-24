@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, h, inject, mergeProps, useAttrs, type VNode } from "vue"
+import { computed, h, inject, mergeProps, onBeforeUpdate, shallowRef, useAttrs, type VNode } from "vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Badge } from "@/registry/werewolf/vue/ui/badge"
@@ -25,6 +25,12 @@ const { active: activeProp = undefined, value, asChild = false, href, count, dis
 // leading-icon: the Tabler icon before the label. leading-icon-on: its filled variant for the active item (Tabler:
 // IconHomeFilled), falling back to leading-icon.
 const slots = defineSlots<{ default?(): VNode[]; "leading-icon"?(): VNode[]; "leading-icon-on"?(): VNode[] }>()
+// Slots are not reactive: new slot content only re-renders this component. The version lets what reads the slot outside
+// that render (a computed, a child) follow it.
+const slotVersion = shallowRef(0)
+onBeforeUpdate(() => {
+  slotVersion.value++
+})
 const emit = defineEmits<{ click: [event: MouseEvent] }>()
 const attrs = useAttrs()
 const sidebar = inject(sidebarKey)!
@@ -79,6 +85,7 @@ function content(mark: ReturnType<typeof icon>) {
 }
 
 function Item() {
+  void slotVersion.value
   const rail = sidebar.value.rail
   const mark = icon()
   const own = {
@@ -123,7 +130,10 @@ function Item() {
   )
 }
 
-const tooltipLabel = () => [label() as never, count !== undefined ? ` (${count})` : ""]
+const tooltipLabel = () => {
+  void slotVersion.value
+  return [label() as never, count !== undefined ? ` (${count})` : ""]
+}
 </script>
 
 <template>

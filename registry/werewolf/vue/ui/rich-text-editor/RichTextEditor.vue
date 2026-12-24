@@ -46,7 +46,8 @@ const props = withDefaults(defineProps<RichTextEditorProps>(), {
   required: false,
   autofocus: false,
   showCount: false,
-  countLabel: defaultCountLabel,
+  // Wrapped, because "." imports this file: read here, the function would not exist yet when the module loads.
+  countLabel: (remaining: number) => defaultCountLabel(remaining),
 })
 /** The document as HTML on every edit. An empty document gives "", not an empty paragraph. */
 const emit = defineEmits<{ "update:value": [html: string] }>()

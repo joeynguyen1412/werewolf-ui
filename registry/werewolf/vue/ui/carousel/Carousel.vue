@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Comment, Fragment, Text, computed, onMounted, ref, type VNode } from "vue"
+import { Comment, Fragment, Text, computed, onBeforeUpdate, onMounted, ref, shallowRef, type VNode } from "vue"
 import { IconChevronLeft, IconChevronRight } from "@tabler/icons-vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -23,6 +23,12 @@ import {
 
 const { label, defaultIndex = 0, loop = true, showStepButtons = true, labels, class: className } = defineProps<CarouselProps>()
 const slots = defineSlots<{ default?: () => VNode[] }>()
+// Slots are not reactive: new slot content only re-renders this component. The version lets what reads the slot outside
+// that render (a computed, a child) follow it.
+const slotVersion = shallowRef(0)
+onBeforeUpdate(() => {
+  slotVersion.value++
+})
 const inner = ref(defaultIndex)
 /** The slide shown, with v-model:index. */
 const index = defineModel<number | undefined>("index", { default: undefined })
@@ -37,7 +43,10 @@ function flatten(nodes: VNode[]): VNode[] {
   )
 }
 const slides = () => flatten(slots.default?.() ?? [])
-const count = computed(() => slides().length)
+const count = computed(() => {
+  void slotVersion.value
+  return slides().length
+})
 const shown = computed(() => clampCarouselIndex(index.value ?? inner.value, count.value, loop))
 const words = computed(() => ({
   previous: labels?.previous ?? "Previous slide",

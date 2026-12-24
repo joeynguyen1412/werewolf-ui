@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance, nextTick, onBeforeUnmount, ref, useId, watch } from "vue"
+import { computed, getCurrentInstance, nextTick, onBeforeUnmount, ref, useAttrs, useId, watch } from "vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { fieldControl, useAgentControl } from "@/registry/werewolf/vue/lib/agent-control"
@@ -27,7 +27,8 @@ const {
   maxlength,
   showCount = false,
   invalid = false,
-  countLabel = defaultCountLabel,
+  // Wrapped, because "." imports this file: read here, the function would not exist yet when the module loads.
+  countLabel = (remaining: number) => defaultCountLabel(remaining),
   disabled,
   readonly,
   readOnly,
@@ -53,17 +54,35 @@ const typed = ref(String(defaultValue ?? ""))
 const current = computed(() =>
   isModelControlled() ? String(modelValue ?? "") : isValueControlled() ? String(value ?? "") : typed.value,
 )
+// v-model.trim and v-model.number change the text on its way to the model. While the two still mean the same, the field
+// keeps what was typed ("hello ", "1."), as a native one does; leaving it shows the model.
+const attrs = useAttrs()
+type Modifiers = { trim?: boolean; number?: boolean } | undefined
+const modifiers = () => (isModelControlled() ? attrs.modelModifiers : attrs.valueModifiers) as Modifiers
+function modified(text: string) {
+  const { trim, number } = modifiers() ?? {}
+  const trimmed = trim ? text.trim() : text
+  const parsed = number ? Number.parseFloat(trimmed) : Number.NaN
+  return Number.isNaN(parsed) ? trimmed : String(parsed)
+}
+const draft = ref<string | null>(null)
+const shown = computed(() => (draft.value !== null && modified(draft.value) === current.value ? draft.value : current.value))
+function fieldAttrs() {
+  const { modelModifiers: _model, valueModifiers: _value, ...rest } = attrs
+  return rest
+}
 const length = computed(() => String(current.value).length)
 const remaining = computed(() => (maxlength === undefined ? undefined : maxlength - length.value))
 
 function onInput(event: Event) {
   const target = event.target as HTMLTextAreaElement
   const next = target.value
+  draft.value = modifiers() ? next : null
   if (!isModelControlled() && !isValueControlled()) typed.value = next
   emit("update:modelValue", next)
   emit("update:value", next)
   nextTick(() => {
-    if (target.value !== String(current.value)) target.value = String(current.value)
+    if (target.value !== shown.value) target.value = shown.value
   })
 }
 
@@ -90,7 +109,7 @@ const fieldBindings = computed(() => ({
   "data-size": size,
   rows,
   maxlength,
-  value: current.value,
+  value: shown.value,
   disabled,
   readonly: readonly || readOnly || undefined,
   "aria-invalid": invalid || ariaInvalid || undefined,
@@ -103,18 +122,20 @@ useAgentControl(() => fieldControl(() => field.value, { kind: "textarea" }))
   <textarea
     v-if="!showCount"
     ref="field"
-    v-bind="{ ...$attrs, ...fieldBindings }"
+    v-bind="{ ...fieldAttrs(), ...fieldBindings }"
     :aria-describedby="ariaDescribedby"
     :class="cn(textareaVariants({ size, resize }), className)"
     @input="onInput"
+    @change="draft = null"
   />
   <div v-else data-slot="textarea-group" :data-size="size" :class="cn(textareaGroupVariants({ size }), className)" @pointerdown="focusTextarea">
     <textarea
       ref="field"
-      v-bind="{ ...$attrs, ...fieldBindings }"
+      v-bind="{ ...fieldAttrs(), ...fieldBindings }"
       :aria-describedby="[ariaDescribedby, countId].filter(Boolean).join(' ')"
       :class="textareaInGroupCva({ resize })"
       @input="onInput"
+      @change="draft = null"
     />
     <span :id="countId" data-slot="textarea-count" :class="textareaCountClassName">{{ maxlength === undefined ? length : `${length} / ${maxlength}` }}</span>
     <span data-slot="textarea-count-status" role="status" class="sr-only">{{ announcement }}</span>

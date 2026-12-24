@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Comment, Fragment, Text, computed, getCurrentInstance, inject, nextTick, ref, useId, type FunctionalComponent, type VNode } from "vue"
+import { Comment, Fragment, Text, computed, getCurrentInstance, inject, nextTick, ref, useAttrs, useId, type FunctionalComponent, type VNode } from "vue"
 import { IconEye, IconEyeOff, IconLoader2, IconX } from "@tabler/icons-vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -73,6 +73,23 @@ const typed = ref(String(defaultValue ?? ""))
 const current = computed(() =>
   isModelControlled() ? String(modelValue ?? "") : isValueControlled() ? String(value ?? "") : typed.value,
 )
+// v-model.trim and v-model.number change the text on its way to the model. While the two still mean the same, the field
+// keeps what was typed ("hello ", "1."), as a native one does; leaving it shows the model.
+const attrs = useAttrs()
+type Modifiers = { trim?: boolean; number?: boolean } | undefined
+const modifiers = () => (isModelControlled() ? attrs.modelModifiers : attrs.valueModifiers) as Modifiers
+function modified(text: string) {
+  const { trim, number } = modifiers() ?? {}
+  const trimmed = trim ? text.trim() : text
+  const parsed = number ? Number.parseFloat(trimmed) : Number.NaN
+  return Number.isNaN(parsed) ? trimmed : String(parsed)
+}
+const draft = ref<string | null>(null)
+const shown = computed(() => (draft.value !== null && modified(draft.value) === current.value ? draft.value : current.value))
+function fieldAttrs() {
+  const { modelModifiers: _model, valueModifiers: _value, ...rest } = attrs
+  return rest
+}
 const hasValue = computed(() => String(current.value).length > 0)
 const isReadOnly = computed(() => Boolean(readonly || readOnly))
 // The toggle reveals a password; on any other type it has nothing to reveal.
@@ -110,9 +127,10 @@ function set(next: string) {
 function onInput(event: Event) {
   if (type === "file") return
   const target = event.target as HTMLInputElement
+  draft.value = modifiers() ? target.value : null
   set(target.value)
   nextTick(() => {
-    if (target.value !== String(current.value)) target.value = String(current.value)
+    if (target.value !== shown.value) target.value = shown.value
   })
 }
 // Empties the field the way typing would, then hands focus back to it.
@@ -132,7 +150,7 @@ const inputBindings = computed(() => ({
   "data-slot": "input",
   "data-size": fieldSize.value,
   type: showPasswordToggle.value && passwordShown.value ? "text" : type,
-  ...(type === "file" ? {} : { value: current.value }),
+  ...(type === "file" ? {} : { value: shown.value }),
   disabled,
   readonly: isReadOnly.value || undefined,
   "aria-invalid": invalid || ariaInvalid || undefined,
@@ -145,9 +163,10 @@ const inputBindings = computed(() => ({
   <input
     v-if="bare()"
     ref="input"
-    v-bind="{ ...$attrs, ...inputBindings }"
+    v-bind="{ ...fieldAttrs(), ...inputBindings }"
     :class="cn(inputVariants({ size: fieldSize }), type === 'number' && numberSpinClassName, className)"
     @input="onInput"
+    @change="draft = null"
     @keydown="onKeydown"
   />
   <component
@@ -168,9 +187,10 @@ const inputBindings = computed(() => ({
     <span v-if="hasLeadingIcon()" data-slot="input-icon" data-position="leading" aria-hidden="true" :class="inputIconClassName"><slot name="leading-icon" /></span>
     <input
       ref="input"
-      v-bind="{ ...$attrs, ...inputBindings }"
+      v-bind="{ ...fieldAttrs(), ...inputBindings }"
       :class="cn(inputInGroupClassName, type === 'number' && numberSpinClassName, group && className)"
       @input="onInput"
+      @change="draft = null"
       @keydown="onKeydown"
     />
     <!-- The Spinner arc inline (16px, secondary icon color), so Input adds no registry dependency. -->
