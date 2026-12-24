@@ -1,0 +1,5 @@
+@import "tailwindcss" source(none);
+@import "../../../../dist/tokens/web/tailwind.css";
+@source "../../../../registry";
+@source "./examples";
+@source "./scratch";
