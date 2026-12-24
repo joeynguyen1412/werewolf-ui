@@ -214,6 +214,17 @@ describe("Sidebar markup", () => {
     expect(has('[href="/settings"]', sidebarItemRailIconClassName)).toBe(false)
   })
 
+  test("every item, open or on the rail, extends its hit area to size-target-min like the group trigger", () => {
+    for (const defaultCollapsed of [false, true]) {
+      const doc = new DOMParser().parseFromString(renderToStaticMarkup(<Nav defaultCollapsed={defaultCollapsed} />), "text/html")
+      const items = [...doc.querySelectorAll('[data-slot="sidebar-item"]')]
+      expect(items.length).toBeGreaterThan(0)
+      for (const item of items) {
+        expect(item.className.split(" "), item.textContent!).toEqual(expect.arrayContaining(["relative", "before:absolute", "before:size-full", "before:min-h-(--size-target-min)", "before:min-w-(--size-target-min)"]))
+      }
+    }
+  })
+
   test("expanded, the parts keep spacing-md and items keep their full width", () => {
     const doc = new DOMParser().parseFromString(renderToStaticMarkup(<Nav />), "text/html")
     expect(doc.querySelector('[data-slot="sidebar"]')!.className).not.toContain(sidebarRailClassName)
@@ -745,6 +756,8 @@ describe("Sidebar matches components/sidebar.spec.json", () => {
       section: new Set(sidebarSectionClassName.split(" ")),
       label: new Set(sidebarSectionLabelClassName.split(" ")),
       item,
+      // The hit area is the item's own ::before, so its classes sit on the item.
+      hitArea: item,
       icon: item,
       current: active,
       currentIcon: active,
@@ -778,10 +791,10 @@ describe("Sidebar matches components/sidebar.spec.json", () => {
     ] as const) {
       const layoutFree = classes
         .split(" ")
-        .filter((c) => !/^(relative|flex|flex-col|flex-1|min-h-0|overflow-y-auto|items-center|mt-auto|truncate|\[&_svg\]:shrink-0|disabled:pointer-events-none|outline-hidden|transition-control)$/.test(c))
+        .filter((c) => !/^(relative|flex|flex-col|flex-1|min-h-0|overflow-y-auto|items-center|mt-auto|truncate|\[&_svg\]:shrink-0|disabled:pointer-events-none|outline-hidden|transition-control|before:(?:absolute|top-1\/2|left-1\/2|size-full|-translate-1\/2))$/.test(c))
         .join(" ")
       for (const c of layoutFree.split(" ").filter(Boolean)) {
-        const boundPart = /(?:^|:)\[&_svg\]:/.test(c) ? "icon" : part
+        const boundPart = c.startsWith("before:") ? "hitArea" : /(?:^|:)\[&_svg\]:/.test(c) ? "icon" : part
         expect(bound.has(`${boundPart} ${c}`), `${part}: ${c} is not bound in the spec`).toBe(true)
       }
     }
