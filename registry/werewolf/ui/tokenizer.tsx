@@ -161,7 +161,8 @@ function Tokenizer({
         onChange={(event) => setText(event.target.value)}
         onKeyDown={(event) => {
           onKeyDown?.(event)
-          if (event.defaultPrevented) return
+          // A key pressed during a composition belongs to the input method, not to the list.
+          if (event.defaultPrevented || event.nativeEvent.isComposing || event.keyCode === 229) return
           // Enter adds the token instead of submitting the form; a comma never lands in the text.
           if (SEPARATORS.has(event.key) && (event.key === "," || text.trim())) {
             event.preventDefault()

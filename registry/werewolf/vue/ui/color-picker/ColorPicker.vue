@@ -76,6 +76,7 @@ provide(colorPickerKey, {
   swatches: computed(() => swatches),
   areaThumb,
   revertHex,
+  disabled: computed(() => disabled),
   isDesktop,
 })
 

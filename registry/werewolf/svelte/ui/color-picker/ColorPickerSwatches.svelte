@@ -18,6 +18,7 @@
     {#each picker.swatches as preset (preset)}
       <button
         type="button"
+        disabled={picker.disabled}
         aria-label={preset}
         aria-pressed={canonical(preset) === picker.state.hex}
         class={colorPickerPresetClassName}

@@ -91,6 +91,9 @@
       areaThumb = element
     },
     revertHex,
+    get disabled() {
+      return disabled
+    },
     get isDesktop() {
       return desktop.current
     },

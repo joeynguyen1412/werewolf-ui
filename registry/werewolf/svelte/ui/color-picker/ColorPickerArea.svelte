@@ -16,7 +16,7 @@
   }, color.commit)
 
   function onkeydown(e: KeyboardEvent) {
-    if (!STEP_KEYS.has(e.key)) return
+    if (picker!.disabled || !STEP_KEYS.has(e.key)) return
     const { h, s, v } = color.hsv
     const step = e.shiftKey || e.key === "PageUp" || e.key === "PageDown" ? 10 : 1
     let next: Hsv
@@ -59,11 +59,12 @@
 </script>
 
 <!-- Dragging here moves the thumb; a bottom Sheet around it must not take the drag as a swipe. -->
-<div data-slot="color-picker-area" data-sheet-swipe-ignore="" class={cn(colorPickerAreaClassName, className)} style={`background: ${areaBackground(color.hsv.h)}`} {...drag}>
+<div data-slot="color-picker-area" data-sheet-swipe-ignore="" class={cn(colorPickerAreaClassName, className)} style={`background: ${areaBackground(color.hsv.h)}`} {...picker.disabled ? {} : drag}>
   <div
     data-slot="color-picker-area-thumb"
     role="slider"
-    tabindex="0"
+    tabindex={picker.disabled ? undefined : 0}
+    aria-disabled={picker.disabled || undefined}
     aria-label={picker.labels.area}
     aria-valuemin={0}
     aria-valuemax={100}

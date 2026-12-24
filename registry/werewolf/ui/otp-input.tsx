@@ -86,6 +86,18 @@ function filterValue(raw: string, pattern: keyof typeof PATTERNS, length: number
   return filtered.slice(0, length)
 }
 
+// maxlength cuts a paste before the separators are filtered out, so "123-456" would lose its last digit. Returns the
+// value with the cleaned text in place of the selection, or null when the browser's own paste already gives that.
+function pasteValue(input: HTMLInputElement, text: string, pattern: keyof typeof PATTERNS, length: number) {
+  const clean = filterValue(text, pattern, text.length)
+  if (clean === text) return null
+  const start = input.selectionStart ?? input.value.length
+  const end = input.selectionEnd ?? start
+  const before = input.value.slice(0, start)
+  const after = input.value.slice(end)
+  return before + clean.slice(0, Math.max(0, length - before.length - after.length)) + after
+}
+
 type OtpInputProps = Omit<
   React.ComponentProps<"input">,
   "type" | "inputMode" | "size" | "value" | "defaultValue" | "onChange" | "maxLength" | "pattern"
@@ -129,6 +141,7 @@ function OtpInput({
   disabled = false,
   onFocus,
   onBlur,
+  onPaste,
   ...inputProps
 }: OtpInputProps) {
   const length = lengthProp ?? (variant === "split" ? 8 : 6)
@@ -139,6 +152,12 @@ function OtpInput({
   const isControlled = valueProp !== undefined
   const value = filterValue(isControlled ? valueProp : internalValue, pattern, length)
   const inputRef = React.useRef<HTMLInputElement>(null)
+
+  const change = (next: string) => {
+    if (next === value) return
+    if (!isControlled) setInternalValue(next)
+    onValueChange?.(next)
+  }
 
   // onComplete fires only on the transition from a partial to a full code, so re-renders and controlled updates
   // never retrigger it.
@@ -198,13 +217,17 @@ function OtpInput({
         className={inputClassName}
         onChange={(event) => {
           const next = filterValue(event.target.value, pattern, length)
-          if (next !== value) {
-            if (!isControlled) setInternalValue(next)
-            onValueChange?.(next)
-          } else if (inputRef.current && event.target.value !== value) {
-            // A rejected character left the value unchanged: reset the raw text so it cannot accumulate.
-            inputRef.current.value = value
-          }
+          change(next)
+          // A rejected character left the value unchanged: reset the raw text so it cannot accumulate.
+          if (next === value && inputRef.current && event.target.value !== value) inputRef.current.value = value
+        }}
+        onPaste={(event) => {
+          onPaste?.(event)
+          if (event.defaultPrevented || inputProps.readOnly) return
+          const next = pasteValue(event.currentTarget, event.clipboardData.getData("text"), pattern, length)
+          if (next === null) return
+          event.preventDefault()
+          change(next)
         }}
         onFocus={(event) => {
           setFocused(true)

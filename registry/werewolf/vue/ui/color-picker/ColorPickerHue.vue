@@ -12,7 +12,7 @@ const { hsv, hex, apply, commit } = picker.state
 const drag = useDrag(({ x }) => apply({ ...hsv.value, h: x * 359 }), commit)
 
 function onKeyDown(e: KeyboardEvent) {
-  if (!STEP_KEYS.has(e.key)) return
+  if (picker!.disabled.value || !STEP_KEYS.has(e.key)) return
   const { h } = hsv.value
   const step = e.shiftKey || e.key === "PageUp" || e.key === "PageDown" ? 10 : 1
   let next: number
@@ -29,11 +29,12 @@ const now = computed(() => Math.round(hsv.value.h))
 
 <!-- Dragging here moves the thumb; a bottom Sheet around it must not take the drag as a swipe. -->
 <template>
-  <div data-slot="color-picker-hue" data-sheet-swipe-ignore="" :class="cn(colorPickerHueClassName, className)" :style="{ background: hueBackground }" v-on="drag">
+  <div data-slot="color-picker-hue" data-sheet-swipe-ignore="" :class="cn(colorPickerHueClassName, className)" :style="{ background: hueBackground }" v-on="picker.disabled.value ? {} : drag">
     <div
       data-slot="color-picker-hue-thumb"
       role="slider"
-      tabindex="0"
+      :tabindex="picker.disabled.value ? undefined : 0"
+      :aria-disabled="picker.disabled.value || undefined"
       :aria-label="picker.labels.value.hue"
       aria-valuemin="0"
       aria-valuemax="359"

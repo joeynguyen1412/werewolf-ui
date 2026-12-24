@@ -86,6 +86,18 @@ export function filterValue(raw: string, pattern: keyof typeof OTP_PATTERNS, len
   return filtered.slice(0, length)
 }
 
+// maxlength cuts a paste before the separators are filtered out, so "123-456" would lose its last digit. Returns the
+// value with the cleaned text in place of the selection, or null when the browser's own paste already gives that.
+export function pasteValue(input: HTMLInputElement, text: string, pattern: keyof typeof OTP_PATTERNS, length: number) {
+  const clean = filterValue(text, pattern, text.length)
+  if (clean === text) return null
+  const start = input.selectionStart ?? input.value.length
+  const end = input.selectionEnd ?? start
+  const before = input.value.slice(0, start)
+  const after = input.value.slice(end)
+  return before + clean.slice(0, Math.max(0, length - before.length - after.length)) + after
+}
+
 export type OtpInputProps = {
   size?: "md" | "lg" | "xl"
   /** Number of code cells. 6 when joined, 8 when split. */
