@@ -42,6 +42,7 @@
   const size = $derived(picker.isDesktop ? "md" : "lg")
 </script>
 
+<!-- The panel already dims as a whole, so a disabled field here would dim twice. -->
 <div data-slot="color-picker-hex" class={colorPickerHexRowClassName}>
   <Label for={id}>{picker.labels.hex}</Label>
   <Input
@@ -50,6 +51,9 @@
     maxlength={7}
     spellcheck="false"
     autocomplete="off"
+    readonly={picker.disabled || undefined}
+    tabindex={picker.disabled ? -1 : undefined}
+    aria-disabled={picker.disabled || undefined}
     value={text}
     placeholder={picker.labels.hexPlaceholder}
     aria-invalid={invalid || undefined}

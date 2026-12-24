@@ -21,6 +21,8 @@ const measureLead = () => (leadingActions.length > 0 ? lead.value?.offsetWidth |
 const measureTrail = () => (trailingActions.length > 0 ? trail.value?.offsetWidth || trailingActions.length * LIST_SWIPE_ACTION_WIDTH : 0)
 
 function onPointerDown(event: PointerEvent) {
+  // A touch swipe ends with no click, so a new press starts clean instead of losing its own.
+  suppressClick = false
   if (disabled || event.button !== 0 || !event.isPrimary) return
   drag = { id: event.pointerId, startX: event.clientX, startY: event.clientY, origin: offset.value, locked: null }
 }

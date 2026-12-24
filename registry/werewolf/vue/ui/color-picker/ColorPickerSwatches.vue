@@ -22,6 +22,7 @@ function pick(preset: string) {
       v-for="preset in picker.swatches.value"
       :key="preset"
       type="button"
+      :disabled="picker.disabled.value"
       :aria-label="preset"
       :aria-pressed="canonical(preset) === hex"
       :class="colorPickerPresetClassName"

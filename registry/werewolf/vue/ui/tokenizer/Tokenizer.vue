@@ -46,7 +46,8 @@ function remove(index: number) {
 }
 
 function onKeydown(event: KeyboardEvent) {
-  if (event.defaultPrevented) return
+  // A key pressed during a composition belongs to the input method, not to the list.
+  if (event.defaultPrevented || event.isComposing || event.keyCode === 229) return
   // Enter adds the token instead of submitting the form; a comma never lands in the text.
   if (TOKENIZER_SEPARATORS.has(event.key) && (event.key === "," || text.value.trim())) {
     event.preventDefault()

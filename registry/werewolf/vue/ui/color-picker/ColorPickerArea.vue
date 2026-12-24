@@ -15,7 +15,7 @@ const drag = useDrag(({ x, y }) => {
 }, commit)
 
 function onKeyDown(e: KeyboardEvent) {
-  if (!STEP_KEYS.has(e.key)) return
+  if (picker!.disabled.value || !STEP_KEYS.has(e.key)) return
   const { h, s, v } = hsv.value
   const step = e.shiftKey || e.key === "PageUp" || e.key === "PageDown" ? 10 : 1
   let next: Hsv
@@ -58,13 +58,14 @@ const valueText = computed(() => `${hex.value}, ${axis.value === "saturation" ? 
     data-sheet-swipe-ignore=""
     :class="cn(colorPickerAreaClassName, className)"
     :style="{ background: areaBackground(hsv.h) }"
-    v-on="drag"
+    v-on="picker.disabled.value ? {} : drag"
   >
     <div
       :ref="(el) => (picker.areaThumb.value = el as HTMLElement | null)"
       data-slot="color-picker-area-thumb"
       role="slider"
-      tabindex="0"
+      :tabindex="picker.disabled.value ? undefined : 0"
+      :aria-disabled="picker.disabled.value || undefined"
       :aria-label="picker.labels.value.area"
       aria-valuemin="0"
       aria-valuemax="100"

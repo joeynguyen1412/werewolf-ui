@@ -194,6 +194,7 @@ export type ColorPickerContext = {
   areaThumb: HTMLElement | null
   // Set by the hex field while it holds text that isn't the color: Escape reverts the text before it closes the panel.
   revertHex: { value: (() => boolean) | null }
+  readonly disabled: boolean
   readonly isDesktop: boolean
 }
 

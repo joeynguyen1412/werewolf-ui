@@ -139,6 +139,8 @@ function SwipeActionRow({
   }
 
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    // A touch swipe ends with no click, so a new press starts clean instead of losing its own.
+    suppressClickRef.current = false
     if (disabled || event.button !== 0 || !event.isPrimary) return
     drag.current = { id: event.pointerId, startX: event.clientX, startY: event.clientY, origin: offsetRef.current, locked: null }
   }

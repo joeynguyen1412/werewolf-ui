@@ -11,6 +11,7 @@ import {
   otpSlotCaretClassName,
   otpSlotCharClassName,
   otpSlotVariants,
+  pasteValue,
   type OtpInputProps,
 } from "."
 
@@ -60,6 +61,17 @@ const groups = computed(() => {
   const splitAt = Math.ceil(length.value / 2)
   return variant === "split" && length.value > 1 ? [cells.slice(0, splitAt), cells.slice(splitAt)] : [cells]
 })
+
+function onPaste(event: ClipboardEvent) {
+  const target = event.target as HTMLInputElement
+  if (event.defaultPrevented || target.readOnly) return
+  const next = pasteValue(target, event.clipboardData?.getData("text") ?? "", pattern, length.value)
+  if (next === null) return
+  event.preventDefault()
+  if (next === value.value) return
+  if (!isControlled()) inner.value = next
+  emit("update:value", next)
+}
 
 function onInput(event: Event) {
   const target = event.target as HTMLInputElement
@@ -114,6 +126,7 @@ function onFocus(event: FocusEvent) {
       :aria-invalid="isInvalid || undefined"
       :class="otpInputInputClassName"
       @input="onInput"
+      @paste="onPaste"
       @focus="onFocus"
       @blur="focused = false"
     />

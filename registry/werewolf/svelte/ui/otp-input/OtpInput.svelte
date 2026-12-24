@@ -9,6 +9,7 @@
     otpSlotCaretClassName,
     otpSlotCharClassName,
     otpSlotVariants,
+    pasteValue,
     type OtpInputProps,
   } from "."
 
@@ -29,6 +30,7 @@
     class: className,
     onfocus,
     onblur,
+    onpaste,
     ...rest
   }: OtpInputProps = $props()
 
@@ -58,15 +60,26 @@
     return variant === "split" && length > 1 ? [cells.slice(0, splitAt), cells.slice(splitAt)] : [cells]
   })
 
+  function change(next: string) {
+    if (next === code) return
+    // From here on the prop holds it, so an app that sets the prop back to undefined clears it.
+    own = ""
+    value = next
+    onValueChange?.(next)
+  }
+
+  function onPaste(event: ClipboardEvent & { currentTarget: EventTarget & HTMLInputElement }) {
+    onpaste?.(event)
+    if (event.defaultPrevented || event.currentTarget.readOnly) return
+    const next = pasteValue(event.currentTarget, event.clipboardData?.getData("text") ?? "", pattern, length)
+    if (next === null) return
+    event.preventDefault()
+    change(next)
+  }
+
   function onInput(event: Event & { currentTarget: EventTarget & HTMLInputElement }) {
     const target = event.currentTarget
-    const next = filterValue(target.value, pattern, length)
-    if (next !== code) {
-      // From here on the prop holds it, so an app that sets the prop back to undefined clears it.
-      own = ""
-      value = next
-      onValueChange?.(next)
-    }
+    change(filterValue(target.value, pattern, length))
     // A rejected character, or a value the parent holds back, leaves the raw text as the code says.
     queueMicrotask(() => {
       if (target.value !== code) target.value = code
@@ -113,6 +126,7 @@
     aria-invalid={isInvalid || undefined}
     class={otpInputInputClassName}
     oninput={onInput}
+    onpaste={onPaste}
     onfocus={onFocus}
     onblur={(event) => {
       onblur?.(event)

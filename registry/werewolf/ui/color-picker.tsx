@@ -255,6 +255,7 @@ type ColorPickerContextValue = {
   // Set by the hex field while it holds text that isn't the color: Escape reverts the text before it closes the panel.
   revertHexRef: React.RefObject<(() => boolean) | null>
   invalid: boolean
+  disabled: boolean
   isDesktop: boolean
 }
 
@@ -333,7 +334,7 @@ function useDrag(onMove: (p: Position) => void, onEnd: () => void) {
 const STEP_KEYS = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"])
 
 function ColorPickerArea({ className, ...props }: React.ComponentProps<"div">) {
-  const { state, areaLabel, saturationLabel, brightnessLabel, areaThumbRef } = useColorPicker()
+  const { state, areaLabel, saturationLabel, brightnessLabel, areaThumbRef, disabled } = useColorPicker()
   const { hsv, hex, axis, setAxis, apply, commit, current } = state
   const drag = useDrag(({ x, y }) => {
     apply({ h: current.current.h, s: x * 100, v: (1 - y) * 100 })
@@ -389,14 +390,15 @@ function ColorPickerArea({ className, ...props }: React.ComponentProps<"div">) {
       data-sheet-swipe-ignore=""
       className={cn(colorPickerAreaClassName, className)}
       style={{ background: areaBackground(hsv.h) }}
-      {...drag}
+      {...(disabled ? undefined : drag)}
       {...props}
     >
       <div
         ref={areaThumbRef}
         data-slot="color-picker-area-thumb"
         role="slider"
-        tabIndex={0}
+        tabIndex={disabled ? undefined : 0}
+        aria-disabled={disabled || undefined}
         aria-label={areaLabel}
         aria-valuemin={0}
         aria-valuemax={100}
@@ -404,14 +406,14 @@ function ColorPickerArea({ className, ...props }: React.ComponentProps<"div">) {
         aria-valuetext={`${hex}, ${axis === "saturation" ? saturationLabel : brightnessLabel} ${now}%`}
         className={colorPickerThumbClassName}
         style={{ left: `${hsv.s}%`, top: `${100 - hsv.v}%` }}
-        onKeyDown={onKeyDown}
+        onKeyDown={disabled ? undefined : onKeyDown}
       />
     </div>
   )
 }
 
 function ColorPickerHue({ className, ...props }: React.ComponentProps<"div">) {
-  const { state, hueLabel } = useColorPicker()
+  const { state, hueLabel, disabled } = useColorPicker()
   const { hsv, hex, apply, commit, current } = state
   const drag = useDrag(({ x }) => apply({ ...current.current, h: x * 359 }), commit)
 
@@ -441,13 +443,14 @@ function ColorPickerHue({ className, ...props }: React.ComponentProps<"div">) {
       data-sheet-swipe-ignore=""
       className={cn(colorPickerHueClassName, className)}
       style={{ background: hueBackground }}
-      {...drag}
+      {...(disabled ? undefined : drag)}
       {...props}
     >
       <div
         data-slot="color-picker-hue-thumb"
         role="slider"
-        tabIndex={0}
+        tabIndex={disabled ? undefined : 0}
+        aria-disabled={disabled || undefined}
         aria-label={hueLabel}
         aria-valuemin={0}
         aria-valuemax={359}
@@ -455,7 +458,7 @@ function ColorPickerHue({ className, ...props }: React.ComponentProps<"div">) {
         aria-valuetext={`${hex}, ${now}°`}
         className={colorPickerHueThumbClassName}
         style={{ left: `${(hsv.h / 359) * 100}%`, top: "50%" }}
-        onKeyDown={onKeyDown}
+        onKeyDown={disabled ? undefined : onKeyDown}
       >
         <span aria-hidden="true" className={colorPickerHueGripClassName} />
       </div>
@@ -464,7 +467,7 @@ function ColorPickerHue({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 function ColorPickerInput() {
-  const { state, hexLabel, hexPlaceholder, hexError, isDesktop, revertHexRef } = useColorPicker()
+  const { state, hexLabel, hexPlaceholder, hexError, isDesktop, revertHexRef, disabled } = useColorPicker()
   const { hex, hsv, apply, commit } = state
   const id = React.useId()
   const errorId = React.useId()
@@ -501,6 +504,10 @@ function ColorPickerInput() {
         maxLength={7}
         spellCheck={false}
         autoComplete="off"
+        // The panel already dims as a whole, so a disabled field here would dim twice.
+        readOnly={disabled}
+        tabIndex={disabled ? -1 : undefined}
+        aria-disabled={disabled || undefined}
         value={text}
         placeholder={hexPlaceholder}
         aria-invalid={invalid || undefined}
@@ -526,7 +533,7 @@ function ColorPickerInput() {
 }
 
 function ColorPickerSwatches() {
-  const { state, swatches } = useColorPicker()
+  const { state, swatches, disabled } = useColorPicker()
   const { hex, hsv, apply, commit } = state
   if (!swatches.length) return null
   return (
@@ -535,6 +542,7 @@ function ColorPickerSwatches() {
         <button
           key={preset}
           type="button"
+          disabled={disabled}
           aria-label={preset}
           aria-pressed={preset === hex}
           className={colorPickerPresetClassName}
@@ -669,6 +677,7 @@ function ColorPicker({
     areaThumbRef,
     revertHexRef,
     invalid,
+    disabled,
     isDesktop,
   }
 
