@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, h, inject, onBeforeUnmount, ref, useId, type HTMLAttributes, type VNode } from "vue"
+import { computed, h, inject, onBeforeUnmount, ref, useId, type FunctionalComponent, type HTMLAttributes, type VNode } from "vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Popover, PopoverContent, PopoverTrigger } from "@/registry/werewolf/vue/ui/popover"
@@ -17,7 +17,7 @@ import {
 // The group on the rail of a panel sidebar: its items open in a flyout beside the rail, on hover or on a press, which
 // also moves focus to the first item.
 const { label, disabled, class: className } = defineProps<{ label: string; disabled?: boolean; class?: HTMLAttributes["class"] }>()
-const slots = defineSlots<{ default?(): VNode[]; "leading-icon"?(): VNode[] }>()
+defineSlots<{ default?(): VNode[]; "leading-icon"?(): VNode[] }>()
 const sidebar = inject(sidebarKey)!
 const open = ref(false)
 // The flyout renders in a portal: found by its id.
@@ -62,7 +62,8 @@ function onCloseAutoFocus(event: Event) {
 }
 
 const side = computed(() => (sidebar.value.side === "left" ? "right" : "left"))
-const Items = () => slotNodes(slots.default?.()).map((node) => h("li", null, [node]))
+// Each item in the slot becomes a list item. They come through the slot of Items, so they follow it when it changes.
+const Items: FunctionalComponent = (_, { slots }) => slotNodes(slots.default?.()).map((node) => h("li", null, [node]))
 // The inline padding of an item, as on the column.
 const sidebarItemPad = { style: { "--sidebar-item-pad": "max(var(--spacing-sm),min(var(--size-element-md)/2,var(--radius-element)))" } }
 </script>
@@ -104,7 +105,7 @@ const sidebarItemPad = { style: { "--sidebar-item-pad": "max(var(--spacing-sm),m
       >
         <p class="px-sm py-xs font-sans text-xs font-medium text-text-secondary" style="padding-inline: var(--sidebar-item-pad)">{{ label }}</p>
         <SidebarScope :values="{ rail: false, closeFlyout: () => (open = false) }">
-          <ul class="flex flex-col gap-sm"><Items /></ul>
+          <ul class="flex flex-col gap-sm"><Items><slot /></Items></ul>
         </SidebarScope>
       </PopoverContent>
     </Popover>

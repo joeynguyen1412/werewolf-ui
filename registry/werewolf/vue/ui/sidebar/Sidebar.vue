@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, inject, onBeforeUnmount, onMounted, onUpdated, ref, watch, type VNode } from "vue"
+import { computed, inject, onBeforeUnmount, onBeforeUpdate, onMounted, onUpdated, ref, shallowRef, watch, type VNode } from "vue"
 import { IconX } from "@tabler/icons-vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -26,6 +26,12 @@ import {
 defineOptions({ inheritAttrs: false })
 const { variant = "default", inset = false, sheetTitle, class: className } = defineProps<SidebarProps>()
 const slots = defineSlots<{ default?(): VNode[] }>()
+// Slots are not reactive: new slot content only re-renders this component. The version lets what reads the slot outside
+// that render (a computed, a child) follow it.
+const slotVersion = shallowRef(0)
+onBeforeUpdate(() => {
+  slotVersion.value++
+})
 const sidebar = inject(sidebarKey)!
 const desktop = useDesktop()
 const mountedBrands = ref(0)
@@ -36,7 +42,10 @@ function registerBrand() {
   }
 }
 const panel = computed(() => variant === "panel")
-const brand = computed(() => mountedBrands.value > 0 || containsComponent(slots.default?.(), SidebarBrand))
+const brand = computed(() => {
+  void slotVersion.value
+  return mountedBrands.value > 0 || containsComponent(slots.default?.(), SidebarBrand)
+})
 const brandedOffcanvas = computed(() => brand.value && sidebar.value.collapsible === "offcanvas" && sidebar.value.collapsed)
 const compact = computed(() => panel.value || brand.value)
 const visibleRail = computed(() => sidebar.value.rail || brandedOffcanvas.value || (compact.value && !desktop.value))

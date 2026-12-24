@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Comment, Fragment, Text, computed, inject, nextTick, onMounted, ref, useId, watch, type VNode } from "vue"
+import { Comment, Fragment, Text, computed, inject, nextTick, onMounted, ref, useId, watch, type FunctionalComponent, type VNode } from "vue"
 import { IconChevronDown } from "@tabler/icons-vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -51,9 +51,10 @@ function flatten(nodes: VNode[]): VNode[] {
         : [node],
   )
 }
-// The links go in the panel; anything else (an icon) goes in the trigger, before the label.
-const Links = () => flatten(slots.default?.() ?? []).filter((node) => node.type === NavbarLink)
-const Extras = () => flatten(slots.default?.() ?? []).filter((node) => node.type !== NavbarLink)
+// The links go in the panel; anything else (an icon) goes in the trigger, before the label. Both take the content
+// through their own slot, so they follow it when it changes.
+const Links: FunctionalComponent = (_, { slots: own }) => flatten(own.default?.() ?? []).filter((node) => node.type === NavbarLink)
+const Extras: FunctionalComponent = (_, { slots: own }) => flatten(own.default?.() ?? []).filter((node) => node.type !== NavbarLink)
 const current = () => flatten(slots.default?.() ?? []).some((node) => node.type === NavbarLink && (node.props?.active === "" || !!node.props?.active))
 
 function focusLink() {
@@ -176,7 +177,7 @@ function onCloseAutoFocus(event: Event) {
       @keydown="onTriggerKeyDown"
       @click="setOpen(!open, !open)"
     >
-      <Extras />{{ label }}<IconChevronDown :size="16" aria-hidden="true" :class="cn(navbarChevronClassName, open && 'rotate-180', 'ms-auto')" />
+      <Extras><slot /></Extras>{{ label }}<IconChevronDown :size="16" aria-hidden="true" :class="cn(navbarChevronClassName, open && 'rotate-180', 'ms-auto')" />
     </button>
     <div
       v-if="mounted"
@@ -187,7 +188,7 @@ function onCloseAutoFocus(event: Event) {
       :class="navbarSubmenuCollapseClassName"
     >
       <ul :id="panelId" :ref="onPanel" data-slot="navbar-submenu" :class="cn(navbarMenuListClassName, 'ps-lg')" @keydown="onPanelKeyDown">
-        <NavbarProvide :navbar="linkContext"><Links /></NavbarProvide>
+        <NavbarProvide :navbar="linkContext"><Links><slot /></Links></NavbarProvide>
       </ul>
     </div>
   </li>
@@ -204,7 +205,7 @@ function onCloseAutoFocus(event: Event) {
           :class="navbarLinkClassName"
           @keydown="onTriggerKeyDown"
         >
-          <Extras />{{ label }}<IconChevronDown :size="16" aria-hidden="true" :class="cn(navbarChevronClassName, open && 'rotate-180')" />
+          <Extras><slot /></Extras>{{ label }}<IconChevronDown :size="16" aria-hidden="true" :class="cn(navbarChevronClassName, open && 'rotate-180')" />
         </button>
       </PopoverTrigger>
       <PopoverContent
@@ -216,7 +217,7 @@ function onCloseAutoFocus(event: Event) {
         @close-auto-focus="onCloseAutoFocus"
       >
         <ul :id="panelId" :ref="onPanel" data-slot="navbar-submenu" :class="navbarMenuListClassName" @keydown="onPanelKeyDown">
-          <NavbarProvide :navbar="linkContext"><Links /></NavbarProvide>
+          <NavbarProvide :navbar="linkContext"><Links><slot /></Links></NavbarProvide>
         </ul>
       </PopoverContent>
     </Popover>

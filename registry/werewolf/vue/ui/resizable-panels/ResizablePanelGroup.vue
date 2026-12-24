@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Comment, Fragment, Text, cloneVNode, computed, provide, ref, useId, type VNode } from "vue"
+import { Comment, Fragment, Text, cloneVNode, computed, onBeforeUpdate, provide, ref, shallowRef, useId, type VNode } from "vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import ResizableHandle from "./ResizableHandle.vue"
@@ -18,6 +18,12 @@ import {
 const { orientation = "horizontal", keyboardStep = 5, class: className } = defineProps<ResizablePanelGroupProps>()
 const emit = defineEmits<{ layout: [sizes: number[]] }>()
 const slots = defineSlots<{ default?: () => VNode[] }>()
+// Slots are not reactive: new slot content only re-renders this component. The version lets what reads the slot outside
+// that render (a computed, a child) follow it.
+const slotVersion = shallowRef(0)
+onBeforeUpdate(() => {
+  slotVersion.value++
+})
 const baseId = useId()
 const root = ref<HTMLElement | null>(null)
 
@@ -34,7 +40,10 @@ function flatten(nodes: VNode[]): VNode[] {
 // scanner, which reads quoted strings, does not take it for a class.
 const read = (node: VNode, camel: string) =>
   (node.props?.[camel] ?? node.props?.[camel.replace(/[A-Z]/g, (letter) => String.fromCharCode(45) + letter.toLowerCase())]) as number | undefined
-const panelNodes = () => flatten(slots.default?.() ?? []).filter((node) => node.type === ResizablePanel)
+const panelNodes = () => {
+  void slotVersion.value
+  return flatten(slots.default?.() ?? []).filter((node) => node.type === ResizablePanel)
+}
 
 const panels = computed<ResizablePanelConfig[]>(() =>
   panelNodes().map((panel, index) => ({
@@ -67,6 +76,7 @@ provide(
 
 // Each panel and handle learns its place from its position among the group's children.
 const Children = () => {
+  void slotVersion.value
   let panelIndex = -1
   return flatten(slots.default?.() ?? []).map((node) => {
     if (node.type === ResizablePanel) panelIndex += 1
