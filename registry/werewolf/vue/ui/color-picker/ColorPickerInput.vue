@@ -41,7 +41,7 @@ function onKeyDown(e: KeyboardEvent) {
 const size = computed(() => (picker.isDesktop.value ? "md" : "lg"))
 </script>
 
-<!-- Read-only rather than disabled: the panel already dims as a whole, and the field would dim twice. -->
+<!-- The panel already dims as a whole, so a disabled field here would dim twice. -->
 <template>
   <div data-slot="color-picker-hex" :class="colorPickerHexRowClassName">
     <Label :for="id">{{ picker.labels.value.hex }}</Label>

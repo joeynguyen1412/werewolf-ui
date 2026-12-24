@@ -504,7 +504,7 @@ function ColorPickerInput() {
         maxLength={7}
         spellCheck={false}
         autoComplete="off"
-        // Read-only rather than disabled: the panel already dims as a whole, and the field would dim twice.
+        // The panel already dims as a whole, so a disabled field here would dim twice.
         readOnly={disabled}
         tabIndex={disabled ? -1 : undefined}
         aria-disabled={disabled || undefined}
