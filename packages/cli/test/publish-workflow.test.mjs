@@ -49,7 +49,7 @@ test('every release layout passes before anything is staged', () => {
   const layouts = consumers.match(/^ {10}- \{ os: .+ \}$/gm) ?? [];
   assert.deepEqual(layouts.map(line => line.trim()), [
     "- { os: ubuntu-latest, node: 20, manager: npm, frameworks: 'next,vite' }",
-    "- { os: ubuntu-latest, node: 24, manager: npm, frameworks: 'next,vite' }",
+    "- { os: ubuntu-latest, node: 24, manager: npm, frameworks: 'next,vite', native: android }",
     '- { os: windows-latest, node: 20, manager: npm, frameworks: vite }',
     '- { os: windows-latest, node: 24, manager: npm, frameworks: vite }',
     '- { os: ubuntu-latest, node: 24, manager: pnpm, frameworks: vite }',

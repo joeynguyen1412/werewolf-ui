@@ -94,6 +94,42 @@ test('a required native platform without its toolchain fails instead of skipping
   assert.doesNotMatch(result.stdout, /skip: iOS toolchain not found/);
 });
 
+test('a run builds only the platforms it names, and naming none still checks nothing silently', () => {
+  const gate = (env) => spawnSync(process.execPath, ['scripts/native-gate.mjs'], {
+    cwd: repoRoot,
+    env: { ...process.env, WW_NATIVE_SKIP: '1', WW_NATIVE_REGENERATE: '0', ...env },
+    encoding: 'utf8',
+  });
+  const ios = gate({ WW_NATIVE_PLATFORMS: 'ios' });
+  assert.equal(ios.status, 0, ios.stderr);
+  assert.match(ios.stdout, /skip: iOS toolchain not found/);
+  assert.match(ios.stdout, /android: left out by WW_NATIVE_PLATFORMS/);
+  const none = gate({ WW_NATIVE_PLATFORMS: 'none' });
+  assert.equal(none.status, 0, none.stderr);
+  assert.match(none.stdout, /ios: left out by WW_NATIVE_PLATFORMS[^]*android: left out by WW_NATIVE_PLATFORMS/);
+  const contradiction = gate({ WW_NATIVE_PLATFORMS: 'ios', WW_NATIVE_REQUIRE: 'android' });
+  assert.equal(contradiction.status, 1);
+  assert.match(contradiction.stderr, /WW_NATIVE_REQUIRE lists android, but WW_NATIVE_PLATFORMS leaves it out/);
+  const typo = gate({ WW_NATIVE_PLATFORMS: 'andriod' });
+  assert.equal(typo.status, 1);
+  assert.match(typo.stderr, /Unknown platform "andriod" in WW_NATIVE_PLATFORMS/);
+});
+
+test('each platform is compiled by one native runner and one consumer layout', async () => {
+  const native = await readFile(path.join(repoRoot, '.github/workflows/native.yml'), 'utf8');
+  assert.match(native, /WW_NATIVE_PLATFORMS: \$\{\{ matrix\.require \}\}/);
+  const consumers = await readFile(path.join(repoRoot, '.github/workflows/consumers.yml'), 'utf8');
+  const [, smoke, matrix] = consumers.split(/^ {2}(?:smoke|consumers):$/m);
+  assert.match(smoke, /WW_NATIVE_REQUIRE: android/);
+  assert.equal(matrix.match(/native: android/g)?.length, 1);
+  assert.match(matrix, /WW_NATIVE_REQUIRE: \$\{\{ matrix\.native \}\}/);
+  for (const text of [native, consumers]) {
+    const caches = text.match(/ cache: .*/g) ?? [];
+    assert.ok(caches.length > 0);
+    for (const line of caches) assert.match(line, /github\.event_name != 'workflow_dispatch'/, 'Publish takes no dependency cache');
+  }
+});
+
 test('publish waits for the native gate and each native runner requires its toolchain', async () => {
   const native = await readFile(path.join(repoRoot, '.github/workflows/native.yml'), 'utf8');
   assert.match(native, /workflow_call:/);

@@ -124,7 +124,7 @@ WW_NATIVE_SKIP=1 node scripts/native-gate.mjs
 git status --short packages/cli/consumers/native   # a listed file is generated output to read, then commit
 ```
 
-Without `WW_NATIVE_SKIP`, the same script also compiles on each platform whose toolchain is present. A `skip:` line means that platform was not checked, and the script still exits 0. Set `WW_NATIVE_REQUIRE=ios` or `android` to make a missing toolchain fail.
+Without `WW_NATIVE_SKIP`, the same script also compiles on each platform whose toolchain is present. A `skip:` line means that platform was not checked, and the script still exits 0. Set `WW_NATIVE_REQUIRE=ios` or `android` to make a missing toolchain fail. With both toolchains installed, `WW_NATIVE_PLATFORMS=ios` or `android` builds only that one.
 
 The commands below come from `native.yml` and the snapshot harness. **They were not run when this skill was written.**
 
