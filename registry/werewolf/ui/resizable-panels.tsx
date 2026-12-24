@@ -107,7 +107,14 @@ function ResizablePanelGroup({ orientation = "horizontal", onLayout, keyboardSte
     minSize: panel.props.minSize ?? DEFAULT_MIN,
     maxSize: panel.props.maxSize ?? DEFAULT_MAX,
   }))
-  const [sizes, setSizes] = React.useState(() => initialSizes(panelElements.map((panel) => panel.props.defaultSize)))
+  const startSizes = () => initialSizes(panelElements.map((panel) => panel.props.defaultSize))
+  const [storedSizes, setSizes] = React.useState(startSizes)
+  let sizes = storedSizes
+  // With a panel more or less the old sizes no longer fit, so the group starts over from the default sizes.
+  if (sizes.length !== panelElements.length) {
+    sizes = startSizes()
+    setSizes(sizes)
+  }
   const latest = React.useRef(sizes)
   latest.current = sizes
 

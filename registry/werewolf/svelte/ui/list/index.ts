@@ -43,8 +43,8 @@ export type ListVariant = keyof typeof listVariantClassNames
 export type ListContext = {
   readonly selectionMode: boolean
   readonly variant: ListVariant
-  /** A row joins as it renders and learns its place, so the first row of a grouped list draws no line above it. */
-  register: () => { readonly index: number; unregister: () => void }
+  /** A row joins with its element and learns whether it is the first, since the first row of a grouped list draws no line above it. */
+  register: (element: () => Element | null) => { readonly first: boolean; unregister: () => void }
 }
 export const listKey = Symbol("list")
 
