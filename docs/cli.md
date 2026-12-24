@@ -290,7 +290,7 @@ Findings, each a `WW_RENDER` warning with `details.name`:
 | Finding | What it means |
 | --- | --- |
 | `overflow` | The page scrolls sideways. |
-| `small-target` | A button, link or tab has a hit area (its box, or a `::before` that extends it) under `size-target-min`: 24px with a mouse, 44px on touch. Inputs and links inside text are skipped. |
+| `small-target` | A button, link or tab has a hit area (its box, or a `::before` or `::after` that extends it) under `size-target-min`: 24px with a mouse, 44px on touch. Inputs and links inside text are skipped. A link that is only words, outside the site's navigation, may be one line tall on both when no other target is within 24px of it (WCAG 2.2, 2.5.8 Spacing). |
 | `heading-in-picture` | A heading inside a region that is both inert and hidden from screen readers, a picture of a screen. |
 | `hidden-text` | A heading or paragraph that is laid out but fully transparent after the page settled, such as a reveal that never ran. |
 | `near-tangent` | Two framed or sculpted boxes in one column whose left or right edges are 1 to 3px apart. |

@@ -18,7 +18,7 @@ Question: static lint reads source. Some faults only show once a page is drawn: 
 | Finding | What it means | Rule |
 | --- | --- | --- |
 | `overflow` | The page scrolls sideways | DESIGN.md 9 |
-| `small-target` | A control's hit area, its box or a `::before` that extends it, is under `size-target-min` (24px with a mouse, 44px on touch). Inputs and links inside text are skipped | DESIGN.md 9 |
+| `small-target` | A control's hit area, its box or a `::before` or `::after` that extends it, is under `size-target-min` (24px with a mouse, 44px on touch). Inputs and links inside text are skipped. A link that is only words, outside the site's navigation, may be one line tall when a 24px circle on its middle touches no other target | DESIGN.md 9 |
 | `heading-in-picture` | A heading inside a region that is both inert and hidden from screen readers, a picture of a screen. Its title belongs in a paragraph, out of the page outline | Page outline |
 | `hidden-text` | A heading or paragraph that is laid out but fully transparent once the page has settled | Skill rule 18 |
 | `near-tangent` | Two framed boxes stacked in one column whose left or right edges are 1 to 3px apart | Skill rule 26 |
@@ -66,10 +66,14 @@ One finding exists only here: `page-load`, a page that answers with an error, do
 
 **A run without a result is red, never a quiet night.** The run fails when the browser or the build fails, when the sitemap is empty, when more than one page in ten does not load, when last night's report can't be read, or when the check misses the two faults on a page built to have them. The branch then keeps the older report, so check the date in it.
 
-**To leave out an intended finding**, add an entry to `nightly-render-known.json`: `path`, `view`, `name`, `where` and `note` copied from `report.json`, a `reason` and the date in `added`. It matches that page, width, control and size only, so the same control is reported again if it gets smaller. An entry that no longer matches anything is named in the report. The list starts empty: the one finding called intentional in November has to show up again on the current homepage first.
+**One fault is one kind of control.** Every cell of a grid shares a `data-slot`, so a picker with hundreds of emoji buttons that are too small is one fault, not hundreds. Last night is still compared control by control and page by page: a new one makes the fault news again.
+
+**To leave out an intended finding**, add an entry to `nightly-render-known.json`: `paths`, `views`, `name`, a `reason`, the date in `added`, and `where` as one control or its kind (`button[data-slot=carousel-indicator]`). With `notes`, it matches those sizes only, so a control that gets smaller is reported again. Without `notes` any size matches: use that only where the size means nothing, such as the scaled-down cards on `/components`. An entry that no longer matches anything is named in the report. The list holds what a spec or the code says is on purpose, and the exceptions Joey accepts.
+
+First full run, on the pull request that added the workflow (2026-12-23): 42 minutes for 220 pages, no page failed to load and no finding showed up in only one look. 26 pages had findings, nearly all of them `small-target`.
 
 ## Limits
 
-- Heuristics, not proof. `near-tangent` looks only at framed siblings in one column; `small-target` trusts the `::before` size and ignores spacing that WCAG 2.5.8 also accepts.
+- Heuristics, not proof. `near-tangent` looks only at framed siblings in one column; `small-target` trusts the size of a pseudo-element, and gives only text links the spacing that WCAG 2.5.8 accepts for any control.
 - One frame per view. Motion faults (a swap in one frame, a jump at the end) need several frames per transition; that is a later step.
 - Contrast is checked at build time by the theme generator, so the render check leaves it out.

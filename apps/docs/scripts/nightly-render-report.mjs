@@ -4,9 +4,9 @@
 /**
  * @typedef {{ name: string, where: string, note: string }} Finding
  * @typedef {{ path: string, view: string, theme: string, findings: Finding[] }} Look
- * @typedef {{ path: string, view: string, name: string, where: string, note: string, reason: string, added: string }} Known
- * @typedef {{ path: string, view: string, themes: string[], since: string, new: boolean }} Place
- * @typedef {{ key: string, name: string, where: string, note: string, state: 'new' | 'wider' | 'open', since: string, picture: string | null, places: Place[] }} Fault
+ * @typedef {{ paths: string[], views: string[], name: string, where: string, notes?: string[], reason: string, added: string }} Known
+ * @typedef {{ path: string, view: string, where: string, note: string, themes: string[], since: string, new: boolean }} Place
+ * @typedef {{ key: string, name: string, where: string, state: 'new' | 'wider' | 'open', since: string, picture: string | null, places: Place[] }} Fault
  * @typedef {Finding & { id: string, key: string, path: string, view: string, themes: string[] }} Seen
  * @typedef {{ commit: string, startedAt: string, finishedAt: string, url: string }} Run
  * @typedef {Finding & { path: string, view: string }} Listed
@@ -24,8 +24,14 @@ const DATE_WORDS = /\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|ju
 /** The demos show today's date and live counts, so a label is compared without its numbers, months and weekdays. */
 const plain = text => text.replace(DATE_WORDS, '*').replace(/\d+(?:st|nd|rd|th)?/g, '#')
 
-const keyOf = ({ name, where, note }) => [name, plain(where), ...(NOTE_IS_IDENTITY.has(name) ? [plain(note)] : [])].join(' | ')
-const idOf = (key, path, view) => [key, path, view].join(' | ')
+/** The control without its text, when its data-slot already says what it is: every cell of a grid is one kind. Button is every kind. */
+const kindOf = where => where.replace(/(\[data-slot=(?!button\])[^\]]+\]) "[^"]*"/g, '$1')
+
+const joined = ({ name, note }, where, ...rest) => [name, plain(where), ...(NOTE_IS_IDENTITY.has(name) ? [plain(note)] : []), ...rest].join(' | ')
+/** One fault: a kind of control and what is wrong with it. */
+const keyOf = finding => joined(finding, kindOf(finding.where))
+/** One control on one page at one width: what last night is compared by. */
+const idOf = place => joined(place, place.where, place.path, place.view)
 
 /**
  * One entry per fault, page and width; dark and light are merged.
@@ -36,9 +42,8 @@ export function placesOf(looks) {
   const places = new Map()
   for (const { path, view, theme, findings } of looks) {
     for (const finding of findings) {
-      const key = keyOf(finding)
-      const id = idOf(key, path, view)
-      const place = places.get(id) ?? { ...finding, id, key, path, view, themes: [] }
+      const id = idOf({ ...finding, path, view })
+      const place = places.get(id) ?? { ...finding, id, key: keyOf(finding), path, view, themes: [] }
       if (!place.themes.includes(theme)) place.themes.push(theme)
       places.set(id, place)
     }
@@ -46,9 +51,12 @@ export function placesOf(looks) {
   return places
 }
 
+const knownEntry = (known, { name, where, note, path, view }) => known.find(k => k.paths.includes(path) && k.views.includes(view) && k.name === name
+  && [plain(where), plain(kindOf(where))].includes(plain(k.where)) && (!k.notes || k.notes.includes(note)))
+
 /**
- * Takes the known findings out. An entry matches one page, width, control and note, so a known control that gets smaller
- * is reported again.
+ * Takes the known findings out. An entry names pages, widths and one control or kind of control. With notes, a control
+ * that gets smaller is reported again; without them any size is left out.
  * @param {Look[]} looks
  * @param {Known[]} known
  */
@@ -57,7 +65,7 @@ export function withoutKnown(looks, known) {
   const rest = looks.map(look => ({
     ...look,
     findings: look.findings.filter(finding => {
-      const entry = known.find(k => k.path === look.path && k.view === look.view && k.name === finding.name && plain(k.where) === plain(finding.where) && k.note === finding.note)
+      const entry = knownEntry(known, { ...finding, path: look.path, view: look.view })
       if (entry) hit.add(entry)
       return !entry
     }),
@@ -65,17 +73,26 @@ export function withoutKnown(looks, known) {
   return { looks: rest, hit: known.filter(k => hit.has(k)), stale: known.filter(k => !hit.has(k)) }
 }
 
-/** @param {Report | null} previous */
-export const openBefore = previous => new Map((previous?.faults ?? []).flatMap(fault => fault.places.map(place => [idOf(fault.key, place.path, place.view), { fault, place }])))
+/**
+ * Every place that was open last night, by id. One that the known list covers since then is left out, or it would read as
+ * fixed. The first published report kept the control and the note on the fault, not on each place.
+ * @param {Report | null} previous
+ * @param {Known[]} known
+ */
+export const openBefore = (previous, known) => new Map((previous?.faults ?? []).flatMap(fault => fault.places
+  .map(place => ({ where: fault.where, note: fault.note, ...place, name: fault.name }))
+  .filter(place => !knownEntry(known, place))
+  .map(place => [idOf(place), { fault, place }])))
 
 /**
  * Pages worth a second look: something is there that was not there last night, or the other way round.
  * @param {Report | null} previous
  * @param {Map<string, Seen>} seen
+ * @param {Known[]} known
  * @returns {string[]}
  */
-export function changedPaths(previous, seen) {
-  const before = openBefore(previous)
+export function changedPaths(previous, seen, known) {
+  const before = openBefore(previous, known)
   const paths = new Set()
   for (const [id, { path }] of seen) if (!before.has(id)) paths.add(path)
   for (const [id, { place }] of before) if (!seen.has(id)) paths.add(place.path)
@@ -95,15 +112,15 @@ export function buildReport({ first, second, previous, known, paths, run }) {
   const two = withoutKnown(second, known)
   const seen = placesOf(one.looks)
   const again = placesOf(two.looks)
-  const before = openBefore(previous)
+  const before = openBefore(previous, known)
   const today = run.finishedAt.slice(0, 10)
   const down = new Set([...seen.values()].filter(place => place.name === 'page-load').map(place => place.path))
 
   /** @type {Map<string, Fault>} */
   const faults = new Map()
   const add = (place, since, isNew) => {
-    const fault = faults.get(place.key) ?? { key: place.key, name: place.name, where: place.where, note: place.note, state: 'open', since, picture: null, places: [] }
-    fault.places.push({ path: place.path, view: place.view, themes: place.themes, since, new: isNew })
+    const fault = faults.get(place.key) ?? { key: place.key, name: place.name, where: kindOf(place.where), state: 'open', since, picture: null, places: [] }
+    fault.places.push({ path: place.path, view: place.view, where: place.where, note: place.note, themes: place.themes, since, new: isNew })
     if (since < fault.since) fault.since = since
     faults.set(place.key, fault)
   }
@@ -115,9 +132,9 @@ export function buildReport({ first, second, previous, known, paths, run }) {
     else unconfirmed.push(listed(place))
   }
   const fixed = []
-  for (const [id, { fault, place }] of before) {
+  for (const [id, { place }] of before) {
     if (seen.has(id)) continue
-    const old = { ...fault, ...place }
+    const old = { ...place, key: keyOf(place) }
     if (paths.includes(place.path) && (again.has(id) || down.has(place.path))) add(old, place.since, false)
     else fixed.push(listed(old))
   }
@@ -140,13 +157,17 @@ export function buildReport({ first, second, previous, known, paths, run }) {
 const code = text => `\`${text.replace(/`/g, "'")}\``
 const link = path => `[${path}](${SITE}${path})`
 
+const some = (items, max, more) => items.slice(0, max).join(', ') + (items.length > max ? ` and ${items.length - max} ${more}` : '')
+
 /** @param {Fault} fault */
 function faultLines(fault) {
   const shown = fault.state === 'wider' ? fault.places.filter(place => place.new) : fault.places
-  const lines = [`### ${fault.name}: ${code(fault.where)}`, '', fault.note, '']
+  const lines = [`### ${fault.name}: ${code(fault.where)}`, '']
   for (const view of new Set(shown.map(place => place.view))) {
-    const paths = shown.filter(place => place.view === view).map(place => place.path)
-    lines.push(`- ${view}, ${fault.state === 'wider' ? 'now also on ' : ''}${paths.slice(0, 5).map(link).join(', ')}${paths.length > 5 ? ` and ${paths.length - 5} more` : ''}`)
+    const places = shown.filter(place => place.view === view)
+    const labels = new Set(places.map(place => place.where.slice(fault.where.length).trim()).filter(Boolean))
+    const controls = labels.size > 1 ? `. ${labels.size} controls, such as ${code([...labels][0])}` : ''
+    lines.push(`- ${view}: ${[...new Set(places.map(place => place.note))].slice(0, 5).join('; ')}${controls}, ${fault.state === 'wider' ? 'now also ' : ''}on ${some([...new Set(places.map(place => link(place.path)))], 5, 'more pages')}`)
   }
   if (fault.state !== 'new') lines.push(`- First seen ${fault.since}`)
   lines.push('', fault.picture ? `![${fault.name}](${fault.picture})` : 'No picture.', '')
@@ -170,10 +191,11 @@ export function markdown(report) {
   }
   const list = (title, items) => { if (items.length) lines.push(`## ${title}`, '', ...items, '') }
   const row = item => `- ${item.name}: ${code(item.where)}, ${item.note} (${item.path}, ${item.view})`
-  list('Still open', faults.filter(fault => fault.state === 'open').map(fault => `- ${fault.name}: ${code(fault.where)}, ${fault.note} (since ${fault.since}, ${fault.places.length} place(s))${fault.picture ? `, [picture](${fault.picture})` : ''}`))
+  list('Still open', faults.filter(fault => fault.state === 'open').map(fault => `- ${fault.name}: ${code(fault.where)}, ${fault.places[0].note} on ${some([...new Set(fault.places.map(place => link(place.path)))], 5, 'more pages')}, since ${fault.since}${fault.picture ? `, [picture](${fault.picture})` : ''}`))
   list('Fixed', report.fixed.map(row))
   list('Seen in one look only, not counted', report.unconfirmed.map(row))
-  list('Known, left out', report.known.map(entry => `${row(entry)}: ${entry.reason}`))
-  list('Known entries that match nothing: remove or correct them', report.staleKnown.map(row))
+  const entryRow = entry => `- ${entry.name}: ${code(entry.where)} on ${some(entry.paths, 5, 'more pages')}: ${entry.reason}`
+  list('Known, left out', report.known.map(entryRow))
+  list('Known entries that match nothing: remove or correct them', report.staleKnown.map(entryRow))
   return lines.join('\n')
 }

@@ -1,1 +1,88 @@
-[]
+[
+  {
+    "paths": ["/components", "/vi/components"],
+    "views": ["desktop", "phone"],
+    "name": "small-target",
+    "where": "button[data-slot=emoji-picker-item]",
+    "reason": "The cards on this page show the component scaled down to fit. Its own page shows it at its real size and is checked there.",
+    "added": "2026-12-23"
+  },
+  {
+    "paths": ["/components", "/vi/components"],
+    "views": ["desktop", "phone"],
+    "name": "small-target",
+    "where": "button[data-slot=sidebar-item]",
+    "reason": "The cards on this page show the component scaled down to fit. Its own page shows it at its real size and is checked there.",
+    "added": "2026-12-23"
+  },
+  {
+    "paths": ["/components", "/vi/components"],
+    "views": ["phone"],
+    "name": "small-target",
+    "where": "button \"Today, Wednesday, December 23rd, 2026\"",
+    "reason": "The cards on this page show the component scaled down to fit. Its own page shows it at its real size and is checked there.",
+    "added": "2026-12-23"
+  },
+  {
+    "paths": ["/components", "/vi/components"],
+    "views": ["phone"],
+    "name": "small-target",
+    "where": "button \"Tuesday, December 1st, 2026\"",
+    "reason": "The cards on this page show the component scaled down to fit. Its own page shows it at its real size and is checked there.",
+    "added": "2026-12-23"
+  },
+  {
+    "paths": ["/components", "/vi/components", "/components/carousel", "/vi/components/carousel"],
+    "views": ["desktop", "phone"],
+    "name": "small-target",
+    "where": "button[data-slot=carousel-indicator]",
+    "notes": ["16x16px, needs 24px", "16x16px, needs 44px"],
+    "reason": "The dot is a fixed 16px button on mouse and on touch, so the pill does not grow (components/carousel.spec.json).",
+    "added": "2026-12-23"
+  },
+  {
+    "paths": ["/components/rating", "/vi/components/rating"],
+    "views": ["desktop", "phone"],
+    "name": "small-target",
+    "where": "button[data-slot=rating-option]",
+    "notes": ["12x24px, needs 24px", "22x44px, needs 44px"],
+    "reason": "A half star is half of a full-size target: two options share one star's cell (registry/werewolf/ui/rating.tsx).",
+    "added": "2026-12-23"
+  },
+  {
+    "paths": ["/components/calendar", "/vi/components/calendar"],
+    "views": ["phone"],
+    "name": "small-target",
+    "where": "button \"Tuesday, December 1st, 2026\"",
+    "notes": ["36x36px, needs 44px"],
+    "reason": "A grid of equal cells: the md control, 36px on touch, is above the 24px that WCAG 2.2 AA asks for, and a larger hit area would cover the next cell.",
+    "added": "2026-12-23"
+  },
+  {
+    "paths": ["/components/calendar", "/vi/components/calendar"],
+    "views": ["phone"],
+    "name": "small-target",
+    "where": "button \"Today, Wednesday, December 23rd, 2026\"",
+    "notes": ["36x36px, needs 44px"],
+    "reason": "A grid of equal cells: the md control, 36px on touch, is above the 24px that WCAG 2.2 AA asks for, and a larger hit area would cover the next cell.",
+    "added": "2026-12-23"
+  },
+  {
+    "paths": ["/components/emoji-picker", "/vi/components/emoji-picker"],
+    "views": ["phone"],
+    "name": "small-target",
+    "where": "button[data-slot=emoji-picker-item]",
+    "notes": ["36x36px, needs 44px"],
+    "reason": "A grid of equal cells: the md control, 36px on touch, is above the 24px that WCAG 2.2 AA asks for, and a larger hit area would cover the next cell. components/emoji-picker.spec.json asks for md buttons.",
+    "added": "2026-12-23"
+  },
+  {
+    "paths": ["/", "/vi"],
+    "views": ["desktop", "phone"],
+    "name": "heading-in-picture",
+    "where": "h3[data-slot=alert-title]",
+    "notes": ["use a paragraph inside a picture of a screen"],
+    "reason": "The Alert in the component wall is a real Alert, and the whole wall is hidden from screen readers and inert, so its title is not read out or reachable.",
+    "added": "2026-12-23"
+  }
+]

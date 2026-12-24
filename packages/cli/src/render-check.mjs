@@ -84,16 +84,50 @@ export function inspect({ touch }) {
   const doc = document.documentElement;
   if (doc.scrollWidth > doc.clientWidth + 1) findings.push({ name: 'overflow', where: 'page', note: `${doc.scrollWidth}px wide in a ${doc.clientWidth}px window` });
 
-  // small-target: a control whose hit area (its box, or a ::before that extends it) is under the target size.
-  const target = touch ? 44 : 24;
-  for (const el of document.querySelectorAll('button, a[href], [role="button"], [role="tab"], [role="checkbox"], [role="switch"], [role="radio"]')) {
-    if (!visible(el) || outOfReach(el) || srOnly(el) || (el.tagName === 'A' && el.closest('p, li, td, dd'))) continue;
+  // small-target: a control whose hit area (its box, or a pseudo-element that extends it) is under the target size.
+  const size = touch ? 44 : 24;
+  const hitArea = el => {
+    let { width, height } = el.getBoundingClientRect();
+    // A disabled control turns presses off for itself and its pseudo-elements alike. It is judged as when it is enabled.
+    const live = getComputedStyle(el).pointerEvents !== 'none';
+    for (const name of ['::before', '::after']) {
+      const s = getComputedStyle(el, name);
+      if (s.content === 'none' || s.position !== 'absolute' || (live && s.pointerEvents === 'none')) continue;
+      width = Math.max(width, parseFloat(s.minWidth) || 0, parseFloat(s.width) || 0);
+      height = Math.max(height, parseFloat(s.minHeight) || 0, parseFloat(s.height) || 0);
+    }
+    return { width, height };
+  };
+  // A link that is only words takes its height from the line of text. WCAG 2.2 (2.5.8, Spacing) accepts it at any size
+  // when a 24px circle on its middle touches no other target. A link in the site's navigation is a control like any other.
+  const TEXT_SIZE = 24;
+  const none = value => !value || value === 'transparent' || value === 'rgba(0, 0, 0, 0)';
+  const isTextLink = el => {
+    if (el.tagName !== 'A' || !el.textContent.trim() || el.closest('nav, header, footer, [role="navigation"]')) return false;
+    const s = getComputedStyle(el);
+    return none(s.backgroundColor) && ['paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth'].every(side => !(parseFloat(s[side]) > 0));
+  };
+  const controls = [...document.querySelectorAll('button, a[href], [role="button"], [role="tab"], [role="checkbox"], [role="switch"], [role="radio"]')]
+    .filter(el => visible(el) && !outOfReach(el) && !srOnly(el));
+  const hasRoom = el => {
     const r = el.getBoundingClientRect();
-    const before = getComputedStyle(el, '::before');
-    const extends_ = before.content !== 'none' && before.position === 'absolute';
-    const w = Math.max(r.width, extends_ ? Math.max(parseFloat(before.minWidth) || 0, parseFloat(before.width) || 0) : 0);
-    const h = Math.max(r.height, extends_ ? Math.max(parseFloat(before.minHeight) || 0, parseFloat(before.height) || 0) : 0);
-    if (w < target - 0.5 || h < target - 0.5) findings.push({ name: 'small-target', where: label(el), note: `${Math.round(w)}x${Math.round(h)}px, needs ${target}px`, box: boxOf(el) });
+    const x = (r.left + r.right) / 2, y = (r.top + r.bottom) / 2;
+    return controls.every(other => {
+      if (other === el || other.contains(el) || el.contains(other)) return true;
+      const o = other.getBoundingClientRect();
+      const small = o.width < TEXT_SIZE || o.height < TEXT_SIZE;
+      const toBox = Math.hypot(Math.max(o.left - x, 0, x - o.right), Math.max(o.top - y, 0, y - o.bottom));
+      const toMiddle = Math.hypot((o.left + o.right) / 2 - x, (o.top + o.bottom) / 2 - y);
+      return toBox >= TEXT_SIZE / 2 && (!small || toMiddle >= TEXT_SIZE);
+    });
+  };
+  for (const el of controls) {
+    if (el.tagName === 'A' && el.closest('p, li, td, dd')) continue;
+    const { width, height } = hitArea(el);
+    const text = isTextLink(el);
+    const target = text ? TEXT_SIZE : size;
+    if ((width >= target - 0.5 && height >= target - 0.5) || (text && hasRoom(el))) continue;
+    findings.push({ name: 'small-target', where: label(el), note: `${Math.round(width)}x${Math.round(height)}px, needs ${target}px${text ? ' or more room around it' : ''}`, box: boxOf(el) });
   }
 
   // heading-in-picture: a heading inside a picture of a screen joins the page outline.

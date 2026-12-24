@@ -24,6 +24,23 @@ describe("what counts as a new fault", () => {
     expect(faults[0].places.map((p) => [p.path, p.view, p.themes])).toEqual([["/", "phone", ["dark", "light"]], ["/a", "phone", ["dark", "light"]]])
   })
 
+  it("makes one fault of a grid of the same control, whatever each one is called", () => {
+    const cell = (name: string, size = 36): Finding => ({ name: "small-target", where: `button[data-slot=emoji-picker-item] "${name}"`, note: `${size}x${size}px, needs 44px` })
+    const night = look({ "/": [cell("rocket"), cell("tulip")], "/a": [cell("rocket", 18)] })
+    const first = report(night, { paths: ["/", "/a"] })
+    expect(first.counts.new).toBe(1)
+    expect(first.faults[0].where).toBe("button[data-slot=emoji-picker-item]")
+    expect(markdown(first)).toMatch(/phone: 36x36px, needs 44px; 18x18px, needs 44px\. 2 controls, such as `"rocket"`, on \[\/\]/)
+    const next = report([...night, ...look({ "/b": [cell("rocket")] })], { previous: first })
+    expect(next.faults).toMatchObject([{ state: "wider" }])
+    expect(next.faults[0].places.filter((p) => p.new).map((p) => p.path)).toEqual(["/b"])
+  })
+
+  it("keeps two Buttons apart, because their data-slot does not say which control they are", () => {
+    const button = (label: string): Finding => ({ name: "small-target", where: `button[data-slot=button] "${label}"`, note: "31x15px, needs 24px" })
+    expect(report(look({ ...quiet, "/": [button("Increase")], "/a": [button("Close")] })).faults.map((f) => f.where)).toEqual(['button[data-slot=button] "Close"', 'button[data-slot=button] "Increase"'])
+  })
+
   it("keeps last night's fault open with its first date, and out of the news", () => {
     const nights = look({ ...quiet, "/": [target()] })
     const previous = report(nights)
@@ -82,8 +99,15 @@ describe("what counts as fixed", () => {
   })
 })
 
+it("reads a report from before faults were grouped, when a place had no control of its own", () => {
+  const night = look({ ...quiet, "/": [target()] })
+  const previous = report(night)
+  const old = { ...previous, faults: previous.faults.map((fault) => ({ ...fault, note: target().note, places: fault.places.map(({ where: _w, note: _n, ...place }) => place) })) } as unknown as typeof previous
+  expect(report(night, { previous: old }).counts).toMatchObject({ new: 0, open: 1, fixed: 0 })
+})
+
 describe("known findings", () => {
-  const known: Known = { path: "/", view: "phone", name: "small-target", where: 'a "Home"', note: "120x20px, needs 44px", reason: "On purpose", added: "2026-12-24" }
+  const known: Known = { paths: ["/"], views: ["phone"], name: "small-target", where: 'a "Home"', notes: ["120x20px, needs 44px"], reason: "On purpose", added: "2026-12-24" }
 
   it("hides exactly the listed one, and says so", () => {
     const next = report(look({ ...quiet, "/": [target()], "/a": [target()] }), { known: [known] })
@@ -98,19 +122,34 @@ describe("known findings", () => {
     expect(next.staleKnown).toEqual([known])
   })
 
+  it("can name a kind of control, and leave the size open", () => {
+    const { notes: _, ...anySize } = known
+    const dot = (label: string, note: string): Finding => ({ name: "small-target", where: `button[data-slot=dot] "${label}"`, note })
+    const next = report(look({ ...quiet, "/": [dot("One", "8x8px"), dot("Two", "9x9px"), target()] }), { known: [{ ...anySize, where: "button[data-slot=dot]" }] })
+    expect(next.faults.map((f) => f.where)).toEqual(['a "Home"'])
+  })
+
+  it("does not call an open fault fixed on the night it is added to the list", () => {
+    const night = look({ ...quiet, "/": [target()] })
+    const next = report(night, { previous: report(night), known: [known] })
+    expect(next.counts).toMatchObject({ new: 0, open: 0, fixed: 0, known: 1 })
+  })
+
   it("has a reason, a date and a real width for every committed entry", () => {
     for (const entry of committedKnown as Known[]) {
       expect(entry.reason.length, entry.where).toBeGreaterThan(10)
       expect(entry.added).toMatch(/^\d{4}-\d{2}-\d{2}$/)
-      expect(VIEWS.map((v) => v.name)).toContain(entry.view)
-      for (const field of ["path", "name", "where", "note"] as const) expect(entry[field], field).toBeTruthy()
+      expect(entry.paths.length).toBeGreaterThan(0)
+      expect(entry.views.length).toBeGreaterThan(0)
+      for (const view of entry.views) expect(VIEWS.map((v) => v.name)).toContain(view)
+      for (const field of ["name", "where"] as const) expect(entry[field], field).toBeTruthy()
     }
   })
 })
 
 it("looks again only at pages with something new or something gone", () => {
   const previous = report(look({ "/": [target()], "/a": [target()], "/b": [] }))
-  expect(changedPaths(previous, placesOf(look({ "/": [target()], "/a": [], "/b": [target()] })))).toEqual(["/a", "/b"])
+  expect(changedPaths(previous, placesOf(look({ "/": [target()], "/a": [], "/b": [target()] })), [])).toEqual(["/a", "/b"])
 })
 
 it("writes a page with the picture of each new fault and a plain line for a quiet night", () => {
