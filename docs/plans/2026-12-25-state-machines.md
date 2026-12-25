@@ -1,6 +1,6 @@
 # Shared interaction logic for Werewolf UI
 
-Roadmap, based on `cc24ea6c` and revised with the results of the NumberInput pilot. [Phase A](2026-12-25-number-input-machine.md) is accepted and merged ([#715](https://github.com/joeynguyen1412/werewolf-ui/pull/715)). On 2026-12-25 Joey commissioned the remaining rows of the queue, in the order B3, B1, B2, C5, C1. B3 is done. All rows are done, and so are the [C5 follow-up](../evidence/sortable-list-reordering.md#follow-up), accepted and merged ([#738](https://github.com/joeynguyen1412/werewolf-ui/pull/738)), and the [C1 follow-up](../evidence/combobox-selection.md#follow-up), pending review.
+Roadmap, based on `cc24ea6c` and revised with the results of the NumberInput pilot. [Phase A](2026-12-25-number-input-machine.md) is accepted and merged ([#715](https://github.com/joeynguyen1412/werewolf-ui/pull/715)). On 2026-12-25 Joey commissioned the remaining rows of the queue, in the order B3, B1, B2, C5, C1. B3 is done. All rows are done, and so are the [C5 follow-up](../evidence/sortable-list-reordering.md#follow-up), accepted and merged ([#738](https://github.com/joeynguyen1412/werewolf-ui/pull/738)), the [C1 follow-up](../evidence/combobox-selection.md#follow-up), accepted and merged ([#739](https://github.com/joeynguyen1412/werewolf-ui/pull/739)), and [Escape in a Dialog](../evidence/sortable-list-reordering.md#escape-in-a-dialog).
 
 ## Goal
 
@@ -46,9 +46,9 @@ Days are rough engineering estimates including QA, for one engineer working in o
 
 ### Open
 
-No approved item is open. The [C1 follow-up](../evidence/combobox-selection.md#follow-up) carried out Joey's answers to [the C1 questions](../evidence/combobox-selection.md#decisions-for-joey) and installs one version of the React popup layer package.
+No approved item is open. [Escape in a Dialog](../evidence/sortable-list-reordering.md#escape-in-a-dialog), the last one, is done. The [C1 follow-up](../evidence/combobox-selection.md#follow-up) carried out Joey's answers to [the C1 questions](../evidence/combobox-selection.md#decisions-for-joey) and installs one version of the React popup layer package.
 
-Found on the way and not part of this roadmap: [what the C1 follow-up left](../evidence/combobox-selection.md#left-open), the other [C1 follow-ups](../evidence/combobox-selection.md#found-and-left-for-follow-up), and [a Dialog and a keyboard pick up](../evidence/sortable-list-reordering.md#found-not-changed).
+Found on the way and not part of this roadmap: [what the C1 follow-up left](../evidence/combobox-selection.md#left-open) and the other [C1 follow-ups](../evidence/combobox-selection.md#found-and-left-for-follow-up).
 
 IDs match the first version of this roadmap, so existing references still work.
 

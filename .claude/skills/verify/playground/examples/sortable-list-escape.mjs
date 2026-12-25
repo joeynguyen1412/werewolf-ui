@@ -1,5 +1,6 @@
-// Escape around a pointer drag and a keyboard pick up, with a Dialog around the list and with a box of the app's own
-// that keeps keydown to itself. jsdom has neither a Dialog's real layer nor focus on a press. About 20s.
+// Escape around a pointer drag and a keyboard pick up, with a Dialog, Sheet or AlertDialog around the list and with a
+// box of the app's own that keeps keydown to itself. jsdom has neither a Dialog's real layer nor focus on a press.
+// About 40s.
 import assert from "node:assert/strict"
 import { start } from "../browser.mjs"
 
@@ -9,7 +10,7 @@ let failed = 0
 const check = async (file, name, props, run) => {
   const { page, errors } = await browser.scene(file, { props })
   const handle = page.getByRole("button", { name: "Move Alpha" })
-  const dialog = page.getByRole("dialog")
+  const dialog = page.getByRole(props.layer === "AlertDialog" ? "alertdialog" : "dialog")
   const names = () => page.locator('[data-slot="sortable-list-content"]').allTextContents()
   const status = () => page.locator('[data-slot="sortable-list"] [role="status"]').textContent()
   // The dialog scales in, and a drag measures the rows where they are.
@@ -92,12 +93,51 @@ try {
       await page.keyboard.press("Escape")
       assert.deepEqual(await page.evaluate(() => window.heard), ["/", "Escape"])
     })
-    // Not a check: what a Dialog does with Escape on a keyboard pick up, to compare between revisions.
-    await check(file, "(print) Escape on a keyboard pick up in a Dialog", {}, async ({ page, handle, open }) => {
+    for (const layer of ["Dialog", "Sheet", "AlertDialog"]) {
+      for (const presses of [0, 3]) {
+        await check(file, `Escape on a picked up row, ${presses} moves, keeps the ${layer} open`, { layer, rows: 4 }, async ({ page, handle, names, status, open }) => {
+          await handle.focus()
+          await page.keyboard.press("Space")
+          for (let press = 0; press < presses; press++) await page.keyboard.press("ArrowDown")
+          await page.keyboard.press("Escape")
+          assert.equal(await open(), true, `the ${layer} closed`)
+          assert.deepEqual(await names(), ["Alpha", "Beta", "Gamma", "Delta"])
+          assert.equal(await status(), "Move canceled. Alpha is back at position 1 of 4.")
+          assert.equal(await handle.evaluate(element => element === document.activeElement), true, "focus left the handle")
+          // Nothing is picked up, so the next Escape is the layer's.
+          await page.keyboard.press("Escape")
+          assert.equal(await open(), false, `the next Escape did not reach the ${layer}`)
+        })
+      }
+      await check(file, `Escape with nothing picked up closes the ${layer}`, { layer }, async ({ page, handle, open }) => {
+        await handle.focus()
+        await page.keyboard.press("Escape")
+        assert.equal(await open(), false)
+      })
+    }
+    await check(file, "Escape after a keyboard drop reaches the Dialog", {}, async ({ page, handle, open }) => {
       await handle.focus()
       await page.keyboard.press("Space")
+      await page.keyboard.press("Space")
       await page.keyboard.press("Escape")
-      console.log(`${file}: the Dialog ${(await open()) ? "stays open" : "closes"}`)
+      assert.equal(await open(), false)
+    })
+    await check(file, "Escape after focus left the picked up handle reaches the Dialog", {}, async ({ page, handle, open }) => {
+      await handle.focus()
+      await page.keyboard.press("Space")
+      await page.keyboard.press("Tab")
+      await page.keyboard.press("Escape")
+      assert.equal(await open(), false)
+    })
+    await check(file, "Escape on a pick up is not kept from the app's own keys before it", {}, async ({ page, handle }) => {
+      await page.evaluate(() => {
+        window.heard = []
+        document.addEventListener("keydown", event => window.heard.push(event.key))
+      })
+      await handle.focus()
+      await page.keyboard.press("Space")
+      await page.keyboard.press("/")
+      assert.deepEqual(await page.evaluate(() => window.heard), [" ", "/"])
     })
   }
   console.log(failed ? `${failed} checks failed` : "escape checks passed")

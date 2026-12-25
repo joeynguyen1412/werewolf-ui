@@ -205,7 +205,7 @@
       return
     }
     // The person's own move may scroll to follow the row, so its focus comes back here, ahead of the restore that never scrolls.
-    const handle = event.currentTarget as HTMLElement
+    const handle = event.target as HTMLElement
     void tick().then(() => handle.focus())
     const to =
       event.key === "ArrowDown" || event.key === "ArrowRight"
@@ -239,6 +239,20 @@
       say(words.canceled, itemLabel, next, itemValue)
     }
   }
+
+  // A dialog around the list hears Escape before the handle does, and closes even when the key was handled. So while a
+  // row is picked up, its Escape is taken on the window and goes no further.
+  $effect(() => {
+    const held = grab
+    if (!held) return
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.target !== elements.get(held.value)?.querySelector("button")) return
+      event.stopPropagation()
+      onHandleKeydown(held.value, held.label, event)
+    }
+    window.addEventListener("keydown", escape, true)
+    return () => window.removeEventListener("keydown", escape, true)
+  })
 
   // Focus leaving a picked-up handle drops it where it is.
   function onHandleBlur(itemValue: string, itemLabel: string) {

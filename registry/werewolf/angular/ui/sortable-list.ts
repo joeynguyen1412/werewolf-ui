@@ -244,7 +244,11 @@ export class SortableList extends Part {
   constructor() {
     super()
     useAgentControl(() => this.agentControl())
-    inject(DestroyRef).onDestroy(() => this.endPointerDrag())
+    inject(DestroyRef).onDestroy(() => {
+      this.endPointerDrag()
+      // Only a pick up has a listener to remove, and the server, which has no window, never has one.
+      if (this.grab()) this.putDown()
+    })
 
     // Moving a row in the DOM can take focus from it, whether the move was the person's or the app's. This runs before
     // the rows move, and gives focus back once the new order is on screen.
@@ -276,7 +280,7 @@ export class SortableList extends Part {
           if (order.includes(pointerDrag.value)) this.say(this.words().canceled, pointerDrag.label, order, pointerDrag.value)
         }
         if (held && (!order.includes(held.value) || isOff(held.value))) {
-          this.grab.set(null)
+          this.putDown()
           if (order.includes(held.value)) this.say(this.words().dropped, held.label, order, held.value)
         }
       })
@@ -339,6 +343,27 @@ export class SortableList extends Part {
     }
   }
 
+  // Takes Escape on the handle of the picked up row. Added and removed with the pick up itself, not in an effect:
+  // Angular draws on a later frame, and a key can come first.
+  private escape: (event: KeyboardEvent) => void = () => {}
+
+  // A dialog around the list hears Escape before the handle does, and closes even when the key was handled. So while a
+  // row is picked up, its Escape is taken on the window and goes no further.
+  private pickUp(grab: { value: string; label: string; origin: string[]; asked: boolean }, handle: HTMLElement) {
+    this.escape = (event) => {
+      if (event.key !== "Escape" || event.target !== handle) return
+      event.stopPropagation()
+      this.keydown(grab.value, grab.label, event)
+    }
+    window.addEventListener("keydown", this.escape, true)
+    this.grab.set(grab)
+  }
+
+  private putDown() {
+    window.removeEventListener("keydown", this.escape, true)
+    this.grab.set(null)
+  }
+
   private endPointerDrag() {
     this.pointerDrag?.stop()
     this.pointerDrag = null
@@ -377,7 +402,7 @@ export class SortableList extends Part {
     if (this.drag()) return
     // The person's own move may scroll to follow the row, so its focus comes back here, ahead of the restore that never
     // scrolls. Any other key leaves focus alone, or Tab could never leave the handle.
-    const handle = event.currentTarget as HTMLElement
+    const handle = event.target as HTMLElement
     const follow = () =>
       this.afterRender(() => {
         handle.focus()
@@ -392,7 +417,7 @@ export class SortableList extends Part {
     if (grab?.value !== value) {
       if (!toggles) return
       event.preventDefault()
-      this.grab.set({ value, label, origin: order, asked: false })
+      this.pickUp({ value, label, origin: order, asked: false }, handle)
       this.say(this.words().pickedUp, label, order, value)
       return
     }
@@ -417,12 +442,12 @@ export class SortableList extends Part {
       this.say(this.words().moved, label, next, value)
     } else if (toggles) {
       event.preventDefault()
-      this.grab.set(null)
+      this.putDown()
       this.say(this.words().dropped, label, order, value)
     } else if (key === "Escape") {
       event.preventDefault()
       const next = grab.asked ? putBack(order, grab.origin, value) : order
-      this.grab.set(null)
+      this.putDown()
       if (grab.asked) {
         follow()
         this.value.set(next)
@@ -434,7 +459,7 @@ export class SortableList extends Part {
   // Focus leaving a picked-up handle drops it where it is.
   protected blur(value: string, label: string) {
     if (untracked(this.grab)?.value !== value || this.moving) return
-    this.grab.set(null)
+    this.putDown()
     const order = untracked(this.order)
     // A removed row's handle blurs too, and it has no position to announce.
     if (order.includes(value)) this.say(untracked(this.words).dropped, label, order, value)
