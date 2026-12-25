@@ -37,8 +37,8 @@ async function initializationFiles(project, core) {
 
 function destination(file, config) {
   const kind = file.type.replace(/^registry:/, '');
-  // Vue and Svelte files sit under registry/werewolf/vue/ and svelte/ and install into the same folders as the React ones.
-  const framework = /^registry\/werewolf\/(vue|svelte)\//.exec(file.path)?.[1];
+  // Vue, Svelte and Angular files sit under a folder of their own (registry/werewolf/vue/) and install into the same folders as the React ones.
+  const framework = /^registry\/werewolf\/(vue|svelte|angular)\//.exec(file.path)?.[1];
   const prefix = framework ? `registry/werewolf/${framework}/${kind}/` : `registry/werewolf/${kind}/`;
   if (!['ui', 'lib', 'hooks'].includes(kind) || !file.path.startsWith(prefix)) {
     throw new WerewolfError('WW_ASSETS', `Unsupported install source ${file.path} (${file.type}).`);
@@ -75,7 +75,7 @@ function mergeSpecs(specs) {
 }
 
 /**
- * A URL on the Werewolf site, such as https://www.werewolf-ui.dev/r/button.json, /r/vue/button.json or /r/svelte/button.json, names an item
+ * A URL on the Werewolf site, such as https://www.werewolf-ui.dev/r/button.json, or /r/vue/button.json for another framework, names an item
  * this CLI bundles. It installs from the bundled catalog, so the generated theme and tokens stay the ones init wrote.
  */
 function bundledName(core, { url, item }, framework = 'react') {
