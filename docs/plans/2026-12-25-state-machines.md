@@ -1,6 +1,6 @@
 # Shared interaction logic for Werewolf UI
 
-Roadmap, based on `cc24ea6c` and revised with the results of the NumberInput pilot. [Phase A](2026-12-25-number-input-machine.md) is accepted and merged ([#715](https://github.com/joeynguyen1412/werewolf-ui/pull/715)). On 2026-12-25 Joey commissioned the remaining rows of the queue, in the order B3, B1, B2, C5, C1. B3 is done. All rows are done; C1 is pending review, and one [follow-up](../evidence/sortable-list-reordering.md#joeys-answers) from C5 is open.
+Roadmap, based on `cc24ea6c` and revised with the results of the NumberInput pilot. [Phase A](2026-12-25-number-input-machine.md) is accepted and merged ([#715](https://github.com/joeynguyen1412/werewolf-ui/pull/715)). On 2026-12-25 Joey commissioned the remaining rows of the queue, in the order B3, B1, B2, C5, C1. B3 is done. All rows are done, and so is the [C5 follow-up](../evidence/sortable-list-reordering.md#follow-up), pending review. One item is [open](#open).
 
 ## Goal
 
@@ -31,8 +31,8 @@ So the main deliverable of this roadmap is a set of scenarios that all three fra
 | B3 | A accepted | Done: [scenario runner and size measurement](../../.claude/skills/verify/interaction-scenarios.md) for any component, in all three frameworks. | 2–3 |
 | B1 | B3 | Done: [NumberInput editing and validation](../evidence/number-input-editing.md). Accepted and merged ([#720](https://github.com/joeynguyen1412/werewolf-ui/pull/720)). | 2–4 |
 | B2 | B1 | Done: [NumberInput scrubbing](../evidence/number-input-scrubbing.md). Fixed in the three adapters, with no new shared file. Accepted and merged ([#724](https://github.com/joeynguyen1412/werewolf-ui/pull/724)). | 3–5 |
-| C5 | B3 | Done: [SortableList reordering](../evidence/sortable-list-reordering.md). Fixed in the three adapters, with no new shared file. Accepted and merged ([#728](https://github.com/joeynguyen1412/werewolf-ui/pull/728)). What it left goes into one follow-up. | 2–3 |
-| C1 | B3 | Done, pending review: [Combobox query, highlight and selection](../evidence/combobox-selection.md). Fixed in the adapters, Angular included, with no new shared file. | 3–5 |
+| C5 | B3 | Done: [SortableList reordering](../evidence/sortable-list-reordering.md). Fixed in the three adapters, with no new shared file. Accepted and merged ([#728](https://github.com/joeynguyen1412/werewolf-ui/pull/728)). What it left is in [its follow-up](../evidence/sortable-list-reordering.md#follow-up), pending review. | 2–3 |
+| C1 | B3 | Done: [Combobox query, highlight and selection](../evidence/combobox-selection.md). Fixed in the adapters, Angular included, with no new shared file. Accepted and merged ([#736](https://github.com/joeynguyen1412/werewolf-ui/pull/736)). | 3–5 |
 
 Days are rough engineering estimates including QA, for one engineer working in order. They assume a fix is needed, so a row that stops at step 5 costs less. B and C together are 12 to 20 days if every row goes the whole way. Re-estimate after A and again after C5.
 
@@ -46,9 +46,9 @@ Days are rough engineering estimates including QA, for one engineer working in o
 
 ### Open
 
-One item, an engineering estimate for one engineer including QA: the [C5 follow-up](../evidence/sortable-list-reordering.md#joeys-answers), 1 to 2 days. Escape cancels a pointer drag (with a spec line), an added row's place, Svelte page order (may pass 300 bytes), and the page follows a moved row in React and Vue.
+One item, approved and not started: five Combobox behaviors and one version of the React popup layer package in the lockfile, in a pull request of its own.
 
-C1 found further items that are not part of this roadmap: see [its follow-ups](../evidence/combobox-selection.md#found-and-left-for-follow-up) and [decisions](../evidence/combobox-selection.md#decisions-for-joey).
+C1's other findings are not part of this roadmap: see [its follow-ups](../evidence/combobox-selection.md#found-and-left-for-follow-up) and [decisions](../evidence/combobox-selection.md#decisions-for-joey). The follow-up of C5 found one more: [a Dialog and a keyboard pick up](../evidence/sortable-list-reordering.md#found-not-changed).
 
 IDs match the first version of this roadmap, so existing references still work.
 

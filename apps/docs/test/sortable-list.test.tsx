@@ -2,9 +2,10 @@
 import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { renderToStaticMarkup } from "react-dom/server"
-import { afterEach, beforeEach, describe, expect, test } from "vitest"
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 
 import { expectKeySteps } from "./helpers/keyboard"
+import { escapeTaken, press } from "./helpers/sortable-app"
 import spec from "../../../components/sortable-list.spec.json"
 import { exampleHandlers, scopeComponents } from "@/lib/example-scope"
 import { parseJsx, renderJsx } from "@/lib/jsx-lite"
@@ -79,6 +80,31 @@ describe("SortableList", () => {
     expect(names()).toEqual(["Gamma", "Alpha", "Beta", "Delta"])
     await act(async () => root.render(list({ value: ["d", "c", "b", "a"] })))
     expect(names()).toEqual(["Delta", "Gamma", "Beta", "Alpha"])
+  })
+
+  test("Escape is taken only while a pointer drags", async () => {
+    await act(async () => root.render(list()))
+    expect(escapeTaken()).toBe(false)
+    for (const end of ["escape", "unmount"]) {
+      await act(async () => { press(handle("Alpha"), "pointerdown") })
+      if (end === "unmount") await act(async () => root.render(null))
+      else await act(async () => { expect(escapeTaken()).toBe(true) })
+      expect(escapeTaken()).toBe(false)
+    }
+  })
+
+  test("a keyboard move scrolls its row into view, and an order the app sets does not", async () => {
+    const scroll = vi.fn()
+    Element.prototype.scrollIntoView = scroll
+    await act(async () => root.render(list()))
+    handle("Alpha").focus()
+    await key(handle("Alpha"), " ")
+    await key(handle("Alpha"), "ArrowDown")
+    expect(scroll.mock.contexts).toEqual([handle("Alpha")])
+    expect(scroll.mock.calls).toEqual([[{ block: "nearest" }]])
+    await act(async () => root.render(list({ value: ["d", "c", "b", "a"] })))
+    expect(scroll).toHaveBeenCalledTimes(1)
+    delete (Element.prototype as Partial<Element>).scrollIntoView
   })
 
   test("the keyboard picks up, moves, and drops with announcements", async () => {

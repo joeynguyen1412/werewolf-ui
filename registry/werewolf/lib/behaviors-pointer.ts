@@ -80,7 +80,7 @@ export type ReorderOptions = {
   /** For a horizontal list: rtl lays index 0 on the right. */
   dir?: BehaviorDirection
   onStart?: (from: number) => void
-  /** Runs when the pointer lifts (canceled false) or the browser cancels the drag (canceled true, `to` equals `from`). */
+  /** Runs when the pointer lifts (canceled false), or Escape or the browser cancels the drag (canceled true, `to` equals `from`). */
   onEnd?: (result: { from: number; to: number; canceled: boolean }) => void
 }
 
@@ -126,19 +126,29 @@ export function useReorder({ count, getElement, axis = "y", dir = "ltr", onStart
     const along = (delta: PointerDelta) => (axis === "y" ? delta.y : delta.x * flip)
     const targetFor = (delta: number) => reorderTarget(centers, from, centers[from] + delta)
 
-    stop.current = startPointerDrag(event, {
+    const end = (to: number, canceled: boolean) => {
+      cancel()
+      callbacks.current.onEnd?.({ from, to, canceled })
+    }
+    const release = startPointerDrag(event, {
       onMove: (delta) => {
         const moved = along(delta)
         setDrag({ from, to: targetFor(moved), delta: axis === "y" ? moved : moved * flip })
       },
-      onEnd: (delta, _event, canceled) => {
-        const to = canceled ? from : targetFor(along(delta))
-        stop.current = null
-        setDrag(null)
-        shift.current = 0
-        callbacks.current.onEnd?.({ from, to, canceled })
-      },
+      onEnd: (delta, _event, canceled) => end(canceled ? from : targetFor(along(delta)), canceled),
     })
+    // On the window and before anything else: focus may be anywhere, and a dialog around the list must not close.
+    const escape = (keyboard: KeyboardEvent) => {
+      if (keyboard.key !== "Escape") return
+      keyboard.preventDefault()
+      keyboard.stopPropagation()
+      end(from, true)
+    }
+    window.addEventListener("keydown", escape, true)
+    stop.current = () => {
+      release()
+      window.removeEventListener("keydown", escape, true)
+    }
     setDrag({ from, to: from, delta: 0 })
     callbacks.current.onStart?.(from)
     return true

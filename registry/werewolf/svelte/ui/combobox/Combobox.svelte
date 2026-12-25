@@ -8,7 +8,7 @@
   import { comboboxControl, useAgentControl } from "@/registry/werewolf/svelte/lib/agent-control"
   import { inputGroupVariants, inputInGroupClassName } from "@/registry/werewolf/svelte/ui/input"
   import { selectIndicatorClassName, selectLabelClassName } from "@/registry/werewolf/svelte/ui/select"
-  import { orderedParts } from "./measure.svelte"
+  import { orderedParts } from "@/registry/werewolf/svelte/lib/ordered-parts.svelte"
   import {
     COMBOBOX_COLLISION_PADDING,
     COMBOBOX_SIDE_OFFSET,

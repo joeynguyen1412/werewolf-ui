@@ -66,7 +66,12 @@ const order = () => resolveOrder(value ?? inner.value, present())
 function commit(next: string[], handle?: EventTarget | null) {
   if (value === undefined) inner.value = next
   emit("update:value", next)
-  void nextTick(() => (handle as HTMLElement | null | undefined)?.focus())
+  if (!handle) return
+  void nextTick(() => {
+    ;(handle as HTMLElement).focus()
+    // Focus alone does not scroll to a handle that kept it while other rows moved.
+    ;(handle as HTMLElement).scrollIntoView?.({ block: "nearest" })
+  })
 }
 const position = (list: readonly string[], itemValue: string) => ({ position: list.indexOf(itemValue) + 1, total: list.length })
 const say = (template: string, itemLabel: string, list: readonly string[], itemValue: string) => {
@@ -190,9 +195,7 @@ function onHandlePointerdown(itemValue: string, itemLabel: string, event: Pointe
     const delta = pointer.clientY - startY
     drag.value = { from, to: targetFor(delta), delta }
   }
-  const finish = (pointer: PointerEvent, canceled: boolean) => {
-    if (pointer.pointerId !== pointerId) return
-    const to = canceled ? from : targetFor(pointer.clientY - startY)
+  const finish = (canceled: boolean, to = from) => {
     const dropped = elements.get(itemValue)
     if (dropped) settle = { value: itemValue, top: dropped.getBoundingClientRect().top }
     endPointerDrag()
@@ -200,15 +203,28 @@ function onHandlePointerdown(itemValue: string, itemLabel: string, event: Pointe
     if (to !== from) commit(next)
     say(canceled ? words.value.canceled : words.value.dropped, itemLabel, next, itemValue)
   }
-  const up = (pointer: PointerEvent) => finish(pointer, false)
-  const cancel = (pointer: PointerEvent) => finish(pointer, true)
+  const up = (pointer: PointerEvent) => {
+    if (pointer.pointerId === pointerId) finish(false, targetFor(pointer.clientY - startY))
+  }
+  const cancel = (pointer: PointerEvent) => {
+    if (pointer.pointerId === pointerId) finish(true)
+  }
+  // On the window and before anything else: focus may be anywhere, and a dialog around the list must not close.
+  const escape = (keyboard: KeyboardEvent) => {
+    if (keyboard.key !== "Escape") return
+    keyboard.preventDefault()
+    keyboard.stopPropagation()
+    finish(true)
+  }
   handle.addEventListener("pointermove", move)
   handle.addEventListener("pointerup", up)
   handle.addEventListener("pointercancel", cancel)
+  window.addEventListener("keydown", escape, true)
   const stop = () => {
     handle.removeEventListener("pointermove", move)
     handle.removeEventListener("pointerup", up)
     handle.removeEventListener("pointercancel", cancel)
+    window.removeEventListener("keydown", escape, true)
   }
   pointerDrag = { value: itemValue, label: itemLabel, order: String(list), stop }
   // A row still gliding from the last drop stops gliding, so it follows the pointer with no lag.

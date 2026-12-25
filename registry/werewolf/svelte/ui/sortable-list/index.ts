@@ -117,8 +117,8 @@ export type SortableListEntry = {
 }
 
 export type SortableListContext = {
-  /** Adds an item in the order the items are written; the returned function takes it out. */
-  register: (entry: () => SortableListEntry) => () => void
+  /** Adds an item, placed where its marker stands in the page; the returned function takes it out. */
+  register: (entry: () => SortableListEntry, marker: () => Element | undefined) => () => void
 }
 
 export const sortableListKey = Symbol("sortable-list")

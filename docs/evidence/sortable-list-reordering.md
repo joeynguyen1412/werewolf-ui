@@ -69,9 +69,9 @@ Neither the spec nor the docs had settled these.
 
 **A rejected move is still announced as done.** An app that refuses the order hears "Revenue moved to position 2 of 4" while the list shows it first. All three agree.
 
-### Accepted for now, fixed after C1
+### Accepted for then, fixed in the follow-up
 
-One follow-up PR, after row C1. None of this is started here, and none of it is in the scenario list.
+One follow-up PR, after row C1. None of this was in the first change or its scenarios: see [the follow-up](#follow-up).
 
 1. **Where a row added later appears**, also so on the base.
    - An uncontrolled list with no `defaultValue` that nobody has moved yet: an added first item shows first in Vue, and last in React and Svelte. React keeps the order from the first render.
@@ -134,3 +134,63 @@ For the base, run `git checkout 558b95f -- registry/werewolf/ui registry/werewol
 ## Not tested
 
 Physical touch devices (touch was driven through Chromium), screen readers, Firefox, Safari, a server-rendered page, rows that scroll during a drag, an agent action during a move, and performance on a slow device or a production build. Native SortableList was not looked at.
+
+## Follow-up
+
+Base `d7907df`, Node 22.24.0, Vite 8.4.0, Chromium through Playwright. The three open items above and one more Svelte defect, approved by Joey on 2026-12-25.
+
+### Scenarios
+
+The shared list went from 81 to 92. One of the 81 asserted the old behavior, "Escape during a pointer drag leaves the drag running". Joey's decision reverses it, so it is now "Escape during a pointer drag cancels it". The other 80 are unchanged. Six scenarios cover Escape and six cover replaced, added and sorted rows.
+
+| Framework | Unit, base | Chromium, base | Unit, now | Chromium, now |
+| --- | ---: | ---: | ---: | ---: |
+| React | 85 of 92 | 85 of 92 | 92 of 92 | 92 of 92 |
+| Vue | 87 of 92 | 87 of 92 | 92 of 92 | 92 of 92 |
+| Svelte | 81 of 92 | 81 of 92 | 92 of 92 | 92 of 92 |
+| Angular | 78 of 83 | not run | 83 of 83 | not run |
+
+An Angular suite leaves out the 9 scenarios of an app that refuses a change. Each suite also has tests of its own, two of them new: Escape is taken only while a pointer drags, and only the person's own move scrolls.
+
+The Svelte suite now waits one tick after a change before it checks. The list learns that rows moved from the page, through a `MutationObserver`, one microtask after it draws them.
+
+Two Chromium checks:
+
+- `sortable-list-scroll.mjs` now fails when a row moved by keyboard leaves the view, and when an app's order scrolls the page during a pick up. On the base, React and Vue failed the first, going down.
+- `sortable-list-escape.mjs` is new: a Dialog around the list, a wrapper of the app that stops `keydown`, and an app shortcut. On the base, Escape during a drag closed the Dialog in all three. All checks pass now.
+
+### What changed
+
+| Item | Cause | Fix |
+| --- | --- | --- |
+| Svelte: rows replaced in one update did not show | A row leaves in a teardown, which reads the list as it was before the change | `orderedParts`, which Combobox, Command and Tree use, moved to `svelte/lib/ordered-parts.svelte.ts`, so SortableList shares it without installing Combobox |
+| Svelte: rows were listed as they mounted | The list kept mount order | The same helper reads page order. Each SortableListItem draws a hidden `<span>` marker inside a hidden `<span>` around them |
+| React: a row added first showed last in an untouched uncontrolled list | The first order was stored | Without `defaultValue`, nothing is stored until a move |
+| Escape did nothing during a pointer drag | No listener | One capture listener on `window` for as long as the drag runs. It cancels the drag as a pointer cancel does and takes the key, so nothing else hears it |
+| React, Vue: a row moved by keyboard left the view | A handle that keeps focus while other rows move does not scroll | `scrollIntoView({ block: "nearest" })` after the person's own move. Angular has the same line, checked only in jsdom |
+
+In Svelte, content other than rows written inside a SortableList is now hidden. React and Vue already left it out.
+
+### Size
+
+| Entry | Gzip before | Gzip after | Change |
+| --- | ---: | ---: | ---: |
+| SortableList, React | 5,905 | 5,990 | +85 |
+| SortableList, Vue | 5,956 | 6,029 | +73 |
+| SortableList, Svelte | 6,028 | 6,376 | +348 |
+| Combobox, Svelte | 7,424 | 7,425 | +1 |
+| Tree, Svelte | 9,172 | 9,174 | +2 |
+
+Command, ResizablePanels, and Combobox and Tree in React and Vue did not change. In Svelte the Escape listener is 43 bytes of the 348. The rest is the row order fix, which Joey allows past 300. Angular is not measured by the script.
+
+### Drag cost
+
+`sortable-list-cost.mjs`, base and follow-up in turn, three runs each. Order changes, redraws, DOM mutations and frame times are the same. Script time: React 524 to 612ms before and 551 to 620ms after, Svelte 71 to 85ms before and 82 to 87ms after, Vue 15ms in the one run of each that was recorded.
+
+### Found, not changed
+
+In a React or Svelte Dialog, Escape on a keyboard pick up puts the row back and also closes the Dialog. In a Vue Dialog it stays open. The base does the same. `sortable-list-escape.mjs` prints it.
+
+### Not tested
+
+Angular in a browser. Physical touch devices, screen readers, Firefox, Safari (where a press does not focus a button, which the check covers by removing focus), and performance on a slow device or a production build. A server-rendered Svelte page was rendered once on the server, not hydrated.

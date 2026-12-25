@@ -4,7 +4,7 @@ import { h, nextTick } from "vue"
 
 import { SortableList, SortableListItem } from "@/registry/werewolf/vue/ui/sortable-list"
 import { scenarioTests, type ScenarioData } from "../../../apps/docs/test/helpers/scenarios"
-import { sortableStart, type SortableHeld } from "../../../apps/docs/test/helpers/sortable-app"
+import { escapeTaken, press, sortableStart, type SortableHeld } from "../../../apps/docs/test/helpers/sortable-app"
 import { stubSortableLayout } from "../../../apps/docs/test/helpers/sortable-layout"
 import data from "../../../apps/docs/test/sortable-list-scenarios.json"
 import { mountVue } from "./helpers/scenarios"
@@ -73,4 +73,39 @@ test("rows written as v-if and v-else reorder by their values", async () => {
     expect(wrapper.findAll('[data-slot="sortable-list-content"]').map((row) => row.text())).toEqual(value)
   }
   wrapper.unmount()
+})
+
+const two = (held: { value?: string[] }) =>
+  h(SortableList, { label: "Widgets", value: held.value }, { default: () => [h(SortableListItem, { key: "a", value: "a", label: "Alpha" }), h(SortableListItem, { key: "b", value: "b", label: "Beta" })] })
+const alpha = () => document.querySelector<HTMLElement>('[aria-label="Move Alpha"]')!
+
+test("Escape is taken only while a pointer drags", async () => {
+  const field = mountVue(two, {})
+  // The rows report their elements a tick after they mount.
+  await nextTick()
+  expect(escapeTaken()).toBe(false)
+  press(alpha(), "pointerdown")
+  await nextTick()
+  expect(escapeTaken()).toBe(true)
+  expect(escapeTaken()).toBe(false)
+  press(alpha(), "pointerdown")
+  field.destroy()
+  expect(escapeTaken()).toBe(false)
+})
+
+test("a keyboard move scrolls its row into view, and an order the app sets does not", async () => {
+  const scroll = vi.fn()
+  Element.prototype.scrollIntoView = scroll
+  const field = mountVue(two, { value: ["a", "b"] })
+  alpha().focus()
+  press(alpha(), "keydown", " ")
+  press(alpha(), "keydown", "ArrowDown")
+  await nextTick()
+  expect(scroll.mock.contexts).toEqual([alpha()])
+  expect(scroll.mock.calls).toEqual([[{ block: "nearest" }]])
+  field.set({ value: ["b", "a"] })
+  await nextTick()
+  expect(scroll).toHaveBeenCalledTimes(1)
+  field.destroy()
+  delete (Element.prototype as Partial<Element>).scrollIntoView
 })
