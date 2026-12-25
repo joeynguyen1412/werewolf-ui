@@ -1,6 +1,6 @@
 # NumberInput step button pilot
 
-Status: built on this branch, ready for review. Base revision `cc24ea6c`. Results and measurements are in the [evidence record](../evidence/number-input-machine.md). This is phase A of the [roadmap](2026-12-25-state-machines.md).
+Status: accepted and merged ([#715](https://github.com/joeynguyen1412/werewolf-ui/pull/715)). Base revision `cc24ea6c`. Results and measurements are in the [evidence record](../evidence/number-input-machine.md). This is phase A of the [roadmap](2026-12-25-state-machines.md).
 
 The pilot asked one question: is one shared press-and-hold file better than three copies, and does it need to be a state machine? The answer is yes to sharing and no to the state machine. A plain helper passes the same scenarios and is smaller.
 
@@ -44,6 +44,8 @@ The three frameworks disagree when the app holds the value and does not accept a
 | --- | --- | --- |
 | Ignores every change | 1, 1, 1, 2, 1 | 1, 2, 3, 4, 5 |
 | Caps the value at 2 | 1, 2, 3, 3, 3 | 1, 2, 3, 4, 5 |
+
+The React values are from the unit suite. In Chromium, the B3 runner records 1, 2, 1, 1, 1 for the first row, because React draws at other moments there.
 
 Joey left this out of the pilot on 2026-12-25. It stays a known difference until B1, which already covers updates from the app. The proposed rule for B1, still to be approved with that phase, is that each step starts from the value the app holds, so a rejected step is asked for again and never builds up.
 

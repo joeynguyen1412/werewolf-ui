@@ -67,6 +67,8 @@ For your change, copy the example into `playground/scratch/` (git-ignored) and e
 
 Find controls by role and name, as a person would, and assert that `errors` is empty. Open the screenshots: a passing assertion does not see a clipped label. Every run starts its own server, so it always reads the current source.
 
+For behavior that depends on the order of events or on time (pointer, keyboard, composition, a prop or the app changing halfway), write it once as data that the unit suites and Chromium both play: [interaction scenarios](interaction-scenarios.md). `examples/number-input.mjs` runs NumberInput's.
+
 ## B. Docs site
 
 ```bash

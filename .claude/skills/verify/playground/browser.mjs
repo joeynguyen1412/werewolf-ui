@@ -6,7 +6,7 @@ import { launch, loadChromium, pinToLoopback, VIEWS } from "../../../../packages
 
 const DOCS = "http://localhost:3100"
 
-/** Starts Chromium. `scene("switch.vue")` opens a playground scene and `docs("/components/switch")` a docs page. */
+/** Starts Chromium. `scene("switch.vue")` opens a playground scene and `docs("/components/switch")` a docs page. A scene reads `props` from window.scenarioProps. */
 export async function start() {
   const browser = await launch(await loadChromium({ projectRoot: import.meta.dirname }), process.env)
   let playground
@@ -18,10 +18,15 @@ export async function start() {
   }
   const folder = await mkdtemp(path.join(os.tmpdir(), "werewolf-verify-"))
 
-  async function visit(url, ready, { view = "desktop", theme = "dark" } = {}) {
+  async function visit(url, ready, { view = "desktop", theme = "dark", props } = {}) {
     const { viewport, touch } = VIEWS.find(entry => entry.name === view)
     const context = await browser.newContext({ viewport, hasTouch: touch, isMobile: touch, colorScheme: theme })
     await pinToLoopback(context)
+    // What a scene reads before it first draws, and the pointer a scripted cancel has to name.
+    await context.addInitScript(props => {
+      window.scenarioProps = props
+      addEventListener("pointerdown", event => { window.lastPointerId = event.pointerId }, true)
+    }, props)
     const page = await context.newPage()
     const errors = []
     page.on("pageerror", error => errors.push(String(error)))
