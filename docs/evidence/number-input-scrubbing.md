@@ -32,9 +32,9 @@ The same 14 scenarios fail on the base in all three. An earlier version of the l
 
 The first two rows are one cause: the press blurred the field even with typed text in it.
 
-## Open for Joey: a drag keeps its own running value
+## Decided by Joey: a drag keeps its own running value
 
-A drag counts from where it started and from its own last request, not from the value the app holds. Holds, clicks and keys count from the app's value (B1). All three frameworks agree, so nothing was changed. Recorded in Chromium on the base, the same after the fix:
+A drag counts from where it started and from its own last request, not from the value the app holds. Holds, clicks and keys count from the app's value (B1). All three frameworks agree. On 2026-12-25 Joey decided to keep it, so nothing changes. This decides NumberInput dragging only. Recorded in Chromium on the base, the same after the fix:
 
 | The app | The person drags | `onValueChange` | The field shows |
 | --- | --- | --- | --- |
@@ -45,7 +45,7 @@ A drag counts from where it started and from its own last request, not from the 
 
 An app that passes its limit as `max` does not see the first row. The list asserts only what is settled: what the field shows, and the first request.
 
-Counting each move from the app's value, as holds do, would end the dead travel after a cap. It would also stop an app that stores a value later: every move would ask for one step past the old value until the answer arrives, so a five step drag could end at 1. The recommendation is to keep the running value.
+The reason to keep the running value: counting each move from the app's value, as holds do, would end the dead travel after a cap. It would also stop an app that stores a value later: every move would ask for one step past the old value until the answer arrives, so a five step drag could end at 1.
 
 ## Behavior that stays
 
