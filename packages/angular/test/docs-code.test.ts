@@ -11,6 +11,13 @@ import angularParts from "@/registry/werewolf/angular/parts.json"
 import { shape, text } from "./helpers/parity"
 import { componentOf, pageOf } from "./helpers/run"
 
+// jsdom has no ResizeObserver; React's Slider measures its thumb with one.
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+} as unknown as typeof ResizeObserver
+
 /** The trees a component page shows in cells: the preview, each variant group and each example. */
 function cells(name: string): { label: string; tree: JsxNode[] }[] {
   const spec = SPECS[name]

@@ -23,16 +23,12 @@ export function useFieldControl(): FieldControlState | null {
   return field
 }
 
-/**
- * What every form control here takes. Next to its `value` or `checked` model it is all a form needs, so a control works
- * with `[(value)]`, with a signal form's `[formField]`, and from Angular 22 with `formControl` and `ngModel`.
- */
+/** What a form control takes apart from `disabled`, which a DatePicker reads in its own way. */
 @Directive()
-export abstract class FormPart extends Part {
-  private readonly field = useFieldControl()
+export abstract class FieldPart extends Part {
+  protected readonly field = useFieldControl()
   readonly idInput = input<string>(undefined, { alias: "id" })
   readonly nameInput = input<string>(undefined, { alias: "name" })
-  readonly disabledInput = input(false, { alias: "disabled", transform: booleanAttribute })
   readonly requiredInput = input(false, { alias: "required", transform: booleanAttribute })
   /** Sets aria-invalid, which draws the danger border. Pair it with error text linked through aria-describedby. */
   readonly invalid = input(false, { transform: booleanAttribute })
@@ -48,7 +44,6 @@ export abstract class FormPart extends Part {
   // What is set on the control itself wins over what its Field says.
   readonly id = computed(() => this.idInput() ?? this.field?.id())
   readonly name = computed(() => this.nameInput() ?? this.field?.name())
-  readonly disabled = computed(() => this.disabledInput() || Boolean(this.field?.disabled()))
   readonly required = computed(() => this.requiredInput() || Boolean(this.field?.required()))
   readonly ariaDescribedby = computed(() => this.ariaDescribedbyInput() ?? this.field?.describedBy() ?? null)
 
@@ -60,6 +55,16 @@ export abstract class FormPart extends Part {
     this.touched.set(true)
     this.touch.emit()
   }
+}
+
+/**
+ * What every form control here takes. Next to its `value` or `checked` model it is all a form needs, so a control works
+ * with `[(value)]`, with a signal form's `[formField]`, and from Angular 22 with `formControl` and `ngModel`.
+ */
+@Directive()
+export abstract class FormPart extends FieldPart {
+  readonly disabledInput = input(false, { alias: "disabled", transform: booleanAttribute })
+  readonly disabled = computed(() => this.disabledInput() || Boolean(this.field?.disabled()))
 }
 
 /**
