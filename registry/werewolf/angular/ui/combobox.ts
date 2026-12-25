@@ -33,6 +33,9 @@ export const COMBOBOX_SIDE_OFFSET = 4
 
 export const COMBOBOX_COLLISION_PADDING = 8
 
+// What typing is matched on: no letter case and no accents. Unicode does not take the stroke off đ.
+const fold = (text: string) => text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").normalize()
+
 /** Options under a heading: `<ww-combobox-group heading="Asia">`. */
 @Directive({ selector: "ww-combobox-group" })
 export class ComboboxGroup {
@@ -122,7 +125,7 @@ class ComboboxPanel {
         [attr.data-disabled]="item.disabled() ? '' : null"
         [attr.data-highlighted]="item === active() ? '' : null"
         [class]="itemClasses"
-        (pointermove)="item.disabled() || highlighted.set(item)"
+        (pointermove)="item.disabled() || highlighted.set(item.value())"
         (click)="item.disabled() || pick(item)"
       ><ng-container [ngTemplateOutlet]="item.label()" />@if (item === selected()) {<span data-slot="combobox-indicator" [class]="indicatorClasses"><svg [wwIcon]="IconCheck" size="16"></svg></span>}</li>
     </ng-template>
@@ -152,7 +155,10 @@ class ComboboxPanel {
         [wwRest]="rest"
         (input)="typed($event)"
         (click)="open() || openAt('selected')"
-        (blur)="leave()"
+        (mousedown)="pressed($event)"
+        (focus)="focused()"
+        (mouseup)="released($event)"
+        (blur)="pressing = false; leave()"
       />
       <svg [wwIcon]="IconChevronDown" [size]="size() === 'xl' ? 20 : 16" aria-hidden="true"></svg>
       @if (name(); as name) {<input type="hidden" [name]="name" [value]="value() || ''" [disabled]="disabled()" />}
@@ -191,7 +197,7 @@ export class Combobox extends FormPart {
   readonly collection = new Collection<ComboboxItem>()
   // The text the user typed; null while they haven't, so the field shows the picked option.
   private readonly query = signal<string | null>(null)
-  protected readonly highlighted = signal<ComboboxItem | null>(null)
+  protected readonly highlighted = signal<string | null>(null)
   /** The list is as wide as the field. */
   readonly width = signal<number | undefined>(undefined)
   readonly availableHeight = signal(0)
@@ -200,8 +206,8 @@ export class Combobox extends FormPart {
   protected readonly selected = computed(() => this.collection.items().find((item) => item.value() === this.value()))
   protected readonly text = computed(() => this.query() ?? this.selected()?.text() ?? "")
   protected readonly shown = computed(() => {
-    const query = this.query()?.toLowerCase()
-    return this.collection.items().filter((item) => !query || item.text().toLowerCase().includes(query))
+    const query = fold(this.query() ?? "")
+    return this.collection.items().filter((item) => !query || fold(item.text()).includes(query))
   })
   private readonly enabled = computed(() => this.shown().filter((item) => !item.disabled()))
   protected readonly groups = computed(() => {
@@ -213,8 +219,12 @@ export class Combobox extends FormPart {
     return [...groups].map(([heading, items]) => ({ heading, items }))
   })
 
-  // An option that was removed, filtered out or disabled is no longer highlighted.
-  protected readonly active = computed(() => this.enabled().find((item) => item === this.highlighted()))
+  // When the highlighted option is removed, filtered out or disabled, the first match takes its place.
+  protected readonly active = computed(
+    () => this.enabled().find((item) => item.value() === this.highlighted()) ?? (this.query() !== null || this.highlighted() !== null ? this.enabled()[0] : undefined),
+  )
+  // A press is bringing focus: its release decides what is selected.
+  protected pressing = false
 
   readonly box = viewChild.required<ElementRef<HTMLElement>>("box")
   private readonly inputRef = viewChild.required<ElementRef<HTMLInputElement>>("input")
@@ -251,6 +261,17 @@ export class Combobox extends FormPart {
       // A disabled field has no list, and the app is told so.
       if (this.disabled() && this.open()) this.open.set(false)
       if (!this.open()) untracked(() => this.setQuery(null))
+    })
+    // Kept, so it stays on its option when others arrive in front of it. The list shows it from the top.
+    // After render, when every item has its value.
+    afterRenderEffect(() => {
+      const next = this.active()
+      if (!this.open() || !next) return
+      untracked(() => {
+        if (next.value() === this.highlighted()) return
+        this.highlighted.set(next.value())
+        this.page.getElementById(this.listId)?.scrollTo?.(0, 0)
+      })
     })
     // After the app's own (keydown), which can keep a key.
     listenAfterApp("keydown", (event) => this.keydown(event))
@@ -309,7 +330,7 @@ export class Combobox extends FormPart {
     this.setOpen(true)
     const selected = this.selected()
     const enabled = this.enabled()
-    this.highlighted.set((start === "last" ? enabled.at(-1) : selected && !selected.disabled() ? selected : enabled[0]) ?? null)
+    this.highlighted.set((start === "last" ? enabled.at(-1) : selected && !selected.disabled() ? selected : enabled[0])?.value() ?? null)
   }
 
   // Up and down move through the options that can be picked; with none highlighted, down starts at the first.
@@ -318,7 +339,7 @@ export class Combobox extends FormPart {
     const at = enabled.indexOf(this.active()!)
     const next = enabled[at < 0 ? (by > 0 ? 0 : enabled.length - 1) : Math.min(Math.max(at + by, 0), enabled.length - 1)]
     if (!next) return
-    this.highlighted.set(next)
+    this.highlighted.set(next.value())
     this.page.getElementById(this.idOf(next))?.scrollIntoView?.({ block: "nearest" })
   }
 
@@ -330,10 +351,28 @@ export class Combobox extends FormPart {
     if (this.open()) this.setOpen(false)
     else this.openAt("selected")
   }
+  protected pressed(event: MouseEvent) {
+    const field = this.element
+    this.pressing = event.button === 0 && !field.matches(":focus")
+    // The selection of an earlier focus would be dragged as text, not replaced by this press.
+    if (this.pressing) field.ownerDocument.getSelection()?.removeAllRanges()
+  }
+  // Taking focus selects the text, so typing replaces it. A press that dragged over part of it keeps that.
+  protected focused() {
+    if (!this.pressing && !(this.open() && this.query() !== null) && this.element.matches(":focus")) this.element.select()
+  }
+  protected released(event: MouseEvent) {
+    const field = this.element
+    if (this.pressing && field.selectionStart === field.selectionEnd && field.matches(":focus")) {
+      event.preventDefault()
+      field.select()
+    }
+    this.pressing = false
+  }
   protected typed(event: Event) {
     this.query.set((event.target as HTMLInputElement).value)
     this.open.set(true)
-    this.highlighted.set(this.enabled()[0] ?? null)
+    this.highlighted.set(this.enabled()[0]?.value() ?? null)
   }
   protected keydown(event: KeyboardEvent) {
     const { key } = event
@@ -348,9 +387,10 @@ export class Combobox extends FormPart {
     }
     if (!this.open()) return
     const active = this.active()
-    if (key === "Enter" && active) {
+    if (key === "Enter") {
+      // Also with nothing highlighted, so an open list never submits the form.
       event.preventDefault()
-      this.pick(active)
+      if (active) this.pick(active)
     } else if (key === "Escape") {
       event.preventDefault()
       this.setOpen(false)

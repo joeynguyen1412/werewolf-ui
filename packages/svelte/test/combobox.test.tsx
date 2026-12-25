@@ -82,6 +82,26 @@ describe("Combobox", () => {
     document.body.innerHTML = ""
   })
 
+  test("the app's focus and mouse handlers still run, and focus an app moves away is not taken back", async () => {
+    const calls: string[] = []
+    const elsewhere = document.body.appendChild(document.createElement("button"))
+    const { host, destroy } = await mountSvelte(
+      sv(
+        imports,
+        `<Combobox defaultValue="de" emptyText="None" onmousedown={() => p.calls.push("down")} onmouseup={() => p.calls.push("up")} onblur={() => p.calls.push("blur")} onfocus={() => { p.calls.push("focus"); p.elsewhere.focus() }}>${items}</Combobox>`,
+        `let p = $props()`,
+      ),
+      { calls, elsewhere },
+    )
+    const input = host.querySelector<HTMLInputElement>('input[role="combobox"]')!
+    for (const type of ["mousedown", "mouseup"]) input.dispatchEvent(new MouseEvent(type, { bubbles: true }))
+    input.focus()
+    expect(calls).toEqual(["down", "up", "focus", "blur"])
+    expect(document.activeElement).toBe(elsewhere)
+    destroy()
+    document.body.innerHTML = ""
+  })
+
   test("the Enter that ends a composition after compositionend, as Safari sends it, picks nothing", async () => {
     const values: string[] = []
     const { host, destroy } = await mountSvelte(sv(imports, `<Combobox emptyText="None" onValueChange={(v) => p.values.push(v)}>${items}</Combobox>`, `let p = $props()`), { values })

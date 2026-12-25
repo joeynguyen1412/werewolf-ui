@@ -59,6 +59,7 @@ A target is a short name in `targets` or any CSS selector, and the first match c
 | `["focus", target?]`, `["blur"]` | |
 | `["key", name, {"shiftKey", "altKey", "ctrlKey", "metaKey"}?]` | One key press on the focused element. Enter and Space click a button and Tab moves focus. It types no text |
 | `["type", target, text]` | Types key by key at the end of the text |
+| `["keys", text]` | Types key by key into the focused field, where its caret or selection is |
 | `["fill", target, text]` | Replaces the whole text. `""` clears it |
 | `["compose", target, text]`, `["commit", target, text]` | An input method's composition, and its end. Keys pressed between the two are marked as composing |
 | `["wait", ms]` | Moves the frozen clock |
@@ -71,6 +72,7 @@ A target is a short name in `targets` or any CSS selector, and the first match c
 | `["called", prop, value, ...]` | The same for another prop, such as `open` |
 | `["shows", target, text, ...]` | Every match shows these, in order: a field's value, or an element's text. No text means no match |
 | `["focused", target]` | It has focus |
+| `["selected", target, text]` | This is the text selected in the field, `""` for none |
 | `["attr", target, name, value]` | The attribute has this value. `null` means absent |
 | `["refers", target, name, text]` | The elements the attribute names by id have this text, for `aria-activedescendant` and `aria-describedby` |
 

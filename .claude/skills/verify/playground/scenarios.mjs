@@ -115,6 +115,7 @@ async function play({ scene }, file, data, { name, on = data.target, touch = fal
         // Clears like fill does in the unit suites, with an input event and no key.
         else await page.evaluate(() => document.execCommand("delete"))
       },
+      keys: text => page.keyboard.type(text),
       compose,
       commit: async (target, text) => {
         await compose(target, text)
@@ -136,6 +137,7 @@ async function play({ scene }, file, data, { name, on = data.target, touch = fal
           values,
         ),
       focused: async target => assert.ok(await find(target).evaluate(element => element === document.activeElement, null, { timeout: 2_000 }), `${selector(target)} has no focus`),
+      selected: async (target, text) => assert.equal(await find(target).evaluate(element => element.value.slice(element.selectionStart, element.selectionEnd)), text),
       attr: async (target, attribute, value) => assert.equal(await find(target).getAttribute(attribute, { timeout: 2_000 }), value),
       refers: async (target, attribute, text) =>
         assert.equal(

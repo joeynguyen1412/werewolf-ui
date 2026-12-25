@@ -34,6 +34,9 @@ const COMBOBOX_COLLISION_PADDING = 8
 // A key that an input method uses while it composes. Safari sends the Enter that ends one afterwards, as key code 229.
 const composing = (event: KeyboardEvent) => event.isComposing || event.keyCode === 229
 
+// What typing is matched on: no letter case and no accents. Unicode does not take the stroke off đ.
+const fold = (text: string) => text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").normalize()
+
 type ComboboxItemProps = {
   value: string
   /** What the option shows. */
@@ -123,6 +126,10 @@ function Combobox(comboboxProps: ComboboxProps) {
     disabled = false,
     children,
     onKeyDown,
+    onMouseDown,
+    onMouseUp,
+    onFocus,
+    onBlur,
     ref,
     ...props
   } = comboboxProps
@@ -145,6 +152,8 @@ function Combobox(comboboxProps: ComboboxProps) {
   const boxRef = React.useRef<HTMLDivElement>(null)
   const [inputRef, setInputRef] = useInputRef(ref)
   const listId = React.useId()
+  // A press is bringing focus: its release decides what is selected.
+  const pressing = React.useRef(false)
 
   React.useEffect(() => {
     if (!disabled || !askedOpen) return
@@ -178,11 +187,18 @@ function Combobox(comboboxProps: ComboboxProps) {
   }, [open])
 
   const selected = options.find((o) => o.value === value)
-  const shown = query ? options.filter((o) => o.text.toLowerCase().includes(query.toLowerCase())) : options
+  const shown = query ? options.filter((o) => fold(o.text).includes(fold(query))) : options
   const enabled = shown.filter((o) => !o.disabled)
-  // An option that was removed, filtered out or disabled is no longer highlighted.
-  const active = enabled.find((o) => o.value === highlighted)
+  // When the highlighted option is removed, filtered out or disabled, the first match takes its place.
+  const active = enabled.find((o) => o.value === highlighted) ?? (query !== null || highlighted !== null ? enabled[0] : undefined)
   const idOf = (v: string) => `${listId}${options.findIndex((o) => o.value === v)}`
+
+  // Kept, so it stays on its option when others arrive in front of it. The list shows it from the top.
+  React.useLayoutEffect(() => {
+    if (!open || !active || active.value === highlighted) return
+    setHighlighted(active.value)
+    document.getElementById(listId)?.scrollTo?.(0, 0)
+  })
 
   const setOpen = (next: boolean) => {
     if (next === open) return
@@ -301,10 +317,35 @@ function Combobox(comboboxProps: ComboboxProps) {
             onChange={(event) => {
               setQuery(event.target.value)
               setOpen(true)
-              const text = event.target.value.toLowerCase()
-              setHighlighted(options.find((o) => !o.disabled && o.text.toLowerCase().includes(text))?.value ?? null)
+              setHighlighted(options.find((o) => !o.disabled && fold(o.text).includes(fold(event.target.value)))?.value ?? null)
             }}
             onClick={() => (open ? undefined : openAt("selected"))}
+            onMouseDown={(event) => {
+              onMouseDown?.(event)
+              const field = event.currentTarget
+              pressing.current = event.button === 0 && !field.matches(":focus")
+              // The selection of an earlier focus would be dragged as text, not replaced by this press.
+              if (pressing.current) field.ownerDocument.getSelection()?.removeAllRanges()
+            }}
+            // Taking focus selects the text, so typing replaces it. A press that dragged over part of it keeps that.
+            onFocus={(event) => {
+              onFocus?.(event)
+              const field = event.currentTarget
+              if (!pressing.current && !(open && query !== null) && field.matches(":focus")) field.select()
+            }}
+            onMouseUp={(event) => {
+              onMouseUp?.(event)
+              const field = event.currentTarget
+              if (pressing.current && field.selectionStart === field.selectionEnd && field.matches(":focus")) {
+                event.preventDefault()
+                field.select()
+              }
+              pressing.current = false
+            }}
+            onBlur={(event) => {
+              onBlur?.(event)
+              pressing.current = false
+            }}
             onKeyDown={(event) => {
               onKeyDown?.(event)
               if (event.defaultPrevented || composing(event.nativeEvent)) return
@@ -315,9 +356,10 @@ function Combobox(comboboxProps: ComboboxProps) {
               } else if (event.key === "ArrowUp") {
                 event.preventDefault()
                 openAt("last")
-              } else if (event.key === "Enter" && open && active) {
+              } else if (event.key === "Enter" && open) {
+                // Also with nothing highlighted, so an open list never submits the form.
                 event.preventDefault()
-                pick(active)
+                if (active) pick(active)
               } else if (event.key === "Escape" && open) {
                 event.preventDefault()
                 setOpen(false)
@@ -329,7 +371,7 @@ function Combobox(comboboxProps: ComboboxProps) {
             aria-invalid={invalid ? true : ariaInvalid}
           />
           <IconChevronDown size={size === "xl" ? 20 : 16} aria-hidden="true" />
-          {name && <input type="hidden" name={name} value={value} />}
+          {name && <input type="hidden" name={name} value={value} disabled={disabled} />}
         </div>
       </PopoverPrimitive.Anchor>
       <PopoverPrimitive.Portal>

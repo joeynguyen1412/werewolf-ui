@@ -118,6 +118,12 @@ test("type adds at the caret, and fill replaces the text or clears it", async ()
   expect(log.filter(line => line === "input input")).toHaveLength(5)
 })
 
+test("keys type where the caret or the selection is, and selected reads the selection", async () => {
+  await play([["type", "text", "abc"], ["selected", "text", ""]])
+  q<HTMLInputElement>("input").setSelectionRange(1, 3)
+  await play([["selected", "text", "bc"], ["keys", "z"], ["shows", "text", "az"], ["selected", "text", ""]])
+})
+
 test("a read only field takes no typing", async () => {
   q<HTMLInputElement>("input").readOnly = true
   await play([["type", "text", "1"], ["shows", "text", ""]])
@@ -170,6 +176,7 @@ test.each([
   ["called", "open", true],
   ["shows", "option", "One"],
   ["focused", "go"],
+  ["selected", "text", "x"],
   ["attr", "text", "aria-describedby", "no"],
   ["refers", "text", "aria-describedby", "no"],
 ])("a wrong %s check fails", async (...step) => {

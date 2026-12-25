@@ -63,19 +63,21 @@ R, V, S and A say which framework had it.
 
 ## Decisions for Joey
 
-All four frameworks agree on these unless one is named, and the spec is silent. Nothing here is changed.
+All four frameworks agreed on these unless one is named, and the spec was silent. Row C1 changed none of them. Joey answered all six on 2026-12-25, and the [follow-up](#follow-up) carries the answers out.
 
-1. **Typing after a pick appends.** With "Cherry" picked, focusing the field and typing "li" gives "Cherryli" and "No fruit found". Recommendation: select the text when the field takes focus.
-2. **Enter with nothing highlighted submits the form.** Type "zz" in an open list and press Enter: the form goes with the old value. Recommendation: keep Enter in the field while the list is open.
-3. **A server search leaves nothing highlighted.** The person types "k", the results arrive, and Enter does nothing (or submits the form) until an arrow is pressed. Recommendation: highlight the first match when the highlighted option goes away.
-4. **A disabled field with `name` still submits** its value in React, Vue and Svelte. Angular, NumberInput and native controls do not. Recommendation: disable the hidden input.
-5. **Accents must be typed.** "da" does not find "Đà Nẵng". Recommendation: ignore accents when filtering, as its own change.
-6. **An app that refuses to open** leaves the typed text in the closed field, also after the field is left. Recommendation: keep.
+| Question | Answer |
+| --- | --- |
+| 1. Typing after a pick appends: with "Cherry" picked, focus and "li" give "Cherryli" | Select the text when the field takes focus |
+| 2. Enter with nothing highlighted submits the form | Keep Enter in the field while the list is open |
+| 3. A server search leaves nothing highlighted | Highlight the first match when the highlighted option goes away |
+| 4. A disabled field with `name` still submits its value in React, Vue and Svelte | Submit nothing |
+| 5. "da" does not find "Đà Nẵng" | Ignore accents when filtering |
+| 6. An app that refuses to open leaves the typed text in the closed field | Keep it that way |
 
 ## Found and left for follow-up
 
 - **Svelte SortableList loses its rows.** When an app replaces every row in one update, the list shows none. When one leaves as two arrive, only the unchanged one shows. Same cause as the Svelte defect above: a teardown reads state as it was. Tabs and RadioGroup passed the same probe. Recommendation: fix soon, on its own. Fixed in the [SortableList follow-up](sortable-list-reordering.md#follow-up).
-- In this repository, Dialog and Combobox in React use two versions of the popup layer package, so Escape in the list closes the Dialog, on the base too. This affects the docs site. A fresh app installs one version and behaves. Recommendation: dedupe the lockfile.
+- In this repository, Dialog and Combobox in React use two versions of the popup layer package, so Escape in the list closes the Dialog, on the base too. This affects the docs site. A fresh app installs one version and behaves. Recommendation: dedupe the lockfile. Fixed in the [follow-up](#follow-up).
 - An app's `oninput` or `onclick` is still replaced by the component's in Svelte, and an app's `onClick` replaces the component's in React.
 
 No Combobox-like composition defect was seen in Select, Command or Tokenizer: each already checks for composition. They were read, not run.
@@ -137,3 +139,95 @@ For the base, run `git checkout d5667c2 -- registry/werewolf`, then restore with
 ## Not tested
 
 A real input method, physical touch devices, screen readers, Firefox, Safari, a server-rendered page, an Angular app in a browser (its scenarios ran in the unit suite only), an Angular Combobox inside a Dialog, an agent action while the list is open, and performance on a slow device or a production build. Native Combobox was not looked at.
+
+## Follow-up
+
+Base `1b08407`. Joey's answers 1 to 5 above, and one version of the React popup layer package.
+
+### What changed
+
+- **Focus selects the text**, by Tab, pointer, label, `autofocus` or the app's `focus()`. A press in a field that has focus places the caret, and a drag over the text keeps its selection. A field whose list is open with typed text is left as it is.
+- **Enter stays in the field while the list is open.** With the list closed it goes to the form, as before. Composition keys are untouched.
+- **The first match is highlighted when the highlighted option goes away**: removed, filtered out or disabled, also when results arrive after an empty list. The list then shows its top. An option that is still there keeps its highlight. A list the app opens, with nothing typed and nothing highlighted before, still highlights nothing.
+- **A disabled field submits nothing.**
+- **Filtering ignores letter case and Latin accents**, and reads "đ" as "d". Marks of other scripts still count. The text shown and the values submitted are as written.
+- **One popup layer package.** `@radix-ui/react-dialog` 1.1.23 to 1.2.0, `@radix-ui/react-select` 2.3.7 to 2.3.8 and `@radix-ui/react-alert-dialog` 1.1.23 to 1.1.24, inside the ranges already declared. Only the lockfile changed. No package was added, and `dismissable-layer`, `focus-scope`, `popper`, `portal`, `arrow`, `use-size` and `visually-hidden` now have one version each.
+
+All of it is in the four adapters. No shared file and no state machine.
+
+### Scenarios
+
+The list has 92 scenarios: 16 are new, and `keys` and `selected` are new steps.
+
+| Framework | Unit, base | Chromium, base | Unit, now | Chromium, now |
+| --- | ---: | ---: | ---: | ---: |
+| React | 75 of 92 | 76 of 92 | 92 of 92 | 92 of 92 |
+| Vue | 75 of 92 | 76 of 92 | 92 of 92 | 92 of 92 |
+| Svelte | 75 of 92 | 76 of 92 | 92 of 92 | 92 of 92 |
+| Angular | 67 of 84 | not run | 84 of 84 | not run |
+
+Chromium passes one more on the base because it selects the text on Tab by itself.
+
+Five scenarios asserted a behavior that Joey's answers reverse, and only these changed:
+
+| Before | Now | Answer |
+| --- | --- | ---: |
+| Enter with no match is left to the form | Enter with no match stays in the field | 2 |
+| removing the highlighted option leaves nothing highlighted | removing the highlighted option highlights the first match | 3 |
+| a highlighted option that turns disabled is no longer highlighted | a highlighted option that turns disabled passes the highlight to the first match | 3 |
+| options replaced by a search leave nothing dangling | options replaced by a search highlight the first match | 3 |
+| removing the picked option empties the field (it expected no highlight) | same name, expects the first option highlighted | 3 |
+
+`combobox-focus.mjs` checks in Chromium what jsdom cannot: the caret after a second press, a drag over the text, a label, a composition right after focus, the app's `focus()` without scrolling or opening, focus the app moves away in its own handler, and a long list whose highlight moves. On the base, six of its nine checks fail in each framework.
+
+### Found while doing it
+
+- After the first `select()`, the unfocused field kept that selection, and Chromium took a press inside it as dragging the text. The press now clears the old selection.
+- Chromium's `select()` takes focus, so it is skipped when the app has moved focus away.
+- Vue draws the list from the popup's components, so `onUpdated` on the Combobox did not see the highlight move. A watcher does.
+- Angular held the highlighted item as an object, so an option that moved under a heading lost the highlight. It holds the value now, as the others do.
+
+### Popup layers
+
+A Combobox inside a Dialog: `combobox-dialog.mjs` now runs React too. On the base lockfile its first Escape closed the Dialog. A wrapper of the app that stops key events cannot keep the second Escape from the React Dialog, which listens on the document; in Vue and Svelte it can.
+
+Dialog, AlertDialog, Sheet, DropdownMenu, ContextMenu, Popover, Select, Tooltip and Toast were opened and closed in Chromium on both lockfiles, alone and inside a Dialog and a Sheet. Alone, and for Dialog, AlertDialog and Sheet themselves, focus and layers are the same before and after. Inside a Dialog or a Sheet:
+
+- Escape on a Popover, Tooltip or Toast closed the container too. It now closes only its own layer, and a Popover takes focus when it opens.
+- Escape on a DropdownMenu or ContextMenu closes the container too and leaves the page unclickable, on both lockfiles. These two do not use the package. Not changed: see below.
+
+### Left open
+
+- A DropdownMenu or ContextMenu inside a Dialog or Sheet, in React: see above. Recommendation: fix soon, on its own.
+- A list the person opens before it has any option highlights nothing when options arrive, until they type or press an arrow.
+- After a pick by keyboard the field keeps focus, so more typing still appends to the picked text.
+- Command filters its own way and was not changed: it still needs accents typed. So do PhoneInput, and the native Combobox. EmojiPicker ignores accents but not "đ". Letters such as "ø" and "ł" are not accents and still have to be typed.
+
+### Production JavaScript size in bytes
+
+| Entry | Gzip before | Gzip after | Change |
+| --- | ---: | ---: | ---: |
+| Combobox, React | 6,040 | 6,319 | +279 |
+| Combobox, Vue | 6,466 | 6,752 | +286 |
+| Combobox, Svelte | 7,425 | 7,724 | +299 |
+
+The limit is 300. No shared code changed. Measured with `node scripts/measure-component.mjs combobox`, Node 22.24.0 and Vite 8.4.0. The script does not measure Angular.
+
+### Render counts and time per key
+
+Same run as above, old and new in turn on one machine, twice.
+
+| Framework | Redraws reported, before and after | Script per key before | Script per key after |
+| --- | ---: | ---: | ---: |
+| React (commits) | 24, 24 | 12.7ms | 10.4 to 11.4ms |
+| Vue (component updates) | 882,149 both | 0.7 to 0.8ms | 0.7ms |
+| Svelte (not reported) | | 1.3 to 1.4ms | 1.4 to 1.6ms |
+
+### Other gates
+
+- Fresh Vite apps in React, Vue 3 and Svelte 5: `init`, `add combobox dialog`, a second `add` that changed nothing, a production build, and in Chromium a pick without accents, Enter in an open and a closed list, a disabled field left out of the form, `autofocus`, and Escape inside a Dialog.
+- No new dependency. Props, events, slots, snippets, classes and motion are unchanged. The one new attribute is `disabled` on the hidden input.
+
+### Not tested
+
+A real input method, physical touch devices (also long press on the field), screen readers, Firefox, Safari, returning to a window that lost focus, a shadow root, a server-rendered page, an Angular app in a browser, an Angular Combobox inside a Dialog, and an agent action while the list is open. Native Combobox was not looked at.

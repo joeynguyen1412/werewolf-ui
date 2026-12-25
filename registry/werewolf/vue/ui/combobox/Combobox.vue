@@ -104,11 +104,16 @@ const box = ref<HTMLElement | null>(null)
 const input = ref<HTMLInputElement | null>(null)
 const listId = useId()
 
+// What typing is matched on: no letter case and no accents. Unicode does not take the stroke off đ.
+const fold = (text: string) => text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").normalize()
+
 const selected = computed(() => options().find((o) => o.value === value.value))
-const shown = computed(() => (query.value ? options().filter((o) => o.text.toLowerCase().includes(query.value!.toLowerCase())) : options()))
+const shown = computed(() => (query.value ? options().filter((o) => fold(o.text).includes(fold(query.value!))) : options()))
 const enabled = computed(() => shown.value.filter((o) => !o.disabled))
-// An option that was removed, filtered out or disabled is no longer highlighted.
-const active = computed(() => enabled.value.find((o) => o.value === highlighted.value)?.value)
+// When the highlighted option is removed, filtered out or disabled, the first match takes its place.
+const active = computed(
+  () => (enabled.value.find((o) => o.value === highlighted.value) ?? (query.value !== null || highlighted.value !== null ? enabled.value[0] : undefined))?.value,
+)
 const idOf = (v: string) => `${listId}${options().findIndex((o) => o.value === v)}`
 const groups = computed(() => [...new Set(shown.value.map((o) => o.group))])
 
@@ -153,6 +158,17 @@ watch(
 onBeforeUnmount(() => {
   if (typeof window !== "undefined") listen(false)
 })
+
+// Kept, so it stays on its option when others arrive in front of it. The list shows it from the top.
+watch(
+  [open, active],
+  ([now, next]) => {
+    if (!now || next === undefined || next === highlighted.value) return
+    highlighted.value = next
+    document.getElementById(listId)?.scrollTo?.(0, 0)
+  },
+  { flush: "post" },
+)
 
 function setOpen(next: boolean) {
   if (next === open.value) return
@@ -208,11 +224,33 @@ function onBoxMousedown(event: MouseEvent) {
   else openAt("selected")
 }
 
+// A press is bringing focus: its release decides what is selected.
+let pressing = false
+function onMousedown(event: MouseEvent) {
+  const field = event.currentTarget as HTMLInputElement
+  pressing = event.button === 0 && !field.matches(":focus")
+  // The selection of an earlier focus would be dragged as text, not replaced by this press.
+  if (pressing) field.ownerDocument.getSelection()?.removeAllRanges()
+}
+// Taking focus selects the text, so typing replaces it. A press that dragged over part of it keeps that.
+function onFocus(event: FocusEvent) {
+  const field = event.currentTarget as HTMLInputElement
+  if (!pressing && !(open.value && query.value !== null) && field.matches(":focus")) field.select()
+}
+function onMouseup(event: MouseEvent) {
+  const field = event.currentTarget as HTMLInputElement
+  if (pressing && field.selectionStart === field.selectionEnd && field.matches(":focus")) {
+    event.preventDefault()
+    field.select()
+  }
+  pressing = false
+}
+
 function onInput(event: Event) {
   const text = (event.target as HTMLInputElement).value
   query.value = text
   setOpen(true)
-  highlighted.value = options().find((o) => !o.disabled && o.text.toLowerCase().includes(text.toLowerCase()))?.value ?? null
+  highlighted.value = options().find((o) => !o.disabled && fold(o.text).includes(fold(text)))?.value ?? null
 }
 
 function onKeydown(event: KeyboardEvent) {
@@ -225,11 +263,10 @@ function onKeydown(event: KeyboardEvent) {
     event.preventDefault()
     openAt("last")
   } else if (event.key === "Enter" && open.value) {
+    // Also with nothing highlighted, so an open list never submits the form.
+    event.preventDefault()
     const option = enabled.value.find((o) => o.value === active.value)
-    if (option) {
-      event.preventDefault()
-      pick(option)
-    }
+    if (option) pick(option)
   } else if (event.key === "Escape" && open.value) {
     event.preventDefault()
     setOpen(false)
@@ -305,10 +342,14 @@ useAgentControl(() =>
           :aria-invalid="invalid ? true : ($attrs['aria-invalid'] as boolean | undefined)"
           @input="onInput"
           @click="open ? undefined : openAt('selected')"
+          @mousedown="onMousedown"
+          @focus="onFocus"
+          @mouseup="onMouseup"
+          @blur="pressing = false"
           @keydown="onKeydown"
         />
         <IconChevronDown :size="size === 'xl' ? 20 : 16" aria-hidden="true" />
-        <input v-if="name" type="hidden" :name="name" :value="value" />
+        <input v-if="name" type="hidden" :name="name" :value="value" :disabled="disabled" />
       </div>
     </PopoverAnchor>
     <PopoverPortal>

@@ -144,6 +144,32 @@ describe("Combobox in the browser", () => {
     expect(picked).toEqual(["cherry"])
   })
 
+  test("the app's focus and mouse handlers still run, and focus an app moves away is not taken back", async () => {
+    const elsewhere = document.body.appendChild(document.createElement("button"))
+    const calls: string[] = []
+    await act(async () =>
+      root.render(
+        <Fruits
+          defaultValue="cherry"
+          onMouseDown={() => calls.push("down")}
+          onMouseUp={() => calls.push("up")}
+          onBlur={() => calls.push("blur")}
+          onFocus={() => {
+            calls.push("focus")
+            elsewhere.focus()
+          }}
+        />,
+      ),
+    )
+    await act(async () => {
+      for (const type of ["mousedown", "mouseup"]) input().dispatchEvent(new MouseEvent(type, { bubbles: true }))
+      input().focus()
+    })
+    expect(calls).toEqual(["down", "up", "focus", "blur"])
+    expect(document.activeElement).toBe(elsewhere)
+    elsewhere.remove()
+  })
+
   test("typing filters the options and highlights the first match; Enter picks it", async () => {
     const picked: string[] = []
     await act(async () => root.render(<Fruits onValueChange={(v) => picked.push(v)} />))

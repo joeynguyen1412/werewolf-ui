@@ -38,6 +38,10 @@
     class: className,
     "aria-invalid": ariaInvalid,
     onkeydown,
+    onmousedown,
+    onmouseup,
+    onfocus,
+    onblur,
     children,
     ...rest
   }: ComboboxProps = $props()
@@ -64,11 +68,14 @@
   let input = $state<HTMLInputElement | null>(null)
   const listId = $props.id()
 
+  // What typing is matched on: no letter case and no accents. Unicode does not take the stroke off đ.
+  const fold = (text: string) => text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").normalize()
+
   const selected = $derived(options.find((o) => o.value === current))
-  const shown = $derived(query ? options.filter((o) => o.text.toLowerCase().includes(query!.toLowerCase())) : options)
+  const shown = $derived(query ? options.filter((o) => fold(o.text).includes(fold(query!))) : options)
   const enabled = $derived(shown.filter((o) => !o.disabled))
-  // An option that was removed, filtered out or disabled is no longer highlighted.
-  const active = $derived(enabled.find((o) => o.value === highlighted)?.value)
+  // When the highlighted option is removed, filtered out or disabled, the first match takes its place.
+  const active = $derived((enabled.find((o) => o.value === highlighted) ?? (query !== null || highlighted !== null ? enabled[0] : undefined))?.value)
   const idOf = (v: string) => `${listId}${options.findIndex((o) => o.value === v)}`
   const groups = $derived([...new Set(shown.map((o) => o.group))])
   const contentStyle = $derived(
@@ -113,6 +120,13 @@
   })
   onDestroy(() => {
     if (typeof window !== "undefined") listen(false)
+  })
+
+  // Kept, so it stays on its option when others arrive in front of it. The list shows it from the top.
+  $effect(() => {
+    if (!isOpen || active === undefined || active === untrack(() => highlighted)) return
+    highlighted = active
+    document.getElementById(listId)?.scrollTo?.(0, 0)
   })
 
   function setOpen(next: boolean) {
@@ -166,11 +180,37 @@
     else openAt("selected")
   }
 
+  // A press is bringing focus: its release decides what is selected.
+  let pressing = false
+  type On<E> = E & { currentTarget: EventTarget & HTMLInputElement }
+  function onMousedown(event: On<MouseEvent>) {
+    onmousedown?.(event)
+    const field = event.currentTarget
+    pressing = event.button === 0 && !field.matches(":focus")
+    // The selection of an earlier focus would be dragged as text, not replaced by this press.
+    if (pressing) field.ownerDocument.getSelection()?.removeAllRanges()
+  }
+  // Taking focus selects the text, so typing replaces it. A press that dragged over part of it keeps that.
+  function onFocus(event: On<FocusEvent>) {
+    onfocus?.(event)
+    const field = event.currentTarget
+    if (!pressing && !(isOpen && query !== null) && field.matches(":focus")) field.select()
+  }
+  function onMouseup(event: On<MouseEvent>) {
+    onmouseup?.(event)
+    const field = event.currentTarget
+    if (pressing && field.selectionStart === field.selectionEnd && field.matches(":focus")) {
+      event.preventDefault()
+      field.select()
+    }
+    pressing = false
+  }
+
   function onInput(event: Event & { currentTarget: EventTarget & HTMLInputElement }) {
     const text = event.currentTarget.value
     query = text
     setOpen(true)
-    highlighted = options.find((o) => !o.disabled && o.text.toLowerCase().includes(text.toLowerCase()))?.value ?? null
+    highlighted = options.find((o) => !o.disabled && fold(o.text).includes(fold(text)))?.value ?? null
   }
 
   // A key that an input method uses while it composes. Safari sends the Enter that ends one afterwards, as key code 229.
@@ -195,11 +235,10 @@
       event.preventDefault()
       openAt("last")
     } else if (event.key === "Enter" && isOpen) {
+      // Also with nothing highlighted, so an open list never submits the form.
+      event.preventDefault()
       const option = enabled.find((o) => o.value === active)
-      if (option) {
-        event.preventDefault()
-        pick(option)
-      }
+      if (option) pick(option)
     } else if (event.key === "Escape" && isOpen) {
       event.preventDefault()
       escaping = true
@@ -280,9 +319,16 @@
       oninput={onInput}
       onclick={() => (isOpen ? undefined : openAt("selected"))}
       onkeydown={onKeydown}
+      onmousedown={onMousedown}
+      onfocus={onFocus}
+      onmouseup={onMouseup}
+      onblur={(event) => {
+        onblur?.(event)
+        pressing = false
+      }}
     />
     <IconChevronDown size={size === "xl" ? 20 : 16} aria-hidden="true" />
-    {#if name}<input type="hidden" {name} value={current} />{/if}
+    {#if name}<input type="hidden" {name} value={current} {disabled} />{/if}
   </div>
   <PopoverPrimitive.Portal>
     <!-- A layer around the listbox, not a dialog: focus never moves into it, and a press on the field doesn't count as
