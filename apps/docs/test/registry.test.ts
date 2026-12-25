@@ -90,14 +90,14 @@ describe.each(items)("@werewolf/$name", (item) => {
   }
 })
 
-test("writeRegistry writes one JSON per item plus the index, and the Vue and Svelte items under vue/ and svelte/", () => {
+test("writeRegistry writes one JSON per item plus the index, and the Vue, Svelte and Angular items in a folder each", () => {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), "ww-r-"))
-  const { vueNames, svelteNames } = writeRegistry({ out })
-  expect(fs.readdirSync(out).sort()).toEqual(["registry.json", "svelte", "vue", ...items.map((i) => `${i.name}.json`)].sort())
-  for (const [framework, names, part] of [["vue", vueNames, "Button.vue"], ["svelte", svelteNames, "Button.svelte"]] as const) {
+  const { vueNames, svelteNames, angularNames } = writeRegistry({ out })
+  expect(fs.readdirSync(out).sort()).toEqual(["registry.json", "angular", "svelte", "vue", ...items.map((i) => `${i.name}.json`)].sort())
+  for (const [framework, names, part] of [["vue", vueNames, "button/Button.vue"], ["svelte", svelteNames, "button/Button.svelte"], ["angular", angularNames, "button.ts"]] as const) {
     expect(fs.readdirSync(path.join(out, framework)).sort()).toEqual(["registry.json", ...names.map((name: string) => `${name}.json`)].sort())
     const button = JSON.parse(fs.readFileSync(path.join(out, framework, "button.json"), "utf8"))
-    expect(button.files.map((f: { path: string }) => f.path)).toContain(`registry/werewolf/${framework}/ui/button/${part}`)
+    expect(button.files.map((f: { path: string }) => f.path)).toContain(`registry/werewolf/${framework}/ui/${part}`)
     expect(button.registryDependencies).toEqual(expect.arrayContaining([expect.stringMatching(new RegExp(`/r/${framework}/utils\\.json$`))]))
     expect(button.files.every((f: { content: string }) => f.content.length > 0)).toBe(true)
   }

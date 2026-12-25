@@ -67,7 +67,7 @@ export async function buildData({ root = ROOT, joinSkill: oneFile = false } = {}
     };
   });
   if (specs.size > 0) throw new WerewolfError('WW_ASSETS', `Specs have no registry component: ${[...specs.keys()].join(', ')}`);
-  // A Vue or Svelte component carries the spec, usage and docs metadata of the React component it mirrors.
+  // A Vue, Svelte or Angular component carries the spec, usage and docs metadata of the React component it mirrors.
   const reactRecords = new Map(records.map(record => [record.name, record]));
   const frameworkItems = framework => buildRegistry({ root, framework }).items.map(item => {
     const twin = item.type === 'registry:ui' ? reactRecords.get(item.name) : undefined;
@@ -89,7 +89,7 @@ export async function buildData({ root = ROOT, joinSkill: oneFile = false } = {}
     tokens: { seed, alias, chart, utilityTheme: await fs.readFile(fileURLToPath(import.meta.resolve('tailwindcss/theme.css')), 'utf8'), defaults: { dark, light, touch } },
     skill,
     bindingProperties,
-    frameworks: { vue: { items: frameworkItems('vue') }, svelte: { items: frameworkItems('svelte') } },
+    frameworks: { vue: { items: frameworkItems('vue') }, svelte: { items: frameworkItems('svelte') }, angular: { items: frameworkItems('angular') } },
   });
   manifest.native = await collectNative(manifest);
   return validateAssets(manifest);

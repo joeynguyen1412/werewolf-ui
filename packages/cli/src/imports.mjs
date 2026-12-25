@@ -13,9 +13,9 @@ function moduleLiteral(node) {
 }
 
 function mappedSpecifier(specifier, aliases) {
-  // A Vue or Svelte component's own imports (vue/ui/label, svelte/lib/presence.svelte) land in the same ui and lib
+  // A Vue, Svelte or Angular component's own imports (vue/ui/label, angular/lib/overlay) land in the same ui and lib
   // folders as the shared ones.
-  const [kind, ...parts] = specifier.slice(PREFIX.length).replace(/^(?:vue|svelte)\//, '').split('/');
+  const [kind, ...parts] = specifier.slice(PREFIX.length).replace(/^(?:vue|svelte|angular)\//, '').split('/');
   if (!['ui', 'lib', 'hooks'].includes(kind) || !aliases[kind]) throw importError(`No configured mapping for registry module ${specifier}.`);
   const suffix = parts.join('/');
   try { validateRelativePath(suffix); }
