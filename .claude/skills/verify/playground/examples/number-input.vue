@@ -10,5 +10,5 @@ Object.assign(window, { scenarioApp: app, set })
 </script>
 
 <template>
-  <NumberInput v-bind="props" @update:value="(value: number | null) => app.change('value', value)" />
+  <NumberInput v-bind="props" @update:value="(value: number | null) => app.change('value', value, props.cap as number | undefined)" />
 </template>

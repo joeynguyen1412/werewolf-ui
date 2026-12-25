@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { flushSync } from "react-dom"
 import { cva, type VariantProps } from "class-variance-authority"
 import { IconChevronDown, IconChevronUp, IconRuler3 } from "@tabler/icons-react"
 
@@ -159,10 +160,8 @@ type ScrubSession = {
   pending: number
   base: number | null
   startValue: number | null
-  startDraft: string
-  startEditing: boolean
-  startParseInvalid: boolean
-  startRangeInvalid: boolean
+  startDraft: string | null
+  startInvalid: boolean
   shift: boolean
   alt: boolean
   direction: 1 | -1
@@ -188,7 +187,8 @@ function formatEditingNumber(value: number, locale: string, options?: Intl.Numbe
   return new Intl.NumberFormat(locale, {
     useGrouping: false,
     minimumFractionDigits,
-    maximumFractionDigits,
+    // The default of 3 would cut a finer value while it is edited. 12 is as far as step rounding goes.
+    maximumFractionDigits: maximumFractionDigits ?? Math.max(12, minimumFractionDigits ?? 0),
     minimumSignificantDigits,
     maximumSignificantDigits,
   }).format(value)
@@ -274,11 +274,10 @@ function NumberInput({
   const isControlled = value !== undefined
   const [uncontrolledValue, setUncontrolledValue] = React.useState<number | null>(defaultValue)
   const currentValue = isControlled ? value ?? null : uncontrolledValue
-  const [editing, setEditing] = React.useState(false)
-  const [draft, setDraft] = React.useState(() => defaultValue == null ? "" : formatEditingNumber(defaultValue, locale, formatOptions))
-  const [parseInvalid, setParseInvalid] = React.useState(false)
-  const [rangeInvalid, setRangeInvalid] = React.useState(false)
-  const wasClearedRef = React.useRef(false)
+  const [focused, setFocused] = React.useState(false)
+  // Typed text that is not committed yet, or that could not be. null shows the value the app holds.
+  const [draft, setDraft] = React.useState<string | null>(null)
+  const [draftInvalid, setDraftInvalid] = React.useState(false)
   const inputRef = React.useRef<HTMLInputElement>(null)
   const [scrubbing, setScrubbing] = React.useState(false)
   const scrubBagRef = React.useRef<ScrubBag | null>(null)
@@ -292,8 +291,8 @@ function NumberInput({
   const actualStep = step > 0 && Number.isFinite(step) ? step : 1
   const actualLargeStep = largeStep !== undefined && largeStep > 0 && Number.isFinite(largeStep) ? largeStep : actualStep * 10
   const formattedValue = currentValue == null ? "" : formatNumber(currentValue, locale, formatOptions)
-  const visibleValue = editing || parseInvalid || rangeInvalid ? draft : formattedValue
-  const isInvalid = invalid || Boolean(ariaInvalidProp) || parseInvalid || rangeInvalid
+  const visibleValue = draft ?? (focused && currentValue != null ? formatEditingNumber(currentValue, locale, formatOptions) : formattedValue)
+  const isInvalid = invalid || Boolean(ariaInvalidProp) || draftInvalid
   const inputMode = Number.isInteger(actualStep) && min !== undefined && min >= 0 ? "numeric" : "decimal"
   const generatedId = React.useId()
   const leadingTextId = React.useId()
@@ -305,15 +304,28 @@ function NumberInput({
   const textClassName = (position: "leading" | "trailing") =>
     cn(inputTextVariants({ position, size }), disabled && inputTextDisabledClassName)
 
-  // Latest value, updated synchronously so repeated steps between renders build on each other.
+  // The value the app holds. An uncontrolled field updates it at once; a controlled one waits for the app.
   const valueRef = React.useRef(currentValue)
   valueRef.current = currentValue
 
   const setValue = React.useCallback((next: number | null) => {
-    valueRef.current = next
-    if (!isControlled) setUncontrolledValue(next)
+    if (!isControlled) {
+      valueRef.current = next
+      setUncontrolledValue(next)
+    }
     onValueChange?.(next)
   }, [isControlled, onValueChange])
+
+  const clearDraft = React.useCallback(() => {
+    setDraft(null)
+    setDraftInvalid(false)
+  }, [])
+
+  // Every committed change goes through here, so the field then shows what the app holds.
+  const settle = React.useCallback((next: number | null) => {
+    setValue(next)
+    clearDraft()
+  }, [clearDraft, setValue])
 
   const normalize = React.useCallback((rawValue: number, clamp: boolean) => {
     const clamped = clamp
@@ -325,58 +337,34 @@ function NumberInput({
       : rounded
   }, [actualStep, max, min])
 
-  const commit = React.useCallback((raw: string, reason: CommitReason) => {
-    if (!raw.trim()) {
-      setParseInvalid(false)
-      setRangeInvalid(false)
-      setDraft("")
-      if (currentValue !== null && !wasClearedRef.current) setValue(null)
-      wasClearedRef.current = true
-      if (reason === "blur") setEditing(false)
+  const commit = React.useCallback((reason: CommitReason) => {
+    // Without typed text there is nothing to commit. A cleared field already reported null as it was cleared.
+    if (draft === null) return
+    if (disabled || readOnly || !draft.trim()) {
+      clearDraft()
       return
     }
 
-    const parsed = parseLocalizedNumber(raw, locale)
-    if (parsed === null || Number.isNaN(parsed)) {
-      setParseInvalid(true)
-      setRangeInvalid(false)
-      if (reason === "blur") setEditing(false)
+    const parsed = parseLocalizedNumber(draft, locale)
+    const outOfRange = parsed !== null && ((min !== undefined && parsed < min) || (max !== undefined && parsed > max))
+    if (parsed === null || Number.isNaN(parsed) || (reason === "blur" && !clampOnBlur && outOfRange)) {
+      setDraftInvalid(true)
       return
     }
 
-    const outOfRange = (min !== undefined && parsed < min) || (max !== undefined && parsed > max)
-    if (reason === "blur" && !clampOnBlur && outOfRange) {
-      setParseInvalid(false)
-      setRangeInvalid(true)
-      setEditing(false)
-      return
-    }
-
-    const next = normalize(parsed, true)
-    setValue(next)
-    setDraft(formatEditingNumber(next, locale, formatOptions))
-    setParseInvalid(false)
-    setRangeInvalid(false)
-    wasClearedRef.current = false
-    if (reason === "blur") setEditing(false)
-  }, [clampOnBlur, currentValue, formatOptions, locale, max, min, normalize, setValue])
+    settle(normalize(parsed, true))
+  }, [clampOnBlur, clearDraft, disabled, draft, locale, max, min, normalize, readOnly, settle])
 
   const stepValue = React.useCallback((direction: -1 | 1, amount = actualStep) => {
     if (disabled || readOnly) return
-    const typed = editing && !parseInvalid && !rangeInvalid ? parseLocalizedNumber(draft, locale) : null
+    const typed = draft !== null && !draftInvalid ? parseLocalizedNumber(draft, locale) : null
     const base = typeof typed === "number" && Number.isFinite(typed)
       ? typed
       : valueRef.current ?? (direction > 0 ? (min ?? 0) - amount : (max ?? min ?? 0) + amount)
     const next = normalize(base + direction * amount, true)
     if (next === valueRef.current) return
-    setValue(next)
-    setDraft(formatEditingNumber(next, locale, formatOptions))
-    // Only switch to the raw editing text while the input has focus; a step button press keeps the formatted display.
-    setEditing(typeof document !== "undefined" && document.activeElement === inputRef.current)
-    setParseInvalid(false)
-    setRangeInvalid(false)
-    wasClearedRef.current = false
-  }, [actualStep, disabled, draft, editing, formatOptions, locale, max, min, normalize, parseInvalid, rangeInvalid, readOnly, setValue])
+    settle(next)
+  }, [actualStep, disabled, draft, draftInvalid, locale, max, min, normalize, readOnly, settle])
 
   const rootRef = React.useRef<HTMLDivElement>(null)
   useAgentNumber({
@@ -390,16 +378,9 @@ function NumberInput({
     readOnly,
     // The value an agent gives lands as a typed value followed by Enter: clamped and rounded to the step.
     set: (next) => {
-      if (next === null) {
-        commit("", "enter")
-        return
-      }
-      const normalized = normalize(next, true)
-      setValue(normalized)
-      setDraft(formatEditingNumber(normalized, locale, formatOptions))
-      setParseInvalid(false)
-      setRangeInvalid(false)
-      wasClearedRef.current = false
+      if (next !== null) settle(normalize(next, true))
+      else if (currentValue !== null) settle(null)
+      else clearDraft()
     },
     stepBy: (direction) => stepValue(direction),
     clearable: true,
@@ -411,12 +392,14 @@ function NumberInput({
     stepValueRef.current = stepValue
   })
 
-  const [stepButtons] = React.useState(() => createStepButtons(direction => stepValueRef.current(direction)))
+  // flushSync draws the app's answer before the next step reads it, however busy React is.
+  const [stepButtons] = React.useState(() => createStepButtons(direction => flushSync(() => stepValueRef.current(direction))))
   React.useEffect(() => stepButtons.cancel, [stepButtons])
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
     onKeyDown?.(event)
-    if (event.defaultPrevented || disabled || readOnly) return
+    // While an input method composes, Enter and the arrows belong to it.
+    if (event.defaultPrevented || disabled || readOnly || event.nativeEvent.isComposing || event.keyCode === 229) return
 
     if (event.key === "ArrowUp" || event.key === "ArrowDown" || event.key === "PageUp" || event.key === "PageDown") {
       event.preventDefault()
@@ -425,23 +408,13 @@ function NumberInput({
       stepValue(direction, amount)
     } else if (event.key === "Home" && min !== undefined) {
       event.preventDefault()
-      const next = normalize(min, true)
-      setValue(next)
-      setDraft(formatEditingNumber(next, locale, formatOptions))
-      setEditing(true)
-      setParseInvalid(false)
-      setRangeInvalid(false)
+      settle(normalize(min, true))
     } else if (event.key === "End" && max !== undefined) {
       event.preventDefault()
-      const next = normalize(max, true)
-      setValue(next)
-      setDraft(formatEditingNumber(next, locale, formatOptions))
-      setEditing(true)
-      setParseInvalid(false)
-      setRangeInvalid(false)
+      settle(normalize(max, true))
     } else if (event.key === "Enter") {
       event.preventDefault()
-      commit(draft, "enter")
+      commit("enter")
     }
   }
 
@@ -454,8 +427,7 @@ function NumberInput({
   const scrubApiRef = React.useRef({
     normalize,
     setValue,
-    locale,
-    formatOptions,
+    settle,
     min,
     max,
     actualStep,
@@ -466,8 +438,7 @@ function NumberInput({
   scrubApiRef.current = {
     normalize,
     setValue,
-    locale,
-    formatOptions,
+    settle,
     min,
     max,
     actualStep,
@@ -493,30 +464,16 @@ function NumberInput({
     // Because Escape undoes only the drag, an uncommitted draft from before the press is restored with the value.
     scrubApiRef.current.setValue(bag.session.startValue)
     setDraft(bag.session.startDraft)
-    setEditing(bag.session.startEditing)
-    setParseInvalid(bag.session.startParseInvalid)
-    setRangeInvalid(bag.session.startRangeInvalid)
-    wasClearedRef.current = bag.session.startValue == null
+    setDraftInvalid(bag.session.startInvalid)
   }
 
   React.useEffect(() => () => releaseScrubRef.current(false), [])
-
-  const commitScrubbed = (next: number) => {
-    const api = scrubApiRef.current
-    api.setValue(next)
-    setDraft(formatEditingNumber(next, api.locale, api.formatOptions))
-    // Because a focused field is showing the typed draft, the drag has to update that draft or the next keystroke overwrites the scrub.
-    setEditing(typeof document !== "undefined" && document.activeElement === inputRef.current)
-    setParseInvalid(false)
-    setRangeInvalid(false)
-    wasClearedRef.current = false
-  }
 
   const onScrubPointerDown = (event: React.PointerEvent<HTMLElement>) => {
     if (event.button !== 0 || disabled || readOnly || scrubBagRef.current) return
     event.preventDefault()
     event.stopPropagation()
-    const typed = editing && !parseInvalid && !rangeInvalid ? parseLocalizedNumber(draft, locale) : null
+    const typed = draft !== null && !draftInvalid ? parseLocalizedNumber(draft, locale) : null
     const origin = typeof typed === "number" && Number.isFinite(typed) ? typed : valueRef.current
     suppressBlurCommitRef.current = true
     const input = inputRef.current
@@ -536,9 +493,7 @@ function NumberInput({
       base: origin,
       startValue: valueRef.current,
       startDraft: draft,
-      startEditing: editing,
-      startParseInvalid: parseInvalid,
-      startRangeInvalid: rangeInvalid,
+      startInvalid: draftInvalid,
       shift: event.shiftKey,
       alt: event.altKey,
       direction: scrubDirection(event.currentTarget),
@@ -580,7 +535,7 @@ function NumberInput({
         return
       }
       current.base = next
-      commitScrubbed(next)
+      api.settle(next)
     }
     const up = (pointer: PointerEvent) => {
       const bag = scrubBagRef.current
@@ -715,31 +670,20 @@ function NumberInput({
         aria-describedby={describedByAll || undefined}
         className={cn(inputClassName, showScrubber && cn(scrubCursorClassName, "touch-none select-none disabled:cursor-default"))}
         onFocus={(event) => {
-          setDraft(currentValue == null ? "" : formatEditingNumber(currentValue, locale, formatOptions))
-          setEditing(true)
-          setParseInvalid(false)
-          setRangeInvalid(false)
+          clearDraft()
+          setFocused(true)
           onFocus?.(event)
         }}
         onChange={(event) => {
           const next = event.currentTarget.value
+          // Reported once: when text turns into none.
+          if (!next.trim() && visibleValue.trim()) setValue(null)
           setDraft(next)
-          setEditing(true)
-          setParseInvalid(false)
-          setRangeInvalid(false)
-          if (next.trim()) {
-            wasClearedRef.current = false
-          } else if (!wasClearedRef.current) {
-            setValue(null)
-            wasClearedRef.current = true
-          }
+          setDraftInvalid(false)
         }}
         onBlur={(event) => {
-          if (suppressBlurCommitRef.current || scrubBagRef.current) {
-            setEditing(false)
-          } else {
-            commit(draft, "blur")
-          }
+          setFocused(false)
+          if (!suppressBlurCommitRef.current && !scrubBagRef.current) commit("blur")
           onBlur?.(event)
         }}
         onKeyDown={handleKeyDown}

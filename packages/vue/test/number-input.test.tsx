@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from "vitest"
-import { nextTick } from "vue"
+import { defineComponent, h, nextTick, ref } from "vue"
 import { mount } from "@vue/test-utils"
 
 import { NumberInput as RNumberInput } from "@/registry/werewolf/ui/number-input"
@@ -19,6 +19,31 @@ describe("NumberInput", () => {
       const pending = vi.getTimerCount()
       vi.useRealTimers()
       expect(pending).toBe(0)
+    }
+  })
+
+  test("removing a focused field does not commit the typed text", async () => {
+    const onValue = vi.fn()
+    const shown = ref(true)
+    const App = defineComponent({ setup: () => () => (shown.value ? h(VNumberInput, { value: 0, "onUpdate:value": onValue }) : null) })
+    const wrapper = mount(App, { attachTo: document.body })
+    const input = wrapper.get("input")
+    input.element.focus()
+    await input.setValue("5")
+    // Chromium blurs a focused field as it takes it off the page, and jsdom does not.
+    const remove = Node.prototype.removeChild
+    const spy = vi.spyOn(Node.prototype, "removeChild").mockImplementation(function <T extends Node>(this: Node, child: T) {
+      if (child.contains(input.element)) input.element.dispatchEvent(new FocusEvent("blur"))
+      return remove.call(this, child) as T
+    })
+    try {
+      shown.value = false
+      await nextTick()
+      expect(spy).toHaveBeenCalled()
+      expect(onValue).not.toHaveBeenCalled()
+    } finally {
+      spy.mockRestore()
+      wrapper.unmount()
     }
   })
 

@@ -47,7 +47,9 @@ The three frameworks disagree when the app holds the value and does not accept a
 
 The React values are from the unit suite. In Chromium, the B3 runner records 1, 2, 1, 1, 1 for the first row, because React draws at other moments there.
 
-Joey left this out of the pilot on 2026-12-25. It stays a known difference until B1, which already covers updates from the app. The proposed rule for B1, still to be approved with that phase, is that each step starts from the value the app holds, so a rejected step is asked for again and never builds up.
+Joey left this out of the pilot on 2026-12-25 and decided it for B1 the same day: each step starts from the value the app holds, so a rejected or capped step is asked for again and never builds up, in all three frameworks and whenever a framework draws.
+
+B1 applies it to holds, clicks, arrow keys and Page Up and Down. An app that caps the value at 2 is now asked for 1, 2, 3, 3, 3, and an app that ignores every change for 1, 1, 1, 1, 1. One case is left: a Svelte app that passes `value` one way, without `bind:`. Results are in the [B1 evidence record](../evidence/number-input-editing.md).
 
 ## Decision
 
