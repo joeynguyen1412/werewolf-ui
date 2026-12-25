@@ -170,8 +170,8 @@ export function buildAngularRegistry(root = ROOT) {
 
 /** The parts of each Angular component and the selector each is written with: { "card": { "CardTitle": "[wwCardTitle]" } }. */
 export function buildAngularParts(registry, root = ROOT) {
-  const decorator = /@(?:Component|Directive)\(\{\s*selector:\s*"([^"]+)"[\s\S]*?\n(?:\}\)\n)?export class (\w+)/g;
-  const declared = (file) => [...read(root, file).matchAll(decorator)].map(([, selector, name]) => [name, selector]);
+  const decorator = /@(?:Component|Directive)\(\{\s*selector:\s*"([^"]+)"[\s\S]*?\n(?:\}\)\n)?(export )?class (\w+)/g;
+  const declared = (file) => [...read(root, file).matchAll(decorator)].flatMap(([, selector, exported, name]) => (exported ? [[name, selector]] : []));
   // ContextMenuItem is DropdownMenuItem under a name and a selector of its own.
   const renamed = (file) =>
     [...read(root, file).matchAll(/^export \{([^}]+)\} from "@\/registry\/werewolf\/angular\/ui\/([a-z0-9-]+)"/gm)].flatMap(([, names, from]) => {

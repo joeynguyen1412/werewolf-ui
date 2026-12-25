@@ -854,6 +854,68 @@
       ]
     },
     {
+      "name": "combobox",
+      "type": "registry:ui",
+      "title": "Combobox",
+      "description": "Picks one value from a long list by typing to filter it: Combobox (value, defaultValue, onValueChange, open, emptyText, placeholder, size, name) with ComboboxItem and ComboboxGroup children. Sizes: sm, md, lg, xl.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/collection",
+        "@werewolf/content",
+        "@werewolf/form",
+        "@werewolf/icon",
+        "@werewolf/id",
+        "@werewolf/overlay",
+        "@werewolf/part",
+        "@werewolf/input",
+        "@werewolf/select"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/combobox.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "command",
+      "type": "registry:ui",
+      "title": "Command",
+      "description": "Searches and runs actions inline or in a dialog.",
+      "categories": [
+        "Overlays"
+      ],
+      "dependencies": [
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/collection",
+        "@werewolf/content",
+        "@werewolf/id",
+        "@werewolf/overlay",
+        "@werewolf/part",
+        "@werewolf/combobox",
+        "@werewolf/dialog",
+        "@werewolf/kbd",
+        "@werewolf/select"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/command.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "composer",
       "type": "registry:ui",
       "title": "Composer",
@@ -1583,6 +1645,40 @@
         {
           "path": "registry/werewolf/angular/ui/navbar.ts",
           "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "number-input",
+      "type": "registry:ui",
+      "title": "NumberInput",
+      "description": "A formatted numeric field with a ruled stepper. The value sits at the start. The stepper sits at the end, split from the value by a vertical line and split into up and down by a horizontal line. The lines use the same border as the field. An optional ruler handle drags the value. Supports locale-aware values and keyboard stepping. Sizes: sm, md, lg, xl.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/content",
+        "@werewolf/form",
+        "@werewolf/icon",
+        "@werewolf/id",
+        "@werewolf/part",
+        "@werewolf/button",
+        "@werewolf/input"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/number-input.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/lib/number-input-hold.ts",
+          "type": "registry:lib"
         }
       ]
     },
