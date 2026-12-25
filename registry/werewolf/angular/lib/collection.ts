@@ -17,9 +17,12 @@ export class Collection<T extends { readonly element: HTMLElement }> {
     })
   }
 
-  /** Adds an item for as long as it is on the page. It injects, so an item calls it while it is being made. */
-  join(item: T) {
+  /**
+   * Adds an item for as long as it is on the page. An item calls it while it is being made, or passes its DestroyRef to
+   * call it later: from ngOnInit, for a group with an effect that reads the item's required inputs.
+   */
+  join(item: T, destroyRef = inject(DestroyRef)) {
     this.list.update((items) => [...items, item])
-    inject(DestroyRef).onDestroy(() => this.list.update((items) => items.filter((other) => other !== item)))
+    destroyRef.onDestroy(() => this.list.update((items) => items.filter((other) => other !== item)))
   }
 }

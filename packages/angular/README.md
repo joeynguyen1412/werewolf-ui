@@ -34,10 +34,43 @@ One file per component, `registry/werewolf/angular/ui/<name>.ts`, named like the
 - An icon in an item's data (`steps`, `items`) is the icon itself: `{ id: "ship", label: "Shipping", icon: IconTruck }`.
 - **A button that only makes sense with a handler shows only with one**: `(remove)` on AttachmentPreview, `(sort)` on TableHead, `(stepSelect)` on Stepper, each control of MessageActions.
 - An output named like a DOM event that bubbles also hears that event from inside the component, so a component with one stops it (Composer and `(submit)`) or picks another name (`(copied)` on CodeBlock and CopyButton).
+- **A model keeps what the person did.** With `[value]="count()" (valueChange)="ask($event)"`, an app that refuses the change has to write its own value back: Angular passes an input on only when the bound value itself changed. To cap a number, use `min` and `max`.
+- An item of a list that the list draws in its own place (`<ww-combobox-item>`, `<ww-command-item>`, `<ww-sortable-list-item>`) draws nothing where it is written. A SortableListItem takes richer content in an `<ng-template>`, and so do `<ww-command-dialog>`, `<ww-sidebar>` and `<ww-navbar-links>`, which draw their content more than once or anew each time.
 - A form reset takes every control back to what it started with, as a native one goes back to its default.
 - A Tooltip is attributes on the element it describes: `<button wwButton wwTooltip="Copy link" tooltipSide="right">`.
 
 A recipe with a child selector (`[&>svg]`, `first:`) cannot be copied blindly: the tag of a `<ww-…>` component stands between parent and child. Such a recipe uses a descendant selector here, or the component works out what is first in code.
+
+### Links and the Angular router
+
+A part you put on your own tag takes `routerLink` like any tag: `<a wwLink routerLink="/docs">`. A component that draws its link itself (`<ww-navbar-link>`, `<ww-sidebar-item>`, `<ww-bottom-nav-item>`) takes an `href`, so it works with no router and before the page is live, and a click loads the page. For the router to take those clicks, add this directive to the app and put it on the element around the app: `<div wwRouterLinks>`.
+
+```ts
+import { Location } from "@angular/common"
+import { Directive, inject } from "@angular/core"
+import { Router } from "@angular/router"
+
+/** Hands plain clicks on the app's own links to the Angular router, also in a menu or a Sheet. */
+@Directive({ selector: "[wwRouterLinks]", host: { "(document:click)": "follow($event)" } })
+export class RouterLinks {
+  private readonly router = inject(Router)
+  private readonly location = inject(Location)
+
+  protected follow(event: MouseEvent) {
+    const link = (event.target as Element).closest("a")
+    if (!link || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+    if ((link.target && link.target !== "_self") || link.hasAttribute("download") || link.origin !== location.origin) return
+    event.preventDefault()
+    void this.router.navigateByUrl(this.location.normalize(link.pathname) + link.search + link.hash)
+  }
+}
+```
+
+A link with `routerLink` has already called `preventDefault()`, so it navigates once.
+
+## AgentBridge
+
+`angular/lib/agent-bridge.ts` is the Angular `AgentBridge`, put around the app: `<ng-container wwAgentBridge [allow]="allow" (request)="log($event)"><router-outlet /></ng-container>`. `allow` and `expose` are the React props, and `(request)` is `onRequest` with `{ request, result }`; `useAgentBridge()` and `currentAgentRequest()` come from the same file. The 30 components that register in React register in Angular through `angular/lib/agent-control.ts`. What they register comes from `lib/agent-core.ts`, which imports no framework, so both list the same name, kind, state and actions, and the bridge itself (the page scan, `snapshot()` and `invoke()`) is the same code. `test/agent-bridge.test.tsx` mounts each component in both bridges and compares the snapshots, then runs the actions through the components' own outputs.
 
 ## Tests
 

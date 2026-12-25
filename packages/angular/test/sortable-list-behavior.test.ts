@@ -1,0 +1,105 @@
+import { afterEach, describe, expect, test, vi } from "vitest"
+
+import { SortableList, SortableListItem } from "@/registry/werewolf/angular/ui/sortable-list"
+import { $, change, key, show } from "./helpers/act"
+
+const LIST = [SortableList, SortableListItem]
+
+describe("SortableList", () => {
+  afterEach(() => {
+    document.body.innerHTML = ""
+  })
+
+  // Chromium gives a disabled button pointer events. The scenario runner gives it none, so this sends the press itself.
+  test("a press on a disabled handle starts no drag", () => {
+    const { host, draw } = show(LIST, `<ww-sortable-list label="Widgets" disabled><ww-sortable-list-item value="a" label="Alpha" /></ww-sortable-list>`)
+    $(host, "button:disabled").dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, button: 0 }))
+    draw()
+    expect($(host, "ul").hasAttribute("data-sorting")).toBe(false)
+  })
+
+  // jsdom does not scroll, so this checks how focus is given back.
+  test("focus kept after an order the app set does not scroll the page", () => {
+    const { host, fixture } = show(LIST, `<ww-sortable-list label="Widgets" [value]="value">@for (row of rows; track row) {<ww-sortable-list-item [value]="row" [label]="row" />}</ww-sortable-list>`, { rows: ["a", "b", "c"], value: ["a", "b", "c"] })
+    $(host, '[aria-label="Move a"]').focus()
+    const focus = vi.spyOn(HTMLElement.prototype, "focus")
+    change(fixture, { value: ["b", "c", "a"] })
+    expect(focus.mock.calls).toEqual([[{ preventScroll: true }]])
+    expect(document.activeElement).toBe($(host, '[aria-label="Move a"]'))
+    focus.mockRestore()
+  })
+
+  test("richer content in a row, its own attributes, and labels in another language", () => {
+    const { host, state, draw } = show(
+      LIST,
+      `<ww-sortable-list label="Việc" [(value)]="value" [labels]="{ handle: 'Dời {label}', moved: '{label}: {position}/{total}' }">
+        <ww-sortable-list-item value="a" label="Một" class="gap-xl" data-testid="one"><ng-template><b>Một</b></ng-template></ww-sortable-list-item>
+        <ww-sortable-list-item value="b" label="Hai" />
+      </ww-sortable-list>`,
+      { value: ["b"] },
+    )
+    const row = $(host, '[data-testid="one"]')
+    expect([row.tagName, row.className.includes("gap-xl"), $(row, "b").textContent]).toEqual(["LI", true, "Một"])
+    const handle = $(host, '[aria-label="Dời Một"]')
+    handle.focus()
+    for (const name of [" ", "ArrowUp"]) key(handle, name), draw()
+    expect(state.value).toEqual(["a", "b"])
+    expect($(host, "[role=status]").textContent).toBe("Một: 1/2")
+  })
+
+  const widgets = () =>
+    show(
+      LIST,
+      `<ww-sortable-list label="Widgets" [(value)]="value" [disabled]="off">@for (row of rows; track row) {<ww-sortable-list-item [value]="row" [label]="row" />}</ww-sortable-list>`,
+      { rows: ["a", "b", "c"], value: ["a", "b", "c"], off: false },
+    )
+  const names = (host: HTMLElement) => [...host.querySelectorAll('[data-slot="sortable-list-content"]')].map((row) => row.textContent)
+  const status = (host: HTMLElement) => $(host, "[role=status]").textContent
+
+  test("keys pick a row up, move it and put it back, with the focus kept on its handle", () => {
+    const { host, state, draw } = widgets()
+    const handle = $(host, '[aria-label="Move a"]')
+    const press = (name: string) => (key(handle, name), draw())
+    handle.focus()
+    press(" ")
+    press("ArrowDown")
+    press("ArrowDown")
+    expect([names(host), status(host)]).toEqual([["b", "c", "a"], "a moved to position 3 of 3."])
+    expect(document.activeElement).toBe(handle)
+    press("Escape")
+    expect([state.value, status(host)]).toEqual([["a", "b", "c"], "Move canceled. a is back at position 1 of 3."])
+    press("Enter")
+    press("End")
+    handle.blur()
+    draw()
+    expect([names(host), status(host)]).toEqual([["b", "c", "a"], "Dropped a at position 3 of 3."])
+  })
+
+  test("a drag drops the row where the pointer lets go, and ends when the app changes the rows", () => {
+    const { host, state, draw, fixture } = widgets()
+    const measure = vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      const row = this.closest("li")
+      const top = row ? [...row.parentElement!.children].indexOf(row) * 50 : 0
+      return { top, height: 40 } as DOMRect
+    })
+    const drag = (type: string, clientY = 0) => {
+      const event = new MouseEvent(type, { bubbles: true, clientY, button: 0 })
+      Object.defineProperty(event, "pointerId", { value: 1 })
+      $(host, '[aria-label="Move a"]').dispatchEvent(event)
+      draw()
+    }
+    drag("pointerdown")
+    drag("pointermove", 55)
+    const [a, b, c] = [...host.querySelectorAll("li")].map((row) => row.style.translate)
+    expect([a, b, c]).toEqual(["0 55px", "0 -50px", ""])
+    drag("pointerup", 55)
+    expect([state.value, status(host)]).toEqual([["b", "a", "c"], "Dropped a at position 2 of 3."])
+    drag("pointerdown")
+    change(fixture, { off: true })
+    expect([$(host, "ul").hasAttribute("data-sorting"), status(host)]).toEqual([false, "Move canceled. a is back at position 2 of 3."])
+    drag("pointermove", 55)
+    drag("pointerup", 55)
+    expect(state.value).toEqual(["b", "a", "c"])
+    measure.mockRestore()
+  })
+})

@@ -338,6 +338,10 @@
     "Slider": "ww-slider",
     "SliderGroup": "[wwSliderGroup]"
   },
+  "sortable-list": {
+    "SortableList": "ww-sortable-list",
+    "SortableListItem": "ww-sortable-list-item"
+  },
   "spinner": {
     "Spinner": "ww-spinner"
   },
