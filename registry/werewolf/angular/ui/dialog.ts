@@ -94,7 +94,7 @@ export class Dialog implements DialogState {
   readonly trigger = signal<HTMLElement | null>(null)
   readonly contentId = useId("dialog")
   readonly titleId = signal(useId("dialog-title"))
-  readonly descriptionId = signal(useId("dialog-description"))
+  readonly descriptionId = signal<string | null>(useId("dialog-description"))
 
   setOpen(open: boolean) {
     this.open.set(open)

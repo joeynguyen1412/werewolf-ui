@@ -50,7 +50,7 @@ const TAGS: Record<string, string> = {
 /** Drawn at the end of the page while its overlay is open, which `*wwPortal` does. */
 const PORTALED = new Set(["DialogContent", "AlertDialogContent", "SheetContent", "PopoverContent", "HoverCardContent", "DropdownMenuContent", "DropdownMenuSubContent", "ContextMenuContent", "ContextMenuSubContent", "SelectContent"])
 /** Drawn in two places, the row or column and the Sheet of a small screen, so what is inside stands in a template. A Carousel has one for each slide. */
-const IN_TEMPLATE = new Set(["NavbarLinks", "Sidebar"])
+const IN_TEMPLATE = new Set(["NavbarLinks", "Sidebar", "CommandDialog"])
 /** The parts that go on a Button, whose look they set. */
 const ON_BUTTON = new Set(["AlertDialogAction", "AlertDialogCancel", "ToastAction"])
 
