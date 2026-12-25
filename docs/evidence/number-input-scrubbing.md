@@ -1,6 +1,6 @@
 # NumberInput scrubbing: evidence
 
-[Roadmap](../plans/2026-12-25-state-machines.md) row B2 · [Editing record](number-input-editing.md) · base `a737afcb`
+[Roadmap](../plans/2026-12-25-state-machines.md) row B2 · [Editing record](number-input-editing.md) · base `a737afc`
 
 ## Result
 
@@ -93,7 +93,7 @@ node .claude/skills/verify/playground/examples/number-input-scrubbing-cost.mjs
 (cd packages/svelte && ../../node_modules/.bin/vitest run test/number-input)
 ```
 
-For the base, run `git checkout a737afcb -- registry/werewolf`, then restore with `git checkout HEAD -- registry/werewolf`.
+For the base, run `git checkout a737afc -- registry/werewolf`, then restore with `git checkout HEAD -- registry/werewolf`.
 
 ## Not tested
 
