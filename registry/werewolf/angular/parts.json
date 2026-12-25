@@ -52,6 +52,9 @@
     "ButtonGroup": "[wwButtonGroup]",
     "ButtonGroupSeparator": "[wwButtonGroupSeparator]"
   },
+  "calendar": {
+    "Calendar": "ww-calendar"
+  },
   "card": {
     "Card": "[wwCard]",
     "CardAction": "[wwCardAction]",
@@ -78,6 +81,12 @@
     "Collapsible": "[wwCollapsible]",
     "CollapsibleContent": "ww-collapsible-content",
     "CollapsibleTrigger": "button[wwCollapsibleTrigger]"
+  },
+  "color-picker": {
+    "ColorPicker": "ww-color-picker",
+    "ColorPickerPanel": "ww-color-picker-panel",
+    "ColorPickerSwatch": "span[wwColorPickerSwatch]",
+    "ColorPickerTrigger": "button[wwColorPickerTrigger]"
   },
   "composer": {
     "Composer": "ww-composer"
@@ -110,6 +119,9 @@
   },
   "data-trend": {
     "DataTrend": "ww-data-trend"
+  },
+  "date-picker": {
+    "DatePicker": "ww-date-picker"
   },
   "dialog": {
     "Dialog": "[wwDialog]",
@@ -268,6 +280,10 @@
     "Skeleton": "ww-skeleton",
     "SkeletonGroup": "ww-skeleton-group"
   },
+  "slider": {
+    "Slider": "ww-slider",
+    "SliderGroup": "[wwSliderGroup]"
+  },
   "spinner": {
     "Spinner": "ww-spinner"
   },
@@ -302,6 +318,10 @@
   },
   "textarea": {
     "Textarea": "ww-textarea"
+  },
+  "time-picker": {
+    "TimePicker": "ww-time-picker",
+    "TimePickerColumn": "div[wwTimePickerColumn]"
   },
   "timeline": {
     "Timeline": "ww-timeline",
