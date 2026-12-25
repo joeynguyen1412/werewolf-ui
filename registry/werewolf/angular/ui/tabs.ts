@@ -5,7 +5,7 @@ import { choiceControl, useAgentControl } from "@/registry/werewolf/angular/lib/
 import { Collection } from "@/registry/werewolf/angular/lib/collection"
 import { useId } from "@/registry/werewolf/angular/lib/id"
 import { indicatorStyle, useIndicatorBox } from "@/registry/werewolf/angular/lib/indicator"
-import { Part, Rest, StyledPart } from "@/registry/werewolf/angular/lib/part"
+import { Part, Rest, StyledPart, listenAfterApp } from "@/registry/werewolf/angular/lib/part"
 import { useInitial } from "@/registry/werewolf/angular/lib/presence"
 import { rovingKeydown } from "@/registry/werewolf/angular/lib/roving-focus"
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -268,8 +268,6 @@ export class TabsList extends StyledPart {
     "[attr.data-icon-only]": "iconOnly() || null",
     "[attr.tabindex]": "(selected() && !disabled()) || tabs.tabStop() === this ? 0 : -1",
     "[attr.data-orientation]": "tabs.orientation()",
-    "(mousedown)": "mousedown($event)",
-    "(keydown)": "keydown($event)",
     "(focus)": "focused()",
   },
 })
@@ -292,17 +290,17 @@ export class TabsTrigger extends StyledPart {
   constructor() {
     super()
     this.tabs.collection.join(this)
+    // A press selects on mouse down, like a native tab; Enter and Space select too, and with automatic activation focus
+    // alone does.
+    listenAfterApp("mousedown", (event) => {
+      if (!this.disabled() && event.button === 0 && !event.ctrlKey) this.tabs.select(this.value())
+      else event.preventDefault()
+    })
+    listenAfterApp("keydown", (event) => {
+      if (event.key === " " || event.key === "Enter") this.tabs.select(this.value())
+    })
   }
 
-  // A press selects on mouse down, like a native tab; Enter and Space select too, and with automatic activation focus
-  // alone does.
-  protected mousedown(event: MouseEvent) {
-    if (!this.disabled() && event.button === 0 && !event.ctrlKey && !event.defaultPrevented) this.tabs.select(this.value())
-    else if (!event.defaultPrevented) event.preventDefault()
-  }
-  protected keydown(event: KeyboardEvent) {
-    if (!event.defaultPrevented && (event.key === " " || event.key === "Enter")) this.tabs.select(this.value())
-  }
   protected focused() {
     if (!this.selected() && !this.disabled() && this.tabs.activationMode() === "automatic") this.tabs.select(this.value())
   }

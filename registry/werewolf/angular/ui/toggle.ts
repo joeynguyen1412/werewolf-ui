@@ -2,7 +2,7 @@ import { Directive, ElementRef, booleanAttribute, inject, input, model } from "@
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { pressableControl, useAgentControl } from "@/registry/werewolf/angular/lib/agent-control"
-import { StyledPart } from "@/registry/werewolf/angular/lib/part"
+import { StyledPart, listenAfterApp } from "@/registry/werewolf/angular/lib/part"
 
 export const toggleVariants = cva(
   [
@@ -56,7 +56,6 @@ export type ToggleSize = NonNullable<VariantProps<typeof toggleVariants>["size"]
     "[attr.data-variant]": "variant()",
     "[attr.data-size]": "size()",
     "[attr.data-icon-only]": "iconOnly() || null",
-    "(click)": "press($event)",
   },
 })
 export class Toggle extends StyledPart {
@@ -72,12 +71,10 @@ export class Toggle extends StyledPart {
 
   constructor() {
     super()
+    listenAfterApp("click", () => {
+      if (!this.disabled()) this.pressed.update((on) => !on)
+    })
     const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement
     useAgentControl(() => pressableControl(() => element))
-  }
-
-  protected press(event: Event) {
-    if (event.defaultPrevented || this.disabled()) return
-    this.pressed.update((on) => !on)
   }
 }

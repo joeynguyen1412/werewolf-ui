@@ -4,7 +4,7 @@ import { toggleGroupControl, useAgentControl } from "@/registry/werewolf/angular
 import { Collection } from "@/registry/werewolf/angular/lib/collection"
 import { useInsideCompositeFocus } from "@/registry/werewolf/angular/lib/composite-focus"
 import { indicatorStyle, useIndicatorBox } from "@/registry/werewolf/angular/lib/indicator"
-import { StyledPart } from "@/registry/werewolf/angular/lib/part"
+import { StyledPart, listenAfterApp } from "@/registry/werewolf/angular/lib/part"
 import { rovingKeydown } from "@/registry/werewolf/angular/lib/roving-focus"
 import { toggleVariants, type ToggleSize, type ToggleVariant } from "@/registry/werewolf/angular/ui/toggle"
 
@@ -121,7 +121,6 @@ export class ToggleGroup<T extends "single" | "multiple" = "single" | "multiple"
     "[attr.data-value]": "value()",
     "[attr.data-orientation]": "group.roving ? group.orientation() : null",
     "[attr.tabindex]": "group.roving ? (group.tabStop() === this ? 0 : -1) : null",
-    "(click)": "press($event)",
     "(focus)": "group.lastFocused.set(this)",
   },
 })
@@ -144,9 +143,6 @@ export class ToggleGroupItem extends StyledPart {
   constructor() {
     super()
     this.group.collection.join(this)
-  }
-
-  protected press(event: Event) {
-    if (!event.defaultPrevented) this.group.toggle(this.value())
+    listenAfterApp("click", () => this.group.toggle(this.value()))
   }
 }

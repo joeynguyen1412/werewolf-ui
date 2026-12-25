@@ -1,12 +1,19 @@
 import { DOCUMENT, isPlatformBrowser } from "@angular/common"
-import { DestroyRef, Directive, ElementRef, InjectionToken, Injectable, PLATFORM_ID, TemplateRef, ViewContainerRef, afterNextRender, afterRenderEffect, effect, inject, untracked, type EmbeddedViewRef, type Signal } from "@angular/core"
+import { DestroyRef, Directive, ElementRef, InjectionToken, Injector, Injectable, PLATFORM_ID, TemplateRef, ViewContainerRef, afterNextRender, afterRenderEffect, effect, inject, output, untracked, viewChild, type EmbeddedViewRef, type Signal } from "@angular/core"
 import { autoUpdate, computePosition, flip, hide, limitShift, offset, shift, size, type ReferenceElement } from "@floating-ui/dom"
 
+import { Part, listenAfterApp } from "@/registry/werewolf/angular/lib/part"
 import { afterExit } from "@/registry/werewolf/angular/lib/presence"
 
-/** What an overlay's root (Dialog, Popover, Select) provides for the Portal of its content. */
-export type OverlayRoot = { readonly open: Signal<boolean> }
+/**
+ * What an overlay's root (Dialog, Popover, Select) provides for the Portal of its content. With `readsClosed`, the content
+ * is also drawn off the page while the overlay is closed: a closed Select shows the words of an option in its list, and
+ * typing on it finds one.
+ */
+export type OverlayRoot = { readonly open: Signal<boolean>; readonly readsClosed?: boolean }
 export const OVERLAY_ROOT = new InjectionToken<OverlayRoot>("werewolf-overlay-root")
+/** True in content that is drawn off the page only to be read. */
+export const OFF_PAGE = new InjectionToken<boolean>("werewolf-off-page")
 
 /**
  * Draws an overlay's content at the end of the page while the overlay is open, and keeps it until its exit animation
@@ -23,6 +30,20 @@ export class Portal {
 
   constructor() {
     if (!isPlatformBrowser(inject(PLATFORM_ID))) return
+    inject(DestroyRef).onDestroy(() => this.hide())
+    if (this.root.readsClosed) {
+      const offPage = Injector.create({ providers: [{ provide: OFF_PAGE, useValue: true }], parent: inject(Injector) })
+      effect(() => {
+        const open = this.root.open()
+        untracked(() => {
+          this.hide()
+          if (open) return this.show()
+          this.view = this.container.createEmbeddedView(this.template, undefined, { injector: offPage })
+          this.document.createElement("div").append(...this.view.rootNodes)
+        })
+      })
+      return
+    }
     effect(() => {
       if (this.root.open()) untracked(() => this.show())
     })
@@ -31,7 +52,6 @@ export class Portal {
       const elements = this.view.rootNodes.flatMap((node) => (node instanceof HTMLElement ? [node, ...Array.from(node.children)] : [])) as HTMLElement[]
       onCleanup(afterExit(elements, () => this.hide()))
     })
-    inject(DestroyRef).onDestroy(() => this.hide())
   }
 
   private show() {
@@ -60,6 +80,8 @@ export type FloatingOptions = {
   alignOffset?: () => number
   collisionPadding?: () => number
   avoidCollisions?: () => boolean
+  /** With no room on either side, the layer covers its anchor and stays on the page, as a submenu does on a phone. */
+  mayCover?: boolean
   /** Runs each time the layer has been placed. */
   placed?: () => void
 }
@@ -81,7 +103,7 @@ export function useFloating(options: FloatingOptions) {
     const avoid = options.avoidCollisions?.() ?? true
     const sideOffset = options.sideOffset?.() ?? 0
     const alignOffset = options.alignOffset?.() ?? 0
-    Object.assign(box.style, { position: "fixed", left: "0", top: "0", minWidth: "max-content", zIndex: getComputedStyle(layer).zIndex })
+    Object.assign(box.style, { display: "block", position: "fixed", left: "0", top: "0", minWidth: "max-content", zIndex: getComputedStyle(layer).zIndex })
 
     const place = async () => {
       const position = await computePosition(anchor, box, {
@@ -91,6 +113,7 @@ export function useFloating(options: FloatingOptions) {
           offset({ mainAxis: sideOffset, alignmentAxis: alignOffset }),
           avoid && shift({ mainAxis: true, crossAxis: false, padding, limiter: limitShift() }),
           avoid && flip({ padding }),
+          avoid && options.mayCover && shift({ mainAxis: false, crossAxis: true, padding }),
           size({
             padding,
             apply({ availableWidth, availableHeight, rects }) {
@@ -120,7 +143,22 @@ export function useFloating(options: FloatingOptions) {
 /** An event an overlay sends before it acts. `preventDefault()` on it keeps the overlay as it is. */
 export type OverlayEvent<T extends Event = Event> = { readonly event: T; readonly defaultPrevented: boolean; preventDefault: () => void }
 
+function overlayEvent<T extends Event>(event: T): OverlayEvent<T> {
+  let prevented = false
+  return {
+    event,
+    get defaultPrevented() {
+      return prevented
+    },
+    preventDefault() {
+      prevented = true
+    },
+  }
+}
+
 type LayerOptions = {
+  /** The panel, where the tag it is on holds more than that (a scrim). */
+  element?: () => HTMLElement
   /** A modal layer takes the pointer from the rest of the page. */
   modal?: () => boolean
   escape?: (event: KeyboardEvent) => void
@@ -165,7 +203,7 @@ export function useBranch(element: () => HTMLElement | undefined) {
  */
 @Injectable()
 export class Layer {
-  readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement
+  element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement
   modal = false
   private readonly parent = inject(Layer, { optional: true, skipSelf: true })
   private readonly destroyRef = inject(DestroyRef)
@@ -181,9 +219,10 @@ export class Layer {
   }
 
   /** Starts listening once the layer is on the page. Call it in a constructor. */
-  listen({ modal = () => false, escape, outside }: LayerOptions) {
+  listen({ element, modal = () => false, escape, outside }: LayerOptions) {
     const page = this.document
     afterNextRender(() => {
+      if (element) this.element = element()
       this.modal = modal()
       layers.add(this)
       updatePointerEvents(page)
@@ -251,8 +290,8 @@ type FocusScopeOptions = {
   trapped?: () => boolean
   /** Before the first element takes focus. preventDefault() leaves focus to you. */
   onOpen?: (event: Event) => void
-  /** Before focus goes back to where it was. preventDefault() leaves focus to you. */
-  onClose?: (event: Event) => void
+  /** What takes focus once the layer has closed. Default: the element that had it before. False leaves focus where it is. */
+  returnTo?: () => HTMLElement | null | undefined | false
 }
 
 const scopes: { paused: boolean }[] = []
@@ -261,7 +300,7 @@ const scopes: { paused: boolean }[] = []
  * Moves focus into a layer when it opens, keeps Tab going round inside it, and gives focus back when it closes. With
  * `trapped`, focus that lands elsewhere comes back in. Call it in the content's constructor, next to `layer.listen`.
  */
-export function useFocusScope(layer: Layer, content: () => HTMLElement, { trapped = () => false, onOpen, onClose }: FocusScopeOptions = {}) {
+export function useFocusScope(layer: Layer, content: () => HTMLElement, { trapped = () => false, onOpen, returnTo }: FocusScopeOptions = {}) {
   const page = inject(DOCUMENT)
   const destroyRef = inject(DestroyRef)
   afterNextRender(() => {
@@ -320,9 +359,8 @@ export function useFocusScope(layer: Layer, content: () => HTMLElement, { trappe
       const outer = scopes.at(-1)
       if (outer) outer.paused = false
       setTimeout(() => {
-        const event = new Event("closeautofocus", { cancelable: true })
-        onClose?.(event)
-        if (!event.defaultPrevented) (before?.isConnected ? before : page.body).focus({ preventScroll: true })
+        const target = returnTo?.()
+        if (target !== false) (target?.isConnected ? target : before?.isConnected ? before : page.body).focus({ preventScroll: true })
       })
     })
   })
@@ -407,4 +445,113 @@ export function isOnTheWay(point: Point, from: Point, box: DOMRect): boolean {
   }
   const hull = [...half(corners), ...half([...corners].reverse())]
   return hull.every((corner, index) => turn(corner, hull[(index + 1) % hull.length], point) >= 0)
+}
+
+/** What the root of an overlay that opens from a trigger (Dialog, Popover) hands its parts. */
+export type DialogState = OverlayRoot & {
+  readonly modal: Signal<boolean>
+  readonly trigger: Signal<HTMLElement | null>
+  readonly contentId: string
+  setOpen: (open: boolean) => void
+}
+export const DIALOG_STATE = new InjectionToken<DialogState>("werewolf-dialog-state")
+
+/** A trigger: a press opens the overlay, or closes it. It goes on your own button (`<button wwButton wwDialogTrigger>`). */
+@Directive({
+  host: {
+    "aria-haspopup": "dialog",
+    "[attr.aria-expanded]": "state.open()",
+    "[attr.aria-controls]": "state.open() ? state.contentId : null",
+    "[attr.data-state]": "state.open() ? 'open' : 'closed'",
+  },
+})
+export abstract class DialogTriggerPart {
+  protected readonly state = inject(DIALOG_STATE)
+  readonly element = usePlainButton()
+
+  constructor() {
+    listenAfterApp("click", () => this.state.setOpen(!this.state.open()))
+  }
+}
+
+/** A button that closes the overlay around it. Your own handler runs first; `preventDefault()` in it keeps it open. */
+@Directive()
+export abstract class DialogClosePart {
+  protected readonly state = inject(DIALOG_STATE)
+  readonly element = usePlainButton()
+
+  constructor() {
+    listenAfterApp("click", () => this.state.setOpen(false))
+  }
+}
+
+/** The element a part is on. A `<button>` with no type would submit the form around it. */
+export function usePlainButton() {
+  const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement
+  if (element.tagName === "BUTTON" && !element.hasAttribute("type")) element.setAttribute("type", "button")
+  return element
+}
+
+/** The panel of an overlay that opens from a trigger: focus, Escape, presses outside, and the page behind a modal one. */
+@Directive()
+export abstract class DialogPanelPart extends Part {
+  /** Escape was pressed. preventDefault() keeps the panel open. */
+  readonly escape = output<OverlayEvent<KeyboardEvent>>()
+  /** A press, or focus, landed outside the panel. preventDefault() keeps it open. */
+  readonly interactOutside = output<OverlayEvent<PointerEvent | FocusEvent>>()
+  /** The panel is about to take focus. preventDefault() leaves that to you. */
+  readonly openAutoFocus = output<Event>()
+  /** The panel is closing and focus goes back to the trigger. preventDefault() leaves that to you. */
+  readonly closeAutoFocus = output<Event>()
+
+  protected readonly state = inject(DIALOG_STATE)
+  protected readonly panel = viewChild.required<ElementRef<HTMLElement>>("panel")
+  protected readonly dataState = () => (this.state.open() ? "open" : "closed")
+
+  /** Call it in the constructor. `outside: false` is a panel that a press outside never closes. */
+  protected start({ outside = () => true, openFocus }: { outside?: () => boolean; openFocus?: (event: Event) => void } = {}) {
+    const layer = inject(Layer)
+    const { state } = this
+    const element = () => this.panel().nativeElement
+    let returns = true
+    layer.listen({
+      element,
+      modal: state.modal,
+      escape: (event) => {
+        const escape = overlayEvent(event)
+        this.escape.emit(escape)
+        if (escape.defaultPrevented) return
+        event.preventDefault()
+        state.setOpen(false)
+      },
+      outside: (event) => {
+        const focus = event.type === "focusin"
+        const { button, ctrlKey } = event as PointerEvent
+        // A modal panel pulls focus back by itself, and a right click only opens the browser's menu.
+        if (state.modal() && (focus || button === 2 || (button === 0 && ctrlKey))) return
+        // The trigger closes the panel with its own press.
+        if (!outside() || state.trigger()?.contains(event.target as Node)) return
+        const press = overlayEvent(event)
+        this.interactOutside.emit(press)
+        if (press.defaultPrevented) return
+        returns = state.modal()
+        state.setOpen(false)
+      },
+    })
+    useFocusScope(layer, element, {
+      trapped: () => state.modal() && state.open(),
+      onOpen: (event) => {
+        this.openAutoFocus.emit(event)
+        if (!event.defaultPrevented) openFocus?.(event)
+      },
+      returnTo: () => returns && state.trigger(),
+    })
+    useModalPage(element, state.modal)
+    effect(() => {
+      if (state.open()) return
+      const event = new Event("closeautofocus", { cancelable: true })
+      untracked(() => this.closeAutoFocus.emit(event))
+      if (event.defaultPrevented) returns = false
+    })
+  }
 }

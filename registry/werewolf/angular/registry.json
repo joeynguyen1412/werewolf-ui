@@ -133,6 +133,7 @@
         "@floating-ui/dom@^1.8.0"
       ],
       "registryDependencies": [
+        "@werewolf/part",
         "@werewolf/presence"
       ],
       "files": [
@@ -182,6 +183,19 @@
       "files": [
         {
           "path": "registry/werewolf/angular/lib/roving-focus.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "typeahead",
+      "type": "registry:lib",
+      "title": "Typeahead",
+      "description": "useTypeahead for Angular: finds an item of a menu or a list by the first letters of its words.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/lib/typeahead.ts",
           "type": "registry:lib"
         }
       ]
@@ -247,6 +261,30 @@
       "files": [
         {
           "path": "registry/werewolf/angular/ui/alert.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "alert-dialog",
+      "type": "registry:ui",
+      "title": "AlertDialog",
+      "description": "Confirmation for a destructive action: Dialog's look, focus on Cancel, no close on a scrim click. Sizes: sm, md.",
+      "categories": [
+        "Overlays"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/overlay",
+        "@werewolf/part",
+        "@werewolf/button",
+        "@werewolf/dialog"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/alert-dialog.ts",
           "type": "registry:ui"
         }
       ]
@@ -445,6 +483,33 @@
       ]
     },
     {
+      "name": "citation",
+      "type": "registry:ui",
+      "title": "Citation",
+      "description": "Inline source reference pill for RAG and AI answers that opens a keyboard- and touch-accessible preview popover with the source domain, external title link and optional snippet.",
+      "categories": [
+        "Chat"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/content",
+        "@werewolf/icon",
+        "@werewolf/id",
+        "@werewolf/part",
+        "@werewolf/popover"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/citation.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "collapsible",
       "type": "registry:ui",
       "title": "Collapsible",
@@ -463,6 +528,31 @@
       "files": [
         {
           "path": "registry/werewolf/angular/ui/collapsible.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "context-menu",
+      "type": "registry:ui",
+      "title": "ContextMenu",
+      "description": "Opens a menu at a pointer on right click, a keyboard context key or a touch long press, with the same items and submenus as DropdownMenu.",
+      "categories": [
+        "Actions"
+      ],
+      "dependencies": [
+        "@floating-ui/dom@^1.8.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/overlay",
+        "@werewolf/part",
+        "@werewolf/dropdown-menu"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/context-menu.ts",
           "type": "registry:ui"
         }
       ]
@@ -517,6 +607,63 @@
       ]
     },
     {
+      "name": "dialog",
+      "type": "registry:ui",
+      "title": "Dialog",
+      "description": "Modal dialog with scrim and focus trap. Sizes: sm, md, lg, xl, full.",
+      "categories": [
+        "Overlays"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/icon",
+        "@werewolf/id",
+        "@werewolf/overlay",
+        "@werewolf/part",
+        "@werewolf/button"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/dialog.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "dropdown-menu",
+      "type": "registry:ui",
+      "title": "DropdownMenu",
+      "description": "A menu of actions behind a button: DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem (destructive, inset, leadingIcon, shortcut, asChild), DropdownMenuCheckboxItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuGroup, DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent, DropdownMenuPortal.",
+      "categories": [
+        "Actions"
+      ],
+      "dependencies": [
+        "@floating-ui/dom@^1.8.0",
+        "@tabler/icons-angular@^3.62.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/icon",
+        "@werewolf/id",
+        "@werewolf/overlay",
+        "@werewolf/part",
+        "@werewolf/typeahead",
+        "@werewolf/kbd"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/dropdown-menu.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "empty-state",
       "type": "registry:ui",
       "title": "EmptyState",
@@ -557,6 +704,29 @@
       "files": [
         {
           "path": "registry/werewolf/angular/ui/group-avatar.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "hover-card",
+      "type": "registry:ui",
+      "title": "HoverCard",
+      "description": "Read-only preview content that opens on hover or keyboard focus of a link.",
+      "categories": [
+        "Overlays"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/overlay",
+        "@werewolf/part",
+        "@werewolf/popover"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/hover-card.ts",
           "type": "registry:ui"
         }
       ]
@@ -795,6 +965,29 @@
       ]
     },
     {
+      "name": "popover",
+      "type": "registry:ui",
+      "title": "Popover",
+      "description": "A panel anchored to its trigger for a short form, filters or a share link: Popover, PopoverTrigger, PopoverContent, PopoverAnchor, PopoverClose. Content takes side, align and sideOffset.",
+      "categories": [
+        "Overlays"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/id",
+        "@werewolf/overlay",
+        "@werewolf/part"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/popover.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "progress",
       "type": "registry:ui",
       "title": "Progress",
@@ -898,6 +1091,36 @@
       ]
     },
     {
+      "name": "select",
+      "type": "registry:ui",
+      "title": "Select",
+      "description": "Picks one value from a list. Sizes: sm, md, lg, xl. Options can be grouped under headings (SelectGroup, SelectLabel, SelectSeparator).",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/collection",
+        "@werewolf/form",
+        "@werewolf/icon",
+        "@werewolf/id",
+        "@werewolf/overlay",
+        "@werewolf/part",
+        "@werewolf/typeahead"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/select.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "separator",
       "type": "registry:ui",
       "title": "Separator",
@@ -918,6 +1141,39 @@
         {
           "path": "registry/werewolf/angular/ui/separator.ts",
           "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "sheet",
+      "type": "registry:ui",
+      "title": "Sheet",
+      "description": "A dialog that slides in from an edge: Sheet, SheetTrigger, SheetContent (side: top, right, bottom, left; size: sm, md, lg, full; showCloseButton; swipeToDismiss on bottom), SheetHeader, SheetTitle, SheetDescription, SheetFooter, SheetClose. Every SheetContent needs a SheetTitle.",
+      "categories": [
+        "Overlays"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/content",
+        "@werewolf/icon",
+        "@werewolf/overlay",
+        "@werewolf/part",
+        "@werewolf/dialog"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/sheet.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/angular/lib/sheet/swipe.ts",
+          "type": "registry:lib",
+          "target": "lib/sheet/swipe.ts"
         }
       ]
     },

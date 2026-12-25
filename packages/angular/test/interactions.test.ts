@@ -15,6 +15,7 @@ import { ScrollArea } from "@/registry/werewolf/angular/ui/scroll-area"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/werewolf/angular/ui/tabs"
 import { Timeline, TimelineItem } from "@/registry/werewolf/angular/ui/timeline"
 import { ToggleGroup, ToggleGroupItem } from "@/registry/werewolf/angular/ui/toggle-group"
+import { Toggle } from "@/registry/werewolf/angular/ui/toggle"
 import { Token } from "@/registry/werewolf/angular/ui/token"
 import { Toolbar } from "@/registry/werewolf/angular/ui/toolbar"
 import { compositeStep } from "@/registry/werewolf/angular/lib/composite-focus"
@@ -337,4 +338,20 @@ describe("one item takes the Tab key", () => {
     draw()
     expect(stops(host)).toEqual(["B"])
   })
+})
+
+test("the app's own handler runs first, and preventDefault in it leaves the part as it is", () => {
+  const { host, state, draw } = show(
+    [Collapsible, CollapsibleTrigger, Toggle, ToggleGroup, ToggleGroupItem],
+    `<button wwToggle [(pressed)]="pressed" (click)="stop($event)">x</button>
+    <div wwToggleGroup type="single" [(value)]="value"><button wwToggleGroupItem value="a" (click)="stop($event)">a</button></div>
+    <div wwCollapsible [(open)]="open"><button wwCollapsibleTrigger (click)="stop($event)">more</button></div>`,
+    { pressed: false, value: undefined as string | undefined, open: false, stop: (event: Event) => event.preventDefault() },
+  )
+  for (const button of all(host, "button")) button.click()
+  draw()
+  expect([state.pressed, state.value, state.open]).toEqual([false, undefined, false])
+  state.stop = () => {}
+  for (const button of all(host, "button")) button.click()
+  expect([state.pressed, state.value, state.open]).toEqual([true, "a", true])
 })

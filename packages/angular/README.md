@@ -23,12 +23,16 @@ One file per component, `registry/werewolf/angular/ui/<name>.ts`, named like the
 - **A part that is one element around your content is an attribute** on the native tag: `<button wwButton variant="secondary">`, `<a wwButton href="/docs">`, `<div wwCard>`, `<h3 wwCardTitle>`. You pick the tag, so React's `asChild` is two attributes on one tag.
 - **A component that draws its own insides is an element**: `<ww-switch />`, `<ww-input />`, `<ww-alert title="Saved">`. Its tag has `display: contents`, so it takes no part in the layout. `class` and any plain attribute written on it (`id`, `data-testid`, `autocomplete`) go to the element inside, once.
 - **A root that draws nothing is an `<ng-container>`**: `<ng-container wwTooltipGroup>`.
+- **An overlay is a root, a trigger on your own button, and a content element with `*wwPortal`**: `<ng-container wwDialog [(open)]="open"><button wwButton wwDialogTrigger>Edit</button><ww-dialog-content *wwPortal>…</ww-dialog-content></ng-container>`. Import `Portal` from the overlay's file. What is inside is made when it opens and gone once it has closed.
 - **Your own `data-slot` wins**, as in React.
+- **Your own `(click)` or `(keydown)` runs before the part's**, and `$event.preventDefault()` in it keeps the part from acting. Angular runs a directive's host listeners first, so parts that share an element with the app listen through `listenAfterApp` (`angular/lib/part.ts`).
 - Props keep the React names and values. `className` is `class`; it merges through `cn`, so a class passed in replaces the conflicting default instead of stacking.
 - A React prop that takes a node (`leadingIcon`, `action`) is a template of that name inside the component: `<ng-template #leadingIcon><svg [wwIcon]="IconPlus" size="16"></svg></ng-template>`. Where React also takes plain text (`title`, `label`, `description`), the input takes a string, and the template richer content.
 - State is a two-way binding with the React name: `[(checked)]`, `[(pressed)]`, `[(value)]`, `[(open)]`. There are no `default<Prop>` inputs: a plain `[checked]="true"` is where the control starts. Checkbox splits React's `"indeterminate"` into its own `[(indeterminate)]`.
 - A callback prop is an output without the `on`: `(dismiss)`, `(clear)`, `(checkedChange)`.
 - A Tooltip is attributes on the element it describes: `<button wwButton wwTooltip="Copy link" tooltipSide="right">`.
+
+A recipe with a child selector (`[&>svg]`, `first:`) cannot be copied blindly: the tag of a `<ww-…>` component stands between parent and child. Such a recipe uses a descendant selector here, or the component works out what is first in code.
 
 ## Tests
 
