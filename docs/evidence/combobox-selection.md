@@ -194,11 +194,11 @@ A Combobox inside a Dialog: `combobox-dialog.mjs` now runs React too. On the bas
 Dialog, AlertDialog, Sheet, DropdownMenu, ContextMenu, Popover, Select, Tooltip and Toast were opened and closed in Chromium on both lockfiles, alone and inside a Dialog and a Sheet. Alone, and for Dialog, AlertDialog and Sheet themselves, focus and layers are the same before and after. Inside a Dialog or a Sheet:
 
 - Escape on a Popover, Tooltip or Toast closed the container too. It now closes only its own layer, and a Popover takes focus when it opens.
-- Escape on a DropdownMenu or ContextMenu closes the container too and leaves the page unclickable, on both lockfiles. These two do not use the package. Not changed: see below.
+- Escape on a DropdownMenu or ContextMenu closes the container too and leaves the page unclickable, on both lockfiles. These two do not use the package. Not changed then. Fixed since: see [Menus in a Dialog](#menus-in-a-dialog).
 
 ### Left open
 
-- A DropdownMenu or ContextMenu inside a Dialog or Sheet, in React: see above. Recommendation: fix soon, on its own.
+- A DropdownMenu or ContextMenu inside a Dialog or Sheet, in React: fixed since, see [Menus in a Dialog](#menus-in-a-dialog).
 - A list the person opens before it has any option highlights nothing when options arrive, until they type or press an arrow.
 - After a pick by keyboard the field keeps focus, so more typing still appends to the picked text.
 - Command filters its own way and was not changed: it still needs accents typed. So do PhoneInput, and the native Combobox. EmojiPicker ignores accents but not "đ". Letters such as "ø" and "ł" are not accents and still have to be typed.
@@ -231,3 +231,56 @@ Same run as above, old and new in turn on one machine, twice.
 ### Not tested
 
 A real input method, physical touch devices (also long press on the field), screen readers, Firefox, Safari, returning to a window that lost focus, a shadow root, a server-rendered page, an Angular app in a browser, an Angular Combobox inside a Dialog, and an agent action while the list is open. Native Combobox was not looked at.
+
+## Menus in a Dialog
+
+Base `d89d858`, Node 22.24.0, Vite 8.4.0, Chromium through Playwright. Approved by Joey on 2026-12-25.
+
+In React, the first Escape now closes only the DropdownMenu or ContextMenu inside a Dialog, Sheet or AlertDialog and gives focus back to its trigger. The next one closes the layer. The page is no longer left unclickable.
+
+### Cause and fix
+
+Both fixes are in `dropdown-menu.tsx`, which ContextMenu is built on.
+
+| Half | Cause | Fix |
+| --- | --- | --- |
+| Escape closes the Dialog | The Dialog listens on `document` in the capture phase, ahead of the menu's own listener | While a Dialog is open, the menu takes Escape on `window` in the capture phase and marks it handled. A Dialog that opened after the menu, and an open Tooltip, keep their turn |
+| `<body>` keeps `pointer-events: none` | The menu saved the Dialog's `none` and wrote it back after the Dialog had gone. A Dialog opened over a menu did the same with the menu's `none` | The menu never writes back a `none`. After a menu releases the page under a Dialog, it clears a `none` that is still there once the Dialog is gone |
+
+With no Dialog open, Escape reaches the menu as before. With one open, the app's own `onKeyDown` in the menu gets the Escape with `defaultPrevented` set, so `onEscapeKeyDown` is the way to keep the menu open, and it keeps the Dialog open too. `document` still hears the key.
+
+Vue, Svelte and Angular did not have the defect and are not changed.
+
+### Results
+
+`menu-dialog.mjs` runs DropdownMenu, a submenu and ContextMenu on the page and in a Dialog, Sheet and AlertDialog, modal and not, with Escape, a press outside, items, and the app closing, unmounting or opening layers.
+
+| Run | Base | Now |
+| --- | --- | --- |
+| React | 60 of 100 checks pass | 100 pass |
+| Vue | All pass | All pass |
+| Svelte | All pass | All pass |
+| A new Angular 22 app, production build, same steps, run by hand | Not changed | 100 pass |
+
+In one earlier Svelte run on the base, one check on the plain page failed and a second run stopped responding. Neither happened again in later runs, and Svelte was not looked at further.
+
+12 unit tests are in `dropdown-menu-layers.test.tsx`: 10 fail without the fix, and the other two guard what already worked. `sortable-list-escape.mjs` and `combobox-dialog.mjs` pass.
+
+### Unchanged, and found on the way
+
+- A press outside a modal menu in a React Dialog or Sheet closes the menu and the layer, also a press inside the layer. An AlertDialog stays. In Vue, Svelte and Angular the Dialog stays.
+- A menu with `modal={false}` in a React Dialog does not get focus: the Dialog takes it back, so the arrow keys do not reach the items. Escape now closes the menu all the same.
+- PhoneInput in a React Dialog: one Escape closes its country list and the Dialog. The page stays clickable. It was not changed.
+
+### Size
+
+| Entry | Gzip before | Gzip after | Change |
+| --- | ---: | ---: | ---: |
+| DropdownMenu, React | 10,675 | 10,954 | +279 |
+| ContextMenu, React | 11,744 | 12,026 | +282 |
+
+The limit is 300. Vue and Svelte are the same size. Measured with `node scripts/measure-component.mjs`. The script does not measure Angular.
+
+### Not tested
+
+Physical touch devices and long press on a ContextMenu in a layer, screen readers, Firefox, Safari, right to left in a layer, a server-rendered page, and a Select or other layer without the dialog role opened by the app over an open menu.
