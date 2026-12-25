@@ -84,6 +84,38 @@ const SUBMENU_REST_DELAY = 150
 // The triangle's tip starts this many px back over the item, so a pointer that leaves along the edge starts inside it.
 const SAFE_TRIANGLE_BLEED = 4
 
+// What a Dialog, a Sheet and an AlertDialog put on the page.
+const DIALOG = '[role="dialog"], [role="alertdialog"]'
+
+// The modal menus that stop the page under them from taking the pointer, and what <body> held before the first one.
+let pointerBlocks = 0
+let pointerEventsBefore = ""
+let pointerWatcher: MutationObserver | undefined
+
+function blockPointer() {
+  const body = document.body
+  pointerWatcher?.disconnect()
+  if (!pointerBlocks++) pointerEventsBefore = body.style.pointerEvents
+  body.style.pointerEvents = "none"
+  return () => {
+    // A "none" from before is a Dialog's, which takes it back itself. Writing it here would outlast that Dialog.
+    if (--pointerBlocks || pointerEventsBefore === "none") return
+    body.style.pointerEvents = pointerEventsBefore
+    // A Dialog that opened over the menu took the menu's "none" for the page's own, and writes it back when it closes:
+    // once it is gone, or right away when it leaves in the same commit as the menu.
+    const clear = () => {
+      if (pointerBlocks || document.querySelector(DIALOG)) return
+      if (body.style.pointerEvents === "none") body.style.pointerEvents = ""
+      observer.disconnect()
+    }
+    const observer = (pointerWatcher = new MutationObserver(clear))
+    // The Dialog writes the style as it starts to close, and is still on the page until its exit animation ends.
+    observer.observe(body, { attributeFilter: ["style"] })
+    observer.observe(document.documentElement, { childList: true, subtree: true })
+    queueMicrotask(clear)
+  }
+}
+
 type Point = { x: number; y: number }
 
 type SafeTriangle = {
@@ -388,13 +420,7 @@ function DropdownMenu({ open: openProp, defaultOpen, onOpenChange, modal = true,
   // Scroll lock and hiding the rest of the page from assistive tech live in useScrollLock and useHideOthers (the
   // latter runs in the content, once the portal is in the tree).
   React.useEffect(() => {
-    if (!open || !modal) return
-    const body = document.body
-    const previous = body.style.pointerEvents
-    body.style.pointerEvents = "none"
-    return () => {
-      body.style.pointerEvents = previous
-    }
+    if (open && modal) return blockPointer()
   }, [open, modal])
 
   useScrollLock(open && modal)
@@ -717,16 +743,17 @@ function DropdownMenuContent({
     root.closeAutoFocus.current = onCloseAutoFocus
   })
 
+  const closeOnEscape = () => {
+    const escape = new KeyboardEvent("keydown", { key: "Escape", cancelable: true })
+    onEscapeKeyDown?.(escape)
+    if (!escape.defaultPrevented) close()
+  }
+
   useDismiss({
     enabled: open,
     inside: [triggerRef, layerRef],
     onDismiss: (reason, event) => {
-      if (reason === "escape") {
-        const escape = new KeyboardEvent("keydown", { key: "Escape", cancelable: true })
-        onEscapeKeyDown?.(escape)
-        if (!escape.defaultPrevented) close()
-        return
-      }
+      if (reason === "escape") return closeOnEscape()
       const outside = outsideEvent(event)
       onPointerDownOutside?.(outside)
       onInteractOutside?.(outside)
@@ -736,6 +763,24 @@ function DropdownMenuContent({
       if (!root.modal || rightClick) interactedOutside.current = true
       close()
     },
+  })
+
+  // A Dialog around the menu hears Escape on the document before useDismiss does, and closes unless the key is already
+  // taken. So while a Dialog is open, the menu takes Escape one step earlier. It leaves the key to a Dialog that opened
+  // after the menu, which holds the focus and comes later in the page, and to an open Tooltip, which can sit on an item.
+  React.useEffect(() => {
+    if (!open) return
+    const take = (event: KeyboardEvent) => {
+      const layer = layerRef.current
+      if (event.key !== "Escape" || event.defaultPrevented || !layer) return
+      if (!document.querySelector(DIALOG) || document.querySelector('[role="tooltip"]')) return
+      const around = (event.target as Element).closest?.(DIALOG)
+      if (around && !(around.compareDocumentPosition(layer) & Node.DOCUMENT_POSITION_FOLLOWING)) return
+      event.preventDefault()
+      closeOnEscape()
+    }
+    window.addEventListener("keydown", take, true)
+    return () => window.removeEventListener("keydown", take, true)
   })
 
   // A non-modal menu closes when focus moves on to something outside it.

@@ -1,0 +1,249 @@
+// A DropdownMenu, its submenu and a ContextMenu in a Dialog, Sheet, AlertDialog and on the page. Escape, presses
+// outside, items and the app itself close the layers. After each the page has to be usable again. jsdom shows neither
+// the two layer stacks sharing one key nor body pointer-events as a person meets it, so this runs in Chromium.
+// The `state` lines are not asserted: compare them between two runs to see what a change altered.
+import assert from "node:assert/strict"
+import { start } from "../browser.mjs"
+
+const only = process.argv[2]
+const browser = await start()
+const failures = []
+let checks = 0
+
+async function run(file, props, name, steps) {
+  const { page, errors } = await browser.scene(file, { props })
+  page.setDefaultTimeout(5_000)
+  const settle = () => page.waitForTimeout(450)
+  const state = () =>
+    page.evaluate(() => {
+      const active = document.activeElement
+      return {
+        menus: document.querySelectorAll('[role="menu"]').length,
+        dialogs: document.querySelectorAll('[role="dialog"], [role="alertdialog"]').length,
+        focus: !active || active === document.body ? "body" : (active.getAttribute("aria-label") ?? active.textContent).trim().slice(0, 12),
+        pointer: getComputedStyle(document.body).pointerEvents,
+      }
+    })
+  const app = {
+    page,
+    state,
+    layer: props.layer ?? "Dialog",
+    async press(key) {
+      await page.keyboard.press(key)
+      await settle()
+    },
+    async openLayer() {
+      if (this.layer !== "page") await page.getByRole("button", { name: "Open layer" }).click()
+      await settle()
+    },
+    async openMenu(kind) {
+      if (kind === "Menu") await page.getByRole("button", { name: "Menu" }).click()
+      else await page.locator('[data-slot="context-menu-trigger"]').click({ button: "right" })
+      await settle()
+    },
+    item: name => page.getByRole("menuitem", { name }),
+    async call(method, value) {
+      await page.evaluate(([method, value]) => window.app[method](value), [method, value])
+      await settle()
+    },
+    // A click at the control's place, which lands on whatever is on top there.
+    async clickAt(locator) {
+      const box = await locator.boundingBox()
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+      await settle()
+    },
+    clicks: () => page.getByTestId("clicks").textContent().then(Number),
+    async expect(label, expected) {
+      const actual = await state()
+      for (const [key, value] of Object.entries(expected)) assert.deepEqual(actual[key], value, `${label}: ${key} in ${JSON.stringify(actual)}`)
+    },
+    // Menu closed, layer still open: its own controls work and keep the focus order.
+    async layerUsable(label) {
+      if (this.layer === "page") return this.free(label)
+      await this.expect(label, { menus: 0, dialogs: 1 })
+      const inside = page.getByRole("button", { name: "Inside", includeHidden: true })
+      assert.equal(await inside.evaluate(node => Boolean(node.closest('[inert], [aria-hidden="true"]'))), false, `${label}: the layer is hidden`)
+      const before = await this.clicks()
+      await this.clickAt(inside)
+      assert.equal(await this.clicks(), before + 1, `${label}: a button in the layer did not react`)
+    },
+    // Everything closed: the page takes a click and scrolls, and nothing on it stays hidden.
+    async free(label) {
+      await this.expect(label, { menus: 0, dialogs: 0, pointer: "auto" })
+      const button = page.getByTestId("page")
+      assert.equal(await button.evaluate(node => Boolean(node.closest('[inert], [aria-hidden="true"]'))), false, `${label}: the page is hidden`)
+      await page.evaluate(() => scrollTo(0, 0))
+      const before = await this.clicks()
+      await this.clickAt(button)
+      assert.equal(await this.clicks(), before + 1, `${label}: the page button did not react`)
+      await page.mouse.move(600, 400)
+      await page.mouse.wheel(0, 200)
+      await settle()
+      assert.ok(await page.evaluate(() => scrollY > 0), `${label}: the page does not scroll`)
+    },
+  }
+  checks += 1
+  try {
+    await steps(app)
+    // The layers that have no description warn about it.
+    assert.deepEqual(errors.filter(error => !/aria-describedby|Description/.test(error)), [])
+  } catch (error) {
+    failures.push(`${name}: ${error.message.split("\n")[0]}`)
+  }
+  await page.context().close()
+}
+
+const note = async (name, app) => console.log(`state ${name}: ${JSON.stringify(await app.state())}`)
+
+try {
+  for (const file of ["menu-dialog.tsx", "menu-dialog.vue", "menu-dialog.svelte"]) {
+    if (only && !file.endsWith(only)) continue
+    for (const layer of ["page", "Dialog", "Sheet", "AlertDialog"]) {
+      for (const kind of ["Menu", "Area"]) {
+        const inLayer = layer !== "page"
+        const open = async app => {
+          await app.openLayer()
+          await app.openMenu(kind)
+        }
+        const each = (label, steps, extra = {}) => {
+          const name = `${file.split(".")[1]} ${layer} ${kind === "Menu" ? "DropdownMenu" : "ContextMenu"}${extra.nonModal ? " non-modal" : ""}, ${label}`
+          return run(file, { layer, ...extra }, name, app => steps(app, name))
+        }
+
+        for (const nonModal of [false, true]) {
+          await each("Escape", async (app, name) => {
+            await open(app)
+            await app.press("Escape")
+            await note(`${name} 1`, app)
+            await app.expect("first Escape", { menus: 0, dialogs: inLayer ? 1 : 0, focus: kind })
+            await app.layerUsable("first Escape")
+            if (!inLayer) return
+            await app.press("Escape")
+            await app.free("second Escape")
+          }, { nonModal })
+        }
+        await each("submenu", async (app, name) => {
+          await open(app)
+          await app.press("ArrowDown")
+          await app.press("ArrowDown")
+          await app.press("ArrowRight")
+          await app.expect("ArrowRight", { menus: 2, focus: "Deep" })
+          await app.press("ArrowLeft")
+          await app.expect("ArrowLeft", { menus: 1, focus: "More", dialogs: inLayer ? 1 : 0 })
+          await app.press("ArrowRight")
+          await app.press("Escape")
+          await note(`${name} Escape`, app)
+          await app.expect("Escape in the submenu", { dialogs: inLayer ? 1 : 0 })
+          // As outside a layer, however many menus one Escape closes there.
+          for (let presses = 0; presses < 2 && (await app.state()).menus; presses++) await app.press("Escape")
+          await app.layerUsable("menus closed")
+          if (!inLayer) return
+          await app.press("Escape")
+          await app.free("last Escape")
+        })
+        for (const nonModal of [false, true]) {
+          await each("press outside", async (app, name) => {
+            await open(app)
+            const target = inLayer ? app.page.getByRole("heading", { name: "First", includeHidden: true }) : app.page.locator("output")
+            await app.clickAt(target)
+            await note(`${name} on the ${inLayer ? "title" : "page"}`, app)
+            if (inLayer) {
+              await open({ ...app, openLayer: async () => {}, openMenu: app.openMenu.bind(app) }).catch(() => {})
+              await app.page.mouse.click(5, 790)
+              await app.page.waitForTimeout(450)
+              await note(`${name} on the scrim`, app)
+              for (let presses = 0; presses < 3 && (await app.state()).dialogs + (await app.state()).menus; presses++) await app.press("Escape")
+            }
+            await app.free("after")
+          }, { nonModal })
+        }
+        await each("an item", async app => {
+          await open(app)
+          await app.item("One").click()
+          await app.page.waitForTimeout(450)
+          await app.layerUsable("item")
+          if (!inLayer) return
+          await app.press("Escape")
+          await app.free("Escape")
+        })
+        await each("an item opens a Dialog", async (app, name) => {
+          await open(app)
+          await app.item("Open second").click()
+          await app.page.waitForTimeout(450)
+          await note(name, app)
+          await app.expect("item", { menus: 0, dialogs: inLayer ? 2 : 1 })
+          await app.press("Escape")
+          if (inLayer) {
+            await app.layerUsable("first Escape")
+            await app.press("Escape")
+          }
+          await app.free("all closed")
+        })
+        if (!inLayer) {
+          await each("the app unmounts the menu", async app => {
+            await open(app)
+            await app.call("unmount")
+            await app.free("unmount")
+          })
+          await each("the app opens a Dialog over the menu, then the route changes", async app => {
+            await open(app)
+            await app.call("second", true)
+            await app.call("unmount")
+            await app.free("closed")
+          })
+          for (const order of ["menu first", "Dialog first"]) {
+            await each(`the app opens a Dialog over the menu, the ${order.split(" ")[0]} goes first`, async (app, name) => {
+              await open(app)
+              await app.call("second", true)
+              await note(name, app)
+              if (order === "menu first") {
+                await app.call("menus", false)
+                await app.call("second", false)
+              } else {
+                await app.call("second", false)
+                for (let presses = 0; presses < 3 && (await app.state()).menus; presses++) await app.press("Escape")
+              }
+              await app.free("closed")
+            })
+          }
+          continue
+        }
+        await each("an item closes the layer", async app => {
+          await open(app)
+          await app.item("Close layer").click()
+          await app.page.waitForTimeout(450)
+          await app.free("item")
+        })
+        for (const nonModal of [false, true]) {
+          await each("the app closes the layer under the menu", async app => {
+            await open(app)
+            await app.call("open", false)
+            // A menu that stays without its layer still closes on Escape.
+            if ((await app.state()).menus) await app.press("Escape")
+            await app.free("closed")
+          }, { nonModal })
+        }
+        await each("the route changes under the menu", async app => {
+          await open(app)
+          await app.call("unmount")
+          await app.free("unmount")
+        })
+        for (const order of [["open", "second"], ["second", "open"]]) {
+          await each(`the app opens a Dialog over the menu, then closes ${order.join(" then ")}`, async (app, name) => {
+            await open(app)
+            await app.call("second", true)
+            await note(name, app)
+            for (const method of order) await app.call(method, false)
+            for (let presses = 0; presses < 3 && (await app.state()).menus; presses++) await app.press("Escape")
+            await app.free("closed")
+          })
+        }
+      }
+    }
+  }
+} finally {
+  await browser.stop()
+}
+console.log(failures.join("\n"))
+console.log(`${checks - failures.length} of ${checks} checks passed`)
+process.exit(failures.length ? 1 : 0)
