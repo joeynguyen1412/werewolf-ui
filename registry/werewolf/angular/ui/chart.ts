@@ -113,9 +113,9 @@ function legendGlyph(chart: ChartConfig, index: number, uid: string, item: { id:
         <div #figure class="flex min-w-0 flex-col gap-md">
           <div data-slot="chart-plot" [attr.data-pending]="pending() || null" [class]="plotClasses">
             @if (empty() && pending()) {
-              <div data-slot="chart-skeleton" aria-hidden="true" [class]="skeletonClasses" [style]="areaStyle()"></div>
+              <div data-slot="chart-skeleton" aria-hidden="true" [class]="skeletonClasses" [style]="areaStyle" [style.min-height.px]="plotHeight()"></div>
             } @else if (empty() || allHidden()) {
-              <div data-slot="chart-empty" [class]="emptyClasses" [style]="areaStyle()">
+              <div data-slot="chart-empty" [class]="emptyClasses" [style]="areaStyle" [style.min-height.px]="plotHeight()">
                 <p class="m-0 rounded-full bg-background-raised px-md py-xs">{{ allHidden() ? words().noSeries : words().empty }}</p>
                 <ng-container [ngTemplateOutlet]="emptyAction() ?? null" />
               </div>
@@ -345,12 +345,13 @@ export class Chart extends Part {
       .join(". ")}`
   })
 
+  protected readonly plotHeight = computed(() => chartHeight(this.chart()))
   protected readonly plot = computed(() => {
     const chart = this.chart()
     return ChartPlot({
       chart,
       width: this.width(),
-      height: chartHeight(chart),
+      height: this.plotHeight(),
       uid: this.uid,
       hidden: this.hidden(),
       active: this.inspects() ? this.active() : null,
@@ -385,7 +386,7 @@ export class Chart extends Part {
   protected readonly emptyClasses = cn(hatchedAreaClassName, "flex-col gap-md px-md py-lg text-text-secondary")
   protected readonly surfaceClasses = surfaceClassName
   protected readonly tooltipClasses = cn(tooltipClassName, "data-[state=closed]:animate-exit-fade")
-  protected readonly areaStyle = computed(() => `${hatchedAreaStyle};min-height:${chartHeight(this.chart())}px`)
+  protected readonly areaStyle = hatchedAreaStyle
   protected readonly colors = CHART_COLORS
 
   constructor() {

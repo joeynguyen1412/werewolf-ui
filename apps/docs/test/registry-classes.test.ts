@@ -386,7 +386,7 @@ export function angularCandidates(source: string): string[] {
     })
     // An input's attribute name, a data or ARIA attribute read or set by name, and an id are names, not classes.
     .replace(/\balias: "[^"]*"/g, "")
-    .replace(/"(?:data|aria)-[\w-]+"/g, "")
+    .replace(/"data-slot": "[^"]*"|"(?:data|aria)-[\w-]+"/g, "")
     .replace(/\b(?:use(?:Id|Slot)|slotText)\((?:"[^"]*"|`[^`]*`)\)/g, "")
     // The values of data-state and of an input, a part's data-slot read back, and a token given to an inline style.
     .replace(/"(?:(?:delayed|instant)-open|item-aligned|one-time-code|tel-national)"/g, "")
