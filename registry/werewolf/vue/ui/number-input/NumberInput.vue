@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, useAttrs, useId, watch } from "vue"
 import { IconChevronDown, IconChevronUp, IconRuler3 } from "@tabler/icons-vue"
 
+import { createStepButtons } from "@/registry/werewolf/lib/number-input-hold"
 import { cn } from "@/registry/werewolf/lib/utils"
 import { numberControl, useAgentControl } from "@/registry/werewolf/vue/lib/agent-control"
 import { Button } from "@/registry/werewolf/vue/ui/button"
@@ -78,9 +79,6 @@ const parseInvalid = ref(false)
 const rangeInvalid = ref(false)
 let wasCleared = false
 const input = ref<HTMLInputElement | null>(null)
-let repeatDelay: number | undefined
-let repeatInterval: number | undefined
-let didRepeat = false
 const scrubbing = ref(false)
 let suppressBlurCommit = false
 
@@ -164,29 +162,7 @@ function stepValue(direction: -1 | 1, amount = actualStep.value) {
   settle(next, typeof document !== "undefined" && document.activeElement === input.value)
 }
 
-function clearRepeat() {
-  if (repeatDelay !== undefined) window.clearTimeout(repeatDelay)
-  if (repeatInterval !== undefined) window.clearInterval(repeatInterval)
-  repeatDelay = undefined
-  repeatInterval = undefined
-}
-// Holding a step button repeats the step after a pause.
-function startRepeat(direction: -1 | 1) {
-  clearRepeat()
-  didRepeat = false
-  repeatDelay = window.setTimeout(() => {
-    didRepeat = true
-    stepValue(direction)
-    repeatInterval = window.setInterval(() => stepValue(direction), 100)
-  }, 450)
-}
-function onStepClick(direction: -1 | 1) {
-  if (didRepeat) {
-    didRepeat = false
-    return
-  }
-  stepValue(direction)
-}
+const stepButtons = createStepButtons(stepValue)
 
 function onKeydown(event: KeyboardEvent) {
   if (event.defaultPrevented || disabled || readOnly) return
@@ -282,7 +258,7 @@ function releaseScrub(revert: boolean) {
   wasCleared = bag.session.startValue == null
 }
 onBeforeUnmount(() => {
-  clearRepeat()
+  stepButtons.cancel()
   releaseScrub(false)
 })
 
@@ -372,6 +348,11 @@ function onScrubPointerdown(event: PointerEvent) {
 
 const showScrubber = computed(() => scrub && !readOnly)
 const showButtons = computed(() => showStepButtons && !readOnly)
+// Buttons that go away send no release or leave, so the hold ends here.
+watch([showButtons, () => disabled], ([shown, off]) => {
+  if (!shown) stepButtons.cancel()
+  else if (off) stepButtons.leave()
+})
 
 // The box is the visible field, so a press on its padding focuses the text; with scrub on, it starts a drag.
 function onPointerdownCapture(event: PointerEvent) {
@@ -485,11 +466,11 @@ useAgentControl(() =>
         tabindex="-1"
         type="button"
         variant="ghost"
-        @click="onStepClick(direction)"
-        @pointerdown="startRepeat(direction)"
-        @pointerup="clearRepeat"
-        @pointercancel="clearRepeat"
-        @pointerleave="clearRepeat"
+        @click="stepButtons.click(direction)"
+        @pointerdown="stepButtons.press(direction, $event.button)"
+        @pointerup="stepButtons.release(direction)"
+        @pointercancel="stepButtons.cancel"
+        @pointerleave="stepButtons.leave"
       >
         <!-- A 16px chevron would cross the half-height rule, so the arrows stay at 12px. -->
         <IconChevronDown v-if="direction < 0" :size="12" aria-hidden="true" class="size-icon-sm shrink-0" />

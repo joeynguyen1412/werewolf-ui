@@ -1,0 +1,79 @@
+# Shared interaction logic for Werewolf UI
+
+Proposed roadmap, based on `cc24ea6c` and revised with the results of the NumberInput pilot. Only [phase A](2026-12-25-number-input-machine.md) is commissioned, and it is ready for review. Every other row needs Joey's approval before it starts.
+
+## Goal
+
+Complex interactions should behave the same in React, Vue and Svelte, and the installed source should stay small and easy to edit. A state machine is one way to get there, not the goal.
+
+## What the pilot showed
+
+- Running shared scenarios on the old code found defects in all three frameworks that no existing test covered. That was worth more than the shared code itself.
+- The first version was a state machine. It added the same new defect to all three frameworks, because the behavior table missed a case. Shared logic shares its mistakes, so the scenarios have to come first.
+- A plain helper passed the same scenarios as the corrected state machine, with fewer lines and about half the added size.
+- One difference between frameworks sits outside the shared file, in how each adapter computes the next value.
+
+So the main deliverable of this roadmap is a set of scenarios that all three frameworks run. Shared code follows only where the scenarios show a need, and a state machine only where a plain helper falls short.
+
+## How each component is handled
+
+1. **Write scenarios.** List starting state, events, elapsed time, expected callbacks, visible value, focus and ARIA. Include interruptions: cancel, leave and return, unmount, and `disabled`, `readOnly` or `value` changing halfway. Cover an app that accepts, rejects and delays a change.
+2. **Run them on the current code** in all three frameworks, in the unit suites and in the browser playground. Record every result before editing.
+3. **List what they show:** defects, and differences between frameworks. Mark each as intended, a defect or a decision for Joey.
+4. **Choose the smallest fix.** In order of preference: fix the adapter in place, share a calculation, share a small helper, share a state machine. A state machine is justified only when several modes and their order matter and the simpler options fail a scenario or read worse.
+5. **Stop if there is nothing to fix.** The scenarios stay as regression tests. That is a complete result.
+
+## Work queue
+
+| ID | Requires | Deliverable | Days |
+| --- | --- | --- | ---: |
+| A | None | [NumberInput press and hold](2026-12-25-number-input-machine.md). Built. Stop for review. | 3–5 |
+| B3 | A accepted | Turn the pilot's scenario list and measurement script into a runner that any component can use, in all three frameworks. | 2–3 |
+| B1 | B3 | NumberInput editing and validation: localized drafts, clearing once, blur and Enter, invalid text, and an app that rejects or delays a change, including the [difference between frameworks](2026-12-25-number-input-machine.md#moved-to-b1) during a hold. | 2–4 |
+| B2 | B1 | NumberInput scrubbing: Escape restores the draft, pointer cancel keeps the new value, right to left, bounds, modifiers, and `readOnly` turning on mid-drag. | 3–5 |
+| C5 | B3 | SortableList reordering: pointer cancel, keyboard rollback, and items changing during a drag. | 2–3 |
+| C1 | B3 | Combobox query, highlighted option and committed selection: composition, filtering, Escape and controlled open. Focus and dismissal stay with the popup code that owns them. | 3–5 |
+
+Days are rough engineering estimates including QA, for one engineer working in order. They assume a fix is needed, so a row that stops at step 5 costs less. B and C together are 12 to 20 days if every row goes the whole way. Re-estimate after A and again after C5.
+
+IDs match the first version of this roadmap, so existing references still work.
+
+### Not scheduled
+
+| Components | Why they wait |
+| --- | --- |
+| Command, ResizablePanels, ColorPicker | Likely to have order-dependent rules. Pick the next one from what C1 and C5 show. |
+| OTPInput, Tokenizer | They look simple enough for tests alone. Write scenarios if a defect is reported. |
+| Sheet, Sidebar, DropdownMenu, Toast, Carousel, MessageList, FileUpload, Composer, Tree, DatePicker, TimePicker | No evidence of a shared problem yet. Audit one when a defect or a difference between frameworks is found. |
+| Everything else | Out of scope. Static components, simple toggles and CSS hover or focus do not need this. |
+
+Generated diagrams, behavior metadata in specs, new agent actions and shared rules for native code are also not scheduled, and have no estimate. Review them after C, with the evidence collected by then. Each needs its own proposal.
+
+## Rules for shared code
+
+- Put it in `registry/werewolf/lib/`, named after the component, and list it in that component's files in `registry.json`. Regenerate the Vue and Svelte registries. Add no runtime dependency, global instance or public event API.
+- Give every interaction one owner. Check the existing focus, selection, popup, presence and pointer helpers first, and leave alone what they already handle well.
+- The shared part decides what happens. The adapters keep framework state, callbacks, DOM focus, pointer capture, animation and ARIA.
+- Pointer, keyboard and agent actions go through the same checks.
+- Stop timers and listeners on unmount and when a prop makes the control unavailable. Read nothing from the browser at import time.
+- Keep props, events, slots, snippets, form behavior and DOM attributes as they are. Leave visual `states` and `tokens.states` in `components/spec.schema.json` unchanged.
+- Extract infrastructure common to several components only after two of them need the same thing.
+
+## Evidence and gates
+
+Each row records the base commit, tool versions, the scenario results before and after, and what was not tested. A change moves to review when:
+
+- All scenarios pass in all three frameworks, or a remaining difference is listed and accepted by Joey.
+- It fixes at least one recorded defect or removes at least one unintended difference, and adds none. Fewer lines alone is not enough.
+- Each framework grows by at most 300 gzip bytes over its own base. A larger increase needs a stated reason and Joey's approval.
+- The simpler options from step 4 were considered, and the record says why they were not enough.
+- A fresh app in each framework installs and builds the component, with no new dependency.
+- Existing tests are kept, `npm run check:comments` and `npm run verify` pass, and the matching routes in `.claude/skills/verify/SKILL.md` were run.
+
+For continuous gestures, also compare render counts and frame times under the same input. Never infer runtime speed from bundle size.
+
+Stop and report when a gate fails, two owners handle the same interaction, or an adapter becomes harder to read than before.
+
+## Working on a row
+
+Follow AGENTS.md for worktrees, approvals and merging. Keep one component per PR, link the row and the evidence, and check open PRs for overlap first. To roll back, revert the component together with its registry files, regenerate, and keep the scenarios. Approved decisions go in the private decision log.
