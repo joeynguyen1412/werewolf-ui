@@ -153,8 +153,6 @@ export function firstNavbarLink(node: ParentNode | null) {
   return null
 }
 
-const INDICATOR_ITEMS = '[data-slot="navbar-link"],[data-slot="navbar-submenu-trigger"],[data-slot="navbar-submenu"]'
-
 /** Where a copy of the links is drawn: in the row, or in the sheet that a narrow bar opens. */
 type Surface = {
   readonly sheet: boolean
@@ -218,7 +216,7 @@ export class NavbarActions extends StyledPart {
 })
 export class NavbarSheetList {
   // A submenu opens in place here, so the fill goes to the current link itself once it is shown.
-  protected readonly indicator = useIndicatorBox(inject<ElementRef<HTMLElement>>(ElementRef).nativeElement, { selected: '[data-slot="navbar-link"][data-current]', items: INDICATOR_ITEMS })
+  protected readonly indicator = useIndicatorBox(inject<ElementRef<HTMLElement>>(ElementRef).nativeElement, { selected: '[data-slot="navbar-link"][data-current]', items: '[data-slot="navbar-link"],[data-slot="navbar-submenu-trigger"],[data-slot="navbar-submenu"]' })
   protected readonly indicatorStyle = indicatorStyle
   protected readonly indicatorClasses = navbarIndicatorClassName
   protected readonly listClasses = navbarMenuListClassName
@@ -255,7 +253,7 @@ export class NavbarLinks extends Part {
   protected readonly open = signal(false)
   private readonly list = viewChild.required<ElementRef<HTMLElement>>("list")
   // A submenu opens in a Popover outside the row, so the row's fill marks the trigger whose page is current.
-  protected readonly indicator = useIndicatorBox(() => this.list().nativeElement, { selected: "[data-current]", items: INDICATOR_ITEMS })
+  protected readonly indicator = useIndicatorBox(() => this.list().nativeElement, { selected: "[data-current]", items: '[data-slot="navbar-link"],[data-slot="navbar-submenu-trigger"],[data-slot="navbar-submenu"]' })
   protected readonly indicatorStyle = indicatorStyle
   protected readonly indicatorClasses = navbarIndicatorClassName
   protected readonly listClasses = computed(() => cn(navbarListClassName, "@max-sm:hidden", this.class()))
