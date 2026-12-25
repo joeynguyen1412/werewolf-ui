@@ -189,8 +189,53 @@ Command, ResizablePanels, and Combobox and Tree in React and Vue did not change.
 
 ### Found, not changed
 
-In a React or Svelte Dialog, Escape on a keyboard pick up puts the row back and also closes the Dialog. In a Vue Dialog it stays open. The base does the same. `sortable-list-escape.mjs` prints it.
+In a React or Svelte Dialog, Escape on a keyboard pick up puts the row back and also closes the Dialog. In a Vue Dialog it stays open. The base does the same. `sortable-list-escape.mjs` prints it. Fixed since: see [Escape in a Dialog](#escape-in-a-dialog).
 
 ### Not tested
 
 Angular in a browser. Physical touch devices, screen readers, Firefox, Safari (where a press does not focus a button, which the check covers by removing focus), and performance on a slow device or a production build. A server-rendered Svelte page was rendered once on the server, not hydrated.
+
+## Escape in a Dialog
+
+Base `43dc59b`, Node 22.24.0, Vite 8.4.0, Chromium through Playwright. Approved by Joey on 2026-12-25.
+
+Escape on a row picked up by keyboard now only puts the row back. The next Escape closes the Dialog, Sheet or AlertDialog around the list. Angular had the defect too: no browser had run it.
+
+### Cause and fix
+
+Each adapter adds one capture listener on `window` for as long as a row is picked up, and only for Escape on that row's handle.
+
+| Framework | Cause | Fix | Who no longer hears that Escape |
+| --- | --- | --- | --- |
+| React | The Dialog listens on `document` in the capture phase, ahead of the handle | `preventDefault`, which the Dialog respects | Nobody. The Dialog's `onEscapeKeyDown` gets it with `defaultPrevented` set |
+| Svelte | The Dialog closes on a key already marked as handled | Takes the key and runs the cancel | The Dialog, `onkeydown` on the row or list, and `document` |
+| Angular | The same | The same. The listener is added and removed with the pick up, not in an effect | The same |
+| Vue | None: its Dialog listens on `window` after the handle and respects `preventDefault` | No change | Nobody |
+
+A first Angular version added the listener in an effect. A real app showed that Angular draws on a later frame, so a quick Escape after a drop was swallowed and one after moves could close the Dialog. The unit suite has a test with nothing drawn between the keys.
+
+### Results
+
+| Check | Base | Now |
+| --- | --- | --- |
+| `sortable-list-escape.mjs`, React and Svelte | 6 checks failed in each | All pass |
+| `sortable-list-escape.mjs`, Vue | All pass | All pass |
+| A new Angular 22 app, Dialog, Sheet and AlertDialog (18 checks, run by hand) | 6 failed, the pick ups | 18 pass, also on a prerendered and hydrated build |
+| The new unit test that keeps the Dialog open | Fails in React, Svelte and Angular, passes in Vue | Passes in all four |
+
+The 92 scenarios pass as before, and `sortable-list-scroll.mjs` passes. `sortable-list-escape.mjs` no longer prints the Dialog case, it checks it, with a row moved and not, in all three layers.
+
+### Size
+
+| Entry | Gzip before | Gzip after | Change |
+| --- | ---: | ---: | ---: |
+| SortableList, React | 5,990 | 6,042 | +52 |
+| SortableList, Vue | 6,029 | 6,029 | 0 |
+| SortableList, Svelte | 6,376 | 6,449 | +73 |
+| Angular app bundle with SortableList, Dialog, Sheet and AlertDialog | 119,938 | 120,028 | +90 |
+
+The script does not measure Angular, so that row is `gzip -9` of the app's production bundle.
+
+### Not tested
+
+Physical touch devices, screen readers, Firefox, Safari, and an input method.

@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest"
+import { describe, expect, test, vi } from "vitest"
 import { flushSync, tick } from "svelte"
 
 import { SortableList as RList, SortableListItem as RItem } from "@/registry/werewolf/ui/sortable-list"
@@ -12,6 +12,61 @@ function key(element: Element, value: string) {
 }
 
 describe("SortableList", () => {
+  const dialog = async () => {
+    const changed = vi.fn()
+    const view = await mountSvelte(
+      sv(
+        [imports, ui("dialog", "Dialog", "DialogContent", "DialogTitle")],
+        `<Dialog defaultOpen onOpenChange={p.changed}>
+          <DialogContent aria-describedby={undefined}>
+            <DialogTitle>Widgets</DialogTitle>
+            <SortableList label="Widgets" disabled={off}>
+              <SortableListItem value="a" label="Alpha" />
+              <SortableListItem value="b" label="Beta" />
+            </SortableList>
+            <SortableList label="Others"><SortableListItem value="x" label="Other" /></SortableList>
+          </DialogContent>
+        </Dialog>`,
+        "let p = $props()\nlet off = $state(false)\nexport const disable = () => (off = true)",
+      ),
+      { changed },
+    )
+    await tick()
+    const row = document.querySelector<HTMLButtonElement>('button[aria-label="Move Alpha"]')!
+    row.focus()
+    const press = async (...keys: string[]) => {
+      for (const name of keys) {
+        key(row, name)
+        await tick()
+      }
+    }
+    return { view, changed, row, press }
+  }
+
+  test("Escape on a picked up row keeps a Dialog open, and the next Escape closes it", async () => {
+    const { view, changed, row, press } = await dialog()
+    await press(" ", "ArrowDown", "Escape")
+    expect(changed).not.toHaveBeenCalled()
+    expect(document.querySelector('[role="status"]')!.textContent).toBe("Move canceled. Alpha is back at position 1 of 2.")
+    expect(document.activeElement).toBe(row)
+    await press("Escape")
+    expect(changed.mock.calls).toEqual([[false]])
+    view.destroy()
+  })
+
+  test.each(["a drop", "the list is disabled"])("Escape after %s reaches the Dialog", async (end) => {
+    const { view, changed, press } = await dialog()
+    await press(" ")
+    if (end === "a drop") await press(" ")
+    else {
+      ;(view.instance as unknown as { disable: () => void }).disable()
+      await tick()
+    }
+    await press("Escape")
+    expect(changed.mock.calls).toEqual([[false]])
+    view.destroy()
+  })
+
   for (const size of ["sm", "md"] as const)
     test(`${size}, a saved order, a disabled item`, async () => {
       await expectParity(

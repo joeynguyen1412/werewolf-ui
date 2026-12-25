@@ -256,6 +256,17 @@ function SortableList({
     }
   }
 
+  // A dialog around the list hears Escape before the handle does. Marking the key as handled keeps it open, and the
+  // handle and the app still hear it.
+  React.useEffect(() => {
+    if (!grab) return
+    const keep = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && event.target === elements.current.get(grab.value)?.querySelector("button")) event.preventDefault()
+    }
+    window.addEventListener("keydown", keep, true)
+    return () => window.removeEventListener("keydown", keep, true)
+  }, [grab])
+
   // Focus leaving a picked-up handle drops it where it is.
   const onHandleBlur = (itemValue: string, itemLabel: string) => {
     if (grab?.value !== itemValue) return

@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, test, vi } from "vitest"
 
+import { Dialog, DialogContent, DialogTitle, Portal } from "@/registry/werewolf/angular/ui/dialog"
 import { SortableList, SortableListItem } from "@/registry/werewolf/angular/ui/sortable-list"
 import { escapeTaken, press } from "../../../apps/docs/test/helpers/sortable-app"
 import { $, change, key, show, wait } from "./helpers/act"
@@ -42,6 +43,58 @@ describe("SortableList", () => {
     press($(host, '[aria-label="Move a"]'), "pointerdown")
     destroy()
     expect(escapeTaken()).toBe(false)
+  })
+
+  const dialog = () => {
+    const view = show(
+      [Dialog, DialogContent, DialogTitle, Portal, ...LIST],
+      `<div wwDialog [(open)]="open">
+        <ww-dialog-content *wwPortal>
+          <h2 wwDialogTitle>Widgets</h2>
+          <ww-sortable-list label="Widgets" [disabled]="off"><ww-sortable-list-item value="a" label="Alpha" /><ww-sortable-list-item value="b" label="Beta" /></ww-sortable-list>
+          <ww-sortable-list label="Others"><ww-sortable-list-item value="x" label="Other" /></ww-sortable-list>
+        </ww-dialog-content>
+      </div>`,
+      { open: true, off: false },
+    )
+    view.draw()
+    const row = $(document.body, '[aria-label="Move Alpha"]')
+    row.focus()
+    const press = (...keys: string[]) => {
+      for (const name of keys) key(row, name), view.draw()
+    }
+    return { ...view, row, press }
+  }
+
+  test("Escape on a picked up row keeps a Dialog open, and the next Escape closes it", () => {
+    const { state, row, press, destroy } = dialog()
+    press(" ", "ArrowDown", "Escape")
+    expect(state.open).toBe(true)
+    expect($(document.body, '[role="status"]').textContent).toBe("Move canceled. Alpha is back at position 1 of 2.")
+    expect(document.activeElement).toBe(row)
+    press("Escape")
+    expect(state.open).toBe(false)
+    destroy()
+  })
+
+  test.each(["a drop", "the list is disabled"])("Escape after %s reaches the Dialog", (end) => {
+    const { state, fixture, press, destroy } = dialog()
+    press(" ")
+    if (end === "a drop") press(" ")
+    else change(fixture, { off: true })
+    press("Escape")
+    expect(state.open).toBe(false)
+    destroy()
+  })
+
+  // Angular redraws on a later frame, and a key can come first. Nothing is drawn between these presses.
+  test("Escape right after a pick up, a move or a drop finds the pick up as it is", () => {
+    const { state, row, destroy } = dialog()
+    for (const name of [" ", "ArrowDown", "Escape"]) key(row, name)
+    expect(state.open).toBe(true)
+    for (const name of [" ", " ", "Escape"]) key(row, name)
+    expect(state.open).toBe(false)
+    destroy()
   })
 
   test("a keyboard move scrolls its row into view, and an order the app sets does not", () => {
