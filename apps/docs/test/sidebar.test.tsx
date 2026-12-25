@@ -140,7 +140,9 @@ describe("/components/[name]", () => {
       for (const lang of ["en", "vi"]) {
         const markup = renderToStaticMarkup(await ComponentPage(params(name, lang)))
         const text = visibleText(markup)
-        expect(markup).toContain(`>${component.title}</h1>`)
+        // A long name may break before a capital, and only there.
+        const heading = component.title.split(/(?<=[a-z])(?=[A-Z])/).join("<wbr/>")
+        expect(markup).toContain(`>${heading}</h1>`)
         expect(text).toContain("npx werewolf-ui init")
         expect(markup).toContain(`href="${lang === "vi" ? "/vi" : ""}/docs/installation"`)
         // A component newer than the published CLI shows its registry command instead of `add <name>`.
@@ -192,7 +194,7 @@ describe("Installation", () => {
 
   test("the display title is centered and the outline sits to the right of the column", () => {
     const markup = page("en")
-    expect(markup).toMatch(/<h1 class="font-display text-display-1">/)
+    expect(markup).toMatch(/<h1 class="font-display text-display-1 text-balance">/)
     expect(markup).not.toContain("text-center")
     const main = markup.indexOf("<main")
     const outline = markup.indexOf('aria-label="On this page"')

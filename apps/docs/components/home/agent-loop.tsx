@@ -308,7 +308,7 @@ export function AgentLoop({
       <div className="mx-auto grid w-full max-w-6xl items-start gap-2xl px-md py-4xl md:px-xl lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-3xl">
         <div className="flex min-w-0 flex-col gap-xl">
           <div className="flex flex-col gap-md">
-            <h2 id="loop" className="font-display text-display-2 text-pretty">
+            <h2 id="loop" className="font-display text-display-2 text-balance lg:-me-xl">
               {copy.title}
             </h2>
             <p className="max-w-xl text-md text-text-secondary">{copy.text}</p>

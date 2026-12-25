@@ -55,7 +55,7 @@ const TO_COMPONENTS = 'a[href^="/components"]'
 
 test.each([
   ["hero", () => <Hero lang="en" copy={homeCopy("en")} />, 1],
-  ["component wall", () => <ComponentWall lang="en" copy={homeCopy("en").wall} count={85} browse="Browse components" command="npx werewolf-ui add button" />, 1],
+  ["component wall", () => <ComponentWall lang="en" copy={homeCopy("en").wall} count={85} nativeCount={69} browse="Browse components" />, 1],
   ["header", () => <SiteHeader lang="en" searchGroups={[]} />, 90],
   ["footer", () => <SiteFooter lang="en" />, 1],
 ] as const)("the %s does not load the component pages until a reader reaches for the link", (_, render, least) => {
