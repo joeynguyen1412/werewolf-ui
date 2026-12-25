@@ -1,8 +1,9 @@
 import { NgTemplateOutlet } from "@angular/common"
-import { ChangeDetectionStrategy, Component, Directive, ElementRef, Renderer2, afterRenderEffect, booleanAttribute, computed, effect, inject, input, signal, untracked, viewChild, type Signal } from "@angular/core"
+import { ChangeDetectionStrategy, Component, Directive, ElementRef, Renderer2, TemplateRef, afterRenderEffect, booleanAttribute, computed, effect, inject, input, signal, untracked, viewChild, type AfterContentChecked, type Signal } from "@angular/core"
 import IconAlertCircle from "@tabler/icons-angular/icons/IconAlertCircle"
 import { cva } from "class-variance-authority"
 
+import { ContentWords } from "@/registry/werewolf/angular/lib/content"
 import { FIELD_CONTROL, type FieldControlState } from "@/registry/werewolf/angular/lib/form"
 import { Icon } from "@/registry/werewolf/angular/lib/icon"
 import { useId } from "@/registry/werewolf/angular/lib/id"
@@ -153,24 +154,16 @@ export class FieldControl implements FieldControlState {
   }
 }
 
-/** Whether a message has text, read from the element that holds it. True at first, so the server draws the message. */
+/** A message, drawn while it has text. */
 @Directive()
-abstract class FieldText extends Part {
+abstract class FieldText extends Part implements AfterContentChecked {
   protected readonly field = inject(Field)
-  protected readonly shown = signal(true)
-  private readonly holder = viewChild<ElementRef<HTMLElement>>("holder")
+  protected readonly content = viewChild.required<TemplateRef<unknown>>("content")
+  private readonly words = new ContentWords(this.content)
+  protected readonly shown = computed(() => this.words.text() !== "")
 
-  constructor() {
-    super()
-    afterRenderEffect((onCleanup) => {
-      const element = this.holder()?.nativeElement
-      if (!element) return
-      const update = () => this.shown.set((element.textContent ?? "").trim() !== "")
-      update()
-      const observer = new MutationObserver(update)
-      observer.observe(element, { characterData: true, childList: true, subtree: true })
-      onCleanup(() => observer.disconnect())
-    })
+  ngAfterContentChecked() {
+    this.words.read()
   }
 }
 
@@ -180,11 +173,7 @@ abstract class FieldText extends Part {
   imports: [NgTemplateOutlet, Rest],
   template: `
     <ng-template #content><ng-content /></ng-template>
-    @if (shown()) {
-      <p #holder data-slot="field-description" [id]="field.descriptionId" [class]="classes()" [wwRest]="rest"><ng-container [ngTemplateOutlet]="content" /></p>
-    } @else {
-      <span #holder hidden><ng-container [ngTemplateOutlet]="content" /></span>
-    }
+    @if (shown()) {<p data-slot="field-description" [id]="field.descriptionId" [class]="classes()" [wwRest]="rest"><ng-container [ngTemplateOutlet]="content" /></p>}
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -206,10 +195,9 @@ export class FieldDescription extends FieldText {
     <ww-reveal [open]="shown()" [arrives]="arrives" [class]="revealClasses">
       <p data-slot="field-error" [id]="field.errorId" [class]="classes()" [wwRest]="rest">
         <span data-slot="field-error-icon" aria-hidden="true" [class]="iconClasses"><svg [wwIcon]="IconAlertCircle" size="12"></svg></span>
-        @if (shown()) {<span #holder><ng-container [ngTemplateOutlet]="content" /></span>}
+        @if (shown()) {<span><ng-container [ngTemplateOutlet]="content" /></span>}
       </p>
     </ww-reveal>
-    @if (!shown()) {<span #holder hidden><ng-container [ngTemplateOutlet]="content" /></span>}
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

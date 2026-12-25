@@ -39,7 +39,8 @@ function takeAttributes(host: HTMLElement, type: Function): Record<string, strin
   const inputs = new Set(reflectComponentType(type as never)?.inputs.map((entry) => entry.templateName.toLowerCase()))
   const rest: Record<string, string> = {}
   for (const { name, value } of Array.from(host.attributes)) {
-    if (/^_?ng/.test(name)) continue
+    // Angular's own, and the names of the directives beside the component.
+    if (/^(?:_?ng|ww[a-z]|formcontrol|formfield)/.test(name)) continue
     if (name === "style") {
       const style = value.replace(/^display:\s*contents;?\s*/, "")
       if (style) rest["style"] = style

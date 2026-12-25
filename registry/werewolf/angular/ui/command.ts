@@ -200,7 +200,7 @@ export class CommandItem extends CommandEntry implements AfterContentChecked {
   readonly leadingIcon = contentChild("leadingIcon", { read: TemplateRef, descendants: false })
   /** The keyboard shortcut at the end: "⌘K", or your own content. */
   readonly shortcutTemplate = contentChild("shortcut", { read: TemplateRef, descendants: false })
-  private readonly words = new ContentWords()
+  private readonly words = new ContentWords(this.label)
 
   readonly option = computed(
     (): Option => ({ value: this.value(), text: this.textValue() ?? this.words.text(), keywords: this.keywords(), disabled: this.disabled(), item: this }),
@@ -216,7 +216,7 @@ export class CommandItem extends CommandEntry implements AfterContentChecked {
   }
 
   ngAfterContentChecked() {
-    if (this.textValue() === undefined) this.words.read(this.label())
+    if (this.textValue() === undefined) this.words.read()
   }
 }
 
