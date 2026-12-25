@@ -18,7 +18,7 @@ const en = {
     text: "Init checks all of these and lists every one your app misses.",
     items: [
       "React 19, declared in `package.json` and installed, in a Next.js, Vite or other React TypeScript app (not Next.js and Vite in one `package.json`). A Vue or Nuxt app needs Vue 3 instead, and a Svelte or SvelteKit app Svelte 5.",
-      "Tailwind CSS v4, declared and installed, and one app CSS file with a single `@import \"tailwindcss\";` (`app/globals.css` or `src/app/globals.css` in Next.js, `src/index.css` in Vite, `src/style.css` or `src/assets/main.css` in Vue, `app/assets/css/main.css` or `assets/css/main.css` in Nuxt, `src/app.css` in Svelte and SvelteKit), or pass `--css <file>`.",
+      "Tailwind CSS v4, declared and installed, and one app CSS file with a single `@import \"tailwindcss\";` (`app/globals.css` or `src/app/globals.css` in Next.js, `src/index.css` in Vite, `src/style.css` or `src/assets/main.css` in Vue, `app/assets/css/main.css` or `assets/css/main.css` in Nuxt, `src/app.css` in Svelte and SvelteKit, or `src/routes/layout.css` in SvelteKit), or pass `--css <file>`.",
       "TypeScript with an import alias for your components, for example `\"@/*\": [\"./src/*\"]` in `tsconfig.json`.",
       "Run the commands in the app root, not a workspace root, or select the app with `--cwd`.",
       "Node 20+, and one lockfile from npm, pnpm, yarn or bun, or pass `--package-manager`.",
@@ -34,7 +34,7 @@ const en = {
     title: "3. Add components",
     text: "After init, add one or more components by name. Add installs their component and package dependencies, maps imports to your app's compiler aliases (by default `@/components/ui/<name>`) and preserves your seed and generated theme. Identical files are skipped.",
     vue: "In a Vue or Nuxt app, `add` installs the Vue version of each component: a folder with one `.vue` file per part and an `index.ts` (`@/components/ui/button`), with the same names and props as React, and slots where React takes an element. {n} components have a Vue version, and their pages show it in the Code tab. A component without one returns `WW_COMPONENT`.",
-    svelte: "In a Svelte or SvelteKit app, `add` installs the Svelte version of each component: a folder with one `.svelte` file per part and an `index.ts` (`$lib/components/ui/button` in SvelteKit), with the same names and props as React, and snippets where React takes an element. {n} components have a Svelte version, and their pages show it in the Code tab.",
+    svelte: "In a Svelte or SvelteKit app, `add` installs the Svelte version of each component: a folder with one `.svelte` file per part and an `index.ts` (`$lib/components/ui/button` in SvelteKit), with the same names and props as React, and snippets where React takes an element. SvelteKit 3 uses `#lib` instead of `$lib` and needs the file name, as in `#lib/components/ui/button/index.js`. {n} components have a Svelte version, and their pages show it in the Code tab.",
     newer: "The CLI carries its own copy of the catalog. A component that is newer than your CLI version returns `WW_COMPONENT`; install it from the registry instead, as shown in [Troubleshooting](/docs/troubleshooting).",
   },
   native: {
@@ -89,7 +89,7 @@ const vi: typeof en = {
     text: "Init kiểm tra tất cả các mục này và liệt kê mọi mục app còn thiếu.",
     items: [
       "React 19, khai báo trong `package.json` và đã cài, trong app Next.js, Vite hoặc React TypeScript khác (không có cả Next.js và Vite trong một `package.json`). App Vue hoặc Nuxt cần Vue 3 thay cho React, app Svelte hoặc SvelteKit cần Svelte 5.",
-      "Tailwind CSS v4, đã khai báo và đã cài, cùng một file CSS của app có đúng một `@import \"tailwindcss\";` (`app/globals.css` hoặc `src/app/globals.css` với Next.js, `src/index.css` với Vite, `src/style.css` hoặc `src/assets/main.css` với Vue, `app/assets/css/main.css` hoặc `assets/css/main.css` với Nuxt, `src/app.css` với Svelte và SvelteKit), hoặc truyền `--css <file>`.",
+      "Tailwind CSS v4, đã khai báo và đã cài, cùng một file CSS của app có đúng một `@import \"tailwindcss\";` (`app/globals.css` hoặc `src/app/globals.css` với Next.js, `src/index.css` với Vite, `src/style.css` hoặc `src/assets/main.css` với Vue, `app/assets/css/main.css` hoặc `assets/css/main.css` với Nuxt, `src/app.css` với Svelte và SvelteKit, hoặc `src/routes/layout.css` với SvelteKit), hoặc truyền `--css <file>`.",
       "TypeScript với import alias cho component, ví dụ `\"@/*\": [\"./src/*\"]` trong `tsconfig.json`.",
       "Chạy lệnh ở thư mục gốc của app, không phải workspace root, hoặc chọn app bằng `--cwd`.",
       "Node 20+, và một lockfile của npm, pnpm, yarn hoặc bun, hoặc truyền `--package-manager`.",
@@ -105,7 +105,7 @@ const vi: typeof en = {
     title: "3. Thêm component",
     text: "Sau init, thêm một hoặc nhiều component theo tên. `add` cài component cùng các package nó cần, ánh xạ import theo compiler alias của app (mặc định `@/components/ui/<name>`) và giữ nguyên seed cùng theme đã tạo. File có nội dung giống nhau được bỏ qua.",
     vue: "Trong app Vue hoặc Nuxt, `add` cài bản Vue của từng component: một thư mục với mỗi phần là một file `.vue` và một `index.ts` (`@/components/ui/button`), cùng tên và prop như bản React, còn chỗ React nhận một element thì Vue dùng slot. {n} component đã có bản Vue, và trang của chúng hiện code Vue trong tab Code. Component chưa có bản Vue sẽ báo `WW_COMPONENT`.",
-    svelte: "Trong app Svelte hoặc SvelteKit, `add` cài bản Svelte của từng component: một thư mục với mỗi phần là một file `.svelte` và một `index.ts` (`$lib/components/ui/button` với SvelteKit), cùng tên và prop như bản React, còn chỗ React nhận một element thì Svelte dùng snippet. {n} component đã có bản Svelte, và trang của chúng hiện code Svelte trong tab Code.",
+    svelte: "Trong app Svelte hoặc SvelteKit, `add` cài bản Svelte của từng component: một thư mục với mỗi phần là một file `.svelte` và một `index.ts` (`$lib/components/ui/button` với SvelteKit), cùng tên và prop như bản React, còn chỗ React nhận một element thì Svelte dùng snippet. SvelteKit 3 dùng `#lib` thay cho `$lib` và cần cả tên file, ví dụ `#lib/components/ui/button/index.js`. {n} component đã có bản Svelte, và trang của chúng hiện code Svelte trong tab Code.",
     newer: "CLI mang theo bản catalog của riêng nó. Component mới hơn phiên bản CLI của bạn sẽ báo `WW_COMPONENT`; khi đó cài qua registry như hướng dẫn ở [Xử lý sự cố](/docs/troubleshooting).",
   },
   native: {

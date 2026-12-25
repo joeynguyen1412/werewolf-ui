@@ -46,6 +46,23 @@ function destination(file, config) {
   return validateRelativePath(path.posix.join(config.directories[kind].replaceAll('\\', '/'), validateRelativePath(file.path.slice(prefix.length))));
 }
 
+/**
+ * SvelteKit 3 maps #lib in package.json, where a specifier names its file: neither TypeScript nor SvelteKit adds an
+ * extension or index to it. A TypeScript file goes by its .js name, as SvelteKit writes it.
+ */
+function fileSpecifiers({ aliases, directories }, targets) {
+  const mapped = ['ui', 'lib', 'hooks'].filter(kind => aliases[kind]?.startsWith('#'))
+    .map(kind => [`${aliases[kind].replace(/\/$/, '')}/`, `${directories[kind].replaceAll('\\', '/')}/`])
+    .sort(([a], [b]) => b.length - a.length);
+  return specifier => {
+    const [alias, directory] = mapped.find(([prefix]) => specifier.startsWith(prefix)) ?? [];
+    if (!alias) return specifier;
+    const file = directory + specifier.slice(alias.length);
+    const suffix = [['', ''], ['.ts', '.js'], ['/index.ts', '/index.js']].find(([source]) => targets.has(file + source))?.[1];
+    return specifier + (suffix ?? '');
+  };
+}
+
 const SCRIPT = /\.[cm]?[jt]sx?$/;
 // A remote item may create source files and stylesheets, never tooling, dependency or hidden files.
 const PROTECTED = /(^|\/)(\.[^/]*|node_modules)(\/|$)|^(package\.json|package-lock\.json|npm-shrinkwrap\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb?|tsconfig\.json|jsconfig\.json|components\.json)$/;
@@ -95,12 +112,13 @@ export async function planAdd({ project, core, names }, io = {}) {
     ...items.filter(item => item.name !== 'tokens').flatMap(item => item.files).map(file => ({ file, target: destination(file, project.config), remote: false })),
     ...remote.items.flatMap(item => item.files.filter(file => !Object.values(NATIVE_FILE_TYPES).includes(file.type)).map(file => ({ file, target: remoteDestination(file, project.config.directories), remote: true, item }))),
   ];
+  const complete = project.config.framework === 'sveltekit' ? fileSpecifiers(project.config, new Set(sources.map(({ target }) => target))) : undefined;
   for (const { file, target, remote: fromRegistry, item } of sources) {
     if (reserved.includes(target)) throw new WerewolfError('WW_PROJECT_CONFIG', `Component target ${target} overlaps project configuration. Select separate install directories.`, { exitCode: 2 });
     if (fromRegistry && (PROTECTED.test(target) || !remoteWritable(target, project.config.directories))) throw new WerewolfError('WW_REGISTRY_RESPONSE', `${item.url ?? `${item.namespace}/${item.name}`} may not write ${target}.`);
     const content = target.endsWith('.vue') || target.endsWith('.svelte')
-      ? remapComponentImports({ source: file.content, aliases: project.config.aliases, fileName: fromRegistry ? target : file.path, remote: fromRegistry })
-      : !fromRegistry || SCRIPT.test(target) ? remapImports({ source: file.content, aliases: project.config.aliases, fileName: fromRegistry ? target : file.path, remote: fromRegistry }) : file.content;
+      ? remapComponentImports({ source: file.content, aliases: project.config.aliases, fileName: fromRegistry ? target : file.path, remote: fromRegistry, complete })
+      : !fromRegistry || SCRIPT.test(target) ? remapImports({ source: file.content, aliases: project.config.aliases, fileName: fromRegistry ? target : file.path, remote: fromRegistry, complete }) : file.content;
     const after = Buffer.from(content);
     if (files.has(target)) {
       if (!files.get(target).after.equals(after)) throw new WerewolfError('WW_CONFLICT', `Catalog sources disagree on ${target}.`);
