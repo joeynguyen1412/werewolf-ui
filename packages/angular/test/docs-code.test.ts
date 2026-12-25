@@ -40,7 +40,8 @@ const withAngular = Object.keys(SPECS).filter((name) => name in angularParts)
 // templates the printed code passes matter. data-ready comes two frames after Slider draws, so a slow run reads it on one
 // side only.
 const IGNORE = /^(?:tabindex|dir|style|data-active|data-orientation|aria-orientation|aria-controls|data-disabled|aria-disabled|data-aria-hidden|aria-hidden|data-dismissable-layer|data-side|data-align|data-state|data-initial|data-ready|aria-autocomplete|aria-haspopup|aria-labelledby|aria-describedby)$/
-const slotsOf = (html: string) => shape(html, { ignore: IGNORE })
+// The point React opens a ContextMenu from is an empty span on the page; Angular opens it from the point itself.
+const slotsOf = (html: string) => shape(html, { ignore: IGNORE }).filter((part) => part.slot !== "context-menu-anchor")
 
 describe("the Angular code on the docs pages", () => {
   test.each(withAngular)("%s: each cell's Angular code renders what its React code renders", async (name) => {

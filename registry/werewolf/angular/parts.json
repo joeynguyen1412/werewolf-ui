@@ -8,6 +8,18 @@
   "alert": {
     "Alert": "ww-alert"
   },
+  "alert-dialog": {
+    "AlertDialog": "[wwAlertDialog]",
+    "AlertDialogAction": "button[wwAlertDialogAction]",
+    "AlertDialogCancel": "button[wwAlertDialogCancel]",
+    "AlertDialogContent": "ww-alert-dialog-content",
+    "AlertDialogDescription": "p[wwAlertDialogDescription]",
+    "AlertDialogFooter": "[wwAlertDialogFooter]",
+    "AlertDialogHeader": "[wwAlertDialogHeader]",
+    "AlertDialogMedia": "[wwAlertDialogMedia]",
+    "AlertDialogTitle": "h2[wwAlertDialogTitle]",
+    "AlertDialogTrigger": "[wwAlertDialogTrigger]"
+  },
   "avatar": {
     "Avatar": "ww-avatar"
   },
@@ -46,10 +58,29 @@
   "checkbox": {
     "Checkbox": "ww-checkbox"
   },
+  "citation": {
+    "Citation": "ww-citation"
+  },
   "collapsible": {
     "Collapsible": "[wwCollapsible]",
     "CollapsibleContent": "ww-collapsible-content",
     "CollapsibleTrigger": "button[wwCollapsibleTrigger]"
+  },
+  "context-menu": {
+    "ContextMenu": "[wwContextMenu]",
+    "ContextMenuCheckboxItem": "[wwContextMenuCheckboxItem]",
+    "ContextMenuContent": "ww-context-menu-content",
+    "ContextMenuGroup": "[wwContextMenuGroup]",
+    "ContextMenuItem": "[wwContextMenuItem]",
+    "ContextMenuLabel": "[wwContextMenuLabel]",
+    "ContextMenuRadioGroup": "[wwContextMenuRadioGroup]",
+    "ContextMenuRadioItem": "[wwContextMenuRadioItem]",
+    "ContextMenuSeparator": "[wwContextMenuSeparator]",
+    "ContextMenuShortcut": "span[wwContextMenuShortcut]",
+    "ContextMenuSub": "[wwContextMenuSub]",
+    "ContextMenuSubContent": "ww-context-menu-sub-content",
+    "ContextMenuSubTrigger": "[wwContextMenuSubTrigger]",
+    "ContextMenuTrigger": "[wwContextMenuTrigger]"
   },
   "copy-button": {
     "CopyButton": "button[wwCopyButton]"
@@ -57,11 +88,43 @@
   "data-trend": {
     "DataTrend": "ww-data-trend"
   },
+  "dialog": {
+    "Dialog": "[wwDialog]",
+    "DialogBody": "[wwDialogBody]",
+    "DialogClose": "[wwDialogClose]",
+    "DialogContent": "ww-dialog-content",
+    "DialogDescription": "p[wwDialogDescription]",
+    "DialogFooter": "[wwDialogFooter]",
+    "DialogHeader": "[wwDialogHeader]",
+    "DialogTitle": "h2[wwDialogTitle]",
+    "DialogTrigger": "[wwDialogTrigger]"
+  },
+  "dropdown-menu": {
+    "DropdownMenu": "[wwDropdownMenu]",
+    "DropdownMenuCheckboxItem": "[wwDropdownMenuCheckboxItem]",
+    "DropdownMenuContent": "ww-dropdown-menu-content",
+    "DropdownMenuGroup": "[wwDropdownMenuGroup]",
+    "DropdownMenuItem": "[wwDropdownMenuItem]",
+    "DropdownMenuLabel": "[wwDropdownMenuLabel]",
+    "DropdownMenuRadioGroup": "[wwDropdownMenuRadioGroup]",
+    "DropdownMenuRadioItem": "[wwDropdownMenuRadioItem]",
+    "DropdownMenuSeparator": "[wwDropdownMenuSeparator]",
+    "DropdownMenuShortcut": "span[wwDropdownMenuShortcut]",
+    "DropdownMenuSub": "[wwDropdownMenuSub]",
+    "DropdownMenuSubContent": "ww-dropdown-menu-sub-content",
+    "DropdownMenuSubTrigger": "[wwDropdownMenuSubTrigger]",
+    "DropdownMenuTrigger": "[wwDropdownMenuTrigger]"
+  },
   "empty-state": {
     "EmptyState": "ww-empty-state"
   },
   "group-avatar": {
     "GroupAvatar": "ww-group-avatar"
+  },
+  "hover-card": {
+    "HoverCard": "[wwHoverCard]",
+    "HoverCardContent": "ww-hover-card-content",
+    "HoverCardTrigger": "[wwHoverCardTrigger]"
   },
   "image": {
     "Image": "ww-image"
@@ -104,6 +167,13 @@
     "PaginationNext": "a[wwPaginationNext], button[wwPaginationNext]",
     "PaginationPrevious": "a[wwPaginationPrevious], button[wwPaginationPrevious]"
   },
+  "popover": {
+    "Popover": "[wwPopover]",
+    "PopoverAnchor": "[wwPopoverAnchor]",
+    "PopoverClose": "[wwPopoverClose]",
+    "PopoverContent": "ww-popover-content",
+    "PopoverTrigger": "[wwPopoverTrigger]"
+  },
   "progress": {
     "Progress": "ww-progress"
   },
@@ -118,8 +188,28 @@
   "scroll-area": {
     "ScrollArea": "ww-scroll-area"
   },
+  "select": {
+    "Select": "ww-select",
+    "SelectContent": "ww-select-content",
+    "SelectGroup": "[wwSelectGroup]",
+    "SelectItem": "[wwSelectItem]",
+    "SelectLabel": "[wwSelectLabel]",
+    "SelectSeparator": "[wwSelectSeparator]",
+    "SelectTrigger": "button[wwSelectTrigger]",
+    "SelectValue": "span[wwSelectValue]"
+  },
   "separator": {
     "Separator": "ww-separator"
+  },
+  "sheet": {
+    "Sheet": "[wwSheet]",
+    "SheetClose": "[wwSheetClose]",
+    "SheetContent": "ww-sheet-content",
+    "SheetDescription": "p[wwSheetDescription]",
+    "SheetFooter": "[wwSheetFooter]",
+    "SheetHeader": "[wwSheetHeader]",
+    "SheetTitle": "h2[wwSheetTitle]",
+    "SheetTrigger": "[wwSheetTrigger]"
   },
   "skeleton": {
     "Skeleton": "ww-skeleton",

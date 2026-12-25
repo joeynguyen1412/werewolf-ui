@@ -46,6 +46,7 @@ const LIB_ITEMS = {
   presence: { title: 'Presence', description: 'useInitial and usePresence for Angular: tells what was already on at the first render, so its entrance does not play, and keeps a part mounted while its exit animation runs.' },
   reveal: { title: 'Reveal', description: 'ww-reveal for Angular: content that opens and closes by height, and stays on the page until it has closed.' },
   'roving-focus': { title: 'Roving focus', description: 'One Tab stop for a set of Angular options (tabs, radios, toggles), and arrow keys between them.' },
+  typeahead: { title: 'Typeahead', description: 'useTypeahead for Angular: finds an item of a menu or a list by the first letters of its words.' },
 };
 
 const read = (root, file) => fs.readFileSync(path.join(root, file), 'utf8');
@@ -170,10 +171,25 @@ export function buildAngularRegistry(root = ROOT) {
 /** The parts of each Angular component and the selector each is written with: { "card": { "CardTitle": "[wwCardTitle]" } }. */
 export function buildAngularParts(registry, root = ROOT) {
   const decorator = /@(?:Component|Directive)\(\{\s*selector:\s*"([^"]+)"[\s\S]*?\n(?:\}\)\n)?export class (\w+)/g;
+  const declared = (file) => [...read(root, file).matchAll(decorator)].map(([, selector, name]) => [name, selector]);
+  // ContextMenuItem is DropdownMenuItem under a name and a selector of its own.
+  const renamed = (file) =>
+    [...read(root, file).matchAll(/^export \{([^}]+)\} from "@\/registry\/werewolf\/angular\/ui\/([a-z0-9-]+)"/gm)].flatMap(([, names, from]) => {
+      const parts = new Map(declared(`${ANGULAR}/ui/${from}.ts`));
+      return [...names.matchAll(/(\w+) as (\w+)/g)].filter(([, part]) => parts.has(part)).map(([, part, name]) => [name, parts.get(part)]);
+    });
+  const kebab = (name) => name.replace(/([a-z])(?=[A-Z])/g, '$1-').toLowerCase();
+  const own = (name, selector) => {
+    const mine = selector.split(', ').filter((one) => one.includes(`[ww${name}]`) || one === `ww-${kebab(name)}`);
+    return mine.length ? mine.join(', ') : selector;
+  };
   return Object.fromEntries(
     registry.items
       .filter((item) => item.type === 'registry:ui')
-      .map((item) => [item.name, Object.fromEntries([...read(root, item.files[0].path).matchAll(decorator)].map(([, selector, name]) => [name, selector]).sort(([a], [b]) => a.localeCompare(b)))]),
+      .map(({ name, files: [{ path: file }] }) => [
+        name,
+        Object.fromEntries([...declared(file), ...renamed(file)].map(([part, selector]) => [part, own(part, selector)]).sort(([a], [b]) => a.localeCompare(b))),
+      ]),
   );
 }
 
