@@ -53,9 +53,8 @@ const slotsOf = (html: string) => shape(html, { ignore: IGNORE }).filter((part) 
 describe("the Angular code on the docs pages", () => {
   test.each(withAngular)("%s: each cell's Angular code renders what its React code renders", async (name) => {
     for (const { label, tree } of cells(name)) {
-      const code = angularCode(tree)
-      // A cell that shows a component with no Angular version yet keeps its React code.
-      if (!code) continue
+      const code = angularCode(tree)!
+      expect(code, `${label} has no Angular code`).toBeDefined()
       const react = await reactPage(tree)
       const angular = await pageOf(await componentOf(code, exampleHandlers))
       expect(slotsOf(angular), `${label}\n${code}\nAngular markup:\n${angular}\nReact markup:\n${react}`).toEqual(slotsOf(react))

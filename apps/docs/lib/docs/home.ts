@@ -521,7 +521,7 @@ const copy: Translated<HomeCopy> = {
     },
     platforms: {
       title: "One spec. Web, iOS and Android.",
-      text: "Every component starts as a machine-readable JSON spec. The same spec generates the React component. {vue} of the {n} components also come in Vue and {svelte} in Svelte with the same props, {native} also generate a SwiftUI view and a Compose function, and tokens export with the same role names.",
+      text: "Every component starts as a machine-readable JSON spec. The same spec generates the React component. {vue} of the {n} components also come in Vue, {svelte} in Svelte and {angular} in Angular with the same props, {native} also generate a SwiftUI view and a Compose function, and tokens export with the same role names.",
       source: "Source",
       specFile: "components/{name}.spec.json",
       sizes: { web: "md, 32px with a mouse", native: "md, 36px on touch" },
@@ -593,7 +593,7 @@ const copy: Translated<HomeCopy> = {
         { q: "Do I need to know design?", a: "No. The design decisions are already in the tokens and rules." },
         {
           q: "How do I start, and what stack does it need?",
-          a: "Easiest way: copy the prompt above into your AI tool and let it run `init`. Components need React 19 and Tailwind CSS v4 in a React TypeScript app, such as Next.js or Vite; the components that have a Vue or Svelte version also install in a Vue or Nuxt app or a Svelte or SvelteKit app. Tokens also export to CSS, JSON, SwiftUI and Compose, and components that have a native version generate as SwiftUI and Compose from the same specs.",
+          a: "Easiest way: copy the prompt above into your AI tool and let it run `init`. Components need React 19 and Tailwind CSS v4 in a React TypeScript app, such as Next.js or Vite; the components that have a Vue, Svelte or Angular version also install in a Vue, Nuxt, Svelte, SvelteKit or Angular app. Tokens also export to CSS, JSON, SwiftUI and Compose, and components that have a native version generate as SwiftUI and Compose from the same specs.",
         },
         {
           q: "What's free and what's Pro?",
@@ -883,7 +883,7 @@ const copy: Translated<HomeCopy> = {
     },
     platforms: {
       title: "Một spec. Web, iOS và Android.",
-      text: "Mỗi component bắt đầu từ một spec JSON máy đọc được. Cùng spec đó sinh ra component React. {vue} trong {n} component còn có bản Vue và {svelte} component có bản Svelte, cùng prop, {native} component còn sinh ra một view SwiftUI và một hàm Compose, còn token xuất ra với cùng tên theo vai trò.",
+      text: "Mỗi component bắt đầu từ một spec JSON máy đọc được. Cùng spec đó sinh ra component React. {vue} trong {n} component còn có bản Vue, {svelte} component có bản Svelte và {angular} component có bản Angular, cùng prop, {native} component còn sinh ra một view SwiftUI và một hàm Compose, còn token xuất ra với cùng tên theo vai trò.",
       source: "Nguồn",
       specFile: "components/{name}.spec.json",
       sizes: { web: "md, 32px khi dùng chuột", native: "md, 36px khi chạm" },
@@ -951,7 +951,7 @@ const copy: Translated<HomeCopy> = {
         { q: "Có cần biết design không?", a: "Không. Phần quyết định design đã nằm sẵn trong token và luật." },
         {
           q: "Bắt đầu thế nào, cần stack gì?",
-          a: "Cách dễ nhất: copy prompt ở trên dán vào AI tool, để nó tự chạy `init`. Component cần React 19 và Tailwind CSS v4 trong một app React TypeScript, ví dụ Next.js hoặc Vite; các component đã có bản Vue hoặc Svelte cũng cài được vào app Vue, Nuxt, Svelte hoặc SvelteKit. Token còn xuất được ra CSS, JSON, SwiftUI và Compose, và component có bản native thì được sinh ra SwiftUI và Compose từ cùng spec.",
+          a: "Cách dễ nhất: copy prompt ở trên dán vào AI tool, để nó tự chạy `init`. Component cần React 19 và Tailwind CSS v4 trong một app React TypeScript, ví dụ Next.js hoặc Vite; các component đã có bản Vue, Svelte hoặc Angular cũng cài được vào app Vue, Nuxt, Svelte, SvelteKit hoặc Angular. Token còn xuất được ra CSS, JSON, SwiftUI và Compose, và component có bản native thì được sinh ra SwiftUI và Compose từ cùng spec.",
         },
         {
           q: "Cái gì miễn phí, cái gì là Pro?",

@@ -143,6 +143,7 @@ type Rule = { re: RegExp; tone?: string }
 
 const KEYWORDS =
   /\b(?:import|from|export|default|const|let|var|function|return|if|else|for|while|new|type|interface|as|await|async|extends|typeof|true|false|null|undefined|void)\b/
+const QUOTED = /"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'/
 const STRING = /"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`/
 const COMMENT = /\/\/[^\n]*|\/\*[\s\S]*?\*\//
 
@@ -153,6 +154,17 @@ const GRAMMARS: Record<string, Rule[]> = {
     { re: /<\/?[A-Z][\w.]*|<\/?[a-z][\w-]*(?=[\s/>])/, tone: "text-text-blue" },
     { re: KEYWORDS, tone: "text-text-purple" },
     { re: /\b[a-zA-Z_]\w*(?==)/, tone: "text-text-yellow" },
+    { re: /\b\d[\d._]*\b/, tone: "text-text-orange" },
+    { re: /\b[a-zA-Z_]\w*(?=\()/, tone: "text-text-teal" },
+  ],
+  // An Angular component holds its markup in a template literal, which is read like the rest and not as one string.
+  angular: [
+    { re: COMMENT, tone: "italic text-text-tertiary" },
+    { re: QUOTED, tone: "text-text-green" },
+    { re: /<\/?[A-Z][\w.]*|<\/?[a-z][\w-]*(?=[\s/>])/, tone: "text-text-blue" },
+    { re: /@[A-Za-z]+|\bclass(?= [A-Z])|\breadonly(?= \w+ = )/, tone: "text-text-purple" },
+    { re: KEYWORDS, tone: "text-text-purple" },
+    { re: /[[(]+[\w.:-]+[\])]+(?==)|\b[a-zA-Z_][\w-]*(?==)/, tone: "text-text-yellow" },
     { re: /\b\d[\d._]*\b/, tone: "text-text-orange" },
     { re: /\b[a-zA-Z_]\w*(?=\()/, tone: "text-text-teal" },
   ],

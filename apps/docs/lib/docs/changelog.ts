@@ -13,7 +13,9 @@ const en = {
     title: `Since ${CLI_VERSION}`,
     text: "On the site and registry, not yet in the published CLI. Install updated components from the registry, as shown in [Troubleshooting](/docs/troubleshooting). CLI changes arrive with the next version.",
     none: "Nothing yet: every component on the site is in the published CLI.",
-    rows: [] as string[][],
+    rows: [
+      ["2026-12-25", "All 85 web components ship in Angular 21 and 22 (`registry/werewolf/angular/ui/`), with an Angular `AgentBridge` and agent registration for 30 Angular components. `init` and `add` detect Angular apps, and every component page prints Angular code in the Code tab. Logo adds the Angular mark."],
+    ] as string[][],
   },
   history: {
     title: "Site updates",
@@ -137,7 +139,9 @@ const vi: typeof en = {
     title: `Kể từ ${CLI_VERSION}`,
     text: "Đã có trên site và registry, chưa có trong bản CLI đã phát hành. Cài các component đã cập nhật qua registry như hướng dẫn ở [Xử lý sự cố](/docs/troubleshooting). Thay đổi của CLI có trong phiên bản tiếp theo.",
     none: "Chưa có gì: mọi component trên site đều đã có trong bản CLI đã phát hành.",
-    rows: [] as string[][],
+    rows: [
+      ["2026-12-25", "Toàn bộ 85 component web đã có bản Angular 21 và 22 (`registry/werewolf/angular/ui/`), kèm `AgentBridge` cho Angular và đăng ký agent cho 30 component Angular. `init` và `add` nhận diện app Angular, và mọi trang component in code Angular trong tab Code. Logo có thêm biểu tượng Angular."],
+    ] as string[][],
   },
   history: {
     title: "Cập nhật site",

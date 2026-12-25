@@ -9,6 +9,7 @@ import { resetFrameworkChoice } from "@/lib/frameworks"
 import { SPECS } from "@/lib/specs"
 import { hasNative } from "@/lib/native-page"
 import { hasVue } from "@/lib/framework-support"
+import { installCommand } from "@/lib/docs/release"
 import { getDictionary } from "@/lib/dictionaries"
 import { navFor } from "@/lib/nav"
 
@@ -28,7 +29,7 @@ function row(html: string, prop: string) {
 
 // Which components ship native code changes as native PRs land, so these tests read it from the specs.
 const nativeNames = Object.values(SPECS).filter(hasNative).map((spec) => spec.name).sort()
-// A web component with no native code. Every component has a Vue and a Svelte version, so its page offers all three.
+// A web component with no native code. Every component has a Vue, a Svelte and an Angular version, so its page offers all four.
 const plain = Object.values(SPECS).find((spec) => !hasNative(spec) && (spec.guidelines?.do?.length ?? 0) > 0)!.name
 
 describe("framework switch", () => {
@@ -102,7 +103,7 @@ describe("native code in the Code tab", () => {
     expect(section(host, "install").textContent).not.toContain("--platform")
     const preview = await code()
     const names = [...preview.querySelectorAll('[data-slot="framework-switch"] [role="tab"]')].map((n) => n.textContent)
-    expect(names).toEqual(["React", "Vue", "Svelte", "SwiftUI", "Compose"])
+    expect(names).toEqual(["React", "Vue", "Svelte", "Angular", "SwiftUI", "Compose"])
     expect(preview.querySelector('[data-slot="framework-switch"]')?.getAttribute("aria-label")).toBe("Framework")
     expect(preview.querySelector('[data-slot="framework-code"]')?.getAttribute("data-framework")).toBe("react")
   })
@@ -127,12 +128,22 @@ describe("native code in the Code tab", () => {
     expect(section(host, "install").textContent).toContain("npx werewolf-ui add button")
   })
 
-  test("a web component with no native code offers React, Vue and Svelte in its Code tab", async () => {
+  test("Angular shows the component as an Angular component, installed from its registry URL until the CLI ships it", async () => {
+    const { host, pick } = await open("button")
+    const preview = await pick("Angular")
+    expect(preview.querySelector('[data-slot="framework-code"]')?.getAttribute("data-framework")).toBe("angular")
+    expect(preview.textContent).toContain('import { Button } from "@/components/ui/button"')
+    expect(preview.textContent).toContain("<button wwButton")
+    expect(preview.querySelector('[data-slot="native-code-footer"]')).toBeNull()
+    expect(section(host, "install").textContent).toContain(installCommand("button", "angular"))
+  })
+
+  test("a web component with no native code offers every web framework in its Code tab", async () => {
     expect(hasVue(SPECS[plain])).toBe(true)
     const { code } = await open(plain)
     const preview = await code()
     const names = [...preview.querySelectorAll('[data-slot="framework-switch"] [role="tab"]')].map((n) => n.textContent)
-    expect(names).toEqual(["React", "Vue", "Svelte"])
+    expect(names).toEqual(["React", "Vue", "Svelte", "Angular"])
   })
 
   test("SwiftUI shows the Swift code, the size, the status and the coverage, while the Preview stays React", async () => {

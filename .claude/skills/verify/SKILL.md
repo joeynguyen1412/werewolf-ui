@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Use when a change to this repository has to be seen working in the real product, before a commit that touches components (React, Vue, Svelte), the docs site, the CLI, the MCP server, the registry, tokens or native code, when checking that a bug is fixed, or when asked to verify, try or drive a component, a page or a command.
+description: Use when a change to this repository has to be seen working in the real product, before a commit that touches components (React, Vue, Svelte, Angular), the docs site, the CLI, the MCP server, the registry, tokens or native code, when checking that a bug is fixed, or when asked to verify, try or drive a component, a page or a command.
 ---
 
 # Verify a change in the real product
@@ -20,7 +20,7 @@ List what changed with `git status --short` and `git diff --stat origin/main`, t
 | `components/*.spec.json`, `packages/core/src/native/`, `packages/cli/consumers/native/` | D. Native. B as well when the docs page shows the spec |
 | Only docs text, comments or tests | Nothing to drive. Say so and stop |
 
-`registry/werewolf/lib/` and the class lists are shared, and Vue and Svelte copy the React behavior. A bug in one framework is often in the other two: try all three.
+`registry/werewolf/lib/` and the class lists are shared, and Vue, Svelte and Angular copy the React behavior. A bug in one framework is often in the others: try all four.
 
 ## 2. Set up once per worktree
 
@@ -54,7 +54,7 @@ A check that has only ever passed proves nothing.
 
 ## A. Component in a browser
 
-The docs previews draw React only, so Vue and Svelte need the playground in `playground/`. It draws one scene file per framework against the source in `registry/`.
+The docs previews draw React only, so Vue and Svelte need the playground in `playground/`. It draws one scene file per framework against the source in `registry/`. Angular needs its own compiler, so the playground has no scene for it: install the components into a new Angular app, as below.
 
 ```bash
 node .claude/skills/verify/playground/examples/switch.mjs   # about 10s; prints ok per framework and each screenshot path
@@ -115,6 +115,8 @@ WW_CONSUMER_FRAMEWORKS=vite npm run test:consumers   # about 90s; leave the vari
 ```
 
 These apps are React. For a change to how Vue or Svelte files install, make a Vue or Svelte app by hand and run `add` in it.
+
+For Angular, make the app with `npx @angular/cli@22 new try --style=css --defaults --skip-git` outside the repository (add `--ssr` to see hydration, and use `@21` for the older version), run `npx ng add tailwindcss --skip-confirmation` in it and add `"paths": { "@/*": ["./src/*"] }` to `compilerOptions` in `tsconfig.json`. Then run `init` and `add` with the built CLI, paste the Angular code of a docs page into `src/app/app.ts`, and look at `npx ng build` as well as `npx ng serve`.
 
 ## D. Native (iOS and Android)
 

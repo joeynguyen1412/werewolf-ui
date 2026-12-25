@@ -18,6 +18,7 @@ import { usage } from "@/lib/usage"
 import { localizeCode, localizeData, localizeValues, sampleText } from "@/lib/dictionaries/samples"
 import { responsiveExamples } from "@/lib/responsive-examples"
 import { parseJsx, renderJsx, type JsxNode } from "@/lib/jsx-lite"
+import { angularCode } from "@/lib/angular-code"
 import { svelteCode } from "@/lib/svelte-code"
 import { vueCode } from "@/lib/vue-code"
 import { exampleHandlers, scopeComponents } from "@/lib/example-scope"
@@ -409,15 +410,17 @@ function nativeFooters(spec: ComponentSpec, code: FrameworkCode, options: { size
   )
 }
 
+const PRINTERS: Partial<Record<FrameworkId, (tree: JsxNode[], lang: Lang) => string | undefined>> = { vue: vueCode, svelte: svelteCode, angular: angularCode }
+
 /**
- * The code of one cell per framework: React, Vue and Svelte printed from the rendered tree, native from the spec when
- * it has some.
+ * The code of one cell per framework: each web framework printed from the rendered tree, native from the spec when it has
+ * some.
  */
 function cellCode(tree: JsxNode[], lang: Lang, native: (platform: NativePlatform) => string | undefined, available: FrameworkId[]): FrameworkCode {
   const code: FrameworkCode = { react: previewCode(tree, lang) }
   for (const id of available) {
     if (id === "react") continue
-    const value = id === "vue" ? vueCode(tree, lang) : id === "svelte" ? svelteCode(tree, lang) : native(frameworkById(id).platform as NativePlatform)
+    const value = PRINTERS[id] ? PRINTERS[id](tree, lang) : native(frameworkById(id).platform as NativePlatform)
     if (value) code[id] = value
   }
   return code
@@ -930,7 +933,7 @@ function InstallSection({ name }: { name: string }) {
   return (
     <Section id="install" className="gap-sm">
       {platform === "web" ? (
-        <CodeBlock code={installCommand(name, shown === "vue" || shown === "svelte" ? shown : "react")} />
+        <CodeBlock code={installCommand(name, shown === "swiftui" || shown === "compose" ? "react" : shown)} />
       ) : (
         <ol className="flex flex-col gap-md">
           {[
