@@ -1,9 +1,10 @@
 import { SortableList, SortableListItem } from "@/registry/werewolf/angular/ui/sortable-list"
+import { angularPlays } from "../../../apps/docs/test/helpers/angular-scenarios"
 import { scenarioTests, type ScenarioData } from "../../../apps/docs/test/helpers/scenarios"
 import { sortableStart } from "../../../apps/docs/test/helpers/sortable-app"
 import { stubSortableLayout } from "../../../apps/docs/test/helpers/sortable-layout"
 import data from "../../../apps/docs/test/sortable-list-scenarios.json"
-import { appRefuses, mountScenarios } from "./helpers/scenarios"
+import { mountScenarios } from "./helpers/scenarios"
 
 const LIST = [SortableList, SortableListItem]
 const heights = [48, 96, 144]
@@ -15,7 +16,7 @@ const list = `@if (held.mounted !== false) {<ww-sortable-list label="Widgets" [d
 const start = { ...sortableStart, disabled: false, mounted: true, uncontrolled: false, defaultValue: undefined }
 
 const scenarios = data as unknown as ScenarioData
-scenarioTests({ ...scenarios, scenarios: scenarios.scenarios.filter((scenario) => !appRefuses(scenario)) }, async ({ props }) => {
+scenarioTests({ ...scenarios, scenarios: scenarios.scenarios.filter(angularPlays) }, async ({ props }) => {
   const restore = stubSortableLayout()
   const field = mountScenarios(LIST, list, { ...start, ...props })
   return { ...field, destroy: () => { field.destroy(); restore() } }

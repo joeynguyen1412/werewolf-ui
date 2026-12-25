@@ -5,6 +5,7 @@ import { agentsDoc } from "./agents"
 import { changelogDoc } from "./changelog"
 import { cliDoc } from "./cli"
 import { iconographyDoc } from "./iconography"
+import { interactionTestingDoc } from "./interaction-testing"
 import { migrationDoc } from "./migration"
 import { motionDoc } from "./motion"
 import { referencesDoc } from "./references"
@@ -29,6 +30,7 @@ export const DOC_SLUGS = [
   "theming",
   "agents",
   "accessibility",
+  "interaction-testing",
   "typography",
   "iconography",
   "motion",
@@ -55,6 +57,8 @@ export function loadDoc(slug: DocSlug, lang: Lang): Doc {
       return agentsDoc(lang)
     case "accessibility":
       return accessibilityDoc(lang)
+    case "interaction-testing":
+      return interactionTestingDoc(lang)
     case "cli":
       return cliDoc(lang)
     case "troubleshooting":

@@ -15,6 +15,12 @@ const en = {
     none: "Nothing yet: every component on the site is in the published CLI.",
     rows: [
       ["2026-12-25", "All 85 web components ship in Angular 21 and 22 (`registry/werewolf/angular/ui/`), with an Angular `AgentBridge` and agent registration for 30 Angular components. `init` and `add` detect Angular apps, and every component page prints Angular code in the Code tab. Logo adds the Angular mark."],
+      ["2026-12-25", "NumberInput (React, Vue and Svelte): tabbing through the field no longer changes a value nobody typed, and holding a step button starts each step from the value your app holds. A right click holds nothing. Enter pressed while an input method is composing is left to it. A drag ends at once when the field turns read-only or disabled, and a click on the value keeps typed text."],
+      ["2026-12-25", "SortableList (React, Vue and Svelte): Escape during a drag puts the row back, and inside a Dialog, Sheet or AlertDialog the first Escape on a moving row no longer closes it. A drag ends cleanly when your app changes the rows or disables the list, disabled handles can't be dragged, and Svelte shows rows your app replaces."],
+      ["2026-12-25", "Combobox (React, Vue and Svelte): focusing the field selects its text, so typing replaces the picked option. Enter stays in the field while the list is open, search finds \"Đà Nẵng\" from \"da\", a disabled field submits nothing, and keys pressed while an input method is composing no longer pick or close. Svelte shows options your app replaces."],
+      ["2026-12-25", "DropdownMenu and ContextMenu in React: inside a Dialog, Sheet or AlertDialog, Escape closes only the menu, and the page stays clickable afterwards."],
+      ["2026-12-25", "Search in Command, PhoneInput and EmojiPicker ignores accents and reads \"đ\" as \"d\", so you can type without them."],
+      ["2026-12-25", "New [Interaction testing](/docs/interaction-testing) page: what is tested in NumberInput, SortableList and Combobox across frameworks, and what is not."],
     ] as string[][],
   },
   history: {
@@ -141,6 +147,12 @@ const vi: typeof en = {
     none: "Chưa có gì: mọi component trên site đều đã có trong bản CLI đã phát hành.",
     rows: [
       ["2026-12-25", "Toàn bộ 85 component web đã có bản Angular 21 và 22 (`registry/werewolf/angular/ui/`), kèm `AgentBridge` cho Angular và đăng ký agent cho 30 component Angular. `init` và `add` nhận diện app Angular, và mọi trang component in code Angular trong tab Code. Logo có thêm biểu tượng Angular."],
+      ["2026-12-25", "NumberInput (React, Vue và Svelte): Tab lướt qua ô không còn tự đổi giá trị mà bạn không gõ, và khi giữ nút tăng giảm, mỗi bước tính từ giá trị app đang giữ. Giữ chuột phải không còn làm gì. Phím Enter bấm lúc bộ gõ đang ghép chữ được để cho bộ gõ. Thao tác kéo dừng ngay khi ô chuyển sang chỉ đọc hoặc bị tắt, và click vào giá trị không làm mất chữ đang gõ."],
+      ["2026-12-25", "SortableList (React, Vue và Svelte): bấm Escape khi đang kéo thì dòng về chỗ cũ, và trong Dialog, Sheet hay AlertDialog, lần Escape đầu khi đang di chuyển một dòng không còn đóng luôn lớp đó. Thao tác kéo kết thúc gọn gàng khi app đổi các dòng hoặc tắt danh sách, tay nắm bị tắt không còn kéo được, và bản Svelte hiện đúng các dòng app thay mới."],
+      ["2026-12-25", "Combobox (React, Vue và Svelte): focus vào ô là chữ được bôi đen, gõ là thay lựa chọn cũ. Enter ở lại trong ô khi danh sách đang mở, gõ \"da\" tìm ra \"Đà Nẵng\", ô bị tắt không gửi giá trị, và phím bấm lúc bộ gõ đang ghép chữ không còn chọn hay đóng danh sách. Bản Svelte hiện đúng các tùy chọn app thay mới."],
+      ["2026-12-25", "DropdownMenu và ContextMenu trong React: nằm trong Dialog, Sheet hay AlertDialog thì Escape chỉ đóng menu, và sau đó trang vẫn click được."],
+      ["2026-12-25", "Tìm kiếm trong Command, PhoneInput và EmojiPicker bỏ qua dấu và coi \"đ\" như \"d\", nên gõ không dấu vẫn ra."],
+      ["2026-12-25", "Trang mới [Kiểm thử tương tác](/docs/interaction-testing): NumberInput, SortableList và Combobox được kiểm thử những gì trên các framework, và những gì chưa."],
     ] as string[][],
   },
   history: {
