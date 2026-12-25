@@ -1,40 +1,40 @@
 # NumberInput step button pilot
 
-Status: built on this branch at `c39ccb1b`, not ready to merge. Base revision `cc24ea6c`. Measurements are in the [evidence record](../evidence/number-input-machine.md). This is phase A of the [roadmap](2026-12-25-state-machines.md).
+Status: built on this branch, ready for review. Base revision `cc24ea6c`. Results and measurements are in the [evidence record](../evidence/number-input-machine.md). This is phase A of the [roadmap](2026-12-25-state-machines.md).
 
-The pilot answers one question: is one shared press-and-hold file better than three copies, and does it need to be a state machine? It covers both step buttons on the web. Parsing, scrubbing, keyboard editing, Agent Bridge, tokens and native code stay out of scope. The public API, styling, dependencies and registry item names do not change.
+The pilot asked one question: is one shared press-and-hold file better than three copies, and does it need to be a state machine? The answer is yes to sharing and no to the state machine. A plain helper passes the same scenarios and is smaller.
+
+It covers both step buttons on the web. Parsing, scrubbing, keyboard editing, Agent Bridge, tokens and native code stay out of scope. The public API, styling, dependencies and registry item names do not change.
 
 ## Behavior contract
 
-The first version of this table was titled "Behavior to preserve", but some rows were not what the code did, and two cases were missing. The table below separates what the base does from what the pilot must do. Results come from Chromium with a mouse and agree across React, Vue and Svelte. The cancel row is the exception: it comes from the evidence record, where the cancel event was dispatched by script.
+Each row is covered by at least one entry in `apps/docs/test/number-input-scenarios.json`, except unmounting, which has its own unit tests. The React, Vue and Svelte suites play that list, and the browser playground plays it again in Chromium with a real mouse and emulated touch. Results are from the browser and are the same in all three frameworks. `c39ccb1b` is the first version of the pilot, a state machine.
 
-| Starting point | Event | Required result | Base | `c39ccb1b` |
-| --- | --- | --- | --- | --- |
-| Idle | Primary press | Wait 450 ms | Pass | Pass |
-| Idle | Press with any other button | Ignore it | **Fail**, steps and repeats | **Fail** |
-| Idle | Click without a pointer press | Step once | Pass | Pass |
-| Waiting | Release, then click | Step once, on the click | Pass | Pass |
-| Waiting | Leave, return, release, then click | Step once, on the click | Pass | Pass |
-| Waiting | Delay expires | Step at once, then every 100 ms | Pass | Pass |
-| Repeating | Release, then click | Stop. The click adds no step | Pass | Pass |
-| Repeating | Leave, return, release, then click | Stop on leave. The click adds no step | Pass | **Fail**, adds a step |
-| Repeating | Leave, release outside, then a separate activation | Stop on leave. The activation steps once | **Fail**, activation lost | Pass |
-| Repeating | Cancel, then a separate activation | Stop. The activation steps once | **Fail**, activation lost | Pass |
-| Waiting or repeating | `readOnly` or `disabled` turns on | Stop. Turning it off again does not resume | **Fail** for `readOnly`, the value runs to `max` | **Fail** for `readOnly` |
-| Waiting or repeating | Unmount, also from inside a step | Leave no timer behind | Not measured | Pass, in unit tests |
+| Starting point | Event | Required result | Base | `c39ccb1b` | Now |
+| --- | --- | --- | --- | --- | --- |
+| Idle | Primary press | Wait 450 ms | Pass | Pass | Pass |
+| Idle | Press with any other button | Ignore it | **Fail** | **Fail** | Pass |
+| Idle | Click without a pointer press | Step once | Pass | Pass | Pass |
+| Waiting | Release, then click | Step once, on the click | Pass | Pass | Pass |
+| Waiting | Leave, return, release, then click | Step once, on the click | Pass | Pass | Pass |
+| Waiting | Delay expires | Step at once, then every 100 ms | Pass | Pass | Pass |
+| Repeating | Release, then click | Stop. The click adds no step | Pass | Pass | Pass |
+| Repeating | Leave, return, release, then click | Stop on leave. The click adds no step | Pass | **Fail** | Pass |
+| Repeating | Leave, release outside or over the other button, then a separate activation | Stop on leave. The activation steps once | **Fail** | Pass | Pass |
+| Repeating | Cancel, then a separate activation | Stop. The activation steps once | **Fail** | Pass | Pass |
+| Repeating | The value reaches `max`, then the app lowers it while the button is held | Stop. The release adds no step | Pass | **Fail** | Pass |
+| Waiting or repeating | `readOnly` turns on, or the step buttons are hidden | Stop. Turning it back does not resume | **Fail** | **Fail** | Pass |
+| Repeating | `disabled` turns on, then off | Stop. The release adds no step | **Fail** | **Fail** | Pass |
+| Waiting or repeating | Unmount, also from inside a step | Leave no timer behind | Not measured | Pass | Pass |
 
-Two rows need explaining:
+Buttons that are removed from the page send no release or leave event, so each adapter ends the hold itself when they go away.
 
-- **Leave, return, release.** The browser still sends a click, because the press and the release hit the same button. A field that reaches `max` while held shows the same fault: the button is disabled, which counts as a leave, and if the app then lowers the value, releasing adds a step.
-- **`readOnly`.** The buttons are removed from the page, so no release or leave event arrives. The adapter has to stop the timer itself.
+## What was done
 
-## Remaining work
-
-1. **Scenarios first.** Turn every row above into one shared list that the React, Vue and Svelte suites all run. The current Vue and Svelte suites only cover unmounting during a hold. Run the list against `cc24ea6c` and record the results before changing more code. Keep the browser probe as well, and add the leave, `readOnly` and non-primary rows to it: the unit test environment does not produce the click or leave events a browser does.
-2. **Fix the regression.** Leaving during a repeat needs its own state. From there, a release on the button swallows the click that follows, and a click with no release counts as a new activation. Correct the unit test that expects a repeat followed by a leave to be idle.
-3. **Fix the two base defects.** Ignore presses that are not from the primary button. Stop the timer when `readOnly` or `disabled` turns on.
-4. **Compare with a plain helper.** Write the same behavior as a shared function with ordinary flags and no transition table. Run the same scenarios and `node scripts/measure-number-input.mjs` on both. Keep the shorter one that passes every row.
-5. **Update the evidence.** Record the new results, sizes and line counts, the comparison from step 4 and the commit under review.
+1. **Scenarios first.** The shared list was run on the base and on `c39ccb1b` before any code changed.
+2. **Defects.** The regression from the first version and the defects in the base are fixed.
+3. **Comparison.** A corrected state machine and a plain helper were both run through every scenario. Both pass. The helper has fewer lines and adds less to each framework, so it is the version kept, in `registry/werewolf/lib/number-input-hold.ts`.
+4. **Installation.** A fresh Vite app in each framework installs the component, resolves the shared file and builds.
 
 ## Open decision for Joey
 
@@ -49,13 +49,13 @@ Proposed: leave it out of the pilot, list it as a known difference and settle it
 
 ## Decision
 
-The pilot is ready for review when all of these hold:
+| Gate | Result |
+| --- | --- |
+| Every row passes in all three frameworks, and the existing suites still pass | Met |
+| Fixes the base defects in the table and adds no new one | Met |
+| Fewer implementation lines than three copies | Met, 14 fewer |
+| At most 300 more gzip bytes per framework | Met, 86 to 134 |
+| Fresh installs build, with no new dependency | Met |
+| The simpler passing version is kept | Met, the plain helper |
 
-- Every row of the contract passes in all three frameworks, and the existing suites still pass.
-- It fixes the base defects in the table and adds no new one.
-- The repository has fewer implementation lines than with three copies.
-- Each framework grows by at most 300 gzip bytes over the base. At `c39ccb1b` the growth is 167 to 187 bytes.
-- A fresh app in each framework installs the component, resolves the shared file and builds. Dependency counts do not change.
-- The comparison in step 4 is recorded, and the simpler passing version is the one kept.
-
-If the plain helper wins, keep it: the shared file and the scenarios are the result, and the roadmap continues without state machines as its default. If neither version beats three copies, revert the implementation, keep the scenarios and fix the defects in place. Passing does not approve any other row of the roadmap.
+Accepting the pilot does not approve any other row of the roadmap.

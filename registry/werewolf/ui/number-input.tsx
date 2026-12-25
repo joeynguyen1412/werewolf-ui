@@ -6,7 +6,7 @@ import { IconChevronDown, IconChevronUp, IconRuler3 } from "@tabler/icons-react"
 
 import { Button } from "@/registry/werewolf/ui/button"
 import { inputTextDisabledClassName, inputTextVariants } from "@/registry/werewolf/ui/input"
-import { createStepButtons } from "@/registry/werewolf/lib/number-input-machine"
+import { createStepButtons } from "@/registry/werewolf/lib/number-input-hold"
 import { cn } from "@/registry/werewolf/lib/utils"
 import { useAgentNumber } from "@/registry/werewolf/lib/agent-control"
 import {
@@ -614,6 +614,11 @@ function NumberInput({
 
   const showScrubber = scrub && !readOnly
   const showButtons = showStepButtons && !readOnly
+  // Buttons that go away send no release or leave, so the hold ends here.
+  React.useEffect(() => {
+    if (!showButtons) stepButtons.cancel()
+    else if (disabled) stepButtons.leave()
+  }, [disabled, showButtons, stepButtons])
   const scrubIconSize = size === "xl" ? 20 : 16
 
   const renderStepButton = (direction: -1 | 1) => {
@@ -628,8 +633,8 @@ function NumberInput({
         disabled={buttonDisabled(direction)}
         iconOnly
         onClick={() => stepButtons.click(direction)}
-        onPointerDown={() => stepButtons.press(direction)}
-        onPointerUp={stepButtons.release}
+        onPointerDown={(event) => stepButtons.press(direction, event.button)}
+        onPointerUp={() => stepButtons.release(direction)}
         onPointerCancel={stepButtons.cancel}
         onPointerLeave={stepButtons.leave}
         size="sm"

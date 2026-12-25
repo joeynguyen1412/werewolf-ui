@@ -1,6 +1,6 @@
 # Shared interaction logic for Werewolf UI
 
-Proposed roadmap, based on `cc24ea6c` and revised after the review of the NumberInput pilot at `c39ccb1b`. Only [phase A](2026-12-25-number-input-machine.md) is commissioned. Every other row needs Joey's approval before it starts.
+Proposed roadmap, based on `cc24ea6c` and revised with the results of the NumberInput pilot. Only [phase A](2026-12-25-number-input-machine.md) is commissioned, and it is ready for review. Every other row needs Joey's approval before it starts.
 
 ## Goal
 
@@ -8,11 +8,12 @@ Complex interactions should behave the same in React, Vue and Svelte, and the in
 
 ## What the pilot showed
 
-- Sharing the hold logic removed 21 implementation lines and fixed a lost activation, for 167 to 187 more gzip bytes per framework.
-- It also added the same new defect to all three frameworks, because the behavior table missed a case. Shared logic shares its mistakes, so the scenarios have to come first.
-- The largest difference found between frameworks sits outside the shared file, in how each adapter computes the next value.
+- Running shared scenarios on the old code found defects in all three frameworks that no existing test covered. That was worth more than the shared code itself.
+- The first version was a state machine. It added the same new defect to all three frameworks, because the behavior table missed a case. Shared logic shares its mistakes, so the scenarios have to come first.
+- A plain helper passed the same scenarios as the corrected state machine, with fewer lines and about half the added size.
+- One difference between frameworks sits outside the shared file, in how each adapter computes the next value.
 
-So the main deliverable of this roadmap is a set of scenarios that all three frameworks run. Shared code follows only where the scenarios show a need.
+So the main deliverable of this roadmap is a set of scenarios that all three frameworks run. Shared code follows only where the scenarios show a need, and a state machine only where a plain helper falls short.
 
 ## How each component is handled
 
@@ -26,7 +27,7 @@ So the main deliverable of this roadmap is a set of scenarios that all three fra
 
 | ID | Requires | Deliverable | Days |
 | --- | --- | --- | ---: |
-| A | None | [NumberInput press and hold](2026-12-25-number-input-machine.md). Finish the contract, compare with a plain helper, then stop for review. | 3–5 |
+| A | None | [NumberInput press and hold](2026-12-25-number-input-machine.md). Built. Stop for review. | 3–5 |
 | B3 | A accepted | Turn the pilot's scenario list and measurement script into a runner that any component can use, in all three frameworks. | 2–3 |
 | B1 | B3 | NumberInput editing and validation: localized drafts, clearing once, blur and Enter, invalid text, and an app that rejects or delays a change. | 2–4 |
 | B2 | B1 | NumberInput scrubbing: Escape restores the draft, pointer cancel keeps the new value, right to left, bounds, modifiers, and `readOnly` turning on mid-drag. | 3–5 |

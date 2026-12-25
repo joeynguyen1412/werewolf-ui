@@ -2231,7 +2231,7 @@
           "target": "components/ui/number-input/index.ts"
         },
         {
-          "path": "registry/werewolf/lib/number-input-machine.ts",
+          "path": "registry/werewolf/lib/number-input-hold.ts",
           "type": "registry:lib"
         }
       ]

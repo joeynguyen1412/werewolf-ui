@@ -1,54 +1,72 @@
-# NumberInput step button experiment
+# NumberInput step button pilot: evidence
 
-[Roadmap A](../plans/2026-12-25-state-machines.md) · [Pilot scope](../plans/2026-12-25-number-input-machine.md) · base `cc24ea6c` · implementation `d4732313`
+[Pilot plan](../plans/2026-12-25-number-input-machine.md) · [Roadmap](../plans/2026-12-25-state-machines.md) · base `cc24ea6c` · first version `c39ccb1b`
 
-## Decision for review
+## Result
 
-Keep the shared press-and-hold logic for review. It removes two copies of the timing rules and fixes a reproducible lost activation after cancellation. It adds one local file to each install. The measured size increase stays under 1,024 gzip bytes for each framework. This evidence covers the step buttons only. Editing, validation and scrubbing remain in their existing adapters.
+One shared helper, `registry/werewolf/lib/number-input-hold.ts`, replaces three copies of the press-and-hold logic. It fixes the defects the scenarios found in the base. The first version of this pilot was a state machine that fixed one of them and added a new one. This record replaces its results.
+
+## Scenarios
+
+The list has 20 scenarios. Each count is the same for React, Vue and Svelte.
+
+| Revision | Unit suites | Chromium |
+| --- | ---: | ---: |
+| Base `cc24ea6c` | 11 of 20 | 10 of 20 |
+| First version `c39ccb1b` | 12 of 20 | 12 of 20 |
+| Now | 20 of 20 | 20 of 20 |
+
+The base differs by one because `disabled` turning on and off quickly sends no leave event in Chromium, and the unit suites send one. The scenario fails on the base only in the browser.
+
+What a person would see on the base:
+
+- Holding the right mouse button changes the value.
+- `readOnly` or hidden step buttons during a hold do not stop it. When the buttons come back, the value keeps running with nothing pressed.
+- After a hold that ends outside the button, or is cancelled, the next activation without a pointer press is lost. A screen reader can send such an activation.
+
+On the first version, leaving the button during a hold and returning to release added one step.
+
+## State machine or plain helper
+
+Both versions below pass all unit scenarios. The adapters and the measurement are the same, only the shared file differs. The corrected state machine was not committed.
+
+| | Plain helper, kept | Corrected state machine |
+| --- | ---: | ---: |
+| Lines in the shared file | 47 | 56 |
+| React gzip change | +86 | +206 |
+| Vue gzip change | +134 | +235 |
+| Svelte gzip change | +112 | +222 |
 
 ## Production JavaScript size in bytes
 
 | Entry | Minified before | Minified after | Gzip before | Gzip after | Gzip change |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| React | 26,991 | 27,308 | 8,735 | 8,902 | +167 (1.91%) |
-| Vue | 30,212 | 30,744 | 9,640 | 9,827 | +187 (1.94%) |
-| Svelte | 33,277 | 33,779 | 10,322 | 10,502 | +180 (1.74%) |
+| React | 26,991 | 27,032 | 8,735 | 8,821 | +86 (1.0%) |
+| Vue | 30,212 | 30,465 | 9,640 | 9,774 | +134 (1.4%) |
+| Svelte | 33,277 | 33,491 | 10,322 | 10,434 | +112 (1.1%) |
 
-Measured with Node 26.15.1 and Vite 8.4.0. Each entry bundles its local imports into ES2022 modules with minification. Package imports stay external. Gzip uses Node defaults. Compare each entry to its own baseline. Application size, render counts, CPU, memory and frame times were not measured.
+Measured with Node 22.24.0 and Vite 8.4.0. Each entry bundles its local imports into minified ES2022 modules. Package imports stay external.
 
-The three adapters together removed 100 lines and added 24. The shared file adds 55 lines, for 21 fewer implementation lines across the repository. This excludes registries, tests and tools. Total npm and registry dependency counts stayed at 4 and 4 for React, 4 and 5 for Vue, and 3 and 5 for Svelte. The component item itself grew from one file to two for React and two to three for Vue and Svelte.
+The adapters lost 100 lines and gained 39, and the shared file has 47, so the repository has 14 fewer implementation lines. This excludes registries, tests and tools. Each install gains one local file. Dependencies do not change.
 
-## Interaction evidence
+## Fresh installs
 
-| Check | Base | Pilot |
-| --- | --- | --- |
-| Existing component tests | 45 React, 9 Vue, 9 Svelte | All 63 retained and passing |
-| Additional tests | None | 6 core scenarios and 1 teardown test per framework |
-| Click up from zero, hold down for 449, 450 and 550 ms, then release and wait 300 ms | 1, 0, −1, −1 on all three | Same |
-| Hold down another 450 ms, cancel, leave, release, focus Increase and press Space | Stays at −2 on all three | Advances to −1 on all three |
-| Emulated touch tap then 450 ms hold on Increase | Not recorded on base | Ends at 2 on all three |
-| Fresh CLI installation | Not repeated on base | All three install, repeat with no writes and bundle the installed machine |
-
-Chromium desktop used dark mode and mobile emulation used light mode. The desktop cancellation event was dispatched synthetically. The browser clock controls timing. On touch, a leave event can follow release before the synthesized click. The first prototype lost the suppression flag there and reached 3. The final transition retains suppression across that leave. Cancellation while holding clears suppression. No physical device or screen reader was tested.
+In a new Vite app per framework, `init` and `add number-input` installed the component, a second `add` changed nothing, and the production build passed. The installed helper is identical to the source. In Chromium, each built app stepped once on a click, repeated on a hold, stopped on leave and added nothing on return and release.
 
 ## Reproduce
 
-Use separate worktrees and the same lockfile. In each run `npm ci` and `npm run build:tokens`. On the baseline copy only the measurement script and playground examples from the pilot. Keep the baseline implementation and existing unit tests unchanged.
+Run `npm ci` and `npm run build:tokens` first.
 
 ```sh
 node scripts/measure-number-input.mjs
 node .claude/skills/verify/playground/examples/number-input.mjs
-(cd apps/docs && ../../node_modules/.bin/vitest run test/number-input*.test.*)
-(cd packages/vue && ../../node_modules/.bin/vitest run test/number-input*.test.*)
-(cd packages/svelte && ../../node_modules/.bin/vitest run test/number-input*.test.*)
+(cd apps/docs && ../../node_modules/.bin/vitest run test/number-input)
+(cd packages/vue && ../../node_modules/.bin/vitest run test/number-input)
+(cd packages/svelte && ../../node_modules/.bin/vitest run test/number-input)
 ```
 
-The browser probe intentionally fails on the base at the Space assertion. Use the Chromium setup in the repository verification guide. For installation, build the CLI, then use the fresh-app route in that guide with each framework and add NumberInput twice. Confirm that the rewritten import resolves to the installed file and build each installed component entry with its framework plugin.
+To repeat this on an older revision, copy the measurement script, the four playground files, the scenario list and its runner, and the three `number-input-hold` tests onto it. The two tests at the end of the docs file import the helper, so leave them out there.
 
-The next review decision is whether to take B1 and B3. Revert the implementation commit to roll back all three adapters and registries together. Keep the cancellation scenario when preparing a separate fix.
+## Not tested
 
-## Verification record
-
-The combined verify command exited with one failure. The catalog determinism check read two different versions while the touch fix was being edited. The diff showed the new leave event between reads. With source held fixed, the full core workspace passed 2,465 of 2,465. Docs type checking passed separately. The combined results across workspaces, counting the successful core rerun once, are 13,988 passed and 85 skipped. This is an aggregate across runs. The comment check and whitespace check passed.
-
-The focused suites passed 52 tests in docs (including six machine cases), 10 in Vue and 10 in Svelte. The browser probe passed six scenes. Each fresh install produced a byte-identical machine file and a working production entry build with its framework prerequisites. The MCP component lookup succeeded in the React fixture.
+Physical touch devices, screen readers, Firefox and Safari. Cancel events were dispatched by script. Runtime performance was not measured. An app that rejects or caps a step still gets different requests from React than from Vue and Svelte, as the plan describes.

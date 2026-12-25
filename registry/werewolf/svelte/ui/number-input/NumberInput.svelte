@@ -4,7 +4,7 @@
   import IconChevronUp from "@tabler/icons-svelte-runes/icons/chevron-up"
   import IconRuler3 from "@tabler/icons-svelte-runes/icons/ruler-3"
 
-  import { createStepButtons } from "@/registry/werewolf/lib/number-input-machine"
+  import { createStepButtons } from "@/registry/werewolf/lib/number-input-hold"
   import { cn } from "@/registry/werewolf/lib/utils"
   import { numberControl, useAgentControl } from "@/registry/werewolf/svelte/lib/agent-control"
   import { Button } from "@/registry/werewolf/svelte/ui/button"
@@ -377,6 +377,11 @@
 
   const showScrubber = $derived(scrub && !readOnly)
   const showButtons = $derived(showStepButtons && !readOnly)
+  // Buttons that go away send no release or leave, so the hold ends here.
+  $effect(() => {
+    if (!showButtons) stepButtons.cancel()
+    else if (disabled) stepButtons.leave()
+  })
 
   // The box is the visible field, so a press on its padding focuses the text; with scrub on, it starts a drag.
   function onPointerdownCapture(event: PointerEvent) {
@@ -464,8 +469,8 @@
           type="button"
           variant="ghost"
           onclick={() => stepButtons.click(direction)}
-          onpointerdown={() => stepButtons.press(direction)}
-          onpointerup={stepButtons.release}
+          onpointerdown={(event) => stepButtons.press(direction, event.button)}
+          onpointerup={() => stepButtons.release(direction)}
           onpointercancel={stepButtons.cancel}
           onpointerleave={stepButtons.leave}
         >

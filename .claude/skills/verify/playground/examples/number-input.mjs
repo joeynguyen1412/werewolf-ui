@@ -1,75 +1,73 @@
+// Plays apps/docs/test/number-input-scenarios.json in Chromium with a real mouse and touch. About 30s.
 import assert from "node:assert/strict"
+import { readFile } from "node:fs/promises"
 import { start } from "../browser.mjs"
 
+const scenarios = JSON.parse(await readFile(new URL("../../../../../apps/docs/test/number-input-scenarios.json", import.meta.url), "utf8"))
 const { scene, stop } = await start()
-try {
-  for (const file of ["number-input.tsx", "number-input.vue", "number-input.svelte"]) {
-    try {
-      const { page, errors, shot } = await scene(file)
-      const up = page.getByRole("button", { name: "Increase" })
-      const down = page.getByRole("button", { name: "Decrease" })
-      const value = () => page.getByRole("spinbutton").getAttribute("aria-valuenow")
-      await up.click()
-      assert.equal(await value(), "1")
-      await down.hover()
-      const startTime = Date.now() + 60_000
-      await page.clock.install({ time: new Date(startTime) })
-      await page.clock.pauseAt(new Date(startTime + 10_000))
-      await page.mouse.down()
-      const trace = []
-      for (const delta of [449, 1, 100]) {
-        await page.clock.runFor(delta)
-        trace.push(await value())
-      }
-      await page.mouse.up()
-      await page.clock.runFor(300)
-      trace.push(await value())
-      console.log(file, trace)
-      assert.deepEqual(trace, ["1", "0", "-1", "-1"])
-      await page.mouse.down()
-      await page.clock.runFor(450)
-      await down.dispatchEvent("pointercancel")
-      await page.mouse.move(0, 0)
-      await page.mouse.up()
-      await page.clock.runFor(500)
-      assert.equal(await value(), "-2")
-      await up.focus()
-      await page.keyboard.press("Space")
-      console.log(file, "after cancellation and Space", await value())
-      assert.equal(await value(), "-1")
-      await up.dispatchEvent("pointerdown")
-      await page.clock.runFor(950)
-      assert.equal(await value(), "3")
-      await up.dispatchEvent("pointerup")
-      await page.clock.resume()
-      await shot(file)
-      assert.deepEqual(errors, [])
+const files = ["number-input.tsx", "number-input.vue", "number-input.svelte"]
 
-      const phone = await scene(file, { view: "phone", theme: "light" })
-      const increase = phone.page.getByRole("button", { name: "Increase" })
-      const input = phone.page.getByRole("spinbutton")
-      await increase.tap()
-      assert.equal(await input.getAttribute("aria-valuenow"), "1")
-      const box = await increase.boundingBox()
-      const session = await phone.page.context().newCDPSession(phone.page)
-      await phone.page.clock.install({ time: new Date(startTime) })
-      await phone.page.clock.pauseAt(new Date(startTime + 10_000))
-      await session.send("Input.dispatchTouchEvent", {
-        type: "touchStart",
-        touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }],
-      })
-      await phone.page.clock.runFor(450)
-      await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] })
-      await phone.page.clock.runFor(500)
-      assert.equal(await input.getAttribute("aria-valuenow"), "2")
-      await phone.page.clock.resume()
-      await phone.shot(file)
-      assert.deepEqual(phone.errors, [])
-    } catch (error) {
-      console.error(file, error)
-      process.exitCode = 1
-    }
+async function play(file, { name, button = "Increase", touch = false, props, steps }) {
+  const { page, errors, shot } = await scene(file, touch ? { view: "phone", theme: "light" } : {})
+  const target = page.getByRole("button", { name: button })
+  const center = async label => {
+    const box = await page.getByRole("button", { name: label }).boundingBox()
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
   }
+  // The page clock stands still, but the browser needs a moment to notice a button that moved, went or was disabled.
+  const settle = () => new Promise(resolve => setTimeout(resolve, 60))
+  try {
+    if (props) await page.evaluate(next => { window.set(next) }, props)
+    const at = await center(button)
+    const other = await center(button === "Increase" ? "Decrease" : "Increase")
+    const session = touch && (await page.context().newCDPSession(page))
+    const now = Date.now() + 60_000
+    await page.clock.install({ time: now })
+    await page.clock.pauseAt(now + 10_000)
+    if (!touch) await page.mouse.move(at.x, at.y)
+    let mouseButton
+    const actions = {
+      press: async (number = 0) => {
+        mouseButton = ["left", "middle", "right"][number]
+        if (touch) return session.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [at] })
+        await page.mouse.move(at.x, at.y)
+        await page.mouse.down({ button: mouseButton })
+      },
+      release: () => (touch ? session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }) : page.mouse.up({ button: mouseButton })),
+      wait: ms => page.clock.runFor(ms),
+      leave: () => page.mouse.move(at.x + 200, at.y + 200),
+      slide: () => page.mouse.move(other.x, other.y),
+      return: () => page.mouse.move(at.x, at.y),
+      cancel: () => target.dispatchEvent("pointercancel"),
+      set: next => page.evaluate(next => { window.set(next) }, next),
+      activate: () => target.evaluate(element => element.click()),
+      expect: async (...values) => assert.deepEqual(await page.evaluate(() => window.calls), values),
+    }
+    for (const [step, ...args] of steps) {
+      await actions[step](...args)
+      if (step !== "expect") await settle()
+    }
+    assert.deepEqual(errors, [])
+    return true
+  } catch (error) {
+    console.error(`${file}: ${name}: ${error.message}`)
+    await shot(file)
+    return false
+  } finally {
+    await page.context().close()
+  }
+}
+
+try {
+  // One at a time first: the server prepares each framework's packages on the first visit.
+  for (const file of files) await (await scene(file)).page.context().close()
+  const results = await Promise.all(files.map(async file => {
+    let passed = 0
+    for (const scenario of scenarios) if (await play(file, scenario)) passed++
+    console.log(`${file}: ${passed} of ${scenarios.length} passed`)
+    return passed
+  }))
+  process.exitCode = results.every(passed => passed === scenarios.length) ? 0 : 1
 } finally {
   await stop()
 }

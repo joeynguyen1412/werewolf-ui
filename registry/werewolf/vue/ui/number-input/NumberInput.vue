@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, useAttrs, useId, watch } from "vue"
 import { IconChevronDown, IconChevronUp, IconRuler3 } from "@tabler/icons-vue"
 
-import { createStepButtons } from "@/registry/werewolf/lib/number-input-machine"
+import { createStepButtons } from "@/registry/werewolf/lib/number-input-hold"
 import { cn } from "@/registry/werewolf/lib/utils"
 import { numberControl, useAgentControl } from "@/registry/werewolf/vue/lib/agent-control"
 import { Button } from "@/registry/werewolf/vue/ui/button"
@@ -348,6 +348,11 @@ function onScrubPointerdown(event: PointerEvent) {
 
 const showScrubber = computed(() => scrub && !readOnly)
 const showButtons = computed(() => showStepButtons && !readOnly)
+// Buttons that go away send no release or leave, so the hold ends here.
+watch([showButtons, () => disabled], ([shown, off]) => {
+  if (!shown) stepButtons.cancel()
+  else if (off) stepButtons.leave()
+})
 
 // The box is the visible field, so a press on its padding focuses the text; with scrub on, it starts a drag.
 function onPointerdownCapture(event: PointerEvent) {
@@ -462,8 +467,8 @@ useAgentControl(() =>
         type="button"
         variant="ghost"
         @click="stepButtons.click(direction)"
-        @pointerdown="stepButtons.press(direction)"
-        @pointerup="stepButtons.release"
+        @pointerdown="stepButtons.press(direction, $event.button)"
+        @pointerup="stepButtons.release(direction)"
         @pointercancel="stepButtons.cancel"
         @pointerleave="stepButtons.leave"
       >
