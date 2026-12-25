@@ -24,6 +24,8 @@ The runner gained one step, `tap`: a second finger on a touch screen. It has its
 
 jsdom does not scroll, so `sortable-list-scroll.mjs` checks the page in Chromium: after the app sets a new order with the list out of view, focus is kept and the page stays where it is, with focus on a handle and in an input inside a row. Review found that the first version of this change failed it in Vue and Svelte (8 of 18 cases at `901dbe2`): giving focus back scrolled to the list. The base passes no case either, because Vue and Svelte lost focus there. All 18 pass now. The Vue and Svelte suites also check that focus is given back without scrolling.
 
+A second review found that Svelte took focus back to the handle after any key, also with no row picked up, so an app shortcut that moves focus lost it. It now does so only for a picked up row, and a Svelte test covers it.
+
 ## Defects found on the base
 
 R, V and S say which framework had it.
@@ -90,10 +92,10 @@ One follow-up PR, after row C1. None of this is started here, and none of it is 
 | --- | ---: | ---: | ---: |
 | SortableList, React | 5,641 | 5,905 | +264 |
 | SortableList, Vue | 5,657 | 5,956 | +299 |
-| SortableList, Svelte | 5,739 | 6,039 | +300 |
+| SortableList, Svelte | 5,739 | 6,028 | +289 |
 | ResizablePanels, React | 3,829 | 3,842 | +13 |
 
-Measured with `node scripts/measure-component.mjs`, Node 22.24.0 and Vite 8.4.0. The limit is 300, so SortableList has no room left in Svelte.
+Measured with `node scripts/measure-component.mjs`, Node 22.24.0 and Vite 8.4.0. The limit is 300, so SortableList has 11 bytes left in Svelte and 1 in Vue.
 
 ## Render counts and frame times
 

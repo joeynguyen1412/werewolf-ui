@@ -198,9 +198,6 @@
   function onHandleKeydown(itemValue: string, itemLabel: string, event: KeyboardEvent) {
     // One move at a time: keys wait while a pointer drags.
     if (drag) return
-    // The person's own move may scroll to follow the row, so its focus comes back here, ahead of the restore that never scrolls.
-    const handle = event.currentTarget as HTMLElement
-    void tick().then(() => handle.focus())
     const list = order
     const index = list.indexOf(itemValue)
     if (!grab || grab.value !== itemValue) {
@@ -211,6 +208,9 @@
       }
       return
     }
+    // The person's own move may scroll to follow the row, so its focus comes back here, ahead of the restore that never scrolls.
+    const handle = event.currentTarget as HTMLElement
+    void tick().then(() => handle.focus())
     const to =
       event.key === "ArrowDown" || event.key === "ArrowRight"
         ? Math.min(index + 1, list.length - 1)

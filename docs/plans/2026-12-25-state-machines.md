@@ -48,7 +48,7 @@ An engineering estimate for one engineer, including QA, not a measure of elapsed
 - A, B1, B2 and C5 each found real defects, so plan on C1 needing fixes. Plan on the upper end if it has to share code.
 - Only A needed a shared file. B1, B2 and C5 were fixed in the adapters, so no time is set aside for a state machine.
 - Writing scenarios and checking them in Chromium is the larger part of a row. Fixes are small.
-- The 300 byte limit can bind: C5 ended at it in Svelte. A row that adds behavior may need Joey to raise it, as the C5 follow-up does for Svelte.
+- The 300 byte limit can bind: C5 ended 1 byte under it in Vue and 11 in Svelte. A row that adds behavior may need Joey to raise it, as the C5 follow-up does for Svelte.
 
 IDs match the first version of this roadmap, so existing references still work.
 

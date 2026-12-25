@@ -46,3 +46,21 @@ test("focus kept after an order the app set does not scroll the page", async () 
   field.destroy()
   restore()
 })
+
+test("a key on a handle with nothing picked up leaves focus where the app puts it", async () => {
+  const search = document.body.appendChild(document.createElement("input"))
+  const shortcut = (event: KeyboardEvent) => {
+    if (event.key === "/") search.focus()
+  }
+  window.addEventListener("keydown", shortcut, true)
+  const field = await mountScenarios(ui("sortable-list", "SortableList", "SortableListItem"), `<SortableList label="Widgets"><SortableListItem value="a" label="Alpha" /></SortableList>`, {})
+  const handle = document.querySelector<HTMLElement>('[aria-label="Move Alpha"]')!
+  handle.focus()
+  handle.dispatchEvent(new KeyboardEvent("keydown", { key: "/", bubbles: true, cancelable: true }))
+  flushSync()
+  await tick()
+  expect(document.activeElement).toBe(search)
+  window.removeEventListener("keydown", shortcut, true)
+  field.destroy()
+  search.remove()
+})
