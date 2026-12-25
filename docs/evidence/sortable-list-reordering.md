@@ -6,7 +6,7 @@
 
 The three frameworks reordered alike when nothing interrupted a move. The scenarios found eleven defects, most of them shared, all in a move that was interrupted. Review and a further check added one more, in Vue. Each is fixed in the adapter. The one shared file that changed is `behaviors-pointer.ts`, which the React list and ResizablePanels already used. No new shared file and no state machine.
 
-Three choices made here need Joey's acceptance, and three things were left as they are: see [For Joey](#for-joey).
+Joey accepted the three choices made here on 2026-12-25, and the framework difference that remains: see [Joey's answers](#joeys-answers).
 
 ## Scenarios
 
@@ -51,24 +51,31 @@ R, V and S say which framework had it.
 - Escape does not end a pointer drag.
 - A keyboard move still scrolls to follow the row where it did on the base. Vue and Svelte give focus back for the person's own move with scrolling, and for an app's order without.
 
-## For Joey
+## Joey's answers
 
-### Choices made here
+All on 2026-12-25 ([#728](https://github.com/joeynguyen1412/werewolf-ui/pull/728)).
 
-Neither the spec nor the docs settled these, and each fix needed one. Changing any of them is a few lines per framework and its scenarios.
+### Accepted as built
 
-1. **The rows change during a pointer drag: the drag ends.** The row goes back, nothing is asked, and "Move canceled" is announced. Example: you drag Revenue down, a server answer adds a widget, and Revenue snaps back. The other choice is to keep dragging and measure the rows again. It is kinder to the person and needs more code, with little room left under the size limit. A delaying app can cause this by storing the previous drop during the next drag.
-2. **Escape after the rows changed: only the picked up row goes back**, after the row it followed at the pick up. Rows the app added, removed or sorted stay. Example: you pick up Churn and move it down, the app removes Revenue, you press Escape, and Churn is back right after Sign-ups. The other choice is the same position number, which would put it last here.
+Neither the spec nor the docs had settled these.
+
+1. **The rows change during a pointer drag: the drag ends.** The row goes back, nothing is asked, and "Move canceled" is announced. Example: you drag Revenue down, a server answer adds a widget, and Revenue snaps back. A delaying app can cause this by storing the previous drop during the next drag.
+2. **Escape after the rows changed: only the picked up row goes back**, after the row it followed at the pick up. Rows the app added, removed or sorted stay.
 3. **Disabling a list or the picked up row ends the pick up** where it is, announced as a drop. Moves already made stay, as when focus leaves.
 
-### Left as they are
+### Stays as it is
 
-1. **Escape during a pointer drag does nothing**, in all three. The spec's Escape row reads as the keyboard move. Recommended: let Escape cancel a pointer drag too, with a line in the spec.
-2. **A rejected move is still announced as done.** An app that refuses the order hears "Revenue moved to position 2 of 4" while the list shows it first. All three agree.
-3. **Where a row added later appears.** Both of these also behave so on the base, and neither is in the scenario list.
-   - An uncontrolled list with no `defaultValue` that nobody has moved yet: an added first item shows first in Vue, and last in React and Svelte. React keeps the order from the first render. The fix there is one line, and the spec ("without it the rows start in written order") does not clearly ask for it. Recommended: make React match Vue.
-   - Svelte lists rows in the order they were mounted, not in page order, although its [package notes](../../packages/svelte/README.md) say page order. So a row that `value` does not name appears last wherever it is written. The fix Combobox uses (`orderedParts`) measured about 320 more gzip bytes in a prototype, which takes Svelte to about 620 over the base. It needs Joey's approval. Recommended: its own change.
-4. **A picked up row can leave the view in React and Vue.** In a 300px window with 20 rows, after 12 presses of ArrowDown the row is out of view in React and Vue and in view in Svelte, on the base too. Upwards it stays in view in all three.
+**A rejected move is still announced as done.** An app that refuses the order hears "Revenue moved to position 2 of 4" while the list shows it first. All three agree.
+
+### Accepted for now, fixed after C1
+
+One follow-up PR, after row C1. None of this is started here, and none of it is in the scenario list.
+
+1. **Where a row added later appears**, also so on the base.
+   - An uncontrolled list with no `defaultValue` that nobody has moved yet: an added first item shows first in Vue, and last in React and Svelte. React keeps the order from the first render.
+   - Svelte lists rows in the order they were mounted, not in page order, although its [package notes](../../packages/svelte/README.md) say page order. So a row that `value` does not name appears last wherever it is written. The fix Combobox uses (`orderedParts`) measured about 320 more gzip bytes in a prototype. Joey allows the follow-up to pass the 300 byte limit in Svelte for it.
+2. **Escape during a pointer drag does nothing**, in all three. The follow-up makes it cancel the drag, with a line in the spec.
+3. **A picked up row can leave the view in React and Vue.** In a 300px window with 20 rows, after 12 presses of ArrowDown the row is out of view in React and Vue and in view in Svelte, on the base too. Upwards it stays in view in all three. The follow-up makes the page follow the row.
 
 ## What was considered
 
