@@ -11,6 +11,7 @@ import { getDictionary } from "@/lib/dictionaries"
 import { homeCopy } from "@/lib/docs/home"
 import { localePath, type Lang } from "@/lib/i18n"
 import { SPECS } from "@/lib/specs"
+import { WEB_SCENARIOS } from "@/lib/interaction-scenarios"
 import { nativeInstallCommand } from "@/lib/native-page"
 import { HomeScene } from "./home/home-scene"
 import { AgentBridgeDemo } from "./home/agent-bridge-demo"
@@ -23,6 +24,7 @@ import { SeedPlayground } from "./home/seed-playground"
 import { ProEffects } from "./home/zone-effects"
 import { ProScreens } from "./home/zone-screens"
 import { Reveal } from "./home/reveal"
+import { SameBehavior } from "./home/same-behavior"
 import { revealItem } from "./home/reveal-item"
 import { SmoothScroll } from "./home/smooth-scroll"
 import { TitleText } from "./home/title-text"
@@ -145,6 +147,16 @@ export function HomePage({
           android: nativeInstallCommand("button", "android"),
         }}
       />
+
+      <Section
+        id="same-behavior"
+        title={c.behavior.title}
+        text={c.behavior.text.replace("{n}", String(WEB_SCENARIOS))}
+        split
+        belowFold
+      >
+        <SameBehavior lang={lang} copy={c.behavior} />
+      </Section>
 
       {/* Pro gets its own dark showcase, wider than the other sections, with the heading inside it (Joey, 2026-10-31). */}
       <section aria-labelledby="pro" data-below-fold="" className="mx-auto w-full max-w-7xl px-md py-4xl md:px-xl">

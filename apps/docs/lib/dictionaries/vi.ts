@@ -219,6 +219,7 @@ export const vi: Dictionary = {
     },
     whenToUse: "Khi nào dùng",
     whenNotToUse: "Khi nào không dùng",
+    tested: { web: "Được kiểm thử bằng {n} kịch bản tương tác dùng chung", angular: "Được kiểm thử bằng {n} kịch bản tương tác dùng chung, chỉ trong unit test" },
     previewTab: "Xem trước",
     codeTab: "Code",
     reset: "Đặt lại",

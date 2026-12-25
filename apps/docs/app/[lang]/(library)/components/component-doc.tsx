@@ -43,7 +43,9 @@ import { FitStage } from "@/components/fit-stage"
 import { format, getDictionary } from "@/lib/dictionaries"
 import { installCommand } from "@/lib/docs/release"
 import { previewLabels } from "@/lib/dictionaries/preview-labels"
-import type { Lang } from "@/lib/i18n"
+import { localePath, type Lang } from "@/lib/i18n"
+import { IntentLink } from "@/components/intent-link"
+import { SCENARIO_COVERAGE } from "@/lib/interaction-scenarios"
 import {
   defaultNativeCode,
   deferredComponentNote,
@@ -136,6 +138,7 @@ export function ComponentDoc({
               ))}
             </h1>
             <p className="text-body text-text-secondary">{spec.description}</p>
+            <TestedLine component={spec.title} framework={shownFramework} />
           </header>
 
           {shown.has("preview") && <PreviewSection spec={spec} />}
@@ -157,6 +160,28 @@ export function ComponentDoc({
     </DocFramework.Provider>
     </DocPlatform.Provider>
     </DocLang.Provider>
+  )
+}
+
+/**
+ * One fact under the description, only for a component the shared interaction scenarios test, with the count of the
+ * framework on show. Nothing tests SwiftUI or Compose this way, so they get no line.
+ */
+function TestedLine({ component, framework }: { component: string; framework: FrameworkId }) {
+  const t = useText()
+  const lang = React.useContext(DocLang)
+  const row = SCENARIO_COVERAGE.find((entry) => entry.component === component)
+  if (!row || frameworkById(framework).platform !== "web") return null
+  const angular = framework === "angular"
+  return (
+    <p data-slot="tested" className="text-sm text-text-secondary">
+      <IntentLink
+        href={localePath(lang, "/docs/interaction-testing")}
+        className="rounded-element underline underline-offset-2 hover:text-text-primary focus-visible:focus-ring"
+      >
+        {format(angular ? t.tested.angular : t.tested.web, { n: angular ? row.angular : row.web })}
+      </IntentLink>
+    </p>
   )
 }
 

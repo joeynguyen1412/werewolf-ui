@@ -1,0 +1,14 @@
+{
+  "items": [
+    { "value": "hn", "label": "Hà Nội" },
+    { "value": "dn", "label": "Đà Nẵng" },
+    { "value": "dl", "label": "Đà Lạt" },
+    { "value": "hue", "label": "Huế" }
+  ],
+  "typed": "da",
+  "listed": ["Đà Nẵng", "Đà Lạt"],
+  "picked": "Đà Nẵng",
+  "width": 144,
+  "padding": 16,
+  "below": 24
+}
