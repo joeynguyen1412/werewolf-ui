@@ -43,11 +43,14 @@ async function play({ scene }, file, data, { name, on = data.target, touch = fal
 
     let pressed
     let at
+    // Where the finger is now, which a second finger's touch has to repeat.
+    let finger
     let mouseButton = "left"
     let composing = false
     const touchEvent = (type, points, modifiers = 0) => session.send("Input.dispatchTouchEvent", { type, touchPoints: points, modifiers })
     const moveTo = async (point, { shiftKey, altKey, ctrlKey, metaKey } = {}) => {
       const keys = [[altKey, "Alt", 1], [ctrlKey, "Control", 2], [metaKey, "Meta", 4], [shiftKey, "Shift", 8]].filter(([held]) => held)
+      finger = point
       if (touch) return touchEvent("touchMove", [point], keys.reduce((bits, [, , bit]) => bits + bit, 0))
       for (const [, key] of keys) await page.keyboard.down(key)
       await page.mouse.move(point.x, point.y)
@@ -72,7 +75,7 @@ async function play({ scene }, file, data, { name, on = data.target, touch = fal
         pressed = typeof args[0] === "string" ? args[0] : on
         const { button = 0, ...keys } = (typeof args[0] === "string" ? args[1] : args[0]) ?? {}
         mouseButton = ["left", "middle", "right"][button]
-        at = await center(pressed)
+        at = finger = await center(pressed)
         if (touch) return touchEvent("touchStart", [at])
         await moveTo(at, keys)
         await page.mouse.down({ button: mouseButton })
@@ -90,6 +93,13 @@ async function play({ scene }, file, data, { name, on = data.target, touch = fal
         find(pressed).evaluate((element, pointerType) => {
           element.dispatchEvent(new PointerEvent("pointercancel", { bubbles: true, pointerId: window.lastPointerId, pointerType }))
         }, touch ? "touch" : "mouse"),
+      tap: async target => {
+        assert.ok(touch, "tap needs a touch scenario")
+        const points = [{ ...finger, id: 0 }, { ...(await center(target)), id: 1 }]
+        await touchEvent("touchStart", points)
+        // A touchEnd that names a point lifts that one only.
+        await touchEvent("touchEnd", [points[1]])
+      },
       activate: (target = on) => find(target).evaluate(element => element.click()),
       focus: (target = on) => find(target).focus(),
       blur: () => page.evaluate(() => document.activeElement?.blur()),

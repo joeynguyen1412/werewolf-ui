@@ -77,6 +77,15 @@ export function resolveOrder(saved: readonly string[], present: readonly string[
   return [...kept, ...present.filter((value) => !placed.has(value))]
 }
 
+/** Puts one row back after the row it followed in origin, and leaves the others as they are now. */
+export function putBack(order: readonly string[], origin: readonly string[], value: string): string[] {
+  const next = order.filter((entry) => entry !== value)
+  const before = origin.slice(0, origin.indexOf(value)).reverse().find((entry) => next.includes(entry))
+  // No such row: indexOf gives -1, and the row goes first.
+  next.splice(next.indexOf(before!) + 1, 0, value)
+  return next
+}
+
 /** The slot a dragged item lands on, from the items' middles along the axis. */
 export function sortableReorderTarget(centers: readonly number[], from: number, center: number): number {
   let to = 0

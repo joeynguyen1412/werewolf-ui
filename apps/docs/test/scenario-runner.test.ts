@@ -90,6 +90,15 @@ test("cancel, leave and return", async () => {
   expect(log).toContain("click go")
 })
 
+test("tap sends a second pointer that is not the primary one, with no click or focus", async () => {
+  const seen: string[] = []
+  for (const type of ["pointerdown", "pointerup"]) q("#other").addEventListener(type, event => seen.push(`${type} ${(event as PointerEvent).pointerId} ${(event as PointerEvent).isPrimary}`))
+  await play([["press"], ["tap", "other"], ["release"]], { touch: true })
+  expect(seen).toEqual(["pointerdown 2 false", "pointerup 2 false"])
+  expect(log).not.toContain("click other")
+  expect(document.activeElement).toBe(q("#go"))
+})
+
 test("Enter and Space click a button unless the key is prevented", async () => {
   await play([["focus", "go"], ["key", "Enter"], ["key", " "]])
   expect(log.filter(line => line === "click go")).toHaveLength(2)

@@ -30,11 +30,25 @@ So the main deliverable of this roadmap is a set of scenarios that all three fra
 | A | None | [NumberInput press and hold](2026-12-25-number-input-machine.md). Accepted and merged. | 3–5 |
 | B3 | A accepted | Done: [scenario runner and size measurement](../../.claude/skills/verify/interaction-scenarios.md) for any component, in all three frameworks. | 2–3 |
 | B1 | B3 | Done: [NumberInput editing and validation](../evidence/number-input-editing.md). Accepted and merged ([#720](https://github.com/joeynguyen1412/werewolf-ui/pull/720)). | 2–4 |
-| B2 | B1 | Done, pending review: [NumberInput scrubbing](../evidence/number-input-scrubbing.md). Fixed in the three adapters, with no new shared file. | 3–5 |
-| C5 | B3 | SortableList reordering: pointer cancel, keyboard rollback, and items changing during a drag. | 2–3 |
+| B2 | B1 | Done: [NumberInput scrubbing](../evidence/number-input-scrubbing.md). Fixed in the three adapters, with no new shared file. Accepted and merged ([#724](https://github.com/joeynguyen1412/werewolf-ui/pull/724)). | 3–5 |
+| C5 | B3 | Done, pending review: [SortableList reordering](../evidence/sortable-list-reordering.md). Fixed in the three adapters, with no new shared file. Joey accepted its choices; what it left goes into one follow-up after C1. | 2–3 |
 | C1 | B3 | Combobox query, highlighted option and committed selection: composition, filtering, Escape and controlled open. Focus and dismissal stay with the popup code that owns them. | 3–5 |
 
 Days are rough engineering estimates including QA, for one engineer working in order. They assume a fix is needed, so a row that stops at step 5 costs less. B and C together are 12 to 20 days if every row goes the whole way. Re-estimate after A and again after C5.
+
+### Estimate after C5
+
+An engineering estimate for one engineer, including QA, not a measure of elapsed agent time.
+
+| Remaining | Days |
+| --- | ---: |
+| C1, Combobox | 3–5 |
+| [C5 follow-up](../evidence/sortable-list-reordering.md#joeys-answers), after C1: Escape cancels a pointer drag (with a spec line), an added row's place, Svelte page order (may pass 300 bytes), the page follows a moved row in React and Vue | 1–2 |
+
+- A, B1, B2 and C5 each found real defects, so plan on C1 needing fixes. Plan on the upper end if it has to share code.
+- Only A needed a shared file. B1, B2 and C5 were fixed in the adapters, so no time is set aside for a state machine.
+- Writing scenarios and checking them in Chromium is the larger part of a row. Fixes are small.
+- The 300 byte limit can bind: C5 ended 1 byte under it in Vue and 11 in Svelte. A row that adds behavior may need Joey to raise it, as the C5 follow-up does for Svelte.
 
 IDs match the first version of this roadmap, so existing references still work.
 
