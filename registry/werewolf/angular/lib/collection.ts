@@ -17,7 +17,7 @@ export class Collection<T extends { readonly element: HTMLElement }> {
     })
   }
 
-  /** Call it in the item's constructor. */
+  /** Adds an item for as long as it is on the page. It injects, so an item calls it while it is being made. */
   join(item: T) {
     this.list.update((items) => [...items, item])
     inject(DestroyRef).onDestroy(() => this.list.update((items) => items.filter((other) => other !== item)))
