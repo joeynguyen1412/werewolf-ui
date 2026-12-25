@@ -1,6 +1,7 @@
 import Link from "next/link"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { IntentLink } from "@/components/intent-link"
 import { LinkPending } from "@/components/nav-pending"
 import { BLOG_PATH } from "@/lib/blog-path"
 import { getDictionary } from "@/lib/dictionaries"
@@ -18,6 +19,8 @@ type FooterLink = {
   label: string
   href: string
   internal?: boolean
+  /** Load the page on hover, touch or focus, not when the footer comes into view. */
+  heavy?: boolean
   zone?: boolean
 }
 
@@ -48,6 +51,7 @@ export function SiteFooter({ lang, effects = false }: { lang: Lang; effects?: bo
           label: dict.header.components,
           href: localePath(lang, "/components"),
           internal: true,
+          heavy: true,
         },
         { label: dict.header.pro, href: proPath(lang), zone: true },
       ],
@@ -137,7 +141,12 @@ export function SiteFooter({ lang, effects = false }: { lang: Lang; effects?: bo
                   <ul className="flex flex-col gap-xs">
                     {column.links.map((link) => (
                       <li key={link.href + link.label}>
-                        {link.internal ? (
+                        {link.heavy ? (
+                          <IntentLink href={link.href} className={linkClassName}>
+                            {link.label}
+                            <LinkPending href={link.href} />
+                          </IntentLink>
+                        ) : link.internal ? (
                           <Link href={link.href} className={linkClassName}>
                             {link.label}
                             <LinkPending href={link.href} />
