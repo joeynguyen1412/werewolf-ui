@@ -36,7 +36,7 @@ Buttons that are removed from the page send no release or leave event, so each a
 3. **Comparison.** A corrected state machine and a plain helper were both run through every scenario. Both pass. The helper has fewer lines and adds less to each framework, so it is the version kept, in `registry/werewolf/lib/number-input-hold.ts`.
 4. **Installation.** A fresh Vite app in each framework installs the component, resolves the shared file and builds.
 
-## Open decision for Joey
+## Moved to B1
 
 The three frameworks disagree when the app holds the value and does not accept a step. The shared file does not touch this, because each adapter still computes its own next value. These are the values each one asks for during a 900 ms hold from 0:
 
@@ -45,7 +45,7 @@ The three frameworks disagree when the app holds the value and does not accept a
 | Ignores every change | 1, 1, 1, 2, 1 | 1, 2, 3, 4, 5 |
 | Caps the value at 2 | 1, 2, 3, 3, 3 | 1, 2, 3, 4, 5 |
 
-Proposed: leave it out of the pilot, list it as a known difference and settle it in B1, which already covers updates from the app. The proposed rule for B1 is that each step starts from the value the app holds, so a rejected step is asked for again and never builds up.
+Joey left this out of the pilot on 2026-12-25. It stays a known difference until B1, which already covers updates from the app. The proposed rule for B1, still to be approved with that phase, is that each step starts from the value the app holds, so a rejected step is asked for again and never builds up.
 
 ## Decision
 
