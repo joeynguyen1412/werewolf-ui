@@ -195,6 +195,8 @@ export type HomeCopy = {
   wall: {
     title: string
     text: string
+    /** Over each group of frameworks. "{native}" is how many components generate for iOS and Android. */
+    frameworks: { web: string; native: string }
     samples: Record<
       | "cancel" | "getStarted" | "email" | "emailPlaceholder" | "notifications" | "paid" | "due" | "failed" | "beta"
       | "grid" | "list" | "board" | "alertTitle" | "alertText" | "volume" | "uploading" | "remember" | "revenue"
@@ -493,7 +495,8 @@ const copy: Translated<HomeCopy> = {
     },
     wall: {
       title: "{n} components. One command each.",
-      text: "Handwritten React styled only with semantic tokens. Each one ships with a machine-readable JSON spec your agent can query.",
+      text: "Real source code, styled only with semantic tokens. Each one ships with a machine-readable JSON spec your agent can query.",
+      frameworks: { web: "Web", native: "iOS and Android, {native} components" },
       samples: {
         cancel: "Cancel",
         getStarted: "Get started",
@@ -855,7 +858,8 @@ const copy: Translated<HomeCopy> = {
     },
     wall: {
       title: "{n} component. Mỗi cái một lệnh.",
-      text: "React viết tay, chỉ dùng semantic token để tạo style. Mỗi component đi kèm một spec JSON máy đọc được để agent tra cứu.",
+      text: "Mã nguồn thật, chỉ dùng semantic token để tạo style. Mỗi component đi kèm một spec JSON máy đọc được để agent tra cứu.",
+      frameworks: { web: "Web", native: "iOS và Android, {native} component" },
       samples: {
         cancel: "Hủy",
         getStarted: "Bắt đầu",

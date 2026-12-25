@@ -134,6 +134,7 @@ export function HomePage({
         lang={lang}
         copy={c.wall}
         count={count}
+        nativeCount={nativeCount}
         browse={c.secondary}
         command="npx werewolf-ui add button input dialog"
       />

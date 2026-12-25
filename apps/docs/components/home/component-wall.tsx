@@ -9,6 +9,7 @@ import { Checkbox } from "@/registry/werewolf/ui/checkbox"
 import { DataTrend } from "@/registry/werewolf/ui/data-trend"
 import { Input } from "@/registry/werewolf/ui/input"
 import { Kbd, KbdGroup } from "@/registry/werewolf/ui/kbd"
+import { Logo } from "@/registry/werewolf/ui/logo"
 import { MessageBubble } from "@/registry/werewolf/ui/message-bubble"
 import { OtpInput } from "@/registry/werewolf/ui/otp-input"
 import { Progress } from "@/registry/werewolf/ui/progress"
@@ -20,6 +21,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/registry/werewolf/ui/tabs"
 import { cn } from "@/registry/werewolf/lib/utils"
 import { IntentLink } from "@/components/intent-link"
 import type { HomeCopy } from "@/lib/docs/home"
+import { FRAMEWORKS, type Framework } from "@/lib/frameworks"
 import { localePath, type Lang } from "@/lib/i18n"
 import { PauseOffscreen } from "./pause-offscreen"
 import { Reveal } from "./reveal"
@@ -181,21 +183,45 @@ function WallTile({ tile }: { tile: Tile }) {
   )
 }
 
+/** One group of frameworks: what it covers, then each framework's own mark beside its name. */
+function Frameworks({ id, label, items }: { id: string; label: string; items: Framework[] }) {
+  return (
+    <div className="flex flex-col gap-md">
+      <p id={id} className="text-sm text-text-secondary">
+        {label}
+      </p>
+      <ul aria-labelledby={id} className="flex flex-wrap gap-x-lg gap-y-md sm:gap-x-xl">
+        {items.map((framework) => (
+          <li key={framework.id} data-framework={framework.id} className="flex items-center gap-sm text-md text-text-primary">
+            <Logo name={framework.logo} />
+            {framework.name}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
 /**
  * "{n} components. One command each." (Joey, 2026-11-12). {n} is the spec count. The rows slide in opposite directions,
  * and stop while the pointer is on a row or focus is anywhere in the section (the link). With reduced motion they stand still. The rows
- * are decoration: hidden from the accessibility tree, with a real link to the components beside them.
+ * are decoration: hidden from the accessibility tree, with a real link to the components beside them. The frameworks
+ * (Joey, 2026-12-25) are the ones a Code tab offers; the native ones say how many components they cover, because not
+ * every component has a native version.
  */
 export function ComponentWall({
   lang,
   copy,
   count,
+  nativeCount,
   browse,
   command,
 }: {
   lang: Lang
   copy: HomeCopy["wall"]
   count: number
+  /** How many of them also generate for iOS and Android. */
+  nativeCount: number
   /** The label of the link to the library. */
   browse: string
   /** The install line shown beside the link. */
@@ -229,6 +255,14 @@ export function ComponentWall({
           <Button asChild variant="secondary" size="lg">
             <IntentLink href={localePath(lang, "/components")}>{browse}</IntentLink>
           </Button>
+        </div>
+        <div {...revealItem(3)} data-slot="wall-frameworks" className="flex w-full flex-wrap gap-x-4xl gap-y-xl">
+          <Frameworks id="wall-web" label={copy.frameworks.web} items={FRAMEWORKS.filter((f) => f.platform === "web")} />
+          <Frameworks
+            id="wall-native"
+            label={copy.frameworks.native.replace("{native}", String(nativeCount))}
+            items={FRAMEWORKS.filter((f) => f.platform !== "web")}
+          />
         </div>
       </Reveal>
       <div data-slot="wall-rows" aria-hidden="true" className="flex flex-col gap-lg">
