@@ -611,6 +611,7 @@ function RichTextEditor({
                     // Prevented because a press on a toolbar button would otherwise move the caret and selection out of the text.
                     onMouseDown: (event: React.MouseEvent) => event.preventDefault(),
                   }
+                  const pressed = tool === "link" ? (state?.active.link ?? false) || linkOpen : (state?.active[tool] ?? false)
                   const button = def.toggle ? (
                     <Toggle
                       {...common}
@@ -618,7 +619,9 @@ function RichTextEditor({
                       iconOnly
                       aria-label={label}
                       className={toolClassName}
-                      pressed={tool === "link" ? (state?.active.link ?? false) || linkOpen : (state?.active[tool] ?? false)}
+                      pressed={pressed}
+                      // Tooltip sets its own data-state (open or closed) on the button, and the pressed look reads on or off.
+                      data-state={pressed ? "on" : "off"}
                       onPressedChange={() => {
                         if (!editor) return
                         if (tool === "link") return linkOpen ? closeLink() : openLink()
