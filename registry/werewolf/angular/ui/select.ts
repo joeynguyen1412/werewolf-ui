@@ -138,7 +138,7 @@ const MARGIN = 10
 export class Select extends FormPart {
   /** The chosen option: bind it with [(value)]. */
   readonly value = model<string | undefined>()
-  /** Open or closed: bind it with [(open)]. */
+  /** [(open)] opens and closes it from the app. Its trigger and Escape write back to it. */
   readonly open = model(false)
   readonly dir = input<"ltr" | "rtl">()
   readonly autocomplete = input<string>()

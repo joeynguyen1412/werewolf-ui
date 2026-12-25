@@ -102,7 +102,7 @@ export abstract class MenuLevel {
   ],
 })
 export class DropdownMenu extends MenuLevel {
-  /** Open or closed: bind it with [(open)]. */
+  /** [(open)] opens and closes it from the app. Its trigger and Escape write back to it. */
   readonly open = model(false)
   /**
    * While open, the rest of the page is hidden from assistive tech and cannot scroll, and presses outside only close the
@@ -546,7 +546,7 @@ export class DropdownMenuShortcut extends StyledPart {
   ],
 })
 export class DropdownMenuSub extends MenuLevel {
-  /** Open or closed: bind it with [(open)]. */
+  /** [(open)] opens and closes it from the app. Its trigger and Escape write back to it. */
   readonly open = model(false)
   private readonly parent = inject(MenuPanelPart).menu
   readonly root = this.parent.root

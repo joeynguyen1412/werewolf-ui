@@ -543,7 +543,7 @@ export abstract class DialogPanelPart extends Part {
     useModalPage(element, state.modal)
     effect(() => {
       if (state.open()) {
-        // Opened again before it had left the page: how it closed then says nothing about the next time.
+        // A panel reopened while it fades out is the same one, so a press outside would decide about focus for good.
         returns = true
         return
       }

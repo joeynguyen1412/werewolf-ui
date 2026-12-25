@@ -585,7 +585,7 @@ export class CommandDialogBody {
 export class CommandDialog {
   readonly title = input.required<string>()
   readonly description = input<string>()
-  /** Open or closed: bind it with [(open)]. */
+  /** [(open)] opens and closes it from the app. Escape and choosing an action write back to it. */
   readonly open = model(false)
   /** false lets the page behind take focus and scroll. Default true. */
   readonly modal = input(true, { transform: booleanAttribute })

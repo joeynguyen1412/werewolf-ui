@@ -85,7 +85,7 @@ export const dialogCloseClassName = [
   ],
 })
 export class Dialog implements DialogState {
-  /** Open or closed: bind it with [(open)]. */
+  /** [(open)] opens and closes it from the app. Its trigger and Escape write back to it. */
   readonly open = model(false)
   /** false lets the page behind take focus and scroll. Default true. */
   readonly modalInput = input(true, { alias: "modal", transform: booleanAttribute })
