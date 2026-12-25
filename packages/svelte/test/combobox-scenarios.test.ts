@@ -33,6 +33,7 @@ const markup = `
 {#snippet option(item)}<ComboboxItem value={item.value} textValue={item.text} disabled={item.disabled}>{item.label}</ComboboxItem>{/snippet}
 <form onsubmit={(event) => event.preventDefault()} onkeydown={(event) => recordKey(app, event)}>
   <button type="reset">Reset</button>
+  <div onkeydown={(event) => held.stopKeys && event.stopPropagation()}>
   {#if held.mounted !== false}
     {@const items = grouped(held.items ?? data.items)}
     {@const { value: _value, open: _open, ...passed } = comboboxProps(held, initial)}
@@ -52,6 +53,7 @@ const markup = `
       {/each}
     </Combobox>
   {/if}
+  </div>
   <button type="button" id="next">Next</button>
   <p id="outside">Outside</p>
 </form>

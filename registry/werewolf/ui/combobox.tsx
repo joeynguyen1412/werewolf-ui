@@ -150,7 +150,7 @@ function Combobox(comboboxProps: ComboboxProps) {
     if (!disabled || !askedOpen) return
     setUncontrolledOpen(false)
     onOpenChange?.(false)
-  }, [disabled])
+  }, [disabled, askedOpen])
 
   React.useLayoutEffect(() => {
     // Also when the app closes the list: the field goes back to the picked option's text.

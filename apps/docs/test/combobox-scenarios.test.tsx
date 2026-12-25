@@ -33,6 +33,7 @@ scenarioTests(data as unknown as ScenarioData, ({ props: initial = {} }) =>
     return (
       <form onSubmit={event => event.preventDefault()} onKeyDown={event => recordKey(app, event)}>
         <button type="reset">Reset</button>
+        <div onKeyDown={event => held.stopKeys === true && event.stopPropagation()}>
         {held.mounted !== false && (
           <Combobox
             aria-label="Fruit"
@@ -50,6 +51,7 @@ scenarioTests(data as unknown as ScenarioData, ({ props: initial = {} }) =>
             ))}
           </Combobox>
         )}
+        </div>
         <button type="button" id="next">Next</button>
         <p id="outside">Outside</p>
       </form>

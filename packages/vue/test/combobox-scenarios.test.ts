@@ -57,7 +57,7 @@ scenarioTests(data as unknown as ScenarioData, ({ props: initial = {} }) =>
           )
     return h("form", { onSubmit: (event: Event) => event.preventDefault(), onKeydown: (event: KeyboardEvent) => recordKey(app, event) }, [
       h("button", { type: "reset" }, "Reset"),
-      combobox,
+      h("div", { onKeydown: (event: KeyboardEvent) => held.stopKeys === true && event.stopPropagation() }, [combobox]),
       h("button", { type: "button", id: "next" }, "Next"),
       h("p", { id: "outside" }, "Outside"),
     ])

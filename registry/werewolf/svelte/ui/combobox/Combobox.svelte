@@ -178,10 +178,10 @@
 
   // The popup closes on Escape, so a Dialog around it keeps the key. In the field its own handler sees the key first,
   // where the app's runs too and can keep it.
-  let escaped = false
+  let escaping = false
   function onEscapeKeydown(event: KeyboardEvent) {
-    if (!escaped && (composing(event) || document.activeElement === input)) event.preventDefault()
-    escaped = false
+    if (!escaping && (composing(event) || document.activeElement === input)) event.preventDefault()
+    escaping = false
   }
 
   function onKeydown(event: KeyboardEvent & { currentTarget: EventTarget & HTMLInputElement }) {
@@ -202,7 +202,12 @@
       }
     } else if (event.key === "Escape" && isOpen) {
       event.preventDefault()
-      escaped = true
+      escaping = true
+      // A wrapper of the app that stops the key hides it from the popup: then the field closes the list, right after.
+      setTimeout(() => {
+        if (escaping) setOpen(false)
+        escaping = false
+      })
     } else if (event.key === "Tab" && isOpen) setOpen(false)
   }
 

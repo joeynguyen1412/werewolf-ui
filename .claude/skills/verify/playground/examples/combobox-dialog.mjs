@@ -8,22 +8,26 @@ import { start } from "../browser.mjs"
 const browser = await start()
 try {
   for (const file of ["combobox-dialog.vue", "combobox-dialog.svelte"]) {
-    const { page, errors } = await browser.scene(file)
-    const field = page.getByRole("combobox", { name: "Fruit" })
-    const escape = async () => {
-      await page.keyboard.press("Escape")
-      await page.waitForTimeout(400)
-      return { dialogs: await page.getByRole("dialog").count(), expanded: (await field.count()) ? await field.getAttribute("aria-expanded") : null }
+    // Then with a wrapper that keeps keys, which the Dialog never hears: the list still closes.
+    for (const stopKeys of [false, true]) {
+      const { page, errors } = await browser.scene(file, { props: { stopKeys } })
+      const field = page.getByRole("combobox", { name: "Fruit" })
+      const press = async key => {
+        await page.keyboard.press(key)
+        await page.waitForTimeout(400)
+        return { dialogs: await page.getByRole("dialog").count(), expanded: (await field.count()) ? await field.getAttribute("aria-expanded") : null }
+      }
+      const name = `${file}${stopKeys ? " in a wrapper" : ""}`
+      await field.focus()
+      await press("ArrowDown")
+      assert.deepEqual(await press("Escape"), { dialogs: 1, expanded: "false" }, `${name}: the first Escape`)
+      const second = stopKeys ? { dialogs: 1, expanded: "false" } : { dialogs: 0, expanded: null }
+      assert.deepEqual(await press("Escape"), second, `${name}: the second Escape`)
+      // The scene gives its Dialog no description.
+      assert.deepEqual(errors.filter(error => !error.includes("aria-describedby")), [])
+      console.log(`${name}: ok`)
+      await page.context().close()
     }
-    await field.focus()
-    await page.keyboard.press("ArrowDown")
-    await page.waitForTimeout(400)
-    assert.deepEqual(await escape(), { dialogs: 1, expanded: "false" }, `${file}: the first Escape`)
-    assert.deepEqual(await escape(), { dialogs: 0, expanded: null }, `${file}: the second Escape`)
-    // The scene gives its Dialog no description.
-    assert.deepEqual(errors.filter(error => !error.includes("aria-describedby")), [])
-    console.log(`${file}: ok`)
-    await page.context().close()
   }
 } finally {
   await browser.stop()

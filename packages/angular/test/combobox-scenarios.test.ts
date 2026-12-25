@@ -13,6 +13,7 @@ afterEach(() => {
 const option = `<ww-combobox-item [value]="item.value" [textValue]="item.text" [disabled]="item.disabled">{{ item.label }}</ww-combobox-item>`
 const template = `<form (submit)="$event.preventDefault()" (keydown)="record($event)">
   <button type="reset">Reset</button>
+  <div (keydown)="held.stopKeys && $event.stopPropagation()">
   @if (held.mounted !== false) {
     <ww-combobox aria-label="Fruit" emptyText="No fruit found." [disabled]="held.disabled" [name]="held.name"
       [value]="controlled.value ? (held.value ?? '') : (held.defaultValue ?? '')" (valueChange)="app.change('value', $event)"
@@ -24,6 +25,7 @@ const template = `<form (submit)="$event.preventDefault()" (keydown)="record($ev
       }
     </ww-combobox>
   }
+  </div>
   <button type="button" id="next">Next</button>
   <p id="outside">Outside</p>
 </form>`

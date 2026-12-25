@@ -16,6 +16,7 @@ const items = computed(() => grouped((held.value.items as Item[] | undefined) ??
 <template>
   <form @submit.prevent @keydown="recordKey(app, $event)">
     <button type="reset">Reset</button>
+    <div @keydown="held.stopKeys && $event.stopPropagation()">
     <Combobox
       v-if="held.mounted !== false"
       aria-label="Fruit"
@@ -30,6 +31,7 @@ const items = computed(() => grouped((held.value.items as Item[] | undefined) ??
         <ComboboxItem v-for="item in group.items" :key="item.value" :value="item.value" :text-value="item.text" :disabled="item.disabled">{{ item.label }}</ComboboxItem>
       </ComboboxGroup>
     </Combobox>
+    </div>
     <button type="button" id="next">Next</button>
     <p id="outside" style="margin-top: 320px">Outside</p>
   </form>

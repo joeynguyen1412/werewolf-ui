@@ -10,24 +10,26 @@ What the frameworks agree on and the spec does not settle is left as it was: see
 
 ## Scenarios
 
-`apps/docs/test/combobox-scenarios.json` has 74 scenarios: typing, highlight, commit, composition, controlled open and value, options that change while the list is open, forms and the app's own `onKeyDown`.
+`apps/docs/test/combobox-scenarios.json` has 76 scenarios: typing, highlight, commit, composition, controlled open and value, options that change while the list is open, forms and the app's own `onKeyDown`.
 
 | Framework | Unit, base | Chromium, base | Unit, now | Chromium, now |
 | --- | ---: | ---: | ---: | ---: |
-| React | 63 of 74 | 62 of 74 | 74 of 74 | 74 of 74 |
-| Vue | 59 of 74 | 63 of 74 | 74 of 74 | 74 of 74 |
-| Svelte | 58 of 74 | 57 of 74 | 74 of 74 | 74 of 74 |
-| Angular | 54 of 66 | not run | 66 of 66 | not run |
+| React | 64 of 76 | 63 of 76 | 76 of 76 | 76 of 76 |
+| Vue | 60 of 76 | 64 of 76 | 76 of 76 | 76 of 76 |
+| Svelte | 59 of 76 | 58 of 76 | 76 of 76 | 76 of 76 |
+| Angular | 55 of 68 | not run | 68 of 68 | not run |
 
 Angular leaves out eight. Seven hold back the app's answer, and an Angular model keeps what the person picked until the app's value changes. One picks the picked option again, and a model reports only a change.
 
 The first run of the list was recorded before any component changed. The list was then corrected where it was wrong about what a person does (typing into a field that shows the picked text appends to it) or about timing (a popup draws a frame later). The base columns are the corrected list on the base.
 
+Review of the pull request found two defects that the first version of this change added, and each got a scenario: in Svelte, Escape no longer closed the list inside an app wrapper that stops key events, and React did not call back when an app opened a disabled field.
+
 Three things are tested outside the list:
 
 - Safari sends the Enter that ends a composition after `compositionend`. Each framework has its own test; all four fail on the base.
 - A Svelte list whose parts all leave as others arrive, for Combobox, Command and Tree, in `packages/svelte/test/part-order.test.ts`.
-- `combobox-dialog.mjs` checks Escape in a Combobox inside a Dialog in Chromium. jsdom cannot show that defect.
+- `combobox-dialog.mjs` checks Escape in a Combobox inside a Dialog in Chromium, also with a wrapper around the field that stops key events. jsdom cannot show the Dialog defect.
 
 Composition in Chromium is driven through the DevTools protocol, not through a real input method.
 
@@ -54,7 +56,8 @@ R, V, S and A say which framework had it.
 
 ## Behavior that changes
 
-- A disabled field with an open list now calls `onOpenChange(false)`, also on the first render with `defaultOpen`.
+- A disabled field with an open list now calls `onOpenChange(false)`, also on the first render with `defaultOpen`, and when the app opens a disabled field.
+- In Svelte, when a wrapper of the app stops the Escape key, the list closes right after the key and not during it.
 - A press anywhere in the list, not only on an enabled option, leaves focus in the field.
 - In Vue, every redraw of the Combobox reads its slot again.
 
@@ -88,9 +91,9 @@ No Combobox-like composition defect was seen in Select, Command or Tokenizer: ea
 
 | Entry | Gzip before | Gzip after | Change |
 | --- | ---: | ---: | ---: |
-| Combobox, React | 5,973 | 6,038 | +65 |
+| Combobox, React | 5,973 | 6,040 | +67 |
 | Combobox, Vue | 6,345 | 6,466 | +121 |
-| Combobox, Svelte | 7,252 | 7,408 | +156 |
+| Combobox, Svelte | 7,252 | 7,424 | +172 |
 | Command, Svelte | 11,814 | 11,818 | +4 |
 | Tree, Svelte | 9,164 | 9,172 | +8 |
 

@@ -25,6 +25,7 @@
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <form onsubmit={(event) => event.preventDefault()} onkeydown={(event) => recordKey(app, event)}>
   <button type="reset">Reset</button>
+  <div onkeydown={(event) => held.stopKeys && event.stopPropagation()}>
   {#if held.mounted !== false}
     <Combobox
       aria-label="Fruit"
@@ -42,6 +43,7 @@
       {/each}
     </Combobox>
   {/if}
+  </div>
   <button type="button" id="next">Next</button>
   <p id="outside" style="margin-top: 320px">Outside</p>
 </form>

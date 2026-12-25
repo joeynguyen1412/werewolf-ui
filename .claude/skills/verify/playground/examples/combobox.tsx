@@ -22,6 +22,7 @@ export default function Scene() {
       {/* The page clock stands still and CSS time does not, so a list that leaves would leave at a different step each run. */}
       <style>{'[data-slot="combobox-content"] { animation: none !important }'}</style>
       <button type="reset">Reset</button>
+      <div onKeyDown={event => held.stopKeys === true && event.stopPropagation()}>
       {held.mounted !== false && (
         <Combobox
           aria-label="Fruit"
@@ -39,6 +40,7 @@ export default function Scene() {
           ))}
         </Combobox>
       )}
+      </div>
       <button type="button" id="next">Next</button>
       <p id="outside" style={{ marginTop: 320 }}>Outside</p>
     </form>
