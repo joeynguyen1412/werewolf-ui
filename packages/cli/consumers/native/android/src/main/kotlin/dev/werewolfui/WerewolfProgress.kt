@@ -1,4 +1,4 @@
-// Generated file, must not be edited by hand. Source: components/progress.spec.json (werewolf-ui 0.2.2).
+// Generated file, must not be edited by hand. Source: components/progress.spec.json (werewolf-ui 0.2.3).
 package dev.werewolfui
 
 import androidx.compose.foundation.layout.Arrangement

@@ -33,7 +33,7 @@ function diagnosticText(diagnostic) {
     : diagnostic.message;
 }
 
-export function formatSarif(result, { version = '0.2.2' } = {}) {
+export function formatSarif(result, { version = '0.2.3' } = {}) {
   const ruleIds = [...new Set(result.diagnostics.map(diagnostic => diagnostic.code))].sort();
   const rules = ruleIds.map(id => ({
     id,
