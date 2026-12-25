@@ -99,7 +99,7 @@ export function shape(html: string, options: { ignore?: RegExp } = {}): SlotShap
         el
           .getAttribute(name)!
           .split(/\s+/)
-          .map((id) => host.querySelector<HTMLElement>(`[id="${id}"]`)?.dataset.slot ?? `missing:${GENERATED_ID.test(id) ? "generated" : id.replace(GENERATED_PART, (part) => (/^[a-z]+-$/.test(part) ? "" : "ID"))}`)
+          .map((id) => host.querySelector<HTMLElement>(`[id="${id}"]`)?.dataset.slot ?? `missing:${GENERATED_ID.test(id) ? "generated" : id.replace(GENERATED_PART, (part) => (/^[a-z]+-$/.test(part) ? "" : "ID")).replace("chartID", "ID")}`)
           .join(" "),
       ]),
     ),

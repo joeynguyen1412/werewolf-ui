@@ -578,6 +578,119 @@
       ]
     },
     {
+      "name": "carousel",
+      "type": "registry:ui",
+      "title": "Carousel",
+      "description": "Shows one slide at a time, with previous and next buttons and a dot for each slide on a glass pill.",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/icon",
+        "@werewolf/part"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/carousel.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "chart",
+      "type": "registry:ui",
+      "title": "Chart",
+      "description": "Eleven typed chart forms with responsive geometry, inspection and an accessible data table.",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/id",
+        "@werewolf/part",
+        "@werewolf/button",
+        "@werewolf/table"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/chart.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/angular/lib/chart/cartesian.ts",
+          "type": "registry:lib",
+          "target": "lib/chart/cartesian.ts"
+        },
+        {
+          "path": "registry/werewolf/angular/lib/chart/geometry.ts",
+          "type": "registry:lib",
+          "target": "lib/chart/geometry.ts"
+        },
+        {
+          "path": "registry/werewolf/angular/lib/chart/h.ts",
+          "type": "registry:lib",
+          "target": "lib/chart/h.ts"
+        },
+        {
+          "path": "registry/werewolf/angular/lib/chart/interaction.ts",
+          "type": "registry:lib",
+          "target": "lib/chart/interaction.ts"
+        },
+        {
+          "path": "registry/werewolf/angular/lib/chart/matrices.ts",
+          "type": "registry:lib",
+          "target": "lib/chart/matrices.ts"
+        },
+        {
+          "path": "registry/werewolf/angular/lib/chart/model-validation.ts",
+          "type": "registry:lib",
+          "target": "lib/chart/model-validation.ts"
+        },
+        {
+          "path": "registry/werewolf/angular/lib/chart/model.ts",
+          "type": "registry:lib",
+          "target": "lib/chart/model.ts"
+        },
+        {
+          "path": "registry/werewolf/angular/lib/chart/nodes.ts",
+          "type": "registry:lib",
+          "target": "lib/chart/nodes.ts"
+        },
+        {
+          "path": "registry/werewolf/angular/lib/chart/parts.ts",
+          "type": "registry:lib",
+          "target": "lib/chart/parts.ts"
+        },
+        {
+          "path": "registry/werewolf/angular/lib/chart/plot-shared.ts",
+          "type": "registry:lib",
+          "target": "lib/chart/plot-shared.ts"
+        },
+        {
+          "path": "registry/werewolf/angular/lib/chart/plot.ts",
+          "type": "registry:lib",
+          "target": "lib/chart/plot.ts"
+        },
+        {
+          "path": "registry/werewolf/angular/lib/chart/timeline.ts",
+          "type": "registry:lib",
+          "target": "lib/chart/timeline.ts"
+        },
+        {
+          "path": "registry/werewolf/angular/lib/chart/types.ts",
+          "type": "registry:lib",
+          "target": "lib/chart/types.ts"
+        }
+      ]
+    },
+    {
       "name": "checkbox",
       "type": "registry:ui",
       "title": "Checkbox",
@@ -1652,6 +1765,32 @@
       "files": [
         {
           "path": "registry/werewolf/angular/ui/rating.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "resizable-panels",
+      "type": "registry:ui",
+      "title": "ResizablePanels",
+      "description": "Panels side by side or stacked, with a line between them that the user drags or moves with the arrow keys. Sizes are percents, with limits per panel.",
+      "categories": [
+        "Layout"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/collection",
+        "@werewolf/icon",
+        "@werewolf/id",
+        "@werewolf/part"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/resizable-panels.ts",
           "type": "registry:ui"
         }
       ]
