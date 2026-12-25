@@ -1,6 +1,6 @@
 import { DOCUMENT, isPlatformBrowser } from "@angular/common"
 import { DestroyRef, Directive, ElementRef, InjectionToken, Injector, Injectable, PLATFORM_ID, TemplateRef, ViewContainerRef, afterNextRender, afterRenderEffect, effect, inject, output, untracked, viewChild, type EmbeddedViewRef, type Signal } from "@angular/core"
-import { autoUpdate, computePosition, flip, hide, limitShift, offset, shift, size, type ReferenceElement } from "@floating-ui/dom"
+import { autoUpdate, computePosition, flip, limitShift, offset, shift, size, type ReferenceElement } from "@floating-ui/dom"
 
 import { Part, listenAfterApp } from "@/registry/werewolf/angular/lib/part"
 import { afterExit } from "@/registry/werewolf/angular/lib/presence"
@@ -121,19 +121,13 @@ export function useFloating(options: FloatingOptions) {
               for (const [name, value] of Object.entries(sizes)) box.style.setProperty(`--ww-${name}`, `${value}px`)
             },
           }),
-          hide({ strategy: "referenceHidden", padding }),
         ],
       })
       if (!box.isConnected) return
       const [placedSide, placedAlign = "center"] = position.placement.split("-")
       layer.dataset["side"] = placedSide
       layer.dataset["align"] = placedAlign
-      const hidden = position.middlewareData.hide?.referenceHidden
-      Object.assign(box.style, {
-        transform: `translate(${Math.round(position.x)}px, ${Math.round(position.y)}px)`,
-        visibility: hidden ? "hidden" : "",
-        pointerEvents: hidden ? "none" : "",
-      })
+      box.style.transform = `translate(${Math.round(position.x)}px, ${Math.round(position.y)}px)`
       options.placed?.()
     }
     onCleanup(autoUpdate(anchor, box, place))

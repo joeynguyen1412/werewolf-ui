@@ -216,6 +216,15 @@
     "Metadata": "dl[wwMetadata]",
     "MetadataItem": "div[wwMetadataItem]"
   },
+  "navbar": {
+    "Navbar": "nav[wwNavbar]",
+    "NavbarActions": "[wwNavbarActions]",
+    "NavbarBrand": "a[wwNavbarBrand]",
+    "NavbarLink": "ww-navbar-link",
+    "NavbarLinks": "ww-navbar-links",
+    "NavbarMenu": "ww-navbar-menu",
+    "NavbarSheetList": "ul[wwNavbarSheetList]"
+  },
   "otp-input": {
     "OtpInput": "ww-otp-input"
   },
@@ -275,6 +284,19 @@
     "SheetHeader": "[wwSheetHeader]",
     "SheetTitle": "h2[wwSheetTitle]",
     "SheetTrigger": "[wwSheetTrigger]"
+  },
+  "sidebar": {
+    "Sidebar": "ww-sidebar",
+    "SidebarBrand": "ww-sidebar-brand",
+    "SidebarContent": "nav[wwSidebarContent]",
+    "SidebarFooter": "footer[wwSidebarFooter]",
+    "SidebarGroup": "ww-sidebar-group",
+    "SidebarHeader": "[wwSidebarHeader]",
+    "SidebarInset": "[wwSidebarInset]",
+    "SidebarItem": "ww-sidebar-item",
+    "SidebarProvider": "[wwSidebarProvider]",
+    "SidebarSection": "[wwSidebarSection]",
+    "SidebarTrigger": "ww-sidebar-trigger"
   },
   "skeleton": {
     "Skeleton": "ww-skeleton",
@@ -358,5 +380,10 @@
     "Tooltip": "[wwTooltip]",
     "TooltipGroup": "[wwTooltipGroup]",
     "TooltipPanel": "ww-tooltip-panel"
+  },
+  "tree": {
+    "Tree": "ww-tree",
+    "TreeBranch": "ww-tree-branch",
+    "TreeItem": "ww-tree-item"
   }
 }
