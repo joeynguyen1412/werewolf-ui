@@ -6,6 +6,7 @@ import { describe, expect, test } from "vitest"
 import { AgentLoop, Session } from "@/components/home/agent-loop"
 import { Bridge } from "@/components/home/bridge"
 import { ComponentWall } from "@/components/home/component-wall"
+import { TitleText } from "@/components/home/title-text"
 import { SeedPlayground } from "@/components/home/seed-playground"
 import { contrastRatio, grade } from "@/components/home/seed-data"
 import { getDictionary } from "@/lib/dictionaries"
@@ -17,6 +18,22 @@ const button = {
   variants: SPECS.button.props.variant!.values!,
   sizes: SPECS.button.props.size!.values!,
 }
+
+describe("section titles", () => {
+  const parts = (title: string) =>
+    [...renderToStaticMarkup(<TitleText>{title}</TitleText>).matchAll(/<span class="inline-block">([^<]*)<\/span>/g)].map((m) => m[1])
+
+  test("a title that wraps breaks between its sentences, or after the comma of a single sentence", () => {
+    expect(parts("One spec. Web, iOS and Android.")).toEqual(["One spec.", "Web, iOS and Android."])
+    expect(parts("Whole screens, ready to ship")).toEqual(["Whole screens,", "ready to ship"])
+    expect(renderToStaticMarkup(<TitleText>What your agent does differently</TitleText>)).toBe("What your agent does differently")
+  })
+
+  test("the text reads the same as the copy", () => {
+    const title = homeCopy("vi").agentBridge.title
+    expect(renderToStaticMarkup(<TitleText>{title}</TitleText>).replace(/<[^>]+>/g, "")).toBe(title)
+  })
+})
 
 describe("bridge", () => {
   test("the statement is one h2 whose words are all lit on the server, with ten mini screens", () => {
@@ -99,7 +116,7 @@ describe("component wall", () => {
 
   test("three rows of real components, hidden from assistive tech, with a real link to the library", () => {
     const html = render("en")
-    expect(html).toContain("77 components. One command each.")
+    expect(html.replace(/<[^>]+>/g, "")).toContain("77 components. One command each.")
     expect(html.match(/data-row="\d"/g)).toHaveLength(3)
     expect(html).toMatch(/data-slot="wall-rows" aria-hidden="true"/)
     expect(html).toMatch(/<a[^>]*href="\/components"[^>]*>Browse components<\/a>/)

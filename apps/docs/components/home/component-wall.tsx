@@ -26,6 +26,7 @@ import { localePath, type Lang } from "@/lib/i18n"
 import { PauseOffscreen } from "./pause-offscreen"
 import { Reveal } from "./reveal"
 import { revealItem } from "./reveal-item"
+import { TitleText } from "./title-text"
 
 type Samples = HomeCopy["wall"]["samples"]
 type Tile = { name: string; preview: React.ReactNode }
@@ -236,33 +237,33 @@ export function ComponentWall({
       className="group/wall overflow-clip py-4xl"
     >
       <PauseOffscreen />
-      <Reveal stagger className="mx-auto flex w-full max-w-6xl flex-wrap items-end justify-between gap-x-3xl gap-y-xl px-md pb-3xl md:px-xl">
-        <div className="flex min-w-0 flex-1 basis-96 flex-col gap-md">
-          <h2 id="wall" {...revealItem(0)} className="max-w-3xl font-display text-display-2 text-pretty">
-            {copy.title.replace("{n}", String(count))}
-          </h2>
-          <p {...revealItem(1)} className="max-w-xl text-md text-text-secondary">
-            {copy.text}
-          </p>
-        </div>
-        <div {...revealItem(2)} className="flex flex-wrap items-center gap-md">
-          <code className="rounded-item border border-border bg-background-sunken px-md py-sm font-mono text-sm">
-            <span aria-hidden="true" className="text-text-tertiary">
-              ${" "}
-            </span>
-            {command}
-          </code>
-          <Button asChild variant="secondary" size="lg">
-            <IntentLink href={localePath(lang, "/components")}>{browse}</IntentLink>
-          </Button>
-        </div>
-        <div {...revealItem(3)} data-slot="wall-frameworks" className="flex w-full flex-wrap gap-x-4xl gap-y-xl">
-          <Frameworks id="wall-web" label={copy.frameworks.web} items={FRAMEWORKS.filter((f) => f.platform === "web")} />
-          <Frameworks
-            id="wall-native"
-            label={copy.frameworks.native.replace("{native}", String(nativeCount))}
-            items={FRAMEWORKS.filter((f) => f.platform !== "web")}
-          />
+      <Reveal stagger className="mx-auto flex w-full max-w-6xl flex-col gap-2xl px-md pb-3xl md:px-xl">
+        <h2 id="wall" {...revealItem(0)} className="font-display text-display-2 text-balance">
+          <TitleText>{copy.title.replace("{n}", String(count))}</TitleText>
+        </h2>
+        <div className="grid items-start gap-x-3xl gap-y-2xl lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
+          <div {...revealItem(1)} className="flex min-w-0 flex-col gap-xl">
+            <p className="max-w-xl text-md text-text-secondary">{copy.text}</p>
+            <div className="flex flex-wrap items-center gap-md">
+              <code className="rounded-item border border-border bg-background-sunken px-md py-sm font-mono text-sm">
+                <span aria-hidden="true" className="text-text-tertiary">
+                  ${" "}
+                </span>
+                {command}
+              </code>
+              <Button asChild variant="secondary" size="lg">
+                <IntentLink href={localePath(lang, "/components")}>{browse}</IntentLink>
+              </Button>
+            </div>
+          </div>
+          <div {...revealItem(2)} data-slot="wall-frameworks" className="flex min-w-0 flex-col gap-xl">
+            <Frameworks id="wall-web" label={copy.frameworks.web} items={FRAMEWORKS.filter((f) => f.platform === "web")} />
+            <Frameworks
+              id="wall-native"
+              label={copy.frameworks.native.replace("{native}", String(nativeCount))}
+              items={FRAMEWORKS.filter((f) => f.platform !== "web")}
+            />
+          </div>
         </div>
       </Reveal>
       <div data-slot="wall-rows" aria-hidden="true" className="flex flex-col gap-lg">

@@ -126,7 +126,15 @@ export function ComponentDoc({
         <main className="flex min-w-0 flex-1 flex-col gap-3xl">
           {/* The name large, what it is below it, both at the full content width. */}
           <header className="flex flex-col gap-md">
-            <h1 className="min-w-0 font-display text-display-1 text-balance break-words">{spec.title}</h1>
+            <h1 className="min-w-0 font-display text-display-1 text-balance break-words">
+              {/* A long name breaks before a capital, never in the middle of a word. */}
+              {spec.title.split(/(?<=[a-z])(?=[A-Z])/).map((word, index) => (
+                <React.Fragment key={index}>
+                  {index > 0 ? <wbr /> : null}
+                  {word}
+                </React.Fragment>
+              ))}
+            </h1>
             <p className="text-body text-text-secondary">{spec.description}</p>
           </header>
 

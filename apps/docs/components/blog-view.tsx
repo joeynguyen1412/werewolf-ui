@@ -112,7 +112,7 @@ export function BlogIndex({ posts, lang }: { posts: readonly BlogPost[]; lang: L
   return (
     <main className={cn(columnClassName, "gap-3xl pt-3xl pb-5xl md:pt-5xl")}>
       <header className="flex flex-col items-start gap-lg">
-        <h1 className="font-display text-display-1">{dict.title}</h1>
+        <h1 className="font-display text-display-1 text-balance">{dict.title}</h1>
         <p className="max-w-[640px] text-body text-text-secondary">{dict.description}</p>
         <a href={feed} className={quietLinkClassName}>
           <IconRss size={16} aria-hidden className="text-icon-secondary" />
@@ -166,7 +166,7 @@ export function BlogPostView({ post, lang }: { post: BlogPost; lang: Lang }) {
             <Meta post={post} lang={lang} />
             {post.draft ? <Badge variant="warning">{dict.blog.draft}</Badge> : null}
           </div>
-          <h1 className="font-display text-display-2">{post.title}</h1>
+          <h1 className="font-display text-display-2 text-balance">{post.title}</h1>
           <p className="text-lg text-text-secondary">{post.description}</p>
           <Tags tags={post.tags} />
           <CopyPageButton label={dict.nav.copyPage} copiedLabel={dict.nav.copied} size="md" />
