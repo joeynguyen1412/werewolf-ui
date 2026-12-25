@@ -1,0 +1,39 @@
+import { Directive, Injectable, TemplateRef, ViewContainerRef, inject, signal } from "@angular/core"
+
+/** Text, or a template for richer content. */
+export type Content = string | TemplateRef<unknown> | null | undefined
+
+export const isTemplate = (content: Content): content is TemplateRef<unknown> => content instanceof TemplateRef
+
+/** Whether an `<ng-content>` got anything: `empty` turns true when a NoContent stands in for it. */
+@Injectable()
+export class ContentState {
+  readonly empty = signal(false)
+}
+
+/**
+ * The fallback of an `<ng-content>`, which Angular draws only when nothing was put there: it tells the ContentState
+ * around it. `<ng-content><ng-container wwNoContent /></ng-content>`.
+ */
+@Directive({ selector: "ng-container[wwNoContent]" })
+export class NoContent {
+  constructor() {
+    inject(ContentState).empty.set(true)
+  }
+}
+
+/**
+ * Draws the element it is on only when the `<ng-content>` inside it got something:
+ * `<div *wwIfContent><ng-content><ng-container wwNoContent /></ng-content></div>`.
+ *
+ * A component that also takes `<ng-template #icon>` slots puts an `<ng-content select="ng-template" />` beside it, or
+ * those would count as content.
+ */
+@Directive({ selector: "[wwIfContent]", providers: [ContentState] })
+export class IfContent {
+  constructor() {
+    const container = inject(ViewContainerRef)
+    container.createEmbeddedView(inject<TemplateRef<unknown>>(TemplateRef))
+    if (inject(ContentState).empty()) container.clear()
+  }
+}
