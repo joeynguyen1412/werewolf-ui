@@ -532,6 +532,31 @@
       ]
     },
     {
+      "name": "calendar",
+      "type": "registry:ui",
+      "title": "Calendar",
+      "description": "A month grid for picking one date or a range inline (mode: single, range), with month and year selects in the caption. value, defaultValue, onValueChange, disabled days, minDate, maxDate, locale, weekStartsOn and numberOfMonths.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0",
+        "date-fns@^4"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/icon",
+        "@werewolf/part"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/calendar.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "card",
       "type": "registry:ui",
       "title": "Card",
@@ -688,6 +713,34 @@
       ]
     },
     {
+      "name": "color-picker",
+      "type": "registry:ui",
+      "title": "ColorPicker",
+      "description": "Picks a color from a 2D saturation and brightness area, a hue bar and a hex field, in a Popover. value is a hex string; onValueChange fires while dragging, onValueCommit on release. Variants: input, swatch, inline. Sizes: sm, md, lg, xl.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/form",
+        "@werewolf/id",
+        "@werewolf/overlay",
+        "@werewolf/part",
+        "@werewolf/input",
+        "@werewolf/label",
+        "@werewolf/popover",
+        "@werewolf/sheet"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/color-picker.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "composer",
       "type": "registry:ui",
       "title": "Composer",
@@ -835,6 +888,35 @@
       "files": [
         {
           "path": "registry/werewolf/angular/ui/data-trend.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "date-picker",
+      "type": "registry:ui",
+      "title": "DatePicker",
+      "description": "A field-looking trigger that opens a Calendar in a Popover, for picking one date or a range in a form (mode: single, range). The same value props as Calendar, plus placeholder and modal. Sizes: sm, md, lg, xl.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0",
+        "date-fns@^4"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/form",
+        "@werewolf/icon",
+        "@werewolf/id",
+        "@werewolf/part",
+        "@werewolf/calendar",
+        "@werewolf/popover"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/date-picker.ts",
           "type": "registry:ui"
         }
       ]
@@ -1675,6 +1757,28 @@
       ]
     },
     {
+      "name": "slider",
+      "type": "registry:ui",
+      "title": "Slider",
+      "description": "Picks a number, or a range of two, by dragging a handle along a split track: one handle per value. Orientations: horizontal, vertical. Needs aria-label or aria-labelledby; thumbLabels names each thumb of a range. variant: default, steps, inline. A tooltip always shows the value while dragging. showValue prints it beside the track (formatValue). inline prints label and the value inside the track; SliderGroup lines up a group of them.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/part",
+        "@werewolf/tooltip"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/slider.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "spinner",
       "type": "registry:ui",
       "title": "Spinner",
@@ -1829,6 +1933,33 @@
       "files": [
         {
           "path": "registry/werewolf/angular/ui/textarea.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "time-picker",
+      "type": "registry:ui",
+      "title": "TimePicker",
+      "description": "A field-looking trigger that opens hours and minutes, for picking a time of day. The value is a 24-hour HH:mm string. Sizes: sm, md, lg, xl.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/form",
+        "@werewolf/icon",
+        "@werewolf/id",
+        "@werewolf/part",
+        "@werewolf/popover"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/time-picker.ts",
           "type": "registry:ui"
         }
       ]

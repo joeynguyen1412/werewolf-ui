@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, Directive, ElementRef, booleanAttribute, computed, inject, input, model, numberAttribute, signal, type Signal } from "@angular/core"
+import { ChangeDetectionStrategy, Component, DestroyRef, Directive, ElementRef, booleanAttribute, computed, inject, input, model, numberAttribute, signal } from "@angular/core"
 
 import { useId } from "@/registry/werewolf/angular/lib/id"
 import { DIALOG_STATE, DialogClosePart, DialogPanelPart, DialogTriggerPart, Layer, OVERLAY_ROOT, Portal, useFloating, type Align, type DialogState, type Side } from "@/registry/werewolf/angular/lib/overlay"
@@ -43,7 +43,7 @@ export class Popover implements DialogState {
   /** [(open)] to control it; otherwise it starts from defaultOpen. */
   readonly open = model(false)
   /** Keeps focus in the panel and locks the page's scroll, for a panel that must be finished first. */
-  readonly modal: Signal<boolean> = input(false, { transform: booleanAttribute })
+  readonly modal = input(false, { transform: booleanAttribute })
 
   readonly trigger = signal<HTMLElement | null>(null)
   readonly anchor = signal<HTMLElement | null>(null)
@@ -88,7 +88,7 @@ export class PopoverClose extends DialogClosePart {
 @Component({
   selector: "ww-popover-content",
   imports: [Rest],
-  template: `<div #panel role="dialog" tabindex="-1" data-slot="popover-content" [id]="state.contentId" [attr.data-state]="dataState()" [attr.aria-labelledby]="ariaLabelledby()" [class]="classes()" [wwRest]="rest"><ng-content /></div>`,
+  template: `<div #panel role="dialog" tabindex="-1" data-slot="popover-content" [id]="state.contentId" [attr.data-state]="dataState()" [attr.aria-label]="ariaLabel()" [attr.aria-labelledby]="ariaLabelledby()" [class]="classes()" [wwRest]="rest"><ng-content /></div>`,
   providers: [Layer],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -100,6 +100,7 @@ export class PopoverContent extends DialogPanelPart {
   /** Space the panel keeps from the edges of the screen, in px. */
   readonly collisionPadding = input(POPOVER_COLLISION_PADDING, { transform: numberAttribute })
 
+  readonly ariaLabel = input<string | null>(null, { alias: "aria-label" })
   readonly ariaLabelledby = input<string | null>(null, { alias: "aria-labelledby" })
 
   protected readonly classes = computed(() => cn(popoverContentClassName, this.class()))
@@ -107,7 +108,7 @@ export class PopoverContent extends DialogPanelPart {
   constructor() {
     super()
     const popover = inject(Popover)
-    this.start()
+    // Placed first: a panel still in the flow of the page would scroll the page to it as it takes focus.
     useFloating({
       anchor: () => popover.anchor() ?? popover.trigger(),
       content: () => this.panel().nativeElement,
@@ -116,5 +117,6 @@ export class PopoverContent extends DialogPanelPart {
       sideOffset: this.sideOffset,
       collisionPadding: this.collisionPadding,
     })
+    this.start()
   }
 }

@@ -88,7 +88,8 @@ export class Dialog implements DialogState {
   /** [(open)] to control it; otherwise it starts from defaultOpen. */
   readonly open = model(false)
   /** false lets the page behind take focus and scroll. Default true. */
-  readonly modal: Signal<boolean> = input(true, { transform: booleanAttribute })
+  readonly modalInput = input(true, { alias: "modal", transform: booleanAttribute })
+  readonly modal: Signal<boolean> = this.modalInput
 
   readonly trigger = signal<HTMLElement | null>(null)
   readonly contentId = useId("dialog")
