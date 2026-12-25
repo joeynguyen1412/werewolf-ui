@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test, vi } from "vitest"
 
 import { SortableList, SortableListItem } from "@/registry/werewolf/angular/ui/sortable-list"
-import { $, change, key, show } from "./helpers/act"
+import { $, change, key, show, wait } from "./helpers/act"
 
 const LIST = [SortableList, SortableListItem]
 
@@ -101,5 +101,20 @@ describe("SortableList", () => {
     drag("pointerup", 55)
     expect(state.value).toEqual(["b", "a", "c"])
     measure.mockRestore()
+  })
+
+  test("a key that moves nothing leaves focus where it goes", async () => {
+    const { host, draw } = show([SortableList, SortableListItem], `<ww-sortable-list label="Widgets"><ww-sortable-list-item value="a" label="Alpha" /></ww-sortable-list><input />`)
+    const handle = $(host, "button")
+    const field = $(host, "input")
+    // Tab from a handle at rest, and from one that is picked up. jsdom does not move focus itself.
+    for (const before of [[], [" "]]) {
+      handle.focus()
+      for (const name of [...before, "Tab"]) key(handle, name)
+      field.focus()
+      draw()
+      await wait(20)
+      expect(document.activeElement).toBe(field)
+    }
   })
 })

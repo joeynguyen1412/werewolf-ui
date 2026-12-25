@@ -375,9 +375,10 @@ export class SortableList extends Part {
   protected keydown(value: string, label: string, event: KeyboardEvent) {
     // One move at a time: keys wait while a pointer drags.
     if (this.drag()) return
-    // The person's own move may scroll to follow the row, so its focus comes back here, ahead of the restore that never scrolls.
+    // The person's own move may scroll to follow the row, so its focus comes back here, ahead of the restore that never
+    // scrolls. Any other key leaves focus alone, or Tab could never leave the handle.
     const handle = event.currentTarget as HTMLElement
-    this.afterRender(() => handle.focus())
+    const follow = () => this.afterRender(() => handle.focus())
     const order = this.order()
     const index = order.indexOf(value)
     const grab = this.grab()
@@ -406,6 +407,7 @@ export class SortableList extends Part {
       if (to === index) return
       const next = moveValue(order, index, to)
       this.grab.set({ ...grab, asked: true })
+      follow()
       this.value.set(next)
       this.say(this.words().moved, label, next, value)
     } else if (toggles) {
@@ -416,7 +418,10 @@ export class SortableList extends Part {
       event.preventDefault()
       const next = grab.asked ? putBack(order, grab.origin, value) : order
       this.grab.set(null)
-      if (grab.asked) this.value.set(next)
+      if (grab.asked) {
+        follow()
+        this.value.set(next)
+      }
       this.say(this.words().canceled, label, next, value)
     }
   }
