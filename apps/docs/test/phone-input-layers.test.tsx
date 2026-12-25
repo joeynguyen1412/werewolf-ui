@@ -74,7 +74,7 @@ describe("Escape with the country list open in a layer", () => {
 
   test("an Escape the app took first is left alone", async () => {
     await render()
-    // Registered before the list opens, as a handler for the whole page is.
+    // Registered before the list opens, because listeners run in the order they were added.
     const take = (event: KeyboardEvent) => event.preventDefault()
     window.addEventListener("keydown", take, true)
     await openList()
