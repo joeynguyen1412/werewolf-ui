@@ -351,8 +351,8 @@ Changelog against `0.2.2` (`git log 7d08d65..ca7d819` on `main`, PR 688 to
 PR 711):
 
 - Web, all three frameworks (PR 693, PR 697, PR 703, PR 704): the edge of a List
-  inside a Sheet or Dialog and its uncut focus rings, the 44px touch target of
-  Sidebar items, OtpInput paste, a disabled inline ColorPicker, the first List
+  inside a Sheet or Dialog and its uncut focus rings, the larger touch area
+  of Sidebar items, OtpInput paste, a disabled inline ColorPicker, the first List
   tap after a swipe, Tokenizer composition, and panels added to ResizablePanels
   (Vue in PR 699, Svelte in PR 701).
 - Vue (PR 699, PR 702, PR 705): slot content that changes, `v-model` modifiers,
@@ -371,7 +371,9 @@ PR 711):
   not change, so a web app only runs `add <name>` again with `--overwrite <path>`
   for each changed file. `List` and `Sheet` on native need the new runtime, so a
   native app reruns `init --platform ios|android` first, then
-  `add list sheet --platform ios|android`.
+  `add list sheet --platform ios|android` with `--overwrite <path>` for each
+  file it names (their Checkbox dependency is named too, for its version
+  header).
 - Not in the tarball: the approval rules (PR 688), the 0.2.2 publish record
   (PR 689), the CLI snapshot workflow (PR 690), the nightly render check
   (PR 692), the verify skill (PR 707), docs page weight (PR 708, PR 711) and CI
