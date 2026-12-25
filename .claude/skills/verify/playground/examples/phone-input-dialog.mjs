@@ -1,5 +1,6 @@
 // Escape with a PhoneInput's country list open in a Dialog, Sheet or AlertDialog: the first closes only the list and
-// puts focus back on its trigger, the next closes the layer. jsdom shows neither the layers nor where focus goes.
+// puts focus back on its trigger, the next closes the layer. Also searching and picking a country in the layer, and, in
+// React, that nothing clips the list. jsdom shows neither the layers nor where focus goes.
 // `node phone-input-dialog.mjs vue` runs one framework. About 30s.
 import assert from "node:assert/strict"
 import { start } from "../browser.mjs"
@@ -47,6 +48,66 @@ try {
         } catch (error) {
           failed++
           console.log(`${file}: ${layer}, ${opened}: ${error.message}`)
+        }
+        await page.context().close()
+      }
+    }
+    // The list has to take the search and the picks while the layer traps focus and blocks the page under it.
+    for (const layer of ["Dialog", "Sheet", "AlertDialog"]) {
+      for (const view of ["desktop", "phone"]) {
+        const { page } = await browser.scene(file, { view, props: { layer } })
+        const dialog = page.getByRole(layer === "AlertDialog" ? "alertdialog" : "dialog")
+        const search = page.getByRole("combobox", { name: "Search countries" })
+        const code = page.locator('[data-slot="phone-input-dial-code"]')
+        const open = async () => {
+          await page.getByRole("button", { name: /^Country code/ }).click()
+          await page.waitForTimeout(600)
+        }
+        try {
+          await page.waitForTimeout(600)
+          await open()
+          assert.equal(await search.evaluate(element => element === document.activeElement), true, "the search did not get focus")
+          // Vue and Svelte clip the list at the edge of a short layer, so only React is held to this.
+          if (file.endsWith(".tsx")) {
+            const clipped = await page.locator('[data-slot="phone-input-content"]').evaluate(list => {
+              const box = list.getBoundingClientRect()
+              return !list.contains(document.elementFromPoint(box.x + box.width / 2, box.bottom - 8))
+            })
+            assert.equal(clipped, false, "the bottom of the list is covered or clipped")
+            const before = await page.locator('[data-slot="phone-input-content"] [role="listbox"]').evaluate(element => element.scrollTop)
+            await page.locator('[data-slot="phone-input-content"] [role="listbox"]').hover()
+            await page.mouse.wheel(0, 200)
+            await page.waitForTimeout(400)
+            if (view === "desktop") assert.ok(await page.locator('[data-slot="phone-input-content"] [role="listbox"]').evaluate(element => element.scrollTop) > before, "the wheel did not scroll the list")
+          }
+          await page.keyboard.type("viet")
+          assert.equal(await page.getByRole("option").count(), 1, "typing did not filter")
+          const vietnam = page.getByRole("option", { name: /Vietnam/ })
+          if (view === "phone") await vietnam.tap()
+          else await vietnam.click()
+          await page.waitForTimeout(400)
+          assert.equal(await code.textContent(), "+84", "a press did not pick")
+          assert.equal(await dialog.count(), 1, "the pick closed the layer")
+          await open()
+          await page.keyboard.type("japan")
+          await page.keyboard.press("Enter")
+          await page.waitForTimeout(400)
+          assert.equal(await code.textContent(), "+81", "Enter did not pick")
+          assert.equal(await page.locator('[data-slot="phone-input-input"]').evaluate(element => element === document.activeElement), true, "focus after a pick")
+          await open()
+          await page.keyboard.press("Tab")
+          await page.waitForTimeout(400)
+          assert.equal(await page.locator('[data-slot="phone-input-content"][data-state="open"]').count(), 0, "Tab left the list open")
+          assert.equal(await dialog.evaluate(element => element.contains(document.activeElement)), true, "Tab took focus out of the layer")
+          await open()
+          // A press on the layer itself, outside the list, closes only the list.
+          await page.getByRole("heading", { name: "Call me" }).click()
+          await page.waitForTimeout(400)
+          assert.deepEqual([await dialog.count(), await page.locator('[data-slot="phone-input-content"][data-state="open"]').count()], [1, 0], "a press on the layer")
+          console.log(`${file}: ${layer}, ${view}, search and pick: ok`)
+        } catch (error) {
+          failed++
+          console.log(`${file}: ${layer}, ${view}, search and pick: ${error.message.split("\n")[0]}`)
         }
         await page.context().close()
       }
