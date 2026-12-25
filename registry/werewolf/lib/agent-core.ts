@@ -1366,8 +1366,8 @@ export function createAgentBridge(options: () => AgentBridgeOptions): AgentRegis
   }
   const entryOf = ({ control, element, name }: { control: AgentControl; element: HTMLElement; name: string }): AgentSnapshotEntry => {
     const state = control.state()
-    const error = state.invalid === true ? errorText(element) : ""
-    const marked = state.risk === undefined ? markedRisk(element) : undefined
+    const error = state["invalid"] === true ? errorText(element) : ""
+    const marked = state["risk"] === undefined ? markedRisk(element) : undefined
     return {
       name,
       kind: control.kind,

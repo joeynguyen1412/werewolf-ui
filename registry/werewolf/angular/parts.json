@@ -1,0 +1,71 @@
+{
+  "alert": {
+    "Alert": "ww-alert"
+  },
+  "badge": {
+    "Badge": "span[wwBadge]"
+  },
+  "button": {
+    "Button": "button[wwButton], a[wwButton]"
+  },
+  "card": {
+    "Card": "[wwCard]",
+    "CardAction": "[wwCardAction]",
+    "CardContent": "[wwCardContent]",
+    "CardDescription": "[wwCardDescription]",
+    "CardFooter": "[wwCardFooter]",
+    "CardHeader": "[wwCardHeader]",
+    "CardMedia": "[wwCardMedia]",
+    "CardTitle": "[wwCardTitle]"
+  },
+  "checkbox": {
+    "Checkbox": "ww-checkbox"
+  },
+  "empty-state": {
+    "EmptyState": "ww-empty-state"
+  },
+  "input": {
+    "Input": "ww-input",
+    "InputGroup": "[wwInputGroup]",
+    "InputGroupAddon": "[wwInputGroupAddon]",
+    "InputGroupButton": "button[wwInputGroupButton]"
+  },
+  "kbd": {
+    "Kbd": "kbd[wwKbd]",
+    "KbdGroup": "[wwKbdGroup]"
+  },
+  "label": {
+    "Label": "ww-label",
+    "LabelRow": "ww-label-row"
+  },
+  "link": {
+    "Link": "a[wwLink]"
+  },
+  "progress": {
+    "Progress": "ww-progress"
+  },
+  "separator": {
+    "Separator": "ww-separator"
+  },
+  "skeleton": {
+    "Skeleton": "ww-skeleton",
+    "SkeletonGroup": "ww-skeleton-group"
+  },
+  "spinner": {
+    "Spinner": "ww-spinner"
+  },
+  "switch": {
+    "Switch": "ww-switch"
+  },
+  "textarea": {
+    "Textarea": "ww-textarea"
+  },
+  "toggle": {
+    "Toggle": "button[wwToggle]"
+  },
+  "tooltip": {
+    "Tooltip": "[wwTooltip]",
+    "TooltipGroup": "[wwTooltipGroup]",
+    "TooltipPanel": "ww-tooltip-panel"
+  }
+}

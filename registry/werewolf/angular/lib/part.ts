@@ -1,0 +1,59 @@
+import { Directive, ElementRef, Renderer2, computed, inject, input, reflectComponentType, type OnInit } from "@angular/core"
+import type { ClassValue } from "cn"
+
+import { cn } from "@/registry/werewolf/lib/utils"
+
+export type { ClassValue }
+
+/** A part that is one element around your content (`<div wwCard>`): its classes, and yours over them. */
+@Directive({ host: { "[class]": "classes()" } })
+export abstract class StyledPart {
+  /** Classes of your own. They replace the defaults they conflict with. */
+  readonly class = input<ClassValue>()
+
+  protected readonly classes = computed(() => {
+    const base = this.base
+    return cn(typeof base === "function" ? base() : base, this.class())
+  })
+
+  /** The part's own classes, or a function when they follow an input. */
+  protected abstract readonly base: string | (() => ClassValue)
+}
+
+/**
+ * A component that draws its own elements (`<ww-switch>`, `<ww-input>`): its tag takes no part in the layout, and what
+ * an app writes on the tag goes to the element inside. `class` is an input, and every other plain attribute (`id`,
+ * `data-testid`, `autocomplete`) lands in `rest`, which the component puts on that element with `[wwRest]`.
+ */
+@Directive({ host: { style: "display: contents" } })
+export abstract class Part {
+  /** Classes for the element inside. They replace the defaults they conflict with. */
+  readonly class = input<ClassValue>()
+
+  protected readonly rest = takeAttributes(inject<ElementRef<HTMLElement>>(ElementRef).nativeElement, this.constructor)
+}
+
+// HTML keeps attribute names in lowercase, whatever the template wrote (dismissLabel is dismisslabel here).
+function takeAttributes(host: HTMLElement, type: Function): Record<string, string> {
+  const inputs = new Set(reflectComponentType(type as never)?.inputs.map((entry) => entry.templateName.toLowerCase()))
+  const rest: Record<string, string> = {}
+  for (const { name, value } of Array.from(host.attributes)) {
+    if (name === "style" || /^_?ng/.test(name)) continue
+    // Left on the tag too, an id or a title would name two elements.
+    host.removeAttribute(name)
+    if (!inputs.has(name)) rest[name] = value
+  }
+  return rest
+}
+
+/** Puts the attributes an app wrote on the component's tag on this element. They win over the component's own. */
+@Directive({ selector: "[wwRest]" })
+export class Rest implements OnInit {
+  readonly wwRest = input.required<Record<string, string>>()
+  private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement
+  private readonly renderer = inject(Renderer2)
+
+  ngOnInit() {
+    for (const [name, value] of Object.entries(this.wwRest())) this.renderer.setAttribute(this.element, name, value)
+  }
+}

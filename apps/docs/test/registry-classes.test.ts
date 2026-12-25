@@ -58,7 +58,7 @@ beforeAll(async () => {
   emptyLength = (await compile(css, { base: docsRoot, onDependency() {} })).build([]).length
 }, 60_000)
 
-/** Each class is compiled once: the React, Vue and Svelte versions of a component share most of theirs. */
+/** Each class is compiled once: the React, Vue, Svelte and Angular versions of a component share most of theirs. */
 const generated = new Map<string, Promise<boolean>>()
 
 /** True when Tailwind emits CSS for the class. A fresh compiler for each class: build() is incremental. */
@@ -370,5 +370,55 @@ describe.each(svelteComponents)("%s", (dir) => {
     expect(candidates.filter((c) => NUMERIC_SPACING.test(c) && !safePaddingEdgeMatches(c)), `${rel(dir)}: spacing`).toEqual([])
     expect(candidates.filter((c) => rawOpacity(c, opacityRoles)), `${rel(dir)}: opacity`).toEqual([])
     expect(candidates.filter((c) => NUMERIC_Z.test(c) && !LOCAL_Z.has(c)), `${rel(dir)}: z-index`).toEqual([])
+  })
+})
+
+// An Angular component is one file: its classes live in its recipes, in the class expressions of its members, and in its
+// inline template, as class="..." and as the quoted strings inside [class] bindings.
+const angularFiles = registryFiles.filter((f) => f.includes(`${path.sep}angular${path.sep}ui${path.sep}`) && f.endsWith(".ts"))
+
+export function angularCandidates(source: string): string[] {
+  const templates: string[] = []
+  const code = source
+    .replace(/^@(?:Component|Directive)\(\{[\s\S]*?^\}\)$|^@Directive\(\{.*\}\)$/gm, (decorator) => {
+      templates.push(/\btemplate: (`[^`]*`|"[^"]*"|'[^']*')/.exec(decorator)?.[1] ?? "")
+      return ""
+    })
+    // An input's attribute name, a data or ARIA attribute read or set by name, and an id's prefix are names, not classes.
+    .replace(/\balias: "[^"]*"/g, "")
+    .replace(/"(?:data|aria)-[\w-]+"/g, "")
+    .replace(/\buseId\("[^"]*"\)/g, "")
+    // The values of data-state, a part's data-slot read back, and a token given to an inline style.
+    .replace(/"(?:delayed|instant)-open"/g, "")
+    .replace(/\bslot\s*[:=]+\s*"[^"]*"/g, "")
+    .replace(/"var\([^"]*\)"/g, "")
+    .replace(/new InjectionToken(?:<[^\n]*>)?\("[^"]*"/g, "")
+    .replace(/\.(?:querySelector(?:All)?|closest)(?:<\w+>)?\(["'`][^\n]*?["'`]\)/g, "")
+  const strings: string[] = []
+  for (const template of templates.map((text) => text.replace(/<!--[\s\S]*?-->/g, ""))) {
+    for (const m of template.matchAll(/(?<![:\w\]-])class="([^"]*)"|\[class\.([^\]]+)\]/g)) strings.push(m[1] ?? m[2])
+    for (const binding of template.matchAll(/\[class\]="([^"]*)"/g)) for (const m of binding[1].matchAll(/'([^']*)'/g)) strings.push(m[1])
+  }
+  const words = strings.flatMap((s) => s.split(/\s+/)).filter((w) => /[-:]/.test(w))
+  return [...new Set([...classCandidates(code), ...words])]
+}
+
+test("the Angular reader finds the classes of recipes, templates and class bindings, not names", () => {
+  const source = `export const boxClassName = "flex gap-sm"\n\n@Component({\n  selector: "ww-box",\n  template: \`\n    <!-- a comment -->\n    <div data-slot="box-inner" class="p-md" [class]="open() ? 'opacity-0' : ''" [class.mt-md]="low()" [attr.data-size]="size()"></div>\n  \`,\n})\nexport class Box {\n  readonly label = input<string>(undefined, { alias: "aria-label" })\n  readonly id = useId("box-part")\n}\n\n@Directive({ selector: "[wwBoxTitle]", host: { "data-slot": "box-title" } })\nexport class BoxTitle {\n  readonly base = "font-medium"\n}`
+  expect(angularCandidates(source).sort()).toEqual(["font-medium", "gap-sm", "mt-md", "opacity-0", "p-md"])
+})
+
+describe.each(angularFiles)("%s", (file) => {
+  test("every class resolves against the Werewolf Tailwind theme", async () => {
+    const unknown: string[] = []
+    for (const c of angularCandidates(fs.readFileSync(file, "utf8"))) if (!(await generates(c))) unknown.push(c)
+    expect(unknown, `${rel(file)}: classes with no CSS (typo, removed Tailwind default, or wrong property for the token)`).toEqual([])
+  }, 120_000)
+
+  test("uses spacing, opacity and z-index tokens", () => {
+    const candidates = angularCandidates(fs.readFileSync(file, "utf8"))
+    expect(candidates.filter((c) => NUMERIC_SPACING.test(c) && !safePaddingEdgeMatches(c)), `${rel(file)}: spacing`).toEqual([])
+    expect(candidates.filter((c) => rawOpacity(c, opacityRoles)), `${rel(file)}: opacity`).toEqual([])
+    expect(candidates.filter((c) => NUMERIC_Z.test(c) && !LOCAL_Z.has(c)), `${rel(file)}: z-index`).toEqual([])
   })
 })
