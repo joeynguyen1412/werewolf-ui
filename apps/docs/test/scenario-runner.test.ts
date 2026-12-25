@@ -1,0 +1,165 @@
+// @vitest-environment jsdom
+// The runner every component's scenarios go through. A runner that sends the wrong events, or a check that cannot fail,
+// would pass any component, so both are tested here on plain DOM.
+import { afterEach, beforeEach, expect, test, vi } from "vitest"
+
+import { createScenarioApp } from "./helpers/scenario-app"
+import { playScenario, type Field, type Scenario } from "./helpers/scenarios"
+
+const targets = { go: "#go", other: "#other", text: "input", option: "li" }
+let root: HTMLElement
+let log: string[]
+let field: Field
+
+beforeEach(() => {
+  vi.useFakeTimers()
+  log = []
+  root = document.body.appendChild(document.createElement("div"))
+  root.innerHTML = `<button id="go">Go</button><button id="other">Other</button><input aria-describedby="hint"><p id="hint">A hint</p><ul><li>One</li><li>Two</li></ul>`
+  const events = ["pointerdown", "mousedown", "pointermove", "pointerup", "mouseup", "click", "pointercancel", "pointerout", "keydown", "keyup", "input", "compositionstart", "compositionupdate", "compositionend"]
+  for (const type of events) {
+    root.addEventListener(type, event => {
+      const target = (event.target as Element).id || (event.target as Element).localName
+      const mouse = event as MouseEvent & { pointerId?: number; pointerType?: string }
+      const key = event as KeyboardEvent
+      const extra = type === "pointermove" ? ` ${mouse.clientX},${mouse.clientY} id=${mouse.pointerId} ${mouse.pointerType}${mouse.shiftKey ? " shift" : ""}`
+        : type === "keydown" ? ` ${key.key}${key.isComposing ? " composing" : ""}${key.shiftKey ? " shift" : ""}`
+        : type === "compositionend" ? ` ${(event as CompositionEvent).data}` : ""
+      log.push(`${type} ${target}${extra}`)
+    })
+  }
+  const app = createScenarioApp(() => {})
+  field = { root, app, set: vi.fn(), flush: run => { run() }, destroy: () => root.remove() }
+})
+afterEach(() => { root.remove(); vi.useRealTimers() })
+
+const play = (steps: unknown[][], scenario: Partial<Scenario> = {}) => playScenario({ name: "", ...scenario, steps }, field, { targets, target: "go" })
+const q = <T extends Element = HTMLElement>(selector: string) => root.querySelector(selector) as unknown as T
+
+test("press and release on one element send the pointer and mouse events, then the click, and focus it", async () => {
+  await play([["press"], ["release"]])
+  expect(log).toEqual(["pointerdown go", "mousedown go", "pointerup go", "mouseup go", "click go"])
+  expect(document.activeElement).toBe(q("#go"))
+})
+
+test("a press whose pointerdown is prevented sends no mouse events and moves no focus", async () => {
+  q("#go").addEventListener("pointerdown", event => event.preventDefault())
+  await play([["press"], ["release"]])
+  expect(log).toEqual(["pointerdown go", "pointerup go", "click go"])
+  expect(document.activeElement).toBe(document.body)
+})
+
+test("a right press gets no click", async () => {
+  await play([["press", { button: 2 }], ["release"]])
+  expect(log).not.toContain("click go")
+})
+
+test("a move keeps the pointer on the pressed element and counts from where it was pressed", async () => {
+  await play([["press"], ["move", { x: 30, y: -4, shiftKey: true }], ["release"]])
+  expect(log).toContain("pointermove go 30,-4 id=1 mouse shift")
+  expect(log).toContain("click go")
+})
+
+test("a move to another target leaves the pressed one, and releases over the other without a click", async () => {
+  await play([["press"], ["move", "other"], ["release"]])
+  expect(log.filter(line => !line.startsWith("pointerdown") && !line.startsWith("mousedown"))).toEqual(["pointerout go", "pointerup other", "mouseup other"])
+})
+
+test("touch carries its pointer type and leaves before the click", async () => {
+  await play([["press"], ["move", { x: 1 }], ["release"]], { touch: true })
+  expect(log).toContain("pointermove go 1,0 id=1 touch")
+  expect(log.indexOf("pointerout go")).toBeLessThan(log.indexOf("click go"))
+})
+
+test("cancel, leave and return", async () => {
+  await play([["press"], ["cancel"], ["leave"], ["return"], ["release"]])
+  expect(log).toContain("pointercancel go")
+  expect(log).toContain("pointerout go")
+  expect(log).toContain("click go")
+})
+
+test("Enter and Space click a button unless the key is prevented", async () => {
+  await play([["focus", "go"], ["key", "Enter"], ["key", " "]])
+  expect(log.filter(line => line === "click go")).toHaveLength(2)
+  log = []
+  q("#go").addEventListener("keydown", event => event.preventDefault())
+  await play([["key", "Enter"]])
+  expect(log).toEqual(["keydown go Enter", "keyup go"])
+})
+
+test("Tab and shift Tab move focus, and blur drops it", async () => {
+  await play([["focus", "go"], ["key", "Tab"], ["focused", "other"], ["key", "Tab", { shiftKey: true }], ["focused", "go"], ["blur"]])
+  expect(document.activeElement).toBe(document.body)
+})
+
+test("type adds at the caret, and fill replaces the text or clears it", async () => {
+  await play([["type", "text", "12"], ["type", "text", "3"], ["shows", "text", "123"], ["fill", "text", "9"], ["shows", "text", "9"], ["fill", "text", ""], ["shows", "text", ""]])
+  expect(log.filter(line => line === "input input")).toHaveLength(5)
+})
+
+test("a read only field takes no typing", async () => {
+  q<HTMLInputElement>("input").readOnly = true
+  await play([["type", "text", "1"], ["shows", "text", ""]])
+})
+
+test("composition builds the text, marks keys as composing, and ends with the committed text", async () => {
+  await play([["type", "text", "a"], ["compose", "text", "ni"], ["key", "Enter"], ["shows", "text", "ani"], ["commit", "text", "你"], ["shows", "text", "a你"], ["key", "Enter"]])
+  expect(log).toContain("compositionstart input")
+  expect(log).toContain("keydown input Enter composing")
+  expect(log).toContain("compositionend input 你")
+  expect(log.at(-2)).toBe("keydown input Enter")
+})
+
+test("wait moves the clock, and set hands the props to the field", async () => {
+  const fired = vi.fn()
+  setTimeout(fired, 50)
+  await play([["wait", 50], ["set", { disabled: true }]])
+  expect(fired).toHaveBeenCalled()
+  expect(field.set).toHaveBeenCalledWith({ disabled: true })
+})
+
+test("the app stores what it is asked, or holds it until it accepts", async () => {
+  const stored: unknown[] = []
+  const app = createScenarioApp(props => stored.push(props))
+  field = { ...field, app }
+  q("#go").addEventListener("click", () => app.change("value", app.calls.value?.length ?? 0))
+  q("#other").addEventListener("click", () => app.change("open", true))
+  await play([["activate"], ["expect", 0], ["hold"], ["activate"], ["activate", "other"], ["expect", 0, 1], ["called", "open", true]])
+  expect(stored).toEqual([{ value: 0 }])
+  await play([["accept"], ["expect", 0, 1]])
+  expect(stored).toEqual([{ value: 0 }, { value: 1 }, { open: true }])
+})
+
+test("the checks read attributes, the element an attribute names, and every match", async () => {
+  await play([["shows", "option", "One", "Two"], ["shows", "li.gone"], ["attr", "text", "aria-describedby", "hint"], ["attr", "text", "aria-invalid", null], ["refers", "text", "aria-describedby", "A hint"], ["refers", "go", "aria-describedby", null]])
+})
+
+test.each([
+  ["expect", 1],
+  ["called", "open", true],
+  ["shows", "option", "One"],
+  ["focused", "go"],
+  ["attr", "text", "aria-describedby", "no"],
+  ["refers", "text", "aria-describedby", "no"],
+])("a wrong %s check fails", async (...step) => {
+  await expect(play([step])).rejects.toThrow()
+})
+
+test.each([["jump"], ["press", "#missing"]])("an unknown step or target fails: %s", async (...step) => {
+  await expect(play([step])).rejects.toThrow()
+})
+
+test("a disabled pressed element is left, and takes no release", async () => {
+  q("#go").addEventListener("mousedown", () => q<HTMLButtonElement>("#go").setAttribute("disabled", ""))
+  await play([["press"], ["release"]])
+  expect(log).toContain("pointerout go")
+  expect(log).not.toContain("pointerup go")
+})
+
+test("dir is set on the document for one scenario only", async () => {
+  const seen: string[] = []
+  q("#go").addEventListener("click", () => seen.push(document.documentElement.dir))
+  await play([["activate"]], { dir: "rtl" })
+  expect(seen).toEqual(["rtl"])
+  expect(document.documentElement.getAttribute("dir")).toBeNull()
+})

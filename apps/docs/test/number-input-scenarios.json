@@ -1,22 +1,26 @@
-[
-  { "name": "a short press steps once, on the click", "steps": [["press"], ["wait", 449], ["expect"], ["release"], ["expect", 1]] },
-  { "name": "a hold steps at 450 ms, then every 100 ms, and the release click adds nothing", "steps": [["press"], ["wait", 449], ["expect"], ["wait", 1], ["expect", 1], ["wait", 99], ["expect", 1], ["wait", 101], ["expect", 1, 2, 3], ["release"], ["wait", 500], ["expect", 1, 2, 3]] },
-  { "name": "the other button steps down", "button": "Decrease", "steps": [["press"], ["wait", 550], ["release"], ["expect", -1, -2], ["press"], ["release"], ["expect", -1, -2, -3]] },
-  { "name": "a click with no pointer press steps once", "steps": [["activate"], ["expect", 1]] },
-  { "name": "a right press does nothing", "steps": [["press", 2], ["wait", 900], ["release"], ["expect"], ["activate"], ["expect", 1]] },
-  { "name": "leaving before the delay and returning still steps once, on the click", "steps": [["press"], ["wait", 200], ["leave"], ["wait", 600], ["return"], ["release"], ["expect", 1]] },
-  { "name": "leaving during a repeat stops it, and returning to release adds nothing", "steps": [["press"], ["wait", 550], ["leave"], ["wait", 500], ["expect", 1, 2], ["return"], ["wait", 500], ["release"], ["expect", 1, 2], ["activate"], ["expect", 1, 2, 3]] },
-  { "name": "leaving during a repeat and releasing outside keeps the next activation", "steps": [["press"], ["wait", 450], ["leave"], ["release"], ["expect", 1], ["activate"], ["expect", 1, 2]] },
-  { "name": "releasing over the other button keeps the next activation", "steps": [["press"], ["wait", 450], ["slide"], ["release"], ["expect", 1], ["activate"], ["expect", 1, 2]] },
-  { "name": "a cancel during a repeat keeps the next activation", "steps": [["press"], ["wait", 450], ["cancel"], ["leave"], ["release"], ["wait", 500], ["expect", 1], ["activate"], ["expect", 1, 2]] },
-  { "name": "a cancel before the delay keeps the next activation", "steps": [["press"], ["wait", 200], ["cancel"], ["leave"], ["release"], ["wait", 500], ["expect"], ["activate"], ["expect", 1]] },
-  { "name": "readOnly during a repeat stops it for good", "steps": [["press"], ["wait", 450], ["set", { "readOnly": true }], ["wait", 300], ["release"], ["set", { "readOnly": false }], ["wait", 500], ["expect", 1], ["activate"], ["expect", 1, 2]] },
-  { "name": "readOnly before the delay stops it for good", "steps": [["press"], ["wait", 200], ["set", { "readOnly": true }], ["set", { "readOnly": false }], ["wait", 900], ["expect"]] },
-  { "name": "readOnly on and off during a repeat leaves the next activation", "steps": [["press"], ["wait", 450], ["set", { "readOnly": true }], ["set", { "readOnly": false }], ["wait", 500], ["release"], ["expect", 1], ["activate"], ["expect", 1, 2]] },
-  { "name": "hiding the step buttons during a repeat stops it for good", "steps": [["press"], ["wait", 450], ["set", { "showStepButtons": false }], ["wait", 300], ["release"], ["set", { "showStepButtons": true }], ["wait", 500], ["expect", 1]] },
-  { "name": "disabled during a repeat stops it for good", "steps": [["press"], ["wait", 450], ["set", { "disabled": true }], ["wait", 300], ["release"], ["set", { "disabled": false }], ["wait", 500], ["expect", 1], ["activate"], ["expect", 1, 2]] },
-  { "name": "disabled on and off during a repeat stops it, and the release adds nothing", "steps": [["press"], ["wait", 450], ["set", { "disabled": true }], ["set", { "disabled": false }], ["wait", 500], ["expect", 1], ["release"], ["expect", 1]] },
-  { "name": "reaching max stops the hold, and a lower value from the app does not restart it", "props": { "max": 3 }, "steps": [["press"], ["wait", 1000], ["expect", 1, 2, 3], ["set", { "value": 0 }], ["wait", 500], ["release"], ["expect", 1, 2, 3], ["activate"], ["expect", 1, 2, 3, 1]] },
-  { "name": "a touch that leaves before its click adds nothing after a hold", "touch": true, "steps": [["press"], ["wait", 550], ["release"], ["expect", 1, 2], ["activate"], ["expect", 1, 2, 3]] },
-  { "name": "a tap steps once", "touch": true, "steps": [["press"], ["release"], ["expect", 1]] }
-]
+{
+  "targets": { "increase": "button[aria-label=\"Increase\"]", "decrease": "button[aria-label=\"Decrease\"]" },
+  "target": "increase",
+  "scenarios": [
+    { "name": "a short press steps once, on the click", "steps": [["press"], ["wait", 449], ["expect"], ["release"], ["expect", 1]] },
+    { "name": "a hold steps at 450 ms, then every 100 ms, and the release click adds nothing", "steps": [["press"], ["wait", 449], ["expect"], ["wait", 1], ["expect", 1], ["wait", 99], ["expect", 1], ["wait", 101], ["expect", 1, 2, 3], ["release"], ["wait", 500], ["expect", 1, 2, 3]] },
+    { "name": "the other button steps down", "on": "decrease", "steps": [["press"], ["wait", 550], ["release"], ["expect", -1, -2], ["press"], ["release"], ["expect", -1, -2, -3]] },
+    { "name": "a click with no pointer press steps once", "steps": [["activate"], ["expect", 1]] },
+    { "name": "a right press does nothing", "steps": [["press", { "button": 2 }], ["wait", 900], ["release"], ["expect"], ["activate"], ["expect", 1]] },
+    { "name": "leaving before the delay and returning still steps once, on the click", "steps": [["press"], ["wait", 200], ["leave"], ["wait", 600], ["return"], ["release"], ["expect", 1]] },
+    { "name": "leaving during a repeat stops it, and returning to release adds nothing", "steps": [["press"], ["wait", 550], ["leave"], ["wait", 500], ["expect", 1, 2], ["return"], ["wait", 500], ["release"], ["expect", 1, 2], ["activate"], ["expect", 1, 2, 3]] },
+    { "name": "leaving during a repeat and releasing outside keeps the next activation", "steps": [["press"], ["wait", 450], ["leave"], ["release"], ["expect", 1], ["activate"], ["expect", 1, 2]] },
+    { "name": "releasing over the other button keeps the next activation", "steps": [["press"], ["wait", 450], ["move", "decrease"], ["release"], ["expect", 1], ["activate"], ["expect", 1, 2]] },
+    { "name": "a cancel during a repeat keeps the next activation", "steps": [["press"], ["wait", 450], ["cancel"], ["leave"], ["release"], ["wait", 500], ["expect", 1], ["activate"], ["expect", 1, 2]] },
+    { "name": "a cancel before the delay keeps the next activation", "steps": [["press"], ["wait", 200], ["cancel"], ["leave"], ["release"], ["wait", 500], ["expect"], ["activate"], ["expect", 1]] },
+    { "name": "readOnly during a repeat stops it for good", "steps": [["press"], ["wait", 450], ["set", { "readOnly": true }], ["wait", 300], ["release"], ["set", { "readOnly": false }], ["wait", 500], ["expect", 1], ["activate"], ["expect", 1, 2]] },
+    { "name": "readOnly before the delay stops it for good", "steps": [["press"], ["wait", 200], ["set", { "readOnly": true }], ["set", { "readOnly": false }], ["wait", 900], ["expect"]] },
+    { "name": "readOnly on and off during a repeat leaves the next activation", "steps": [["press"], ["wait", 450], ["set", { "readOnly": true }], ["set", { "readOnly": false }], ["wait", 500], ["release"], ["expect", 1], ["activate"], ["expect", 1, 2]] },
+    { "name": "hiding the step buttons during a repeat stops it for good", "steps": [["press"], ["wait", 450], ["set", { "showStepButtons": false }], ["wait", 300], ["release"], ["set", { "showStepButtons": true }], ["wait", 500], ["expect", 1]] },
+    { "name": "disabled during a repeat stops it for good", "steps": [["press"], ["wait", 450], ["set", { "disabled": true }], ["wait", 300], ["release"], ["set", { "disabled": false }], ["wait", 500], ["expect", 1], ["activate"], ["expect", 1, 2]] },
+    { "name": "disabled on and off during a repeat stops it, and the release adds nothing", "steps": [["press"], ["wait", 450], ["set", { "disabled": true }], ["set", { "disabled": false }], ["wait", 500], ["expect", 1], ["release"], ["expect", 1]] },
+    { "name": "reaching max stops the hold, and a lower value from the app does not restart it", "props": { "max": 3 }, "steps": [["press"], ["wait", 1000], ["expect", 1, 2, 3], ["set", { "value": 0 }], ["wait", 500], ["release"], ["expect", 1, 2, 3], ["activate"], ["expect", 1, 2, 3, 1]] },
+    { "name": "a touch that leaves before its click adds nothing after a hold", "touch": true, "steps": [["press"], ["wait", 550], ["release"], ["expect", 1, 2], ["activate"], ["expect", 1, 2, 3]] },
+    { "name": "a tap steps once", "touch": true, "steps": [["press"], ["release"], ["expect", 1]] }
+  ]
+}

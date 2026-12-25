@@ -1,10 +1,11 @@
 import { useState } from "react"
 import { NumberInput } from "@/registry/werewolf/ui/number-input"
+import { createScenarioApp } from "../../../../../apps/docs/test/helpers/scenario-app"
 
 export default function Scene() {
-  const [props, setProps] = useState<Record<string, unknown>>({ value: 0 })
-  const scene = window as unknown as { calls: unknown[]; set: typeof setProps }
-  scene.calls ??= []
+  const scene = window as unknown as { scenarioProps?: object; scenarioApp?: ReturnType<typeof createScenarioApp>; set: (props: object) => void }
+  const [props, setProps] = useState<Record<string, unknown>>({ value: 0, ...scene.scenarioProps })
   scene.set = next => setProps(current => ({ ...current, ...next }))
-  return <NumberInput {...props} onValueChange={value => { scene.calls.push(value); setProps(current => ({ ...current, value })) }} />
+  const app = (scene.scenarioApp ??= createScenarioApp(next => scene.set(next)))
+  return <NumberInput {...props} onValueChange={value => app.change("value", value)} />
 }

@@ -1,9 +1,11 @@
 <script lang="ts">
   import { NumberInput } from "@/registry/werewolf/svelte/ui/number-input"
+  import { createScenarioApp } from "../../../../../apps/docs/test/helpers/scenario-app"
 
-  let props = $state<Record<string, any>>({ value: 0 })
-  const calls: unknown[] = []
-  Object.assign(window, { calls, set: (next: Record<string, unknown>) => Object.assign(props, next) })
+  let props = $state<Record<string, any>>({ value: 0, ...(window as any).scenarioProps })
+  const set = (next: Record<string, unknown>) => Object.assign(props, next)
+  const app = createScenarioApp(set)
+  Object.assign(window, { scenarioApp: app, set })
 </script>
 
-<NumberInput {...props} bind:value={props.value} onValueChange={(value) => calls.push(value)} />
+<NumberInput {...props} bind:value={() => props.value, () => {}} onValueChange={(value) => app.change("value", value)} />
