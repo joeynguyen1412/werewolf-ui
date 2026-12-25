@@ -8,7 +8,6 @@ import {
   STRONG,
   ValuePill,
   hatchFill,
-  MARK_STYLE,
   TEXT,
   LABEL_STYLE,
   FOCUS,

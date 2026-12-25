@@ -1,6 +1,5 @@
 import type { HTMLAttributes, InjectionKey, Ref } from "vue"
 
-import { cn } from "@/registry/werewolf/lib/utils"
 import { tooltipContentClassName } from "@/registry/werewolf/vue/ui/tooltip"
 
 export { default as Slider } from "./Slider.vue"
