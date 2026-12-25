@@ -1,6 +1,6 @@
 # SortableList reordering: evidence
 
-[Roadmap](../plans/2026-12-25-state-machines.md) row C5 · base `558b95f` · `main` merged up to `659f970` (Angular only, no SortableList there)
+[Roadmap](../plans/2026-12-25-state-machines.md) row C5 · base `558b95f` · `main` merged up to `41a5951`, which adds an Angular SortableList: not part of this row, and its tests against React pass
 
 ## Result
 
