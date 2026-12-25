@@ -271,6 +271,9 @@
     "ResizablePanel": "[wwResizablePanel]",
     "ResizablePanelGroup": "[wwResizablePanelGroup]"
   },
+  "rich-text-editor": {
+    "RichTextEditor": "ww-rich-text-editor"
+  },
   "scroll-area": {
     "ScrollArea": "ww-scroll-area"
   },

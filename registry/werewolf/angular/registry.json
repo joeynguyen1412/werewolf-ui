@@ -1796,6 +1796,39 @@
       ]
     },
     {
+      "name": "rich-text-editor",
+      "type": "registry:ui",
+      "title": "RichTextEditor",
+      "description": "A text field with formatting: a toolbar of marks, headings, lists, quotes, code and links over editable text, with HTML in and out, a placeholder, a character count and limit, and a hidden input for forms.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0",
+        "@tiptap/core@3.32.0",
+        "@tiptap/pm@3.32.0",
+        "@tiptap/starter-kit@3.32.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/form",
+        "@werewolf/icon",
+        "@werewolf/id",
+        "@werewolf/part",
+        "@werewolf/input",
+        "@werewolf/toggle",
+        "@werewolf/toolbar",
+        "@werewolf/tooltip"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/rich-text-editor.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "scroll-area",
       "type": "registry:ui",
       "title": "ScrollArea",
