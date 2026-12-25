@@ -11,7 +11,6 @@ import {
   MARK_STYLE,
   UNOBSERVED_MARK,
   formatChartPercentage,
-  CHART_COLORS,
   FOCUS,
   PlotSvg,
   SECONDARY,

@@ -13,7 +13,7 @@
     "prebuild": "npm run tokens && npm run registry && npm run site-kit",
     "build": "next build",
     "start": "next start --port 3100",
-    "typecheck": "next typegen && tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit && tsc --noEmit -p tsconfig.registry.json",
     "check:render": "node scripts/render-check.mjs",
     "motion-frames": "node scripts/motion-frames.mjs",
     "capture:pro-shots": "node scripts/capture-pro-shots.mjs",

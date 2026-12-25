@@ -1,7 +1,6 @@
 import type { Snippet } from "svelte"
 import type { ClassValue, HTMLAttributes } from "svelte/elements"
 
-import { cn } from "@/registry/werewolf/lib/utils"
 import { tooltipContentClassName } from "@/registry/werewolf/svelte/ui/tooltip"
 
 export { default as Slider } from "./Slider.svelte"

@@ -1,0 +1,13 @@
+{
+  "$comment": "Type checks the Svelte registry components with the flags of a new Vite app, which has no Node types.",
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "erasableSyntaxOnly": true,
+    "noFallthroughCasesInSwitch": true,
+    "verbatimModuleSyntax": true,
+    "types": ["svelte"]
+  },
+  "include": ["../../registry/werewolf/svelte/**/*.ts", "../../registry/werewolf/svelte/**/*.svelte"]
+}

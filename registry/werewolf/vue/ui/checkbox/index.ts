@@ -1,7 +1,5 @@
 import type { HTMLAttributes } from "vue"
 
-import { cn } from "@/registry/werewolf/lib/utils"
-
 export { default as Checkbox } from "./Checkbox.vue"
 
 // Token bindings mirror components/checkbox.spec.json. A 16px box: raised with a light edge and low shadow when off, the

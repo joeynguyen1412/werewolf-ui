@@ -44,7 +44,8 @@ const CSS_CANDIDATES = {
   vue: ['src/style.css', 'src/assets/main.css'],
   nuxt: ['app/assets/css/main.css', 'assets/css/main.css'],
   svelte: ['src/app.css'],
-  sveltekit: ['src/app.css'],
+  // The second is where `sv create` puts it with the Tailwind add-on.
+  sveltekit: ['src/app.css', 'src/routes/layout.css'],
 };
 
 function frameworkFor(manifest, overrides) {
@@ -118,8 +119,8 @@ async function cssPath(root, framework, explicit) {
   return found[0];
 }
 
-async function aliasConfig(root, config) {
-  const mappings = await compilerMappings(root);
+async function aliasConfig(root, config, framework) {
+  const mappings = await compilerMappings(root, { framework });
   const aliases = { ...(Object.keys(config.aliases ?? {}).length === 3 ? {} : defaultAliases(mappings)), ...config.aliases };
   const directories = {};
   for (const key of ['ui', 'lib', 'hooks']) {
@@ -210,7 +211,7 @@ export async function detectProject({ cwd = process.cwd(), overrides = {}, requi
   const tailwindVersion = await attempt(() => compatibleVersion(root, manifest, 'tailwindcss', 4));
   const css = merged && (framework || merged.css !== undefined) ? await attempt(() => cssPath(root, framework, merged.css)) : undefined;
   if (css && requireThemeImport) await attempt(() => themeImport(root, css, output));
-  const aliases = merged ? await attempt(() => aliasConfig(root, merged)) : undefined;
+  const aliases = merged ? await attempt(() => aliasConfig(root, merged, framework)) : undefined;
   settle();
   const colorMode = await resolveColorMode({ root, css, override: overrides.colorMode, stored });
   const config = { schemaVersion: 1, framework, packageManager, css, seed: merged.seed ?? 'tokens/seed.json', output, colorMode: colorMode.value, ...aliases,

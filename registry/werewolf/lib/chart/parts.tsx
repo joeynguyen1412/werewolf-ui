@@ -1,13 +1,11 @@
 import { compositionSegments, donutAngles, donutLayout, donutSector, normalizedShares } from "./geometry"
 import {
-  MARK_STYLE,
   TOTAL_STYLE,
   TEXT,
   LABEL_STYLE,
   shortLabel,
   LABEL_CHARACTER,
   formatChartPercentage,
-  CHART_COLORS,
   ACCENT,
   EDGE,
   FUNNEL_CONVERSION_SLOT,

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, inject, onBeforeUnmount, ref, watch } from "vue"
+import { computed, inject, ref, watch } from "vue"
 import { IconGripVertical } from "@tabler/icons-vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
