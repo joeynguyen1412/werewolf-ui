@@ -3,8 +3,7 @@ import * as React from "react"
 import type { ComponentSpec } from "@/lib/spec"
 import type { BrandName } from "@/registry/werewolf/lib/logo-data"
 import { nativePlatforms, type DocsPlatform } from "@/lib/native-page"
-import { hasSvelte } from "@/lib/svelte-code"
-import { hasVue } from "@/lib/vue-code"
+import { hasSvelte, hasVue } from "@/lib/framework-support"
 
 /**
  * The frameworks a Code tab can show. The Preview tab always renders React; the Code tab lists every framework that has

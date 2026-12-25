@@ -31,11 +31,6 @@ const RENAMED: Record<string, string> = {
   crossOrigin: "crossorigin",
 }
 
-/** True when the component has a Vue folder, so its page offers Vue code. */
-export function hasVue(spec: ComponentSpec): boolean {
-  return spec.name in vueParts
-}
-
 /**
  * readOnly is a prop of many Vue components (Rating, Counter, Checklist) and the HTML attribute of a native field, which
  * Input and Textarea take under its HTML name.

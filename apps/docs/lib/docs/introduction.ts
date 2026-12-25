@@ -2,8 +2,7 @@ import type { Lang } from "@/lib/i18n"
 import { components } from "@/lib/nav"
 import { CLI_VERSION } from "./release"
 import { SPECS } from "@/lib/specs"
-import { hasSvelte } from "@/lib/svelte-code"
-import { hasVue } from "@/lib/vue-code"
+import { hasSvelte, hasVue } from "@/lib/framework-support"
 import type { Doc, Translated } from "./types"
 
 /** Components that also come in Vue. */

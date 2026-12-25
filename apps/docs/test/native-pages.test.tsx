@@ -8,7 +8,7 @@ import { ComponentDoc } from "@/app/[lang]/(library)/components/component-doc"
 import { resetFrameworkChoice } from "@/lib/frameworks"
 import { SPECS } from "@/lib/specs"
 import { hasNative } from "@/lib/native-page"
-import { hasVue } from "@/lib/vue-code"
+import { hasVue } from "@/lib/framework-support"
 import { getDictionary } from "@/lib/dictionaries"
 import { navFor } from "@/lib/nav"
 

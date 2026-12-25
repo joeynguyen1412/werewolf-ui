@@ -8,7 +8,8 @@ import { controlsFor, defaultValues, previewTree, variantTrees, visualEnums } fr
 import { parseJsx, renderJsx, type JsxNode } from "@/lib/jsx-lite"
 import { responsiveExamples } from "@/lib/responsive-examples"
 import { exampleHandlers, scopeComponents } from "@/lib/example-scope"
-import { SVELTE_CHILD_PARTS, hasSvelte, svelteCode } from "@/lib/svelte-code"
+import { hasSvelte } from "@/lib/framework-support"
+import { SVELTE_CHILD_PARTS, svelteCode } from "@/lib/svelte-code"
 import { mountSvelte, shape, text } from "./helpers/parity"
 
 globalThis.ResizeObserver ??= class {

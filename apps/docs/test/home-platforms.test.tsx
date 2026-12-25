@@ -7,8 +7,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 import { PLATFORMS_STEP, PLATFORM_VARIANTS, Platforms, platformCode } from "@/components/home/platforms"
 import { homeCopy } from "@/lib/docs/home"
 import { SPECS } from "@/lib/specs"
-import { hasSvelte } from "@/lib/svelte-code"
-import { hasVue } from "@/lib/vue-code"
+import { hasSvelte, hasVue } from "@/lib/framework-support"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
