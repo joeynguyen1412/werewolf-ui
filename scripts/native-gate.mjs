@@ -17,6 +17,8 @@ const IOS_SKIP = 'skip: iOS toolchain not found. Install Xcode with the iOS 16 s
 const ANDROID_SKIP = 'skip: Android toolchain not found. Install JDK 21, an Android SDK with platform android-37.0, and keep the Gradle wrapper in the fixture, then run this script again.';
 
 const REQUIRE_HINT = 'WW_NATIVE_REQUIRE lists the platforms that must compile here (ios, android). A required platform without its toolchain fails instead of skipping.';
+const PLATFORMS_HINT = 'WW_NATIVE_PLATFORMS lists the platforms to build here (ios, android), or none. Unset builds each one whose toolchain is present.';
+const LEFT_OUT = (platform) => `${platform}: left out by WW_NATIVE_PLATFORMS.`;
 
 export function requiredPlatforms(value = process.env.WW_NATIVE_REQUIRE) {
   const names = (value ?? '').split(',').map((name) => name.trim()).filter(Boolean);
@@ -26,21 +28,37 @@ export function requiredPlatforms(value = process.env.WW_NATIVE_REQUIRE) {
   return new Set(names);
 }
 
+/** Platforms this run may build. Hosted macOS runners ship an Android SDK too, so an iOS job would build both. */
+export function selectedPlatforms(value = process.env.WW_NATIVE_PLATFORMS, required = requiredPlatforms()) {
+  const names = (value ?? '').split(',').map((name) => name.trim()).filter(Boolean);
+  if (names.length === 0) return new Set(['ios', 'android']);
+  const selected = new Set(names[0] === 'none' && names.length === 1 ? [] : names);
+  for (const name of selected) {
+    if (name !== 'ios' && name !== 'android') throw new Error(`Unknown platform "${name}" in WW_NATIVE_PLATFORMS. ${PLATFORMS_HINT}`);
+  }
+  for (const name of required) {
+    if (!selected.has(name)) throw new Error(`WW_NATIVE_REQUIRE lists ${name}, but WW_NATIVE_PLATFORMS leaves it out. ${PLATFORMS_HINT}`);
+  }
+  return selected;
+}
+
 export async function runNativeGate({ log = console.log } = {}) {
   const required = requiredPlatforms();
+  const selected = selectedPlatforms(process.env.WW_NATIVE_PLATFORMS, required);
   iosRoot = process.env.WW_NATIVE_IOS ? path.resolve(process.env.WW_NATIVE_IOS) : defaultIosRoot;
   androidRoot = process.env.WW_NATIVE_ANDROID ? path.resolve(process.env.WW_NATIVE_ANDROID) : defaultAndroidRoot;
   const core = await createCore({ dataUrl: new URL('../packages/core/data/manifest.json', import.meta.url) });
   const manifest = JSON.parse(await readFile(fileURLToPath(new URL('../packages/core/data/manifest.json', import.meta.url)), 'utf8'));
   if (process.env.WW_NATIVE_REGENERATE !== '0') await regenerate(core, manifest.dataVersion, log);
-  const ios = await detectIos();
-  const android = await detectAndroid();
+  const ios = selected.has('ios') ? await detectIos() : { available: false };
+  const android = selected.has('android') ? await detectAndroid() : { available: false };
   const missing = [];
   if (required.has('ios') && !ios.available) missing.push('iOS');
   if (required.has('android') && !android.available) missing.push('Android');
   if (missing.length > 0) throw new Error(`${missing.join(' and ')} toolchain not found, and this run requires it. ${REQUIRE_HINT}`);
   const parity = iosRoot === defaultIosRoot && androidRoot === defaultAndroidRoot;
-  if (!ios.available) log(IOS_SKIP);
+  if (!selected.has('ios')) log(LEFT_OUT('ios'));
+  else if (!ios.available) log(IOS_SKIP);
   else {
     await typecheckIos(ios.sdk);
     log('ios: swiftc -typecheck passed.');
@@ -53,7 +71,8 @@ export async function runNativeGate({ log = console.log } = {}) {
       log('ios: calendar vectors passed.');
     }
   }
-  if (!android.available) log(ANDROID_SKIP);
+  if (!selected.has('android')) log(LEFT_OUT('android'));
+  else if (!android.available) log(ANDROID_SKIP);
   else {
     await compileAndroid(android);
     log('android: compileDebugKotlin passed.');

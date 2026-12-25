@@ -215,6 +215,8 @@ fails on any branch other than `main`, and has four jobs:
   and hands over only that tarball.
 - `platforms` calls `consumers.yml` with read-only access: all seven layouts
   (Linux and Windows, Node 20 and 24, npm, pnpm, yarn and bun) must pass.
+  Every layout installs the native files; Ubuntu, Node 24, npm also compiles
+  the Kotlin. `native` compiles and tests both platforms from the source.
 - `stage` is the only job that can request the npm OIDC token. It checks out
   no code and installs no dependencies (npm 11.19.0 itself installs without
   scripts). It downloads the tested tarball, requires `platforms` to pass and

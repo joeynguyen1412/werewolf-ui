@@ -2,7 +2,8 @@ name: Consumers
 
 # Installs the packed CLI into real apps. Pull requests run one Ubuntu/Node 24/npm smoke check
 # (next,vite) when the CLI, core, MCP, tokens, registry or skills change; pushes to main,
-# Publish (workflow_call) and manual runs exercise all seven release layouts.
+# Publish (workflow_call) and manual runs exercise all seven release layouts. Every layout installs the native files, and
+# only Ubuntu/Node 24/npm compiles them: the files are the same whichever manager installed the CLI.
 on:
   push:
     branches: [main]
@@ -54,6 +55,16 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
+      # One job compiles the Kotlin the packed CLI writes. The Gradle cache also keeps a failed Maven download from failing it.
+      - name: Set up JDK 21
+        uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: ${{ github.event_name != 'workflow_dispatch' && 'gradle' || '' }}
+          cache-dependency-path: |
+            packages/cli/consumers/native/android/*.gradle.kts
+            packages/cli/consumers/native/android/gradle/wrapper/gradle-wrapper.properties
       - run: npm ci
       - name: Install browser
         shell: bash
@@ -67,6 +78,8 @@ jobs:
         env:
           WW_CONSUMER_MANAGERS: npm
           WW_CONSUMER_FRAMEWORKS: next,vite
+          WW_NATIVE_PLATFORMS: android
+          WW_NATIVE_REQUIRE: android
           NEXT_TELEMETRY_DISABLED: 1
       - name: Retain release reports, screenshots and exact tarball
         if: always()
@@ -83,7 +96,7 @@ jobs:
       matrix:
         include:
           - { os: ubuntu-latest, node: 20, manager: npm, frameworks: 'next,vite' }
-          - { os: ubuntu-latest, node: 24, manager: npm, frameworks: 'next,vite' }
+          - { os: ubuntu-latest, node: 24, manager: npm, frameworks: 'next,vite', native: android }
           - { os: windows-latest, node: 20, manager: npm, frameworks: vite }
           - { os: windows-latest, node: 24, manager: npm, frameworks: vite }
           - { os: ubuntu-latest, node: 24, manager: pnpm, frameworks: vite }
@@ -98,6 +111,17 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: ${{ matrix.node }}
+      # One job compiles the Kotlin the packed CLI writes. The Gradle cache also keeps a failed Maven download from failing it.
+      - name: Set up JDK 21
+        if: matrix.native == 'android'
+        uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: ${{ github.event_name != 'workflow_dispatch' && 'gradle' || '' }}
+          cache-dependency-path: |
+            packages/cli/consumers/native/android/*.gradle.kts
+            packages/cli/consumers/native/android/gradle/wrapper/gradle-wrapper.properties
       - run: npm ci
       - name: Install pinned pnpm launcher
         if: matrix.manager == 'pnpm'
@@ -121,6 +145,8 @@ jobs:
         env:
           WW_CONSUMER_MANAGERS: ${{ matrix.manager }}
           WW_CONSUMER_FRAMEWORKS: ${{ matrix.frameworks }}
+          WW_NATIVE_PLATFORMS: ${{ matrix.native || 'none' }}
+          WW_NATIVE_REQUIRE: ${{ matrix.native }}
           NEXT_TELEMETRY_DISABLED: 1
       - name: Retain release reports, screenshots and exact tarball
         if: always()
