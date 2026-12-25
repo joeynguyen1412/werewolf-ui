@@ -26,6 +26,8 @@ const TAGS: Record<string, string> = {
   BreadcrumbPage: "span",
   BreadcrumbEllipsis: "span",
   TooltipGroup: "ng-container",
+  SidebarProvider: "ng-container",
+  SidebarInset: "main",
   Dialog: "ng-container",
   AlertDialog: "ng-container",
   Sheet: "ng-container",
@@ -47,6 +49,8 @@ const TAGS: Record<string, string> = {
 
 /** Drawn at the end of the page while its overlay is open, which `*wwPortal` does. */
 const PORTALED = new Set(["DialogContent", "AlertDialogContent", "SheetContent", "PopoverContent", "HoverCardContent", "DropdownMenuContent", "DropdownMenuSubContent", "ContextMenuContent", "ContextMenuSubContent", "SelectContent"])
+/** Drawn in two places, the row or column and the Sheet of a small screen, so what is inside stands in a template. A Carousel has one for each slide. */
+const IN_TEMPLATE = new Set(["NavbarLinks", "Sidebar"])
 /** The parts that go on a Button, whose look they set. */
 const ON_BUTTON = new Set(["AlertDialogAction", "AlertDialogCancel", "ToastAction"])
 
@@ -125,7 +129,7 @@ export type AngularContext = { names: Set<string>; state: Set<string>; bare?: Se
 const lower = (name: string) => name[0].toLowerCase() + name.slice(1)
 
 /** A React default<Prop> is the prop itself in Angular: a value with no two-way binding is where the control starts. */
-const inputName = (key: string) => (/^default[A-Z]/.test(key) ? lower(key.slice("default".length)) : (RENAMED[key] ?? key))
+const inputName = (key: string) => (/^default(?!Size)[A-Z]/.test(key) ? lower(key.slice("default".length)) : (RENAMED[key] ?? key))
 
 function attribute(element: string, key: string, value: AttrValue, ctx: AngularContext, prefix = ""): string {
   if (/^on[A-Z]/.test(key) && (isRef(value) || isCall(value))) {
@@ -189,6 +193,9 @@ function printNode(node: JsxNode, depth: number, ctx: AngularContext, inline: bo
   }
   const special = SPECIAL[node.name]?.(node, pad, ctx)
   if (special) return special
+  // NavbarMenu takes the icon before its label as a template, where React reads it from its first child.
+  const [first, ...others] = node.children
+  if (node.name === "NavbarMenu" && first?.type === "element" && /^Icon[A-Z]/.test(first.name)) node = { ...node, props: { ...node.props, icon: first }, children: others }
   const child = node.children.length === 1 && node.children[0].type === "element" ? node.children[0] : undefined
   // A tooltip is attributes on the element it describes.
   if (node.name === "Tooltip" && child) {
@@ -218,6 +225,12 @@ function printNode(node: JsxNode, depth: number, ctx: AngularContext, inline: bo
   if (tag.startsWith("ww-") && node.props.asChild === true) node = { ...node, children: [] }
   const open = [tag, ...marker, ...extra, ...plain].join(" ")
   if (!slots.length && !node.children.length) return tag.startsWith("ww-") || VOID.has(tag) ? `${pad}<${open} />` : `${pad}<${open}></${tag}>`
+  const templates = node.name === "Carousel" ? node.children.map((slide) => [slide]) : IN_TEMPLATE.has(node.name) ? [node.children] : undefined
+  if (templates) {
+    if (node.name === "Carousel") ctx.names.add("CarouselSlide")
+    const drawn = templates.map((items) => `${pad}  <ng-template${node.name === "Carousel" ? " wwCarouselSlide" : ""}>\n${items.map((item) => printNode(item, depth + 2, ctx, false)).join("\n")}\n${pad}  </ng-template>`)
+    return `${pad}<${open}>\n${drawn.join("\n")}\n${pad}</${tag}>`
+  }
   // Text beside other content goes on one line: JSX drops the line breaks around it, a template would keep a space.
   const textual = node.children.some((item) => item.type === "text")
   if (inline || (textual && (slots.length > 0 || node.children.length > 1))) {

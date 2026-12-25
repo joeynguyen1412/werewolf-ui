@@ -578,6 +578,119 @@
       ]
     },
     {
+      "name": "carousel",
+      "type": "registry:ui",
+      "title": "Carousel",
+      "description": "Shows one slide at a time, with previous and next buttons and a dot for each slide on a glass pill.",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/icon",
+        "@werewolf/part"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/carousel.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "chart",
+      "type": "registry:ui",
+      "title": "Chart",
+      "description": "Eleven typed chart forms with responsive geometry, inspection and an accessible data table.",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/id",
+        "@werewolf/part",
+        "@werewolf/button",
+        "@werewolf/table"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/chart.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/angular/lib/chart/cartesian.ts",
+          "type": "registry:lib",
+          "target": "lib/chart/cartesian.ts"
+        },
+        {
+          "path": "registry/werewolf/angular/lib/chart/geometry.ts",
+          "type": "registry:lib",
+          "target": "lib/chart/geometry.ts"
+        },
+        {
+          "path": "registry/werewolf/angular/lib/chart/h.ts",
+          "type": "registry:lib",
+          "target": "lib/chart/h.ts"
+        },
+        {
+          "path": "registry/werewolf/angular/lib/chart/interaction.ts",
+          "type": "registry:lib",
+          "target": "lib/chart/interaction.ts"
+        },
+        {
+          "path": "registry/werewolf/angular/lib/chart/matrices.ts",
+          "type": "registry:lib",
+          "target": "lib/chart/matrices.ts"
+        },
+        {
+          "path": "registry/werewolf/angular/lib/chart/model-validation.ts",
+          "type": "registry:lib",
+          "target": "lib/chart/model-validation.ts"
+        },
+        {
+          "path": "registry/werewolf/angular/lib/chart/model.ts",
+          "type": "registry:lib",
+          "target": "lib/chart/model.ts"
+        },
+        {
+          "path": "registry/werewolf/angular/lib/chart/nodes.ts",
+          "type": "registry:lib",
+          "target": "lib/chart/nodes.ts"
+        },
+        {
+          "path": "registry/werewolf/angular/lib/chart/parts.ts",
+          "type": "registry:lib",
+          "target": "lib/chart/parts.ts"
+        },
+        {
+          "path": "registry/werewolf/angular/lib/chart/plot-shared.ts",
+          "type": "registry:lib",
+          "target": "lib/chart/plot-shared.ts"
+        },
+        {
+          "path": "registry/werewolf/angular/lib/chart/plot.ts",
+          "type": "registry:lib",
+          "target": "lib/chart/plot.ts"
+        },
+        {
+          "path": "registry/werewolf/angular/lib/chart/timeline.ts",
+          "type": "registry:lib",
+          "target": "lib/chart/timeline.ts"
+        },
+        {
+          "path": "registry/werewolf/angular/lib/chart/types.ts",
+          "type": "registry:lib",
+          "target": "lib/chart/types.ts"
+        }
+      ]
+    },
+    {
       "name": "checkbox",
       "type": "registry:ui",
       "title": "Checkbox",
@@ -1443,6 +1556,37 @@
       ]
     },
     {
+      "name": "navbar",
+      "type": "registry:ui",
+      "title": "Navbar",
+      "description": "Site navigation across the top of the page: brand, links, one submenu of links and actions. The links move into a slide-in menu when the bar is narrower than sm.",
+      "categories": [
+        "Navigation"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/icon",
+        "@werewolf/id",
+        "@werewolf/indicator",
+        "@werewolf/overlay",
+        "@werewolf/part",
+        "@werewolf/presence",
+        "@werewolf/button",
+        "@werewolf/popover",
+        "@werewolf/sheet"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/navbar.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "otp-input",
       "type": "registry:ui",
       "title": "OtpInput",
@@ -1626,6 +1770,65 @@
       ]
     },
     {
+      "name": "resizable-panels",
+      "type": "registry:ui",
+      "title": "ResizablePanels",
+      "description": "Panels side by side or stacked, with a line between them that the user drags or moves with the arrow keys. Sizes are percents, with limits per panel.",
+      "categories": [
+        "Layout"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/collection",
+        "@werewolf/icon",
+        "@werewolf/id",
+        "@werewolf/part"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/resizable-panels.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "rich-text-editor",
+      "type": "registry:ui",
+      "title": "RichTextEditor",
+      "description": "A text field with formatting: a toolbar of marks, headings, lists, quotes, code and links over editable text, with HTML in and out, a placeholder, a character count and limit, and a hidden input for forms.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0",
+        "@tiptap/core@3.32.0",
+        "@tiptap/pm@3.32.0",
+        "@tiptap/starter-kit@3.32.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/form",
+        "@werewolf/icon",
+        "@werewolf/id",
+        "@werewolf/part",
+        "@werewolf/input",
+        "@werewolf/toggle",
+        "@werewolf/toolbar",
+        "@werewolf/tooltip"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/rich-text-editor.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "scroll-area",
       "type": "registry:ui",
       "title": "ScrollArea",
@@ -1730,6 +1933,39 @@
           "path": "registry/werewolf/angular/lib/sheet/swipe.ts",
           "type": "registry:lib",
           "target": "lib/sheet/swipe.ts"
+        }
+      ]
+    },
+    {
+      "name": "sidebar",
+      "type": "registry:ui",
+      "title": "Sidebar",
+      "description": "App shell navigation: SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarFooter, SidebarSection, SidebarItem, SidebarTrigger, SidebarInset. Collapses to an icon rail with Tooltips, or to a Sheet below the md breakpoint. Optional panel variant with SidebarBrand and SidebarGroup for an internal header toggle and nested destinations. Panel icon rails show nested destinations in a side flyout on hover. Variants: default, panel. Sides: left, right. collapsible: icon, offcanvas, none.",
+      "categories": [
+        "Navigation"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/icon",
+        "@werewolf/id",
+        "@werewolf/indicator",
+        "@werewolf/part",
+        "@werewolf/presence",
+        "@werewolf/badge",
+        "@werewolf/button",
+        "@werewolf/popover",
+        "@werewolf/separator",
+        "@werewolf/sheet",
+        "@werewolf/tooltip"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/sidebar.ts",
+          "type": "registry:ui"
         }
       ]
     },
@@ -2187,6 +2423,34 @@
       "files": [
         {
           "path": "registry/werewolf/angular/ui/tooltip.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tree",
+      "type": "registry:ui",
+      "title": "Tree",
+      "description": "Nested items that open and close, such as a file tree or an outline. Arrow keys move and open branches, typing jumps to a name. Selection: none, single or multiple with Shift ranges, or check boxes that cascade to children. Sizes: sm, md.",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/collection",
+        "@werewolf/content",
+        "@werewolf/icon",
+        "@werewolf/id",
+        "@werewolf/part",
+        "@werewolf/presence"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/tree.ts",
           "type": "registry:ui"
         }
       ]

@@ -27,6 +27,8 @@ export function usePresence(open: () => boolean, element: () => HTMLElement | un
 export function afterExit(elements: (HTMLElement | undefined)[], done: () => void): () => void {
   const running = new Set<HTMLElement>()
   for (const element of elements) {
+    // An element that is not shown plays nothing, and would never report an end.
+    if (element?.checkVisibility?.() === false) continue
     const name = element && getComputedStyle(element).animationName
     if (name && name !== "none") running.add(element)
   }
