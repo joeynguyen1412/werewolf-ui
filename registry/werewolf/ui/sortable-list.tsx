@@ -154,7 +154,7 @@ function SortableList({
       React.isValidElement<SortableListItemProps>(child) && typeof child.props.value === "string"
   )
   const present = items.map((item) => item.props.value)
-  const [inner, setInner] = React.useState<readonly string[]>(defaultValue ?? present)
+  const [inner, setInner] = React.useState<readonly string[]>(defaultValue ?? [])
   const order = resolveOrder(value ?? inner, present)
   const words = { ...DEFAULT_LABELS, ...labels }
 
@@ -179,7 +179,10 @@ function SortableList({
     if (!target) return
     focusAfterMove.current = null
     const handle = elements.current.get(target)?.querySelector<HTMLButtonElement>('[data-slot="sortable-list-handle"]')
-    if (handle && document.activeElement !== handle) handle.focus()
+    if (!handle) return
+    if (document.activeElement !== handle) handle.focus()
+    // Only the person's own move gets here. Focus alone does not scroll to a handle that kept it while other rows moved.
+    handle.scrollIntoView?.({ block: "nearest" })
   })
 
   // The dropped row eases from where the finger left it to its new slot. The other rows are already in place: their

@@ -4,6 +4,7 @@
 
   import { cn } from "@/registry/werewolf/lib/utils"
   import { useAgentControl, type AgentControl } from "@/registry/werewolf/svelte/lib/agent-control"
+  import { orderedParts } from "@/registry/werewolf/svelte/lib/ordered-parts.svelte"
   import {
     defaultSortableListLabels,
     fillSortableListLabel,
@@ -41,15 +42,10 @@
   const uid = $props.id()
   const instructionsId = `${uid}-instructions`
 
-  // The items, in the order they are written.
-  let entries = $state.raw<(() => SortableListEntry)[]>([])
-  setContext<SortableListContext>(sortableListKey, {
-    register(entry) {
-      entries = [...entries, entry]
-      return () => (entries = entries.filter((other) => other !== entry))
-    },
-  })
-  const items = $derived(entries.map((entry) => entry()).filter((item) => typeof item.value === "string"))
+  // The items, in the order their parts stand in the page.
+  const parts = orderedParts<SortableListEntry>()
+  setContext<SortableListContext>(sortableListKey, { register: parts.register })
+  const items = $derived(parts.list.filter((item) => typeof item.value === "string"))
   const byValue = $derived(new Map(items.map((item) => [item.value, item])))
 
   // svelte-ignore state_referenced_locally
@@ -281,9 +277,7 @@
       const delta = pointer.clientY - startY
       drag = { from, to: targetFor(delta), delta }
     }
-    const finish = (pointer: PointerEvent, canceled: boolean) => {
-      if (pointer.pointerId !== pointerId) return
-      const to = canceled ? from : targetFor(pointer.clientY - startY)
+    const finish = (canceled: boolean, to = from) => {
       const dropped = elements.get(itemValue)
       if (dropped) settle = { value: itemValue, top: dropped.getBoundingClientRect().top }
       endPointerDrag()
@@ -292,15 +286,28 @@
       void tick().then(afterMove)
       say(canceled ? words.canceled : words.dropped, itemLabel, next, itemValue)
     }
-    const up = (pointer: PointerEvent) => finish(pointer, false)
-    const cancel = (pointer: PointerEvent) => finish(pointer, true)
+    const up = (pointer: PointerEvent) => {
+      if (pointer.pointerId === pointerId) finish(false, targetFor(pointer.clientY - startY))
+    }
+    const cancel = (pointer: PointerEvent) => {
+      if (pointer.pointerId === pointerId) finish(true)
+    }
+    // On the window and before anything else: focus may be anywhere, and a dialog around the list must not close.
+    const escape = (keyboard: KeyboardEvent) => {
+      if (keyboard.key !== "Escape") return
+      keyboard.preventDefault()
+      keyboard.stopPropagation()
+      finish(true)
+    }
     handle.addEventListener("pointermove", move)
     handle.addEventListener("pointerup", up)
     handle.addEventListener("pointercancel", cancel)
+    window.addEventListener("keydown", escape, true)
     const stop = () => {
       handle.removeEventListener("pointermove", move)
       handle.removeEventListener("pointerup", up)
       handle.removeEventListener("pointercancel", cancel)
+      window.removeEventListener("keydown", escape, true)
     }
     pointerDrag = { value: itemValue, label: itemLabel, order: String(list), stop }
     // A row still gliding from the last drop stops gliding, so it follows the pointer with no lag.
@@ -329,7 +336,7 @@
   }
 </script>
 
-{@render children?.()}
+<span hidden {@attach parts.host}>{@render children?.()}</span>
 <div data-slot="sortable-list" data-size={size} class={cn(sortableListRootClassName, className)} {...rest}>
   <ul bind:this={listElement} aria-label={label} data-slot="sortable-list-list" data-disabled={disabled || undefined} data-sorting={drag ? true : undefined} class={sortableListListClassName}>
     {#each order as itemValue, index (itemValue)}

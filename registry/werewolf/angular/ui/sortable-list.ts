@@ -378,7 +378,12 @@ export class SortableList extends Part {
     // The person's own move may scroll to follow the row, so its focus comes back here, ahead of the restore that never
     // scrolls. Any other key leaves focus alone, or Tab could never leave the handle.
     const handle = event.currentTarget as HTMLElement
-    const follow = () => this.afterRender(() => handle.focus())
+    const follow = () =>
+      this.afterRender(() => {
+        handle.focus()
+        // Focus alone does not scroll to a handle that kept it while other rows moved.
+        handle.scrollIntoView?.({ block: "nearest" })
+      })
     const order = this.order()
     const index = order.indexOf(value)
     const grab = this.grab()
@@ -461,9 +466,7 @@ export class SortableList extends Part {
       const delta = pointer.clientY - startY
       this.drag.set({ from, to: targetFor(delta), delta })
     }
-    const finish = (pointer: PointerEvent, canceled: boolean) => {
-      if (pointer.pointerId !== pointerId) return
-      const to = canceled ? from : targetFor(pointer.clientY - startY)
+    const finish = (canceled: boolean, to = from) => {
       const dropped = this.rowElement(value)
       if (dropped) this.settle = { value, top: dropped.getBoundingClientRect().top }
       this.endPointerDrag()
@@ -472,15 +475,28 @@ export class SortableList extends Part {
       this.afterRender(() => this.glide())
       this.say(canceled ? this.words().canceled : this.words().dropped, label, next, value)
     }
-    const up = (pointer: PointerEvent) => finish(pointer, false)
-    const cancel = (pointer: PointerEvent) => finish(pointer, true)
+    const up = (pointer: PointerEvent) => {
+      if (pointer.pointerId === pointerId) finish(false, targetFor(pointer.clientY - startY))
+    }
+    const cancel = (pointer: PointerEvent) => {
+      if (pointer.pointerId === pointerId) finish(true)
+    }
+    // On the window and before anything else: focus may be anywhere, and a dialog around the list must not close.
+    const escape = (keyboard: KeyboardEvent) => {
+      if (keyboard.key !== "Escape") return
+      keyboard.preventDefault()
+      keyboard.stopPropagation()
+      finish(true)
+    }
     handle.addEventListener("pointermove", move)
     handle.addEventListener("pointerup", up)
     handle.addEventListener("pointercancel", cancel)
+    window.addEventListener("keydown", escape, true)
     const stop = () => {
       handle.removeEventListener("pointermove", move)
       handle.removeEventListener("pointerup", up)
       handle.removeEventListener("pointercancel", cancel)
+      window.removeEventListener("keydown", escape, true)
     }
     this.pointerDrag = { value, label, order: String(order), stop }
     // A row still gliding from the last drop stops gliding, so it follows the pointer with no lag.

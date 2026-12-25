@@ -1,6 +1,6 @@
 // What the page does when rows move under the focused element, which jsdom cannot show: it has no scrolling.
-// An order the app sets keeps focus and leaves the page where it is, also with the list out of view. A keyboard move the
-// person makes is only printed, to compare between revisions. About 20s.
+// An order the app sets keeps focus and leaves the page where it is, also with the list out of view and after a keyboard
+// move. A row the person moves with the keyboard stays in view. About 25s.
 import assert from "node:assert/strict"
 import { start } from "../browser.mjs"
 
@@ -39,11 +39,23 @@ try {
       for (let press = 0; press < 12; press++) await page.keyboard.press(key)
       await page.waitForTimeout(100)
       const seen = await handle.evaluate(element => element.getBoundingClientRect().bottom > 0 && element.getBoundingClientRect().top < innerHeight)
-      console.log(`${file}: 12 presses ${name}: scrollY ${await page.evaluate(() => Math.round(scrollY))}, row ${seen ? "in view" : "out of view"}`)
+      if (!seen) {
+        failed++
+        console.log(`FAIL ${file}: 12 presses ${name}: scrollY ${await page.evaluate(() => Math.round(scrollY))}, row out of view`)
+      }
+      // The row is still picked up: an order the app sets now must not bring the page back to it.
+      await page.evaluate(() => { document.body.style.paddingBottom = "4000px"; scrollTo(0, 2000) })
+      await page.evaluate(value => window.set({ value }), items.map(item => item.value).reverse())
+      await page.waitForTimeout(100)
+      const after = await page.evaluate(() => scrollY)
+      if (after !== 2000) {
+        failed++
+        console.log(`FAIL ${file}: app order after moving ${name}: scrollY ${after}`)
+      }
       await page.context().close()
     }
   }
-  console.log(failed ? `${failed} app order checks failed` : "app order checks passed")
+  console.log(failed ? `${failed} scroll checks failed` : "scroll checks passed")
   process.exitCode = failed ? 1 : 0
 } finally {
   await browser.stop()

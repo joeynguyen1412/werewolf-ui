@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, test, vi } from "vitest"
 
 import { SortableList, SortableListItem } from "@/registry/werewolf/angular/ui/sortable-list"
+import { escapeTaken, press } from "../../../apps/docs/test/helpers/sortable-app"
 import { $, change, key, show, wait } from "./helpers/act"
 
 const LIST = [SortableList, SortableListItem]
@@ -27,6 +28,34 @@ describe("SortableList", () => {
     expect(focus.mock.calls).toEqual([[{ preventScroll: true }]])
     expect(document.activeElement).toBe($(host, '[aria-label="Move a"]'))
     focus.mockRestore()
+  })
+
+  const two = `<ww-sortable-list label="Widgets" [value]="value">@for (row of value; track row) {<ww-sortable-list-item [value]="row" [label]="row" />}</ww-sortable-list>`
+
+  test("Escape is taken only while a pointer drags", () => {
+    const { host, draw, destroy } = show(LIST, two, { value: ["a", "b"] })
+    expect(escapeTaken()).toBe(false)
+    press($(host, '[aria-label="Move a"]'), "pointerdown")
+    draw()
+    expect(escapeTaken()).toBe(true)
+    expect(escapeTaken()).toBe(false)
+    press($(host, '[aria-label="Move a"]'), "pointerdown")
+    destroy()
+    expect(escapeTaken()).toBe(false)
+  })
+
+  test("a keyboard move scrolls its row into view, and an order the app sets does not", () => {
+    const scroll = vi.fn()
+    Element.prototype.scrollIntoView = scroll
+    const { host, fixture, draw } = show(LIST, two, { value: ["a", "b"] })
+    const handle = $(host, '[aria-label="Move a"]')
+    handle.focus()
+    for (const name of [" ", "ArrowDown"]) key(handle, name), draw()
+    expect(scroll.mock.contexts).toEqual([handle])
+    expect(scroll.mock.calls).toEqual([[{ block: "nearest" }]])
+    change(fixture, { value: ["b", "a"] })
+    expect(scroll).toHaveBeenCalledTimes(1)
+    delete (Element.prototype as Partial<Element>).scrollIntoView
   })
 
   test("richer content in a row, its own attributes, and labels in another language", () => {

@@ -2,7 +2,7 @@ import { expect, test, vi } from "vitest"
 import { flushSync, tick } from "svelte"
 
 import { scenarioTests, type ScenarioData } from "../../../apps/docs/test/helpers/scenarios"
-import { sortableStart } from "../../../apps/docs/test/helpers/sortable-app"
+import { escapeTaken, press, sortableStart } from "../../../apps/docs/test/helpers/sortable-app"
 import { stubSortableLayout } from "../../../apps/docs/test/helpers/sortable-layout"
 import data from "../../../apps/docs/test/sortable-list-scenarios.json"
 import { ui } from "./helpers/parity"
@@ -18,7 +18,12 @@ scenarioTests(data as ScenarioData, async ({ props }) => {
     `{#if held.mounted !== false}{#if held.uncontrolled}<SortableList label="Widgets" disabled={held.disabled} defaultValue={held.defaultValue} ${change}>${rows}</SortableList>{:else}<SortableList label="Widgets" disabled={held.disabled} bind:value={() => held.value, () => {}} ${change}>${rows}</SortableList>{/if}{/if}`,
     { ...sortableStart, ...props },
   )
-  return { ...field, destroy: () => { field.destroy(); restore() } }
+  // The list learns that rows moved from the page, one microtask after it draws them.
+  const flush = async (run: () => unknown) => {
+    field.flush(run)
+    await tick()
+  }
+  return { ...field, flush, destroy: () => { field.destroy(); restore() } }
 })
 
 // Chromium gives a disabled button pointer events. The scenario runner gives it none, so this sends the press itself.
@@ -63,4 +68,38 @@ test("a key on a handle with nothing picked up leaves focus where the app puts i
   window.removeEventListener("keydown", shortcut, true)
   field.destroy()
   search.remove()
+})
+
+const two = `<SortableList label="Widgets" bind:value={() => held.value, () => {}}><SortableListItem value="a" label="Alpha" /><SortableListItem value="b" label="Beta" /></SortableList>`
+const alpha = () => document.querySelector<HTMLElement>('[aria-label="Move Alpha"]')!
+
+test("Escape is taken only while a pointer drags", async () => {
+  const field = await mountScenarios(ui("sortable-list", "SortableList", "SortableListItem"), two, {})
+  expect(escapeTaken()).toBe(false)
+  press(alpha(), "pointerdown")
+  flushSync()
+  expect(escapeTaken()).toBe(true)
+  expect(escapeTaken()).toBe(false)
+  press(alpha(), "pointerdown")
+  field.destroy()
+  expect(escapeTaken()).toBe(false)
+})
+
+test("a keyboard move scrolls its row into view, and an order the app sets does not", async () => {
+  const scroll = vi.fn()
+  Element.prototype.scrollIntoView = scroll
+  const field = await mountScenarios(ui("sortable-list", "SortableList", "SortableListItem"), two, { value: ["a", "b"] })
+  alpha().focus()
+  press(alpha(), "keydown", " ")
+  flushSync()
+  press(alpha(), "keydown", "ArrowDown")
+  flushSync()
+  await tick()
+  field.set({ value: ["b", "a"] })
+  flushSync()
+  await tick()
+  // Svelte already followed the row by focus. The order the app set adds no scroll either way.
+  expect(scroll).not.toHaveBeenCalled()
+  field.destroy()
+  delete (Element.prototype as Partial<Element>).scrollIntoView
 })

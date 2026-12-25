@@ -74,7 +74,7 @@ All four frameworks agree on these unless one is named, and the spec is silent. 
 
 ## Found and left for follow-up
 
-- **Svelte SortableList loses its rows.** When an app replaces every row in one update, the list shows none. When one leaves as two arrive, only the unchanged one shows. Same cause as the Svelte defect above: a teardown reads state as it was. Tabs and RadioGroup passed the same probe. Recommendation: fix soon, on its own.
+- **Svelte SortableList loses its rows.** When an app replaces every row in one update, the list shows none. When one leaves as two arrive, only the unchanged one shows. Same cause as the Svelte defect above: a teardown reads state as it was. Tabs and RadioGroup passed the same probe. Recommendation: fix soon, on its own. Fixed in the [SortableList follow-up](sortable-list-reordering.md#follow-up).
 - In this repository, Dialog and Combobox in React use two versions of the popup layer package, so Escape in the list closes the Dialog, on the base too. This affects the docs site. A fresh app installs one version and behaves. Recommendation: dedupe the lockfile.
 - An app's `oninput` or `onclick` is still replaced by the component's in Svelte, and an app's `onClick` replaces the component's in React.
 
