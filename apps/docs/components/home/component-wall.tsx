@@ -1,5 +1,4 @@
 import type * as React from "react"
-import Link from "next/link"
 
 import { Alert } from "@/registry/werewolf/ui/alert"
 import { Avatar } from "@/registry/werewolf/ui/avatar"
@@ -19,6 +18,7 @@ import { Slider } from "@/registry/werewolf/ui/slider"
 import { Switch } from "@/registry/werewolf/ui/switch"
 import { Tabs, TabsList, TabsTrigger } from "@/registry/werewolf/ui/tabs"
 import { cn } from "@/registry/werewolf/lib/utils"
+import { IntentLink } from "@/components/intent-link"
 import type { HomeCopy } from "@/lib/docs/home"
 import { localePath, type Lang } from "@/lib/i18n"
 import { PauseOffscreen } from "./pause-offscreen"
@@ -227,7 +227,7 @@ export function ComponentWall({
             {command}
           </code>
           <Button asChild variant="secondary" size="lg">
-            <Link href={localePath(lang, "/components")}>{browse}</Link>
+            <IntentLink href={localePath(lang, "/components")}>{browse}</IntentLink>
           </Button>
         </div>
       </Reveal>
