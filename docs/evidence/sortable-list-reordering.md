@@ -1,6 +1,6 @@
 # SortableList reordering: evidence
 
-[Roadmap](../plans/2026-12-25-state-machines.md) row C5 · base `558b95f` · `main` merged up to `e4e854e` (Angular only, no SortableList there)
+[Roadmap](../plans/2026-12-25-state-machines.md) row C5 · base `558b95f` · `main` merged up to `659f970` (Angular only, no SortableList there)
 
 ## Result
 
@@ -89,7 +89,7 @@ One follow-up PR, after row C1. None of this is started here, and none of it is 
 | Entry | Gzip before | Gzip after | Change |
 | --- | ---: | ---: | ---: |
 | SortableList, React | 5,641 | 5,905 | +264 |
-| SortableList, Vue | 5,657 | 5,949 | +292 |
+| SortableList, Vue | 5,657 | 5,956 | +299 |
 | SortableList, Svelte | 5,739 | 6,039 | +300 |
 | ResizablePanels, React | 3,829 | 3,842 | +13 |
 

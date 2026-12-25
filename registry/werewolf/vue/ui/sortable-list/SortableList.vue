@@ -66,7 +66,7 @@ const order = () => resolveOrder(value ?? inner.value, present())
 function commit(next: string[], handle?: EventTarget | null) {
   if (value === undefined) inner.value = next
   emit("update:value", next)
-  if (handle) void nextTick(() => (handle as HTMLElement).focus())
+  void nextTick(() => (handle as HTMLElement | null | undefined)?.focus())
 }
 const position = (list: readonly string[], itemValue: string) => ({ position: list.indexOf(itemValue) + 1, total: list.length })
 const say = (template: string, itemLabel: string, list: readonly string[], itemValue: string) => {
@@ -135,7 +135,7 @@ function onHandleKeydown(itemValue: string, itemLabel: string, event: KeyboardEv
     if (to === index) return
     const next = moveValue(list, index, to)
     grab.value.asked = true
-    commit(next, event.currentTarget)
+    commit(next, event.target)
     say(words.value.moved, itemLabel, next, itemValue)
     return
   }
@@ -148,7 +148,7 @@ function onHandleKeydown(itemValue: string, itemLabel: string, event: KeyboardEv
     const { origin, asked } = grab.value
     const next = asked ? putBack(list, origin, itemValue) : list
     grab.value = null
-    if (asked) commit(next, event.currentTarget)
+    if (asked) commit(next, event.target)
     say(words.value.canceled, itemLabel, next, itemValue)
   }
 }
@@ -164,7 +164,7 @@ function onHandleBlur(itemValue: string, itemLabel: string) {
 // Pointer reordering: the rows are measured when a drag starts, the pointer is followed, and the order changes when it lifts.
 function onHandlePointerdown(itemValue: string, itemLabel: string, event: PointerEvent) {
   // A disabled button still gets pointer events. A second finger must not start a drag over the one that is running.
-  if (event.button !== 0 || (event.currentTarget as HTMLButtonElement).disabled || grab.value || pointerDrag) return
+  if (event.button !== 0 || (event.currentTarget as HTMLButtonElement).disabled || grab.value || drag.value) return
   const list = order()
   const from = list.indexOf(itemValue)
   const boxes: DOMRect[] = []
@@ -310,8 +310,8 @@ useAgentControl((): AgentControl => {
 // Moving a row in the DOM can take focus from it, whether the move was the person's or the app's. Rows renders just
 // before the rows move, and focus goes back once they are on screen. No list element means the server.
 function keepFocus() {
-  const focused = list.value?.querySelector<HTMLElement>(":focus")
-  if (!focused) return
+  if (!list.value?.contains(document.activeElement)) return
+  const focused = document.activeElement as HTMLElement
   moving = true
   void nextTick(() => {
     moving = false
