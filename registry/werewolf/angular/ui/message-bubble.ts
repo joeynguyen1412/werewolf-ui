@@ -355,10 +355,12 @@ export class MessageBubble extends Part implements AfterViewInit {
   readonly timeTemplate = contentChild("time", { read: TemplateRef, descendants: false })
 
   protected readonly retries = new Subject<void>()
-  /** The button that sends a failed message again. Default "Retry". */
+  /** The button that sends a failed message again was pressed. It shows only with a listener. */
   readonly retry = outputFromObservable(this.retries)
   protected readonly reacts = new Subject<string>()
-  /** Makes each reaction chip a toggle button: adds or removes the reader's reaction. */
+  /**
+   * A reaction chip was pressed, to add or remove the reader's reaction. With a listener each chip is a toggle button.
+   */
   readonly reactionToggle = outputFromObservable(this.reacts)
 
   private readonly root = viewChild.required<ElementRef<HTMLElement>>("root")

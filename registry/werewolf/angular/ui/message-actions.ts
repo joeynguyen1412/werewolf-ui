@@ -127,19 +127,19 @@ export class MessageActions extends Part {
   readonly labels = input<MessageActionsLabels>()
 
   protected readonly reacts = new Subject<string>()
-  /** Default "React". */
+  /** An emoji was picked. The reaction controls show only with a listener. */
   readonly react = outputFromObservable(this.reacts)
   protected readonly replies = new Subject<void>()
-  /** Default "Reply". */
+  /** Reply was pressed. It shows only with a listener. */
   readonly reply = outputFromObservable(this.replies)
   protected readonly forwards = new Subject<void>()
-  /** Default "Forward". */
+  /** Forward was pressed. It shows only with a listener. */
   readonly forward = outputFromObservable(this.forwards)
   protected readonly pins = new Subject<boolean>()
-  /** Shows Pin, and is called with the new pinned state. */
+  /** Pin was pressed, with the new pinned state. It shows only with a listener. */
   readonly pinnedChange = outputFromObservable(this.pins)
   protected readonly picks = new Subject<void>()
-  /** Starts selection mode with this message picked. Default "Select". */
+  /** Select was pressed: start selection mode with this message picked. It shows only with a listener. */
   readonly select = outputFromObservable(this.picks)
 
   private readonly root = viewChild.required<ElementRef<HTMLElement>>("root")

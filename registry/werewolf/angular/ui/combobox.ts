@@ -47,7 +47,7 @@ export class ComboboxGroup {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ComboboxItem implements AfterContentChecked {
-  /** The picked value: bind it with [(value)], or pass it with onValueChange. */
+  /** What the Combobox holds once this option is picked. */
   readonly value = input.required<string>()
   /** The text typing matches and the field shows once picked, when the option holds more than its text. */
   readonly textValue = input<string>()

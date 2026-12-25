@@ -17,7 +17,7 @@ export const metadataCva = cva("min-w-0", {
   variants: {
     orientation: {
       horizontal: `grid ${twoColumns} gap-x-lg gap-y-xs`,
-      // One column, so className="grid-cols-3" lays the items in a row.
+      // One column, so class="grid-cols-3" lays the items in a row.
       vertical: "grid gap-lg",
     },
   },
@@ -93,7 +93,7 @@ export const metadataValueVariants = (...args: Parameters<typeof metadataValueCv
 /** `<dl wwMetadata><div wwMetadataItem label="Owner">Linh</div></dl>` */
 @Directive({ selector: "dl[wwMetadata]", host: { "data-slot": "metadata", "[attr.data-orientation]": "orientation()" } })
 export class Metadata extends StyledPart {
-  /** Overrides the list's orientation for this item, such as a long description under horizontal rows. */
+  /** horizontal puts each label beside its value; vertical puts it above. */
   readonly orientation = input<MetadataOrientation>("horizontal")
   protected readonly base = () => metadataVariants({ orientation: this.orientation() })
 }
@@ -122,7 +122,7 @@ export class MetadataItem extends StyledPart {
   readonly orientation = input<MetadataOrientation>()
   /** The name of the value: Status, Owner, Created. An <ng-template #label> takes richer content. */
   readonly labelTemplate = contentChild("label", { read: TemplateRef, descendants: false })
-  /** A decorative Tabler icon before the label, size={16}. */
+  /** A decorative icon before the label, 16px. */
   readonly leadingIcon = contentChild("leadingIcon", { read: TemplateRef, descendants: false })
 
   private readonly list = inject(Metadata)

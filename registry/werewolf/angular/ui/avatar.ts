@@ -162,14 +162,16 @@ export class Avatar extends Part {
   readonly color = input<AvatarColor>()
   readonly shape = input<NonNullable<AvatarProps["shape"]>>("circle")
   readonly size = input<NonNullable<AvatarProps["size"]>>("md")
-  /** Photo URL. Until it loads, or when it fails, the fallback (children, else the initials) shows instead. */
+  /**
+   * Photo URL. Until it loads, or when it fails, the fallback (what you put inside, else the initials) shows instead.
+   */
   readonly src = input<string>()
   /**
    * Name of the person, team or workspace: "Ada Lovelace". It names the avatar whether or not the photo loads.
    * Pass "" when the name is already written next to the avatar; the avatar is then hidden from screen readers.
    */
   readonly alt = input.required<string>()
-  /** Derives the initials (when there are no children) and, without color, a stable hue. */
+  /** Derives the initials (when nothing is put inside) and, without color, a stable hue. */
   readonly name = input<string>()
   /** Milliseconds to wait before showing the fallback, so a fast photo never flashes the initials. */
   readonly delayMs = input(undefined, { transform: (value: unknown) => (value === undefined ? undefined : numberAttribute(value)) })

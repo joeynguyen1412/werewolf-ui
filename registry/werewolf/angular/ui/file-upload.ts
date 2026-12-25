@@ -231,9 +231,9 @@ export class FileUploadRow {
   readonly formatSize = input.required<(bytes: number) => string>()
   /** The upload can be tried again. */
   readonly retries = input.required<boolean>()
-  /** Shows a retry button on failed uploads. */
+  /** The retry button of a failed upload was pressed. */
   readonly retry = output<void>()
-  /** {name} is the file name. */
+  /** The remove button was pressed. */
   readonly remove = output<void>()
   readonly closed = output<void>()
 
@@ -362,10 +362,10 @@ export class FileUpload extends FormPart {
 
   /** The files that were just added and passed accept, maxSize and maxFiles: send them. */
   readonly filesAdd = output<FileUploadItem[]>()
-  /** {name} is the file name. */
+  /** The remove button of a file was pressed. The file leaves the value by itself. */
   readonly remove = output<FileUploadItem>()
   protected readonly retries = new Subject<FileUploadItem>()
-  /** Shows a retry button on failed uploads. */
+  /** The retry button of a failed upload was pressed. It shows only with a listener. */
   readonly retry = outputFromObservable(this.retries)
 
   private readonly inputRef = viewChild.required<ElementRef<HTMLInputElement>>("input")

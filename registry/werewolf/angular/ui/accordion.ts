@@ -121,7 +121,7 @@ export class Accordion<T extends "single" | "multiple" = "single"> extends Style
   },
 })
 export class AccordionItem extends StyledPart {
-  /** The open section (single) or sections (multiple): bind it with [(value)]. */
+  /** Names the section in the Accordion's value. */
   readonly value = input.required<string>()
   readonly disabled = input(false, { transform: booleanAttribute })
   readonly root = inject<Accordion<"single" | "multiple">>(Accordion)

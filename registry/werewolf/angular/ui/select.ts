@@ -138,7 +138,7 @@ const MARGIN = 10
 export class Select extends FormPart {
   /** The chosen option: bind it with [(value)]. */
   readonly value = model<string | undefined>()
-  /** [(open)] to control the list. */
+  /** Open or closed: bind it with [(open)]. */
   readonly open = model(false)
   readonly dir = input<"ltr" | "rtl">()
   readonly autocomplete = input<string>()
@@ -592,7 +592,7 @@ export class SelectContent extends Part {
   },
 })
 export class SelectItem {
-  /** The chosen option, with [(value)]; leave it out and the Select keeps its own from defaultValue. */
+  /** What the Select holds once this option is picked. */
   readonly value = input.required<string>()
   readonly disabled = input(false, { transform: booleanAttribute })
   /** The words typeahead matches and the trigger shows, when the option holds more than its text. */

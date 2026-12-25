@@ -339,7 +339,7 @@ export class NavbarLink extends Part {
   host: { style: "display: contents" },
 })
 export class NavbarMenu {
-  /** Names the navigation landmark, such as "Main". */
+  /** The words of the trigger, such as "Products". */
   readonly label = input.required<string>()
   /** Whether the submenu shows. One is open at a time. */
   readonly open = model(false)

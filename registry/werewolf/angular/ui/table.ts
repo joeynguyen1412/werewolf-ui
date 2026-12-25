@@ -269,7 +269,7 @@ export class TableActions extends StyledPart {
   host: { "data-slot": "table-selection" },
 })
 export class TableSelection extends StyledPart {
-  /** Values of the picked rows: bind them with [(value)], or pass them with onValueChange. */
+  /** Values of the picked rows: bind them with [(value)]. */
   readonly value = model<string[]>([])
 
   protected readonly base = tableSelectionClassName

@@ -132,7 +132,7 @@ export function parseCount(raw: string): number | null {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Counter extends FormPart {
-  /** The count: bind it with [(value)], or pass it with onValueChange. */
+  /** The count: bind it with [(value)]. */
   readonly value = model(0)
   readonly size = input<"sm" | "md" | "lg" | "xl">("md")
   readonly min = input(0, { transform: numberAttribute })

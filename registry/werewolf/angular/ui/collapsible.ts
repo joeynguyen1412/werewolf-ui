@@ -66,7 +66,7 @@ export class Collapsible extends StyledPart {
   },
 })
 export class CollapsibleTrigger extends StyledPart {
-  /** Prevents opening or closing the section. */
+  /** Turns off this button; the section can still be opened from the app. */
   readonly disabled = input(false, { transform: booleanAttribute })
   protected readonly root = inject(Collapsible)
   protected readonly off = computed(() => this.disabled() || this.root.disabled())

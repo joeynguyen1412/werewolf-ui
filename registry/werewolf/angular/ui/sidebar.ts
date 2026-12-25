@@ -105,13 +105,13 @@ export const sidebarItemClassName = [
   "disabled:pointer-events-none disabled:text-text-disabled disabled:[&_svg]:text-icon-disabled",
 ].join(" ")
 
-// The current page: the muted accent fill DESIGN.md 5.1 lists for the active nav item, its strong text, and the accent
-// icon (no icon-on-muted token exists; icon-accent is solved to 4.5:1 on accent-muted). The icon also switches to its
-// fill weight. Once the content has placed its sliding fill, the item stops drawing its own, so the fill never shows twice.
 // Two icons in one grid cell that cross-fade between the outline and the filled variant. Opacity still fades when the
 // user asks for reduced motion, since nothing moves.
 export const crossFadeIconsClassName = "grid shrink-0 *:col-start-1 *:row-start-1 *:transition-opacity *:duration-fast *:ease-standard"
 
+// The current page: the muted accent fill DESIGN.md 5.1 lists for the active nav item, its strong text, and the accent
+// icon (no icon-on-muted token exists; icon-accent is solved to 4.5:1 on accent-muted). The icon also switches to its
+// fill weight. Once the content has placed its sliding fill, the item stops drawing its own, so the fill never shows twice.
 export const sidebarItemActiveClassName = "bg-accent-muted text-text-on-muted [&_svg]:text-icon-accent in-data-indicator:bg-transparent"
 
 // On the icon rail the item centers its icon; the label moves to the Tooltip and to screen readers.

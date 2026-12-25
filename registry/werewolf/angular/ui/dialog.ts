@@ -85,7 +85,7 @@ export const dialogCloseClassName = [
   ],
 })
 export class Dialog implements DialogState {
-  /** [(open)] to control it; otherwise it starts from defaultOpen. */
+  /** Open or closed: bind it with [(open)]. */
   readonly open = model(false)
   /** false lets the page behind take focus and scroll. Default true. */
   readonly modalInput = input(true, { alias: "modal", transform: booleanAttribute })
@@ -155,7 +155,7 @@ export class DialogClose extends DialogClosePart {
 })
 export class DialogContent extends DialogPanelPart {
   readonly size = input<NonNullable<VariantProps<typeof dialogContentVariants>["size"]>>("md")
-  /** Adds a Close button at the end. Hide the corner close (showCloseButton={false} on DialogContent) only when the footer has one. */
+  /** The close button in the corner. Hide it only when the footer has one. */
   readonly showCloseButton = input(true, { transform: booleanAttribute })
   /** Classes for the scrim behind the panel, merged after its own. */
   readonly overlayClass = input<ClassValue>()
@@ -225,9 +225,12 @@ export class DialogBody extends StyledPart {
   host: { "data-slot": "dialog-footer" },
 })
 export class DialogFooter extends StyledPart {
-  /** Adds a Close button at the end. Hide the corner close (showCloseButton={false} on DialogContent) only when the footer has one. */
+  /**
+   * Adds a Close button at the end. Hide the corner close ([showCloseButton]="false" on the DialogContent) only when
+   * the footer has one.
+   */
   readonly showCloseButton = input(false, { transform: booleanAttribute })
-  /** The name of the corner close button, for a page in another language. Default "Close". */
+  /** The words of that Close button. Default "Close". */
   readonly closeLabel = input("Close")
   protected readonly dialog = inject(DIALOG_STATE)
   protected readonly base = dialogFooterClassName

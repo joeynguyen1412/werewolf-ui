@@ -95,7 +95,7 @@ export const TOKENIZER_SEPARATORS = new Set(["Enter", ","])
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Tokenizer extends FormPart {
-  /** The values: bind them with [(value)], or pass them with onValueChange. */
+  /** The values: bind them with [(value)]. */
   readonly value = model<string[]>([])
   readonly size = input<"sm" | "md" | "lg" | "xl">("md")
   /** The most values it takes; at the cap the text field stops adding. */
