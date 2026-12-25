@@ -450,3 +450,13 @@ test("no example passes label to Field (it has no label prop; use FieldLabel)", 
   ).filter((example) => !pendingExampleFix.has(example))
   expect(labelled).toEqual([])
 })
+
+test("a Button in an example uses a variant Button has", () => {
+  const variants = specs.find(({ file }) => file === "button.spec.json")!.spec.props.variant.values!
+  const unknown = specs.flatMap(({ file, spec }) =>
+    spec.examples.flatMap((e) =>
+      [...e.code.matchAll(/<Button\s[^>]*\bvariant="([^"]+)"/g)].filter(([, variant]) => !variants.includes(variant)).map(([, variant]) => `${file}: ${e.title}: ${variant}`)
+    )
+  )
+  expect(unknown).toEqual([])
+})

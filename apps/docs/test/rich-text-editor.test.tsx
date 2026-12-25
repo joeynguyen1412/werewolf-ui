@@ -151,6 +151,9 @@ describe("RichTextEditor", () => {
     await click(tool(container, "bold")!)
     expect(onValueChange).toHaveBeenLastCalledWith("<p><strong>Hello</strong></p>")
     expect(tool(container, "bold")!.getAttribute("aria-pressed")).toBe("true")
+    // The pressed look is bound to data-state, which the Tooltip around each tool also writes.
+    expect(tool(container, "bold")!.dataset.state).toBe("on")
+    expect(tool(container, "italic")!.dataset.state).toBe("off")
     expect(tool(container, "undo")!.disabled).toBe(false)
   })
 
