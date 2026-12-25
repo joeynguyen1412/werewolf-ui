@@ -5,6 +5,9 @@ import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 
+// The app's bundler fills this in. A new Vite app has no Node types, so the name is declared for this file only.
+declare const process: { env: { NODE_ENV?: string } }
+
 // Token bindings mirror components/button.spec.json. Every color, radius, height, spacing, font and motion value
 // is a token class.
 const buttonVariants = cva(

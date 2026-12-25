@@ -1,5 +1,5 @@
 import type { Snippet } from "svelte"
-import type { ClassValue, HTMLOlAttributes } from "svelte/elements"
+import type { ClassValue } from "svelte/elements"
 
 export { default as Stepper } from "./Stepper.svelte"
 

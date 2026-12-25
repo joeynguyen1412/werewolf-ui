@@ -369,7 +369,7 @@ function ZeroSideClips({ props, layout }: { props: CartesianPlotProps; layout: C
 }
 function AreaGradients({ props }: { props: CartesianPlotProps }) {
   if (props.chart.type !== "area" && props.chart.type !== "sparkline") return null
-  return createElement("defs", null, CHART_COLORS.map((color, index) =>
+  return createElement("defs", null, CHART_COLORS.map((_, index) =>
     createElement("linearGradient", { key: index, id: `${props.uid}-area-${index}`, x1: 0, y1: 0, x2: 0, y2: 1 },
       createElement("stop", { offset: "0%", stopColor: `var(--color-background-chart-strong-${index + 1})` }),
       createElement("stop", { offset: "100%", stopColor: SURFACE }))))

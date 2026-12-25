@@ -1,8 +1,6 @@
 import type { Snippet } from "svelte"
 import type { ClassValue, HTMLButtonAttributes } from "svelte/elements"
 
-import { cn } from "@/registry/werewolf/lib/utils"
-
 export { default as Checkbox } from "./Checkbox.svelte"
 
 // Token bindings mirror components/checkbox.spec.json. A 16px box: raised with a light edge and low shadow when off, the
