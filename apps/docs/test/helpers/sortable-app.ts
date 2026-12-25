@@ -1,5 +1,5 @@
 // The list every SortableList scenario starts from. The unit suites and the browser scenes share it.
-export type SortableRow = { value: string; label: string; disabled?: boolean; height?: number }
+export type SortableRow = { value: string; label: string; disabled?: boolean; height?: number; field?: boolean }
 
 export type SortableHeld = {
   items?: SortableRow[]

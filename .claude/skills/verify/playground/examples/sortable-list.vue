@@ -19,6 +19,12 @@ Object.assign(window, { scenarioApp: app, set })
     v-bind="props.uncontrolled ? { defaultValue: props.defaultValue } : { value: props.value }"
     @update:value="(next: string[]) => app.change('value', next)"
   >
-    <SortableListItem v-for="item in props.items" :key="item.value" :value="item.value" :label="item.label" :disabled="item.disabled" :style="{ height: `${item.height ?? 48}px` }" />
+    <!-- Two kinds of row: giving every row a slot would add renders to what sortable-list-cost.mjs counts. -->
+    <template v-for="item in props.items" :key="item.value">
+      <SortableListItem v-if="item.field" :value="item.value" :label="item.label" :style="{ height: `${item.height ?? 48}px` }">
+        <input :aria-label="`Note ${item.label}`" />
+      </SortableListItem>
+      <SortableListItem v-else :value="item.value" :label="item.label" :disabled="item.disabled" :style="{ height: `${item.height ?? 48}px` }" />
+    </template>
   </SortableList>
 </template>

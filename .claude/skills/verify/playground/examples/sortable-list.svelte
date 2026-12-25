@@ -12,7 +12,9 @@
 
 {#snippet rows()}
   {#each props.items ?? [] as item (item.value)}
-    <SortableListItem value={item.value} label={item.label} disabled={item.disabled} style="height: {item.height ?? 48}px" />
+    <SortableListItem value={item.value} label={item.label} disabled={item.disabled} style="height: {item.height ?? 48}px">
+      {#if item.field}<input aria-label="Note {item.label}" />{:else}{item.label}{/if}
+    </SortableListItem>
   {/each}
 {/snippet}
 

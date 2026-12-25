@@ -1,4 +1,5 @@
-import { expect, test } from "vitest"
+import { expect, test, vi } from "vitest"
+import { mount } from "@vue/test-utils"
 import { h, nextTick } from "vue"
 
 import { SortableList, SortableListItem } from "@/registry/werewolf/vue/ui/sortable-list"
@@ -37,4 +38,39 @@ test("a press on a disabled handle starts no drag", async () => {
   expect(document.querySelector("ul")!.hasAttribute("data-sorting")).toBe(false)
   field.destroy()
   restore()
+})
+
+// jsdom does not scroll, so this checks how focus is given back. examples/sortable-list-scroll.mjs checks the page.
+test("focus kept after an order the app set does not scroll the page", async () => {
+  const restore = stubSortableLayout()
+  const field = mountVue(
+    (held) => h(SortableList, { label: "Widgets", value: held.value as string[] }, { default: () => sortableStart.items.map((item) => h(SortableListItem, { ...item, key: item.value })) }),
+    { value: sortableStart.value },
+  )
+  document.querySelector<HTMLElement>('[aria-label="Move Alpha"]')!.focus()
+  const focus = vi.spyOn(HTMLElement.prototype, "focus")
+  field.set({ value: ["b", "c", "d", "a"] })
+  await nextTick()
+  await nextTick()
+  expect(focus.mock.calls).toEqual([[{ preventScroll: true }]])
+  focus.mockRestore()
+  field.destroy()
+  restore()
+})
+
+// The compiler keys the two branches of a v-if 0 and 1, the same in every turn of a v-for.
+test("rows written as v-if and v-else reorder by their values", async () => {
+  const wrapper = mount(
+    {
+      components: { SortableList, SortableListItem },
+      props: ["value"],
+      template: `<SortableList label="Widgets" :value="value"><template v-for="v in ['a', 'b', 'c']" :key="v"><SortableListItem v-if="v === 'b'" :value="v" :label="v" /><SortableListItem v-else :value="v" :label="v" /></template></SortableList>`,
+    },
+    { props: { value: ["a", "b", "c"] } },
+  )
+  for (const value of [["c", "a", "b"], ["b", "c", "a"]]) {
+    await wrapper.setProps({ value })
+    expect(wrapper.findAll('[data-slot="sortable-list-content"]').map((row) => row.text())).toEqual(value)
+  }
+  wrapper.unmount()
 })

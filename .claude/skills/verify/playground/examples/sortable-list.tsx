@@ -11,7 +11,11 @@ export default function Scene() {
   const { items = [], value, defaultValue, uncontrolled, disabled, mounted = true } = props
   return mounted ? (
     <SortableList label="Widgets" className="w-80" disabled={disabled} {...(uncontrolled ? { defaultValue } : { value })} onValueChange={next => app.change("value", next)}>
-      {items.map(({ height = 48, ...item }) => <SortableListItem key={item.value} {...item} style={{ height }} />)}
+      {items.map(({ height = 48, field, ...item }) => (
+        <SortableListItem key={item.value} {...item} style={{ height }}>
+          {field ? <input aria-label={`Note ${item.label}`} /> : undefined}
+        </SortableListItem>
+      ))}
     </SortableList>
   ) : null
 }

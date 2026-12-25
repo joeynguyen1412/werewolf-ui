@@ -80,10 +80,10 @@
     onValueChange?.(next)
   }
   let listElement = $state<HTMLUListElement | null>(null)
+  const isItemDisabled = (itemValue: string) => disabled || Boolean(byValue.get(itemValue)?.disabled)
   useAgentControl((): AgentControl => {
     const current = order
     const labelOf = (itemValue: string) => byValue.get(itemValue)?.label ?? itemValue
-    const isItemDisabled = (itemValue: string) => disabled || Boolean(byValue.get(itemValue)?.disabled)
     // A person moves only items whose handle is enabled, so disabled items can be passed but keep their order.
     const keepsDisabledOrder = (next: readonly string[]) => {
       const before = current.filter(isItemDisabled)
@@ -133,11 +133,11 @@
   $effect.pre(() => {
     void order
     const focused = document.activeElement as HTMLElement
-    if (!untrack(() => listElement)?.contains(focused)) return
+    if (!listElement?.contains(focused)) return
     moving = true
     void tick().then(() => {
       moving = false
-      focused.focus()
+      focused.focus({ preventScroll: true })
     })
   })
 
@@ -150,19 +150,18 @@
 
   // What a move was measured or started on can change under it: the app sets an order, adds or removes a row, or turns
   // one off. A pointer drag then ends with nothing asked, and a picked-up row that cannot move is put down.
-  const handleOff = (itemValue: string) => elements.get(itemValue)?.querySelector("button")?.disabled
   $effect(() => {
     // pointerDrag is not reactive, so only these reads bring the effect back while a drag runs.
     const rows = order
     const held = grab
     void [disabled, byValue]
     untrack(() => {
-      if (pointerDrag && (rows.join("\n") !== pointerDrag.order || handleOff(pointerDrag.value))) {
+      if (pointerDrag && (String(rows) !== pointerDrag.order || isItemDisabled(pointerDrag.value))) {
         const { value: dragged, label: draggedLabel } = pointerDrag
         endPointerDrag()
         if (rows.includes(dragged)) say(words.canceled, draggedLabel, rows, dragged)
       }
-      if (held && (!rows.includes(held.value) || handleOff(held.value))) {
+      if (held && (!rows.includes(held.value) || isItemDisabled(held.value))) {
         grab = null
         if (rows.includes(held.value)) say(words.dropped, held.label, rows, held.value)
       }
@@ -199,6 +198,9 @@
   function onHandleKeydown(itemValue: string, itemLabel: string, event: KeyboardEvent) {
     // One move at a time: keys wait while a pointer drags.
     if (drag) return
+    // The person's own move may scroll to follow the row, so its focus comes back here, ahead of the restore that never scrolls.
+    const handle = event.currentTarget as HTMLElement
+    void tick().then(() => handle.focus())
     const list = order
     const index = list.indexOf(itemValue)
     if (!grab || grab.value !== itemValue) {
@@ -300,7 +302,7 @@
       handle.removeEventListener("pointerup", up)
       handle.removeEventListener("pointercancel", cancel)
     }
-    pointerDrag = { value: itemValue, label: itemLabel, order: list.join("\n"), stop }
+    pointerDrag = { value: itemValue, label: itemLabel, order: String(list), stop }
     // A row still gliding from the last drop stops gliding, so it follows the pointer with no lag.
     for (const element of elements.values()) delete element.dataset.settling
     drag = { from, to: from, delta: 0 }

@@ -1,5 +1,5 @@
-import { expect, test } from "vitest"
-import { flushSync } from "svelte"
+import { expect, test, vi } from "vitest"
+import { flushSync, tick } from "svelte"
 
 import { scenarioTests, type ScenarioData } from "../../../apps/docs/test/helpers/scenarios"
 import { sortableStart } from "../../../apps/docs/test/helpers/sortable-app"
@@ -28,6 +28,21 @@ test("a press on a disabled handle starts no drag", async () => {
   document.querySelector("button:disabled")!.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, button: 0 }))
   flushSync()
   expect(document.querySelector("ul")!.hasAttribute("data-sorting")).toBe(false)
+  field.destroy()
+  restore()
+})
+
+// jsdom does not scroll, so this checks how focus is given back. examples/sortable-list-scroll.mjs checks the page.
+test("focus kept after an order the app set does not scroll the page", async () => {
+  const restore = stubSortableLayout()
+  const field = await mountScenarios(ui("sortable-list", "SortableList", "SortableListItem"), `<SortableList label="Widgets" bind:value={() => held.value, () => {}}>${rows}</SortableList>`, { ...sortableStart })
+  document.querySelector<HTMLElement>('[aria-label="Move Alpha"]')!.focus()
+  const focus = vi.spyOn(HTMLElement.prototype, "focus")
+  field.set({ value: ["b", "c", "d", "a"] })
+  flushSync()
+  await tick()
+  expect(focus.mock.calls).toEqual([[{ preventScroll: true }]])
+  focus.mockRestore()
   field.destroy()
   restore()
 })

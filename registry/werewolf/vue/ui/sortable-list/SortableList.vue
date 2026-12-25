@@ -61,9 +61,12 @@ let settle: { value: string; top: number } | null = null
 const present = () => itemNodes().map((node) => node.props!.value as string)
 const order = () => resolveOrder(value ?? inner.value, present())
 
-function commit(next: string[]) {
+// handle: the one the person moved with a key. Its focus comes back here, which may scroll to follow the row, ahead of the
+// restore that never scrolls.
+function commit(next: string[], handle?: EventTarget | null) {
   if (value === undefined) inner.value = next
   emit("update:value", next)
+  if (handle) void nextTick(() => (handle as HTMLElement).focus())
 }
 const position = (list: readonly string[], itemValue: string) => ({ position: list.indexOf(itemValue) + 1, total: list.length })
 const say = (template: string, itemLabel: string, list: readonly string[], itemValue: string) => {
@@ -132,7 +135,7 @@ function onHandleKeydown(itemValue: string, itemLabel: string, event: KeyboardEv
     if (to === index) return
     const next = moveValue(list, index, to)
     grab.value.asked = true
-    commit(next)
+    commit(next, event.currentTarget)
     say(words.value.moved, itemLabel, next, itemValue)
     return
   }
@@ -145,7 +148,7 @@ function onHandleKeydown(itemValue: string, itemLabel: string, event: KeyboardEv
     const { origin, asked } = grab.value
     const next = asked ? putBack(list, origin, itemValue) : list
     grab.value = null
-    if (asked) commit(next)
+    if (asked) commit(next, event.currentTarget)
     say(words.value.canceled, itemLabel, next, itemValue)
   }
 }
@@ -207,7 +210,7 @@ function onHandlePointerdown(itemValue: string, itemLabel: string, event: Pointe
     handle.removeEventListener("pointerup", up)
     handle.removeEventListener("pointercancel", cancel)
   }
-  pointerDrag = { value: itemValue, label: itemLabel, order: list.join("\n"), stop }
+  pointerDrag = { value: itemValue, label: itemLabel, order: String(list), stop }
   // A row still gliding from the last drop stops gliding, so it follows the pointer with no lag.
   for (const element of elements.values()) delete element.dataset.settling
   drag.value = { from, to: from, delta: 0 }
@@ -240,7 +243,7 @@ const handleOff = (itemValue: string) => elements.get(itemValue)?.querySelector(
 watch(
   context,
   ({ order: rows }) => {
-    if (pointerDrag && (rows.join("\n") !== pointerDrag.order || handleOff(pointerDrag.value))) {
+    if (pointerDrag && (String(rows) !== pointerDrag.order || handleOff(pointerDrag.value))) {
       const { value: dragged, label: draggedLabel } = pointerDrag
       endPointerDrag()
       if (rows.includes(dragged)) say(words.value.canceled, draggedLabel, rows, dragged)
@@ -307,12 +310,12 @@ useAgentControl((): AgentControl => {
 // Moving a row in the DOM can take focus from it, whether the move was the person's or the app's. Rows renders just
 // before the rows move, and focus goes back once they are on screen. No list element means the server.
 function keepFocus() {
-  if (!list.value?.contains(document.activeElement)) return
-  const focused = document.activeElement as HTMLElement
+  const focused = list.value?.querySelector<HTMLElement>(":focus")
+  if (!focused) return
   moving = true
   void nextTick(() => {
     moving = false
-    focused.focus()
+    focused.focus({ preventScroll: true })
   })
 }
 
@@ -322,7 +325,8 @@ const Rows = () => {
   const byValue = new Map(itemNodes().map((node) => [node.props!.value as string, node]))
   return order().map((itemValue) => {
     const node = byValue.get(itemValue)
-    return node ? cloneVNode(node, { key: node.key ?? itemValue }) : undefined
+    // Never the node's own key: the compiler gives v-if branches the same ones in every turn of a v-for.
+    return node ? cloneVNode(node, { key: itemValue }) : undefined
   })
 }
 </script>

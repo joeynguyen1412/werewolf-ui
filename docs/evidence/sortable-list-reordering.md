@@ -4,7 +4,7 @@
 
 ## Result
 
-The three frameworks reordered alike when nothing interrupted a move. The scenarios found eleven defects, most of them shared, all in a move that was interrupted. Each is fixed in the adapter. The one shared file that changed is `behaviors-pointer.ts`, which the React list and ResizablePanels already used. No new shared file and no state machine.
+The three frameworks reordered alike when nothing interrupted a move. The scenarios found eleven defects, most of them shared, all in a move that was interrupted. Review and a further check added one more, in Vue. Each is fixed in the adapter. The one shared file that changed is `behaviors-pointer.ts`, which the React list and ResizablePanels already used. No new shared file and no state machine.
 
 Three choices made here need Joey's acceptance, and three things were left as they are: see [For Joey](#for-joey).
 
@@ -18,9 +18,11 @@ Three choices made here need Joey's acceptance, and three things were left as th
 | Vue | 57 of 81 | 59 of 81 | 81 of 81 | 81 of 81 |
 | Svelte | 57 of 81 | 58 of 81 | 81 of 81 | 81 of 81 |
 
-Each framework also has one test of its own for a press on a disabled handle, which fails on the base and passes now. The runner gives a disabled element no pointer events, and Chromium does, so only the Chromium run showed that defect.
+Each framework also has a test of its own for a press on a disabled handle, which fails on the base and passes now. The runner gives a disabled element no pointer events, and Chromium does, so only the Chromium run showed that defect.
 
 The runner gained one step, `tap`: a second finger on a touch screen. It has its own test.
+
+jsdom does not scroll, so `sortable-list-scroll.mjs` checks the page in Chromium: after the app sets a new order with the list out of view, focus is kept and the page stays where it is, with focus on a handle and in an input inside a row. Review found that the first version of this change failed it in Vue and Svelte (8 of 18 cases at `901dbe2`): giving focus back scrolled to the list. The base passes no case either, because Vue and Svelte lost focus there. All 18 pass now. The Vue and Svelte suites also check that focus is given back without scrolling.
 
 ## Defects found on the base
 
@@ -38,6 +40,7 @@ R, V and S say which framework had it.
 | Space or Enter during a pointer drag picked the row up a second time | R V S | One move at a time |
 | A second finger on the dragged handle ended the drag, and on another handle renamed it | R V S | One pointer drags |
 | After two rejected arrow presses, leaving the handle did not drop the row | R V | Spec: moving focus away drops it |
+| Rows written as `v-if` and `v-else` inside a `v-for` shared keys, and a reorder showed a row twice. Found while writing the scroll check; it has its own Vue test | V | Rows are identified by `value` |
 | The app stored or set an order, and the handle lost focus. A picked up row was dropped by it | V S | Spec: focus stays with the move. React already did this |
 
 ## Behavior that stays
@@ -46,6 +49,7 @@ R, V and S say which framework had it.
 - A press on another handle while a row is picked up drops that row and starts no drag.
 - A disabled row can be passed by a pointer or keyboard move.
 - Escape does not end a pointer drag.
+- A keyboard move still scrolls to follow the row where it did on the base. Vue and Svelte give focus back for the person's own move with scrolling, and for an app's order without.
 
 ## For Joey
 
@@ -63,7 +67,8 @@ Neither the spec nor the docs settled these, and each fix needed one. Changing a
 2. **A rejected move is still announced as done.** An app that refuses the order hears "Revenue moved to position 2 of 4" while the list shows it first. All three agree.
 3. **Where a row added later appears.** Both of these also behave so on the base, and neither is in the scenario list.
    - An uncontrolled list with no `defaultValue` that nobody has moved yet: an added first item shows first in Vue, and last in React and Svelte. React keeps the order from the first render. The fix there is one line, and the spec ("without it the rows start in written order") does not clearly ask for it. Recommended: make React match Vue.
-   - Svelte lists rows in the order they were mounted, not in page order, although its [package notes](../../packages/svelte/README.md) say page order. So a row that `value` does not name appears last wherever it is written. The fix Combobox uses (`orderedParts`) measured about 320 more gzip bytes in a prototype, which takes Svelte to about 616 over the base. It needs Joey's approval. Recommended: its own change.
+   - Svelte lists rows in the order they were mounted, not in page order, although its [package notes](../../packages/svelte/README.md) say page order. So a row that `value` does not name appears last wherever it is written. The fix Combobox uses (`orderedParts`) measured about 320 more gzip bytes in a prototype, which takes Svelte to about 620 over the base. It needs Joey's approval. Recommended: its own change.
+4. **A picked up row can leave the view in React and Vue.** In a 300px window with 20 rows, after 12 presses of ArrowDown the row is out of view in React and Vue and in view in Svelte, on the base too. Upwards it stays in view in all three.
 
 ## What was considered
 
@@ -77,11 +82,11 @@ Neither the spec nor the docs settled these, and each fix needed one. Changing a
 | Entry | Gzip before | Gzip after | Change |
 | --- | ---: | ---: | ---: |
 | SortableList, React | 5,641 | 5,905 | +264 |
-| SortableList, Vue | 5,657 | 5,943 | +286 |
-| SortableList, Svelte | 5,739 | 6,035 | +296 |
+| SortableList, Vue | 5,657 | 5,949 | +292 |
+| SortableList, Svelte | 5,739 | 6,039 | +300 |
 | ResizablePanels, React | 3,829 | 3,842 | +13 |
 
-Measured with `node scripts/measure-component.mjs`, Node 22.24.0 and Vite 8.4.0. The limit is 300, so SortableList has almost no room left in Svelte.
+Measured with `node scripts/measure-component.mjs`, Node 22.24.0 and Vite 8.4.0. The limit is 300, so SortableList has no room left in Svelte.
 
 ## Render counts and frame times
 
@@ -108,6 +113,7 @@ Run `npm ci` and `npm run build:tokens` first.
 
 ```sh
 node .claude/skills/verify/playground/examples/sortable-list.mjs
+node .claude/skills/verify/playground/examples/sortable-list-scroll.mjs
 node .claude/skills/verify/playground/examples/sortable-list-cost.mjs
 (cd apps/docs && ../../node_modules/.bin/vitest run test/sortable-list)
 (cd packages/vue && ../../node_modules/.bin/vitest run test/sortable-list)
