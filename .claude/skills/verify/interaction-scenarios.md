@@ -54,6 +54,7 @@ A target is a short name in `targets` or any CSS selector, and the first match c
 | `["move", target]` | Moves over another element, or hovers it when nothing is pressed |
 | `["leave"]`, `["return"]` | Off the pressed element, and back |
 | `["cancel"]` | The browser cancels the pointer |
+| `["tap", target]` | A second finger taps the target while the first stays down. Touch scenarios with a press only |
 | `["activate", target?]` | A click with no pointer, as a screen reader sends |
 | `["focus", target?]`, `["blur"]` | |
 | `["key", name, {"shiftKey", "altKey", "ctrlKey", "metaKey"}?]` | One key press on the focused element. Enter and Space click a button and Tab moves focus. It types no text |
@@ -80,6 +81,7 @@ Every unit scenario ends by unmounting and expecting no timer, so a scenario tha
 jsdom has no layout and runs no default actions.
 
 - Every element is at 0,0 with no size. A test that needs positions, such as a drag over rows, stubs `Element.prototype.getBoundingClientRect` in its mount.
+- Chromium gives a disabled element pointer events, and the unit runner gives it none. Test a guard against a press on a disabled control on its own, as the SortableList suites do.
 - A move by offset does not change which element the pointer is over. Use `leave` or `move` to a target for that, and check clicks after a drag in Chromium.
 - Some components need `ResizeObserver`, `IntersectionObserver` or `scrollIntoView` stubbed in the test.
 - Chromium blurs a focused field that is removed or turns disabled, and jsdom does not. Check what such a blur does in Chromium.

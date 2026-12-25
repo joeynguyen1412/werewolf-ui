@@ -225,6 +225,17 @@ export async function playScenario(scenario: Scenario, field: Field, data: Pick<
       entered = true
     },
     cancel: () => pointer(held(), "pointercancel"),
+    // A second finger is not the primary pointer, so the browser sends no mouse events, no click and moves no focus.
+    async tap([name]) {
+      const element = find(name)
+      if (isDisabled(element)) return
+      const box = element.getBoundingClientRect()
+      for (const type of ["pointerdown", "pointerup"]) {
+        const event = new MouseEvent(type, { bubbles: true, cancelable: true, clientX: box.x + box.width / 2, clientY: box.y + box.height / 2 })
+        Object.defineProperties(event, { pointerId: { value: 2 }, pointerType: { value: "touch" }, isPrimary: { value: false } })
+        await send(element, event)
+      }
+    },
     activate: ([name = defaultTarget]) => field.flush(() => find(name).click()),
     focus: ([name = defaultTarget]) => field.flush(() => find(name).focus()),
     blur: () => field.flush(() => (document.activeElement as HTMLElement | null)?.blur()),
