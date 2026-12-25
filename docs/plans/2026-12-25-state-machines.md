@@ -1,67 +1,78 @@
-# State machines for Werewolf UI
+# Shared interaction logic for Werewolf UI
 
-Proposed roadmap, based on `cc24ea6c`. Start here before taking a component. Only the [NumberInput step button experiment](2026-12-25-number-input-machine.md) is commissioned for implementation. Joey reviews its evidence before any expansion. Estimates are engineering days including QA, with one engineer working sequentially. Re-estimate after the first two components.
+Proposed roadmap, based on `cc24ea6c` and revised after the review of the NumberInput pilot at `c39ccb1b`. Only [phase A](2026-12-25-number-input-machine.md) is commissioned. Every other row needs Joey's approval before it starts.
 
-## Goal and boundaries
+## Goal
 
-Make complex interaction rules consistent across web frameworks while keeping installed source small and editable. Reuse a machine when multiple adapters repeat an event sequence with timing, cancellation, rollback or several mutually exclusive modes. Prefer a shared calculation when ordering does not matter. Keep static components, CSS hover and focus, styling, simple toggles and platform conventions as they are.
+Complex interactions should behave the same in React, Vue and Svelte, and the installed source should stay small and easy to edit. A state machine is one way to get there, not the goal.
 
-Before claiming a task, read AGENTS.md, DESIGN.md, the component spec, current tests, the matching framework folders and shared behaviors. Check open work for overlap. Use a worktree per branch from current main. Link the predecessor, name the owned interaction and list affected files in the draft PR. Keep one component per PR unless a tested helper is an independent prerequisite. Coordinate generated registry changes by regenerating on the latest base. Follow the repository approval rules for publication and merge. Never mark a task complete based on this plan alone.
+## What the pilot showed
 
-## Architecture and ownership
+- Sharing the hold logic removed 21 implementation lines and fixed a lost activation, for 167 to 187 more gzip bytes per framework.
+- It also added the same new defect to all three frameworks, because the behavior table missed a case. Shared logic shares its mistakes, so the scenarios have to come first.
+- The largest difference found between frameworks sits outside the shared file, in how each adapter computes the next value.
 
-- Keep one domain-specific TypeScript module in `registry/werewolf/lib/<name>-machine.ts` for each component that passes the audit. Include it in that component's registry files. Check both framework generators before editing them. Import only the code needed by the installed component. Keep existing consumer props, events, snippets, slots, form behavior and DOM attributes.
-- Describe mutually exclusive modes with a discriminated union. Keep values, draft strings, active IDs and pointer IDs in context. Separate independent concerns such as validation and dragging. Derive flags from authoritative data. Write down ignored events and what happens when props change during a gesture.
-- A pure transition takes a snapshot and a typed event and returns the next snapshot and any requested work. Guards and calculations must be deterministic. A local owner executes timers, invalidates stale work and disposes resources on teardown. No mutable global instance, browser reads at import time or effects during render. Extract common infrastructure only after two migrations show the same need.
-- Adapters own framework reactivity, latest callbacks, controlled updates, DOM focus, composition, pointer capture, animation and ARIA bindings. Send user intents through the same guards for pointer, keyboard and agent actions. In controlled mode the parent owns the committed value. A request can be ignored or delayed. Test both outcomes.
-- Inventory existing focus, selection, popup, presence and pointer helpers first. Assign each responsibility to one owner. Keep dismissal, focus trapping and keyboard handling with existing primitives where they already work. Exclude high-frequency geometry from reactive snapshots unless measurements justify it.
-- Keep visual `states` and `tokens.states` in `components/spec.schema.json` unchanged. Start with executable TypeScript and shared scenario fixtures. Avoid a second hand-maintained transition table in production. No new runtime package, global interpreter, public event API or schema version in the pilot.
+So the main deliverable of this roadmap is a set of scenarios that all three frameworks run. Shared code follows only where the scenarios show a need.
 
-## Work queue and dependencies
+## How each component is handled
 
-Each row is a handoff. Begin with the first approved row whose prerequisites have landed. Each row needs the review evidence below. A skip with documented evidence is a valid audit outcome.
+1. **Write scenarios.** List starting state, events, elapsed time, expected callbacks, visible value, focus and ARIA. Include interruptions: cancel, leave and return, unmount, and `disabled`, `readOnly` or `value` changing halfway. Cover an app that accepts, rejects and delays a change.
+2. **Run them on the current code** in all three frameworks, in the unit suites and in the browser playground. Record every result before editing.
+3. **List what they show:** defects, and differences between frameworks. Mark each as intended, a defect or a decision for Joey.
+4. **Choose the smallest fix.** In order of preference: fix the adapter in place, share a calculation, share a small helper, share a state machine. A state machine is justified only when several modes and their order matter and the simpler options fail a scenario or read worse.
+5. **Stop if there is nothing to fix.** The scenarios stay as regression tests. That is a complete result.
 
-| ID | Requires | Deliverable and completion case | Days |
+## Work queue
+
+| ID | Requires | Deliverable | Days |
 | --- | --- | --- | ---: |
-| A | Baseline | [NumberInput press and hold](2026-12-25-number-input-machine.md). Compare all three builds, tests, installs and interactions. Stop for review. | 3–5 |
-| B1 | A accepted | Finish NumberInput editing and validation. Cover localized drafts, clear once, blur vs Enter, invalid values and parent updates. | 2–4 |
-| B2 | B1 | Isolate scrubbing. Test Escape restores draft, pointer cancellation keeps the new value, RTL, bounds, modifiers and read-only mid-drag. | 3–5 |
-| B3 | A accepted | Establish reusable scenario runner, measurement instructions and adapter conventions from evidence. Verify clean installs, SSR and teardown. | 2–3 |
-| C1 | B1–B3 | Combobox query, highlighted ID and committed selection. Check composition, filtering, Escape and controlled open with popup focus ownership unchanged. | 3–5 |
-| C2 | C1 | Command navigation and filtering. Cover empty results, disabled rows, repeated keys and immediate opening. | 2–3 |
-| C3 | B3 | OTPInput focus, paste, deletion and one completion callback. | 1–2 |
-| C4 | B3 | Tokenizer draft, creation, selection and removal. Test composition and two consecutive Backspaces. | 2–3 |
-| C5 | B3 | SortableList reorder. Cover pointer cancellation, keyboard rollback and children changing during drag. | 2–3 |
-| C6 | C5 | ResizablePanels constraints, keyboard steps and pointer cleanup. Reuse only proven shared drag rules. | 2–3 |
-| C7 | B2, B3 | ColorPicker draft and drag synchronization. Check invalid text, committed color and pointer throughput. | 3–4 |
-| D | Review of C | Audit second wave below. Rank by actual defects and duplicated transitions. Migrate only approved candidates. | 20–35 |
-| E | Two accepted C components | Evaluate scenario tooling, optional behavior metadata, docs and agent integration. | 10–17 |
-| F | E contract review | Native feasibility spike and cost estimate for a single portable rule. | 5–8 |
+| A | None | [NumberInput press and hold](2026-12-25-number-input-machine.md). Finish the contract, compare with a plain helper, then stop for review. | 3–5 |
+| B3 | A accepted | Turn the pilot's scenario list and measurement script into a runner that any component can use, in all three frameworks. | 2–3 |
+| B1 | B3 | NumberInput editing and validation: localized drafts, clearing once, blur and Enter, invalid text, and an app that rejects or delays a change. | 2–4 |
+| B2 | B1 | NumberInput scrubbing: Escape restores the draft, pointer cancel keeps the new value, right to left, bounds, modifiers, and `readOnly` turning on mid-drag. | 3–5 |
+| C5 | B3 | SortableList reordering: pointer cancel, keyboard rollback, and items changing during a drag. | 2–3 |
+| C1 | B3 | Combobox query, highlighted option and committed selection: composition, filtering, Escape and controlled open. Focus and dismissal stay with the popup code that owns them. | 3–5 |
 
-A through C total 25–40 days. D through F add 35–60 days if approved. A full native generator is outside these estimates. Independent rows may proceed separately after approval. Keep shared infrastructure and schema edits with a single owner at a time.
+Days are rough engineering estimates including QA, for one engineer working in order. They assume a fix is needed, so a row that stops at step 5 costs less. B and C together are 12 to 20 days if every row goes the whole way. Re-estimate after A and again after C5.
 
-### Second wave audit
+IDs match the first version of this roadmap, so existing references still work.
 
-| Candidates | Inspect before scheduling |
+### Not scheduled
+
+| Components | Why they wait |
 | --- | --- |
-| Sheet, Sidebar, DropdownMenu, Toast | Gesture interruption, nested dismissal, queue or exit timing. Skip rules already owned by primitives. |
-| Carousel, MessageList | Pause and resume, user scroll intent, unread state and incoming items. Keep layout measurement local. |
-| FileUpload, Composer | Drop validation, cancellation, composition and action availability. Leave network policy to consumers. |
-| Tree, DatePicker, TimePicker | Selection anchors, draft vs commit, range boundaries and keyboard focus. |
+| Command, ResizablePanels, ColorPicker | Likely to have order-dependent rules. Pick the next one from what C1 and C5 show. |
+| OTPInput, Tokenizer | They look simple enough for tests alone. Write scenarios if a defect is reported. |
+| Sheet, Sidebar, DropdownMenu, Toast, Carousel, MessageList, FileUpload, Composer, Tree, DatePicker, TimePicker | No evidence of a shared problem yet. Audit one when a defect or a difference between frameworks is found. |
+| Everything else | Out of scope. Static components, simple toggles and CSS hover or focus do not need this. |
 
-Defer Dialog, Popover, Tooltip, Select, Tabs, Slider, Accordion, Switch and Checkbox until a concrete gap appears. Exclude presentational elements such as Badge, Card, Label and Skeleton.
+Generated diagrams, behavior metadata in specs, new agent actions and shared rules for native code are also not scheduled, and have no estimate. Review them after C, with the evidence collected by then. Each needs its own proposal.
 
-## Tooling and platform milestones
+## Rules for shared code
 
-1. **E1, scenarios.** Keep fixtures in test code. Each trace names initial props, events, elapsed time, expected callbacks, visible values, focus and ARIA. Run against the core and each adapter. Track reachable edges and both outcomes of guards. Bound loops with representative values. Add generated paths only when they find cases missing from the manual suite.
-2. **E2, specs and docs.** Prototype a diagram from the same executable model or validated traces. Label partial diagrams. If machine-readable metadata is justified, propose a separate optional versioned behavior field, schema validation, backward compatibility tests, catalog packaging, EN and VI documentation and sitemap updates. Reject drift in CI before publishing metadata. Seek approval for public changes.
-3. **E3, agent integration.** Audit `agent-core.ts`, the framework controls and `packages/mcp/`. Expose only approved semantic actions and safe observable state. Never export raw drafts, private user data, timer handles or direct state mutation. Test disabled, stale and unauthorized requests, and parity with a user gesture. Keep existing clients working when metadata is absent.
-4. **F, native.** Select a component already generated for both platforms. Compare a portable selection or validation trace in SwiftUI and Compose with web. Keep native focus, gestures, haptics and accessibility local. Verify native fixtures, compiles and snapshots. Report gaps and propose a separate decision before changing code generation.
+- Put it in `registry/werewolf/lib/`, named after the component, and list it in that component's files in `registry.json`. Regenerate the Vue and Svelte registries. Add no runtime dependency, global instance or public event API.
+- Give every interaction one owner. Check the existing focus, selection, popup, presence and pointer helpers first, and leave alone what they already handle well.
+- The shared part decides what happens. The adapters keep framework state, callbacks, DOM focus, pointer capture, animation and ARIA.
+- Pointer, keyboard and agent actions go through the same checks.
+- Stop timers and listeners on unmount and when a prop makes the control unavailable. Read nothing from the browser at import time.
+- Keep props, events, slots, snippets, form behavior and DOM attributes as they are. Leave visual `states` and `tokens.states` in `components/spec.schema.json` unchanged.
+- Extract infrastructure common to several components only after two of them need the same thing.
 
-## Evidence required for each component
+## Evidence and gates
 
-- Record the base SHA, tool versions, entry points, current ownership, event table and observed defects. Run identical measurements on both revisions with the same lockfile. Report raw and gzip bytes per framework, installed files, transitive dependency counts and duplicated rules removed. For continuous gestures measure render counts and frame times under the same input trace. Never infer runtime speed from bundle size or unit test duration.
-- Exercise controlled, uncontrolled and external updates, interrupted gestures, repeated use, multiple instances and unmount. Check keyboard, touch, focus, assistive semantics and reduced motion where relevant. Capture newly exposed failures against the base. Preserve existing checks and document any intentional behavior change.
-- Regenerate with `npm run registry -w @werewolf-ui/vue` and the Svelte equivalent. Run `npm run check:comments`, `npm run verify` and the relevant browser and fresh-install routes in `.claude/skills/verify/SKILL.md`. Record exact counts, limitations and links to reproducible evidence.
-- Require zero new runtime dependencies, no regression in public behavior, a working installed import graph and at most 1,024 additional gzip bytes per framework per pilot component. Stop if the same interaction has two owners, the adapter grows harder to maintain or a gate fails. Compare a shared function or fixture-only approach before expanding.
-- For rollback, revert the component change with its registry files, regenerate and rerun the same traces. Keep independent regression tests. Document recovery for already installed copies before release. Update the handoff with PR, commit, measured deltas, unresolved risks and next approved ID. Record approved design decisions in the private decision log following AGENTS.md.
+Each row records the base commit, tool versions, the scenario results before and after, and what was not tested. A change moves to review when:
+
+- All scenarios pass in all three frameworks, or a remaining difference is listed and accepted by Joey.
+- It fixes at least one recorded defect or removes at least one unintended difference, and adds none. Fewer lines alone is not enough.
+- Each framework grows by at most 300 gzip bytes over its own base. A larger increase needs a stated reason and Joey's approval.
+- The simpler options from step 4 were considered, and the record says why they were not enough.
+- A fresh app in each framework installs and builds the component, with no new dependency.
+- Existing tests are kept, `npm run check:comments` and `npm run verify` pass, and the matching routes in `.claude/skills/verify/SKILL.md` were run.
+
+For continuous gestures, also compare render counts and frame times under the same input. Never infer runtime speed from bundle size.
+
+Stop and report when a gate fails, two owners handle the same interaction, or an adapter becomes harder to read than before.
+
+## Working on a row
+
+Follow AGENTS.md for worktrees, approvals and merging. Keep one component per PR, link the row and the evidence, and check open PRs for overlap first. To roll back, revert the component together with its registry files, regenerate, and keep the scenarios. Approved decisions go in the private decision log.
