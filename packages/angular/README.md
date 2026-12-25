@@ -32,7 +32,8 @@ One file per component, `registry/werewolf/angular/ui/<name>.ts`, named like the
 - A callback prop is an output without the `on`: `(dismiss)`, `(clear)`, `(checkedChange)`.
 - **Field finds its control by an attribute**: `<div wwField><ww-label wwFieldLabel>Email</ww-label><ww-input wwFieldControl /><ww-field-error>{{ error }}</ww-field-error></div>`. The control takes its id, `aria-describedby`, `required`, `disabled` and invalid state from the Field; on a native input, `wwFieldControl` sets them itself.
 - An icon in an item's data (`steps`, `items`) is the icon itself: `{ id: "ship", label: "Shipping", icon: IconTruck }`.
-- **A button that only makes sense with a handler shows only with one**: `(remove)` on AttachmentPreview, `(sort)` on TableHead, `(stepSelect)` on Stepper.
+- **A button that only makes sense with a handler shows only with one**: `(remove)` on AttachmentPreview, `(sort)` on TableHead, `(stepSelect)` on Stepper, each control of MessageActions.
+- An output named like a DOM event that bubbles also hears that event from inside the component, so a component with one stops it (Composer and `(submit)`) or picks another name (`(copied)` on CodeBlock and CopyButton).
 - A form reset takes every control back to what it started with, as a native one goes back to its default.
 - A Tooltip is attributes on the element it describes: `<button wwButton wwTooltip="Copy link" tooltipSide="right">`.
 

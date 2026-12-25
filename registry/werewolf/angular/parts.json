@@ -71,10 +71,16 @@
   "citation": {
     "Citation": "ww-citation"
   },
+  "code-block": {
+    "CodeBlock": "ww-code-block"
+  },
   "collapsible": {
     "Collapsible": "[wwCollapsible]",
     "CollapsibleContent": "ww-collapsible-content",
     "CollapsibleTrigger": "button[wwCollapsibleTrigger]"
+  },
+  "composer": {
+    "Composer": "ww-composer"
   },
   "context-menu": {
     "ContextMenu": "[wwContextMenu]",
@@ -132,6 +138,9 @@
     "DropdownMenuSubTrigger": "[wwDropdownMenuSubTrigger]",
     "DropdownMenuTrigger": "[wwDropdownMenuTrigger]"
   },
+  "emoji-picker": {
+    "EmojiPicker": "ww-emoji-picker"
+  },
   "empty-state": {
     "EmptyState": "ww-empty-state"
   },
@@ -141,6 +150,10 @@
     "FieldDescription": "ww-field-description",
     "FieldError": "ww-field-error",
     "FieldLabel": "ww-label[wwFieldLabel]"
+  },
+  "file-upload": {
+    "FileUpload": "ww-file-upload",
+    "FileUploadRow": "ww-file-upload-row"
   },
   "group-avatar": {
     "GroupAvatar": "ww-group-avatar"
@@ -178,6 +191,15 @@
   "logo": {
     "Logo": "ww-logo"
   },
+  "message-actions": {
+    "MessageActions": "ww-message-actions"
+  },
+  "message-bubble": {
+    "MessageBubble": "ww-message-bubble"
+  },
+  "message-list": {
+    "MessageList": "ww-message-list"
+  },
   "metadata": {
     "Metadata": "dl[wwMetadata]",
     "MetadataItem": "div[wwMetadataItem]"
@@ -193,6 +215,10 @@
     "PaginationLink": "a[wwPaginationLink], button[wwPaginationLink]",
     "PaginationNext": "a[wwPaginationNext], button[wwPaginationNext]",
     "PaginationPrevious": "a[wwPaginationPrevious], button[wwPaginationPrevious]"
+  },
+  "phone-input": {
+    "PhoneInput": "ww-phone-input",
+    "PhoneInputList": "ww-phone-input-list"
   },
   "popover": {
     "Popover": "[wwPopover]",

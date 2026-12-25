@@ -389,7 +389,7 @@ export function angularCandidates(source: string): string[] {
     .replace(/"(?:data|aria)-[\w-]+"/g, "")
     .replace(/\b(?:use(?:Id|Slot)|slotText)\((?:"[^"]*"|`[^`]*`)\)/g, "")
     // The values of data-state and of an input, a part's data-slot read back, and a token given to an inline style.
-    .replace(/"(?:(?:delayed|instant)-open|item-aligned|one-time-code)"/g, "")
+    .replace(/"(?:(?:delayed|instant)-open|item-aligned|one-time-code|tel-national)"/g, "")
     .replace(/\bslot(?:: string)?\s*[:=]+\s*"[^"]*"|\["slot"\] [!=]== "[^"]*"/g, "")
     .replace(/`\$\{baseId\}[^`]*`/g, "")
     // Markup written as a string (Logo's mark, Image without JavaScript).

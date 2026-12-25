@@ -250,7 +250,8 @@ const LIB = "@/lib"
  */
 export function angularCode(tree: JsxNode[], lang: Lang = "en"): string | undefined {
   const roots = new Set([...refsIn(tree)].map((ref) => ref.split(".")[0]))
-  const setup = exampleSetup(roots, lang, "angular")
+  // A value over several lines comes as several entries, so each goes back to the declaration it belongs to.
+  const setup = exampleSetup(roots, lang, "angular").reduce<string[]>((all, line) => (/^(?:const|import) /.test(line) || !all.length ? [...all, line] : [...all.slice(0, -1), `${all.at(-1)}\n${line}`]), [])
   const state = new Set(setup.flatMap((line) => /^const (\w+) = signal\(/.exec(line)?.[1] ?? []))
   const bare = new Set(setup.flatMap((line) => /^const (\w+) = \(\) =>/.exec(line)?.[1] ?? []))
   const ctx: AngularContext = { names: new Set(), state, bare }
@@ -282,6 +283,7 @@ export function angularCode(tree: JsxNode[], lang: Lang = "en"): string | undefi
   const parts = [...ctx.names].filter((name) => !/^Icon[A-Z]/.test(name)).sort()
   for (const name of parts) add(name === "Icon" ? `${LIB}/icon` : `${UI}/${name === "Portal" ? ctx.portalFrom : ANGULAR_PARTS.get(name)!.folder}`, name)
   if (roots.has("toast")) add(`${UI}/toast`, "toast")
+  if (declarations.some((line) => line.includes("CodeBlockHighlighter"))) add(`${UI}/code-block`, "type CodeBlockHighlighter")
   if (declarations.some((line) => line.includes("EMOJI_CATEGORIES"))) add(`${LIB}/emoji-data`, "EMOJI_CATEGORIES")
   const indent = (block: string, by: string) => block.split("\n").map((line) => (line ? by + line : line)).join("\n")
   const source = [
