@@ -11,7 +11,6 @@ import { useId } from "@/registry/werewolf/angular/lib/id"
 import { Layer, OVERLAY_ROOT, Portal, useFloating } from "@/registry/werewolf/angular/lib/overlay"
 import { Rest } from "@/registry/werewolf/angular/lib/part"
 import { Logo } from "@/registry/werewolf/angular/ui/logo"
-import type { FlagCode } from "@/registry/werewolf/lib/flag-data"
 import {
   fieldSurfaceClassName,
   fieldHoverClassName,
@@ -19,6 +18,8 @@ import {
   fieldHasDisabledClassName,
 } from "@/registry/werewolf/lib/field-surface"
 import { cn } from "@/registry/werewolf/lib/utils"
+
+type FlagCode = NonNullable<ReturnType<Logo["country"]>>
 
 export type PhoneCountryCode = Uppercase<Exclude<FlagCode, "eu">>
 
