@@ -102,7 +102,8 @@ async function play({ scene }, file, data, { name, on = data.target, touch = fal
       fill: async (target, text) => {
         await textField(target, element => element.select())
         if (text) await page.keyboard.insertText(text)
-        else await page.keyboard.press("Delete")
+        // Clears like fill does in the unit suites, with an input event and no key.
+        else await page.evaluate(() => document.execCommand("delete"))
       },
       compose,
       commit: async (target, text) => {

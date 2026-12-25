@@ -71,6 +71,8 @@ export async function playScenario(scenario: Scenario, field: Field, data: Pick<
   }
 
   let pressed: { name: string; element: HTMLElement; x: number; y: number } | null = null
+  // Where the pointer is, counted from the press.
+  let at = { x: 0, y: 0 }
   let mouseButton = 0
   let over: string | null = null
   let entered = false
@@ -84,7 +86,7 @@ export async function playScenario(scenario: Scenario, field: Field, data: Pick<
     await field.flush(() => { allowed = target.dispatchEvent(event) })
     return allowed
   }
-  const pointer = (target: EventTarget, type: string, { x = 0, y = 0, ...keys }: Options = {}) => {
+  const pointer = (target: EventTarget, type: string, { x = at.x, y = at.y, ...keys }: Options = {}) => {
     const leaving = type === "pointerleave"
     const event = new MouseEvent(type, {
       bubbles: !leaving,
@@ -173,6 +175,7 @@ export async function playScenario(scenario: Scenario, field: Field, data: Pick<
       const element = find(name)
       const box = element.getBoundingClientRect()
       mouseButton = options.button ?? 0
+      at = { x: 0, y: 0 }
       pressed = { name, element, x: box.x + box.width / 2, y: box.y + box.height / 2 }
       over = name
       entered = true
@@ -199,7 +202,10 @@ export async function playScenario(scenario: Scenario, field: Field, data: Pick<
     },
     async move([to]) {
       if (typeof to !== "string") {
-        await pointer(pressed ? held() : find(defaultTarget), "pointermove", to)
+        // Like a real pointer, one coordinate left out is back at the press position.
+        const { x = 0, y = 0, ...keys } = to as Options
+        at = { x, y }
+        await pointer(pressed ? held() : find(defaultTarget), "pointermove", keys)
       } else if (!pressed) {
         await pointer(find(to), "pointermove")
       } else {
@@ -242,7 +248,10 @@ export async function playScenario(scenario: Scenario, field: Field, data: Pick<
     },
     compose: ([name, text]) => compose(name, text, false),
     commit: ([name, text]) => compose(name, text, true),
-    wait: ([ms]) => field.flush(() => vi.advanceTimersByTime(ms)),
+    // In slices, so the framework draws between two timers as it does in a browser.
+    async wait([ms]) {
+      for (let left = ms as number; left > 0; left -= 10) await field.flush(() => vi.advanceTimersByTime(Math.min(left, 10)))
+    },
     set: ([props]) => field.flush(() => field.set(props)),
     hold: () => field.app.hold(),
     accept: () => field.flush(() => field.app.accept()),

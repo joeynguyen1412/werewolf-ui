@@ -60,9 +60,21 @@ test("a move keeps the pointer on the pressed element and counts from where it w
   expect(log).toContain("click go")
 })
 
+test("a release or cancel after a move happens where the pointer is", async () => {
+  const at: string[] = []
+  for (const type of ["pointerup", "pointercancel"]) q("#go").addEventListener(type, event => at.push(`${type} ${(event as MouseEvent).clientX},${(event as MouseEvent).clientY}`))
+  await play([["press"], ["move", { x: 5, y: 90 }], ["release"], ["press"], ["move", { y: 7 }], ["cancel"], ["release"], ["press"], ["release"]])
+  expect(at).toEqual(["pointerup 5,90", "pointercancel 0,7", "pointerup 0,7", "pointerup 0,0"])
+})
+
 test("a move to another target leaves the pressed one, and releases over the other without a click", async () => {
   await play([["press"], ["move", "other"], ["release"]])
   expect(log.filter(line => !line.startsWith("pointerdown") && !line.startsWith("mousedown"))).toEqual(["pointerout go", "pointerup other", "mouseup other"])
+})
+
+test("a move with nothing pressed hovers the target", async () => {
+  await play([["move", "other"]])
+  expect(log).toEqual(["pointermove other 0,0 id=1 mouse"])
 })
 
 test("touch carries its pointer type and leaves before the click", async () => {
@@ -116,6 +128,16 @@ test("wait moves the clock, and set hands the props to the field", async () => {
   await play([["wait", 50], ["set", { disabled: true }]])
   expect(fired).toHaveBeenCalled()
   expect(field.set).toHaveBeenCalledWith({ disabled: true })
+})
+
+test("a wait lets the framework draw between two timers", async () => {
+  const order: string[] = []
+  setTimeout(() => order.push("first"), 100)
+  setTimeout(() => order.push("second"), 200)
+  field = { ...field, flush: run => { run(); order.push("drawn") } }
+  await play([["wait", 250]])
+  expect(order.slice(order.indexOf("first"), order.indexOf("second"))).toContain("drawn")
+  expect(vi.getTimerCount()).toBe(0)
 })
 
 test("the app stores what it is asked, or holds it until it accepts", async () => {
