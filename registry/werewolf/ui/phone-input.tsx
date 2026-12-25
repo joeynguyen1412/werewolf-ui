@@ -363,7 +363,7 @@ function usePhonePopupPlacement(
 }
 
 // What a search is matched on: no letter case and no Latin accents, and đ as d. Marks of other scripts still count.
-const fold = (text: string) => text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").normalize()
+const fold = (text: string) => text.toLowerCase().normalize("NFD").replace(/(\p{sc=Latn})[\u0300-\u036f]+/gu, "$1").replace(/đ/g, "d").normalize()
 
 function focusPhoneInput(event: React.PointerEvent<HTMLDivElement>) {
   const input = event.currentTarget.querySelector<HTMLInputElement>('[data-slot="phone-input-input"]')
@@ -432,7 +432,10 @@ function PhoneInput({
   useDismiss({
     enabled: popup.open,
     inside: [triggerRef, popupRef],
-    onDismiss: (reason) => {
+    onDismiss: (reason, event) => {
+      // An input method's Escape ends its composition and nothing else.
+      const key = event as KeyboardEvent
+      if (key.isComposing || key.keyCode === 229) return
       popup.setOpen(false)
       if (reason === "escape") triggerRef.current?.focus()
     },

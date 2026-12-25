@@ -101,6 +101,18 @@ describe("Escape with the country list open in a layer", () => {
   })
 })
 
+test("outside a layer, an input method's Escape keeps the list and the next one closes it", async () => {
+  await act(async () => root.render(<PhoneInput aria-label="Phone" />))
+  await openList()
+  await escape({ isComposing: true })
+  expect(list()).not.toBeNull()
+  // Safari marks the key this way instead.
+  await escape({ keyCode: 229 })
+  expect(list()).not.toBeNull()
+  await escape()
+  expect(list()).toBeNull()
+})
+
 describe("searching and picking in a layer", () => {
   // jsdom has no popovers. Chromium shows where the list is drawn; here the layer's focus trap is what counts.
   const shown: Element[] = []

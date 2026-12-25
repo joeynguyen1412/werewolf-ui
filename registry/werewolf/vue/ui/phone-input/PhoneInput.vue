@@ -93,7 +93,7 @@ const placement = ref<PhonePopupPlacement | null>(null)
 const portalTarget = ref<string | HTMLElement>("body")
 
 // What a search is matched on: no letter case and no Latin accents, and đ as d. Marks of other scripts still count.
-const fold = (text: string) => text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").normalize()
+const fold = (text: string) => text.toLowerCase().normalize("NFD").replace(/(\p{sc=Latn})[\u0300-\u036f]+/gu, "$1").replace(/đ/g, "d").normalize()
 const matches = (trimmed: string) => {
   const normalizedDial = trimmed.replace(/^\+/, "")
   return (item: { name: string; code: string; dialCode: string }) =>
@@ -171,6 +171,8 @@ function onDocumentKeyDown(event: KeyboardEvent) {
   if (event.key !== "Escape" || event.defaultPrevented) return
   event.preventDefault()
   event.stopPropagation()
+  // An input method's Escape ends its composition and nothing else.
+  if (event.isComposing || event.keyCode === 229) return
   open.value = false
   trigger.value?.focus()
 }
