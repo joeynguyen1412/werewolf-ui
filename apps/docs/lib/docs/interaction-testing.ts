@@ -38,7 +38,7 @@ const en = {
     head: ["Component", "React", "Vue", "Svelte", "Angular"],
     total: "Total",
     where: ["Runs in", "Unit tests, Chromium", "Unit tests, Chromium", "Unit tests, Chromium", "Unit tests"],
-    angular: `Angular leaves out ${LEFT_OUT} scenarios: those where the app refuses or caps a change, because an Angular two-way binding keeps what the person picked until the app's value changes, and one where the person picks the picked option again, which an Angular model does not report.`,
+    angular: `Angular leaves out ${LEFT_OUT} scenarios. In all but one, the app refuses or caps a change, and an Angular two-way binding keeps what the person picked until the app's value changes. In the other one, the person picks the picked option again, which an Angular model does not report.`,
   },
   samples: {
     title: "Some of what is checked",
@@ -82,7 +82,7 @@ const vi: typeof en = {
   title: "Kiểm thử tương tác",
   description: "Cùng những danh sách thao tác nhấn, gõ phím và kéo, chạy trên bản React, Vue, Svelte và Angular của ba component.",
   intro:
-    "Framework nào cũng hành xử như nhau, và điều đó được kiểm thử. Hiện mới áp dụng cho ba component: NumberInput, SortableList và Combobox. Bản React, Vue, Svelte và Angular của chúng cùng chạy một bộ danh sách tương tác, riêng Angular chạy phần áp dụng được.",
+    "Cùng một component, framework nào cũng hoạt động như nhau, và điều đó được kiểm thử. Hiện mới áp dụng cho ba component: NumberInput, SortableList và Combobox. Bản React, Vue, Svelte và Angular của chúng cùng chạy một bộ danh sách tương tác, riêng Angular chạy phần áp dụng được.",
   how: {
     title: "Cách hoạt động",
     text: [
@@ -99,7 +99,7 @@ const vi: typeof en = {
     head: ["Component", "React", "Vue", "Svelte", "Angular"],
     total: "Tổng",
     where: ["Chạy ở", "Unit test, Chromium", "Unit test, Chromium", "Unit test, Chromium", "Unit test"],
-    angular: `Angular bỏ qua ${LEFT_OUT} kịch bản: những kịch bản app từ chối hoặc giới hạn thay đổi, vì binding hai chiều của Angular giữ nguyên lựa chọn của người dùng cho đến khi giá trị phía app đổi, và một kịch bản chọn lại đúng mục đang chọn, vì model của Angular không báo việc này.`,
+    angular: `Angular bỏ qua ${LEFT_OUT} kịch bản. Trừ một kịch bản, còn lại đều là trường hợp app từ chối hoặc giới hạn thay đổi: binding hai chiều của Angular giữ nguyên lựa chọn của người dùng cho đến khi giá trị phía app đổi. Kịch bản còn lại chọn lại đúng mục đang chọn, và model của Angular không báo việc này.`,
   },
   samples: {
     title: "Một vài điều được kiểm tra",
@@ -116,7 +116,7 @@ const vi: typeof en = {
     title: "Chỗ các framework khác nhau",
     items: [
       "Angular: khi app từ chối hoặc giới hạn thay đổi, binding hai chiều vẫn giữ lựa chọn của người dùng.",
-      "Svelte: với `value` một chiều, bước của NumberInput bị app từ chối hoặc giới hạn vẫn nằm lại trong ô, và bước sau cộng dồn lên đó. Dùng function binding, `bind:value={() => held, (next) => save(next)}`, thì hành xử như React và Vue.",
+      "Svelte: với `value` một chiều, bước của NumberInput bị app từ chối hoặc giới hạn vẫn nằm lại trong ô, và bước sau cộng dồn lên đó. Dùng function binding, `bind:value={() => held, (next) => save(next)}`, thì hoạt động như React và Vue.",
       "Svelte: gỡ một NumberInput đang focus và còn chữ đã gõ thì chữ đó được chốt. React và Vue bỏ đi.",
     ],
   },
