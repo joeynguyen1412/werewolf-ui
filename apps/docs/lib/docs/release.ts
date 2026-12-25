@@ -63,5 +63,5 @@ export const inCliCatalog = (name: string) => CLI_CATALOG.includes(name)
  * The command a component page shows. A component newer than the published CLI installs from its registry URL, so the
  * page never promises an `add` that answers WW_COMPONENT.
  */
-export const installCommand = (name: string, framework: "react" | "vue" | "svelte" = "react") =>
+export const installCommand = (name: string, framework: "react" | "vue" | "svelte" | "angular" = "react") =>
   inCliCatalog(name) && CLI_FRAMEWORKS.includes(framework) ? `npx werewolf-ui add ${name}` : `npx werewolf-ui add ${registryItemUrl(name, undefined, framework)}`

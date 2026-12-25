@@ -118,8 +118,8 @@ export function Platforms({
   installs,
 }: {
   copy: HomeCopy["platforms"]
-  /** Components in all, and how many of them also come in Vue and Svelte and generate for iOS and Android. */
-  counts: { components: number; vue: number; svelte: number; native: number }
+  /** Components in all, and how many of them also come in Vue, Svelte and Angular and generate for iOS and Android. */
+  counts: { components: number; vue: number; svelte: number; angular: number; native: number }
   /** The Button spec's variants; those the box turns through are picked out of them. */
   variants: readonly string[]
   installs: Record<Output, string>
@@ -197,7 +197,7 @@ export function Platforms({
           {copy.title}
         </h2>
         <p {...revealItem(1)} className="max-w-2xl text-md text-text-secondary text-pretty">
-          {copy.text.replace("{n}", String(counts.components)).replace("{vue}", String(counts.vue)).replace("{svelte}", String(counts.svelte)).replace("{native}", String(counts.native))}
+          {copy.text.replace("{n}", String(counts.components)).replace("{vue}", String(counts.vue)).replace("{svelte}", String(counts.svelte)).replace("{angular}", String(counts.angular)).replace("{native}", String(counts.native))}
         </p>
       </Reveal>
 
