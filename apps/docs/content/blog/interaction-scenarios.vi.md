@@ -74,7 +74,7 @@ Muốn ghi "sau đó điều gì phải đúng" thì phải có câu trả lời
 - **Kéo để đổi số trên NumberInput, trong một app giới hạn ở 2.** Thao tác kéo tự đếm riêng: kéo ra thì hỏi từ 1 đến 5, kéo về thì đếm lùi, nên đoạn đầu lúc kéo về trông như không có gì xảy ra. Mình giữ nguyên, vì cách còn lại sẽ làm thao tác kéo bị kẹt ở những app lưu giá trị chậm. App truyền giới hạn qua `max` thì không gặp chuyện này.
 - **Bấm Enter trong Combobox khi danh sách đang mở mà chưa mục nào được đánh dấu.** Trước đây form bị gửi đi luôn. Giờ phím Enter ở lại trong ô.
 
-Với người dùng, phần thay đổi phần lớn nhỏ và chẳng có gì đáng khoe, mà đúng ra phải vậy. Tab vào Combobox đã chọn sẵn một mục, gõ là thay luôn. Trong Dialog, Escape đầu tiên khi đang di chuyển một dòng chỉ đưa dòng về chỗ cũ, Escape tiếp theo mới đóng Dialog. Combobox đang disabled thì không gửi giá trị nào.
+Với người dùng, phần lớn thay đổi đều nhỏ. Tab vào Combobox đã chọn sẵn một mục, gõ là thay luôn. Trong Dialog, Escape đầu tiên khi đang di chuyển một dòng chỉ đưa dòng về chỗ cũ, Escape tiếp theo mới đóng Dialog. Combobox đang disabled thì không gửi giá trị nào.
 
 ## Con số
 
@@ -88,7 +88,7 @@ Với người dùng, phần thay đổi phần lớn nhỏ và chẳng có gì 
 | SortableList | 81 | 59 / 59 / 58 | +264 / +299 / +289 |
 | Combobox | 76 | 63 / 64 / 58 | +67 / +121 / +172 |
 
-Chỉ đợt đầu cần một file logic dùng chung mới. Các đợt sau sửa ngay tại chỗ, thường là vài dòng nằm cạnh đúng phần state liên quan. Riêng phần gõ số của NumberInput còn nhẹ đi, vì cách sửa là bỏ bớt state.
+Chỉ đợt đầu phải viết thêm logic dùng chung. Các đợt sau sửa ngay tại chỗ, thường là vài dòng nằm cạnh đúng phần state liên quan. Riêng phần gõ số của NumberInput còn nhẹ đi, vì cách sửa là bỏ bớt state.
 
 Các đợt bổ sung thêm kịch bản và thêm cả hành vi mới, nên cũng tốn thêm byte. Tính từ đầu đến cuối, file của SortableList tăng 372 đến 710 byte, Combobox tăng 448 đến 569 byte.
 

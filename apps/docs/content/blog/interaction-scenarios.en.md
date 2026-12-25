@@ -74,7 +74,7 @@ Writing "what must be true afterwards" forces you to have an answer. Sometimes t
 - **A drag on a NumberInput, in an app that caps at 2.** The drag keeps its own count: it asks for 1 up to 5 on the way out, and counts back down on the way back, so the first part of the return seems to do nothing. I kept it, because the other rule would stall a drag in an app that saves the value later. An app that passes its limit as `max` does not see this.
 - **Enter in a Combobox with the list open and nothing highlighted.** It used to submit the form. Now it stays in the field.
 
-What changes for someone using these components is mostly small and dull, which is the point. Tab into a Combobox with a picked option and typing replaces it. Inside a Dialog, the first Escape on a moving row only puts the row back, and the next one closes the Dialog. A disabled Combobox submits nothing.
+What changes for someone using these components is mostly small. Tab into a Combobox with a picked option and typing replaces it. Inside a Dialog, the first Escape on a moving row only puts the row back, and the next one closes the Dialog. A disabled Combobox submits nothing.
 
 ## The numbers
 
@@ -88,7 +88,7 @@ The first round of each list, in Chromium. The middle column is how many scenari
 | SortableList | 81 | 59 / 59 / 58 | +264 / +299 / +289 |
 | Combobox | 76 | 63 / 64 / 58 | +67 / +121 / +172 |
 
-Only the first round needed a new shared logic file. The later ones were fixed where they were, mostly a few lines next to the state they concern. Typing in NumberInput even got smaller, because the fix removed state.
+Only the first round added new shared logic. The later ones were fixed where they were, mostly a few lines next to the state they concern. Typing in NumberInput even got smaller, because the fix removed state.
 
 Follow-ups added more scenarios and some new behavior, and that cost more bytes. From start to end, the SortableList file grew by 372 to 710 bytes and the Combobox by 448 to 569.
 
