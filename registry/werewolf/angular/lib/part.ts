@@ -23,7 +23,8 @@ export abstract class StyledPart {
 /**
  * A component that draws its own elements (`<ww-switch>`, `<ww-input>`): its tag takes no part in the layout, and what
  * an app writes on the tag goes to the element inside. `class` is an input, and every other plain attribute (`id`,
- * `data-testid`, `autocomplete`) lands in `rest`, which the component puts on that element with `[wwRest]`.
+ * `data-testid`, `autocomplete`, `style`) lands in `rest`, which the component puts on that element with `[wwRest]`. Only
+ * what the template writes out gets there: a bound `[style.width]` stays on the tag, where it does nothing.
  */
 @Directive({ host: { style: "display: contents" } })
 export abstract class Part {
@@ -38,7 +39,13 @@ function takeAttributes(host: HTMLElement, type: Function): Record<string, strin
   const inputs = new Set(reflectComponentType(type as never)?.inputs.map((entry) => entry.templateName.toLowerCase()))
   const rest: Record<string, string> = {}
   for (const { name, value } of Array.from(host.attributes)) {
-    if (name === "style" || /^_?ng/.test(name)) continue
+    if (/^_?ng/.test(name)) continue
+    if (name === "style") {
+      const style = value.replace(/^display:\s*contents;?\s*/, "")
+      if (style) rest["style"] = style
+      host.setAttribute("style", "display: contents")
+      continue
+    }
     // Left on the tag too, an id or a title would name two elements.
     host.removeAttribute(name)
     if (!inputs.has(name)) rest[name] = value
@@ -54,6 +61,9 @@ export class Rest implements OnInit {
   private readonly renderer = inject(Renderer2)
 
   ngOnInit() {
-    for (const [name, value] of Object.entries(this.wwRest())) this.renderer.setAttribute(this.element, name, value)
+    for (const [name, value] of Object.entries(this.wwRest())) {
+      const own = name === "style" && this.element.getAttribute("style")
+      this.renderer.setAttribute(this.element, name, own ? `${own}; ${value}` : value)
+    }
   }
 }

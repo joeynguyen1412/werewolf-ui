@@ -51,6 +51,10 @@ const KEPT = /^(?:role|aria-(?!labelledby$|describedby$|controls$|owns$|activede
 const PRIMITIVE_MARK = /^data-[a-z-]+-(?:trigger|content|root|item|viewport|indicator|thumb|range|track|overlay|close|title|description|label|group|group-heading|separator|list|input|arrow|header|footer|cell|grid|grid-body|grid-head|grid-row|head-cell|heading|next-button|prev-button|anchor|wrapper|sub-trigger|sub-content|checkbox-item|radio-item|radio-group|handle|pane|segment|scrollbar|corner|link|menu|panel|image|fallback|hidden-input|value|icon|portal|action|cancel)$/
 const PRIMITIVE_ATTRS = new Set(["data-delay-duration", "data-roving-group"])
 const FALSE_DEFAULTS = new Set(["aria-required", "aria-invalid", "aria-disabled", "aria-readonly", "aria-busy"])
+// A List row rounds its corners by where it stands, which Angular works out in script: every row is in a <ww-list-item> of
+// its own, so to CSS each is the first child. For the same reason a child selector ([&>[data-slot=avatar]]) looks deeper.
+const BY_PLACE = /^(?:(?:first|last):)?rounded-[tb]-\[calc\(var\(--radius-container\)-1px\)\]$/
+const NATIVE_CONTROL = /^(?:BUTTON|INPUT|TEXTAREA|SELECT|FIELDSET|OPTION|OL|A|SOURCE)$/
 const POINTERS = ["aria-labelledby", "aria-describedby", "aria-controls"]
 
 export type SlotShape = { slot: string; tag: string; classes: string[]; attrs: Record<string, string>; points: Record<string, string> }
@@ -66,17 +70,19 @@ export function shape(html: string, options: { ignore?: RegExp } = {}): SlotShap
   return [...host.querySelectorAll<HTMLElement>("[data-slot]")].map((el) => ({
     slot: el.dataset.slot!,
     tag: el.tagName.toLowerCase(),
-    classes: [...el.classList].sort(),
+    classes: [...el.classList].filter((name) => !BY_PLACE.test(name)).map((name) => name.replace(/^\[&>\[/, "[&_[")).sort(),
     attrs: Object.fromEntries(
       [...el.attributes]
         .filter((a) => KEPT.test(a.name) && !options.ignore?.test(a.name))
         .filter((a) => !(PRIMITIVE_MARK.test(a.name) && a.value === "") && !PRIMITIVE_ATTRS.has(a.name))
+        // An input written as an attribute stays on a native tag (<div wwAccordion type="multiple">), where it means nothing.
+        .filter((a) => !((a.name === "type" || a.name === "disabled") && !NATIVE_CONTROL.test(el.tagName)))
         // A primitive puts tabindex="0" on a button, which takes focus anyway.
         .filter((a) => !(a.name === "tabindex" && a.value === "0" && el.tagName === "BUTTON"))
         // "false" is the default of these states, so writing it out means the same as leaving it out.
         .filter((a) => !(FALSE_DEFAULTS.has(a.name) && a.value === "false"))
         // aria-disabled next to the native disabled attribute repeats it.
-        .filter((a) => !(a.name === "aria-disabled" && a.value === "true" && el.hasAttribute("disabled")))
+        .filter((a) => !(a.name === "aria-disabled" && a.value === "true" && el.hasAttribute("disabled") && NATIVE_CONTROL.test(el.tagName)))
         // data-disabled is a flag that styles match by presence, so "true" and "" mean the same.
         .map((a) => [a.name, a.name === "data-disabled" && a.value === "true" ? "" : a.value] as const)
         .sort(([a], [b]) => a.localeCompare(b)),

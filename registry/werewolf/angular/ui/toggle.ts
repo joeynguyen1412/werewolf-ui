@@ -40,6 +40,9 @@ export const toggleVariants = cva(
   }
 )
 
+export type ToggleVariant = NonNullable<VariantProps<typeof toggleVariants>["variant"]>
+export type ToggleSize = NonNullable<VariantProps<typeof toggleVariants>["size"]>
+
 /** `<button wwToggle [(pressed)]="bold" aria-label="Bold" iconOnly>` */
 @Directive({
   selector: "button[wwToggle]",
@@ -57,8 +60,8 @@ export const toggleVariants = cva(
   },
 })
 export class Toggle extends StyledPart {
-  readonly variant = input<NonNullable<VariantProps<typeof toggleVariants>["variant"]>>("default")
-  readonly size = input<NonNullable<VariantProps<typeof toggleVariants>["size"]>>("md")
+  readonly variant = input<ToggleVariant>("default")
+  readonly size = input<ToggleSize>("md")
   /** Square, holding only an icon. Give it an aria-label. */
   readonly iconOnly = input(false, { transform: booleanAttribute })
   readonly disabled = input(false, { transform: booleanAttribute })

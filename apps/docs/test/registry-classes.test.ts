@@ -96,7 +96,7 @@ test("the check rejects classes Werewolf removed or never had", async () => {
 
 const HARDCODED = [
   { name: "hex color", re: /#[0-9a-fA-F]{3}(?:[0-9a-fA-F]{1,5})?\b(?![-\w])/ },
-  { name: "color function", re: /\b(?:rgba?|hsla?|oklch|oklab|lab|lch|hwb|color-mix|color|light-dark)\(/ },
+  { name: "color function", re: /\b(?:rgba?|hsla?|oklch|oklab|lab|lch|hwb|color-mix|color|light-dark)\((?!\))/ },
   { name: "Tailwind palette class", re: /\b(?:bg|text|border(?:-[xytrblse])?|ring(?:-offset)?|inset-ring|inset-shadow|text-shadow|outline|fill|stroke|from|via|to|divide|placeholder|decoration|shadow|accent|caret)-(?:white|black|(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3})\b/ },
   { name: "dark: variant (tokens switch modes on their own)", re: /\bdark:[a-z[*&]/ },
 ]
@@ -384,13 +384,19 @@ export function angularCandidates(source: string): string[] {
       templates.push(/\btemplate: (`[^`]*`|"[^"]*"|'[^']*')/.exec(decorator)?.[1] ?? "")
       return ""
     })
-    // An input's attribute name, a data or ARIA attribute read or set by name, and an id's prefix are names, not classes.
+    // An input's attribute name, a data or ARIA attribute read or set by name, and an id are names, not classes.
     .replace(/\balias: "[^"]*"/g, "")
     .replace(/"(?:data|aria)-[\w-]+"/g, "")
     .replace(/\buseId\("[^"]*"\)/g, "")
     // The values of data-state, a part's data-slot read back, and a token given to an inline style.
     .replace(/"(?:delayed|instant)-open"/g, "")
-    .replace(/\bslot\s*[:=]+\s*"[^"]*"/g, "")
+    .replace(/\bslot\s*[:=]+\s*"[^"]*"|\["slot"\] [!=]== "[^"]*"/g, "")
+    .replace(/`\$\{baseId\}[^`]*`/g, "")
+    // Markup written as a string (Logo's mark, Image without JavaScript).
+    .replace(/`<\w[^`]*`|` fill="[^`]*`|` style="[^`]*`/g, (html) => {
+      templates.push(html)
+      return ""
+    })
     .replace(/"var\([^"]*\)"/g, "")
     .replace(/new InjectionToken(?:<[^\n]*>)?\("[^"]*"/g, "")
     .replace(/\.(?:querySelector(?:All)?|closest)(?:<\w+>)?\(["'`][^\n]*?["'`]\)/g, "")

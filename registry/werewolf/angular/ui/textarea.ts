@@ -150,6 +150,8 @@ export function focusTextarea(event: PointerEvent) {
         [readOnly]="readonly()"
         [required]="required()"
         [attr.aria-invalid]="showInvalid()"
+        [attr.aria-label]="ariaLabel()"
+        [attr.aria-labelledby]="ariaLabelledby()"
         [attr.aria-describedby]="describedBy()"
         [class]="fieldClasses()"
         [wwRest]="rest"

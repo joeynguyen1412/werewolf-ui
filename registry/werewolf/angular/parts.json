@@ -1,12 +1,37 @@
 {
+  "accordion": {
+    "Accordion": "[wwAccordion]",
+    "AccordionContent": "ww-accordion-content",
+    "AccordionItem": "[wwAccordionItem]",
+    "AccordionTrigger": "ww-accordion-trigger"
+  },
   "alert": {
     "Alert": "ww-alert"
+  },
+  "avatar": {
+    "Avatar": "ww-avatar"
+  },
+  "avatar-stack": {
+    "AvatarStack": "ww-avatar-stack"
   },
   "badge": {
     "Badge": "span[wwBadge]"
   },
+  "breadcrumb": {
+    "Breadcrumb": "nav[wwBreadcrumb]",
+    "BreadcrumbEllipsis": "span[wwBreadcrumbEllipsis]",
+    "BreadcrumbItem": "li[wwBreadcrumbItem]",
+    "BreadcrumbLink": "[wwBreadcrumbLink]",
+    "BreadcrumbList": "ol[wwBreadcrumbList]",
+    "BreadcrumbPage": "[wwBreadcrumbPage]",
+    "BreadcrumbSeparator": "li[wwBreadcrumbSeparator]"
+  },
   "button": {
     "Button": "button[wwButton], a[wwButton]"
+  },
+  "button-group": {
+    "ButtonGroup": "[wwButtonGroup]",
+    "ButtonGroupSeparator": "[wwButtonGroupSeparator]"
   },
   "card": {
     "Card": "[wwCard]",
@@ -21,8 +46,25 @@
   "checkbox": {
     "Checkbox": "ww-checkbox"
   },
+  "collapsible": {
+    "Collapsible": "[wwCollapsible]",
+    "CollapsibleContent": "ww-collapsible-content",
+    "CollapsibleTrigger": "button[wwCollapsibleTrigger]"
+  },
+  "copy-button": {
+    "CopyButton": "button[wwCopyButton]"
+  },
+  "data-trend": {
+    "DataTrend": "ww-data-trend"
+  },
   "empty-state": {
     "EmptyState": "ww-empty-state"
+  },
+  "group-avatar": {
+    "GroupAvatar": "ww-group-avatar"
+  },
+  "image": {
+    "Image": "ww-image"
   },
   "input": {
     "Input": "ww-input",
@@ -41,8 +83,40 @@
   "link": {
     "Link": "a[wwLink]"
   },
+  "list": {
+    "List": "ul[wwList]",
+    "ListItem": "ww-list-item",
+    "ListSwipeRow": "ww-list-swipe-row"
+  },
+  "logo": {
+    "Logo": "ww-logo"
+  },
+  "metadata": {
+    "Metadata": "dl[wwMetadata]",
+    "MetadataItem": "div[wwMetadataItem]"
+  },
+  "pagination": {
+    "Pagination": "nav[wwPagination]",
+    "PaginationContent": "ul[wwPaginationContent]",
+    "PaginationEllipsis": "span[wwPaginationEllipsis]",
+    "PaginationItem": "li[wwPaginationItem]",
+    "PaginationLink": "a[wwPaginationLink], button[wwPaginationLink]",
+    "PaginationNext": "a[wwPaginationNext], button[wwPaginationNext]",
+    "PaginationPrevious": "a[wwPaginationPrevious], button[wwPaginationPrevious]"
+  },
   "progress": {
     "Progress": "ww-progress"
+  },
+  "radio-group": {
+    "RadioGroup": "ww-radio-group",
+    "RadioGroupItem": "ww-radio-group-item"
+  },
+  "rating": {
+    "Rating": "ww-rating",
+    "RatingStar": "span[wwRatingStar]"
+  },
+  "scroll-area": {
+    "ScrollArea": "ww-scroll-area"
   },
   "separator": {
     "Separator": "ww-separator"
@@ -57,11 +131,33 @@
   "switch": {
     "Switch": "ww-switch"
   },
+  "tabs": {
+    "Tabs": "[wwTabs]",
+    "TabsContent": "ww-tabs-content",
+    "TabsList": "[wwTabsList]",
+    "TabsTrigger": "button[wwTabsTrigger]"
+  },
   "textarea": {
     "Textarea": "ww-textarea"
   },
+  "timeline": {
+    "Timeline": "ww-timeline",
+    "TimelineItem": "ww-timeline-item"
+  },
   "toggle": {
     "Toggle": "button[wwToggle]"
+  },
+  "toggle-group": {
+    "ToggleGroup": "[wwToggleGroup]",
+    "ToggleGroupItem": "button[wwToggleGroupItem]"
+  },
+  "token": {
+    "Token": "span[wwToken]"
+  },
+  "toolbar": {
+    "Toolbar": "[wwToolbar]",
+    "ToolbarGroup": "[wwToolbarGroup]",
+    "ToolbarSeparator": "[wwToolbarSeparator]"
   },
   "tooltip": {
     "Tooltip": "[wwTooltip]",
