@@ -18,6 +18,8 @@ export abstract class FormPart extends Part {
   readonly touched = model(true)
   /** Focus left the control. */
   readonly touch = output<void>()
+  readonly ariaLabel = input<string | null>(null, { alias: "aria-label" })
+  readonly ariaLabelledby = input<string | null>(null, { alias: "aria-labelledby" })
   readonly ariaDescribedby = input<string | null>(null, { alias: "aria-describedby" })
   readonly ariaInvalid = input<boolean | "true" | "false" | null>(null, { alias: "aria-invalid" })
 
@@ -31,27 +33,30 @@ export abstract class FormPart extends Part {
   }
 }
 
-type Field = HTMLInputElement | HTMLTextAreaElement
-
 /**
  * Puts a control back to what it started with when its form is reset, as a native control goes back to its default.
- * `field` is the native field the form submits, `read` gives the current value. Returns the first value.
+ * `element` is the native field the form submits, or the part around several (`setDefaults` then sets each one's default),
+ * and `read` gives the current value. Returns the first value.
  */
-export function useFormReset<T>(field: () => Field | undefined, read: () => T, write: (value: T) => void): () => T | undefined {
+export function useFormReset<T>(element: () => HTMLElement | undefined, read: () => T, write: (value: T) => void, setDefaults?: (initial: T) => void): () => T | undefined {
   const destroyRef = inject(DestroyRef)
   let initial: T | undefined
   afterNextRender(() => {
     initial = read()
-    const first = field()
-    const value = first?.value ?? ""
+    const first = element()
+    const isField = first instanceof HTMLInputElement || first instanceof HTMLTextAreaElement
+    const value = isField ? first.value : ""
     const checked = first instanceof HTMLInputElement && first.checked
-    const page = first?.getRootNode()
+    // A field in a closed section is not on the page yet, so it listens on the whole document.
+    const root = first?.getRootNode()
+    const page = root instanceof ShadowRoot ? root : first?.ownerDocument
     const reset = (event: Event) => {
-      const native = field()
-      if (event.defaultPrevented || !native?.form || event.target !== native.form) return
-      // Angular sets properties, so the field has no default of its own yet for the browser to go back to.
-      native.defaultValue = value
-      if (native instanceof HTMLInputElement) native.defaultChecked = checked
+      const now = element() as (HTMLElement & { form?: HTMLFormElement | null }) | undefined
+      if (event.defaultPrevented || !now || event.target !== (now.form ?? now.closest("form"))) return
+      // Angular sets properties, so a field has no default of its own yet for the browser to go back to.
+      if (now instanceof HTMLInputElement || now instanceof HTMLTextAreaElement) now.defaultValue = value
+      if (now instanceof HTMLInputElement) now.defaultChecked = checked
+      setDefaults?.(initial as T)
       if (read() !== initial) write(initial as T)
     }
     page?.addEventListener("reset", reset)

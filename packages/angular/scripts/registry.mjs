@@ -33,13 +33,19 @@ const LIB_ITEMS = {
     dependencies: ['cn@0.4.0'],
     files: ['registry/werewolf/lib/utils.ts', 'registry/werewolf/lib/field-surface.ts', 'registry/werewolf/lib/agent-core.ts', `${ANGULAR}/lib/agent-control.ts`],
   },
+  collection: { title: 'Collection', description: 'The items of an Angular group in the order they stand on the page, also when an app component wraps them.' },
+  'composite-focus': { title: 'Composite focus', description: 'useCompositeFocus for Angular: one Tab stop for a row or list of controls, and arrow keys between them.' },
   content: { title: 'Content', description: 'For Angular parts that take text or a template: what tells the two apart, and what draws an element only when something was put inside it.' },
   form: { title: 'Form part', description: 'What every Angular form control here takes (name, disabled, required, invalid, touched), so it works with signal forms, reactive forms and ngModel, and its form reset.' },
   icon: { title: 'Icon', description: 'svg[wwIcon] for Angular: draws a Tabler icon in the svg it is on.' },
   id: { title: 'Id', description: 'useId for Angular: an id to point an ARIA attribute or a label at.' },
+  indicator: { title: 'Indicator', description: 'useIndicatorBox for Angular: where the selected item is, so a highlight can slide to it.' },
+  'mark-swap': { title: 'Mark swap', description: 'wwMarkSwap for Angular: crossfades between the marks of a status, such as copy and copied.' },
   overlay: { title: 'Overlay', description: 'What Angular overlays are built on: a portal, placement next to an anchor, focus, dismissal, and the page behind a modal layer.' },
   part: { title: 'Part', description: 'The base of Angular parts: classes merged over the defaults, and attributes passed on to the element inside.' },
   presence: { title: 'Presence', description: 'useInitial and usePresence for Angular: tells what was already on at the first render, so its entrance does not play, and keeps a part mounted while its exit animation runs.' },
+  reveal: { title: 'Reveal', description: 'ww-reveal for Angular: content that opens and closes by height, and stays on the page until it has closed.' },
+  'roving-focus': { title: 'Roving focus', description: 'One Tab stop for a set of Angular options (tabs, radios, toggles), and arrow keys between them.' },
 };
 
 const read = (root, file) => fs.readFileSync(path.join(root, file), 'utf8');

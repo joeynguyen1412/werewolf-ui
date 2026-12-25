@@ -3,7 +3,7 @@ import { Directive, Injectable, TemplateRef, ViewContainerRef, inject, signal } 
 /** Text, or a template for richer content. */
 export type Content = string | TemplateRef<unknown> | null | undefined
 
-export const isTemplate = (content: Content): content is TemplateRef<unknown> => content instanceof TemplateRef
+export const isTemplate = (content: unknown): content is TemplateRef<unknown> => content instanceof TemplateRef
 
 /** Whether an `<ng-content>` got anything: `empty` turns true when a NoContent stands in for it. */
 @Injectable()

@@ -1,5 +1,7 @@
 import path from "node:path"
 import * as React from "react"
+import * as angularIcons from "@tabler/icons-angular"
+import * as reactIcons from "@tabler/icons-react"
 
 import { angularTemplate, type AngularContext } from "@/lib/angular-code"
 import type { AttrValue, JsxElement, JsxNode } from "@/lib/jsx-lite"
@@ -10,7 +12,19 @@ import { expectClientParity, expectParity, ng, type Source } from "./parity"
 const compiled = path.resolve(import.meta.dirname, "../../.compiled/registry/werewolf/angular/ui")
 const FOLDERS = new Map(Object.entries(angularParts as Record<string, Record<string, string>>).flatMap(([folder, parts]) => Object.keys(parts).map((part) => [part, folder] as const)))
 
+// Tabler's React icons go by "Trash"; the docs and Angular call the same icon IconTrash.
+const ICONS = new Map<unknown, string>(Object.entries(reactIcons).map(([name, icon]) => [icon, name]))
+
+/** Data of a list keeps its shape. An icon in it is the icon's data in Angular, where React takes an element. */
+const toData = (prop: unknown): unknown => {
+  if (React.isValidElement(prop) && ICONS.has(prop.type)) return (angularIcons as Record<string, unknown>)[ICONS.get(prop.type)!]
+  if (Array.isArray(prop)) return prop.map(toData)
+  if (prop && Object.getPrototypeOf(prop) === Object.prototype) return Object.fromEntries(Object.entries(prop).map(([key, value]) => [key, toData(value)]))
+  return prop
+}
+
 const nameOf = (type: unknown): string => {
+  if (ICONS.has(type)) return ICONS.get(type)!
   if (typeof type === "string") return type
   const { displayName, name, render } = type as { displayName?: string; name?: string; render?: { name?: string; displayName?: string } }
   const found = displayName || name || render?.displayName || render?.name
@@ -30,7 +44,7 @@ function toNode(node: React.ReactNode, fields: Record<string, unknown>): JsxNode
     if (React.isValidElement(prop)) return toNode(prop, fields)[0] as JsxElement
     if (["string", "number", "boolean"].includes(typeof prop)) return prop as string
     const field = `${key.replace(/\W/g, "_")}${Object.keys(fields).length}`
-    fields[field] = prop
+    fields[field] = toData(prop)
     return { ref: field }
   }
   const entries = Object.entries(props).filter(([, prop]) => prop !== undefined && prop !== null)

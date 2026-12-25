@@ -24,3 +24,5 @@ export function type(field: HTMLInputElement | HTMLTextAreaElement, text: string
 }
 
 export const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
+export const key = (element: HTMLElement, name: string, init: KeyboardEventInit = {}) => element.dispatchEvent(new KeyboardEvent("keydown", { key: name, bubbles: true, cancelable: true, ...init }))

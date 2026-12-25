@@ -1,4 +1,9 @@
-import type { AttrValue, JsxCall, JsxElement, JsxNode, JsxObject } from "@/lib/jsx-lite"
+import { localizeCode } from "@/lib/dictionaries/samples"
+import type { Lang } from "@/lib/i18n"
+import { chartSampleSetup } from "@/lib/chart-samples"
+import { codeSampleSetup } from "@/lib/code-samples"
+import { refsIn, type AttrValue, type JsxCall, type JsxElement, type JsxNode, type JsxObject } from "@/lib/jsx-lite"
+import { exampleSetup } from "@/lib/previews"
 import angularParts from "@/registry/werewolf/angular/parts.json"
 
 type Part = { folder: string; selector: string }
@@ -16,10 +21,13 @@ const TAGS: Record<string, string> = {
   CardDescription: "p",
   KbdGroup: "span",
   InputGroupAddon: "span",
+  BreadcrumbLink: "a",
+  BreadcrumbPage: "span",
+  BreadcrumbEllipsis: "span",
   TooltipGroup: "ng-container",
 }
 
-const INTRINSIC = new Set(["a", "span", "div", "p", "h1", "h2", "h3", "label", "strong", "em", "code", "img", "video", "source", "ul", "li", "form", "button", "svg"])
+const INTRINSIC = new Set(["a", "span", "div", "p", "h1", "h2", "h3", "label", "strong", "em", "b", "code", "img", "video", "source", "ul", "li", "form", "button", "svg"])
 const VOID = new Set(["img", "source", "input", "br", "hr"])
 /** React attribute names that an Angular template writes as HTML does. */
 const RENAMED: Record<string, string> = {
@@ -28,6 +36,7 @@ const RENAMED: Record<string, string> = {
   autoFocus: "autofocus",
   autoComplete: "autocomplete",
   tabIndex: "tabindex",
+  readOnly: "readonly",
   maxLength: "maxlength",
   minLength: "minlength",
   inputMode: "inputmode",
@@ -54,8 +63,30 @@ export class NotPrintable extends Error {}
 const MODELS = new Set(["value", "open", "checked", "pressed", "selectionMode", "page", "expanded", "index", "selected", "collapsed", "search", "hiddenSeries", "country", "wrap"])
 const DOM_EVENTS = new Set(["onClick", "onDoubleClick", "onKeyDown", "onKeyUp", "onFocus", "onBlur", "onMouseEnter", "onMouseLeave", "onPointerDown", "onPointerUp", "onInput"])
 
-/** What printing collects: the parts, icons and helpers to import, and which names are state (signals). */
-export type AngularContext = { names: Set<string>; state: Set<string> }
+/** What a component takes as data where React takes children, or the other way round. Each returns its tag, printed. */
+type Special = (node: JsxElement, pad: string, ctx: AngularContext) => string | undefined
+
+/**
+ * AvatarStack takes the props of each Avatar as a list, where React takes the Avatars as children. Initials written
+ * inside an Avatar go in a template that draws each one.
+ */
+const avatarStack: Special = (node, pad, ctx) => {
+  const avatars = node.children.filter((child): child is JsxElement => child.type === "element")
+  if (!avatars.length || avatars.length !== node.children.length || avatars.some((child) => child.name !== "Avatar")) return undefined
+  const initials = avatars.map((avatar) => avatar.children.map((child) => (child.type === "text" ? child.value : "")).join(""))
+  const props = avatars.map((avatar) => objectLiteral(avatar.props as JsxObject))
+  const open = ["ww-avatar-stack", ...attributes(node.name, Object.entries(node.props), ctx), `[avatars]="${quoteAttr(`[${props.join(", ")}]`)}"`].join(" ")
+  if (initials.every((text) => !text)) return `${pad}<${open} />`
+  ctx.names.add("Avatar")
+  const fields = [...new Set(avatars.flatMap((avatar) => Object.keys(avatar.props)))].map((key) => `[${key}]="person.${key}"`)
+  const drawn = `<ww-avatar ${fields.join(" ")}>{{ [${initials.map(literal).join(", ")}][index] }}</ww-avatar>`
+  return `${pad}<${open}>\n${pad}  <ng-template #avatar let-person let-index="index">${drawn}</ng-template>\n${pad}</ww-avatar-stack>`
+}
+
+const SPECIAL: Record<string, Special> = { AvatarStack: avatarStack }
+
+/** What printing collects (the parts, icons and helpers to import), and which names are state (signals) or handlers that take nothing. */
+export type AngularContext = { names: Set<string>; state: Set<string>; bare?: Set<string> }
 
 const lower = (name: string) => name[0].toLowerCase() + name.slice(1)
 
@@ -65,7 +96,7 @@ const inputName = (key: string) => (/^default[A-Z]/.test(key) ? lower(key.slice(
 function attribute(element: string, key: string, value: AttrValue, ctx: AngularContext, prefix = ""): string {
   if (/^on[A-Z]/.test(key) && (isRef(value) || isCall(value))) {
     const event = DOM_EVENTS.has(key) ? key.slice(2).toLowerCase() : lower(key.slice(2))
-    return `(${event})="${quoteAttr(isRef(value) ? `${value.ref}($event)` : `${value.call}(${objectLiteral(value.args)})`)}"`
+    return `(${event})="${quoteAttr(isRef(value) ? `${value.ref}(${ctx.bare?.has(value.ref) ? "" : "$event"})` : `${value.call}(${objectLiteral(value.args)})`)}"`
   }
   const own = inputName(key)
   const name = prefix && !/^(?:aria|data)-/.test(own) ? prefix + own[0].toUpperCase() + own.slice(1) : own
@@ -122,6 +153,8 @@ function printNode(node: JsxNode, depth: number, ctx: AngularContext, inline: bo
     if (!ANGULAR_PARTS.has(node.name)) throw new NotPrintable(node.name)
     ctx.names.add(node.name)
   }
+  const special = SPECIAL[node.name]?.(node, pad, ctx)
+  if (special) return special
   const child = node.children.length === 1 && node.children[0].type === "element" ? node.children[0] : undefined
   // A tooltip is attributes on the element it describes.
   if (node.name === "Tooltip" && child) {
@@ -158,4 +191,67 @@ function printNode(node: JsxNode, depth: number, ctx: AngularContext, inline: bo
 /** The tree as an Angular template. `ctx.names` collects what the component around it imports. */
 export function angularTemplate(tree: JsxNode[], ctx: AngularContext): string {
   return tree.map((node) => printNode(node, 0, ctx, false)).join("\n")
+}
+
+/** Where an app's components and helpers are, as `werewolf-ui init` sets them up in an Angular app. */
+const UI = "@/components/ui"
+const LIB = "@/lib"
+
+/**
+ * The tree as an Angular component, with the data, state and handlers it names as fields of the class, or undefined when
+ * it uses a part that has no Angular version yet; the Code tab then shows React for that cell.
+ */
+export function angularCode(tree: JsxNode[], lang: Lang = "en"): string | undefined {
+  const roots = new Set([...refsIn(tree)].map((ref) => ref.split(".")[0]))
+  const setup = exampleSetup(roots, lang, "angular")
+  const state = new Set(setup.flatMap((line) => /^const (\w+) = signal\(/.exec(line)?.[1] ?? []))
+  const bare = new Set(setup.flatMap((line) => /^const (\w+) = \(\) =>/.exec(line)?.[1] ?? []))
+  const ctx: AngularContext = { names: new Set(), state, bare }
+  let template: string
+  try {
+    template = angularTemplate(tree, ctx)
+  } catch (error) {
+    if (error instanceof NotPrintable) return undefined
+    throw error
+  }
+
+  const lines = [...chartSampleSetup(roots), ...codeSampleSetup(roots), ...setup].flatMap((block) => block.split(/\n(?=const )/)).map((line) => line.replace(/;$/, "").replace('from "@/components/ui/', `from "${UI}/`))
+  const declarations = lines.filter((line) => !line.startsWith("import "))
+  const nameOf = (line: string) => /^const (\w+)/.exec(line)?.[1] ?? ""
+  // What the template reads is a field. What only another declaration reads stays a constant of the file.
+  const read = (name: string) => new RegExp(`\\b${name}\\b`).test(template)
+  const shared = declarations.filter((line) => declarations.some((other) => other !== line && !other.includes(`this.${nameOf(line)}`) && new RegExp(`\\b${nameOf(line)}\\b`).test(other)))
+  const constants = declarations.filter((line) => shared.includes(line) || !read(nameOf(line)))
+  const icons = [...new Set([...ctx.names, ...declarations.flatMap((line) => line.match(/\bIcon[A-Z]\w*/g) ?? [])])].filter((name) => /^Icon[A-Z]/.test(name)).sort()
+  const fields = [
+    ...icons.filter(read).map((name) => `readonly ${name} = ${name}`),
+    ...shared.filter((line) => read(nameOf(line))).map((line) => `readonly ${nameOf(line)} = ${nameOf(line)}`),
+    ...declarations.filter((line) => !constants.includes(line)).map((line) => line.replace(/^const /, "readonly ")),
+    ...(roots.has("toast") ? ["readonly toast = toast"] : []),
+  ]
+
+  const byModule = new Map<string, Set<string>>()
+  const add = (from: string, name: string) => byModule.set(from, (byModule.get(from) ?? new Set()).add(name))
+  const parts = [...ctx.names].filter((name) => !/^Icon[A-Z]/.test(name)).sort()
+  for (const name of parts) add(name === "Icon" ? `${LIB}/icon` : `${UI}/${ANGULAR_PARTS.get(name)!.folder}`, name)
+  if (roots.has("toast")) add(`${UI}/toast`, "toast")
+  if (declarations.some((line) => line.includes("EMOJI_CATEGORIES"))) add(`${LIB}/emoji-data`, "EMOJI_CATEGORIES")
+  const indent = (block: string, by: string) => block.split("\n").map((line) => (line ? by + line : line)).join("\n")
+  const source = [
+    `import { ${["Component", ...(state.size ? ["signal"] : [])].join(", ")} } from "@angular/core"`,
+    ...(icons.length ? [`import { ${icons.join(", ")} } from "@tabler/icons-angular"`] : []),
+    ...[...byModule].sort(([a], [b]) => a.localeCompare(b)).map(([from, names]) => `import { ${[...names].sort((a, b) => a.localeCompare(b)).join(", ")} } from "${from}"`),
+    ...lines.filter((line) => line.startsWith("import ")),
+    "",
+    ...(constants.length ? [...constants, ""] : []),
+    "@Component({",
+    '  selector: "app-example",',
+    ...(parts.length ? [`  imports: [${parts.join(", ")}],`] : []),
+    "  template: `",
+    indent(template.replace(/\\/g, "\\\\").replace(/`/g, "\\`").replace(/\$\{/g, "\\${"), "    "),
+    "  `,",
+    "})",
+    ...(fields.length ? ["export class Example {", ...fields.map((field) => indent(field, "  ")), "}"] : ["export class Example {}"]),
+  ].join("\n")
+  return localizeCode(source, lang)
 }
