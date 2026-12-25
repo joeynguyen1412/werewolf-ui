@@ -638,6 +638,33 @@
       ]
     },
     {
+      "name": "code-block",
+      "type": "registry:ui",
+      "title": "CodeBlock",
+      "description": "A block of code to read and copy: file name and language header, copy button with feedback, line numbers, highlighted lines, wrap or scroll, and a small pluggable highlighter. Variants: default, surface, plain. Sizes: sm, md, lg.",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/icon",
+        "@werewolf/id",
+        "@werewolf/part",
+        "@werewolf/button"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/code-block.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "collapsible",
       "type": "registry:ui",
       "title": "Collapsible",
@@ -656,6 +683,35 @@
       "files": [
         {
           "path": "registry/werewolf/angular/ui/collapsible.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "composer",
+      "type": "registry:ui",
+      "title": "Composer",
+      "description": "The field where a message is written: a reply bar, attachments, text that grows as you type, your tools and a send button that becomes stop while a reply streams in.",
+      "categories": [
+        "Chat"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/content",
+        "@werewolf/icon",
+        "@werewolf/id",
+        "@werewolf/mark-swap",
+        "@werewolf/part",
+        "@werewolf/reveal",
+        "@werewolf/button"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/composer.ts",
           "type": "registry:ui"
         }
       ]
@@ -841,6 +897,36 @@
       ]
     },
     {
+      "name": "emoji-picker",
+      "type": "registry:ui",
+      "title": "EmojiPicker",
+      "description": "Search and pick an emoji from a grid in categories, with frequently used ones first and full keyboard support.",
+      "categories": [
+        "Chat"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/icon",
+        "@werewolf/id",
+        "@werewolf/part",
+        "@werewolf/input"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/emoji-picker.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/lib/emoji-data.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "empty-state",
       "type": "registry:ui",
       "title": "EmptyState",
@@ -888,6 +974,40 @@
       "files": [
         {
           "path": "registry/werewolf/angular/ui/field.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "file-upload",
+      "type": "registry:ui",
+      "title": "FileUpload",
+      "description": "A dropzone around a real file input, with accept, maxSize, maxFiles and multiple, and a list of files with upload progress, retry and remove buttons. Sizes: sm, md, lg.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/content",
+        "@werewolf/form",
+        "@werewolf/icon",
+        "@werewolf/id",
+        "@werewolf/mark-swap",
+        "@werewolf/part",
+        "@werewolf/presence",
+        "@werewolf/reveal",
+        "@werewolf/attachment-preview",
+        "@werewolf/button",
+        "@werewolf/progress"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/file-upload.ts",
           "type": "registry:ui"
         }
       ]
@@ -1122,6 +1242,101 @@
       ]
     },
     {
+      "name": "message-actions",
+      "type": "registry:ui",
+      "title": "MessageActions",
+      "description": "The toolbar a message shows on hover, focus or a tap: react with quick reactions or the full emoji picker, reply, forward, pin, select and your own menu.",
+      "categories": [
+        "Chat"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/icon",
+        "@werewolf/part",
+        "@werewolf/button",
+        "@werewolf/emoji-picker",
+        "@werewolf/popover",
+        "@werewolf/tooltip"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/message-actions.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/lib/emoji-data.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "message-bubble",
+      "type": "registry:ui",
+      "title": "MessageBubble",
+      "description": "One message: the bubble, avatar and author, a reply quote, reactions, a hover toolbar slot, selection, and the time, edited, pinned and delivery status (sending, sent, delivered, read, failed; read shows as Seen, failed offers a retry). Variants: default, accent, plain. Sides: start, end.",
+      "categories": [
+        "Chat"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/content",
+        "@werewolf/icon",
+        "@werewolf/id",
+        "@werewolf/mark-swap",
+        "@werewolf/part",
+        "@werewolf/presence",
+        "@werewolf/checkbox"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/message-bubble.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "message-list",
+      "type": "registry:ui",
+      "title": "MessageList",
+      "description": "The scrolling log of a conversation. It opens at the newest message, follows new ones while the reader is at the end, shows a typing indicator and picks messages in selection mode.",
+      "categories": [
+        "Chat"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/icon",
+        "@werewolf/part",
+        "@werewolf/presence",
+        "@werewolf/avatar",
+        "@werewolf/avatar-stack",
+        "@werewolf/button",
+        "@werewolf/message-bubble"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/message-list.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/lib/arrivals.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "metadata",
       "type": "registry:ui",
       "title": "Metadata",
@@ -1190,6 +1405,35 @@
       "files": [
         {
           "path": "registry/werewolf/angular/ui/pagination.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "phone-input",
+      "type": "registry:ui",
+      "title": "PhoneInput",
+      "description": "Telephone field pairing a searchable country dial-code selector with a national number input inside one unified raised field box. Sizes: sm, md, lg, xl. Supports defaultCountry, country, countries allowlist, invalid, disabled, readOnly and name.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/form",
+        "@werewolf/icon",
+        "@werewolf/id",
+        "@werewolf/overlay",
+        "@werewolf/part",
+        "@werewolf/logo"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/phone-input.ts",
           "type": "registry:ui"
         }
       ]

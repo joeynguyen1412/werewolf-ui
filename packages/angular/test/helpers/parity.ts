@@ -54,9 +54,9 @@ const FALSE_DEFAULTS = new Set(["aria-required", "aria-invalid", "aria-disabled"
 // A List row rounds its corners by where it stands, which Angular works out in script: every row is in a <ww-list-item> of
 // its own, so to CSS each is the first child. For the same reason a child selector ([&>[data-slot=avatar]]) looks deeper.
 const BY_PLACE = /^(?:(?:first|last):)?rounded-[tb]-\[calc\(var\(--radius-container\)-1px\)\]$/
-// The bar over a TableSelection sits in a tag of its own too, so the component picks the side it opens to.
-const BAR_BY_PLACE = /^(?:not-)?first:(?=\*:p[bt]-md$|-m[bt]-md$)/
-const BAR_SIDE = /^(?:\*:p[bt]-md|-m[bt]-md)$/
+// The bar over a TableSelection and the rows of a FileUpload sit in tags of their own too, so the component picks the side.
+const BAR_BY_PLACE = /^(?:not-)?first:(?=\*:p[bt]-(?:md|xs)$|-m[bt]-md$)/
+const BAR_SIDE = /^(?:\*:p[bt]-(?:md|xs)|-m[bt]-md)$/
 // Field reaches the control and its texts through the tags of components, which take no box.
 const THROUGH_TAGS = /^\[&.*\[style\*=contents\]/
 const NATIVE_CONTROL = /^(?:BUTTON|INPUT|TEXTAREA|SELECT|FIELDSET|OPTION|OL|A|SOURCE)$/

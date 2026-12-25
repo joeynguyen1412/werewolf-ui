@@ -19,6 +19,8 @@ const ICONS = new Map<unknown, string>(Object.entries(reactIcons).map(([name, ic
 /** Data of a list keeps its shape. An icon in it is the icon's data in Angular, where React takes an element. */
 const toData = (prop: unknown): unknown => {
   if (React.isValidElement(prop) && ICONS.has(prop.type)) return (angularIcons as Record<string, unknown>)[ICONS.get(prop.type)!]
+  // An Avatar in an item is the props of that Avatar.
+  if (React.isValidElement(prop) && nameOf(prop.type) === "Avatar") return prop.props
   if (Array.isArray(prop)) return prop.map(toData)
   if (prop && Object.getPrototypeOf(prop) === Object.prototype) return Object.fromEntries(Object.entries(prop).map(([key, value]) => [key, toData(value)]))
   return prop
