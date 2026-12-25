@@ -1,0 +1,465 @@
+{
+  "schema": 1,
+  "news": false,
+  "firstRun": false,
+  "pages": 220,
+  "run": {
+    "commit": "d732fd8e3dfce179d8a2d9d7af30230a9f86222a",
+    "startedAt": "2026-12-25T23:06:25.606Z",
+    "finishedAt": "2026-12-25T23:42:07.017Z",
+    "url": "https://github.com/joeynguyen1412/werewolf-ui/actions/runs/51861568307"
+  },
+  "counts": {
+    "new": 0,
+    "wider": 0,
+    "open": 4,
+    "fixed": 0,
+    "unconfirmed": 0,
+    "known": 9
+  },
+  "faults": [
+    {
+      "key": "small-target | button[data-slot=button] \"Decrease\"",
+      "name": "small-target",
+      "where": "button[data-slot=button] \"Decrease\"",
+      "state": "open",
+      "since": "2026-12-24",
+      "picture": "pictures/small-target-c7ac67e4.png",
+      "places": [
+        {
+          "path": "/components",
+          "view": "desktop",
+          "where": "button[data-slot=button] \"Decrease\"",
+          "note": "31x15px, needs 24px",
+          "themes": [
+            "dark",
+            "light"
+          ],
+          "since": "2026-12-24",
+          "new": false
+        },
+        {
+          "path": "/components",
+          "view": "phone",
+          "where": "button[data-slot=button] \"Decrease\"",
+          "note": "43x17px, needs 44px",
+          "themes": [
+            "dark",
+            "light"
+          ],
+          "since": "2026-12-24",
+          "new": false
+        },
+        {
+          "path": "/vi/components",
+          "view": "desktop",
+          "where": "button[data-slot=button] \"Decrease\"",
+          "note": "31x15px, needs 24px",
+          "themes": [
+            "dark",
+            "light"
+          ],
+          "since": "2026-12-24",
+          "new": false
+        },
+        {
+          "path": "/vi/components",
+          "view": "phone",
+          "where": "button[data-slot=button] \"Decrease\"",
+          "note": "43x17px, needs 44px",
+          "themes": [
+            "dark",
+            "light"
+          ],
+          "since": "2026-12-24",
+          "new": false
+        },
+        {
+          "path": "/components/number-input",
+          "view": "desktop",
+          "where": "button[data-slot=button] \"Decrease\"",
+          "note": "31x15px, needs 24px",
+          "themes": [
+            "dark",
+            "light"
+          ],
+          "since": "2026-12-24",
+          "new": false
+        },
+        {
+          "path": "/components/number-input",
+          "view": "phone",
+          "where": "button[data-slot=button] \"Decrease\"",
+          "note": "43x17px, needs 44px",
+          "themes": [
+            "dark",
+            "light"
+          ],
+          "since": "2026-12-24",
+          "new": false
+        },
+        {
+          "path": "/vi/components/number-input",
+          "view": "desktop",
+          "where": "button[data-slot=button] \"Decrease\"",
+          "note": "31x13px, needs 24px",
+          "themes": [
+            "dark",
+            "light"
+          ],
+          "since": "2026-12-24",
+          "new": false
+        },
+        {
+          "path": "/vi/components/number-input",
+          "view": "phone",
+          "where": "button[data-slot=button] \"Decrease\"",
+          "note": "43x13px, needs 44px",
+          "themes": [
+            "dark",
+            "light"
+          ],
+          "since": "2026-12-24",
+          "new": false
+        }
+      ]
+    },
+    {
+      "key": "small-target | button[data-slot=button] \"Giảm\"",
+      "name": "small-target",
+      "where": "button[data-slot=button] \"Giảm\"",
+      "state": "open",
+      "since": "2026-12-24",
+      "picture": "pictures/small-target-80049f39.png",
+      "places": [
+        {
+          "path": "/vi/components/number-input",
+          "view": "desktop",
+          "where": "button[data-slot=button] \"Giảm\"",
+          "note": "31x15px, needs 24px",
+          "themes": [
+            "dark",
+            "light"
+          ],
+          "since": "2026-12-24",
+          "new": false
+        },
+        {
+          "path": "/vi/components/number-input",
+          "view": "phone",
+          "where": "button[data-slot=button] \"Giảm\"",
+          "note": "43x17px, needs 44px",
+          "themes": [
+            "dark",
+            "light"
+          ],
+          "since": "2026-12-24",
+          "new": false
+        }
+      ]
+    },
+    {
+      "key": "small-target | button[data-slot=button] \"Increase\"",
+      "name": "small-target",
+      "where": "button[data-slot=button] \"Increase\"",
+      "state": "open",
+      "since": "2026-12-24",
+      "picture": "pictures/small-target-7387575a.png",
+      "places": [
+        {
+          "path": "/components",
+          "view": "desktop",
+          "where": "button[data-slot=button] \"Increase\"",
+          "note": "31x15px, needs 24px",
+          "themes": [
+            "dark",
+            "light"
+          ],
+          "since": "2026-12-24",
+          "new": false
+        },
+        {
+          "path": "/components",
+          "view": "phone",
+          "where": "button[data-slot=button] \"Increase\"",
+          "note": "43x17px, needs 44px",
+          "themes": [
+            "dark",
+            "light"
+          ],
+          "since": "2026-12-24",
+          "new": false
+        },
+        {
+          "path": "/vi/components",
+          "view": "desktop",
+          "where": "button[data-slot=button] \"Increase\"",
+          "note": "31x15px, needs 24px",
+          "themes": [
+            "dark",
+            "light"
+          ],
+          "since": "2026-12-24",
+          "new": false
+        },
+        {
+          "path": "/vi/components",
+          "view": "phone",
+          "where": "button[data-slot=button] \"Increase\"",
+          "note": "43x17px, needs 44px",
+          "themes": [
+            "dark",
+            "light"
+          ],
+          "since": "2026-12-24",
+          "new": false
+        },
+        {
+          "path": "/components/number-input",
+          "view": "desktop",
+          "where": "button[data-slot=button] \"Increase\"",
+          "note": "31x15px, needs 24px",
+          "themes": [
+            "dark",
+            "light"
+          ],
+          "since": "2026-12-24",
+          "new": false
+        },
+        {
+          "path": "/components/number-input",
+          "view": "phone",
+          "where": "button[data-slot=button] \"Increase\"",
+          "note": "43x17px, needs 44px",
+          "themes": [
+            "dark",
+            "light"
+          ],
+          "since": "2026-12-24",
+          "new": false
+        },
+        {
+          "path": "/vi/components/number-input",
+          "view": "desktop",
+          "where": "button[data-slot=button] \"Increase\"",
+          "note": "31x13px, needs 24px",
+          "themes": [
+            "dark",
+            "light"
+          ],
+          "since": "2026-12-24",
+          "new": false
+        },
+        {
+          "path": "/vi/components/number-input",
+          "view": "phone",
+          "where": "button[data-slot=button] \"Increase\"",
+          "note": "43x13px, needs 44px",
+          "themes": [
+            "dark",
+            "light"
+          ],
+          "since": "2026-12-24",
+          "new": false
+        }
+      ]
+    },
+    {
+      "key": "small-target | button[data-slot=button] \"Tăng\"",
+      "name": "small-target",
+      "where": "button[data-slot=button] \"Tăng\"",
+      "state": "open",
+      "since": "2026-12-24",
+      "picture": "pictures/small-target-aa2c91c9.png",
+      "places": [
+        {
+          "path": "/vi/components/number-input",
+          "view": "desktop",
+          "where": "button[data-slot=button] \"Tăng\"",
+          "note": "31x15px, needs 24px",
+          "themes": [
+            "dark",
+            "light"
+          ],
+          "since": "2026-12-24",
+          "new": false
+        },
+        {
+          "path": "/vi/components/number-input",
+          "view": "phone",
+          "where": "button[data-slot=button] \"Tăng\"",
+          "note": "43x17px, needs 44px",
+          "themes": [
+            "dark",
+            "light"
+          ],
+          "since": "2026-12-24",
+          "new": false
+        }
+      ]
+    }
+  ],
+  "fixed": [],
+  "unconfirmed": [],
+  "known": [
+    {
+      "paths": [
+        "/components",
+        "/vi/components"
+      ],
+      "views": [
+        "desktop",
+        "phone"
+      ],
+      "name": "small-target",
+      "where": "button[data-slot=emoji-picker-item]",
+      "reason": "The cards on this page show the component scaled down to fit. Its own page shows it at its real size and is checked there.",
+      "added": "2026-12-23"
+    },
+    {
+      "paths": [
+        "/components",
+        "/vi/components"
+      ],
+      "views": [
+        "phone"
+      ],
+      "name": "small-target",
+      "where": "button \"Today, Wednesday, December 23rd, 2026\"",
+      "reason": "The cards on this page show the component scaled down to fit. Its own page shows it at its real size and is checked there.",
+      "added": "2026-12-23"
+    },
+    {
+      "paths": [
+        "/components",
+        "/vi/components"
+      ],
+      "views": [
+        "phone"
+      ],
+      "name": "small-target",
+      "where": "button \"Tuesday, December 1st, 2026\"",
+      "reason": "The cards on this page show the component scaled down to fit. Its own page shows it at its real size and is checked there.",
+      "added": "2026-12-23"
+    },
+    {
+      "paths": [
+        "/components",
+        "/vi/components",
+        "/components/carousel",
+        "/vi/components/carousel"
+      ],
+      "views": [
+        "desktop",
+        "phone"
+      ],
+      "name": "small-target",
+      "where": "button[data-slot=carousel-indicator]",
+      "notes": [
+        "16x16px, needs 24px",
+        "16x16px, needs 44px"
+      ],
+      "reason": "The dot is a fixed 16px button on mouse and on touch, so the pill does not grow (components/carousel.spec.json).",
+      "added": "2026-12-23"
+    },
+    {
+      "paths": [
+        "/components/rating",
+        "/vi/components/rating"
+      ],
+      "views": [
+        "desktop",
+        "phone"
+      ],
+      "name": "small-target",
+      "where": "button[data-slot=rating-option]",
+      "notes": [
+        "12x24px, needs 24px",
+        "22x44px, needs 44px"
+      ],
+      "reason": "A half star is half of a full-size target: two options share one star's cell (registry/werewolf/ui/rating.tsx).",
+      "added": "2026-12-23"
+    },
+    {
+      "paths": [
+        "/components/calendar",
+        "/vi/components/calendar"
+      ],
+      "views": [
+        "phone"
+      ],
+      "name": "small-target",
+      "where": "button \"Tuesday, December 1st, 2026\"",
+      "notes": [
+        "36x36px, needs 44px"
+      ],
+      "reason": "A grid of equal cells: the md control, 36px on touch, is above the 24px that WCAG 2.2 AA asks for, and a larger hit area would cover the next cell.",
+      "added": "2026-12-23"
+    },
+    {
+      "paths": [
+        "/components/calendar",
+        "/vi/components/calendar"
+      ],
+      "views": [
+        "phone"
+      ],
+      "name": "small-target",
+      "where": "button \"Today, Wednesday, December 23rd, 2026\"",
+      "notes": [
+        "36x36px, needs 44px"
+      ],
+      "reason": "A grid of equal cells: the md control, 36px on touch, is above the 24px that WCAG 2.2 AA asks for, and a larger hit area would cover the next cell.",
+      "added": "2026-12-23"
+    },
+    {
+      "paths": [
+        "/components/emoji-picker",
+        "/vi/components/emoji-picker"
+      ],
+      "views": [
+        "phone"
+      ],
+      "name": "small-target",
+      "where": "button[data-slot=emoji-picker-item]",
+      "notes": [
+        "36x36px, needs 44px"
+      ],
+      "reason": "A grid of equal cells: the md control, 36px on touch, is above the 24px that WCAG 2.2 AA asks for, and a larger hit area would cover the next cell. components/emoji-picker.spec.json asks for md buttons.",
+      "added": "2026-12-23"
+    },
+    {
+      "paths": [
+        "/",
+        "/vi"
+      ],
+      "views": [
+        "desktop",
+        "phone"
+      ],
+      "name": "heading-in-picture",
+      "where": "h3[data-slot=alert-title]",
+      "notes": [
+        "use a paragraph inside a picture of a screen"
+      ],
+      "reason": "The Alert in the component wall is a real Alert, and the whole wall is hidden from screen readers and inert, so its title is not read out or reachable.",
+      "added": "2026-12-23"
+    }
+  ],
+  "staleKnown": [
+    {
+      "paths": [
+        "/components",
+        "/vi/components"
+      ],
+      "views": [
+        "desktop",
+        "phone"
+      ],
+      "name": "small-target",
+      "where": "button[data-slot=sidebar-item]",
+      "reason": "The cards on this page show the component scaled down to fit. Its own page shows it at its real size and is checked there.",
+      "added": "2026-12-23"
+    }
+  ]
+}
