@@ -1,6 +1,6 @@
 # Shared interaction logic for Werewolf UI
 
-Proposed roadmap, based on `cc24ea6c` and revised with the results of the NumberInput pilot. Only [phase A](2026-12-25-number-input-machine.md) is commissioned, and it is ready for review. Every other row needs Joey's approval before it starts.
+Roadmap, based on `cc24ea6c` and revised with the results of the NumberInput pilot. [Phase A](2026-12-25-number-input-machine.md) is accepted and merged ([#715](https://github.com/joeynguyen1412/werewolf-ui/pull/715)). On 2026-12-25 Joey commissioned the remaining rows of the queue, in the order B3, B1, B2, C5, C1. B3 is done.
 
 ## Goal
 
@@ -27,8 +27,8 @@ So the main deliverable of this roadmap is a set of scenarios that all three fra
 
 | ID | Requires | Deliverable | Days |
 | --- | --- | --- | ---: |
-| A | None | [NumberInput press and hold](2026-12-25-number-input-machine.md). Built. Stop for review. | 3–5 |
-| B3 | A accepted | Turn the pilot's scenario list and measurement script into a runner that any component can use, in all three frameworks. | 2–3 |
+| A | None | [NumberInput press and hold](2026-12-25-number-input-machine.md). Accepted and merged. | 3–5 |
+| B3 | A accepted | Done: [scenario runner and size measurement](../../.claude/skills/verify/interaction-scenarios.md) for any component, in all three frameworks. | 2–3 |
 | B1 | B3 | NumberInput editing and validation: localized drafts, clearing once, blur and Enter, invalid text, and an app that rejects or delays a change, including the [difference between frameworks](2026-12-25-number-input-machine.md#moved-to-b1) during a hold. | 2–4 |
 | B2 | B1 | NumberInput scrubbing: Escape restores the draft, pointer cancel keeps the new value, right to left, bounds, modifiers, and `readOnly` turning on mid-drag. | 3–5 |
 | C5 | B3 | SortableList reordering: pointer cancel, keyboard rollback, and items changing during a drag. | 2–3 |

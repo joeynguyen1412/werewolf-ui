@@ -80,7 +80,7 @@ export async function playScenario(scenario: Scenario, field: Field, data: Pick<
   let mouseEvents = true
   let composing: { element: TextField; before: string; after: string } | null = null
 
-  // Sends an event and says whether its default action may run.
+  // False when a listener prevented the default, which is what decides the next event.
   const send = async (target: EventTarget, event: Event) => {
     let allowed = true
     await field.flush(() => { allowed = target.dispatchEvent(event) })

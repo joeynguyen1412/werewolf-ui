@@ -29,7 +29,7 @@ beforeEach(() => {
     })
   }
   const app = createScenarioApp(() => {})
-  field = { root, app, set: vi.fn(), flush: run => { run() }, destroy: () => root.remove() }
+  field = { app, set: vi.fn(), flush: run => { run() }, destroy: () => root.remove() }
 })
 afterEach(() => { root.remove(); vi.useRealTimers() })
 

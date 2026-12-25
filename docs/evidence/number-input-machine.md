@@ -58,14 +58,16 @@ In a new Vite app per framework, `init` and `add number-input` installed the com
 Run `npm ci` and `npm run build:tokens` first.
 
 ```sh
-node scripts/measure-number-input.mjs
+node scripts/measure-component.mjs number-input
 node .claude/skills/verify/playground/examples/number-input.mjs
 (cd apps/docs && ../../node_modules/.bin/vitest run test/number-input)
 (cd packages/vue && ../../node_modules/.bin/vitest run test/number-input)
 (cd packages/svelte && ../../node_modules/.bin/vitest run test/number-input)
 ```
 
-To repeat this on an older revision, copy the measurement script, the four playground files, the scenario list and its runner, and the three `number-input-hold` tests onto it. The two tests at the end of the docs file import the helper, so leave them out there.
+The runners are shared by every component and described in [interaction scenarios](../../.claude/skills/verify/interaction-scenarios.md). The counts above were taken again with them.
+
+To repeat this on an older revision, restore its `registry/` folder (`git checkout cc24ea6c -- registry/`), remove `registry/werewolf/lib/number-input-hold.ts`, and take the two tests at the end of `apps/docs/test/number-input-hold.test.tsx` and its import of the helper out, then run the commands. Restore both with `git checkout HEAD -- registry/ apps/docs/test/number-input-hold.test.tsx`.
 
 ## Not tested
 
