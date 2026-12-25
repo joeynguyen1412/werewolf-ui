@@ -124,14 +124,9 @@
 
   // Kept, so it stays on its option when others arrive in front of it. The list shows it from the top.
   $effect(() => {
-    const next = active
-    if (!isOpen || next === undefined) return
-    untrack(() => {
-      if (next === highlighted) return
-      highlighted = next
-      const list = document.getElementById(listId)
-      if (list) list.scrollTop = 0
-    })
+    if (!isOpen || active === undefined || active === untrack(() => highlighted)) return
+    highlighted = active
+    document.getElementById(listId)?.scrollTo?.(0, 0)
   })
 
   function setOpen(next: boolean) {
@@ -185,14 +180,13 @@
     else openAt("selected")
   }
 
-  const hasFocus = (field: HTMLElement) => (field.getRootNode() as Document).activeElement === field
   // A press is bringing focus: its release decides what is selected.
   let pressing = false
   type On<E> = E & { currentTarget: EventTarget & HTMLInputElement }
   function onMousedown(event: On<MouseEvent>) {
     onmousedown?.(event)
     const field = event.currentTarget
-    pressing = event.button === 0 && !hasFocus(field)
+    pressing = event.button === 0 && !field.matches(":focus")
     // The selection of an earlier focus would be dragged as text, not replaced by this press.
     if (pressing) field.ownerDocument.getSelection()?.removeAllRanges()
   }
@@ -200,12 +194,12 @@
   function onFocus(event: On<FocusEvent>) {
     onfocus?.(event)
     const field = event.currentTarget
-    if (!pressing && !(isOpen && query !== null) && hasFocus(field)) field.select()
+    if (!pressing && !(isOpen && query !== null) && field.matches(":focus")) field.select()
   }
   function onMouseup(event: On<MouseEvent>) {
     onmouseup?.(event)
     const field = event.currentTarget
-    if (pressing && field.selectionStart === field.selectionEnd && hasFocus(field)) {
+    if (pressing && field.selectionStart === field.selectionEnd && field.matches(":focus")) {
       event.preventDefault()
       field.select()
     }

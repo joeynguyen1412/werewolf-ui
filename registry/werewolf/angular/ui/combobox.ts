@@ -36,8 +36,6 @@ export const COMBOBOX_COLLISION_PADDING = 8
 // What typing is matched on: no letter case and no accents. Unicode does not take the stroke off đ.
 const fold = (text: string) => text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").normalize()
 
-const hasFocus = (field: HTMLElement) => (field.getRootNode() as Document).activeElement === field
-
 /** Options under a heading: `<ww-combobox-group heading="Asia">`. */
 @Directive({ selector: "ww-combobox-group" })
 export class ComboboxGroup {
@@ -272,8 +270,7 @@ export class Combobox extends FormPart {
       untracked(() => {
         if (next.value() === this.highlighted()) return
         this.highlighted.set(next.value())
-        const list = this.page.getElementById(this.listId)
-        if (list) list.scrollTop = 0
+        this.page.getElementById(this.listId)?.scrollTo?.(0, 0)
       })
     })
     // After the app's own (keydown), which can keep a key.
@@ -356,17 +353,17 @@ export class Combobox extends FormPart {
   }
   protected pressed(event: MouseEvent) {
     const field = this.element
-    this.pressing = event.button === 0 && !hasFocus(field)
+    this.pressing = event.button === 0 && !field.matches(":focus")
     // The selection of an earlier focus would be dragged as text, not replaced by this press.
     if (this.pressing) field.ownerDocument.getSelection()?.removeAllRanges()
   }
   // Taking focus selects the text, so typing replaces it. A press that dragged over part of it keeps that.
   protected focused() {
-    if (!this.pressing && !(this.open() && this.query() !== null) && hasFocus(this.element)) this.element.select()
+    if (!this.pressing && !(this.open() && this.query() !== null) && this.element.matches(":focus")) this.element.select()
   }
   protected released(event: MouseEvent) {
     const field = this.element
-    if (this.pressing && field.selectionStart === field.selectionEnd && hasFocus(field)) {
+    if (this.pressing && field.selectionStart === field.selectionEnd && field.matches(":focus")) {
       event.preventDefault()
       field.select()
     }

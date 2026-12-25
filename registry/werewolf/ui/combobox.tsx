@@ -37,8 +37,6 @@ const composing = (event: KeyboardEvent) => event.isComposing || event.keyCode =
 // What typing is matched on: no letter case and no accents. Unicode does not take the stroke off đ.
 const fold = (text: string) => text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").normalize()
 
-const hasFocus = (field: HTMLElement) => (field.getRootNode() as Document).activeElement === field
-
 type ComboboxItemProps = {
   value: string
   /** What the option shows. */
@@ -199,8 +197,7 @@ function Combobox(comboboxProps: ComboboxProps) {
   React.useLayoutEffect(() => {
     if (!open || !active || active.value === highlighted) return
     setHighlighted(active.value)
-    const list = document.getElementById(listId)
-    if (list) list.scrollTop = 0
+    document.getElementById(listId)?.scrollTo?.(0, 0)
   })
 
   const setOpen = (next: boolean) => {
@@ -326,7 +323,7 @@ function Combobox(comboboxProps: ComboboxProps) {
             onMouseDown={(event) => {
               onMouseDown?.(event)
               const field = event.currentTarget
-              pressing.current = event.button === 0 && !hasFocus(field)
+              pressing.current = event.button === 0 && !field.matches(":focus")
               // The selection of an earlier focus would be dragged as text, not replaced by this press.
               if (pressing.current) field.ownerDocument.getSelection()?.removeAllRanges()
             }}
@@ -334,12 +331,12 @@ function Combobox(comboboxProps: ComboboxProps) {
             onFocus={(event) => {
               onFocus?.(event)
               const field = event.currentTarget
-              if (!pressing.current && !(open && query !== null) && hasFocus(field)) field.select()
+              if (!pressing.current && !(open && query !== null) && field.matches(":focus")) field.select()
             }}
             onMouseUp={(event) => {
               onMouseUp?.(event)
               const field = event.currentTarget
-              if (pressing.current && field.selectionStart === field.selectionEnd && hasFocus(field)) {
+              if (pressing.current && field.selectionStart === field.selectionEnd && field.matches(":focus")) {
                 event.preventDefault()
                 field.select()
               }

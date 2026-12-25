@@ -165,8 +165,7 @@ watch(
   ([now, next]) => {
     if (!now || next === undefined || next === highlighted.value) return
     highlighted.value = next
-    const list = document.getElementById(listId)
-    if (list) list.scrollTop = 0
+    document.getElementById(listId)?.scrollTo?.(0, 0)
   },
   { flush: "post" },
 )
@@ -225,23 +224,22 @@ function onBoxMousedown(event: MouseEvent) {
   else openAt("selected")
 }
 
-const hasFocus = (field: HTMLElement) => (field.getRootNode() as Document).activeElement === field
 // A press is bringing focus: its release decides what is selected.
 let pressing = false
 function onMousedown(event: MouseEvent) {
   const field = event.currentTarget as HTMLInputElement
-  pressing = event.button === 0 && !hasFocus(field)
+  pressing = event.button === 0 && !field.matches(":focus")
   // The selection of an earlier focus would be dragged as text, not replaced by this press.
   if (pressing) field.ownerDocument.getSelection()?.removeAllRanges()
 }
 // Taking focus selects the text, so typing replaces it. A press that dragged over part of it keeps that.
 function onFocus(event: FocusEvent) {
   const field = event.currentTarget as HTMLInputElement
-  if (!pressing && !(open.value && query.value !== null) && hasFocus(field)) field.select()
+  if (!pressing && !(open.value && query.value !== null) && field.matches(":focus")) field.select()
 }
 function onMouseup(event: MouseEvent) {
   const field = event.currentTarget as HTMLInputElement
-  if (pressing && field.selectionStart === field.selectionEnd && hasFocus(field)) {
+  if (pressing && field.selectionStart === field.selectionEnd && field.matches(":focus")) {
     event.preventDefault()
     field.select()
   }
