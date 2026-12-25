@@ -1237,6 +1237,7 @@
       "registryDependencies": [
         "@werewolf/utils",
         "@werewolf/tokens",
+        "@werewolf/content",
         "@werewolf/form",
         "@werewolf/icon",
         "@werewolf/id",
