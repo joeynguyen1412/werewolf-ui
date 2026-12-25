@@ -43,12 +43,14 @@ function toNode(node: React.ReactNode, fields: Record<string, unknown>): JsxNode
   const { children, ...props } = element.props
   const value = (key: string, prop: unknown): AttrValue => {
     if (React.isValidElement(prop)) return toNode(prop, fields)[0] as JsxElement
-    if (["string", "number", "boolean"].includes(typeof prop)) return prop as string
+    // A template knows no Infinity, so that one is a field too.
+    if (prop !== null && ["string", "number", "boolean"].includes(typeof prop) && prop !== Infinity) return prop as string
     const field = `${key.replace(/\W/g, "_")}${Object.keys(fields).length}`
     fields[field] = toData(prop)
     return { ref: field }
   }
-  const entries = Object.entries(props).filter(([, prop]) => prop !== undefined && prop !== null)
+  // null means "nothing here" for a slot, and "how far is not known" for progress.
+  const entries = Object.entries(props).filter(([key, prop]) => prop !== undefined && (prop !== null || key === "progress"))
   return [{ type: "element", name: nameOf(element.type), props: Object.fromEntries(entries.map(([key, prop]) => [key, value(key, prop)])), children: toNode(children as React.ReactNode, fields) }]
 }
 

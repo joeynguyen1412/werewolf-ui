@@ -3,6 +3,7 @@ import type { Lang } from "@/lib/i18n"
 import { chartSampleSetup } from "@/lib/chart-samples"
 import { codeSampleSetup } from "@/lib/code-samples"
 import { refsIn, type AttrValue, type JsxCall, type JsxElement, type JsxNode, type JsxObject } from "@/lib/jsx-lite"
+import { sampleTasks } from "@/lib/example-scope"
 import { exampleSetup } from "@/lib/previews"
 import angularParts from "@/registry/werewolf/angular/parts.json"
 
@@ -47,7 +48,7 @@ const TAGS: Record<string, string> = {
 /** Drawn at the end of the page while its overlay is open, which `*wwPortal` does. */
 const PORTALED = new Set(["DialogContent", "AlertDialogContent", "SheetContent", "PopoverContent", "HoverCardContent", "DropdownMenuContent", "DropdownMenuSubContent", "ContextMenuContent", "ContextMenuSubContent", "SelectContent"])
 /** The parts that go on a Button, whose look they set. */
-const ON_BUTTON = new Set(["AlertDialogAction", "AlertDialogCancel"])
+const ON_BUTTON = new Set(["AlertDialogAction", "AlertDialogCancel", "ToastAction"])
 
 const INTRINSIC = new Set(["a", "span", "div", "p", "h1", "h2", "h3", "label", "strong", "em", "b", "code", "img", "video", "source", "ul", "li", "form", "button", "svg"])
 const VOID = new Set(["img", "source", "input", "br", "hr"])
@@ -71,7 +72,8 @@ const RENAMED: Record<string, string> = {
   crossOrigin: "crossorigin",
 }
 
-const quoteAttr = (value: string) => value.replace(/&/g, "&amp;").replace(/"/g, "&quot;")
+// A class like [&_th]:px-sm keeps its plain &, because Tailwind reads the source as text and would miss the class.
+const quoteAttr = (value: string) => value.replace(/&(?=[#\w])(?!_)/g, "&amp;").replace(/"/g, "&quot;")
 const quoteText = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/[{}]/g, (brace) => (brace === "{" ? "&lbrace;" : "&rbrace;")).replace(/@/g, "&commat;")
 const isElement = (value: AttrValue): value is JsxElement => typeof value === "object" && !Array.isArray(value) && "type" in value && value.type === "element"
 const literal = (item: string | number | boolean) => (typeof item === "string" ? `'${item.replace(/\\/g, "\\\\").replace(/'/g, "\\'")}'` : String(item))
@@ -106,7 +108,16 @@ const avatarStack: Special = (node, pad, ctx) => {
   return `${pad}<${open}>\n${pad}  <ng-template #avatar let-person let-index="index">${drawn}</ng-template>\n${pad}</ww-avatar-stack>`
 }
 
-const SPECIAL: Record<string, Special> = { AvatarStack: avatarStack }
+/** A task keeps the label of its action, and one template draws it for every task that has one. */
+const checklist: Special = (node, pad, ctx) => {
+  const { items } = node.props
+  if (!isRef(items) || !sampleTasks[items.ref]?.some((task) => task.action)) return undefined
+  ctx.names.add("Button")
+  const action = '<ng-template #action let-item><button wwButton size="sm" variant="secondary">{{ item.action }}</button></ng-template>'
+  return `${pad}<${["ww-checklist", ...attributes(node.name, Object.entries(node.props), ctx)].join(" ")}>\n${pad}  ${action}\n${pad}</ww-checklist>`
+}
+
+const SPECIAL: Record<string, Special> = { AvatarStack: avatarStack, Checklist: checklist }
 
 /** What printing collects (the parts, icons and helpers to import), and which names are state (signals) or handlers that take nothing. */
 export type AngularContext = { names: Set<string>; state: Set<string>; bare?: Set<string>; portalFrom?: string }
@@ -189,7 +200,9 @@ function printNode(node: JsxNode, depth: number, ctx: AngularContext, inline: bo
   const entries = Object.entries(node.props).filter(([key]) => key !== "asChild")
   const plain = attributes(node.name, entries.filter(([, value]) => !isElement(value)), ctx)
   // asChild: both parts go on the one element, which Angular draws once.
-  if (node.props.asChild === true && child) return printNode(child, depth, ctx, inline, [...extra, ...marker, ...plain])
+  // FieldControl always is that. A component that draws its own link from its props has no use for the child.
+  const merges = !tag.startsWith("ww-") && (node.props.asChild === true || node.name === "FieldControl")
+  if (merges && child) return printNode(child, depth, ctx, inline, [...extra, ...marker, ...plain])
   // A React prop that takes a node is a template of the same name.
   const slots = entries.filter(([, value]) => isElement(value)) as [string, JsxElement][]
   if (PORTALED.has(node.name)) {
@@ -201,6 +214,8 @@ function printNode(node: JsxNode, depth: number, ctx: AngularContext, inline: bo
     marker.unshift("wwButton")
     ctx.names.add("Button")
   }
+  if (node.name === "FieldLabel") ctx.names.add("Label")
+  if (tag.startsWith("ww-") && node.props.asChild === true) node = { ...node, children: [] }
   const open = [tag, ...marker, ...extra, ...plain].join(" ")
   if (!slots.length && !node.children.length) return tag.startsWith("ww-") || VOID.has(tag) ? `${pad}<${open} />` : `${pad}<${open}></${tag}>`
   // Text beside other content goes on one line: JSX drops the line breaks around it, a template would keep a space.

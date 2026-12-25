@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest"
+import { describe, test } from "vitest"
 import { IconWorld as RWorld } from "@tabler/icons-react"
 
 import * as RS from "@/registry/werewolf/ui/select"

@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest"
+import { describe, test } from "vitest"
 
 import { Image as RImage } from "@/registry/werewolf/ui/image"
 import { sameAsReact } from "./helpers/from-react"

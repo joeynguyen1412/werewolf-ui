@@ -37,3 +37,13 @@ export class IfContent {
     if (inject(ContentState).empty()) container.clear()
   }
 }
+
+/**
+ * Whether the `<ng-content>` in a template got anything, for a component that draws another shape without it. Provide
+ * ContentState, put the content in a template, and call this in ngOnInit:
+ * `<ng-template #body><ng-content><ng-container wwNoContent /></ng-content></ng-template>`.
+ */
+export function hasContent(template: TemplateRef<unknown>, state: ContentState): boolean {
+  template.createEmbeddedView({}).destroy()
+  return !state.empty()
+}

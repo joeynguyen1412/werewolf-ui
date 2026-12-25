@@ -54,6 +54,11 @@ const FALSE_DEFAULTS = new Set(["aria-required", "aria-invalid", "aria-disabled"
 // A List row rounds its corners by where it stands, which Angular works out in script: every row is in a <ww-list-item> of
 // its own, so to CSS each is the first child. For the same reason a child selector ([&>[data-slot=avatar]]) looks deeper.
 const BY_PLACE = /^(?:(?:first|last):)?rounded-[tb]-\[calc\(var\(--radius-container\)-1px\)\]$/
+// The bar over a TableSelection sits in a tag of its own too, so the component picks the side it opens to.
+const BAR_BY_PLACE = /^(?:not-)?first:(?=\*:p[bt]-md$|-m[bt]-md$)/
+const BAR_SIDE = /^(?:\*:p[bt]-md|-m[bt]-md)$/
+// Field reaches the control and its texts through the tags of components, which take no box.
+const THROUGH_TAGS = /^\[&.*\[style\*=contents\]/
 const NATIVE_CONTROL = /^(?:BUTTON|INPUT|TEXTAREA|SELECT|FIELDSET|OPTION|OL|A|SOURCE)$/
 const POINTERS = ["aria-labelledby", "aria-describedby", "aria-controls"]
 
@@ -70,7 +75,7 @@ export function shape(html: string, options: { ignore?: RegExp } = {}): SlotShap
   return [...host.querySelectorAll<HTMLElement>("[data-slot]")].map((el) => ({
     slot: el.dataset.slot!,
     tag: el.tagName.toLowerCase(),
-    classes: [...el.classList].filter((name) => !BY_PLACE.test(name)).map((name) => name.replace(/^\[&>\[/, "[&_[")).sort(),
+    classes: [...el.classList].filter((name) => !BY_PLACE.test(name) && !THROUGH_TAGS.test(name) && !BAR_BY_PLACE.test(name) && !BAR_SIDE.test(name)).map((name) => name.replace(/^\[&>\[/, "[&_[").replace(/^\*:\*:/, "*:")).sort(),
     attrs: Object.fromEntries(
       [...el.attributes]
         .filter((a) => KEPT.test(a.name) && !options.ignore?.test(a.name))

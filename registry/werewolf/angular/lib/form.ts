@@ -1,6 +1,27 @@
-import { DestroyRef, Directive, Injector, afterNextRender, booleanAttribute, inject, input, model, output } from "@angular/core"
+import { DestroyRef, Directive, InjectionToken, Injector, afterNextRender, booleanAttribute, computed, inject, input, model, output } from "@angular/core"
 
 import { Part } from "@/registry/werewolf/angular/lib/part"
+
+/** What a Field hands to the one control in it that has `wwFieldControl`. */
+export type FieldControlState = {
+  readonly id: () => string
+  readonly name: () => string | undefined
+  readonly required: () => boolean
+  readonly disabled: () => boolean
+  readonly invalid: () => boolean
+  /** The ids of the description and the error that show, for aria-describedby. */
+  readonly describedBy: () => string | null
+  /** A component that reads this sets its own attributes; on a native element wwFieldControl does. */
+  claim: () => void
+}
+export const FIELD_CONTROL = new InjectionToken<FieldControlState>("werewolf-field-control")
+
+/** The Field a control is in, when it has `wwFieldControl`. Call it in a constructor or a field. */
+export function useFieldControl(): FieldControlState | null {
+  const field = inject(FIELD_CONTROL, { self: true, optional: true })
+  field?.claim()
+  return field
+}
 
 /**
  * What every form control here takes. Next to its `value` or `checked` model it is all a form needs, so a control works
@@ -8,10 +29,11 @@ import { Part } from "@/registry/werewolf/angular/lib/part"
  */
 @Directive()
 export abstract class FormPart extends Part {
-  readonly id = input<string>()
-  readonly name = input<string>()
-  readonly disabled = input(false, { transform: booleanAttribute })
-  readonly required = input(false, { transform: booleanAttribute })
+  private readonly field = useFieldControl()
+  readonly idInput = input<string>(undefined, { alias: "id" })
+  readonly nameInput = input<string>(undefined, { alias: "name" })
+  readonly disabledInput = input(false, { alias: "disabled", transform: booleanAttribute })
+  readonly requiredInput = input(false, { alias: "required", transform: booleanAttribute })
   /** Sets aria-invalid, which draws the danger border. Pair it with error text linked through aria-describedby. */
   readonly invalid = input(false, { transform: booleanAttribute })
   /** Set by a form: an invalid field draws its error once the person has left it. On its own a control shows it at once. */
@@ -20,11 +42,18 @@ export abstract class FormPart extends Part {
   readonly touch = output<void>()
   readonly ariaLabel = input<string | null>(null, { alias: "aria-label" })
   readonly ariaLabelledby = input<string | null>(null, { alias: "aria-labelledby" })
-  readonly ariaDescribedby = input<string | null>(null, { alias: "aria-describedby" })
+  readonly ariaDescribedbyInput = input<string | null>(null, { alias: "aria-describedby" })
   readonly ariaInvalid = input<boolean | "true" | "false" | null>(null, { alias: "aria-invalid" })
 
+  // What is set on the control itself wins over what its Field says.
+  readonly id = computed(() => this.idInput() ?? this.field?.id())
+  readonly name = computed(() => this.nameInput() ?? this.field?.name())
+  readonly disabled = computed(() => this.disabledInput() || Boolean(this.field?.disabled()))
+  readonly required = computed(() => this.requiredInput() || Boolean(this.field?.required()))
+  readonly ariaDescribedby = computed(() => this.ariaDescribedbyInput() ?? this.field?.describedBy() ?? null)
+
   protected showInvalid(): "true" | null {
-    return (this.invalid() && this.touched()) || String(this.ariaInvalid()) === "true" ? "true" : null
+    return this.field?.invalid() || (this.invalid() && this.touched()) || String(this.ariaInvalid()) === "true" ? "true" : null
   }
 
   protected leave() {

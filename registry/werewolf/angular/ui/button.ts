@@ -175,8 +175,8 @@ export const BUTTON_GROUP = new InjectionToken<{ readonly size: Signal<ButtonSiz
     "[attr.data-icon-only]": "iconOnly() || null",
     "[attr.data-shape]": "circle() ? 'circle' : null",
     "[attr.data-loading]": "busy() || null",
-    "[attr.aria-busy]": "busy() || null",
-    "[attr.aria-disabled]": "busy() || null",
+    "[attr.aria-busy]": "busy() || ariaBusy()",
+    "[attr.aria-disabled]": "busy() || ariaDisabled()",
     // A plain <button> defaults to type="button" so it never submits a form by accident.
     "[attr.type]": "type_()",
     "[class]": "classes()",
@@ -197,6 +197,8 @@ export class Button {
   /** Label while loading, such as "Saving". It is also the accessible name. Without it the label and name stay. */
   readonly loadingText = input<string>()
   readonly type = input<"button" | "submit" | "reset">()
+  readonly ariaBusy = input<boolean | "true" | "false" | null>(null, { alias: "aria-busy" })
+  readonly ariaDisabled = input<boolean | "true" | "false" | null>(null, { alias: "aria-disabled" })
   /** The icon before the label: `<ng-template #leadingIcon>`. */
   readonly leadingIcon = contentChild("leadingIcon", { read: TemplateRef, descendants: false })
   /** The icon after the label: `<ng-template #trailingIcon>`. */

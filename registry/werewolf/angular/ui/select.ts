@@ -8,7 +8,7 @@ import { cva } from "class-variance-authority"
 
 import { selectControl, selectParts, useAgentControl } from "@/registry/werewolf/angular/lib/agent-control"
 import { Collection } from "@/registry/werewolf/angular/lib/collection"
-import { FormPart, useAnnounce, useFormReset } from "@/registry/werewolf/angular/lib/form"
+import { FormPart, useAnnounce, useFieldControl, useFormReset } from "@/registry/werewolf/angular/lib/form"
 import { Icon } from "@/registry/werewolf/angular/lib/icon"
 import { useId } from "@/registry/werewolf/angular/lib/id"
 import { Layer, OFF_PAGE, OVERLAY_ROOT, Portal, useFloating, useFocusScope, useModalPage, type Align, type Side } from "@/registry/werewolf/angular/lib/overlay"
@@ -227,14 +227,14 @@ export class Select extends FormPart {
     type: "button",
     role: "combobox",
     "aria-autocomplete": "none",
-    "[attr.id]": "id() ?? select.id()",
+    "[attr.id]": "id() ?? field?.id() ?? select.id()",
     "[attr.aria-expanded]": "select.open()",
     "[attr.aria-controls]": "select.open() ? select.contentId : null",
-    "[attr.aria-required]": "select.required() || null",
-    "[attr.aria-invalid]": "invalid() ? 'true' : (select.isInvalid() ?? ariaInvalid())",
+    "[attr.aria-required]": "select.required() || field?.required() || null",
+    "[attr.aria-invalid]": "invalid() || field?.invalid() ? 'true' : (select.isInvalid() ?? ariaInvalid())",
     "[attr.aria-label]": "ariaLabel() ?? select.ariaLabel()",
     "[attr.aria-labelledby]": "ariaLabelledby() ?? select.ariaLabelledby()",
-    "[attr.aria-describedby]": "ariaDescribedby() ?? select.ariaDescribedby()",
+    "[attr.aria-describedby]": "ariaDescribedby() ?? field?.describedBy() ?? select.ariaDescribedby()",
     "[attr.dir]": "select.dir()",
     "[attr.data-size]": "size()",
     "[attr.data-state]": "select.open() ? 'open' : 'closed'",
@@ -258,7 +258,8 @@ export class SelectTrigger extends StyledPart {
   readonly leadingIcon = contentChild("leadingIcon", { read: TemplateRef, descendants: false })
 
   protected readonly select = inject(Select)
-  protected readonly off = computed(() => this.disabled() || this.select.disabled())
+  protected readonly field = useFieldControl()
+  protected readonly off = computed(() => this.disabled() || this.select.disabled() || Boolean(this.field?.disabled()))
   protected readonly base = () => selectTriggerVariants({ size: this.size() })
   protected readonly leadingClasses = computed(() => cn(selectLeadingClassName, selectLeadingGaps[this.size()]))
   protected readonly iconClasses = computed(() => cn("flex shrink-0", selectLeadingIconSizes[this.size()]))

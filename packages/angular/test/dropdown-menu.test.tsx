@@ -1,5 +1,5 @@
 import { IconCopy as RCopy, IconDots as RDots, IconTrash as RTrash } from "@tabler/icons-react"
-import { describe, expect, test } from "vitest"
+import { describe, test } from "vitest"
 
 import * as RB from "@/registry/werewolf/ui/button"
 import * as RM from "@/registry/werewolf/ui/dropdown-menu"

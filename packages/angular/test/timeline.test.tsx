@@ -1,5 +1,5 @@
 import { IconCheck as RCheck } from "@tabler/icons-react"
-import { describe, expect, test } from "vitest"
+import { describe, test } from "vitest"
 
 import { Avatar as RAvatar } from "@/registry/werewolf/ui/avatar"
 import { Timeline as RTimeline, TimelineItem as RItem } from "@/registry/werewolf/ui/timeline"

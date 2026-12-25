@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest"
+import { describe, test } from "vitest"
 
 import * as RS from "@/registry/werewolf/ui/sheet"
 import { sameOnPage } from "./helpers/from-react"

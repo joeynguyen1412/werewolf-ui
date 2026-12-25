@@ -27,6 +27,10 @@ describe("vueCode", () => {
     )
   })
 
+  test("a class with & in it stays as written, because Tailwind reads the source as text", () => {
+    expect(vueCode([el("Table", { className: "[&_th]:px-sm" })])).toContain('class="[&_th]:px-sm"')
+  })
+
   test("props in kebab case, values bound unless they are strings, React's DOM names as HTML spells them", () => {
     const code = vueCode([el("Input", { className: "w-64", readOnly: true, defaultValue: "a\"b", maxLength: 40, disabled: false, tabIndex: 0 })])!
     expect(code).toContain('<Input class="w-64" readonly default-value="a&quot;b" :maxlength="40" :disabled="false" :tabindex="0" />')

@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest"
+import { describe, test } from "vitest"
 
 import * as RA from "@/registry/werewolf/ui/accordion"
 import * as RC from "@/registry/werewolf/ui/collapsible"

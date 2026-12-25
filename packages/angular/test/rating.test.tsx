@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest"
+import { describe, test } from "vitest"
 
 import { Rating as ReactRating } from "@/registry/werewolf/ui/rating"
 import { sameAsReact } from "./helpers/from-react"
