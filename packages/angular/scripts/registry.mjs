@@ -33,6 +33,8 @@ const LIB_ITEMS = {
     dependencies: ['cn@0.4.0'],
     files: ['registry/werewolf/lib/utils.ts', 'registry/werewolf/lib/field-surface.ts', 'registry/werewolf/lib/agent-core.ts', `${ANGULAR}/lib/agent-control.ts`],
   },
+  // Added by the app, not by a component, so it is listed whether or not a component imports it.
+  'agent-bridge': { from: 'agent-bridge', always: true },
   collection: { title: 'Collection', description: 'The items of an Angular group in the order they stand on the page, also when an app component wraps them.' },
   'composite-focus': { title: 'Composite focus', description: 'useCompositeFocus for Angular: one Tab stop for a row or list of controls, and arrow keys between them.' },
   content: { title: 'Content', description: 'For Angular parts that take text or a template: what tells the two apart, and what draws an element only when something was put inside it.' },

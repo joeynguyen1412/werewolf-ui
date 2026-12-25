@@ -56,7 +56,7 @@ export class ComboboxItem implements AfterContentChecked {
   readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement
   readonly group = inject(ComboboxGroup, { optional: true })
   readonly label = viewChild.required<TemplateRef<unknown>>("label")
-  private readonly words = new ContentWords()
+  private readonly words = new ContentWords(this.label)
   readonly text = computed(() => this.textValue() ?? this.words.text())
 
   constructor() {
@@ -66,7 +66,7 @@ export class ComboboxItem implements AfterContentChecked {
   }
 
   ngAfterContentChecked() {
-    if (this.textValue() === undefined) this.words.read(this.label())
+    if (this.textValue() === undefined) this.words.read()
   }
 }
 

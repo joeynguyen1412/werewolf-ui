@@ -74,9 +74,11 @@ test('every Angular component installs with everything it imports', async t => {
   for (const [file, source] of files) for (const [, specifier] of source.matchAll(/from "@\/([^"]+)"/g)) assert.ok(files.has(`src/${specifier}.ts`), `${file} imports ${specifier}`);
 });
 
-test('a component with no Angular version yet says so', async t => {
-  const { project } = await initialized(t);
-  const missing = 'chart';
-  if (core.hasItem(missing, 'angular')) return t.skip('Every component has an Angular version.');
-  await assert.rejects(planAdd({ project, core, names: [missing] }), { code: 'WW_COMPONENT', message: 'chart has no Angular version yet.' });
+test('add agent-bridge installs the Angular AgentBridge', async t => {
+  const { app, io } = await initialized(t);
+  const result = await runCli(['add', 'agent-bridge', '--yes', '--json'], io);
+  assert.equal(result.exitCode, 0, JSON.stringify(result));
+  assert.ok(result.result.data.changedFiles.includes('src/lib/agent-bridge.ts'), result.result.data.changedFiles.join(', '));
+  const bridge = await app.read('src/lib/agent-bridge.ts');
+  for (const specifier of ['@/lib/agent-control', '@/lib/agent-core']) assert.ok(bridge.includes(`from "${specifier}"`), bridge);
 });
