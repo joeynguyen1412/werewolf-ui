@@ -125,6 +125,7 @@ function Combobox(comboboxProps: ComboboxProps) {
     name,
     disabled = false,
     children,
+    onClick,
     onKeyDown,
     onMouseDown,
     onMouseUp,
@@ -146,7 +147,8 @@ function Combobox(comboboxProps: ComboboxProps) {
   const open = askedOpen && !disabled
   // The text the user typed; null while they haven't, so the field shows the picked option.
   const [query, setQuery] = React.useState<string | null>(null)
-  const [highlighted, setHighlighted] = React.useState<string | null>(null)
+  // undefined: a person opened the list before it had an option, so the first to arrive takes the highlight.
+  const [highlighted, setHighlighted] = React.useState<string | null | undefined>(null)
   const [width, setWidth] = React.useState<number>()
   const [availableHeight, setAvailableHeight] = React.useState<number>()
   const boxRef = React.useRef<HTMLDivElement>(null)
@@ -154,6 +156,18 @@ function Combobox(comboboxProps: ComboboxProps) {
   const listId = React.useId()
   // A press is bringing focus: its release decides what is selected.
   const pressing = React.useRef(false)
+  // The field's text as selected by a pick with Enter, until the person does something else; otherwise null.
+  const picked = React.useRef<string | null>(null)
+  const selectPicked = () => {
+    const field = inputRef.current
+    if (!field?.matches(":focus")) return
+    field.select()
+    picked.current = field.value
+  }
+  // The app can change that text afterwards, and it stays selected, so typing still replaces it.
+  React.useLayoutEffect(() => {
+    if (picked.current !== null && picked.current !== inputRef.current?.value) selectPicked()
+  })
 
   React.useEffect(() => {
     if (!disabled || !askedOpen) return
@@ -163,7 +177,10 @@ function Combobox(comboboxProps: ComboboxProps) {
 
   React.useLayoutEffect(() => {
     // Also when the app closes the list: the field goes back to the picked option's text.
-    if (!open) return setQuery(null)
+    if (!open) {
+      setHighlighted((kept) => kept ?? null)
+      return setQuery(null)
+    }
     const updateHeight = () => {
       const bounds = boxRef.current?.getBoundingClientRect()
       if (!bounds) return
@@ -258,7 +275,7 @@ function Combobox(comboboxProps: ComboboxProps) {
   const openAt = (start: "selected" | "first" | "last") => {
     setOpen(true)
     const first = start === "last" ? enabled[enabled.length - 1] : enabled[0]
-    setHighlighted(start === "selected" && selected && !selected.disabled ? selected.value : (first?.value ?? null))
+    setHighlighted(start === "selected" && selected && !selected.disabled ? selected.value : first?.value)
   }
 
   const groups = [...new Set(shown.map((o) => o.group))]
@@ -315,13 +332,18 @@ function Combobox(comboboxProps: ComboboxProps) {
             value={query ?? selected?.text ?? ""}
             disabled={disabled}
             onChange={(event) => {
+              picked.current = null
               setQuery(event.target.value)
               setOpen(true)
               setHighlighted(options.find((o) => !o.disabled && fold(o.text).includes(fold(event.target.value)))?.value ?? null)
             }}
-            onClick={() => (open ? undefined : openAt("selected"))}
+            onClick={(event) => {
+              onClick?.(event)
+              if (!open) openAt("selected")
+            }}
             onMouseDown={(event) => {
               onMouseDown?.(event)
+              picked.current = null
               const field = event.currentTarget
               pressing.current = event.button === 0 && !field.matches(":focus")
               // The selection of an earlier focus would be dragged as text, not replaced by this press.
@@ -345,8 +367,10 @@ function Combobox(comboboxProps: ComboboxProps) {
             onBlur={(event) => {
               onBlur?.(event)
               pressing.current = false
+              picked.current = null
             }}
             onKeyDown={(event) => {
+              picked.current = null
               onKeyDown?.(event)
               if (event.defaultPrevented || composing(event.nativeEvent)) return
               if (open && navigation.onKeyDown(event)) return
@@ -359,7 +383,9 @@ function Combobox(comboboxProps: ComboboxProps) {
               } else if (event.key === "Enter" && open) {
                 // Also with nothing highlighted, so an open list never submits the form.
                 event.preventDefault()
-                if (active) pick(active)
+                if (!active) return
+                pick(active)
+                selectPicked()
               } else if (event.key === "Escape" && open) {
                 event.preventDefault()
                 setOpen(false)

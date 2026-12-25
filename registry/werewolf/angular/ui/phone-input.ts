@@ -260,6 +260,9 @@ const POPUP_SIDE_OFFSET = 4
 
 const POPUP_COLLISION_PADDING = 8
 
+// What a search is matched on: no letter case and no Latin accents, and đ as d. Marks of other scripts still count.
+const fold = (text: string) => text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").normalize()
+
 /** The countries to pick from, with a field that searches them. */
 @Component({
   selector: "ww-phone-input-list",
@@ -320,7 +323,7 @@ export class PhoneInputList {
   private readonly query = signal("")
   protected readonly highlighted = signal<string | null>(this.phone.selected().code)
   protected readonly filtered = computed(() => {
-    const query = this.query().trim().toLowerCase()
+    const query = fold(this.query().trim())
     return query ? this.phone.available().filter((item) => this.matches(item, query)) : this.phone.available()
   })
   protected readonly activeDescendant = computed(() => {
@@ -370,7 +373,7 @@ export class PhoneInputList {
   }
   private matches({ name, code, dialCode }: PhoneCountry, query: string) {
     const digits = query.replace(/^\+/, "")
-    return name.toLowerCase().includes(query) || code.toLowerCase().includes(query) || dialCode.includes(query) || (digits.length > 0 && dialCode.slice(1).includes(digits))
+    return fold(name).includes(query) || code.toLowerCase().includes(query) || dialCode.includes(query) || (digits.length > 0 && dialCode.slice(1).includes(digits))
   }
 
   protected find(text: string) {

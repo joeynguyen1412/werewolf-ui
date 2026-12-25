@@ -1,0 +1,52 @@
+{
+  "command": {
+    "items": [
+      { "value": "dn", "label": "Đà Nẵng" },
+      { "value": "data", "label": "Data export" },
+      { "value": "sp", "label": "São Paulo" },
+      { "value": "zr", "label": "Zürich" },
+      { "value": "food", "label": "Noodles", "keywords": ["Phở"] },
+      { "value": "jp", "label": "がくせい" }
+    ],
+    "cases": [
+      ["da", ["Đà Nẵng", "Data export"]],
+      ["Đà", ["Đà Nẵng", "Data export"]],
+      ["sao pau", ["São Paulo"]],
+      ["ZUR", ["Zürich"]],
+      ["pho", ["Noodles"]],
+      ["がく", ["がくせい"]],
+      ["かく", []],
+      ["export", ["Data export"]]
+    ]
+  },
+  "phone": {
+    "cases": [
+      ["việt", ["Vietnam"]],
+      ["đen", ["Denmark", "Sweden"]],
+      ["+84", ["Vietnam"]],
+      ["zz", []]
+    ]
+  },
+  "emoji": {
+    "categories": [
+      {
+        "id": "food",
+        "label": "Food",
+        "emojis": [
+          { "emoji": "🍑", "name": "quả đào" },
+          { "emoji": "🍜", "name": "noodles", "keywords": ["Phở"] },
+          { "emoji": "🎓", "name": "がくせい" },
+          { "emoji": "🍎", "name": "red apple" }
+        ]
+      }
+    ],
+    "cases": [
+      ["dao", ["quả đào"]],
+      ["Đào", ["quả đào"]],
+      ["pho", ["noodles"]],
+      ["がく", ["がくせい"]],
+      ["かく", []],
+      ["red app", ["red apple"]]
+    ]
+  }
+}

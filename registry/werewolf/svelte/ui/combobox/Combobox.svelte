@@ -37,6 +37,8 @@
     disabled = false,
     class: className,
     "aria-invalid": ariaInvalid,
+    oninput,
+    onclick,
     onkeydown,
     onmousedown,
     onmouseup,
@@ -61,7 +63,8 @@
   const isOpen = $derived(askedOpen && !disabled)
   // The text the user typed; null while they haven't, so the field shows the picked option.
   let query = $state<string | null>(null)
-  let highlighted = $state<string | null>(null)
+  // undefined: a person opened the list before it had an option, so the first to arrive takes the highlight.
+  let highlighted = $state<string | null | undefined>(null)
   let width = $state<number>()
   let availableHeight = $state<number>()
   let box = $state<HTMLElement | null>(null)
@@ -72,6 +75,19 @@
   const fold = (text: string) => text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").normalize()
 
   const selected = $derived(options.find((o) => o.value === current))
+  const text = $derived(query ?? selected?.text ?? "")
+  // The field's text as selected by a pick with Enter, until the person does something else; otherwise null.
+  let picked: string | null = null
+  function selectPicked() {
+    if (!input?.matches(":focus")) return
+    input.select()
+    picked = input.value
+  }
+  // The text changes after the pick, also when the app changes it, and stays selected, so typing replaces it.
+  $effect(() => {
+    void text
+    if (picked !== null && picked !== input?.value) selectPicked()
+  })
   const shown = $derived(query ? options.filter((o) => fold(o.text).includes(fold(query!))) : options)
   const enabled = $derived(shown.filter((o) => !o.disabled))
   // When the highlighted option is removed, filtered out or disabled, the first match takes its place.
@@ -102,6 +118,7 @@
   $effect(() => {
     if (!isOpen) {
       query = null
+      untrack(() => (highlighted ??= null))
       return
     }
     width = box?.offsetWidth
@@ -151,7 +168,7 @@
   function openAt(start: "selected" | "first" | "last") {
     setOpen(true)
     const first = start === "last" ? enabled[enabled.length - 1] : enabled[0]
-    highlighted = start === "selected" && selected && !selected.disabled ? selected.value : (first?.value ?? null)
+    highlighted = start === "selected" && selected && !selected.disabled ? selected.value : first?.value
   }
 
   function highlight(next: string) {
@@ -185,6 +202,7 @@
   type On<E> = E & { currentTarget: EventTarget & HTMLInputElement }
   function onMousedown(event: On<MouseEvent>) {
     onmousedown?.(event)
+    picked = null
     const field = event.currentTarget
     pressing = event.button === 0 && !field.matches(":focus")
     // The selection of an earlier focus would be dragged as text, not replaced by this press.
@@ -206,11 +224,18 @@
     pressing = false
   }
 
-  function onInput(event: Event & { currentTarget: EventTarget & HTMLInputElement }) {
-    const text = event.currentTarget.value
-    query = text
+  function onInput(event: On<Event>) {
+    picked = null
+    oninput?.(event)
+    const typed = event.currentTarget.value
+    query = typed
     setOpen(true)
-    highlighted = options.find((o) => !o.disabled && fold(o.text).includes(fold(text)))?.value ?? null
+    highlighted = options.find((o) => !o.disabled && fold(o.text).includes(fold(typed)))?.value ?? null
+  }
+
+  function onClick(event: On<MouseEvent>) {
+    onclick?.(event)
+    if (!isOpen) openAt("selected")
   }
 
   // A key that an input method uses while it composes. Safari sends the Enter that ends one afterwards, as key code 229.
@@ -224,7 +249,8 @@
     escaping = false
   }
 
-  function onKeydown(event: KeyboardEvent & { currentTarget: EventTarget & HTMLInputElement }) {
+  function onKeydown(event: On<KeyboardEvent>) {
+    picked = null
     onkeydown?.(event)
     if (event.defaultPrevented || composing(event)) return
     if (isOpen && navigate(event)) return
@@ -238,7 +264,9 @@
       // Also with nothing highlighted, so an open list never submits the form.
       event.preventDefault()
       const option = enabled.find((o) => o.value === active)
-      if (option) pick(option)
+      if (!option) return
+      pick(option)
+      selectPicked()
     } else if (event.key === "Escape" && isOpen) {
       event.preventDefault()
       escaping = true
@@ -312,12 +340,12 @@
       aria-activedescendant={isOpen && active !== undefined ? idOf(active) : undefined}
       autocomplete="off"
       class={inputInGroupClassName}
-      value={query ?? selected?.text ?? ""}
-      defaultValue={query ?? selected?.text ?? ""}
+      value={text}
+      defaultValue={text}
       {disabled}
       aria-invalid={invalid ? true : ariaInvalid}
       oninput={onInput}
-      onclick={() => (isOpen ? undefined : openAt("selected"))}
+      onclick={onClick}
       onkeydown={onKeydown}
       onmousedown={onMousedown}
       onfocus={onFocus}
@@ -325,6 +353,7 @@
       onblur={(event) => {
         onblur?.(event)
         pressing = false
+        picked = null
       }}
     />
     <IconChevronDown size={size === "xl" ? 20 : 16} aria-hidden="true" />

@@ -3,7 +3,7 @@ import { h } from "vue"
 
 import { Combobox, ComboboxGroup, ComboboxItem } from "@/registry/werewolf/vue/ui/combobox"
 import data from "../../../apps/docs/test/combobox-scenarios.json"
-import { comboboxProps, grouped, keepKeys, recordKey, type Item } from "../../../apps/docs/test/helpers/combobox-app"
+import { comboboxProps, grouped, hear, keepKeys, recordKey, type Item } from "../../../apps/docs/test/helpers/combobox-app"
 import { scenarioTests, type Field, type ScenarioData } from "../../../apps/docs/test/helpers/scenarios"
 import { mountVue } from "./helpers/scenarios"
 
@@ -52,6 +52,8 @@ scenarioTests(data as unknown as ScenarioData, ({ props: initial = {} }) =>
               "onUpdate:value": (value: string) => app.change("value", value),
               "onUpdate:open": (open: boolean) => app.change("open", open),
               onKeydown: (event: KeyboardEvent) => keepKeys(held, event),
+              onClick: () => hear(held, app, "click"),
+              onInput: (event: Event) => hear(held, app, "input", (event.target as HTMLInputElement).value),
             },
             { default: () => [...loose.map(option), ...groups.map(group => h(ComboboxGroup, { key: group.heading, heading: group.heading }, () => group.items.map(option)))] },
           )

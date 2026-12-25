@@ -359,6 +359,9 @@ function usePhonePopupPlacement(
   return placement
 }
 
+// What a search is matched on: no letter case and no Latin accents, and đ as d. Marks of other scripts still count.
+const fold = (text: string) => text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").normalize()
+
 function focusPhoneInput(event: React.PointerEvent<HTMLDivElement>) {
   const input = event.currentTarget.querySelector<HTMLInputElement>('[data-slot="phone-input-input"]')
   const target = event.target as HTMLElement
@@ -432,17 +435,38 @@ function PhoneInput({
     },
   })
 
+  // A Dialog, Sheet or AlertDialog around the field hears Escape on the document before useDismiss does, and closes unless
+  // the key is already taken. So inside one, the open list takes Escape one step earlier, on the window. It leaves the key
+  // to a Dialog that opened over it, which holds the focus.
+  React.useEffect(() => {
+    const dialog = '[role="dialog"], [role="alertdialog"]'
+    const layer = popup.open && triggerRef.current?.closest(dialog)
+    if (!layer) return
+    const take = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented) return
+      const around = (event.target as Element).closest?.(dialog)
+      if (around && around !== layer) return
+      event.preventDefault()
+      // An input method's Escape ends its composition and nothing else.
+      if (event.isComposing || event.keyCode === 229) return
+      popup.setOpen(false)
+      triggerRef.current?.focus()
+    }
+    window.addEventListener("keydown", take, true)
+    return () => window.removeEventListener("keydown", take, true)
+  }, [popup.open])
+
   const mounted = usePresence(popup.open, popupRef)
   const placement = usePhonePopupPlacement(popupRef, groupRef, mounted)
 
   const filteredCountries = React.useMemo(() => {
-    const trimmed = query.trim().toLowerCase()
+    const trimmed = fold(query.trim())
     if (!trimmed) return availableCountries
     const normalizedDial = trimmed.replace(/^\+/, "")
     return availableCountries.filter((item) => {
       const dialDigits = item.dialCode.slice(1)
       return (
-        item.name.toLowerCase().includes(trimmed) ||
+        fold(item.name).includes(trimmed) ||
         item.code.toLowerCase().includes(trimmed) ||
         item.dialCode.includes(trimmed) ||
         (normalizedDial.length > 0 && dialDigits.includes(normalizedDial))
@@ -581,7 +605,7 @@ function PhoneInput({
               onChange={(event) => {
                 const next = event.currentTarget.value
                 setQuery(next)
-                const trimmed = next.trim().toLowerCase()
+                const trimmed = fold(next.trim())
                 if (!trimmed) {
                   setHighlighted(selectedCountry.code)
                   return
@@ -590,7 +614,7 @@ function PhoneInput({
                 const first = availableCountries.find((item) => {
                   const dialDigits = item.dialCode.slice(1)
                   return (
-                    item.name.toLowerCase().includes(trimmed) ||
+                    fold(item.name).includes(trimmed) ||
                     item.code.toLowerCase().includes(trimmed) ||
                     item.dialCode.includes(trimmed) ||
                     (normalizedDial.length > 0 && dialDigits.includes(normalizedDial))

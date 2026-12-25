@@ -26,7 +26,7 @@ afterEach(() => {
 // value and open are bound as packages/svelte/README.md says: only the app stores a controlled one.
 const imports = [
   ui("combobox", "Combobox", "ComboboxGroup", "ComboboxItem"),
-  'import { comboboxProps, grouped, keepKeys, recordKey } from "../../../../apps/docs/test/helpers/combobox-app"',
+  'import { comboboxProps, grouped, hear, keepKeys, recordKey } from "../../../../apps/docs/test/helpers/combobox-app"',
   `import data from "../../../../apps/docs/test/combobox-scenarios.json"`,
 ]
 const markup = `
@@ -46,6 +46,8 @@ const markup = `
       onValueChange={(value) => app.change("value", value)}
       onOpenChange={(open) => app.change("open", open)}
       onkeydown={(event) => keepKeys(held, event)}
+      onclick={() => hear(held, app, "click")}
+      oninput={(event) => hear(held, app, "input", event.currentTarget.value)}
     >
       {#each items.loose as item (item.value)}{@render option(item)}{/each}
       {#each items.groups as group (group.heading)}

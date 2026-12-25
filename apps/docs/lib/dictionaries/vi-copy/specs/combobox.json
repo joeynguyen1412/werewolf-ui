@@ -73,7 +73,7 @@
     ],
     "notes": [
       "Field là một combobox với aria-expanded, aria-controls và aria-autocomplete=\"list\"; lựa chọn đang tô sáng là aria-activedescendant của nó, nên focus ở lại trong field.",
-      "Khi nhận focus, chữ trong field được chọn hết, nên gõ sẽ thay chữ của lựa chọn đã chọn. Nhấn vào field đang có focus thì đặt con trỏ, còn kéo qua chữ thì giữ đúng phần đã chọn.",
+      "Khi nhận focus, chữ trong field được chọn hết, nên gõ sẽ thay chữ của lựa chọn đã chọn. Chọn bằng Enter cũng vậy, và focus vẫn ở field. Nhấn vào field đang có focus thì đặt con trỏ, còn kéo qua chữ thì giữ đúng phần đã chọn.",
       "Khi lựa chọn đang tô sáng bị gỡ, bị lọc đi hoặc bị disabled, như sau một lần tìm trên server, kết quả khớp đầu tiên được tô sáng.",
       "Đặt tên bằng label của Field hoặc aria-label. Các lựa chọn được đọc kèm trạng thái selected; một nhóm được đặt tên bằng tiêu đề của nó.",
       "Khi không lựa chọn nào khớp, danh sách nói emptyText.",

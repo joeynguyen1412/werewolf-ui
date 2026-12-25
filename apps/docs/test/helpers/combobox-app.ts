@@ -28,6 +28,11 @@ export function keepKeys(held: Props, event: { key: string; preventDefault: () =
   if ((held.keep as string[] | undefined)?.includes(event.key)) event.preventDefault()
 }
 
+/** The app's own click and input handlers on the field, when the scenario mounts with listen. */
+export function hear(held: Props, app: ScenarioApp, prop: "click" | "input", value = "heard") {
+  if (held.listen) app.change(prop, value)
+}
+
 /** On the form around the field: whether the component kept Enter or Escape or left it to the page. */
 export function recordKey(app: ScenarioApp, event: { key: string; defaultPrevented: boolean }) {
   if (event.key === "Enter" || event.key === "Escape") app.change(event.key, event.defaultPrevented ? "kept" : "left")

@@ -103,11 +103,13 @@ function entriesIn(children: React.ReactNode): Entry[] {
 function optionsIn(entries: Entry[]): Option[] {
   return entries.flatMap(entry => entry.kind === "item" ? [entry.option] : entry.kind === "group" ? entry.options : [])
 }
+// What a search is matched on: no letter case and no Latin accents, and đ as d. Marks of other scripts still count.
+const fold = (text: string) => text.toLocaleLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").normalize()
 function matches(option: Option, query: string) {
-  return [option.text, ...(option.keywords ?? [])].some(text => text.toLocaleLowerCase().includes(query))
+  return [option.text, ...(option.keywords ?? [])].some(text => fold(text).includes(query))
 }
 function filterEntries(entries: Entry[], search: string): Entry[] {
-  const query = search.trim().toLocaleLowerCase()
+  const query = fold(search.trim())
   const visible = entries.flatMap((entry): Entry[] => {
     if (entry.kind === "separator") return [entry]
     if (entry.kind === "item") return matches(entry.option, query) ? [entry] : []
