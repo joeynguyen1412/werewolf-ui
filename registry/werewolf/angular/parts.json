@@ -65,6 +65,13 @@
     "CardMedia": "[wwCardMedia]",
     "CardTitle": "[wwCardTitle]"
   },
+  "carousel": {
+    "Carousel": "ww-carousel",
+    "CarouselSlide": "ng-template[wwCarouselSlide]"
+  },
+  "chart": {
+    "Chart": "ww-chart"
+  },
   "checkbox": {
     "Checkbox": "ww-checkbox"
   },
@@ -258,6 +265,14 @@
   "rating": {
     "Rating": "ww-rating",
     "RatingStar": "span[wwRatingStar]"
+  },
+  "resizable-panels": {
+    "ResizableHandle": "[wwResizableHandle]",
+    "ResizablePanel": "[wwResizablePanel]",
+    "ResizablePanelGroup": "[wwResizablePanelGroup]"
+  },
+  "rich-text-editor": {
+    "RichTextEditor": "ww-rich-text-editor"
   },
   "scroll-area": {
     "ScrollArea": "ww-scroll-area"
