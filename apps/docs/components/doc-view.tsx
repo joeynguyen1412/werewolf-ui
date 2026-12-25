@@ -272,7 +272,7 @@ export function DocView({ doc, lang, tokenNames }: { doc: Doc; lang: Lang; token
     <div className="mx-auto w-full xl:grid xl:grid-cols-[minmax(0,1fr)_calc(14rem+var(--spacing-lg))] xl:items-start">
       <div className="mx-auto flex w-full min-w-0 max-w-[720px] flex-col px-md pb-5xl md:px-xl">
         <header className="flex flex-col gap-lg pt-3xl pb-3xl md:pt-5xl md:pb-4xl">
-          <h1 className="font-display text-display-1">{doc.title}</h1>
+          <h1 className="font-display text-display-1 text-balance">{doc.title}</h1>
           <p className="max-w-[640px] text-body text-text-secondary">
             <Inline text={doc.intro} {...ctx} />
           </p>

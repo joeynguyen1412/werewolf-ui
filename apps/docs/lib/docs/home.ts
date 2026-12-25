@@ -195,6 +195,8 @@ export type HomeCopy = {
   wall: {
     title: string
     text: string
+    /** Over each group of frameworks. "{native}" is how many components generate for iOS and Android. */
+    frameworks: { web: string; native: string }
     samples: Record<
       | "cancel" | "getStarted" | "email" | "emailPlaceholder" | "notifications" | "paid" | "due" | "failed" | "beta"
       | "grid" | "list" | "board" | "alertTitle" | "alertText" | "volume" | "uploading" | "remember" | "revenue"
@@ -493,7 +495,8 @@ const copy: Translated<HomeCopy> = {
     },
     wall: {
       title: "{n} components. One command each.",
-      text: "Handwritten React styled only with semantic tokens. Each one ships with a machine-readable JSON spec your agent can query.",
+      text: "Real source code, styled only with semantic tokens. Each one ships with a machine-readable JSON spec your agent can query.",
+      frameworks: { web: "Web", native: "iOS and Android, {native} components" },
       samples: {
         cancel: "Cancel",
         getStarted: "Get started",
@@ -521,7 +524,7 @@ const copy: Translated<HomeCopy> = {
     },
     platforms: {
       title: "One spec. Web, iOS and Android.",
-      text: "Every component starts as a machine-readable JSON spec. The same spec generates the React component. {vue} of the {n} components also come in Vue, {svelte} in Svelte and {angular} in Angular with the same props, {native} also generate a SwiftUI view and a Compose function, and tokens export with the same role names.",
+      text: "Every component has a machine-readable JSON spec. For {native} of the {n}, the same spec also generates a SwiftUI view and a Compose function, real source code in your project. Tokens export with the same role names.",
       source: "Source",
       specFile: "components/{name}.spec.json",
       sizes: { web: "md, 32px with a mouse", native: "md, 36px on touch" },
@@ -788,7 +791,7 @@ const copy: Translated<HomeCopy> = {
       },
     },
     agentBridge: {
-      title: "Agent không chỉ viết UI. Agent vận hành được nó.",
+      title: "Agent không chỉ viết UI. Agent vận\u00a0hành được nó.",
       text: `${AGENT_BRIDGE_COMPONENT_COUNT} component của Werewolf khai báo tên, trạng thái và hành động qua AgentBridge. MCP server chạy cục bộ đọc snapshot dạng JSON và gọi thẳng handler của component: không chụp ảnh màn hình, không đoán DOM.`,
       pillars: [
         {
@@ -855,7 +858,8 @@ const copy: Translated<HomeCopy> = {
     },
     wall: {
       title: "{n} component. Mỗi cái một lệnh.",
-      text: "React viết tay, chỉ dùng semantic token để tạo style. Mỗi component đi kèm một spec JSON máy đọc được để agent tra cứu.",
+      text: "Mã nguồn thật, chỉ dùng semantic token để tạo style. Mỗi component đi kèm một spec JSON máy đọc được để agent tra cứu.",
+      frameworks: { web: "Web", native: "iOS và Android, {native} component" },
       samples: {
         cancel: "Hủy",
         getStarted: "Bắt đầu",
@@ -883,7 +887,7 @@ const copy: Translated<HomeCopy> = {
     },
     platforms: {
       title: "Một spec. Web, iOS và Android.",
-      text: "Mỗi component bắt đầu từ một spec JSON máy đọc được. Cùng spec đó sinh ra component React. {vue} trong {n} component còn có bản Vue, {svelte} component có bản Svelte và {angular} component có bản Angular, cùng prop, {native} component còn sinh ra một view SwiftUI và một hàm Compose, còn token xuất ra với cùng tên theo vai trò.",
+      text: "Mỗi component có một spec JSON máy đọc được. Với {native} trong {n} component, chính spec đó còn sinh ra view SwiftUI và hàm Compose, là mã nguồn thật nằm trong dự án của bạn. Token xuất ra với cùng tên theo vai trò.",
       source: "Nguồn",
       specFile: "components/{name}.spec.json",
       sizes: { web: "md, 32px khi dùng chuột", native: "md, 36px khi chạm" },
