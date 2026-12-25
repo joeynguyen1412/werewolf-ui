@@ -3,8 +3,9 @@
 export type ScenarioApp = {
   /** What the component asked for, per prop, in order. */
   calls: Record<string, unknown[]>
-  /** The component's change callback. The app records the value and stores it, unless it is holding. */
-  change: (prop: string, value: unknown) => void
+  /** The component's change callback. The app records the value and stores it, unless it is holding. An app that caps a
+   * number passes its limit: the value asked for is recorded, and the smaller of the two is stored. */
+  change: (prop: string, value: unknown, cap?: number) => void
   /** From now on, stores nothing the component asks for. An app that rejects a change never accepts it. */
   hold: () => void
   /** Stores the latest value asked for each prop while holding, and keeps holding. */
@@ -16,10 +17,11 @@ export function createScenarioApp(store: (props: Record<string, unknown>) => voi
   let held: Map<string, unknown> | undefined
   return {
     calls,
-    change(prop, value) {
+    change(prop, value, cap) {
       ;(calls[prop] ??= []).push(value)
-      if (held) held.set(prop, value)
-      else store({ [prop]: value })
+      const next = cap !== undefined && typeof value === "number" ? Math.min(value, cap) : value
+      if (held) held.set(prop, next)
+      else store({ [prop]: next })
     },
     hold() {
       held ??= new Map()

@@ -29,7 +29,7 @@ So the main deliverable of this roadmap is a set of scenarios that all three fra
 | --- | --- | --- | ---: |
 | A | None | [NumberInput press and hold](2026-12-25-number-input-machine.md). Accepted and merged. | 3–5 |
 | B3 | A accepted | Done: [scenario runner and size measurement](../../.claude/skills/verify/interaction-scenarios.md) for any component, in all three frameworks. | 2–3 |
-| B1 | B3 | NumberInput editing and validation: localized drafts, clearing once, blur and Enter, invalid text, and an app that rejects or delays a change, including the [difference between frameworks](2026-12-25-number-input-machine.md#moved-to-b1) during a hold. | 2–4 |
+| B1 | B3 | Done, pending review: [NumberInput editing and validation](../evidence/number-input-editing.md). Fixed in the three adapters, with no new shared file. | 2–4 |
 | B2 | B1 | NumberInput scrubbing: Escape restores the draft, pointer cancel keeps the new value, right to left, bounds, modifiers, and `readOnly` turning on mid-drag. | 3–5 |
 | C5 | B3 | SortableList reordering: pointer cancel, keyboard rollback, and items changing during a drag. | 2–3 |
 | C1 | B3 | Combobox query, highlighted option and committed selection: composition, filtering, Escape and controlled open. Focus and dismissal stay with the popup code that owns them. | 3–5 |

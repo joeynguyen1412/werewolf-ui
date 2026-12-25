@@ -8,4 +8,4 @@
   Object.assign(window, { scenarioApp: app, set })
 </script>
 
-<NumberInput {...props} bind:value={() => props.value, () => {}} onValueChange={(value) => app.change("value", value)} />
+<NumberInput {...props} bind:value={() => props.value, () => {}} onValueChange={(value) => app.change("value", value, props.cap)} />

@@ -27,6 +27,7 @@ The component talks to an app (`apps/docs/test/helpers/scenario-app.ts`). Wire e
 
 - Vue: pass the value and `"onUpdate:<prop>"`, not `v-model`.
 - Svelte: bind with a getter and an empty setter, `bind:value={() => held.value, () => {}}`, so only the app stores a value.
+- To play an app that caps a number, pass the limit as `app.change`'s third argument. The mounts and scenes of NumberInput take it from a `cap` prop.
 - A scene reads its first props from `window.scenarioProps` and sets `window.scenarioApp` and `window.set`. Do not use `window.app`: the page already has an element with that id.
 
 ## Data
@@ -81,6 +82,7 @@ jsdom has no layout and runs no default actions.
 - Every element is at 0,0 with no size. A test that needs positions, such as a drag over rows, stubs `Element.prototype.getBoundingClientRect` in its mount.
 - A move by offset does not change which element the pointer is over. Use `leave` or `move` to a target for that, and check clicks after a drag in Chromium.
 - Some components need `ResizeObserver`, `IntersectionObserver` or `scrollIntoView` stubbed in the test.
+- Chromium blurs a focused field that is removed or turns disabled, and jsdom does not. Check what such a blur does in Chromium.
 - React decides when to draw, and it can differ between jsdom and Chromium. A check that depends on it can give different values in the two.
 
 In Chromium the clock is frozen, so anything that waits for a frame or a timer needs a `wait`.

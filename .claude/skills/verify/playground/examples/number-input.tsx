@@ -7,5 +7,6 @@ export default function Scene() {
   const [props, setProps] = useState<Record<string, unknown>>({ value: 0, ...scene.scenarioProps })
   scene.set = next => setProps(current => ({ ...current, ...next }))
   const app = (scene.scenarioApp ??= createScenarioApp(next => scene.set(next)))
-  return <NumberInput {...props} onValueChange={value => app.change("value", value)} />
+  const { cap, ...held } = props as { cap?: number }
+  return <NumberInput {...held} onValueChange={value => app.change("value", value, cap)} />
 }
