@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest"
+import { describe, test } from "vitest"
 
 import * as RP from "@/registry/werewolf/ui/pagination"
 import { sameAsReact } from "./helpers/from-react"

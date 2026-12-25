@@ -96,9 +96,9 @@ export const badgeDotRingClassName = "shadow-[0_0_0_var(--spacing-2xs)_var(--rin
     "[attr.data-variant]": "variant()",
     "[attr.data-size]": "dotOnly() ? null : size()",
     "[attr.data-dot-only]": "dotOnly() ? '' : null",
-    "[attr.role]": "dotOnly() && ariaLabel() ? 'img' : null",
+    "[attr.role]": "dotOnly() && ariaLabel() ? 'img' : role()",
     "[attr.aria-label]": "ariaLabel()",
-    "[attr.aria-hidden]": "dotOnly() && !ariaLabel() ? 'true' : null",
+    "[attr.aria-hidden]": "dotOnly() && !ariaLabel() ? 'true' : ariaHidden()",
     "[class]": "classes()",
   },
 })
@@ -111,6 +111,8 @@ export class Badge {
   /** Dot-only badge: a ring in the color behind it (the page by default), so the dot reads on any surface. */
   readonly ring = input(false, { transform: booleanAttribute })
   readonly ariaLabel = input<string | null>(null, { alias: "aria-label" })
+  readonly ariaHidden = input<boolean | "true" | "false" | null>(null, { alias: "aria-hidden" })
+  readonly role = input<string | null>(null)
 
   private readonly content = inject(ContentState, { self: true })
   protected readonly dotOnly = computed(() => this.dot() && this.content.empty())

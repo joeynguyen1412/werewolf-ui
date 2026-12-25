@@ -125,6 +125,23 @@
       ]
     },
     {
+      "name": "mark-swap",
+      "type": "registry:lib",
+      "title": "Mark swap",
+      "description": "wwMarkSwap for Angular: crossfades between the marks of a status, such as copy and copied.",
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/part",
+        "@werewolf/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/lib/mark-swap.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "overlay",
       "type": "registry:lib",
       "title": "Overlay",
@@ -175,6 +192,24 @@
       ]
     },
     {
+      "name": "reveal",
+      "type": "registry:lib",
+      "title": "Reveal",
+      "description": "ww-reveal for Angular: content that opens and closes by height, and stays on the page until it has closed.",
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/part",
+        "@werewolf/presence",
+        "@werewolf/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/lib/reveal.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "roving-focus",
       "type": "registry:lib",
       "title": "Roving focus",
@@ -196,6 +231,19 @@
       "files": [
         {
           "path": "registry/werewolf/angular/lib/typeahead.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "material",
+      "type": "registry:lib",
+      "title": "Liquid glass optics for material-chrome, material-refract and material-clear",
+      "description": "enableMaterialRefraction(): detects Chromium and sets data-material-refract on the root. refractMaterial(element): paints a lit glass lip and inner glow (matching CSS superellipse corners) in every browser and builds a Snell-law curved bezel SVG refraction filter with chromatic dispersion in Chromium. observeMaterialRefraction(): auto-mounts optics on glass elements. No framework dependency.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "registry/werewolf/lib/material.ts",
           "type": "registry:lib"
         }
       ]
@@ -290,6 +338,33 @@
       ]
     },
     {
+      "name": "attachment-preview",
+      "type": "registry:ui",
+      "title": "AttachmentPreview",
+      "description": "A file attached to a message: thumbnail or type icon, name, then size, upload progress or error, and a remove button.",
+      "categories": [
+        "Chat"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/icon",
+        "@werewolf/id",
+        "@werewolf/part",
+        "@werewolf/button",
+        "@werewolf/progress"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/attachment-preview.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "avatar",
       "type": "registry:ui",
       "title": "Avatar",
@@ -355,6 +430,30 @@
       "files": [
         {
           "path": "registry/werewolf/angular/ui/badge.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "bottom-nav",
+      "type": "registry:ui",
+      "title": "BottomNav",
+      "description": "A named mobile navigation bar with links, optional counts, and the selected state.",
+      "categories": [
+        "Navigation"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/indicator",
+        "@werewolf/part",
+        "@werewolf/badge",
+        "@werewolf/material"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/bottom-nav.ts",
           "type": "registry:ui"
         }
       ]
@@ -483,6 +582,35 @@
       ]
     },
     {
+      "name": "checklist",
+      "type": "registry:ui",
+      "title": "Checklist",
+      "description": "A titled list of tasks with a progress bar, such as getting started steps. Each task has a checkbox, or a status icon when the app decides what is done.",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/content",
+        "@werewolf/icon",
+        "@werewolf/id",
+        "@werewolf/mark-swap",
+        "@werewolf/part",
+        "@werewolf/checkbox",
+        "@werewolf/progress"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/checklist.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "citation",
       "type": "registry:ui",
       "title": "Citation",
@@ -558,6 +686,28 @@
       ]
     },
     {
+      "name": "conversation-list",
+      "type": "registry:ui",
+      "title": "ConversationList",
+      "description": "A list of conversations beside a chat: avatar, name, time, last message and an unread count. The open one is marked.",
+      "categories": [
+        "Chat"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/content",
+        "@werewolf/part"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/conversation-list.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "copy-button",
       "type": "registry:ui",
       "title": "CopyButton",
@@ -578,6 +728,33 @@
       "files": [
         {
           "path": "registry/werewolf/angular/ui/copy-button.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "counter",
+      "type": "registry:ui",
+      "title": "Counter",
+      "description": "A compact whole-number count: a minus button, the value, and a plus button. For guests, seats and items. Sizes: sm, md, lg, xl.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/form",
+        "@werewolf/icon",
+        "@werewolf/id",
+        "@werewolf/part"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/counter.ts",
           "type": "registry:ui"
         }
       ]
@@ -682,6 +859,35 @@
       "files": [
         {
           "path": "registry/werewolf/angular/ui/empty-state.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "field",
+      "type": "registry:ui",
+      "title": "Field",
+      "description": "One form field: FieldLabel, FieldControl, FieldDescription and FieldError, with the ids linked and required, disabled and invalid set once. Orientations: vertical, horizontal.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/form",
+        "@werewolf/icon",
+        "@werewolf/id",
+        "@werewolf/part",
+        "@werewolf/reveal",
+        "@werewolf/label"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/field.ts",
           "type": "registry:ui"
         }
       ]
@@ -935,6 +1141,30 @@
       "files": [
         {
           "path": "registry/werewolf/angular/ui/metadata.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "otp-input",
+      "type": "registry:ui",
+      "title": "OtpInput",
+      "description": "A one-time code field shown as equal slots: one real input with autocomplete one-time-code over a visual slot layer. Variants: joined, split. Sizes: md, lg, xl. Props: length, pattern (numeric, alphanumeric), onComplete.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/form",
+        "@werewolf/part"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/otp-input.ts",
           "type": "registry:ui"
         }
       ]
@@ -1226,6 +1456,31 @@
       ]
     },
     {
+      "name": "stepper",
+      "type": "registry:ui",
+      "title": "Stepper",
+      "description": "Shows progress through an ordered flow. Completed steps can be selected to go back; current and upcoming steps are not navigation targets. Orientations: horizontal, vertical. Sizes: sm, md, lg.",
+      "categories": [
+        "Navigation"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/content",
+        "@werewolf/icon",
+        "@werewolf/part"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/stepper.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "switch",
       "type": "registry:ui",
       "title": "Switch",
@@ -1248,6 +1503,35 @@
       "files": [
         {
           "path": "registry/werewolf/angular/ui/switch.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "table",
+      "type": "registry:ui",
+      "title": "Table",
+      "description": "Rows of data: Table, TableHeader, TableBody, TableFooter, TableRow (selected), TableHead (align, numeric, fit, sortDirection, onSort), TableCell (align, numeric, fit), TableCaption, TableEmpty, and TableToolbar with TableActions for the bars above and below. Cells hold any component. Row picking: TableSelection (defaultValue, value, onValueChange) with TableSelectAll, TableRowSelect (value, label) and TableSelectionBar (max).",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/icon",
+        "@werewolf/mark-swap",
+        "@werewolf/part",
+        "@werewolf/reveal",
+        "@werewolf/button",
+        "@werewolf/checkbox"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/table.ts",
           "type": "registry:ui"
         }
       ]
@@ -1329,6 +1613,35 @@
       ]
     },
     {
+      "name": "toast",
+      "type": "registry:ui",
+      "title": "Toast",
+      "description": "A short message after an action, in the corner of the screen: mount one Toaster at the root and call toast({ title, description, variant, action, duration }). Variants: default, success, danger, warning, info. Also Toast, ToastTitle, ToastDescription, ToastAction (altText required), ToastClose for toasts shown with state.",
+      "categories": [
+        "Overlays"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/content",
+        "@werewolf/icon",
+        "@werewolf/overlay",
+        "@werewolf/part",
+        "@werewolf/presence",
+        "@werewolf/button"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/toast.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "toggle",
       "type": "registry:ui",
       "title": "Toggle",
@@ -1398,6 +1711,61 @@
       "files": [
         {
           "path": "registry/werewolf/angular/ui/token.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tokenizer",
+      "type": "registry:ui",
+      "title": "Tokenizer",
+      "description": "A field that collects several short values as Tokens: Enter or a comma adds one, Backspace removes the last. value, defaultValue, onValueChange, max, name, size (sm, md, lg, xl), removeLabel.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/form",
+        "@werewolf/part",
+        "@werewolf/input",
+        "@werewolf/token"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/tokenizer.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tool-call",
+      "type": "registry:ui",
+      "title": "ToolCall",
+      "description": "Compact, expandable step for tool and function invocations in chat and agent streams. Shows a status mark (running, success, error), title, optional tool identifier and duration, and expands to reveal input, output or custom details.",
+      "categories": [
+        "Chat"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/content",
+        "@werewolf/icon",
+        "@werewolf/id",
+        "@werewolf/mark-swap",
+        "@werewolf/part",
+        "@werewolf/presence",
+        "@werewolf/spinner"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/tool-call.ts",
           "type": "registry:ui"
         }
       ]

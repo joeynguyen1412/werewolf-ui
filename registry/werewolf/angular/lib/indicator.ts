@@ -25,12 +25,13 @@ const sameBox = (a: IndicatorBox | null, b: IndicatorBox | null) =>
  * then the marked item keeps drawing its own mark, so the selection never blinks. `slide` is true only when the mark
  * moved to another item; when the same item only moves with the layout, the indicator stays on it in every frame.
  */
-export function useIndicatorBox(root: HTMLElement, { selected, items = selected }: IndicatorBoxOptions) {
+export function useIndicatorBox(container: HTMLElement | (() => HTMLElement), { selected, items = selected }: IndicatorBoxOptions) {
   const state = signal<{ box: IndicatorBox | null; slide: boolean }>({ box: null, slide: false })
   let marked: HTMLElement | null = null
 
   const destroyRef = inject(DestroyRef)
   afterNextRender(() => {
+    const root = typeof container === "function" ? container() : container
     function measure() {
       const item = root.querySelector<HTMLElement>(selected)
       let next: IndicatorBox | null = null

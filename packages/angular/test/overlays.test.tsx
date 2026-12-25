@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest"
+import { describe, test } from "vitest"
 
 import * as RA from "@/registry/werewolf/ui/alert-dialog"
 import * as RP from "@/registry/werewolf/ui/popover"

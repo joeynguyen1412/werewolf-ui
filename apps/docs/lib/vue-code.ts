@@ -38,7 +38,8 @@ const RENAMED: Record<string, string> = {
 const HTML_READONLY = new Set(["Input", "Textarea", ...INTRINSIC])
 
 const kebab = (name: string) => (/^(?:aria|data)-/.test(name) ? name : name.replace(/[A-Z]/g, (char) => `-${char.toLowerCase()}`))
-const quoteAttr = (value: string) => value.replace(/&/g, "&amp;").replace(/"/g, "&quot;")
+// A class like [&_th]:px-sm keeps its plain &, because Tailwind reads the source as text and would miss the class.
+const quoteAttr = (value: string) => value.replace(/&(?=[#\w])(?!_)/g, "&amp;").replace(/"/g, "&quot;")
 const quoteText = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/\{\{/g, "{{ '{{' }}")
 const isElement = (value: AttrValue): value is JsxElement => typeof value === "object" && !Array.isArray(value) && "type" in value && value.type === "element"
 const literal = (item: string | number | boolean) => (typeof item === "string" ? `'${item.replace(/\\/g, "\\\\").replace(/'/g, "\\'")}'` : String(item))

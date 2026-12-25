@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest"
+import { describe, test } from "vitest"
 
 import * as R from "@/registry/werewolf/ui/tabs"
 import { sameAsReact } from "./helpers/from-react"

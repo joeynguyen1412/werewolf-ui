@@ -20,6 +20,9 @@
     "AlertDialogTitle": "h2[wwAlertDialogTitle]",
     "AlertDialogTrigger": "[wwAlertDialogTrigger]"
   },
+  "attachment-preview": {
+    "AttachmentPreview": "ww-attachment-preview"
+  },
   "avatar": {
     "Avatar": "ww-avatar"
   },
@@ -28,6 +31,10 @@
   },
   "badge": {
     "Badge": "span[wwBadge]"
+  },
+  "bottom-nav": {
+    "BottomNav": "ww-bottom-nav",
+    "BottomNavItem": "ww-bottom-nav-item"
   },
   "breadcrumb": {
     "Breadcrumb": "nav[wwBreadcrumb]",
@@ -58,6 +65,9 @@
   "checkbox": {
     "Checkbox": "ww-checkbox"
   },
+  "checklist": {
+    "Checklist": "ww-checklist"
+  },
   "citation": {
     "Citation": "ww-citation"
   },
@@ -82,8 +92,15 @@
     "ContextMenuSubTrigger": "[wwContextMenuSubTrigger]",
     "ContextMenuTrigger": "[wwContextMenuTrigger]"
   },
+  "conversation-list": {
+    "ConversationList": "ww-conversation-list",
+    "ConversationListItem": "ww-conversation-list-item"
+  },
   "copy-button": {
     "CopyButton": "button[wwCopyButton]"
+  },
+  "counter": {
+    "Counter": "ww-counter"
   },
   "data-trend": {
     "DataTrend": "ww-data-trend"
@@ -117,6 +134,13 @@
   },
   "empty-state": {
     "EmptyState": "ww-empty-state"
+  },
+  "field": {
+    "Field": "[wwField]",
+    "FieldControl": "[wwFieldControl]",
+    "FieldDescription": "ww-field-description",
+    "FieldError": "ww-field-error",
+    "FieldLabel": "ww-label[wwFieldLabel]"
   },
   "group-avatar": {
     "GroupAvatar": "ww-group-avatar"
@@ -157,6 +181,9 @@
   "metadata": {
     "Metadata": "dl[wwMetadata]",
     "MetadataItem": "div[wwMetadataItem]"
+  },
+  "otp-input": {
+    "OtpInput": "ww-otp-input"
   },
   "pagination": {
     "Pagination": "nav[wwPagination]",
@@ -218,8 +245,28 @@
   "spinner": {
     "Spinner": "ww-spinner"
   },
+  "stepper": {
+    "Stepper": "ww-stepper"
+  },
   "switch": {
     "Switch": "ww-switch"
+  },
+  "table": {
+    "Table": "ww-table",
+    "TableActions": "[wwTableActions]",
+    "TableBody": "tbody[wwTableBody]",
+    "TableCaption": "caption[wwTableCaption]",
+    "TableCell": "td[wwTableCell]",
+    "TableEmpty": "tr[wwTableEmpty]",
+    "TableFooter": "tfoot[wwTableFooter]",
+    "TableHead": "th[wwTableHead]",
+    "TableHeader": "thead[wwTableHeader]",
+    "TableRow": "tr[wwTableRow]",
+    "TableRowSelect": "ww-table-row-select",
+    "TableSelectAll": "ww-table-select-all",
+    "TableSelection": "[wwTableSelection]",
+    "TableSelectionBar": "ww-table-selection-bar",
+    "TableToolbar": "[wwTableToolbar]"
   },
   "tabs": {
     "Tabs": "[wwTabs]",
@@ -234,6 +281,12 @@
     "Timeline": "ww-timeline",
     "TimelineItem": "ww-timeline-item"
   },
+  "toast": {
+    "Toast": "ww-toast",
+    "ToastAction": "button[wwToastAction]",
+    "Toaster": "ww-toaster",
+    "ToasterGroup": "ww-toaster-group"
+  },
   "toggle": {
     "Toggle": "button[wwToggle]"
   },
@@ -243,6 +296,12 @@
   },
   "token": {
     "Token": "span[wwToken]"
+  },
+  "tokenizer": {
+    "Tokenizer": "ww-tokenizer"
+  },
+  "tool-call": {
+    "ToolCall": "ww-tool-call"
   },
   "toolbar": {
     "Toolbar": "[wwToolbar]",

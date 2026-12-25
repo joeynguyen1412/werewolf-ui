@@ -2342,13 +2342,15 @@ function stepsDeclaration(name: string, steps: SampleStep[], framework: SetupFra
 }
 
 // A Checklist sample task set as code: one task per line, its action as a small Button. Vue names each task's action
-// in a map that the #action slot reads, and Angular reads the same map in a template; Svelte names a snippet the component's markup declares.
+// in a map that the #action slot reads, Svelte names a snippet the component's markup declares, and Angular keeps the
+// label in the task.
 function tasksDeclaration(name: string, tasks: SampleTask[], framework: SetupFramework = "react"): string {
   const task = ({ id, label, description, action }: SampleTask) => {
     const fields = [`id: ${JSON.stringify(id)}`, `label: ${JSON.stringify(label)}`]
     if (description) fields.push(`description: ${JSON.stringify(description)}`)
     if (action && framework === "react") fields.push(`action: <Button size="sm" variant="secondary">${action}</Button>`)
     if (action && framework === "svelte") fields.push(`action: ${snippetName(name, id, "Action")}`)
+    if (action && framework === "angular") fields.push(`action: ${JSON.stringify(action)}`)
     return `  { ${fields.join(", ")} },`
   }
   return [`const ${name} = [`, ...tasks.map(task), "]"].join("\n")
@@ -2362,7 +2364,7 @@ function stepIconsDeclaration(name: string, steps: SampleStep[]): string {
   return `const ${stepIconsName(name)}: Record<string, Component> = { ${steps.flatMap((step) => (step.icon ? [`${step.id}: ${step.icon}`] : [])).join(", ")} }`
 }
 
-// For Vue and Angular: each task's action label by task id, which the #action slot puts in a Button.
+// For Vue: each task's action label by task id, which the #action slot puts in a Button.
 export const taskActionsName = (name: string) => `${name}Labels`
 function taskActionsDeclaration(name: string, tasks: SampleTask[]): string {
   return `const ${taskActionsName(name)}: Record<string, string> = { ${tasks.flatMap((task) => (task.action ? [`${task.id}: ${JSON.stringify(task.action)}`] : [])).join(", ")} }`
@@ -2414,7 +2416,7 @@ export function exampleSetup(roots: Set<string>, lang: Lang, framework: SetupFra
   return [
     ...(roots.has("destination") ? (angular ? [
       'const destination = signal("#home")',
-      'const selectDestination = (event: MouseEvent) => { event.preventDefault(); this.destination.set((event.currentTarget as HTMLElement).getAttribute("href") ?? "#home") }',
+      'const selectDestination = (event: MouseEvent) => { event.preventDefault(); this.destination.set((event.target as HTMLElement).closest("a")?.getAttribute("href") ?? "#home") }',
     ] : svelte ? [
       'let destination = $state("#home")',
       'const selectDestination = (event: MouseEvent) => { event.preventDefault(); destination = (event.currentTarget as HTMLElement).getAttribute("href") ?? "#home" }',
@@ -2460,7 +2462,7 @@ export function exampleSetup(roots: Set<string>, lang: Lang, framework: SetupFra
     ...stepSets.map((name) => stepsDeclaration(name, sampleSteps[name], framework)),
     ...(vue ? stepSets.filter((name) => sampleSteps[name].some((step) => step.icon)).map((name) => stepIconsDeclaration(name, sampleSteps[name])) : []),
     ...taskSets.map((name) => tasksDeclaration(name, sampleTasks[name], framework)),
-    ...(vue || angular ? taskSets.filter((name) => sampleTasks[name].some((task) => task.action)).map((name) => taskActionsDeclaration(name, sampleTasks[name])) : []),
+    ...(vue ? taskSets.filter((name) => sampleTasks[name].some((task) => task.action)).map((name) => taskActionsDeclaration(name, sampleTasks[name])) : []),
     ...taskValues.map((name) => `const ${name} = ${JSON.stringify(sampleTaskValues[name])}`),
     ...(roots.has("progressTextVi") ? ["const progressTextVi = (done: number, total: number) => `Đã xong ${done}/${total}`"] : []),
     ...(roots.has("sendMessage") ? [`const sendMessage = (text: string) => { /* ${codeNote(lang, "Add the message to the conversation.", "Thêm tin nhắn vào cuộc trò chuyện.")} */ }`] : []),

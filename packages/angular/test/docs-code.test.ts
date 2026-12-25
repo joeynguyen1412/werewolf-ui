@@ -4,7 +4,7 @@ import { describe, expect, test } from "vitest"
 import { SPECS } from "@/lib/specs"
 import { angularCode } from "@/lib/angular-code"
 import { controlsFor, defaultValues, previewTree, variantTrees, visualEnums } from "@/lib/previews"
-import { parseJsx, renderJsx, type JsxNode } from "@/lib/jsx-lite"
+import { el, parseJsx, renderJsx, type JsxNode } from "@/lib/jsx-lite"
 import { responsiveExamples } from "@/lib/responsive-examples"
 import { exampleHandlers, scopeComponents } from "@/lib/example-scope"
 import angularParts from "@/registry/werewolf/angular/parts.json"
@@ -54,5 +54,9 @@ describe("the Angular code on the docs pages", () => {
       expect(slotsOf(angular), `${label}\n${code}\nAngular markup:\n${angular}\nReact markup:\n${react}`).toEqual(slotsOf(react))
       expect(text(angular), `${label}\n${code}`).toBe(text(react))
     }
+  })
+
+  test("a class with & in it stays as written, because Tailwind reads the source as text", () => {
+    expect(angularCode([el("Table", { className: "[&_th]:px-sm" })])).toContain('class="[&_th]:px-sm"')
   })
 })

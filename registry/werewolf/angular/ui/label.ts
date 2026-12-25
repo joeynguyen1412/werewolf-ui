@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from "@angular/common"
-import { ChangeDetectionStrategy, Component, TemplateRef, booleanAttribute, computed, contentChild, input } from "@angular/core"
+import { ChangeDetectionStrategy, Component, InjectionToken, TemplateRef, booleanAttribute, computed, contentChild, inject, input } from "@angular/core"
 import IconInfoCircle from "@tabler/icons-angular/icons/IconInfoCircle"
 
 import { isTemplate, type Content } from "@/registry/werewolf/angular/lib/content"
@@ -66,6 +66,10 @@ export const labelRowSizeClassName = {
   lg: "text-sm",
 } as const
 
+/** What a Field tells the label in it that has `wwFieldLabel`. */
+export type FieldLabelState = { readonly id: () => string; readonly required: () => boolean; readonly disabled: () => boolean }
+export const FIELD_LABEL = new InjectionToken<FieldLabelState>("werewolf-field-label")
+
 /** `<ww-label for="email" required>Email</ww-label>` */
 @Component({
   selector: "ww-label",
@@ -96,13 +100,13 @@ export const labelRowSizeClassName = {
 })
 export class Label extends Part {
   /** The control the label names. */
-  readonly for = input<string>()
+  readonly forInput = input<string>(undefined, { alias: "for" })
   /** Matches a disabled control next to it. */
-  readonly disabled = input(false, { transform: booleanAttribute })
+  readonly disabledInput = input(false, { alias: "disabled", transform: booleanAttribute })
   /** Shows a Required note at the end of the row. Also set required on the control: that is what screen readers announce. */
-  readonly required = input(false, { transform: booleanAttribute })
+  readonly requiredInput = input(false, { alias: "required", transform: booleanAttribute })
   /** Shows an Optional note at the end of the row, for a form where most fields are required. */
-  readonly optional = input(false, { transform: booleanAttribute })
+  readonly optionalInput = input(false, { alias: "optional", transform: booleanAttribute })
   /** The required note, for a page in another language. Default "Required". */
   readonly requiredText = input("Required")
   /** The optional note, for a page in another language. Default "Optional". */
@@ -116,6 +120,12 @@ export class Label extends Part {
   /** Extra help behind an info button after the label. Keep what the user needs to fill the field in a description. */
   readonly tooltipTemplate = contentChild("tooltip", { read: TemplateRef, descendants: false })
 
+  private readonly field = inject(FIELD_LABEL, { self: true, optional: true })
+  protected readonly for = computed(() => this.forInput() ?? this.field?.id())
+  protected readonly disabled = computed(() => this.disabledInput() || Boolean(this.field?.disabled()))
+  protected readonly required = computed(() => this.requiredInput() || Boolean(this.field?.required()))
+  // A required field shows no Optional note.
+  protected readonly optional = computed(() => this.optionalInput() && !this.field?.required())
   protected readonly slot = this.rest["data-slot"] ?? "label"
   protected readonly textRest = Object.fromEntries(Object.entries(this.rest).filter(([name]) => name !== "data-slot"))
   protected readonly IconInfoCircle = IconInfoCircle

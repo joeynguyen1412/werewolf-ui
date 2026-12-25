@@ -25,6 +25,10 @@ describe("svelteCode", () => {
     )
   })
 
+  test("a class with & in it stays as written, because Tailwind reads the source as text", () => {
+    expect(svelteCode([el("Table", { className: "[&_th]:px-sm" })])).toContain('class="[&_th]:px-sm"')
+  })
+
   test("Tabler icon files in kebab case, numbers apart", () => {
     expect(iconFile("IconArrowBackUp")).toBe("arrow-back-up")
     expect(iconFile("IconH1")).toBe("h-1")
