@@ -44,13 +44,15 @@ All three frameworks, unless one is named.
 - Enter clamps even with `clampOnBlur={false}`.
 - Group separators are stripped wherever they are, so `1,2,3` reads as 123 in `en-US`.
 
-## One visible change to check
+## Accepted by Joey
+
+Joey accepted this change and the two remaining differences below on 2026-12-25 ([#720](https://github.com/joeynguyen1412/werewolf-ui/pull/720)). The [Svelte package notes](../../packages/svelte/README.md) show how to bind a value the app may reject, cap or delay.
 
 An app that stores a value later (for example after a server answers) now shows the old value between Enter and the answer. Before, the focused field kept the typed number until blur. Step buttons on an unfocused field already behaved this way.
 
 ## Remaining differences
 
-Both are Svelte, both behave the same as on the base, and neither is in the scenario list, because the list cannot pass them.
+Both are accepted. Both are Svelte, both behave the same as on the base, and neither is in the scenario list, because the list cannot pass them.
 
 1. **One-way `value`.** With `<NumberInput value={held} onValueChange={...} />`, without `bind:`, a rejected or capped step stays in the field and the next one builds on it. Five clicks ask for 1, 2, 3, 4, 5 and show 5, whether the app caps at 2 or ignores them. A component cannot tell a one-way prop from a bound one, and Svelte keeps a local write to a one-way prop until the app's value changes. `bind:value={() => held, (next) => ...}` behaves like React and Vue.
 2. **Removing a focused field with typed text.** Chromium blurs the field as Svelte takes it off the page, before any teardown of the component runs, so the text is committed. To see it, add this to the editing list and run the Chromium route, with scenes that drop the component when `mounted` is false: `[["fill", "input", "5"], ["set", {"mounted": false}], ["expect"]]`.
