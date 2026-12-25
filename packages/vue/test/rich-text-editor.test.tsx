@@ -157,6 +157,8 @@ describe("RichTextEditor behavior", () => {
     await settle()
     expect(lastValue()).toBe("<p><strong>Hello</strong></p>")
     expect(tool("bold").getAttribute("aria-pressed")).toBe("true")
+    expect(tool("bold").dataset.state).toBe("on")
+    expect(tool("italic").dataset.state).toBe("off")
     expect(tool("undo").disabled).toBe(false)
   })
 

@@ -412,6 +412,7 @@ const toolClass = cn(toggleVariants({ size: "sm", iconOnly: true }), richTextToo
               icon-only
               :class="richTextToolClassName"
               :pressed="pressedOf(tool)"
+              :data-state="pressedOf(tool) ? 'on' : 'off'"
               @update:pressed="onToolPressed(tool)"
               @mousedown.prevent
             >
