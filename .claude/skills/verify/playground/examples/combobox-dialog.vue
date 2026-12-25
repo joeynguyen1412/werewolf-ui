@@ -11,7 +11,7 @@ const open = ref(true)
     <DialogContent>
       <DialogTitle>Pick a fruit</DialogTitle>
       <Combobox aria-label="Fruit" empty-text="No fruit found.">
-        <ComboboxItem value="apple">Apple</ComboboxItem>
+        <ComboboxItem value="maple">Maple</ComboboxItem>
         <ComboboxItem value="cherry">Cherry</ComboboxItem>
       </Combobox>
     </DialogContent>
