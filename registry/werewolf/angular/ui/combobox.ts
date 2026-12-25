@@ -1,0 +1,351 @@
+import { NgTemplateOutlet } from "@angular/common"
+import { ChangeDetectionStrategy, Component, DOCUMENT, Directive, ElementRef, TemplateRef, afterRenderEffect, booleanAttribute, computed, effect, inject, input, model, signal, untracked, viewChild, type AfterContentChecked } from "@angular/core"
+import IconCheck from "@tabler/icons-angular/icons/IconCheck"
+import IconChevronDown from "@tabler/icons-angular/icons/IconChevronDown"
+
+import { comboboxControl, useAgentControl } from "@/registry/werewolf/angular/lib/agent-control"
+import { Collection } from "@/registry/werewolf/angular/lib/collection"
+import { ContentWords } from "@/registry/werewolf/angular/lib/content"
+import { FormPart } from "@/registry/werewolf/angular/lib/form"
+import { Icon } from "@/registry/werewolf/angular/lib/icon"
+import { useId } from "@/registry/werewolf/angular/lib/id"
+import { Layer, OVERLAY_ROOT, Portal, useFloating } from "@/registry/werewolf/angular/lib/overlay"
+import { Rest } from "@/registry/werewolf/angular/lib/part"
+import { inputGroupVariants, inputInGroupClassName } from "@/registry/werewolf/angular/ui/input"
+import { selectContentClassName, selectIndicatorClassName, selectItemClassName, selectLabelClassName } from "@/registry/werewolf/angular/ui/select"
+import { cn } from "@/registry/werewolf/lib/utils"
+
+// Token bindings mirror components/combobox.spec.json. A text field with Input's box and a caret, over Select's list:
+// typing filters the options, the arrow keys move through them and Enter picks one.
+export const comboboxListClassName =
+  "max-h-[min(18rem,calc(var(--combobox-available-height,18rem)-2*var(--spacing-xs)-2*var(--border-width)))] overflow-y-auto outline-hidden"
+
+// Reserve the edge margin and field gap, then keep the options scrollable in that space.
+export const comboboxContentClassName = cn(selectContentClassName, "max-h-(--combobox-available-height)")
+
+export const comboboxItemClassName = cn(selectItemClassName, "data-disabled:pointer-events-none data-disabled:text-text-disabled")
+
+// Shown when the text matches no option.
+export const comboboxEmptyClassName = "px-sm py-sm text-sm text-text-secondary"
+
+// spacing-xs (4px) between the field and the list, spacing-sm (8px) from the edge of the screen.
+export const COMBOBOX_SIDE_OFFSET = 4
+
+export const COMBOBOX_COLLISION_PADDING = 8
+
+/** Options under a heading: `<ww-combobox-group heading="Asia">`. */
+@Directive({ selector: "ww-combobox-group" })
+export class ComboboxGroup {
+  /** The heading over the group's options. */
+  readonly heading = input.required<string>()
+}
+
+/** An option. It draws nothing here: the Combobox lists it and draws its content in the list. */
+@Component({
+  selector: "ww-combobox-item",
+  template: "<ng-template #label><ng-content /></ng-template>",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ComboboxItem implements AfterContentChecked {
+  /** The picked value: bind it with [(value)], or pass it with onValueChange. */
+  readonly value = input.required<string>()
+  /** The text typing matches and the field shows once picked, when the option holds more than its text. */
+  readonly textValue = input<string>()
+  readonly disabled = input(false, { transform: booleanAttribute })
+
+  readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement
+  readonly group = inject(ComboboxGroup, { optional: true })
+  readonly label = viewChild.required<TemplateRef<unknown>>("label")
+  private readonly words = new ContentWords(this.label)
+  readonly text = computed(() => this.textValue() ?? this.words.text())
+
+  constructor() {
+    const combobox = inject(Combobox, { optional: true })
+    if (!combobox) throw new Error("ComboboxItem must be inside Combobox")
+    combobox.collection.join(this)
+  }
+
+  ngAfterContentChecked() {
+    if (this.textValue() === undefined) this.words.read()
+  }
+}
+
+/** A layer around the listbox, not a dialog: focus never moves into it, and a press on the field is not outside. */
+@Component({
+  selector: "ww-combobox-panel",
+  template: `<div #panel data-slot="combobox-content" role="presentation" [attr.data-state]="combobox.open() ? 'open' : 'closed'" [class]="classes" [style.width.px]="combobox.width()" [style.--combobox-available-height]="combobox.availableHeight() + 'px'"><ng-content /></div>`,
+  providers: [Layer],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class ComboboxPanel {
+  protected readonly combobox = inject(Combobox)
+  protected readonly classes = comboboxContentClassName
+  private readonly panel = viewChild.required<ElementRef<HTMLElement>>("panel")
+
+  constructor() {
+    const { combobox } = this
+    const element = () => this.panel().nativeElement
+    inject(Layer).listen({
+      element,
+      outside: (event) => {
+        if (!combobox.box().nativeElement.contains(event.target as Node)) combobox.setOpen(false)
+      },
+    })
+    useFloating({
+      anchor: () => combobox.box().nativeElement,
+      content: element,
+      side: () => "bottom",
+      align: () => "start",
+      sideOffset: () => COMBOBOX_SIDE_OFFSET,
+      collisionPadding: () => COMBOBOX_COLLISION_PADDING,
+    })
+  }
+}
+
+/**
+ * A field that filters a list as you type:
+ * `<ww-combobox aria-label="Country" emptyText="No country found." [(value)]="country"><ww-combobox-item value="vn">Vietnam</ww-combobox-item></ww-combobox>`.
+ */
+@Component({
+  selector: "ww-combobox",
+  imports: [ComboboxPanel, Icon, NgTemplateOutlet, Portal, Rest],
+  template: `
+    <ng-template #option let-item>
+      <!-- Keeps focus in the field, so typing goes on. The keys that move between options go to the field. -->
+      <li
+        role="option"
+        data-slot="combobox-item"
+        [id]="idOf(item)"
+        [attr.aria-selected]="item === selected()"
+        [attr.aria-disabled]="item.disabled() || null"
+        [attr.data-disabled]="item.disabled() ? '' : null"
+        [attr.data-highlighted]="item === highlighted() ? '' : null"
+        [class]="itemClasses"
+        (mousedown)="$event.preventDefault()"
+        (pointermove)="item.disabled() || highlighted.set(item)"
+        (click)="item.disabled() || pick(item)"
+      ><ng-container [ngTemplateOutlet]="item.label()" />@if (item === selected()) {<span data-slot="combobox-indicator" [class]="indicatorClasses"><svg [wwIcon]="IconCheck" size="16"></svg></span>}</li>
+    </ng-template>
+    <div #box data-slot="combobox" [attr.data-size]="size()" [class]="classes()" (mousedown)="boxMousedown($event)">
+      <span hidden><ng-content /></span>
+      <!-- The default follows the value, so a form reset leaves the text in step with what is submitted. -->
+      <input
+        #input
+        role="combobox"
+        data-slot="combobox-input"
+        aria-autocomplete="list"
+        autocomplete="off"
+        [attr.id]="id() ?? null"
+        [attr.placeholder]="placeholder() ?? null"
+        [attr.aria-label]="ariaLabel()"
+        [attr.aria-labelledby]="ariaLabelledby()"
+        [attr.aria-describedby]="ariaDescribedby()"
+        [attr.aria-invalid]="showInvalid()"
+        [attr.aria-expanded]="open()"
+        [attr.aria-controls]="listId"
+        [attr.aria-activedescendant]="open() && highlighted() ? idOf(highlighted()!) : null"
+        [value]="text()"
+        [defaultValue]="text()"
+        [disabled]="disabled()"
+        [required]="required()"
+        [class]="inputClasses"
+        [wwRest]="rest"
+        (input)="typed($event)"
+        (click)="open() || openAt('selected')"
+        (keydown)="keydown($event)"
+        (blur)="leave()"
+      />
+      <svg [wwIcon]="IconChevronDown" [size]="size() === 'xl' ? 20 : 16" aria-hidden="true"></svg>
+      @if (name(); as name) {<input type="hidden" [name]="name" [value]="value() || ''" [disabled]="disabled()" />}
+    </div>
+    <ww-combobox-panel *wwPortal>
+      <ul [id]="listId" role="listbox" [class]="listClasses">
+        @for (group of groups(); track group.heading) {
+          @if (group.heading) {
+            <li role="presentation">
+              <ul role="group" [attr.aria-label]="group.heading">
+                <li role="presentation" aria-hidden="true" data-slot="combobox-label" [class]="labelClasses">{{ group.heading }}</li>
+                @for (item of group.items; track item) {<ng-container [ngTemplateOutlet]="option" [ngTemplateOutletContext]="{ $implicit: item }" />}
+              </ul>
+            </li>
+          } @else {
+            @for (item of group.items; track item) {<ng-container [ngTemplateOutlet]="option" [ngTemplateOutletContext]="{ $implicit: item }" />}
+          }
+        }
+      </ul>
+      @if (!shown().length) {<p data-slot="combobox-empty" role="status" [class]="emptyClasses">{{ emptyText() }}</p>}
+    </ww-combobox-panel>
+  `,
+  providers: [{ provide: OVERLAY_ROOT, useExisting: Combobox }],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class Combobox extends FormPart {
+  /** The picked value: bind it with [(value)]. */
+  readonly value = model("")
+  /** Whether the list is open: bind it with [(open)]. */
+  readonly open = model(false)
+  /** What the list says when the text matches no option: "No country found." */
+  readonly emptyText = input.required<string>()
+  readonly placeholder = input<string>()
+  readonly size = input<"sm" | "md" | "lg" | "xl">("md")
+
+  readonly collection = new Collection<ComboboxItem>()
+  // The text the user typed; null while they haven't, so the field shows the picked option.
+  private readonly query = signal<string | null>(null)
+  protected readonly highlighted = signal<ComboboxItem | null>(null)
+  /** The list is as wide as the field. */
+  readonly width = signal<number | undefined>(undefined)
+  readonly availableHeight = signal(0)
+  protected readonly listId = useId("combobox")
+
+  protected readonly selected = computed(() => this.collection.items().find((item) => item.value() === this.value()))
+  protected readonly text = computed(() => this.query() ?? this.selected()?.text() ?? "")
+  protected readonly shown = computed(() => {
+    const query = this.query()?.toLowerCase()
+    return this.collection.items().filter((item) => !query || item.text().toLowerCase().includes(query))
+  })
+  private readonly enabled = computed(() => this.shown().filter((item) => !item.disabled()))
+  protected readonly groups = computed(() => {
+    const groups = new Map<string | undefined, ComboboxItem[]>()
+    for (const item of this.shown()) {
+      const heading = item.group?.heading()
+      groups.set(heading, [...(groups.get(heading) ?? []), item])
+    }
+    return [...groups].map(([heading, items]) => ({ heading, items }))
+  })
+
+  readonly box = viewChild.required<ElementRef<HTMLElement>>("box")
+  private readonly inputRef = viewChild.required<ElementRef<HTMLInputElement>>("input")
+  private readonly page = inject(DOCUMENT)
+
+  protected readonly classes = computed(() => cn(inputGroupVariants({ size: this.size() }), this.class()))
+  protected readonly inputClasses = inputInGroupClassName
+  protected readonly listClasses = comboboxListClassName
+  protected readonly itemClasses = comboboxItemClassName
+  protected readonly labelClasses = selectLabelClassName
+  protected readonly indicatorClasses = selectIndicatorClassName
+  protected readonly emptyClasses = comboboxEmptyClassName
+  protected readonly IconCheck = IconCheck
+  protected readonly IconChevronDown = IconChevronDown
+
+  constructor() {
+    super()
+    useAgentControl(() =>
+      comboboxControl({
+        input: () => this.inputRef().nativeElement,
+        value: this.value(),
+        options: this.collection.items().map((item) => ({ value: item.value(), label: item.text(), disabled: item.disabled() })),
+        onSelect: (picked) => {
+          const item = this.collection.items().find((option) => option.value() === picked.value)
+          if (item) this.pick(item)
+        },
+        onClear: () => {
+          this.value.set("")
+          this.setOpen(false)
+        },
+      }),
+    )
+    effect(() => {
+      if (!this.open()) untracked(() => this.setQuery(null))
+    })
+    afterRenderEffect((onCleanup) => {
+      if (!this.open()) return
+      this.width.set(this.box().nativeElement.offsetWidth)
+      const measure = () => this.measure()
+      measure()
+      const listening = new AbortController()
+      const { signal } = listening
+      const view = this.page.defaultView
+      view?.addEventListener("resize", measure, { signal })
+      view?.addEventListener("scroll", measure, { signal, capture: true })
+      view?.visualViewport?.addEventListener("resize", measure, { signal })
+      view?.visualViewport?.addEventListener("scroll", measure, { signal })
+      onCleanup(() => listening.abort())
+    })
+  }
+
+  /** The `<input>` itself. */
+  get element() {
+    return this.inputRef().nativeElement
+  }
+  focus(options?: FocusOptions) {
+    this.element.focus(options)
+  }
+
+  // The room above or below the field, whichever is more: the list scrolls inside it.
+  private measure() {
+    const view = this.page.defaultView
+    if (!view) return
+    const { top, bottom } = this.box().nativeElement.getBoundingClientRect()
+    const start = view.visualViewport?.offsetTop ?? 0
+    const end = start + (view.visualViewport?.height ?? view.innerHeight)
+    this.availableHeight.set(Math.max(0, Math.max(top - start, end - bottom) - COMBOBOX_SIDE_OFFSET - COMBOBOX_COLLISION_PADDING))
+  }
+
+  protected idOf(item: ComboboxItem) {
+    return `${this.listId}_${this.collection.items().indexOf(item)}`
+  }
+  private setQuery(query: string | null) {
+    if (this.query() === query) return
+    this.query.set(query)
+    // Text typed and dropped before the next redraw would be left in the field.
+    if (this.element.value !== this.text()) this.element.value = this.text()
+  }
+  setOpen(open: boolean) {
+    if (!open) this.setQuery(null)
+    this.open.set(open)
+  }
+  protected pick(item: ComboboxItem) {
+    this.value.set(item.value())
+    this.setOpen(false)
+  }
+  protected openAt(start: "selected" | "last") {
+    this.setOpen(true)
+    const selected = this.selected()
+    const enabled = this.enabled()
+    this.highlighted.set((start === "last" ? enabled.at(-1) : selected && !selected.disabled() ? selected : enabled[0]) ?? null)
+  }
+
+  // Up and down move through the options that can be picked; with none highlighted, down starts at the first.
+  private move(by: 1 | -1) {
+    const enabled = this.enabled()
+    const at = enabled.indexOf(this.highlighted()!)
+    const next = enabled[at < 0 ? (by > 0 ? 0 : enabled.length - 1) : Math.min(Math.max(at + by, 0), enabled.length - 1)]
+    if (!next) return
+    this.highlighted.set(next)
+    this.page.getElementById(this.idOf(next))?.scrollIntoView?.({ block: "nearest" })
+  }
+
+  // A press on the box or the caret focuses the field and opens or closes the list.
+  protected boxMousedown(event: MouseEvent) {
+    if (this.disabled() || event.target === this.element) return
+    event.preventDefault()
+    this.element.focus()
+    if (this.open()) this.setOpen(false)
+    else this.openAt("selected")
+  }
+  protected typed(event: Event) {
+    this.query.set((event.target as HTMLInputElement).value)
+    this.open.set(true)
+    this.highlighted.set(this.enabled()[0] ?? null)
+  }
+  protected keydown(event: KeyboardEvent) {
+    const { key } = event
+    const down = key === "ArrowDown"
+    if (down || key === "ArrowUp") {
+      event.preventDefault()
+      if (this.open()) this.move(down ? 1 : -1)
+      else this.openAt(down ? "selected" : "last")
+      return
+    }
+    if (!this.open()) return
+    const highlighted = this.highlighted()
+    if (key === "Enter" && highlighted && this.enabled().includes(highlighted)) {
+      event.preventDefault()
+      this.pick(highlighted)
+    } else if (key === "Escape") {
+      event.preventDefault()
+      this.setOpen(false)
+    } else if (key === "Tab") this.setOpen(false)
+  }
+}

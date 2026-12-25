@@ -1,4 +1,4 @@
-import { Component, signal } from "@angular/core"
+import { Component, ElementRef, inject, signal } from "@angular/core"
 import { FormField, email, form, required } from "@angular/forms/signals"
 import { TestBed } from "@angular/core/testing"
 import { describe, expect, test } from "vitest"
@@ -19,7 +19,32 @@ import { $, change, key, show, type } from "./helpers/act"
 const field = [Field, FieldControl, FieldDescription, FieldError, FieldLabel, Label]
 const slot = (name: string) => `[data-slot="${name}"]`
 
+class Message {
+  readonly text = signal("Enter an email.")
+}
+Component({ selector: "app-message", template: "{{ text() }}" })(Message)
+
 describe("Field", () => {
+  test("a message without text is not there at any moment, and one that a component writes counts", () => {
+    const seen: (string | null)[] = []
+    class Empty {
+      private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement
+      ngAfterViewChecked() {
+        seen.push($(this.host, "input").getAttribute("aria-invalid"))
+      }
+    }
+    Component({ template: `<div wwField><ww-input wwFieldControl /><ww-field-error>{{ "" }}</ww-field-error></div>`, imports: [...field, Input] })(Empty)
+    const fixture = TestBed.createComponent(Empty)
+    fixture.detectChanges()
+    expect(new Set(seen)).toEqual(new Set([null]))
+    expect(fixture.nativeElement.querySelector(slot("field-error"))).toBeNull()
+
+    const { host, draw } = show([...field, Input, Message], `<div wwField><ww-input wwFieldControl /><ww-field-error><app-message /></ww-field-error></div>`)
+    draw()
+    expect($(host, slot("field-error")).textContent).toBe("Enter an email.")
+    expect($(host, "input").getAttribute("aria-invalid")).toBe("true")
+  })
+
   test.each([
     ["a native input", [], '<input wwFieldControl type="email" />', "input"],
     ["Input", [Input], '<ww-input wwFieldControl type="email" />', "input"],

@@ -95,6 +95,20 @@
     "ColorPickerSwatch": "span[wwColorPickerSwatch]",
     "ColorPickerTrigger": "button[wwColorPickerTrigger]"
   },
+  "combobox": {
+    "Combobox": "ww-combobox",
+    "ComboboxGroup": "ww-combobox-group",
+    "ComboboxItem": "ww-combobox-item"
+  },
+  "command": {
+    "Command": "ww-command",
+    "CommandDialog": "ww-command-dialog",
+    "CommandDialogBody": "ng-container[wwCommandDialogBody]",
+    "CommandGroup": "ww-command-group",
+    "CommandItem": "ww-command-item",
+    "CommandSeparator": "ww-command-separator",
+    "CommandShortcut": "kbd[wwCommandShortcut]"
+  },
   "composer": {
     "Composer": "ww-composer"
   },
@@ -232,6 +246,9 @@
     "NavbarMenu": "ww-navbar-menu",
     "NavbarSheetList": "ul[wwNavbarSheetList]"
   },
+  "number-input": {
+    "NumberInput": "ww-number-input"
+  },
   "otp-input": {
     "OtpInput": "ww-otp-input"
   },
@@ -320,6 +337,10 @@
   "slider": {
     "Slider": "ww-slider",
     "SliderGroup": "[wwSliderGroup]"
+  },
+  "sortable-list": {
+    "SortableList": "ww-sortable-list",
+    "SortableListItem": "ww-sortable-list-item"
   },
   "spinner": {
     "Spinner": "ww-spinner"
