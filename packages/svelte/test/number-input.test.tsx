@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest"
+import { describe, expect, test, vi } from "vitest"
 import { flushSync } from "svelte"
 
 import { NumberInput as RNumberInput } from "@/registry/werewolf/ui/number-input"
@@ -18,6 +18,22 @@ function type(input: HTMLInputElement, text: string) {
 }
 
 describe("NumberInput", () => {
+  test("unmount stops a repeating step button", async () => {
+    const { host, destroy } = await mountSvelte(field("defaultValue={0}"))
+    vi.useFakeTimers()
+    try {
+      fire(host.querySelector('button[aria-label="Increase"]')!, "pointerdown")
+      vi.advanceTimersByTime(450)
+      flushSync()
+      expect(host.querySelector("input")!.value).toBe("1")
+    } finally {
+      destroy()
+      const pending = vi.getTimerCount()
+      vi.useRealTimers()
+      expect(pending).toBe(0)
+    }
+  })
+
   for (const size of ["sm", "md", "lg", "xl"] as const)
     test(`${size}, a value with buttons`, async () => {
       await expectParity(

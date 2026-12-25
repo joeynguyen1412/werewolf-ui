@@ -218,6 +218,10 @@
         {
           "path": "registry/werewolf/ui/number-input.tsx",
           "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/lib/number-input-machine.ts",
+          "type": "registry:lib"
         }
       ]
     },

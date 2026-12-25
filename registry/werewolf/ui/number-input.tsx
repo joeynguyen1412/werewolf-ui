@@ -6,6 +6,7 @@ import { IconChevronDown, IconChevronUp, IconRuler3 } from "@tabler/icons-react"
 
 import { Button } from "@/registry/werewolf/ui/button"
 import { inputTextDisabledClassName, inputTextVariants } from "@/registry/werewolf/ui/input"
+import { createStepButtons } from "@/registry/werewolf/lib/number-input-machine"
 import { cn } from "@/registry/werewolf/lib/utils"
 import { useAgentNumber } from "@/registry/werewolf/lib/agent-control"
 import {
@@ -279,9 +280,6 @@ function NumberInput({
   const [rangeInvalid, setRangeInvalid] = React.useState(false)
   const wasClearedRef = React.useRef(false)
   const inputRef = React.useRef<HTMLInputElement>(null)
-  const repeatDelayRef = React.useRef<number | undefined>(undefined)
-  const repeatIntervalRef = React.useRef<number | undefined>(undefined)
-  const didRepeatRef = React.useRef(false)
   const [scrubbing, setScrubbing] = React.useState(false)
   const scrubBagRef = React.useRef<ScrubBag | null>(null)
   const suppressBlurCommitRef = React.useRef(false)
@@ -413,28 +411,8 @@ function NumberInput({
     stepValueRef.current = stepValue
   })
 
-  const clearRepeat = React.useCallback(() => {
-    if (repeatDelayRef.current !== undefined) window.clearTimeout(repeatDelayRef.current)
-    if (repeatIntervalRef.current !== undefined) window.clearInterval(repeatIntervalRef.current)
-    repeatDelayRef.current = undefined
-    repeatIntervalRef.current = undefined
-  }, [])
-
-  React.useEffect(() => clearRepeat, [clearRepeat])
-
-  const startRepeat = (direction: -1 | 1) => {
-    clearRepeat()
-    didRepeatRef.current = false
-    repeatDelayRef.current = window.setTimeout(() => {
-      didRepeatRef.current = true
-      stepValueRef.current(direction)
-      repeatIntervalRef.current = window.setInterval(() => stepValueRef.current(direction), 100)
-    }, 450)
-  }
-
-  const stopRepeat = () => {
-    clearRepeat()
-  }
+  const [stepButtons] = React.useState(() => createStepButtons(direction => stepValueRef.current(direction)))
+  React.useEffect(() => stepButtons.cancel, [stepButtons])
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
     onKeyDown?.(event)
@@ -649,17 +627,11 @@ function NumberInput({
         className={cn(stepButtonClassName, showScrubber && scrubCursorClassName)}
         disabled={buttonDisabled(direction)}
         iconOnly
-        onClick={() => {
-          if (didRepeatRef.current) {
-            didRepeatRef.current = false
-            return
-          }
-          stepValue(direction)
-        }}
-        onPointerDown={() => startRepeat(direction)}
-        onPointerUp={stopRepeat}
-        onPointerCancel={stopRepeat}
-        onPointerLeave={stopRepeat}
+        onClick={() => stepButtons.click(direction)}
+        onPointerDown={() => stepButtons.press(direction)}
+        onPointerUp={stepButtons.release}
+        onPointerCancel={stepButtons.cancel}
+        onPointerLeave={stepButtons.leave}
         size="sm"
         tabIndex={-1}
         type="button"

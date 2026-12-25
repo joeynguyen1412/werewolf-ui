@@ -4,6 +4,7 @@
   import IconChevronUp from "@tabler/icons-svelte-runes/icons/chevron-up"
   import IconRuler3 from "@tabler/icons-svelte-runes/icons/ruler-3"
 
+  import { createStepButtons } from "@/registry/werewolf/lib/number-input-machine"
   import { cn } from "@/registry/werewolf/lib/utils"
   import { numberControl, useAgentControl } from "@/registry/werewolf/svelte/lib/agent-control"
   import { Button } from "@/registry/werewolf/svelte/ui/button"
@@ -79,9 +80,6 @@
   let rangeInvalid = $state(false)
   let wasCleared = false
   let input = $state<HTMLInputElement | null>(null)
-  let repeatDelay: number | undefined
-  let repeatInterval: number | undefined
-  let didRepeat = false
   let scrubbing = $state(false)
   let suppressBlurCommit = false
 
@@ -191,29 +189,7 @@
     }),
   )
 
-  function clearRepeat() {
-    if (repeatDelay !== undefined) window.clearTimeout(repeatDelay)
-    if (repeatInterval !== undefined) window.clearInterval(repeatInterval)
-    repeatDelay = undefined
-    repeatInterval = undefined
-  }
-  // Holding a step button repeats the step after a pause.
-  function startRepeat(direction: -1 | 1) {
-    clearRepeat()
-    didRepeat = false
-    repeatDelay = window.setTimeout(() => {
-      didRepeat = true
-      stepValue(direction)
-      repeatInterval = window.setInterval(() => stepValue(direction), 100)
-    }, 450)
-  }
-  function onStepClick(direction: -1 | 1) {
-    if (didRepeat) {
-      didRepeat = false
-      return
-    }
-    stepValue(direction)
-  }
+  const stepButtons = createStepButtons(stepValue)
 
   function handleKeydown(event: KeyboardEvent & { currentTarget: EventTarget & HTMLInputElement }) {
     onkeydown?.(event)
@@ -311,7 +287,7 @@
   }
   onDestroy(() => {
     if (typeof window === "undefined") return
-    clearRepeat()
+    stepButtons.cancel()
     releaseScrub(false)
   })
 
@@ -487,11 +463,11 @@
           tabindex={-1}
           type="button"
           variant="ghost"
-          onclick={() => onStepClick(direction)}
-          onpointerdown={() => startRepeat(direction)}
-          onpointerup={clearRepeat}
-          onpointercancel={clearRepeat}
-          onpointerleave={clearRepeat}
+          onclick={() => stepButtons.click(direction)}
+          onpointerdown={() => stepButtons.press(direction)}
+          onpointerup={stepButtons.release}
+          onpointercancel={stepButtons.cancel}
+          onpointerleave={stepButtons.leave}
         >
           <!-- A 16px chevron would cross the half-height rule, so the arrows stay at 12px. -->
           {#if direction < 0}<IconChevronDown size={12} aria-hidden="true" class="size-icon-sm shrink-0" />{:else}<IconChevronUp size={12} aria-hidden="true" class="size-icon-sm shrink-0" />{/if}

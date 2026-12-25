@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest"
+import { describe, expect, test, vi } from "vitest"
 import { nextTick } from "vue"
 import { mount } from "@vue/test-utils"
 
@@ -7,6 +7,21 @@ import { NumberInput as VNumberInput } from "@/registry/werewolf/vue/ui/number-i
 import { expectParity } from "./helpers/parity"
 
 describe("NumberInput", () => {
+  test("unmount stops a repeating step button", async () => {
+    const wrapper = mount(VNumberInput, { props: { defaultValue: 0 } })
+    vi.useFakeTimers()
+    try {
+      await wrapper.get('button[aria-label="Increase"]').trigger("pointerdown")
+      vi.advanceTimersByTime(450)
+      expect(wrapper.emitted("update:value")).toEqual([[1]])
+    } finally {
+      wrapper.unmount()
+      const pending = vi.getTimerCount()
+      vi.useRealTimers()
+      expect(pending).toBe(0)
+    }
+  })
+
   for (const size of ["sm", "md", "lg", "xl"] as const)
     test(`${size}, a value with buttons`, async () => {
       await expectParity(
