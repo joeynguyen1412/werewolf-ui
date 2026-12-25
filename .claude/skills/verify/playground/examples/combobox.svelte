@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Combobox, ComboboxGroup, ComboboxItem } from "@/registry/werewolf/svelte/ui/combobox"
   import data from "../../../../../apps/docs/test/combobox-scenarios.json"
-  import { comboboxProps, grouped, keepKeys, recordKey, type Item } from "../../../../../apps/docs/test/helpers/combobox-app"
+  import { comboboxProps, grouped, hear, keepKeys, recordKey, type Item } from "../../../../../apps/docs/test/helpers/combobox-app"
   import { createScenarioApp } from "../../../../../apps/docs/test/helpers/scenario-app"
 
   const initial: Record<string, any> = (window as any).scenarioProps ?? {}
@@ -36,6 +36,8 @@
       onValueChange={(value) => app.change("value", value)}
       onOpenChange={(open) => app.change("open", open)}
       onkeydown={(event) => keepKeys(held, event)}
+      onclick={() => hear(held, app, "click")}
+      oninput={(event) => hear(held, app, "input", event.currentTarget.value)}
     >
       {#each items.loose as item (item.value)}{@render option(item)}{/each}
       {#each items.groups as group (group.heading)}

@@ -158,7 +158,7 @@ class ComboboxPanel {
         (mousedown)="pressed($event)"
         (focus)="focused()"
         (mouseup)="released($event)"
-        (blur)="pressing = false; leave()"
+        (blur)="pressing = false; picked = null; leave()"
       />
       <svg [wwIcon]="IconChevronDown" [size]="size() === 'xl' ? 20 : 16" aria-hidden="true"></svg>
       @if (name(); as name) {<input type="hidden" [name]="name" [value]="value() || ''" [disabled]="disabled()" />}
@@ -197,7 +197,8 @@ export class Combobox extends FormPart {
   readonly collection = new Collection<ComboboxItem>()
   // The text the user typed; null while they haven't, so the field shows the picked option.
   private readonly query = signal<string | null>(null)
-  protected readonly highlighted = signal<string | null>(null)
+  // undefined: a person opened the list before it had an option, so the first to arrive takes the highlight.
+  protected readonly highlighted = signal<string | null | undefined>(null)
   /** The list is as wide as the field. */
   readonly width = signal<number | undefined>(undefined)
   readonly availableHeight = signal(0)
@@ -225,6 +226,8 @@ export class Combobox extends FormPart {
   )
   // A press is bringing focus: its release decides what is selected.
   protected pressing = false
+  // The field's text as selected by a pick with Enter, until the person does something else; otherwise null.
+  protected picked: string | null = null
 
   readonly box = viewChild.required<ElementRef<HTMLElement>>("box")
   private readonly inputRef = viewChild.required<ElementRef<HTMLInputElement>>("input")
@@ -260,7 +263,17 @@ export class Combobox extends FormPart {
     effect(() => {
       // A disabled field has no list, and the app is told so.
       if (this.disabled() && this.open()) this.open.set(false)
-      if (!this.open()) untracked(() => this.setQuery(null))
+      if (!this.open()) {
+        untracked(() => {
+          this.setQuery(null)
+          if (this.highlighted() === undefined) this.highlighted.set(null)
+        })
+      }
+    })
+    // The app can change the text after a pick, and it stays selected, so typing replaces it.
+    afterRenderEffect(() => {
+      this.text()
+      if (this.picked !== null && this.picked !== this.element.value) this.selectPicked()
     })
     // Kept, so it stays on its option when others arrive in front of it. The list shows it from the top.
     // After render, when every item has its value.
@@ -330,7 +343,7 @@ export class Combobox extends FormPart {
     this.setOpen(true)
     const selected = this.selected()
     const enabled = this.enabled()
-    this.highlighted.set((start === "last" ? enabled.at(-1) : selected && !selected.disabled() ? selected : enabled[0])?.value() ?? null)
+    this.highlighted.set((start === "last" ? enabled.at(-1) : selected && !selected.disabled() ? selected : enabled[0])?.value())
   }
 
   // Up and down move through the options that can be picked; with none highlighted, down starts at the first.
@@ -351,8 +364,15 @@ export class Combobox extends FormPart {
     if (this.open()) this.setOpen(false)
     else this.openAt("selected")
   }
+  private selectPicked() {
+    const field = this.element
+    if (!field.matches(":focus")) return
+    field.select()
+    this.picked = field.value
+  }
   protected pressed(event: MouseEvent) {
     const field = this.element
+    this.picked = null
     this.pressing = event.button === 0 && !field.matches(":focus")
     // The selection of an earlier focus would be dragged as text, not replaced by this press.
     if (this.pressing) field.ownerDocument.getSelection()?.removeAllRanges()
@@ -370,12 +390,14 @@ export class Combobox extends FormPart {
     this.pressing = false
   }
   protected typed(event: Event) {
+    this.picked = null
     this.query.set((event.target as HTMLInputElement).value)
     this.open.set(true)
     this.highlighted.set(this.enabled()[0]?.value() ?? null)
   }
   protected keydown(event: KeyboardEvent) {
     const { key } = event
+    this.picked = null
     // While an input method composes, its keys are its own. Safari sends the Enter that ends it afterwards, as 229.
     if (event.target !== this.element || this.disabled() || event.isComposing || event.keyCode === 229) return
     const down = key === "ArrowDown"
@@ -390,7 +412,9 @@ export class Combobox extends FormPart {
     if (key === "Enter") {
       // Also with nothing highlighted, so an open list never submits the form.
       event.preventDefault()
-      if (active) this.pick(active)
+      if (!active) return
+      this.pick(active)
+      this.selectPicked()
     } else if (key === "Escape") {
       event.preventDefault()
       this.setOpen(false)

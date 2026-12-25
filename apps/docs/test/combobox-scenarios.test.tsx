@@ -3,7 +3,7 @@
 import { afterEach, beforeAll } from "vitest"
 
 import data from "./combobox-scenarios.json"
-import { comboboxProps, grouped, keepKeys, recordKey, type Item } from "./helpers/combobox-app"
+import { comboboxProps, grouped, hear, keepKeys, recordKey, type Item } from "./helpers/combobox-app"
 import { mountReact } from "./helpers/mount-react"
 import { scenarioTests, type ScenarioData } from "./helpers/scenarios"
 import { Combobox, ComboboxGroup, ComboboxItem } from "@/registry/werewolf/ui/combobox"
@@ -42,6 +42,11 @@ scenarioTests(data as unknown as ScenarioData, ({ props: initial = {} }) =>
             onValueChange={value => app.change("value", value)}
             onOpenChange={open => app.change("open", open)}
             onKeyDown={event => keepKeys(held, event)}
+            // Only when asked for, so every other scenario mounts the component without them.
+            {...(held.listen === true && {
+              onClick: () => hear(held, app, "click"),
+              onInput: (event: { currentTarget: HTMLInputElement }) => hear(held, app, "input", event.currentTarget.value),
+            })}
           >
             {loose.map(option)}
             {groups.map(group => (

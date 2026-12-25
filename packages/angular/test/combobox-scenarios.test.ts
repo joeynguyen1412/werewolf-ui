@@ -2,7 +2,7 @@ import { afterEach } from "vitest"
 
 import { Combobox, ComboboxGroup, ComboboxItem } from "@/registry/werewolf/angular/ui/combobox"
 import data from "../../../apps/docs/test/combobox-scenarios.json"
-import { grouped, keepKeys, recordKey, type Item } from "../../../apps/docs/test/helpers/combobox-app"
+import { grouped, hear, keepKeys, recordKey, type Item } from "../../../apps/docs/test/helpers/combobox-app"
 import { scenarioTests, type ScenarioData } from "../../../apps/docs/test/helpers/scenarios"
 import { appRefuses, mountScenarios } from "./helpers/scenarios"
 
@@ -18,7 +18,7 @@ const template = `<form (submit)="$event.preventDefault()" (keydown)="record($ev
     <ww-combobox aria-label="Fruit" emptyText="No fruit found." [disabled]="held.disabled" [name]="held.name"
       [value]="controlled.value ? (held.value ?? '') : (held.defaultValue ?? '')" (valueChange)="app.change('value', $event)"
       [open]="controlled.open ? held.open : (held.defaultOpen ?? false)" (openChange)="app.change('open', $event)"
-      (keydown)="keep($event)">
+      (keydown)="keep($event)" (click)="heard('click')" (input)="heard('input', $event.target.value)">
       @for (item of items().loose; track item.value) {${option}}
       @for (group of items().groups; track group.heading) {
         <ww-combobox-group [heading]="group.heading">@for (item of group.items; track item.value) {${option}}</ww-combobox-group>
@@ -45,6 +45,9 @@ scenarioTests({ ...all, scenarios: all.scenarios.filter((scenario) => !appRefuse
     },
     keep(this: { held: Record<string, unknown> }, event: KeyboardEvent) {
       keepKeys(this.held, event)
+    },
+    heard(this: { held: Record<string, unknown> }, prop: "click" | "input", value?: string) {
+      hear(this.held, mounted.app, prop, value)
     },
     record: (event: KeyboardEvent) => recordKey(mounted.app, event),
   })

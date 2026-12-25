@@ -97,7 +97,8 @@ const askedOpen = computed(() => (isControlled("open") ? Boolean(openProp) : unc
 const open = computed(() => askedOpen.value && !disabled)
 // The text the user typed; null while they haven't, so the field shows the picked option.
 const query = ref<string | null>(null)
-const highlighted = ref<string | null>(null)
+// undefined: a person opened the list before it had an option, so the first to arrive takes the highlight.
+const highlighted = ref<string | null | undefined>(null)
 const width = ref<number>()
 const availableHeight = ref<number>()
 const box = ref<HTMLElement | null>(null)
@@ -108,6 +109,17 @@ const listId = useId()
 const fold = (text: string) => text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").normalize()
 
 const selected = computed(() => options().find((o) => o.value === value.value))
+const text = computed(() => query.value ?? selected.value?.text ?? "")
+// The field's text as selected by a pick with Enter, until the person does something else; otherwise null.
+let picked: string | null = null
+function selectPicked() {
+  const field = input.value
+  if (!field?.matches(":focus")) return
+  field.select()
+  picked = field.value
+}
+// The text changes after the pick, also when the app changes it, and stays selected, so typing replaces it.
+watch(text, () => picked !== null && picked !== input.value?.value && selectPicked(), { flush: "post" })
 const shown = computed(() => (query.value ? options().filter((o) => fold(o.text).includes(fold(query.value!))) : options()))
 const enabled = computed(() => shown.value.filter((o) => !o.disabled))
 // When the highlighted option is removed, filtered out or disabled, the first match takes its place.
@@ -136,7 +148,10 @@ function listen(on: boolean) {
 watch(
   open,
   (now) => {
-    if (!now) query.value = null
+    if (!now) {
+      query.value = null
+      highlighted.value ??= null
+    }
     if (typeof window === "undefined") return
     listen(false)
     if (!now) return
@@ -189,7 +204,7 @@ function pick(option: ComboboxOption) {
 function openAt(start: "selected" | "first" | "last") {
   setOpen(true)
   const first = start === "last" ? enabled.value[enabled.value.length - 1] : enabled.value[0]
-  highlighted.value = start === "selected" && selected.value && !selected.value.disabled ? selected.value.value : (first?.value ?? null)
+  highlighted.value = start === "selected" && selected.value && !selected.value.disabled ? selected.value.value : first?.value
 }
 
 function highlight(next: string) {
@@ -228,6 +243,7 @@ function onBoxMousedown(event: MouseEvent) {
 let pressing = false
 function onMousedown(event: MouseEvent) {
   const field = event.currentTarget as HTMLInputElement
+  picked = null
   pressing = event.button === 0 && !field.matches(":focus")
   // The selection of an earlier focus would be dragged as text, not replaced by this press.
   if (pressing) field.ownerDocument.getSelection()?.removeAllRanges()
@@ -247,6 +263,7 @@ function onMouseup(event: MouseEvent) {
 }
 
 function onInput(event: Event) {
+  picked = null
   const text = (event.target as HTMLInputElement).value
   query.value = text
   setOpen(true)
@@ -254,6 +271,7 @@ function onInput(event: Event) {
 }
 
 function onKeydown(event: KeyboardEvent) {
+  picked = null
   if (event.defaultPrevented || composing(event)) return
   if (open.value && navigate(event)) return
   if (event.key === "ArrowDown") {
@@ -266,7 +284,9 @@ function onKeydown(event: KeyboardEvent) {
     // Also with nothing highlighted, so an open list never submits the form.
     event.preventDefault()
     const option = enabled.value.find((o) => o.value === active.value)
-    if (option) pick(option)
+    if (!option) return
+    pick(option)
+    selectPicked()
   } else if (event.key === "Escape" && open.value) {
     event.preventDefault()
     setOpen(false)
@@ -337,7 +357,7 @@ useAgentControl(() =>
           :aria-activedescendant="open && active !== undefined ? idOf(active) : undefined"
           autocomplete="off"
           :class="inputInGroupClassName"
-          :value="query ?? selected?.text ?? ''"
+          :value="text"
           :disabled="disabled"
           :aria-invalid="invalid ? true : ($attrs['aria-invalid'] as boolean | undefined)"
           @input="onInput"
@@ -345,7 +365,7 @@ useAgentControl(() =>
           @mousedown="onMousedown"
           @focus="onFocus"
           @mouseup="onMouseup"
-          @blur="pressing = false"
+          @blur="(pressing = false), (picked = null)"
           @keydown="onKeydown"
         />
         <IconChevronDown :size="size === 'xl' ? 20 : 16" aria-hidden="true" />

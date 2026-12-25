@@ -93,16 +93,18 @@
   let placement = $state<PhonePopupPlacement | null>(null)
   let portalTarget = $state<string | HTMLElement>("body")
 
+  // What a search is matched on: no letter case and no Latin accents, and đ as d. Marks of other scripts still count.
+  const fold = (text: string) => text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").normalize()
   const matches = (trimmed: string) => {
     const normalizedDial = trimmed.replace(/^\+/, "")
     return (item: { name: string; code: string; dialCode: string }) =>
-      item.name.toLowerCase().includes(trimmed) ||
+      fold(item.name).includes(trimmed) ||
       item.code.toLowerCase().includes(trimmed) ||
       item.dialCode.includes(trimmed) ||
       (normalizedDial.length > 0 && item.dialCode.slice(1).includes(normalizedDial))
   }
   const filtered = $derived.by(() => {
-    const trimmed = query.trim().toLowerCase()
+    const trimmed = fold(query.trim())
     return trimmed ? available.filter(matches(trimmed)) : available
   })
   const activeDescendant = $derived(highlighted !== null && filtered.some((item) => item.code === highlighted) ? idOf(highlighted) : undefined)
@@ -263,7 +265,7 @@
   function onSearchInput(event: Event & { currentTarget: EventTarget & HTMLInputElement }) {
     const next = event.currentTarget.value
     query = next
-    const trimmed = next.trim().toLowerCase()
+    const trimmed = fold(next.trim())
     highlighted = trimmed ? (available.find(matches(trimmed))?.code ?? null) : selected.code
   }
 

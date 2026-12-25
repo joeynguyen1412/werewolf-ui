@@ -78,7 +78,7 @@ All four frameworks agreed on these unless one is named, and the spec was silent
 
 - **Svelte SortableList loses its rows.** When an app replaces every row in one update, the list shows none. When one leaves as two arrive, only the unchanged one shows. Same cause as the Svelte defect above: a teardown reads state as it was. Tabs and RadioGroup passed the same probe. Recommendation: fix soon, on its own. Fixed in the [SortableList follow-up](sortable-list-reordering.md#follow-up).
 - In this repository, Dialog and Combobox in React use two versions of the popup layer package, so Escape in the list closes the Dialog, on the base too. This affects the docs site. A fresh app installs one version and behaves. Recommendation: dedupe the lockfile. Fixed in the [follow-up](#follow-up).
-- An app's `oninput` or `onclick` is still replaced by the component's in Svelte, and an app's `onClick` replaces the component's in React.
+- An app's `oninput` or `onclick` is still replaced by the component's in Svelte, and an app's `onClick` replaces the component's in React. Fixed in [Leftovers](#leftovers).
 
 No Combobox-like composition defect was seen in Select, Command or Tokenizer: each already checks for composition. They were read, not run.
 
@@ -199,9 +199,9 @@ Dialog, AlertDialog, Sheet, DropdownMenu, ContextMenu, Popover, Select, Tooltip 
 ### Left open
 
 - A DropdownMenu or ContextMenu inside a Dialog or Sheet, in React: fixed since, see [Menus in a Dialog](#menus-in-a-dialog).
-- A list the person opens before it has any option highlights nothing when options arrive, until they type or press an arrow.
-- After a pick by keyboard the field keeps focus, so more typing still appends to the picked text.
-- Command filters its own way and was not changed: it still needs accents typed. So do PhoneInput, and the native Combobox. EmojiPicker ignores accents but not "đ". Letters such as "ø" and "ł" are not accents and still have to be typed.
+- A list opened before it had any option, typing after a pick by keyboard, and accents in Command, PhoneInput and EmojiPicker: fixed since, see [Leftovers](#leftovers).
+- The native Combobox still needs accents typed. Letters such as "ø" and "ł" are not accents and still have to be typed.
+- What [Leftovers](#leftovers) found and left.
 
 ### Production JavaScript size in bytes
 
@@ -270,7 +270,7 @@ In one earlier Svelte run on the base, one check on the plain page failed and a 
 
 - A press outside a modal menu in a React Dialog or Sheet closes the menu and the layer, also a press inside the layer. An AlertDialog stays. In Vue, Svelte and Angular the Dialog stays.
 - A menu with `modal={false}` in a React Dialog does not get focus: the Dialog takes it back, so the arrow keys do not reach the items. Escape now closes the menu all the same.
-- PhoneInput in a React Dialog: one Escape closes its country list and the Dialog. The page stays clickable. It was not changed.
+- PhoneInput in a React Dialog: one Escape closes its country list and the Dialog. The page stays clickable. Not changed then; Escape is fixed since, see [Leftovers](#leftovers).
 
 ### Size
 
@@ -284,3 +284,86 @@ The limit is 300. Vue and Svelte are the same size. Measured with `node scripts/
 ### Not tested
 
 Physical touch devices and long press on a ContextMenu in a layer, screen readers, Firefox, Safari, right to left in a layer, a server-rendered page, and a Select or other layer without the dialog role opened by the app over an open menu.
+
+## Leftovers
+
+Base `d0417e4`, Node 22.24.0, Vite 8.4.0, Chromium through Playwright.
+
+### What changed
+
+| | What a person or an app sees now | React | Vue | Svelte | Angular |
+| --- | --- | --- | --- | --- | --- |
+| 1 | A pick with Enter selects the picked text, so the next character replaces it. It stays selected if the app changes it, until the next key, press or input | changed | changed | changed | changed |
+| 2 | A list a person opened before it had any option highlights the first enabled match when options arrive. A list the app opens still highlights nothing | changed | changed | changed | changed |
+| 3 | The app's click and input handlers on the field run next to the component's, once each | `onClick` | no defect | `onclick`, `oninput` | no defect |
+| 4 | Search in Command, PhoneInput and EmojiPicker ignores letter case and Latin accents and reads "đ" as "d" | changed | changed | changed | changed |
+| 5 | PhoneInput in a Dialog, Sheet or AlertDialog: the first Escape closes the country list and focuses its trigger, the next closes the layer | changed | no defect | no defect | no defect |
+
+- A pick with the pointer leaves the caret where it was, as before. Arrows, Backspace, Tab, Escape, a composition and a click to place the caret work as with any selected text.
+- Command keeps lowercasing by the page's language before it folds, as it did. PhoneInput and EmojiPicker lowercase as before. Command matches in its own code, keeps the order the options are written in and has no `filter` prop. The text shown and the values are as written.
+- PhoneInput in React takes Escape on `window` in the capture phase, only while its list is open inside a layer. It leaves the key to a Dialog opened over the list, to a handler that took it first, and to an input method. An app's `window` capture listener added after the list opened gets the key with `defaultPrevented` set, and so does the layer's `onEscapeKeyDown`.
+- The fold is one line in each file, so no shared file and no new registry dependency.
+
+### Results
+
+`combobox-scenarios.json` has 103 scenarios, 11 of them new. The new ones were run before any component changed.
+
+| Framework | Unit, base | Chromium, base | Unit, now | Chromium, now |
+| --- | ---: | ---: | ---: | ---: |
+| React | 95 of 103 | 95 of 103 | 103 of 103 | 103 of 103 |
+| Vue | 96 of 103 | 96 of 103 | 103 of 103 | 103 of 103 |
+| Svelte | 95 of 103 | 95 of 103 | 103 of 103 | 103 of 103 |
+| Angular | 88 of 94 | not run | 94 of 94 | not run |
+
+| Check | Base | Now |
+| --- | --- | --- |
+| `search-folding.test`, three components in each of four frameworks | 0 of 12 | 12 of 12 |
+| `phone-input-layers.test`, React | 2 of 6 | 6 of 6 |
+| `phone-input-layers.test`, Angular (not changed) | 3 of 3 | 3 of 3 |
+| `phone-input-dialog.mjs`, React | 0 of 9 | 9 of 9 |
+| `phone-input-dialog.mjs`, Vue and Svelte | 15 of 15 | 15 of 15 |
+| `combobox-focus.mjs`, each framework | 12 of 17 | 17 of 17 |
+| `combobox-dialog.mjs`, `menu-dialog.mjs`, `sortable-list-escape.mjs` | not run | pass |
+
+A fresh Vite React app: `init`, `add combobox command phone-input emoji-picker dialog`, a second `add` that changed nothing, a production build, and in Chromium the two Escapes of PhoneInput in a Dialog, the app's `onClick`, typing after a pick and a search without accents. No component's file list changed, so no Vue or Svelte app was made.
+
+### Found and left
+
+- **PhoneInput's country list cannot be used inside a React Dialog**, on the base too: it is drawn outside the Dialog, so the search field never gets focus, typing filters nothing and a press on a country does nothing. Vue and Svelte draw it inside the Dialog and work. Seen in Chromium. Only Escape was fixed here.
+- A Svelte Dialog closes on an Escape that an app's earlier handler already took, with no list in it. React and Vue stay open. `phone-input-dialog.mjs` leaves that case out for Svelte.
+- A pick with the pointer also keeps focus, and typing then adds to the picked text.
+- Filtering takes the breve and the diaeresis off Cyrillic "й" and "ё" too, and Greek accents, in Combobox since #739 and now in the other three: those marks share Unicode's range with the Latin ones.
+- Outside a layer, PhoneInput's list closes on an Escape that ends a composition. Read, not run.
+
+### Size
+
+| Entry | Gzip before | Gzip after | Change |
+| --- | ---: | ---: | ---: |
+| Combobox, React | 6,319 | 6,421 | +102 |
+| Combobox, Vue | 6,752 | 6,848 | +96 |
+| Combobox, Svelte | 7,724 | 7,821 | +97 |
+| Command, React | 10,217 | 10,272 | +55 |
+| Command, Vue | 10,055 | 10,111 | +56 |
+| Command, Svelte | 11,818 | 11,880 | +62 |
+| PhoneInput, React | 76,787 | 76,987 | +200 |
+| PhoneInput, Vue | 76,564 | 76,614 | +50 |
+| PhoneInput, Svelte | 76,903 | 76,957 | +54 |
+| EmojiPicker, React | 14,278 | 14,290 | +12 |
+| EmojiPicker, Vue | 15,755 | 15,766 | +11 |
+| EmojiPicker, Svelte | 15,782 | 15,794 | +12 |
+
+The limit is 300. Measured with `node scripts/measure-component.mjs combobox command phone-input emoji-picker`. The script does not measure Angular.
+
+### Reproduce
+
+```sh
+node .claude/skills/verify/playground/examples/combobox.mjs react        # or vue, svelte, or nothing for all three
+node .claude/skills/verify/playground/examples/combobox-focus.mjs vue
+node .claude/skills/verify/playground/examples/phone-input-dialog.mjs
+(cd apps/docs && ../../node_modules/.bin/vitest run test/combobox test/search-folding test/phone-input)
+(cd packages/angular && npm run compile && ../../node_modules/.bin/vitest run test/combobox test/search-folding test/phone-input)
+```
+
+### Not tested
+
+A real input method, physical touch devices (also the selection after "Enter" on a soft keyboard), screen readers, Firefox, Safari, a Turkish page, a server-rendered page, and an Angular app in a browser.

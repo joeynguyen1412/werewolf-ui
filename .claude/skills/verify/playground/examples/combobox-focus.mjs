@@ -1,5 +1,6 @@
 // What a focused Combobox does that only a real browser shows: where a press leaves the caret, a drag over the text, a
-// label, the app's own focus(), a composition right after focus, and a long list whose highlight moves. About 20s.
+// label, the app's own focus(), a composition right after focus, a long list whose highlight moves, and what the keys do
+// after a pick by keyboard. About 20s. `node combobox-focus.mjs vue` runs one framework.
 import assert from "node:assert/strict"
 import { start } from "../browser.mjs"
 
@@ -7,7 +8,8 @@ const long = Array.from({ length: 200 }, (_, i) => ({ value: `i${i}`, label: `It
 const browser = await start()
 let failed = 0
 try {
-  for (const file of ["combobox.tsx", "combobox.vue", "combobox.svelte"]) {
+  const only = process.argv[2]
+  for (const file of ["combobox.tsx", "combobox.vue", "combobox.svelte"].filter(file => !only || file.endsWith(only === "react" ? "tsx" : only))) {
     const check = async (name, props, run) => {
       const { page, errors } = await browser.scene(file, { props })
       const field = page.getByRole("combobox", { name: "Fruit" })
@@ -102,6 +104,72 @@ try {
     await check("focus the app moves away in its own handler is not taken back", cherry, async ({ page, field, settle }) => {
       await field.evaluate(element => element.addEventListener("focusin", () => document.getElementById("next").focus()))
       await field.evaluate(element => element.focus())
+      await settle()
+      assert.equal(await page.evaluate(() => document.activeElement.id), "next")
+    })
+
+    // Picks Cherry by keyboard: the field keeps focus with the picked text selected.
+    const pickCherry = async ({ page, field, settle }) => {
+      await field.focus()
+      await page.keyboard.type("che")
+      await settle()
+      await page.keyboard.press("Enter")
+      await settle()
+      assert.equal(await field.getAttribute("aria-expanded"), "false")
+    }
+    const after = [
+      ["ArrowRight keeps the text and typing adds to it", async ({ page }) => { await page.keyboard.press("ArrowRight"); await page.keyboard.type("x") }, "Cherryx"],
+      ["ArrowLeft puts the caret at the start", async ({ page }) => { await page.keyboard.press("ArrowLeft"); await page.keyboard.type("x") }, "xCherry"],
+      ["Backspace empties the field", async ({ page }) => { await page.keyboard.press("Backspace") }, ""],
+      ["Escape leaves the text, and typing still replaces it", async ({ page }) => { await page.keyboard.press("Escape"); await page.keyboard.type("li") }, "li"],
+      ["a composition replaces the text", async ({ page }) => {
+        const session = await page.context().newCDPSession(page)
+        await session.send("Input.imeSetComposition", { text: "l", selectionStart: 1, selectionEnd: 1 })
+        await session.send("Input.imeSetComposition", { text: "li", selectionStart: 2, selectionEnd: 2 })
+        await session.send("Input.insertText", { text: "li" })
+      }, "li"],
+    ]
+    for (const [name, run, value] of after) {
+      await check(`after a pick by keyboard, ${name}`, {}, async context => {
+        await pickCherry(context)
+        assert.equal(await context.selected(), "Cherry")
+        await run(context)
+        await context.settle()
+        assert.equal(await context.field.inputValue(), value)
+      })
+    }
+
+    await check("after a pick by keyboard, a click places the caret", {}, async context => {
+      const { page, selected, settle, at } = context
+      await pickCherry(context)
+      await page.mouse.click(...(await at(20)))
+      await settle()
+      assert.equal(await selected(), "")
+      await page.keyboard.press("Escape")
+      await page.keyboard.type("x")
+      await settle()
+      assert.match(await context.field.inputValue(), /^C.*x.*y$/)
+    })
+
+    await check("after a pick by keyboard, Tab moves on", {}, async context => {
+      await pickCherry(context)
+      await context.page.keyboard.press("Tab")
+      assert.equal(await context.page.evaluate(() => document.activeElement.id), "next")
+    })
+
+    // Chromium's select() takes focus, so a pick must not take it back from an app that moves on.
+    await check("focus the app moves away on a pick is not taken back", {}, async ({ page, field, settle }) => {
+      await field.focus()
+      await page.keyboard.type("che")
+      await settle()
+      await page.evaluate(() => {
+        const { change } = window.scenarioApp
+        window.scenarioApp.change = (prop, value) => {
+          if (prop === "value") document.getElementById("next").focus()
+          change(prop, value)
+        }
+      })
+      await page.keyboard.press("Enter")
       await settle()
       assert.equal(await page.evaluate(() => document.activeElement.id), "next")
     })
