@@ -16,5 +16,5 @@
     }
   },
   "include": ["registry/**/*.ts", "registry/**/*.tsx"],
-  "exclude": ["registry/werewolf/vue", "registry/werewolf/svelte"]
+  "exclude": ["registry/werewolf/vue", "registry/werewolf/svelte", "registry/werewolf/angular"]
 }

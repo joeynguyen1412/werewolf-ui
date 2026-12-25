@@ -60,7 +60,7 @@ jobs:
           - { suite: docs-2, args: '-w @werewolf-ui/docs -- --shard=2/2' }
           - { suite: cli, args: '-w werewolf-ui' }
           - { suite: packages, args: '-w @werewolf-ui/core -w @werewolf-ui/font -w @werewolf-ui/mcp -w @werewolf-ui/tokens -w @werewolf-ui/vibe-test' }
-          - { suite: frameworks, args: '-w @werewolf-ui/svelte -w @werewolf-ui/vue' }
+          - { suite: frameworks, args: '-w @werewolf-ui/angular -w @werewolf-ui/svelte -w @werewolf-ui/vue' }
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:

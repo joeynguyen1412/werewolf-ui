@@ -1,0 +1,24 @@
+{
+  "name": "@werewolf-ui/angular",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Type checks and tests for the Angular registry components in registry/werewolf/angular, including parity with the React components.",
+  "scripts": {
+    "compile": "rm -rf .compiled && ngc -p tsconfig.json",
+    "test": "node scripts/registry.mjs --check && npm run compile && vitest run",
+    "registry": "node scripts/registry.mjs"
+  },
+  "devDependencies": {
+    "@angular/common": "^21.2.28",
+    "@angular/compiler": "^21.2.28",
+    "@angular/compiler-cli": "^21.2.28",
+    "@angular/core": "^21.2.28",
+    "@angular/forms": "^21.2.28",
+    "@angular/platform-browser": "^21.2.28",
+    "@angular/platform-server": "^21.2.28",
+    "@floating-ui/dom": "^1.8.0",
+    "@tabler/icons-angular": "^3.62.0",
+    "rxjs": "^7.8.2"
+  }
+}

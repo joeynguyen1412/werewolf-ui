@@ -95,6 +95,8 @@ export async function compilerMappings(root, { framework } = {}) {
     for (const entry of (appReferences.length ? appReferences : referenced)) mappings.push(...entry.mappings);
   }
   if (framework === 'sveltekit') mappings.push(...await packageMappings(root));
+  // `ng new` writes no alias, so every new Angular app gets here.
+  if (!mappings.length && framework === 'angular') throw projectError('WW_PROJECT_ALIAS', 'No compiler import aliases found. Add "paths": { "@/*": ["./src/*"] } to compilerOptions in tsconfig.json before npx werewolf-ui init.');
   if (!mappings.length) throw projectError('WW_PROJECT_ALIAS', 'No compiler import aliases found. Configure paths in tsconfig.json or jsconfig.json before npx werewolf-ui init.');
   return mappings;
 }

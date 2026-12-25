@@ -1,0 +1,48 @@
+{
+  "$comment": "Type checks and compiles the Angular registry components with the flags of a new Angular CLI app. The tests import the output.",
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "ES2022"
+    ],
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noImplicitOverride": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "experimentalDecorators": true,
+    "importHelpers": false,
+    "types": [],
+    "rootDir": "../..",
+    "outDir": ".compiled",
+    "sourceMap": false,
+    "paths": {
+      "@/registry/*": [
+        "../../registry/*"
+      ],
+      "@tabler/icons-angular/icons/*": [
+        "./node_modules/@tabler/icons-angular/dist/esm/icon.d.mts"
+      ],
+      "@tabler/icons-angular": [
+        "./node_modules/@tabler/icons-angular/dist/types/tabler-icons-angular.d.ts"
+      ]
+    }
+  },
+  "angularCompilerOptions": {
+    "enableI18nLegacyMessageIdFormat": false,
+    "strictInjectionParameters": true,
+    "strictInputAccessModifiers": true,
+    "strictTemplates": true
+  },
+  "include": [
+    "../../registry/werewolf/angular/**/*.ts"
+  ]
+}
