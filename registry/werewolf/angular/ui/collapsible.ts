@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, Directive, ElementRef, booleanAttri
 
 import { pressElement, useAgentControl } from "@/registry/werewolf/angular/lib/agent-control"
 import { useId } from "@/registry/werewolf/angular/lib/id"
-import { Part, Rest, StyledPart } from "@/registry/werewolf/angular/lib/part"
+import { Part, Rest, StyledPart, listenAfterApp } from "@/registry/werewolf/angular/lib/part"
 import { useInitial, usePresence } from "@/registry/werewolf/angular/lib/presence"
 import { cn } from "@/registry/werewolf/lib/utils"
 
@@ -63,7 +63,6 @@ export class Collapsible extends StyledPart {
     "[attr.aria-controls]": "root.contentId",
     "[disabled]": "off()",
     "[attr.data-disabled]": "off() ? '' : null",
-    "(click)": "press($event)",
   },
 })
 export class CollapsibleTrigger extends StyledPart {
@@ -75,6 +74,7 @@ export class CollapsibleTrigger extends StyledPart {
 
   constructor() {
     super()
+    listenAfterApp("click", () => this.root.toggle())
     const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement
     const press = () => pressElement(element)
     useAgentControl(() => ({
@@ -91,10 +91,6 @@ export class CollapsibleTrigger extends StyledPart {
         toggle: press,
       },
     }))
-  }
-
-  protected press(event: Event) {
-    if (!event.defaultPrevented) this.root.toggle()
   }
 }
 

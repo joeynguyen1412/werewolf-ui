@@ -25,13 +25,36 @@ const TAGS: Record<string, string> = {
   BreadcrumbPage: "span",
   BreadcrumbEllipsis: "span",
   TooltipGroup: "ng-container",
+  Dialog: "ng-container",
+  AlertDialog: "ng-container",
+  Sheet: "ng-container",
+  Popover: "ng-container",
+  HoverCard: "ng-container",
+  DropdownMenu: "ng-container",
+  DropdownMenuSub: "ng-container",
+  ContextMenu: "ng-container",
+  ContextMenuSub: "ng-container",
+  DialogTrigger: "button",
+  DialogClose: "button",
+  AlertDialogTrigger: "button",
+  SheetTrigger: "button",
+  SheetClose: "button",
+  PopoverTrigger: "button",
+  PopoverClose: "button",
+  DropdownMenuTrigger: "button",
 }
+
+/** Drawn at the end of the page while its overlay is open, which `*wwPortal` does. */
+const PORTALED = new Set(["DialogContent", "AlertDialogContent", "SheetContent", "PopoverContent", "HoverCardContent", "DropdownMenuContent", "DropdownMenuSubContent", "ContextMenuContent", "ContextMenuSubContent", "SelectContent"])
+/** The parts that go on a Button, whose look they set. */
+const ON_BUTTON = new Set(["AlertDialogAction", "AlertDialogCancel"])
 
 const INTRINSIC = new Set(["a", "span", "div", "p", "h1", "h2", "h3", "label", "strong", "em", "b", "code", "img", "video", "source", "ul", "li", "form", "button", "svg"])
 const VOID = new Set(["img", "source", "input", "br", "hr"])
 /** React attribute names that an Angular template writes as HTML does. */
 const RENAMED: Record<string, string> = {
   className: "class",
+  overlayClassName: "overlayClass",
   htmlFor: "for",
   autoFocus: "autofocus",
   autoComplete: "autocomplete",
@@ -86,7 +109,7 @@ const avatarStack: Special = (node, pad, ctx) => {
 const SPECIAL: Record<string, Special> = { AvatarStack: avatarStack }
 
 /** What printing collects (the parts, icons and helpers to import), and which names are state (signals) or handlers that take nothing. */
-export type AngularContext = { names: Set<string>; state: Set<string>; bare?: Set<string> }
+export type AngularContext = { names: Set<string>; state: Set<string>; bare?: Set<string>; portalFrom?: string }
 
 const lower = (name: string) => name[0].toLowerCase() + name.slice(1)
 
@@ -169,6 +192,15 @@ function printNode(node: JsxNode, depth: number, ctx: AngularContext, inline: bo
   if (node.props.asChild === true && child) return printNode(child, depth, ctx, inline, [...extra, ...marker, ...plain])
   // A React prop that takes a node is a template of the same name.
   const slots = entries.filter(([, value]) => isElement(value)) as [string, JsxElement][]
+  if (PORTALED.has(node.name)) {
+    marker.push("*wwPortal")
+    ctx.names.add("Portal")
+    ctx.portalFrom = ANGULAR_PARTS.get(node.name)!.folder
+  }
+  if (ON_BUTTON.has(node.name)) {
+    marker.unshift("wwButton")
+    ctx.names.add("Button")
+  }
   const open = [tag, ...marker, ...extra, ...plain].join(" ")
   if (!slots.length && !node.children.length) return tag.startsWith("ww-") || VOID.has(tag) ? `${pad}<${open} />` : `${pad}<${open}></${tag}>`
   // Text beside other content goes on one line: JSX drops the line breaks around it, a template would keep a space.
@@ -233,7 +265,7 @@ export function angularCode(tree: JsxNode[], lang: Lang = "en"): string | undefi
   const byModule = new Map<string, Set<string>>()
   const add = (from: string, name: string) => byModule.set(from, (byModule.get(from) ?? new Set()).add(name))
   const parts = [...ctx.names].filter((name) => !/^Icon[A-Z]/.test(name)).sort()
-  for (const name of parts) add(name === "Icon" ? `${LIB}/icon` : `${UI}/${ANGULAR_PARTS.get(name)!.folder}`, name)
+  for (const name of parts) add(name === "Icon" ? `${LIB}/icon` : `${UI}/${name === "Portal" ? ctx.portalFrom : ANGULAR_PARTS.get(name)!.folder}`, name)
   if (roots.has("toast")) add(`${UI}/toast`, "toast")
   if (declarations.some((line) => line.includes("EMOJI_CATEGORIES"))) add(`${LIB}/emoji-data`, "EMOJI_CATEGORIES")
   const indent = (block: string, by: string) => block.split("\n").map((line) => (line ? by + line : line)).join("\n")

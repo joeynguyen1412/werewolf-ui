@@ -1,4 +1,4 @@
-import { Directive, ElementRef, Renderer2, computed, inject, input, reflectComponentType, type OnInit } from "@angular/core"
+import { Directive, ElementRef, HostAttributeToken, Renderer2, afterNextRender, computed, inject, input, reflectComponentType, type OnInit } from "@angular/core"
 import type { ClassValue } from "cn"
 
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -51,6 +51,29 @@ function takeAttributes(host: HTMLElement, type: Function): Record<string, strin
     if (!inputs.has(name)) rest[name] = value
   }
   return rest
+}
+
+/**
+ * Names the element a directive sits on (`dialog-trigger`), over the name of a component on the same tag (`button`), as
+ * the React parts do. A `data-slot` the app wrote stays. Call it in a constructor.
+ */
+export function useSlot(name: string) {
+  const own = inject(new HostAttributeToken("data-slot"), { optional: true })
+  if (own === null) inject(Renderer2).setAttribute(inject<ElementRef<HTMLElement>>(ElementRef).nativeElement, "data-slot", name)
+}
+
+/**
+ * Listens on an element the part shares with the app (`<button wwToggle (click)="…">`). The app's own handler runs
+ * first, so `preventDefault()` in it leaves the part as it is, as with the React parts: Angular would run a host listener
+ * ahead of it. Call it in a constructor.
+ */
+export function listenAfterApp<K extends keyof HTMLElementEventMap>(type: K, listener: (event: HTMLElementEventMap[K]) => void) {
+  const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement
+  afterNextRender(() => {
+    element.addEventListener(type, (event) => {
+      if (!event.defaultPrevented) listener(event)
+    })
+  })
 }
 
 /** Puts the attributes an app wrote on the component's tag on this element. They win over the component's own. */

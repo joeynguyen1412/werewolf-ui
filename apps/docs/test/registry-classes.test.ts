@@ -387,10 +387,10 @@ export function angularCandidates(source: string): string[] {
     // An input's attribute name, a data or ARIA attribute read or set by name, and an id are names, not classes.
     .replace(/\balias: "[^"]*"/g, "")
     .replace(/"(?:data|aria)-[\w-]+"/g, "")
-    .replace(/\buseId\("[^"]*"\)/g, "")
-    // The values of data-state, a part's data-slot read back, and a token given to an inline style.
-    .replace(/"(?:delayed|instant)-open"/g, "")
-    .replace(/\bslot\s*[:=]+\s*"[^"]*"|\["slot"\] [!=]== "[^"]*"/g, "")
+    .replace(/\buse(?:Id|Slot)\((?:"[^"]*"|`[^`]*`)\)/g, "")
+    // The values of data-state and of an input, a part's data-slot read back, and a token given to an inline style.
+    .replace(/"(?:(?:delayed|instant)-open|item-aligned)"/g, "")
+    .replace(/\bslot(?:: string)?\s*[:=]+\s*"[^"]*"|\["slot"\] [!=]== "[^"]*"/g, "")
     .replace(/`\$\{baseId\}[^`]*`/g, "")
     // Markup written as a string (Logo's mark, Image without JavaScript).
     .replace(/`<\w[^`]*`|` fill="[^`]*`|` style="[^`]*`/g, (html) => {

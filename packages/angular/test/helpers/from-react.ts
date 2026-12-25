@@ -7,6 +7,7 @@ import { angularTemplate, type AngularContext } from "@/lib/angular-code"
 import type { AttrValue, JsxElement, JsxNode } from "@/lib/jsx-lite"
 import angularParts from "@/registry/werewolf/angular/parts.json"
 import { Icon } from "@/registry/werewolf/angular/lib/icon"
+import { Portal } from "@/registry/werewolf/angular/lib/overlay"
 import { expectClientParity, expectParity, ng, type Source } from "./parity"
 
 const compiled = path.resolve(import.meta.dirname, "../../.compiled/registry/werewolf/angular/ui")
@@ -59,6 +60,7 @@ export async function angularOf(react: React.ReactElement): Promise<Source> {
   const imports: unknown[] = []
   for (const name of ctx.names) {
     if (name === "Icon") imports.push(Icon)
+    else if (name === "Portal") imports.push(Portal)
     else if (/^Icon[A-Z]/.test(name)) fields[name] = (await import("@tabler/icons-angular"))[name as "IconX"]
     else imports.push((await import(/* @vite-ignore */ path.join(compiled, `${FOLDERS.get(name)}.js`)))[name])
   }

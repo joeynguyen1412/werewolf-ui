@@ -4,7 +4,7 @@ import IconCopy from "@tabler/icons-angular/icons/IconCopy"
 import { cva } from "class-variance-authority"
 
 import { Icon } from "@/registry/werewolf/angular/lib/icon"
-import { StyledPart } from "@/registry/werewolf/angular/lib/part"
+import { StyledPart, listenAfterApp } from "@/registry/werewolf/angular/lib/part"
 import { cn } from "@/registry/werewolf/lib/utils"
 
 // Token bindings mirror components/copy-button.spec.json. Ghost, secondary or soft button that copies a string to the
@@ -93,7 +93,6 @@ export const ICON_SIZE = { sm: 16, md: 16, lg: 16, xl: 20 } as const
     "[attr.data-copied]": "copied() || null",
     "[attr.aria-label]": "copied() ? copiedLabel() : (ariaLabel() ?? label())",
     "[disabled]": "disabled()",
-    "(click)": "copy($event)",
   },
 })
 export class CopyButton extends StyledPart {
@@ -127,11 +126,12 @@ export class CopyButton extends StyledPart {
 
   constructor() {
     super()
+    listenAfterApp("click", () => this.copy())
     inject(DestroyRef).onDestroy(() => clearTimeout(this.timer))
   }
 
-  protected async copy(event: Event) {
-    if (event.defaultPrevented || this.disabled()) return
+  private async copy() {
+    if (this.disabled()) return
     const write = navigator.clipboard?.writeText
     if (!write) return
     const value = this.value()
