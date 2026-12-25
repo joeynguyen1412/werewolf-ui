@@ -187,11 +187,11 @@ function WallTile({ tile }: { tile: Tile }) {
 /** One group of frameworks: what it covers, then each framework's own mark beside its name. */
 function Frameworks({ id, label, items }: { id: string; label: string; items: Framework[] }) {
   return (
-    <div className="flex flex-col gap-md">
+    <div className="flex flex-col gap-sm px-md py-lg sm:px-lg">
       <p id={id} className="text-sm text-text-secondary">
         {label}
       </p>
-      <ul aria-labelledby={id} className="flex flex-wrap gap-x-lg gap-y-md sm:gap-x-xl">
+      <ul aria-labelledby={id} className="flex flex-wrap gap-x-md gap-y-md sm:gap-x-xl">
         {items.map((framework) => (
           <li key={framework.id} data-framework={framework.id} className="flex items-center gap-sm text-md text-text-primary">
             <Logo name={framework.logo} />
@@ -216,7 +216,6 @@ export function ComponentWall({
   count,
   nativeCount,
   browse,
-  command,
 }: {
   lang: Lang
   copy: HomeCopy["wall"]
@@ -225,8 +224,6 @@ export function ComponentWall({
   nativeCount: number
   /** The label of the link to the library. */
   browse: string
-  /** The install line shown beside the link. */
-  command: string
 }) {
   return (
     <section
@@ -241,22 +238,18 @@ export function ComponentWall({
         <h2 id="wall" {...revealItem(0)} className="font-display text-display-2 text-balance">
           <TitleText>{copy.title.replace("{n}", String(count))}</TitleText>
         </h2>
-        <div className="grid items-start gap-x-3xl gap-y-2xl lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
+        <div className="grid items-start gap-x-3xl gap-y-2xl lg:grid-cols-2">
           <div {...revealItem(1)} className="flex min-w-0 flex-col gap-xl">
             <p className="max-w-xl text-md text-text-secondary">{copy.text}</p>
-            <div className="flex flex-wrap items-center gap-md">
-              <code className="rounded-item border border-border bg-background-sunken px-md py-sm font-mono text-sm">
-                <span aria-hidden="true" className="text-text-tertiary">
-                  ${" "}
-                </span>
-                {command}
-              </code>
-              <Button asChild variant="secondary" size="lg">
-                <IntentLink href={localePath(lang, "/components")}>{browse}</IntentLink>
-              </Button>
-            </div>
+            <Button asChild variant="secondary" size="lg" className="self-start">
+              <IntentLink href={localePath(lang, "/components")}>{browse}</IntentLink>
+            </Button>
           </div>
-          <div {...revealItem(2)} data-slot="wall-frameworks" className="flex min-w-0 flex-col gap-xl">
+          <div
+            {...revealItem(2)}
+            data-slot="wall-frameworks"
+            className="min-w-0 divide-y divide-border overflow-clip rounded-container surface-panel"
+          >
             <Frameworks id="wall-web" label={copy.frameworks.web} items={FRAMEWORKS.filter((f) => f.platform === "web")} />
             <Frameworks
               id="wall-native"

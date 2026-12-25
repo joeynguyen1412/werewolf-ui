@@ -111,7 +111,7 @@ describe("seed", () => {
 describe("component wall", () => {
   const render = (lang: "en" | "vi") =>
     renderToStaticMarkup(
-      <ComponentWall lang={lang} copy={homeCopy(lang).wall} count={77} nativeCount={61} browse={homeCopy(lang).secondary} command="npx werewolf-ui add button" />,
+      <ComponentWall lang={lang} copy={homeCopy(lang).wall} count={77} nativeCount={61} browse={homeCopy(lang).secondary} />,
     )
 
   test("three rows of real components, hidden from assistive tech, with a real link to the library", () => {
