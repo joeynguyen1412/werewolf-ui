@@ -10,7 +10,7 @@ import { FormPart } from "@/registry/werewolf/angular/lib/form"
 import { Icon } from "@/registry/werewolf/angular/lib/icon"
 import { useId } from "@/registry/werewolf/angular/lib/id"
 import { Layer, OVERLAY_ROOT, Portal, useFloating } from "@/registry/werewolf/angular/lib/overlay"
-import { Rest } from "@/registry/werewolf/angular/lib/part"
+import { Rest, listenAfterApp } from "@/registry/werewolf/angular/lib/part"
 import { inputGroupVariants, inputInGroupClassName } from "@/registry/werewolf/angular/ui/input"
 import { selectContentClassName, selectIndicatorClassName, selectItemClassName, selectLabelClassName } from "@/registry/werewolf/angular/ui/select"
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -73,7 +73,8 @@ export class ComboboxItem implements AfterContentChecked {
 /** A layer around the listbox, not a dialog: focus never moves into it, and a press on the field is not outside. */
 @Component({
   selector: "ww-combobox-panel",
-  template: `<div #panel data-slot="combobox-content" role="presentation" [attr.data-state]="combobox.open() ? 'open' : 'closed'" [class]="classes" [style.width.px]="combobox.width()" [style.--combobox-available-height]="combobox.availableHeight() + 'px'"><ng-content /></div>`,
+  // A press anywhere in the list keeps focus in the field, so typing goes on.
+  template: `<div #panel (mousedown)="$event.preventDefault()" data-slot="combobox-content" role="presentation" [attr.data-state]="combobox.open() ? 'open' : 'closed'" [class]="classes" [style.width.px]="combobox.width()" [style.--combobox-available-height]="combobox.availableHeight() + 'px'"><ng-content /></div>`,
   providers: [Layer],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -111,7 +112,7 @@ class ComboboxPanel {
   imports: [ComboboxPanel, Icon, NgTemplateOutlet, Portal, Rest],
   template: `
     <ng-template #option let-item>
-      <!-- Keeps focus in the field, so typing goes on. The keys that move between options go to the field. -->
+      <!-- The keys that move between options go to the field. -->
       <li
         role="option"
         data-slot="combobox-item"
@@ -119,9 +120,8 @@ class ComboboxPanel {
         [attr.aria-selected]="item === selected()"
         [attr.aria-disabled]="item.disabled() || null"
         [attr.data-disabled]="item.disabled() ? '' : null"
-        [attr.data-highlighted]="item === highlighted() ? '' : null"
+        [attr.data-highlighted]="item === active() ? '' : null"
         [class]="itemClasses"
-        (mousedown)="$event.preventDefault()"
         (pointermove)="item.disabled() || highlighted.set(item)"
         (click)="item.disabled() || pick(item)"
       ><ng-container [ngTemplateOutlet]="item.label()" />@if (item === selected()) {<span data-slot="combobox-indicator" [class]="indicatorClasses"><svg [wwIcon]="IconCheck" size="16"></svg></span>}</li>
@@ -143,7 +143,7 @@ class ComboboxPanel {
         [attr.aria-invalid]="showInvalid()"
         [attr.aria-expanded]="open()"
         [attr.aria-controls]="listId"
-        [attr.aria-activedescendant]="open() && highlighted() ? idOf(highlighted()!) : null"
+        [attr.aria-activedescendant]="open() && active() ? idOf(active()!) : null"
         [value]="text()"
         [defaultValue]="text()"
         [disabled]="disabled()"
@@ -152,7 +152,6 @@ class ComboboxPanel {
         [wwRest]="rest"
         (input)="typed($event)"
         (click)="open() || openAt('selected')"
-        (keydown)="keydown($event)"
         (blur)="leave()"
       />
       <svg [wwIcon]="IconChevronDown" [size]="size() === 'xl' ? 20 : 16" aria-hidden="true"></svg>
@@ -214,6 +213,9 @@ export class Combobox extends FormPart {
     return [...groups].map(([heading, items]) => ({ heading, items }))
   })
 
+  // An option that was removed, filtered out or disabled is no longer highlighted.
+  protected readonly active = computed(() => this.enabled().find((item) => item === this.highlighted()))
+
   readonly box = viewChild.required<ElementRef<HTMLElement>>("box")
   private readonly inputRef = viewChild.required<ElementRef<HTMLInputElement>>("input")
   private readonly page = inject(DOCUMENT)
@@ -246,8 +248,12 @@ export class Combobox extends FormPart {
       }),
     )
     effect(() => {
+      // A disabled field has no list, and the app is told so.
+      if (this.disabled() && this.open()) this.open.set(false)
       if (!this.open()) untracked(() => this.setQuery(null))
     })
+    // After the app's own (keydown), which can keep a key.
+    listenAfterApp("keydown", (event) => this.keydown(event))
     afterRenderEffect((onCleanup) => {
       if (!this.open()) return
       this.width.set(this.box().nativeElement.offsetWidth)
@@ -309,7 +315,7 @@ export class Combobox extends FormPart {
   // Up and down move through the options that can be picked; with none highlighted, down starts at the first.
   private move(by: 1 | -1) {
     const enabled = this.enabled()
-    const at = enabled.indexOf(this.highlighted()!)
+    const at = enabled.indexOf(this.active()!)
     const next = enabled[at < 0 ? (by > 0 ? 0 : enabled.length - 1) : Math.min(Math.max(at + by, 0), enabled.length - 1)]
     if (!next) return
     this.highlighted.set(next)
@@ -331,6 +337,8 @@ export class Combobox extends FormPart {
   }
   protected keydown(event: KeyboardEvent) {
     const { key } = event
+    // While an input method composes, its keys are its own. Safari sends the Enter that ends it afterwards, as 229.
+    if (event.target !== this.element || this.disabled() || event.isComposing || event.keyCode === 229) return
     const down = key === "ArrowDown"
     if (down || key === "ArrowUp") {
       event.preventDefault()
@@ -339,10 +347,10 @@ export class Combobox extends FormPart {
       return
     }
     if (!this.open()) return
-    const highlighted = this.highlighted()
-    if (key === "Enter" && highlighted && this.enabled().includes(highlighted)) {
+    const active = this.active()
+    if (key === "Enter" && active) {
       event.preventDefault()
-      this.pick(highlighted)
+      this.pick(active)
     } else if (key === "Escape") {
       event.preventDefault()
       this.setOpen(false)

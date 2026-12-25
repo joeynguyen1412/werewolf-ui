@@ -95,6 +95,20 @@ describe("Combobox", () => {
     expect(highlighted()).toBe("Germany")
   })
 
+  test("the Enter that ends a composition after compositionend, as Safari sends it, picks nothing", () => {
+    const { host, state, draw } = countries()
+    const input = field(host)
+    type(input, "ger")
+    draw()
+    input.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true, data: "ger" }))
+    key(input, "Enter", { keyCode: 229 })
+    draw()
+    expect([state.value, state.open]).toEqual(["", true])
+    key(input, "Enter")
+    draw()
+    expect(state.value).toBe("de")
+  })
+
   test("a press on the box opens the list with the focus in the field; a press outside closes it", async () => {
     const { host, state, draw } = countries('size="lg"', { value: "de" })
     field(host).parentElement!.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }))

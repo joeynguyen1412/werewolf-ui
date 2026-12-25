@@ -22,6 +22,9 @@
    */
   export function orderedParts<T>(moved?: () => number) {
     let parts = $state.raw<Part<T>[]>([])
+    // Parts leave in a teardown, which reads state as it was before the change, so parts that arrived with it would be
+    // lost. The list is kept here and handed to the state.
+    let all: Part<T>[] = []
     let own = $state(0)
     const version = moved ?? (() => own)
     const list = $derived.by(() => {
@@ -40,8 +43,8 @@
       moved: version,
       register(read: () => T, marker: () => Element | undefined) {
         const part = { read, marker }
-        untrack(() => (parts = [...parts, part]))
-        return () => untrack(() => (parts = parts.filter((entry) => entry !== part)))
+        untrack(() => (parts = all = [...all, part]))
+        return () => untrack(() => (parts = all = all.filter((entry) => entry !== part)))
       },
       host(element: HTMLElement) {
         const observer = new MutationObserver(() => own++)

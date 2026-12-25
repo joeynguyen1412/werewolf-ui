@@ -130,6 +130,20 @@ describe("Combobox in the browser", () => {
     expect(active()).toBe("Cherry")
   })
 
+  test("the Enter that ends a composition after compositionend, as Safari sends it, picks nothing", async () => {
+    const picked: string[] = []
+    await act(async () => root.render(<Fruits onValueChange={(v) => picked.push(v)} />))
+    await type("che")
+    await act(async () => {
+      input().dispatchEvent(new CompositionEvent("compositionend", { bubbles: true, data: "che" }))
+      input().dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", keyCode: 229, bubbles: true, cancelable: true }))
+    })
+    expect(picked).toEqual([])
+    expect(input().getAttribute("aria-expanded")).toBe("true")
+    await key("Enter")
+    expect(picked).toEqual(["cherry"])
+  })
+
   test("typing filters the options and highlights the first match; Enter picks it", async () => {
     const picked: string[] = []
     await act(async () => root.render(<Fruits onValueChange={(v) => picked.push(v)} />))
