@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onDestroy, setContext } from "svelte"
+  import { onDestroy, setContext, untrack } from "svelte"
   import { Popover as PopoverPrimitive } from "bits-ui"
   import IconCheck from "@tabler/icons-svelte-runes/icons/check"
   import IconChevronDown from "@tabler/icons-svelte-runes/icons/chevron-down"
@@ -37,6 +37,7 @@
     disabled = false,
     class: className,
     "aria-invalid": ariaInvalid,
+    onkeydown,
     children,
     ...rest
   }: ComboboxProps = $props()
@@ -51,7 +52,9 @@
   const current = $derived(value ?? ownValue)
   // svelte-ignore state_referenced_locally
   let ownOpen = $state(defaultOpen)
-  const isOpen = $derived(open ?? ownOpen)
+  const askedOpen = $derived(open ?? ownOpen)
+  // A disabled field has no list, and the app is told so.
+  const isOpen = $derived(askedOpen && !disabled)
   // The text the user typed; null while they haven't, so the field shows the picked option.
   let query = $state<string | null>(null)
   let highlighted = $state<string | null>(null)
@@ -64,6 +67,8 @@
   const selected = $derived(options.find((o) => o.value === current))
   const shown = $derived(query ? options.filter((o) => o.text.toLowerCase().includes(query!.toLowerCase())) : options)
   const enabled = $derived(shown.filter((o) => !o.disabled))
+  // An option that was removed, filtered out or disabled is no longer highlighted.
+  const active = $derived(enabled.find((o) => o.value === highlighted)?.value)
   const idOf = (v: string) => `${listId}${options.findIndex((o) => o.value === v)}`
   const groups = $derived([...new Set(shown.map((o) => o.group))])
   const contentStyle = $derived(
@@ -96,6 +101,15 @@
     updateHeight()
     listen(true)
     return () => listen(false)
+  })
+  $effect(() => {
+    if (!disabled) return
+    untrack(() => {
+      if (!askedOpen) return
+      ownOpen = false
+      open = false
+      onOpenChange?.(false)
+    })
   })
   onDestroy(() => {
     if (typeof window !== "undefined") listen(false)
@@ -136,7 +150,7 @@
     if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return false
     event.preventDefault()
     const items = enabled
-    const at = items.findIndex((o) => o.value === highlighted)
+    const at = items.findIndex((o) => o.value === active)
     const down = event.key === "ArrowDown"
     const next = at < 0 ? (down ? 0 : items.length - 1) : Math.min(Math.max(at + (down ? 1 : -1), 0), items.length - 1)
     if (items[next]) highlight(items[next].value)
@@ -159,8 +173,20 @@
     highlighted = options.find((o) => !o.disabled && o.text.toLowerCase().includes(text.toLowerCase()))?.value ?? null
   }
 
-  function onKeydown(event: KeyboardEvent) {
-    if (event.defaultPrevented) return
+  // A key that an input method uses while it composes. Safari sends the Enter that ends one afterwards, as key code 229.
+  const composing = (event: KeyboardEvent) => event.isComposing || event.keyCode === 229
+
+  // The popup closes on Escape, so a Dialog around it keeps the key. In the field its own handler sees the key first,
+  // where the app's runs too and can keep it.
+  let escaping = false
+  function onEscapeKeydown(event: KeyboardEvent) {
+    if (!escaping && (composing(event) || document.activeElement === input)) event.preventDefault()
+    escaping = false
+  }
+
+  function onKeydown(event: KeyboardEvent & { currentTarget: EventTarget & HTMLInputElement }) {
+    onkeydown?.(event)
+    if (event.defaultPrevented || composing(event)) return
     if (isOpen && navigate(event)) return
     if (event.key === "ArrowDown") {
       event.preventDefault()
@@ -169,14 +195,19 @@
       event.preventDefault()
       openAt("last")
     } else if (event.key === "Enter" && isOpen) {
-      const option = enabled.find((o) => o.value === highlighted)
+      const option = enabled.find((o) => o.value === active)
       if (option) {
         event.preventDefault()
         pick(option)
       }
     } else if (event.key === "Escape" && isOpen) {
       event.preventDefault()
-      setOpen(false)
+      escaping = true
+      // A wrapper of the app that stops the key hides it from the popup: then the field closes the list, right after.
+      setTimeout(() => {
+        if (escaping) setOpen(false)
+        escaping = false
+      })
     } else if (event.key === "Tab" && isOpen) setOpen(false)
   }
 
@@ -207,7 +238,7 @@
 </script>
 
 {#snippet item(option: ComboboxOption)}
-  <!-- Keeps focus in the field, so typing goes on. The keys that move between options go to the field. -->
+  <!-- The keys that move between options go to the field. -->
   <!-- svelte-ignore a11y_click_events_have_key_events -->
   <li
     id={idOf(option.value)}
@@ -216,9 +247,8 @@
     aria-selected={option.value === current}
     aria-disabled={option.disabled || undefined}
     data-disabled={option.disabled ? "" : undefined}
-    data-highlighted={option.value === highlighted ? "" : undefined}
+    data-highlighted={option.value === active ? "" : undefined}
     class={comboboxItemClassName}
-    onmousedown={(event) => event.preventDefault()}
     onpointermove={() => option.disabled || (highlighted = option.value)}
     onclick={() => option.disabled || pick(option)}
   >
@@ -240,7 +270,7 @@
       aria-expanded={isOpen}
       aria-controls={listId}
       aria-autocomplete="list"
-      aria-activedescendant={isOpen && highlighted !== null ? idOf(highlighted) : undefined}
+      aria-activedescendant={isOpen && active !== undefined ? idOf(active) : undefined}
       autocomplete="off"
       class={inputInGroupClassName}
       value={query ?? selected?.text ?? ""}
@@ -268,11 +298,14 @@
       onOpenAutoFocus={(event) => event.preventDefault()}
       onCloseAutoFocus={(event) => event.preventDefault()}
       onInteractOutside={onInteractOutside}
+      {onEscapeKeydown}
+      onFocusOutside={(event) => box?.contains(event.target as Node) || setOpen(false)}
     >
       {#snippet child({ wrapperProps, props })}
         <div {...wrapperProps}>
           <!-- Its own element, so the layer keeps role presentation and no dialog name. -->
-          <div {...props} data-slot="combobox-content" role="presentation" aria-labelledby={undefined} class={comboboxContentClassName} style={[props.style, contentStyle].filter(Boolean).join("; ") || undefined}>
+          <!-- A press anywhere in the list keeps focus in the field, so typing goes on. -->
+          <div {...props} onmousedown={(event) => event.preventDefault()} data-slot="combobox-content" role="presentation" aria-labelledby={undefined} class={comboboxContentClassName} style={[props.style, contentStyle].filter(Boolean).join("; ") || undefined}>
             <ul id={listId} role="listbox" class={comboboxListClassName}>
               {#each groups as group (group ?? "")}
                 {#if group === undefined}

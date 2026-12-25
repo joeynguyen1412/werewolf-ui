@@ -1,6 +1,6 @@
 # Shared interaction logic for Werewolf UI
 
-Roadmap, based on `cc24ea6c` and revised with the results of the NumberInput pilot. [Phase A](2026-12-25-number-input-machine.md) is accepted and merged ([#715](https://github.com/joeynguyen1412/werewolf-ui/pull/715)). On 2026-12-25 Joey commissioned the remaining rows of the queue, in the order B3, B1, B2, C5, C1. B3 is done.
+Roadmap, based on `cc24ea6c` and revised with the results of the NumberInput pilot. [Phase A](2026-12-25-number-input-machine.md) is accepted and merged ([#715](https://github.com/joeynguyen1412/werewolf-ui/pull/715)). On 2026-12-25 Joey commissioned the remaining rows of the queue, in the order B3, B1, B2, C5, C1. B3 is done. All rows are done; C1 is pending review, and one [follow-up](../evidence/sortable-list-reordering.md#joeys-answers) from C5 is open.
 
 ## Goal
 
@@ -31,24 +31,24 @@ So the main deliverable of this roadmap is a set of scenarios that all three fra
 | B3 | A accepted | Done: [scenario runner and size measurement](../../.claude/skills/verify/interaction-scenarios.md) for any component, in all three frameworks. | 2–3 |
 | B1 | B3 | Done: [NumberInput editing and validation](../evidence/number-input-editing.md). Accepted and merged ([#720](https://github.com/joeynguyen1412/werewolf-ui/pull/720)). | 2–4 |
 | B2 | B1 | Done: [NumberInput scrubbing](../evidence/number-input-scrubbing.md). Fixed in the three adapters, with no new shared file. Accepted and merged ([#724](https://github.com/joeynguyen1412/werewolf-ui/pull/724)). | 3–5 |
-| C5 | B3 | Done, pending review: [SortableList reordering](../evidence/sortable-list-reordering.md). Fixed in the three adapters, with no new shared file. Joey accepted its choices; what it left goes into one follow-up after C1. | 2–3 |
-| C1 | B3 | Combobox query, highlighted option and committed selection: composition, filtering, Escape and controlled open. Focus and dismissal stay with the popup code that owns them. | 3–5 |
+| C5 | B3 | Done: [SortableList reordering](../evidence/sortable-list-reordering.md). Fixed in the three adapters, with no new shared file. Accepted and merged ([#728](https://github.com/joeynguyen1412/werewolf-ui/pull/728)). What it left goes into one follow-up. | 2–3 |
+| C1 | B3 | Done, pending review: [Combobox query, highlight and selection](../evidence/combobox-selection.md). Fixed in the adapters, Angular included, with no new shared file. | 3–5 |
 
 Days are rough engineering estimates including QA, for one engineer working in order. They assume a fix is needed, so a row that stops at step 5 costs less. B and C together are 12 to 20 days if every row goes the whole way. Re-estimate after A and again after C5.
 
-### Estimate after C5
+### What all the rows showed
 
-An engineering estimate for one engineer, including QA, not a measure of elapsed agent time.
+- Every row that ran scenarios on existing code found real defects that no test covered: the pilot, B1, B2, C5 and C1.
+- Only the pilot needed a shared file, and a plain helper was enough there. B1, B2, C5 and C1 were fixed in the adapters. No row needed a state machine.
+- Frameworks often shared a defect. Differences between them came from how each one holds state and reads its children, which shared logic would not have removed.
+- Unit suites miss what only a browser does: blur of a removed or disabled field, scrolling, pointer events on disabled elements, popup layers and microtasks between two listeners.
+- The 300 byte limit can bind (C5 ended 1 byte under it in Vue) and did not in C1.
 
-| Remaining | Days |
-| --- | ---: |
-| C1, Combobox | 3–5 |
-| [C5 follow-up](../evidence/sortable-list-reordering.md#joeys-answers), after C1: Escape cancels a pointer drag (with a spec line), an added row's place, Svelte page order (may pass 300 bytes), the page follows a moved row in React and Vue | 1–2 |
+### Open
 
-- A, B1, B2 and C5 each found real defects, so plan on C1 needing fixes. Plan on the upper end if it has to share code.
-- Only A needed a shared file. B1, B2 and C5 were fixed in the adapters, so no time is set aside for a state machine.
-- Writing scenarios and checking them in Chromium is the larger part of a row. Fixes are small.
-- The 300 byte limit can bind: C5 ended 1 byte under it in Vue and 11 in Svelte. A row that adds behavior may need Joey to raise it, as the C5 follow-up does for Svelte.
+One item, an engineering estimate for one engineer including QA: the [C5 follow-up](../evidence/sortable-list-reordering.md#joeys-answers), 1 to 2 days. Escape cancels a pointer drag (with a spec line), an added row's place, Svelte page order (may pass 300 bytes), and the page follows a moved row in React and Vue.
+
+C1 found further items that are not part of this roadmap: see [its follow-ups](../evidence/combobox-selection.md#found-and-left-for-follow-up) and [decisions](../evidence/combobox-selection.md#decisions-for-joey).
 
 IDs match the first version of this roadmap, so existing references still work.
 
@@ -56,7 +56,7 @@ IDs match the first version of this roadmap, so existing references still work.
 
 | Components | Why they wait |
 | --- | --- |
-| Command, ResizablePanels, ColorPicker | Likely to have order-dependent rules. Pick the next one from what C1 and C5 show. |
+| Command, ResizablePanels, ColorPicker | Likely to have order-dependent rules. None is commissioned. |
 | OTPInput, Tokenizer | They look simple enough for tests alone. Write scenarios if a defect is reported. |
 | Sheet, Sidebar, DropdownMenu, Toast, Carousel, MessageList, FileUpload, Composer, Tree, DatePicker, TimePicker | No evidence of a shared problem yet. Audit one when a defect or a difference between frameworks is found. |
 | Everything else | Out of scope. Static components, simple toggles and CSS hover or focus do not need this. |

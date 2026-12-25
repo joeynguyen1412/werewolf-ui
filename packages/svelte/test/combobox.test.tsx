@@ -81,4 +81,19 @@ describe("Combobox", () => {
     destroy()
     document.body.innerHTML = ""
   })
+
+  test("the Enter that ends a composition after compositionend, as Safari sends it, picks nothing", async () => {
+    const values: string[] = []
+    const { host, destroy } = await mountSvelte(sv(imports, `<Combobox emptyText="None" onValueChange={(v) => p.values.push(v)}>${items}</Combobox>`, `let p = $props()`), { values })
+    const input = host.querySelector<HTMLInputElement>('input[role="combobox"]')!
+    type(input, "ger")
+    input.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true, data: "ger" }))
+    input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", keyCode: 229, bubbles: true, cancelable: true }))
+    flushSync()
+    expect(values).toEqual([])
+    key(input, "Enter")
+    expect(values).toEqual(["de"])
+    destroy()
+    document.body.innerHTML = ""
+  })
 })

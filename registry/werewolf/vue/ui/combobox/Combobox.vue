@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Comment, Fragment, Text, computed, createTextVNode, getCurrentInstance, h, onBeforeUnmount, ref, useId, watch, type VNode } from "vue"
+import { Comment, Fragment, Text, computed, createTextVNode, getCurrentInstance, h, onBeforeUnmount, onBeforeUpdate, ref, useId, watch, type VNode } from "vue"
 import { PopoverAnchor, PopoverContent, PopoverPortal, PopoverRoot } from "reka-ui"
 import { IconCheck, IconChevronDown } from "@tabler/icons-vue"
 
@@ -79,7 +79,10 @@ function optionsIn(nodes: VNode[], group?: string): ComboboxOption[] {
 }
 // Kept from the last render, where the slot may be read, for the AgentBridge to list between renders.
 let renderedOptions: ComboboxOption[] = []
-const options = () => (renderedOptions = optionsIn(slots.default?.() ?? []))
+// A slot can read what no computed tracks, such as a variable of its parent's render, so every redraw reads it again.
+const redraws = ref(0)
+onBeforeUpdate(() => redraws.value++)
+const options = () => (redraws.value, (renderedOptions = optionsIn(slots.default?.() ?? [])))
 
 const instance = getCurrentInstance()
 const isControlled = (prop: string) => {
@@ -89,7 +92,9 @@ const isControlled = (prop: string) => {
 const uncontrolledValue = ref(defaultValue)
 const value = computed(() => (isControlled("value") ? (valueProp ?? "") : uncontrolledValue.value))
 const uncontrolledOpen = ref(defaultOpen)
-const open = computed(() => (isControlled("open") ? Boolean(openProp) : uncontrolledOpen.value))
+const askedOpen = computed(() => (isControlled("open") ? Boolean(openProp) : uncontrolledOpen.value))
+// A disabled field has no list, and the app is told so.
+const open = computed(() => askedOpen.value && !disabled)
 // The text the user typed; null while they haven't, so the field shows the picked option.
 const query = ref<string | null>(null)
 const highlighted = ref<string | null>(null)
@@ -102,6 +107,8 @@ const listId = useId()
 const selected = computed(() => options().find((o) => o.value === value.value))
 const shown = computed(() => (query.value ? options().filter((o) => o.text.toLowerCase().includes(query.value!.toLowerCase())) : options()))
 const enabled = computed(() => shown.value.filter((o) => !o.disabled))
+// An option that was removed, filtered out or disabled is no longer highlighted.
+const active = computed(() => enabled.value.find((o) => o.value === highlighted.value)?.value)
 const idOf = (v: string) => `${listId}${options().findIndex((o) => o.value === v)}`
 const groups = computed(() => [...new Set(shown.value.map((o) => o.group))])
 
@@ -133,6 +140,15 @@ watch(
     listen(true)
   },
   { immediate: true, flush: "post" },
+)
+watch(
+  () => disabled && askedOpen.value,
+  (closes) => {
+    if (!closes) return
+    uncontrolledOpen.value = false
+    emit("update:open", false)
+  },
+  { immediate: true },
 )
 onBeforeUnmount(() => {
   if (typeof window !== "undefined") listen(false)
@@ -170,11 +186,17 @@ function navigate(event: KeyboardEvent) {
   if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return false
   event.preventDefault()
   const items = enabled.value
-  const current = items.findIndex((o) => o.value === highlighted.value)
+  const current = items.findIndex((o) => o.value === active.value)
   const down = event.key === "ArrowDown"
   const next = current < 0 ? (down ? 0 : items.length - 1) : Math.min(Math.max(current + (down ? 1 : -1), 0), items.length - 1)
   if (items[next]) highlight(items[next].value)
   return true
+}
+
+// A key that an input method uses while it composes. Safari sends the Enter that ends one afterwards, as key code 229.
+const composing = (event: KeyboardEvent) => event.isComposing || event.keyCode === 229
+function onEscapeKeyDown(event: KeyboardEvent) {
+  if (composing(event)) event.preventDefault()
 }
 
 // A press on the box or the caret focuses the field and opens or closes the list.
@@ -194,7 +216,7 @@ function onInput(event: Event) {
 }
 
 function onKeydown(event: KeyboardEvent) {
-  if (event.defaultPrevented) return
+  if (event.defaultPrevented || composing(event)) return
   if (open.value && navigate(event)) return
   if (event.key === "ArrowDown") {
     event.preventDefault()
@@ -203,7 +225,7 @@ function onKeydown(event: KeyboardEvent) {
     event.preventDefault()
     openAt("last")
   } else if (event.key === "Enter" && open.value) {
-    const option = enabled.value.find((o) => o.value === highlighted.value)
+    const option = enabled.value.find((o) => o.value === active.value)
     if (option) {
       event.preventDefault()
       pick(option)
@@ -231,10 +253,8 @@ const Item = (props: { option: ComboboxOption }) => {
       "aria-selected": option.value === value.value,
       "aria-disabled": option.disabled || undefined,
       "data-disabled": option.disabled ? "" : undefined,
-      "data-highlighted": option.value === highlighted.value ? "" : undefined,
+      "data-highlighted": option.value === active.value ? "" : undefined,
       class: comboboxItemClassName,
-      // Keeps focus in the field, so typing goes on.
-      onMousedown: (event: MouseEvent) => event.preventDefault(),
       onPointermove: () => option.disabled || (highlighted.value = option.value),
       onClick: () => option.disabled || pick(option),
     },
@@ -277,7 +297,7 @@ useAgentControl(() =>
           :aria-expanded="open"
           :aria-controls="listId"
           aria-autocomplete="list"
-          :aria-activedescendant="open && highlighted !== null ? idOf(highlighted) : undefined"
+          :aria-activedescendant="open && active !== undefined ? idOf(active) : undefined"
           autocomplete="off"
           :class="inputInGroupClassName"
           :value="query ?? selected?.text ?? ''"
@@ -303,6 +323,7 @@ useAgentControl(() =>
         @open-auto-focus.prevent
         @close-auto-focus.prevent
         @interact-outside="onInteractOutside"
+        @escape-key-down="onEscapeKeyDown"
       >
         <!-- Its own element, so the layer keeps role presentation and no dialog name. -->
         <div
@@ -310,6 +331,7 @@ useAgentControl(() =>
           role="presentation"
           :aria-labelledby="undefined"
           :class="comboboxContentClassName"
+          @mousedown.prevent
           :style="{ width: width === undefined ? undefined : `${width}px`, '--combobox-available-height': availableHeight === undefined ? undefined : `${availableHeight}px` }"
         >
           <ul :id="listId" role="listbox" :class="comboboxListClassName">

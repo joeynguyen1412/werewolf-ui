@@ -31,6 +31,9 @@ const comboboxEmptyClassName = "px-sm py-sm text-sm text-text-secondary"
 const COMBOBOX_SIDE_OFFSET = 4
 const COMBOBOX_COLLISION_PADDING = 8
 
+// A key that an input method uses while it composes. Safari sends the Enter that ends one afterwards, as key code 229.
+const composing = (event: KeyboardEvent) => event.isComposing || event.keyCode === 229
+
 type ComboboxItemProps = {
   value: string
   /** What the option shows. */
@@ -131,7 +134,9 @@ function Combobox(comboboxProps: ComboboxProps) {
   const [uncontrolledValue, setUncontrolledValue] = React.useState(defaultValue)
   const value = (controlled ? valueProp : uncontrolledValue) ?? ""
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen)
-  const open = openProp ?? uncontrolledOpen
+  const askedOpen = openProp ?? uncontrolledOpen
+  // A disabled field has no list, and the app is told so.
+  const open = askedOpen && !disabled
   // The text the user typed; null while they haven't, so the field shows the picked option.
   const [query, setQuery] = React.useState<string | null>(null)
   const [highlighted, setHighlighted] = React.useState<string | null>(null)
@@ -141,8 +146,15 @@ function Combobox(comboboxProps: ComboboxProps) {
   const [inputRef, setInputRef] = useInputRef(ref)
   const listId = React.useId()
 
+  React.useEffect(() => {
+    if (!disabled || !askedOpen) return
+    setUncontrolledOpen(false)
+    onOpenChange?.(false)
+  }, [disabled, askedOpen])
+
   React.useLayoutEffect(() => {
-    if (!open) return
+    // Also when the app closes the list: the field goes back to the picked option's text.
+    if (!open) return setQuery(null)
     const updateHeight = () => {
       const bounds = boxRef.current?.getBoundingClientRect()
       if (!bounds) return
@@ -168,6 +180,8 @@ function Combobox(comboboxProps: ComboboxProps) {
   const selected = options.find((o) => o.value === value)
   const shown = query ? options.filter((o) => o.text.toLowerCase().includes(query.toLowerCase())) : options
   const enabled = shown.filter((o) => !o.disabled)
+  // An option that was removed, filtered out or disabled is no longer highlighted.
+  const active = enabled.find((o) => o.value === highlighted)
   const idOf = (v: string) => `${listId}${options.findIndex((o) => o.value === v)}`
 
   const setOpen = (next: boolean) => {
@@ -216,7 +230,7 @@ function Combobox(comboboxProps: ComboboxProps) {
 
   const navigation = useListNavigation({
     items: enabled,
-    highlighted,
+    highlighted: active?.value,
     onHighlight: (next) => {
       setHighlighted(next)
       document.getElementById(idOf(next))?.scrollIntoView({ block: "nearest" })
@@ -241,10 +255,8 @@ function Combobox(comboboxProps: ComboboxProps) {
       aria-selected={option.value === value}
       aria-disabled={option.disabled || undefined}
       data-disabled={option.disabled ? "" : undefined}
-      data-highlighted={option.value === highlighted ? "" : undefined}
+      data-highlighted={option === active ? "" : undefined}
       className={comboboxItemClassName}
-      // Keeps focus in the field, so typing goes on.
-      onMouseDown={(event) => event.preventDefault()}
       onPointerMove={() => option.disabled || setHighlighted(option.value)}
       onClick={() => option.disabled || pick(option)}
     >
@@ -281,7 +293,7 @@ function Combobox(comboboxProps: ComboboxProps) {
             aria-expanded={open}
             aria-controls={listId}
             aria-autocomplete="list"
-            aria-activedescendant={open && highlighted !== null ? idOf(highlighted) : undefined}
+            aria-activedescendant={open && active ? idOf(active.value) : undefined}
             autoComplete="off"
             className={inputInGroupClassName}
             value={query ?? selected?.text ?? ""}
@@ -295,7 +307,7 @@ function Combobox(comboboxProps: ComboboxProps) {
             onClick={() => (open ? undefined : openAt("selected"))}
             onKeyDown={(event) => {
               onKeyDown?.(event)
-              if (event.defaultPrevented) return
+              if (event.defaultPrevented || composing(event.nativeEvent)) return
               if (open && navigation.onKeyDown(event)) return
               if (event.key === "ArrowDown") {
                 event.preventDefault()
@@ -303,12 +315,9 @@ function Combobox(comboboxProps: ComboboxProps) {
               } else if (event.key === "ArrowUp") {
                 event.preventDefault()
                 openAt("last")
-              } else if (event.key === "Enter" && open) {
-                const option = enabled.find((o) => o.value === highlighted)
-                if (option) {
-                  event.preventDefault()
-                  pick(option)
-                }
+              } else if (event.key === "Enter" && open && active) {
+                event.preventDefault()
+                pick(active)
               } else if (event.key === "Escape" && open) {
                 event.preventDefault()
                 setOpen(false)
@@ -339,6 +348,9 @@ function Combobox(comboboxProps: ComboboxProps) {
           } as React.CSSProperties}
           // Focus stays in the field while the list is open, and a press on the field doesn't count as outside.
           onOpenAutoFocus={(event) => event.preventDefault()}
+          // A press anywhere in the list keeps focus in the field, so typing goes on.
+          onMouseDown={(event) => event.preventDefault()}
+          onEscapeKeyDown={(event) => composing(event) && event.preventDefault()}
           onCloseAutoFocus={(event) => event.preventDefault()}
           onInteractOutside={(event) => {
             if (boxRef.current?.contains(event.target as Node)) event.preventDefault()

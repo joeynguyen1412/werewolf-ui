@@ -65,4 +65,16 @@ describe("Combobox", () => {
     expect((input.element as HTMLInputElement).value).toBe("Germany")
     wrapper.unmount()
   })
+
+  test("the Enter that ends a composition after compositionend, as Safari sends it, picks nothing", async () => {
+    const wrapper = mount(VCombobox, { props: { emptyText: "None" }, slots: { default: vueItems }, attachTo: document.body })
+    const input = wrapper.find('input[role="combobox"]')
+    await input.setValue("ger")
+    await input.trigger("compositionend", { data: "ger" })
+    await input.trigger("keydown", { key: "Enter", keyCode: 229 })
+    expect(wrapper.emitted("update:value")).toBeUndefined()
+    await input.trigger("keydown", { key: "Enter" })
+    expect(wrapper.emitted("update:value")).toEqual([["de"]])
+    wrapper.unmount()
+  })
 })
