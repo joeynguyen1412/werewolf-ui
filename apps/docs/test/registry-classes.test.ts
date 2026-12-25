@@ -399,7 +399,7 @@ export function angularCandidates(source: string): string[] {
     })
     .replace(/"var\([^"]*\)"/g, "")
     .replace(/new InjectionToken(?:<[^\n]*>)?\("[^"]*"/g, "")
-    .replace(/\.(?:querySelector(?:All)?|closest)(?:<\w+>)?\(["'`][^\n]*?["'`]\)/g, "")
+    .replace(/\.(?:querySelector(?:All)?|closest|matches)(?:<\w+>)?\(["'`][^\n]*?["'`]\)/g, "")
   const strings: string[] = []
   for (const template of templates.map((text) => text.replace(/<!--[\s\S]*?-->/g, ""))) {
     for (const m of template.matchAll(/(?<![:\w\]-])class="([^"]*)"|\[class\.([^\]]+)\]/g)) strings.push(m[1] ?? m[2])
