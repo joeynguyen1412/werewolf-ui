@@ -151,6 +151,19 @@ export async function playScenario(scenario: Scenario, field: Field, data: Pick<
     await send(element, new InputEvent("input", { bubbles: true, ...init }))
   }
 
+  // Types key by key where the caret or the selection is.
+  const keys = async (element: TextField, text: string) => {
+    for (const character of text) {
+      const init = { key: character, bubbles: true, cancelable: true }
+      if ((await send(element, new KeyboardEvent("keydown", init))) && editable(element)) {
+        const at = element.selectionStart ?? element.value.length
+        const end = element.selectionEnd ?? at
+        await input(element, element.value.slice(0, at) + character + element.value.slice(end), at + character.length, { inputType: "insertText", data: character })
+      }
+      await send(element, new KeyboardEvent("keyup", init))
+    }
+  }
+
   const compose = async (name: string, text: string, done: boolean) => {
     if (!composing) {
       const element = await textField(name)
@@ -243,16 +256,9 @@ export async function playScenario(scenario: Scenario, field: Field, data: Pick<
     async type([name, text]) {
       const element = await textField(name)
       await field.flush(() => element.setSelectionRange?.(element.value.length, element.value.length))
-      for (const character of text as string) {
-        const init = { key: character, bubbles: true, cancelable: true }
-        if ((await send(element, new KeyboardEvent("keydown", init))) && editable(element)) {
-          const at = element.selectionStart ?? element.value.length
-          const end = element.selectionEnd ?? at
-          await input(element, element.value.slice(0, at) + character + element.value.slice(end), at + character.length, { inputType: "insertText", data: character })
-        }
-        await send(element, new KeyboardEvent("keyup", init))
-      }
+      await keys(element, text as string)
     },
+    keys: ([text]) => keys(document.activeElement as TextField, text),
     async fill([name, text]) {
       const element = await textField(name)
       if (editable(element)) await input(element, text, text.length, text ? { inputType: "insertText", data: text } : { inputType: "deleteContentBackward" })
@@ -271,6 +277,10 @@ export async function playScenario(scenario: Scenario, field: Field, data: Pick<
     shows: ([name, ...values], step) =>
       check([...document.querySelectorAll(selector(name))].map(element => (isTextField(element) ? element.value : element.textContent!.trim())), values, step),
     focused: ([name], step) => expect(document.activeElement, JSON.stringify(step)).toBe(find(name)),
+    selected: ([name, text], step) => {
+      const element = find(name) as TextField
+      check(element.value.slice(element.selectionStart ?? 0, element.selectionEnd ?? 0), text, step)
+    },
     attr: ([name, attribute, value], step) => check(find(name).getAttribute(attribute), value, step),
     refers([name, attribute, text], step) {
       const ids = find(name).getAttribute(attribute)
