@@ -1,6 +1,6 @@
 # SortableList reordering: evidence
 
-[Roadmap](../plans/2026-12-25-state-machines.md) row C5 · base `558b95f` · `main` merged up to `bb334de` (Angular only, no SortableList there)
+[Roadmap](../plans/2026-12-25-state-machines.md) row C5 · base `558b95f` · `main` merged up to `e4e854e` (Angular only, no SortableList there)
 
 ## Result
 
