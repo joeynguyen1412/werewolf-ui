@@ -10,5 +10,7 @@ Object.assign(window, { scenarioApp: app, set })
 </script>
 
 <template>
-  <NumberInput v-bind="props" @update:value="(value: number | null) => app.change('value', value, props.cap as number | undefined)" />
+  <div v-if="props.mounted !== false" :dir="props.boxDir as string | undefined">
+    <NumberInput v-bind="props" @update:value="(value: number | null) => app.change('value', value, props.cap as number | undefined)" />
+  </div>
 </template>

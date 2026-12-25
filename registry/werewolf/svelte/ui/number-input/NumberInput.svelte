@@ -231,6 +231,8 @@
     startValue: number | null
     startDraft: string | null
     startInvalid: boolean
+    asked: number | null
+    moved: boolean
     shift: boolean
     alt: boolean
     direction: 1 | -1
@@ -255,7 +257,9 @@
     if (input) input.readOnly = readOnly
     scrubbing = false
     if (!revert) return
-    setValue(bag.session.startValue)
+    // A drag that never asked for another value has none to undo, unless the app changed it meanwhile.
+    const { asked, startValue } = bag.session
+    if (asked !== startValue || currentValue !== startValue) setValue(startValue)
     draft = bag.session.startDraft
     draftInvalid = bag.session.startInvalid
   }
@@ -275,7 +279,8 @@
     const field = input
     if (field) {
       field.readOnly = true
-      if ((event.target as HTMLElement).closest("input") && document.activeElement === field) field.blur()
+      // Blur would leave typed text behind in an unfocused field, and the focus after a click would drop it.
+      if (draft === null && (event.target as HTMLElement).closest("input") && document.activeElement === field) field.blur()
     }
     const session: ScrubSession = {
       pointerId: event.pointerId,
@@ -287,18 +292,20 @@
       startValue: currentValue,
       startDraft: draft,
       startInvalid: draftInvalid,
+      asked: currentValue,
+      moved: false,
       shift: event.shiftKey,
       alt: event.altKey,
       direction: scrubDirection(event.currentTarget as HTMLElement) as 1 | -1,
       cursor: document.body.style.cursor,
       userSelect: document.body.style.userSelect,
     }
+    // Once past the click slop the press is a drag, also if the pointer comes back.
+    const reach = (pointer: PointerEvent) =>
+      (session.moved ||= Math.abs(pointer.clientX - session.startX) >= SCRUB_CLICK_SLOP || Math.abs(pointer.clientY - session.startY) >= SCRUB_CLICK_SLOP)
     const move = (pointer: PointerEvent) => {
       if (!scrubDrag || pointer.pointerId !== session.pointerId) return
-      if (disabled || readOnly) {
-        releaseScrub(false)
-        return
-      }
+      reach(pointer)
       if (pointer.altKey !== session.alt) {
         session.pending = 0
         session.alt = pointer.altKey
@@ -307,6 +314,8 @@
       const deltaX = pointer.clientX - session.lastX
       session.lastX = pointer.clientX
       if (deltaX === 0) return
+      // Travel past a bound is not owed: it would have to be dragged back before the value moved again.
+      if (session.base === (session.pending > 0 ? max : min)) session.pending = 0
       session.pending += (deltaX * session.direction) / scrubPixelsPerStep(session.shift, pointer.clientY - session.startY)
       const whole = Math.trunc(session.pending)
       if (whole === 0) return
@@ -317,11 +326,12 @@
         return
       }
       session.base = next
+      session.asked = next
       settle(next)
     }
     const up = (pointer: PointerEvent) => {
       if (!scrubDrag || pointer.pointerId !== session.pointerId) return
-      const moved = Math.abs(pointer.clientX - session.startX) >= SCRUB_CLICK_SLOP || Math.abs(pointer.clientY - session.startY) >= SCRUB_CLICK_SLOP
+      const moved = reach(pointer)
       releaseScrub(false)
       // A press without a drag is a click: it focuses the field to type.
       if (!moved && pointer.type !== "pointercancel") input?.focus()
@@ -353,6 +363,11 @@
   $effect(() => {
     if (!showButtons) stepButtons.cancel()
     else if (disabled) stepButtons.leave()
+  })
+
+  // A drag ends as soon as the field stops being draggable, with or without a further move.
+  $effect(() => {
+    if (disabled || !showScrubber) releaseScrub(false)
   })
 
   // The box is the visible field, so a press on its padding focuses the text; with scrub on, it starts a drag.

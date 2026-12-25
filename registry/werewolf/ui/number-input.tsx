@@ -162,6 +162,8 @@ type ScrubSession = {
   startValue: number | null
   startDraft: string | null
   startInvalid: boolean
+  asked: number | null
+  moved: boolean
   shift: boolean
   alt: boolean
   direction: 1 | -1
@@ -432,7 +434,6 @@ function NumberInput({
     max,
     actualStep,
     actualLargeStep,
-    disabled,
     readOnly,
   })
   scrubApiRef.current = {
@@ -443,7 +444,6 @@ function NumberInput({
     max,
     actualStep,
     actualLargeStep,
-    disabled,
     readOnly,
   }
 
@@ -462,7 +462,9 @@ function NumberInput({
     setScrubbing(false)
     if (!revert) return
     // Because Escape undoes only the drag, an uncommitted draft from before the press is restored with the value.
-    scrubApiRef.current.setValue(bag.session.startValue)
+    // A drag that never asked for another value has none to undo, unless the app changed it meanwhile.
+    const { asked, startValue } = bag.session
+    if (asked !== startValue || valueRef.current !== startValue) scrubApiRef.current.setValue(startValue)
     setDraft(bag.session.startDraft)
     setDraftInvalid(bag.session.startInvalid)
   }
@@ -479,7 +481,8 @@ function NumberInput({
     const input = inputRef.current
     if (input) {
       input.readOnly = true
-      if ((event.target as HTMLElement).closest("input") && document.activeElement === input) {
+      // Blur would leave typed text behind in an unfocused field, and the focus after a click would drop it.
+      if (draft === null && (event.target as HTMLElement).closest("input") && document.activeElement === input) {
         input.blur()
       }
     }
@@ -494,22 +497,24 @@ function NumberInput({
       startValue: valueRef.current,
       startDraft: draft,
       startInvalid: draftInvalid,
+      asked: valueRef.current,
+      moved: false,
       shift: event.shiftKey,
       alt: event.altKey,
       direction: scrubDirection(event.currentTarget),
       cursor: document.body.style.cursor,
       userSelect: document.body.style.userSelect,
     }
+    // Once past the click slop the press is a drag, also if the pointer comes back.
+    const reach = (pointer: PointerEvent) => (session.moved ||= Math.abs(pointer.clientX - session.startX) >= SCRUB_CLICK_SLOP
+      || Math.abs(pointer.clientY - session.startY) >= SCRUB_CLICK_SLOP)
     // The pointer leaves the handle on a long drag, so document listeners follow it: pointer capture is missing in some environments.
     const move = (pointer: PointerEvent) => {
       const bag = scrubBagRef.current
       if (!bag || pointer.pointerId !== bag.session.pointerId) return
       const api = scrubApiRef.current
-      if (api.disabled || api.readOnly) {
-        releaseScrubRef.current(false)
-        return
-      }
       const current = bag.session
+      reach(pointer)
       // Because a leftover fraction of step must not become a fraction of largeStep, Alt drops the fraction.
       if (pointer.altKey !== current.alt) {
         current.pending = 0
@@ -520,6 +525,8 @@ function NumberInput({
       current.lastX = pointer.clientX
       current.lastY = pointer.clientY
       if (deltaX === 0) return
+      // Travel past a bound is not owed: it would have to be dragged back before the value moved again.
+      if (current.base === (current.pending > 0 ? api.max : api.min)) current.pending = 0
       const pixels = scrubPixelsPerStep(current.shift, pointer.clientY - current.startY)
       current.pending += (deltaX * current.direction) / pixels
       const whole = Math.trunc(current.pending)
@@ -535,13 +542,13 @@ function NumberInput({
         return
       }
       current.base = next
+      current.asked = next
       api.settle(next)
     }
     const up = (pointer: PointerEvent) => {
       const bag = scrubBagRef.current
       if (!bag || pointer.pointerId !== bag.session.pointerId) return
-      const moved = Math.abs(pointer.clientX - bag.session.startX) >= SCRUB_CLICK_SLOP
-        || Math.abs(pointer.clientY - bag.session.startY) >= SCRUB_CLICK_SLOP
+      const moved = reach(pointer)
       releaseScrubRef.current(false)
       // A press that never becomes a drag focuses the field, so a click on the value or the icon still starts typing.
       if (!moved && pointer.type !== "pointercancel") inputRef.current?.focus()
@@ -574,6 +581,10 @@ function NumberInput({
     if (!showButtons) stepButtons.cancel()
     else if (disabled) stepButtons.leave()
   }, [disabled, showButtons, stepButtons])
+  // A drag ends as soon as the field stops being draggable, with or without a further move.
+  React.useLayoutEffect(() => {
+    if (disabled || !showScrubber) releaseScrubRef.current(false)
+  }, [disabled, showScrubber])
   const scrubIconSize = size === "xl" ? 20 : 16
 
   const renderStepButton = (direction: -1 | 1) => {

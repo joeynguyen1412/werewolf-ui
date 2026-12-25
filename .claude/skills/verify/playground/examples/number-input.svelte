@@ -8,4 +8,8 @@
   Object.assign(window, { scenarioApp: app, set })
 </script>
 
-<NumberInput {...props} bind:value={() => props.value, () => {}} onValueChange={(value) => app.change("value", value, props.cap)} />
+{#if props.mounted !== false}
+  <div dir={props.boxDir}>
+    <NumberInput {...props} bind:value={() => props.value, () => {}} onValueChange={(value) => app.change("value", value, props.cap)} />
+  </div>
+{/if}
