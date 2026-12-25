@@ -159,7 +159,7 @@ export class RatingStar {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Rating extends FormPart {
-  /** The score: bind it with [(value)], or pass it with onValueChange. 0 is no rating. */
+  /** The score: bind it with [(value)]. 0 is no rating. */
   readonly value = model(0)
   /** Stars, a whole number from 1 to 10. */
   readonly max = input(5, { transform: numberAttribute })

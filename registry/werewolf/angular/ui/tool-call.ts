@@ -145,7 +145,7 @@ export const defaultToolCallLabels: Required<ToolCallLabels> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ToolCall extends Part implements OnInit {
-  /** Whether the details show: bind it with [(open)], or pass it with onOpenChange. */
+  /** Whether the details show: bind it with [(open)]. */
   readonly open = model(false)
   /** Human-readable summary of the step, such as "Search documentation". An <ng-template #title> takes richer content. */
   readonly title = input<Content>()

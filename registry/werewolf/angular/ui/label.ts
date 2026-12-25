@@ -115,7 +115,7 @@ export class Label extends Part {
   readonly tooltip = input<Content>()
   /** Name of the info button, with the field in it: "About API keys". */
   readonly tooltipLabel = input<string>()
-  /** A decorative Tabler icon before the text, size={16}. Hidden from screen readers. */
+  /** A decorative icon before the text, 16px. Hidden from screen readers. */
   readonly leadingIcon = contentChild("leadingIcon", { read: TemplateRef, descendants: false })
   /** Extra help behind an info button after the label. Keep what the user needs to fill the field in a description. */
   readonly tooltipTemplate = contentChild("tooltip", { read: TemplateRef, descendants: false })

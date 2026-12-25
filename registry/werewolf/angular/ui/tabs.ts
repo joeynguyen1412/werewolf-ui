@@ -272,7 +272,7 @@ export class TabsList extends StyledPart {
   },
 })
 export class TabsTrigger extends StyledPart {
-  /** The selected tab: bind it with [(value)]. */
+  /** The tab it selects. Its TabsContent has the same value. */
   readonly value = input.required<string>()
   /** Square, holding only an icon. Give it an aria-label. */
   readonly iconOnly = input(false, { transform: booleanAttribute })
@@ -332,7 +332,7 @@ export class TabsTrigger extends StyledPart {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TabsContent extends Part {
-  /** The selected tab: bind it with [(value)]. */
+  /** The tab this panel belongs to. */
   readonly value = input.required<string>()
   /** The tab the user picked is still loading: the panel stays, dims and is marked busy instead of going blank. */
   readonly pending = input(false, { transform: booleanAttribute })

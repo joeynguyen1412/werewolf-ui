@@ -129,7 +129,7 @@ export class BottomNav extends Part {
 })
 export class BottomNavItem extends Part {
   readonly href = input.required<string>()
-  /** Names the navigation for screen readers. Default "Main". */
+  /** The place it goes to, in a word or two. It is the item's name. */
   readonly label = input.required<string>()
   /** The current place, when the BottomNav has no value. */
   readonly active = input(false, { transform: booleanAttribute })

@@ -159,7 +159,7 @@ export class Composer extends Part implements OnDestroy {
   readonly placeholder = input<string>()
   /** Whether the message can be sent. Default: the text is not blank. Pass true to send attachments without text. */
   readonly canSubmit = input<boolean | undefined, unknown>(undefined, { transform: (value) => (value === undefined ? undefined : booleanAttribute(value)) })
-  /** A reply is on its way: nothing can be sent, and with onStop the send button becomes a stop button. */
+  /** A reply is on its way: nothing can be sent, and with a (stop) listener the send button becomes a stop button. */
   readonly pending = input(false, { transform: booleanAttribute })
   readonly disabled = input(false, { transform: booleanAttribute })
   /** The text field grows with its text up to this many lines, then scrolls. */
@@ -168,7 +168,7 @@ export class Composer extends Part implements OnDestroy {
   readonly submitOnEnter = input(true, { transform: booleanAttribute })
   /** The message being answered, shown in a bar above the text. */
   readonly replyTo = input<{ author: Content; text: Content }>()
-  /** How long without typing, in ms, before onTypingChange(false). */
+  /** How long without typing, in ms, before (typingChange) sends false. */
   readonly typingTimeout = input(3000, { transform: numberAttribute })
   /** The name of the text field in a submitted form. */
   readonly name = input<string>()
@@ -178,18 +178,18 @@ export class Composer extends Part implements OnDestroy {
   readonly actions = contentChild("actions", { read: TemplateRef, descendants: false })
   readonly attachments = contentChild("attachments", { read: TemplateRef, descendants: false })
 
-  /** Called with the text when the message is sent, after the field has cleared. */
+  /** The message was sent, with its text, after the field has cleared. */
   readonly submit = output<string>()
   /**
-   * Called with true when the reader starts typing and false once they stop: after typingTimeout without a key, when
-   * the text is cleared or sent, when the field loses focus, and on unmount. Send it to the others in the conversation.
+   * true when the reader starts typing and false once they stop: after typingTimeout without a key, when the text is
+   * cleared or sent, when the field loses focus, and when the Composer goes. Send it to the others in the conversation.
    */
   readonly typingChange = output<boolean>()
   protected readonly stops = new Subject<void>()
-  /** The name of the button that stops a reply while pending. Default "Stop". */
+  /** The button that stops a reply while pending was pressed. */
   readonly stop = outputFromObservable(this.stops)
   protected readonly cancels = new Subject<void>()
-  /** The name of the button that closes the reply bar. Default "Cancel reply". */
+  /** The button that closes the reply bar was pressed. */
   readonly cancelReply = outputFromObservable(this.cancels)
 
   private readonly textarea = viewChild.required<ElementRef<HTMLTextAreaElement>>("textarea")

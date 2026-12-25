@@ -388,7 +388,7 @@ export class RichTextEditor extends FormPart {
   /** Lines after which the editable area scrolls instead of growing. */
   readonly maxRows = input<number>()
   readonly readonly = input(false, { transform: booleanAttribute })
-  /** Puts the caret at the end of the document on mount. Written as the HTML attribute, as on Textarea. */
+  /** Puts the caret at the end of the document once it is on the page. */
   readonly autofocus = input(false, { transform: booleanAttribute })
   /** Limit on the number of characters of text (formatting not counted). Edits past it are refused. */
   readonly maxlength = input<number | undefined, unknown>(undefined, { transform: (value) => (value == null ? undefined : numberAttribute(value)) })

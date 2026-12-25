@@ -125,7 +125,7 @@ export class ToggleGroup<T extends "single" | "multiple" = "single" | "multiple"
   },
 })
 export class ToggleGroupItem extends StyledPart {
-  /** The item or items that are on, with [(value)]: a string for single, an array for multiple. */
+  /** Names the item in the group's value. */
   readonly value = input.required<string>()
   readonly variant = input<ToggleVariant>()
   readonly size = input<ToggleSize>()

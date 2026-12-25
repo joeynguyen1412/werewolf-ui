@@ -127,7 +127,7 @@ export const colorPickerSwatchSizeClassName: Record<ColorPickerSize, string> = {
   xl: "size-icon-lg",
 }
 
-// The panel is portaled, so it carries data-disabled itself. A disabled picker opened from code (open or defaultOpen)
+// The panel is portaled, so it carries data-disabled itself. A disabled picker opened from code ([(open)])
 // dims as a whole, swatches and color area included, instead of showing full color. The layout half is also the whole
 // styling of the inline variant, which embeds into a surface that already has its own chrome.
 export const colorPickerInlineClassName = "flex flex-col gap-md data-disabled:opacity-disabled"

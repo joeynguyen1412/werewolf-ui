@@ -584,7 +584,7 @@ export class Tree extends Part {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TreeItem {
-  /** Selected item values: bind it with [(value)], or pass it with onValueChange. In single mode it holds at most one value. */
+  /** Names the item in the Tree's value and expanded. */
   readonly value = input.required<string>()
   /** The visible name. Also the text typeahead matches, unless textValue is set. */
   readonly label = input<string>("")

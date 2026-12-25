@@ -25,7 +25,7 @@ export const hoverCardContentClassName = [
  */
 @Directive({ selector: "[wwHoverCard]", providers: [{ provide: OVERLAY_ROOT, useExisting: HoverCard }] })
 export class HoverCard {
-  /** Controls the card with [(open)]; leave it out and the card keeps its own state from defaultOpen. */
+  /** [(open)] opens and closes it from the app. Its trigger and Escape write back to it. */
   readonly open = model(false)
   /** Milliseconds before the card opens. */
   readonly openDelay = input(600, { transform: numberAttribute })

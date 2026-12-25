@@ -122,7 +122,7 @@ export function sortableReorderOffset(drag: SortableDrag | null, index: number, 
  */
 @Component({ selector: "ww-sortable-list-item", template: "", changeDetection: ChangeDetectionStrategy.OnPush })
 export class SortableListItem extends Part implements OnInit {
-  /** Item values in their order, with [(value)]. Items not named here follow, in the order they are written. */
+  /** Names the item in the list's value. */
   readonly value = input.required<string>()
   /** The item's name in the handle and in what screen readers hear while it moves. An `<ng-template>` takes richer content. */
   readonly label = input.required<string>()

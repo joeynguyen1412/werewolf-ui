@@ -310,7 +310,10 @@ export class Input extends FormPart {
   readonly showPasswordToggle = input(false, { transform: booleanAttribute })
   /** Name of the toggle. Default "Show password". */
   readonly showPasswordLabel = input("Show password")
-  /** A decorative icon at the start, such as <IconSearch size={16} />. */
+  /**
+   * A decorative icon at the start: `<ng-template #leadingIcon><svg [wwIcon]="IconSearch"
+   * size="16"></svg></ng-template>`.
+   */
   readonly leadingIcon = contentChild("leadingIcon", { read: TemplateRef, descendants: false })
   /** A decorative icon at the end. */
   readonly trailingIcon = contentChild("trailingIcon", { read: TemplateRef, descendants: false })

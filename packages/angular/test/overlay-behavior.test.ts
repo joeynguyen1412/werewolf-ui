@@ -153,6 +153,25 @@ describe("Popover", () => {
     }
   })
 
+  test("opened again before it has left, it gives focus back like any other time", async () => {
+    // A press outside leaves focus where it lands, which holds for that one closing only.
+    const { state, draw } = show(imports, template.replace("*wwPortal", '*wwPortal style="animation-name: leave"'), { open: false })
+    slot("popover-trigger").click()
+    draw()
+    await wait(10)
+    $(document, "#other").dispatchEvent(pointer("pointerdown"))
+    draw()
+    expect([state.open, slot("popover-content") !== null]).toEqual([false, true])
+    slot("popover-trigger").click()
+    draw()
+    slot("popover-content").focus()
+    key(slot("popover-content"), "Escape")
+    draw()
+    slot("popover-content").dispatchEvent(new Event("animationend"))
+    await wait(10)
+    expect([slot("popover-content"), document.activeElement]).toEqual([null, slot("popover-trigger")])
+  })
+
   test("a popover opened from a dialog closes first, and the dialog stays", async () => {
     const { state, draw } = show(
       [...imports, Dialog, DialogContent, DialogTitle],

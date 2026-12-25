@@ -40,7 +40,7 @@ export const tokenCva = cva(
 
 export const tokenVariants = (...args: Parameters<typeof tokenCva>) => cn(tokenCva(...args))
 
-// disabled swaps the hue pair for the disabled tokens, so a locked value reads differently from one without onRemove.
+// disabled swaps the hue pair for the disabled tokens, so a locked value reads differently from one that cannot be removed.
 export const tokenDisabledClassName = "bg-background-disabled text-text-disabled [&_svg]:text-icon-disabled"
 
 // The swatch sits on the soft fill, so it gets a strong border to stay visible when its color is close to the fill.
@@ -87,10 +87,7 @@ export class Token extends StyledPart {
   readonly swatch = input<string>()
   /** The value stays but can no longer be removed: hides the remove button and sets data-disabled. */
   readonly disabled = input(false, { transform: booleanAttribute })
-  /**
-   * Shows a remove button after the label that calls onRemove, named with the value: "Remove spacing-md". A removable
-   * token must name its remove button.
-   */
+  /** Shows a remove button after the label, with this name. Put the value in it: "Remove spacing-md". */
   readonly removeLabel = input<string>()
   /** The remove button was pressed. */
   readonly remove = output<MouseEvent>()

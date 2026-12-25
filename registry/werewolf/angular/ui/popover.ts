@@ -40,7 +40,7 @@ export const POPOVER_COLLISION_PADDING = 8
   ],
 })
 export class Popover implements DialogState {
-  /** [(open)] to control it; otherwise it starts from defaultOpen. */
+  /** [(open)] opens and closes it from the app. Its trigger and Escape write back to it. */
   readonly open = model(false)
   /** Keeps focus in the panel and locks the page's scroll, for a panel that must be finished first. */
   readonly modal = input(false, { transform: booleanAttribute })

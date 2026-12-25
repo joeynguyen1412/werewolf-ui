@@ -141,7 +141,7 @@ export class Tooltip {
   /** A press opens and closes the hint, for a button that is there only to show it. Otherwise a press closes it. */
   readonly tooltipOnPress = input(false, { transform: booleanAttribute })
   readonly tooltipClass = input<ClassValue>()
-  /** Controls the tooltip from outside: bind it with [(tooltipOpen)]. */
+  /** [(tooltipOpen)] opens and closes it from the app. Hover and focus write back to it. */
   readonly tooltipOpen = model(false)
   readonly ariaDescribedby = input<string | null>(null, { alias: "aria-describedby" })
 

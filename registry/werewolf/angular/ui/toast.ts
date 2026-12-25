@@ -318,14 +318,14 @@ export const toast = Object.assign(showToast, {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Toast extends Part {
-  /** Open or closed: bind it with [(open)], or pass it with onOpenChange. Left out, it is open until it closes. */
+  /** Open or closed: bind it with [(open)]. Without it the toast is open until it closes. */
   readonly open = model(true)
   readonly variant = input<ToastVariant>("default")
   /** What happened, in a few words: Changes saved. */
   readonly title = input<Content>()
   /** One more sentence, when the title is not enough. */
   readonly description = input<Content>()
-  /** One ToastAction, such as Undo. */
+  /** An `<ng-template>` with one wwToastAction, such as Undo. */
   readonly action = input<TemplateRef<unknown>>()
   /** The close button, named Dismiss. */
   readonly dismissible = input(true, { transform: (value: unknown) => value === undefined || booleanAttribute(value) })
@@ -337,7 +337,7 @@ export class Toast extends Part {
   readonly titleTemplate = contentChild("title", { read: TemplateRef, descendants: false })
   /** One more sentence, when the title is not enough. */
   readonly descriptionTemplate = contentChild("description", { read: TemplateRef, descendants: false })
-  /** One ToastAction, such as Undo. */
+  /** One wwToastAction, such as Undo. */
   readonly actionTemplate = contentChild("action", { read: TemplateRef, descendants: false })
 
   private readonly toaster = inject(Toaster, { optional: true })

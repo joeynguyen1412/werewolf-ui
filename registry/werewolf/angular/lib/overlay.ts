@@ -542,7 +542,11 @@ export abstract class DialogPanelPart extends Part {
     })
     useModalPage(element, state.modal)
     effect(() => {
-      if (state.open()) return
+      if (state.open()) {
+        // A panel reopened while it fades out is the same one, so a press outside would decide about focus for good.
+        returns = true
+        return
+      }
       const event = new Event("closeautofocus", { cancelable: true })
       untracked(() => this.closeAutoFocus.emit(event))
       if (event.defaultPrevented) returns = false

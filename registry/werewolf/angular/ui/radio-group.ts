@@ -215,7 +215,7 @@ export class RadioGroup extends FormPart {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RadioGroupItem extends Part {
-  /** The picked value: bind it with [(value)]. */
+  /** What the group holds once this option is picked. */
   readonly value = input.required<string>()
   /** The visible name, after the circle. A press on it picks this option. An <ng-template #label> takes richer content. */
   readonly label = input<Content>()
