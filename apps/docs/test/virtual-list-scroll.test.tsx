@@ -115,9 +115,9 @@ afterEach(async () => {
     else delete (HTMLElement.prototype as unknown as Record<string, unknown>)[name]
 })
 
-test("a row that leaves the window keeps its size", async () => {
+test("a row that leaves the window as the phone keyboard opens keeps its size", async () => {
   const before = total()
-  viewport = 270 // the phone keyboard opens
+  viewport = 270
   await frames(3)
   expect(total()).toBe(before)
 })
