@@ -180,6 +180,8 @@ describe("header search", () => {
     const panel = document.querySelector<HTMLElement>('[role="dialog"]')!
     for (const name of ["max-md:h-(--search-height,100dvh)", "max-md:rounded-none", "max-md:max-w-none", "max-md:pb-safe-bottom"])
       expect(panel.className, name).toContain(name)
+    // The page never shows between the panel and the keyboard.
+    expect(document.querySelector('[data-slot="dialog-overlay"]')!.className).toContain("max-md:bg-background-raised")
     const footer = panel.querySelector('[data-slot="search-palette-footer"]')!
     expect(footer.className).toContain("max-md:hidden")
     const command = panel.querySelector('[data-slot="command"]')!

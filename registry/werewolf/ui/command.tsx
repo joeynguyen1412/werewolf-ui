@@ -34,8 +34,10 @@ const commandVirtualSeparatorClassName = "py-xs"
 
 /** Above this many matching options the list renders only the rows in and near view (useVirtualList). At or below it, every row renders. */
 const COMMAND_VIRTUAL_THRESHOLD = 100
-// Estimated row heights in px, replaced once a row is measured: option, group heading, separator line with its spacing.
-const COMMAND_ROW_ESTIMATE = { option: 32, label: 28, separator: 9 } as const
+// Estimated row heights in px, replaced by the first measured row of each kind: option, group heading, separator line
+// with its spacing. The kinds differ per theme and per use (the site search has taller rows on a phone), and an estimate
+// that is off by a few px per row lands a jump to the last option several rows away from it.
+const COMMAND_ROW_ESTIMATE = { option: 32, label: 28, separator: 9 }
 // The list's tallest size (18rem), used as the viewport before the list is measured, on the server and in tests.
 const COMMAND_LIST_VIEWPORT = 288
 
@@ -220,9 +222,12 @@ function CommandVirtualResults({ entries, listId, label, activeValue, onHighligh
   const listRef = React.useRef<HTMLUListElement>(null)
   const rows = rowsOf(entries)
   const setsize = rows.reduce((total, row) => total + (row.kind === "option" ? 1 : 0), 0)
+  const latestRows = React.useRef(rows)
+  latestRows.current = rows
+  const kindSizes = React.useRef<Partial<Record<Row["kind"], number>>>({})
   const virtual = useVirtualList({
     count: rows.length,
-    estimateSize: (index) => COMMAND_ROW_ESTIMATE[rows[index].kind],
+    estimateSize: (index) => kindSizes.current[rows[index].kind] ?? COMMAND_ROW_ESTIMATE[rows[index].kind],
     getScrollElement: () => listRef.current,
     getItemKey: (index) => rows[index].key,
     initialRect: { width: 0, height: COMMAND_LIST_VIEWPORT },
@@ -230,7 +235,11 @@ function CommandVirtualResults({ entries, listId, label, activeValue, onHighligh
   const { measureElement } = virtual
   // A row with no box yet (not laid out) keeps its estimate.
   const measure = React.useCallback((element: Element | null) => {
-    if (element && element.getBoundingClientRect().height > 0) measureElement(element)
+    const height = element?.getBoundingClientRect().height ?? 0
+    if (!element || height === 0) return
+    const row = latestRows.current[Number(element.getAttribute("data-index"))]
+    if (row) kindSizes.current[row.kind] ??= height
+    measureElement(element)
   }, [measureElement])
   const activeRow = rows.findIndex(row => row.kind === "option" && row.option.value === activeValue)
   const shown = [...virtual.virtualItems]

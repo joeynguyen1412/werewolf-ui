@@ -117,14 +117,19 @@ export function useVirtualList({
   initialOffset = 0,
 }: VirtualListOptions) {
   const fallbackSize = horizontal ? (initialRect?.width ?? 0) : (initialRect?.height ?? 0)
-  const [scroll, setScroll] = React.useState({ offset: initialOffset, viewport: fallbackSize })
-  const [, setVersion] = React.useState(0)
+  const [lastRead, setScroll] = React.useState({ offset: initialOffset, viewport: fallbackSize, shift: 0 })
+  // `shift` is how far the items above the viewport have grown since the list mounted, in total.
+  const [{ shift }, setSizes] = React.useState({ version: 0, shift: 0 })
+  const appliedShift = React.useRef(0)
   const measured = React.useRef(new Map<React.Key, number>())
   const scrollElement = React.useRef<HTMLElement | null>(null)
   const itemObserver = React.useRef<ResizeObserver | null>(null)
 
   const sizeOf = (index: number) => measured.current.get(getItemKey(index)) ?? estimateSize(index)
   const layout = virtualLayout(count, sizeOf, { gap, paddingStart, paddingEnd })
+  // The offset this layout will be shown at. Without the shift the window would be cut at the old offset, mount items
+  // further up, measure those, and walk up the list one commit at a time until React stops it.
+  const scroll = { offset: lastRead.offset + shift - lastRead.shift, viewport: lastRead.viewport }
   const latest = React.useRef({ layout, getItemKey, horizontal, fallbackSize, scroll })
   latest.current = { layout, getItemKey, horizontal, fallbackSize, scroll }
 
@@ -134,7 +139,10 @@ export function useVirtualList({
     const { horizontal: across, fallbackSize: fallback } = latest.current
     const offset = across ? element.scrollLeft : element.scrollTop
     const viewport = (across ? element.clientWidth : element.clientHeight) || fallback
-    setScroll((current) => (current.offset === offset && current.viewport === viewport ? current : { offset, viewport }))
+    const applied = appliedShift.current
+    setScroll((current) =>
+      current.offset === offset && current.viewport === viewport && current.shift === applied ? current : { offset, viewport, shift: applied }
+    )
   }, [])
 
   const [element, setElement] = React.useState<HTMLElement | null>(null)
@@ -157,12 +165,23 @@ export function useVirtualList({
     }
   }, [element, read])
 
+  // Moves the scroll with the items above it, once the list has its new full size, so the visible items stay put.
+  React.useLayoutEffect(() => {
+    const container = scrollElement.current
+    const delta = shift - appliedShift.current
+    if (!container || delta === 0) return
+    appliedShift.current = shift
+    if (latest.current.horizontal) container.scrollLeft += delta
+    else container.scrollTop += delta
+    read()
+  }, [shift, read])
+
   React.useEffect(() => () => itemObserver.current?.disconnect(), [])
 
   const measure = React.useCallback((element: Element) => {
     const index = Number(element.getAttribute("data-index"))
     if (!Number.isInteger(index) || index < 0) return
-    const { layout: current, getItemKey: keyOf, horizontal: across } = latest.current
+    const { layout: current, getItemKey: keyOf, horizontal: across, scroll: shown } = latest.current
     if (index >= current.starts.length) return
     const box = element.getBoundingClientRect()
     const size = across ? box.width : box.height
@@ -170,13 +189,8 @@ export function useVirtualList({
     const previous = measured.current.get(key) ?? current.sizes[index]
     if (size === previous && measured.current.has(key)) return
     measured.current.set(key, size)
-    const container = scrollElement.current
-    // An item above the viewport that grows would push the visible rows down; scroll by the same amount so they stay put.
-    if (container && current.starts[index] < (across ? container.scrollLeft : container.scrollTop) && size !== previous) {
-      if (across) container.scrollLeft += size - previous
-      else container.scrollTop += size - previous
-    }
-    setVersion((version) => version + 1)
+    const above = current.starts[index] < shown.offset
+    setSizes((sizes) => ({ version: sizes.version + 1, shift: sizes.shift + (above ? size - previous : 0) }))
   }, [])
 
   const measureElement = React.useCallback(
@@ -184,7 +198,13 @@ export function useVirtualList({
       if (!element) return
       measure(element)
       if (typeof ResizeObserver === "undefined") return
-      itemObserver.current ??= new ResizeObserver((entries) => entries.forEach((entry) => measure(entry.target)))
+      itemObserver.current ??= new ResizeObserver((entries, observer) =>
+        entries.forEach(({ target }) => {
+          // An item that leaves the window reports a size of 0 as it goes. That is not its size: let it go.
+          if (target.isConnected) measure(target)
+          else observer.unobserve(target)
+        })
+      )
       itemObserver.current.observe(element)
     },
     [measure]
