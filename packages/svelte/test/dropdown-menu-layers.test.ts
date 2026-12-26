@@ -161,6 +161,23 @@ test.each([["DropdownMenu", "touch"], ["DropdownMenu", "mouse"], ["ContextMenu",
   expect(heard).toEqual(["pointerdown"])
 })
 
+// The primitive closes the menu for a left press only. A right or a middle one is the menu's to take.
+describe.each(["DropdownMenu", "ContextMenu"] as const)("%s on the page", (kind) => {
+  test.each(["mouse", "pen"])("a %s right or middle press outside closes it", async (pointerType) => {
+    for (const button of [2, 1]) {
+      const { behind, heard } = await openMenu("page", kind)
+      await send(behind, "pointerdown", pointerType, button)
+      // The body takes pointers again at once after a right press, for the contextmenu that follows.
+      if (button === 2) expect(document.body.style.pointerEvents).not.toBe("none")
+      expect([heard, isOpen()]).toEqual([[], false])
+      await send(behind, "pointerup", pointerType, button)
+      destroy()
+      document.body.innerHTML = ""
+    }
+    await openMenu("page", kind)
+  })
+})
+
 test.each(["touch", "mouse"])("a Dialog that opened after the menu keeps its %s presses", async (pointerType) => {
   await openMenu("Dialog", "DropdownMenu")
   const later = document.body.appendChild(document.createElement("div"))

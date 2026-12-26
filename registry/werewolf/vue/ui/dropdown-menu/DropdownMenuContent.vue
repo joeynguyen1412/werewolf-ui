@@ -25,6 +25,14 @@ const emit = defineEmits<{
   closeAutoFocus: [event: Event]
 }>()
 const root = injectDropdownMenuRootContext()
+
+// On the page a right press unlocks the body at once, so its contextmenu reaches what is under a modal menu, such as the
+// area that opens it again. In a Dialog, Sheet or AlertDialog it reaches it already.
+function onInteractOutside(event: Event) {
+  emit("interactOutside", event)
+  const press = (event as CustomEvent<{ originalEvent: PointerEvent }>).detail.originalEvent
+  if (press.button === 2 && !event.defaultPrevented && root.modal.value && !document.querySelector("[role$=dialog]")) document.body.style.pointerEvents = ""
+}
 </script>
 
 <template>
@@ -44,7 +52,7 @@ const root = injectDropdownMenuRootContext()
       @escape-key-down="emit('escapeKeyDown', $event)"
       @pointer-down-outside="emit('pointerDownOutside', $event)"
       @focus-outside="emit('focusOutside', $event)"
-      @interact-outside="emit('interactOutside', $event)"
+      @interact-outside="onInteractOutside"
       @close-auto-focus="emit('closeAutoFocus', $event)"
       @keydown="tabFromTrigger($event, root)"
     >

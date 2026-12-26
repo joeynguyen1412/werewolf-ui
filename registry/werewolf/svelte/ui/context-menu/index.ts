@@ -48,6 +48,7 @@ export type ContextMenuContentProps = Omit<DropdownMenuContentProps, "side" | "a
 export type ContextMenuContext = {
   readonly open: boolean
   openAt: (x: number, y: number) => void
+  readonly opened: number
   readonly longPressDelay: number
   trigger: HTMLElement | undefined
 }

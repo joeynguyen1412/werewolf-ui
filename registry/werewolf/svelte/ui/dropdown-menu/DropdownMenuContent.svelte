@@ -31,7 +31,7 @@
   }
 
   // A Dialog, Sheet or AlertDialog under a modal menu still takes a press. So there the menu takes a press outside it
-  // before anything else hears it. A mouse or a pen closes the menu at the press, and the contextmenu that follows is for
+  // before anything else hears it. On the page it takes a right or a middle press, which the primitive ignores. A mouse or a pen closes the menu at the press, and the contextmenu that follows is for
   // what is under it by then. A finger closes it at its click, or at the contextmenu of a long press, and a swipe leaves it
   // open. The listeners go with the click, the next press, or a moment after the pointer lifts.
   function guardPress(menu: HTMLElement) {
@@ -42,7 +42,7 @@
       const layer = target.closest("[role$=dialog]") ?? document.querySelector("[role$=dialog]")
       // A press on the menu's own trigger, which names the menu it controls, is the primitive's to close. The id is
       // compared, as one the app sets may not fit in a selector.
-      if (!layer || menu.compareDocumentPosition(layer) & 4 || menu.matches("[data-state=closed]") || !modal() || target.closest('[role=menu]') || target.closest('[aria-controls]')?.getAttribute("aria-controls") === menu.id) return
+      if ((layer ? menu.compareDocumentPosition(layer) & 4 : !event.button) || menu.matches("[data-state=closed]") || !modal() || target.closest('[role=menu]') || target.closest('[aria-controls]')?.getAttribute("aria-controls") === menu.id) return
       event.stopPropagation()
       rest.onInteractOutside?.(event)
       // The app keeps the menu open, or it is closed already.
@@ -53,6 +53,8 @@
       if (closed) kept = modal(true)
       // With Control, a left press is a right click on a Mac.
       rightPress = closed && (event.button === 2 || (event.ctrlKey && !event.button))
+      // On the page the contextmenu has to reach what is under the menu, such as the area that opens it again.
+      if (!layer && rightPress) document.body.style.pointerEvents = ""
       // Each press has listeners of its own, so the last one's timer cannot take a newer one's away.
       const types = ["click", "auxclick", "contextmenu", "pointerdown", "pointerup", "pointercancel"]
       const end = () => types.map((each) => removeEventListener(each, after, true))
