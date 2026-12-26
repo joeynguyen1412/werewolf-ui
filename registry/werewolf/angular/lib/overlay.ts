@@ -228,7 +228,8 @@ export class Layer {
         return all.indexOf(this) >= topModal(all)
       }
       const keydown = (event: KeyboardEvent) => {
-        if (event.key === "Escape" && !event.isComposing && [...layers].at(-1) === this) escape?.(event)
+        // A handler of the app that ran first keeps the key with preventDefault().
+        if (event.key === "Escape" && !event.defaultPrevented && !event.isComposing && [...layers].at(-1) === this) escape?.(event)
       }
       let touch: ((event: MouseEvent) => void) | null = null
       const dropTouch = () => {

@@ -13,8 +13,6 @@ try {
   for (const file of files) {
     for (const layer of ["Dialog", "Sheet", "AlertDialog"]) {
       for (const opened of ["by keyboard", "by a press", "while an app handles Escape"]) {
-        // The Svelte Dialog closes on an Escape the app took, with or without a list, so there is nothing to check there.
-        if (opened === "while an app handles Escape" && file.endsWith(".svelte")) continue
         const { page } = await browser.scene(file, { props: { layer } })
         const dialog = page.getByRole(layer === "AlertDialog" ? "alertdialog" : "dialog")
         const trigger = page.getByRole("button", { name: /^Country code/ })
