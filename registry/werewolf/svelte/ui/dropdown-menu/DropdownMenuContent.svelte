@@ -17,23 +17,32 @@
     forceMount,
     class: className,
     onCloseAutoFocus,
+    onInteractOutside,
     children,
     ...rest
   }: DropdownMenuContentProps = $props()
   const modal = getContext<((close?: boolean) => boolean) | undefined>(dropdownMenuModalKey) ?? (() => true)
 
-  // As outside a layer, a right press leaves focus where it is and does not send it back to the trigger.
+  // After a press outside closes the menu, focus stays where the press puts it: for a non-modal menu, and for a mouse or
+  // a pen on the page. It goes back to the trigger otherwise, but not after a right press in a layer.
+  let stays = false
   let rightPress = false
+  function interactOutside(event: PointerEvent) {
+    onInteractOutside?.(event)
+    if (!event.defaultPrevented && !(event.target as Element).closest("[role=menu]")) stays = !modal() || (event.pointerType !== "touch" && !document.querySelector("[role$=dialog]"))
+  }
   function closeAutoFocus(event: Event) {
+    if (stays) event.preventDefault()
     onCloseAutoFocus?.(event)
     if (rightPress) event.preventDefault()
-    rightPress = false
+    stays = rightPress = false
   }
 
-  // A Dialog, Sheet or AlertDialog under a modal menu still takes a press. So there the menu takes a press outside it
-  // before anything else hears it. On the page it takes a right or a middle press, which the primitive ignores. A mouse or a pen closes the menu at the press, and the contextmenu that follows is for
+  // The menu takes a press outside it before anything else hears it, as a Dialog, Sheet or AlertDialog under a modal menu
+  // still takes one. A mouse or a pen closes the menu at the press, and the contextmenu that follows is for
   // what is under it by then. A finger closes it at its click, or at the contextmenu of a long press, and a swipe leaves it
-  // open. The listeners go with the click, the next press, or a moment after the pointer lifts.
+  // open. The listeners go with the click, the next press, or a moment after the pointer lifts. A non-modal menu lets the
+  // press through, and closes itself only for a right or a middle one, which the primitive ignores.
   function guardPress(menu: HTMLElement) {
     function take(event: PointerEvent) {
       const target = event.target as Element
@@ -42,9 +51,14 @@
       const layer = target.closest("[role$=dialog]") ?? document.querySelector("[role$=dialog]")
       // A press on the menu's own trigger, which names the menu it controls, is the primitive's to close. The id is
       // compared, as one the app sets may not fit in a selector.
-      if ((layer ? menu.compareDocumentPosition(layer) & 4 : !event.button) || menu.matches("[data-state=closed]") || !modal() || target.closest('[role=menu]') || target.closest('[aria-controls]')?.getAttribute("aria-controls") === menu.id) return
+      if ((layer && menu.compareDocumentPosition(layer) & 4) || menu.matches("[data-state=closed]") || (!modal() && !event.button) || target.closest('[role=menu]') || target.closest('[aria-controls]')?.getAttribute("aria-controls") === menu.id) return
+      if (!modal()) {
+        interactOutside(event)
+        if (!event.defaultPrevented) modal(true)
+        return
+      }
       event.stopPropagation()
-      rest.onInteractOutside?.(event)
+      interactOutside(event)
       // The app keeps the menu open, or it is closed already.
       let kept = event.defaultPrevented
       event.preventDefault()
@@ -86,6 +100,7 @@
     {...rest}
     {@attach guardPress}
     onCloseAutoFocus={closeAutoFocus}
+    onInteractOutside={interactOutside}
     {side}
     {align}
     {sideOffset}

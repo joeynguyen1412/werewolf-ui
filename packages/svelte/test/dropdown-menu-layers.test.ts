@@ -155,10 +155,31 @@ describe.each(["DropdownMenu", "ContextMenu"] as const)("%s in a layer", (kind) 
   })
 })
 
-test.each([["DropdownMenu", "touch"], ["DropdownMenu", "mouse"], ["ContextMenu", "touch"], ["ContextMenu", "mouse"]] as const)("%s on the page leaves a %s press to the primitive", async (kind, pointerType) => {
+test.each([["DropdownMenu", "touch"], ["DropdownMenu", "mouse"], ["ContextMenu", "touch"], ["ContextMenu", "mouse"]] as const)("%s on the page: a %s press outside only closes it", async (kind, pointerType) => {
   const { behind, heard } = await openMenu("page", kind)
   await send(behind, "pointerdown", pointerType)
-  expect(heard).toEqual(["pointerdown"])
+  await send(behind, "pointerup", pointerType)
+  await send(behind, "click", pointerType)
+  expect([heard, isOpen()]).toEqual([[], false])
+})
+
+// The primitive closes a non-modal menu for a left press only. The press goes on to the control either way.
+test.each([["DropdownMenu", 1], ["DropdownMenu", 2], ["ContextMenu", 1], ["ContextMenu", 2]] as const)("a non-modal %s closes for button %i and lets it through", async (kind, button) => {
+  const nonModal = menus[kind]("").replace(`<${kind}>`, `<${kind} modal={false}>`)
+  destroy = (await mountSvelte(sv([dropdown, context], `<button data-behind>Behind</button>${nonModal}`))).destroy
+  flushSync()
+  await tick()
+  const trigger = [...document.querySelectorAll<HTMLElement>("button, [data-slot='context-menu-trigger']")].find((node) => node.textContent === (kind === "DropdownMenu" ? "Menu" : "Area"))!
+  if (kind === "DropdownMenu") trigger.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }))
+  else trigger.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, button: 2 }))
+  flushSync()
+  await tick()
+  expect(isOpen()).toBe(true)
+  const behind = document.querySelector("[data-behind]")!
+  const heard: string[] = []
+  behind.addEventListener("pointerdown", () => heard.push("pointerdown"))
+  await send(behind, "pointerdown", "mouse", button)
+  expect([heard, isOpen()]).toEqual([["pointerdown"], false])
 })
 
 // The primitive closes the menu for a left press only. A right or a middle one is the menu's to take.

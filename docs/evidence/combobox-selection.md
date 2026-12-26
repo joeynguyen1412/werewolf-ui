@@ -578,7 +578,7 @@ In a Svelte Dialog, Sheet or AlertDialog, with a modal DropdownMenu or ContextMe
 
 The rule for a finger now covers every pointer: the menu takes the press at `window` before anything behind it hears it. Only the moment it closes differs. A mouse or a pen closes it at the press, as React and Vue do, so the `contextmenu` of a right press reaches what is under it, as in React. A finger closes it at the click, as before. `onInteractOutside` gets the `pointerdown`, with its button, once. The listeners of one press now also go with the next press, so a right press, which brings no click, eats no later click.
 
-A non-modal menu and the menu's own trigger are still the primitive's, and so are a left press and a finger on the page.
+A non-modal menu and the menu's own trigger are still the primitive's, and so are a left press and a finger on the page. The page and a non-modal menu changed since: see [Non-modal menus and focus on the page](#non-modal-menus-and-focus-on-the-page).
 
 ### On the page, and Vue
 
@@ -617,10 +617,25 @@ Tests changed: "a mouse or pen press is left to the primitive" described the old
 
 The limit is 300.
 
-### Found and left
+### Non-modal menus and focus on the page
 
-- On the page, React's ContextMenu leaves focus on the page after a press outside, and Vue and Svelte send it back to the area. The same holds for a middle press outside a DropdownMenu.
-- Svelte: a right or middle press outside a non-modal menu leaves it open. React and Vue close it.
+Base `f993dc5` (main after the change above). Compared over 48 cases in each framework: the page and a Dialog, modal and non-modal, DropdownMenu and ContextMenu, a left, middle and right press, a press on empty space and a tap. All three now agree on open menus, focus, what was clicked and what the app heard.
+
+| What differed from React | Fix |
+| --- | --- |
+| Svelte: a right or middle press left a non-modal menu open | the menu closes itself for those buttons and lets the press through |
+| Vue and Svelte: a non-modal ContextMenu took focus back from the control that was pressed | no focus return after a press outside a non-modal menu |
+| Vue and Svelte, page: focus went back to the trigger or area after a mouse press outside | no focus return for a mouse or a pen on the page |
+| Svelte, page: a tap outside a DropdownMenu left focus on the page | the menu takes every press on the page, as in a layer |
+| Vue: a tap outside a non-modal menu reached `onInteractOutside` twice, and a ContextMenu's `update:open` twice | the focus move that follows a press is not reported |
+
+Where focus goes is now React's: on a mouse press outside on the page, it stays where the press puts it, which for empty space is the page. A tap still returns it to the trigger or area. In a modal menu in a layer nothing changed.
+
+Tests changed: "on the page leaves a %s press to the primitive" described the old behavior. The page now has the cases "a %s press outside only closes it", and a non-modal menu has cases for the middle and right buttons.
+
+`menu-dialog.mjs` gains checks for a non-modal menu and for focus on the page, run in all three frameworks.
+
+Sizes against `f993dc5`, gzip: DropdownMenu Svelte +97, ContextMenu Svelte +146, DropdownMenu Vue +167, ContextMenu Vue +294. The limit is 300.
 
 ### Not tested
 

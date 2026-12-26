@@ -225,7 +225,7 @@ try {
             assert.equal(await app.clicks(), before, `${gesture}: the button behind the menu was pressed`)
             // In Vue and Svelte a swipe leaves the menu open, so only React is asked to have closed it.
             if (how.swipe && !file.endsWith(".tsx")) return
-            await app.expect(gesture, { menus: 0, dialogs: inLayer ? 1 : 0 })
+            await app.expect(gesture, { menus: 0, dialogs: inLayer ? 1 : 0, ...(gesture === "a tap" && { focus: kind }) })
             await app.touch(behind)
             assert.equal(await app.clicks(), before + 1, `${gesture}: the next tap did not press the button`)
           }, { view: "phone" })
@@ -402,14 +402,29 @@ try {
             assert.equal(await app.clicks(), before + 1, "clicks")
           })
         }
-        // On the page too, a right or a middle press outside closes a modal menu, and the area opens its own again.
+        // A non-modal menu lets the press through: it closes, the app hears of it once and focus goes where the press puts it.
+        for (const [gesture, how] of [["a mouse left press", {}], ["a mouse middle press", { button: "middle" }], ["a mouse right press", { button: "right" }], ["a pen press", { pen: true }], ["a tap", null]]) {
+          await each(`${gesture} behind it closes it and leaves focus there`, async app => {
+            await open(app)
+            const name = inLayer ? "Inside" : "Page button"
+            const behind = app.page.getByRole("button", { name })
+            await app.listen(behind)
+            const before = await app.clicks()
+            if (how) await app.point(behind, how)
+            else await app.touch(behind)
+            await app.expect(gesture, { menus: 0, dialogs: inLayer ? 1 : 0, focus: name })
+            assert.deepEqual(await app.calls(), ["outside", false], "what the app heard")
+            assert.equal(await app.clicks(), before + (how?.button ? 0 : 1), "clicks")
+          }, { nonModal: true, view: how ? undefined : "phone" })
+        }
+        // On the page a press outside closes a modal menu and leaves focus there, and the area opens its own again.
         if (!inLayer) {
           const behind = app => app.page.getByRole("button", { name: "Page button", includeHidden: true })
           const area = app => app.page.locator('[data-slot="context-menu-trigger"]')
           const openMenus = app => app.page.locator('[role="menu"]:not([data-state="closed"])').count()
           for (const pen of [false, true]) {
             const pointer = pen ? "pen" : "mouse"
-            for (const button of ["middle", "right"]) {
+            for (const button of ["left", "middle", "right"]) {
               await each(`a ${pointer} ${button} press outside closes the menu`, async app => {
                 await open(app)
                 await app.listen(behind(app))
@@ -417,8 +432,7 @@ try {
                 await app.point(behind(app), { button, pen, down: async () => assert.equal(await openMenus(app), 0, "the menu is open at the press") })
                 await app.expect("after the release", { menus: 0, pointer: "auto" })
                 assert.deepEqual(await app.calls(), ["outside", false], "what the app heard")
-                // After a middle press, and on a ContextMenu, React leaves focus on the page and Vue and Svelte send it back.
-                if (kind === "Menu" && button === "right") await app.expect("focus", { focus: "body" })
+                await app.expect("focus", { focus: "body" })
                 await app.point(behind(app), { pen })
                 assert.equal(await app.clicks(), before + 1, "the next click did not press the button")
               })
