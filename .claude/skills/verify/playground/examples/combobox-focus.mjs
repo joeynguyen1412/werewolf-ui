@@ -2,14 +2,16 @@
 // label, the app's own focus(), a composition right after focus, a long list whose highlight moves, and what the keys do
 // after a pick by keyboard. About 20s. `node combobox-focus.mjs vue` runs one framework.
 import assert from "node:assert/strict"
-import { start } from "../browser.mjs"
+import { start, why } from "../browser.mjs"
 
 const long = Array.from({ length: 200 }, (_, i) => ({ value: `i${i}`, label: `Item ${i}` }))
 const browser = await start()
 let failed = 0
 try {
   const only = process.argv[2]
-  for (const file of ["combobox.tsx", "combobox.vue", "combobox.svelte"].filter(file => !only || file.endsWith(only === "react" ? "tsx" : only))) {
+  const files = ["combobox.tsx", "combobox.vue", "combobox.svelte"].filter(file => !only || file.endsWith(only === "react" ? "tsx" : only))
+  assert.ok(files.length, `No framework "${only}"`)
+  for (const file of files) {
     const check = async (name, props, run) => {
       const { page, errors } = await browser.scene(file, { props })
       const field = page.getByRole("combobox", { name: "Fruit" })
@@ -26,7 +28,7 @@ try {
         console.log(`${file}: ${name}: ok`)
       } catch (error) {
         failed++
-        console.log(`${file}: ${name}: ${error.message}`)
+        console.log(`${file}: ${name}: ${why(error)}`)
       } finally {
         await page.context().close()
       }

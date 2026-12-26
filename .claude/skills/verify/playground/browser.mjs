@@ -6,6 +6,13 @@ import { launch, loadChromium, pinToLoopback, VIEWS } from "../../../../packages
 
 const DOCS = "http://localhost:3100"
 
+/** A failure as one line of a log. A message of its own on an assertion leaves out the two values, so they are added. */
+export function why(error) {
+  if (error.code !== "ERR_ASSERTION") return error.message
+  const show = value => (value instanceof RegExp ? String(value) : JSON.stringify(value))
+  return `${error.message.split("\n")[0]} (expected ${show(error.expected)}, actual ${show(error.actual)})`
+}
+
 /** Starts Chromium. `scene("switch.vue")` opens a playground scene and `docs("/components/switch")` a docs page. A scene reads `props` from window.scenarioProps. */
 export async function start() {
   const browser = await launch(await loadChromium({ projectRoot: import.meta.dirname }), process.env)
