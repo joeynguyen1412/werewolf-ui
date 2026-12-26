@@ -23,7 +23,7 @@ Nếu chỉ nhìn điểm thì cài Werewolf hay không cũng như nhau. Khác l
 
 ## Vì sao mình đo
 
-Mình là product designer, đợt này mình dùng AI agent để dựng giao diện nhiều hơn. Trước đây mình hay dùng các bộ UI library có sẵn để dựng UI trên Figma. Nhưng giờ workflow của mình thay đổi, mình dựng giao diện trực tiếp và ship code. AI agent làm rất nhanh, bám design system (về mặt thị giác) nhưng về mặt principle và consistency thì rất kém, khiến mình phải ngồi chỉnh lại cho khớp. Đó là lý do mình làm Werewolf UI.
+Mình là product designer, đợt này mình dùng AI agent để dựng giao diện nhiều hơn. Trước đây mình hay dùng các bộ UI library có sẵn (Radix, Ant Design, shadcn,...) để dựng UI trên Figma. Nhưng giờ workflow của mình thay đổi, mình dựng giao diện trực tiếp và ship code. AI agent làm rất nhanh, bám design system (về mặt thị giác) nhưng về mặt principle và consistency thì rất kém, khiến mình phải ngồi chỉnh lại cho khớp. Đó là lý do mình làm Werewolf UI.
 
 Trên trang chủ mình có để một ví dụ, cùng một màn danh bạ mà một bên có Werewolf, một bên không:
 

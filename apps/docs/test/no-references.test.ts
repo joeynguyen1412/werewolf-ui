@@ -11,11 +11,14 @@ const SELF = 'apps/docs/test/no-references.test.ts';
 // The only files allowed to name the projects Werewolf builds on: the References page and its test (requested by the
 // repository owner, 2026-11-14). The Pro License Agreement is also exempt: it is reviewed legal text, kept word for
 // word, and its section 6.4 names the third-party software whose own licenses still apply. The AXIS benchmark under
-// axis/ must name the real agents it measures (requested by the repository owner, 2026-12-06). Everything else keeps the rule.
+// axis/ must name the real agents it measures (requested by the repository owner, 2026-12-06). The Vietnamese AXIS article
+// is a personal blog post that names the UI libraries its author used before (requested by the repository owner,
+// 2026-12-26). Everything else keeps the rule.
 const EXEMPT = new Set([
   'apps/docs/lib/docs/references.ts',
   'apps/docs/test/references-page.test.ts',
   'apps/docs/lib/legal/license.en.md',
+  'apps/docs/content/blog/axis-benchmark.vi.md',
 ]);
 const EXEMPT_DIRS = ['axis/'];
 const SKIP = /(^|\/)(package-lock\.json|node_modules\/|dist\/|\.next\/)|\.(png|jpe?g|gif|webp|ico|woff2?|ttf|otf|pdf)$/;
