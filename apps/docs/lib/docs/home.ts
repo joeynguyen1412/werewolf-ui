@@ -214,6 +214,18 @@ export type HomeCopy = {
     fields: { name: string; variant: string; native: string }
     native: { ios: string; android: string }
   }
+  /** One Combobox interaction, pictured in React, Vue and Svelte. `text` holds "{n}", the number of scenarios. */
+  behavior: {
+    title: string
+    text: string
+    /** The two steps, each followed by the keys on a key cap. */
+    type: string
+    press: string
+    /** The pictures' text alternatives. "{framework}" is the framework pictured. */
+    alt: { typed: string; picked: string }
+    caption: string
+    link: string
+  }
   pro: {
     title: string
     text: string
@@ -530,6 +542,18 @@ const copy: Translated<HomeCopy> = {
       sizes: { web: "md, 32px with a mouse", native: "md, 36px on touch" },
       fields: { name: "name", variant: "variant", native: "native" },
       native: { ios: "ios: stable", android: "android: stable" },
+    },
+    behavior: {
+      title: "Same keys. Same result.",
+      text: "{n} shared scenarios test NumberInput, SortableList and Combobox in React, Vue and Svelte, in unit tests and in Chromium.",
+      type: "Type",
+      press: "Press",
+      alt: {
+        typed: "{framework} Combobox after typing da: the list shows Đà Nẵng and Đà Lạt.",
+        picked: "{framework} Combobox after pressing Enter: the field holds Đà Nẵng.",
+      },
+      caption: "In Combobox, typing without accents finds Đà Nẵng. Each picture is that framework's own component, taken in Chromium.",
+      link: "How it is tested",
     },
     pro: {
       title: "Whole screens, ready to ship",
@@ -893,6 +917,18 @@ const copy: Translated<HomeCopy> = {
       sizes: { web: "md, 32px khi dùng chuột", native: "md, 36px khi chạm" },
       fields: { name: "name", variant: "variant", native: "native" },
       native: { ios: "ios: stable", android: "android: stable" },
+    },
+    behavior: {
+      title: "Cùng thao tác, cùng kết quả.",
+      text: "{n} kịch bản dùng chung kiểm thử NumberInput, SortableList và Combobox trên React, Vue và Svelte, bằng unit test và trên Chromium.",
+      type: "Gõ",
+      press: "Bấm",
+      alt: {
+        typed: "Combobox bản {framework} sau khi gõ da: danh sách hiện Đà Nẵng và Đà Lạt.",
+        picked: "Combobox bản {framework} sau khi bấm Enter: ô đã nhận Đà Nẵng.",
+      },
+      caption: "Trong Combobox, gõ không dấu vẫn tìm ra Đà Nẵng. Mỗi ảnh là component của chính framework đó, chụp trên Chromium.",
+      link: "Xem cách kiểm thử",
     },
     pro: {
       title: "Nguyên màn hình, sẵn sàng ship",

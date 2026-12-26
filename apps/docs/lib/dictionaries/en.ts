@@ -220,6 +220,8 @@ export const en = {
     },
     whenToUse: "When to use",
     whenNotToUse: "When not to use",
+    /** Under the description of a component that shared interaction scenarios test. "{n}" is how many. */
+    tested: { web: "Tested with {n} shared interaction scenarios", angular: "Tested with {n} shared interaction scenarios, in unit tests" },
     previewTab: "Preview",
     codeTab: "Code",
     reset: "Reset",
