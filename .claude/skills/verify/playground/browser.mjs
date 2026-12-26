@@ -18,9 +18,9 @@ export async function start() {
   }
   const folder = await mkdtemp(path.join(os.tmpdir(), "werewolf-verify-"))
 
-  async function visit(url, ready, { view = "desktop", theme = "dark", props } = {}) {
+  async function visit(url, ready, { view = "desktop", theme = "dark", props, scale = 1 } = {}) {
     const { viewport, touch } = VIEWS.find(entry => entry.name === view)
-    const context = await browser.newContext({ viewport, hasTouch: touch, isMobile: touch, colorScheme: theme })
+    const context = await browser.newContext({ viewport, hasTouch: touch, isMobile: touch, colorScheme: theme, deviceScaleFactor: scale })
     await pinToLoopback(context)
     // What a scene reads before it first draws, and the pointer a scripted cancel has to name.
     await context.addInitScript(props => {
