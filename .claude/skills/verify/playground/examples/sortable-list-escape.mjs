@@ -2,7 +2,7 @@
 // box of the app's own that keeps keydown to itself. jsdom has neither a Dialog's real layer nor focus on a press.
 // About 40s.
 import assert from "node:assert/strict"
-import { start } from "../browser.mjs"
+import { start, why } from "../browser.mjs"
 
 const files = ["sortable-list-escape.tsx", "sortable-list-escape.vue", "sortable-list-escape.svelte"]
 const browser = await start()
@@ -31,7 +31,7 @@ const check = async (file, name, props, run) => {
     console.log(`ok ${file}: ${name}`)
   } catch (error) {
     failed++
-    console.log(`FAIL ${file}: ${name}: ${error.message}`)
+    console.log(`FAIL ${file}: ${name}: ${why(error)}`)
   }
   await page.context().close()
 }

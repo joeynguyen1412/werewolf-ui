@@ -1,5 +1,5 @@
 import assert from "node:assert/strict"
-import { start } from "../browser.mjs"
+import { start, why } from "../browser.mjs"
 
 const { scene, stop } = await start()
 let failed = false
@@ -19,7 +19,7 @@ try {
       console.log(`${file}: ok`)
     } catch (error) {
       failed = true
-      console.error(`${file}: ${error.message}`)
+      console.error(`${file}: ${why(error)}`)
     }
     await shot(file)
   }

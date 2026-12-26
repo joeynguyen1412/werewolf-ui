@@ -26,7 +26,7 @@ const en = {
     title: "How it works",
     text: [
       "A list holds short scenarios. Each one says what a person does (press, type, drag, press Escape), sometimes what the app changes in between, and what is true afterwards.",
-      "Unit tests play the lists against each framework version on every pull request. A second run plays them in Chromium, with the browser's pointer and keyboard input, for React, Vue and Svelte. That run is started by hand.",
+      "Unit tests play the lists against each framework version on every pull request. A second run plays them in Chromium in CI, with the browser's pointer and keyboard input, for React, Vue and Svelte, when related files change.",
       "Writing the lists turned up defects that earlier tests missed, and they were fixed in the components. This is one scenario from the NumberInput list:",
     ],
     meaning:
@@ -87,7 +87,7 @@ const vi: typeof en = {
     title: "Cách hoạt động",
     text: [
       "Mỗi danh sách gồm các kịch bản ngắn. Mỗi kịch bản ghi người dùng làm gì (nhấn, gõ, kéo, bấm Escape), đôi khi app thay đổi gì ở giữa chừng, và sau đó điều gì phải đúng.",
-      "Unit test chạy các danh sách trên từng bản framework ở mọi pull request. Một lượt chạy thứ hai chạy lại chúng trong Chromium, bằng thao tác chuột và bàn phím của trình duyệt, cho React, Vue và Svelte. Lượt này được chạy bằng tay.",
+      "Unit test chạy các danh sách trên từng bản framework ở mọi pull request. Một lượt chạy thứ hai trên CI chạy lại chúng trong Chromium, bằng thao tác chuột và bàn phím của trình duyệt, cho React, Vue và Svelte, khi các tệp liên quan thay đổi.",
       "Trong lúc viết các danh sách, chúng tôi phát hiện những lỗi mà test cũ bỏ sót, và đã sửa trong component. Đây là một kịch bản trong danh sách của NumberInput:",
     ],
     meaning:

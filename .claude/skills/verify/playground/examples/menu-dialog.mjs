@@ -3,16 +3,23 @@
 // the two layer stacks sharing one key nor body pointer-events as a person meets it, so this runs in Chromium.
 // The `state` lines are not asserted: compare them between two runs to see what a change altered.
 import assert from "node:assert/strict"
-import { start } from "../browser.mjs"
+import { start, why } from "../browser.mjs"
 
 // `node menu-dialog.mjs vue "Tab leaves"` runs one framework, and only the checks with those words in their name.
+// WW_CONCURRENCY runs that many checks at a time, each in a browser context of its own.
 const [only, words = ""] = process.argv.slice(2)
+const concurrency = Number(process.env.WW_CONCURRENCY) || 1
+const files = ["menu-dialog.tsx", "menu-dialog.vue", "menu-dialog.svelte"].filter(file => !only || file.endsWith(only === "react" ? "tsx" : only))
 const browser = await start()
-const failures = []
+const queue = []
+let failed = 0
 let checks = 0
 
-async function run(file, props, name, steps, view) {
-  if (!name.includes(words)) return
+function run(file, props, name, steps, view) {
+  if (name.includes(words)) queue.push(() => check(file, props, name, steps, view))
+}
+
+async function check(file, props, name, steps, view) {
   const { page, errors } = await browser.scene(file, { props, view })
   page.setDefaultTimeout(5_000)
   const settle = () => page.waitForTimeout(450)
@@ -105,7 +112,8 @@ async function run(file, props, name, steps, view) {
     // The layers that have no description warn about it.
     assert.deepEqual(errors.filter(error => !/aria-describedby|Description/.test(error)), [])
   } catch (error) {
-    failures.push(`${name}: ${error.message.split("\n")[0]}`)
+    failed += 1
+    console.log(`FAIL ${name}: ${why(error).split("\n")[0]}`)
   }
   await page.context().close()
 }
@@ -113,8 +121,7 @@ async function run(file, props, name, steps, view) {
 const note = async (name, app) => console.log(`state ${name}: ${JSON.stringify(await app.state())}`)
 
 try {
-  for (const file of ["menu-dialog.tsx", "menu-dialog.vue", "menu-dialog.svelte"]) {
-    if (only && !file.endsWith(only)) continue
+  for (const file of files) {
     for (const layer of ["page", "Dialog", "Sheet", "AlertDialog"]) {
       for (const kind of ["Menu", "Area"]) {
         const inLayer = layer !== "page"
@@ -339,9 +346,14 @@ try {
       }
     }
   }
+  // One at a time first: the server prepares each framework's packages on the first visit.
+  for (const file of files) await (await browser.scene(file)).page.context().close()
+  let next = 0
+  await Promise.all(Array.from({ length: concurrency }, async () => {
+    while (next < queue.length) await queue[next++]()
+  }))
 } finally {
   await browser.stop()
 }
-console.log(failures.join("\n"))
-console.log(`${checks - failures.length} of ${checks} checks passed`)
-process.exit(failures.length ? 1 : 0)
+console.log(`${checks - failed} of ${checks} checks passed`)
+process.exit(failed || !checks ? 1 : 0)

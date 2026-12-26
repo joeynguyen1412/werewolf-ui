@@ -17,7 +17,9 @@ export async function runScenarios({ data: url, files }) {
       console.log(`${file}: ${passed} of ${data.scenarios.length} passed`)
       return passed
     }))
-    process.exitCode = results.every(passed => passed === data.scenarios.length) ? 0 : 1
+    // Nothing to play is a failure too, such as a framework name with a typo.
+    const played = files.length > 0 && data.scenarios.length > 0
+    process.exitCode = played && results.every(passed => passed === data.scenarios.length) ? 0 : 1
   } finally {
     await browser.stop()
   }

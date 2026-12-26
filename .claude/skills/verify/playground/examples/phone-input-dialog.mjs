@@ -3,10 +3,11 @@
 // nothing clips the list, and that it looks and sits there as it does on the page. jsdom shows none of this.
 // `node phone-input-dialog.mjs vue` runs one framework. About 30s.
 import assert from "node:assert/strict"
-import { start } from "../browser.mjs"
+import { start, why } from "../browser.mjs"
 
 const only = process.argv[2]
 const files = ["tsx", "vue", "svelte"].filter(kind => !only || only === kind || (only === "react" && kind === "tsx")).map(kind => `phone-input-dialog.${kind}`)
+assert.ok(files.length, `No framework "${only}"`)
 const browser = await start()
 let failed = 0
 try {
@@ -45,7 +46,7 @@ try {
           console.log(`${file}: ${layer}, ${opened}: ok`)
         } catch (error) {
           failed++
-          console.log(`${file}: ${layer}, ${opened}: ${error.message}`)
+          console.log(`${file}: ${layer}, ${opened}: ${why(error)}`)
         }
         await page.context().close()
       }
@@ -104,7 +105,7 @@ try {
           console.log(`${file}: ${layer}, ${view}, search and pick: ok`)
         } catch (error) {
           failed++
-          console.log(`${file}: ${layer}, ${view}, search and pick: ${error.message.split("\n")[0]}`)
+          console.log(`${file}: ${layer}, ${view}, search and pick: ${why(error).split("\n")[0]}`)
         }
         await page.context().close()
       }
@@ -145,7 +146,7 @@ try {
           console.log(`${file}: ${layer}, ${view}, as on the page: ok (${inLayer.size.join(" by ")}, at ${inLayer.offset.join(", ")})`)
         } catch (error) {
           failed++
-          console.log(`${file}: ${layer}, ${view}, as on the page: ${error.message.replace(/\s+/g, " ").slice(0, 600)}`)
+          console.log(`${file}: ${layer}, ${view}, as on the page: ${why(error).replace(/\s+/g, " ").slice(0, 600)}`)
         }
       }
     }

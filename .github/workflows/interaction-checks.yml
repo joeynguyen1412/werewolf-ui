@@ -1,0 +1,132 @@
+name: Interaction checks
+
+# Plays the shared interaction scenario lists and the layer and page checks in Chromium, for React, Vue and Svelte, when
+# something they depend on changes. The unit suites in CI play the same lists in jsdom; these checks need a real browser.
+# The scripts and how to add one: .claude/skills/verify/interaction-scenarios.md. Angular has no browser run.
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/interaction-checks.yml'
+      # The checks, their runner and the page that draws the scenes.
+      - '.claude/skills/verify/playground/**'
+      - 'apps/docs/test/*-scenarios.json'
+      - 'apps/docs/test/helpers/**'
+      # The components and everything they import. The scenes read the source, not a build.
+      - 'registry/werewolf/**'
+      - '!registry/werewolf/angular/**'
+      - 'tokens/**'
+      - 'packages/tokens/**'
+      # How the browser is started.
+      - 'packages/cli/src/render-check.mjs'
+      - 'packages/core/src/errors.mjs'
+      - 'tsconfig.json'
+      - 'package.json'
+      - 'package-lock.json'
+  pull_request:
+    paths:
+      - '.github/workflows/interaction-checks.yml'
+      # The checks, their runner and the page that draws the scenes.
+      - '.claude/skills/verify/playground/**'
+      - 'apps/docs/test/*-scenarios.json'
+      - 'apps/docs/test/helpers/**'
+      # The components and everything they import. The scenes read the source, not a build.
+      - 'registry/werewolf/**'
+      - '!registry/werewolf/angular/**'
+      - 'tokens/**'
+      - 'packages/tokens/**'
+      # How the browser is started.
+      - 'packages/cli/src/render-check.mjs'
+      - 'packages/core/src/errors.mjs'
+      - 'tsconfig.json'
+      - 'package.json'
+      - 'package-lock.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: interaction-checks-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  chromium:
+    name: Chromium (${{ matrix.group }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      # Each line of `checks` is a script in playground/examples and, for one framework only, its name.
+      # packages/cli/test/interaction-workflow.test.mjs fails when a script there is in no group.
+      matrix:
+        include:
+          - group: number-input
+            checks: |
+              switch
+              number-input
+              number-input-editing
+          - group: number-input-scrubbing
+            checks: |
+              number-input-scrubbing
+              sortable-list-scroll
+              combobox-dialog
+          - group: combobox
+            checks: combobox
+          - group: combobox-focus
+            checks: |
+              combobox-focus
+              phone-input-dialog react
+          - group: phone-input
+            checks: |
+              phone-input-dialog vue
+              phone-input-dialog svelte
+          - group: sortable-list
+            checks: sortable-list
+          - group: sortable-list-escape
+            checks: sortable-list-escape
+          - group: menu-react
+            checks: menu-dialog react
+          - group: menu-vue
+            checks: menu-dialog vue
+          - group: menu-svelte
+            checks: menu-dialog svelte
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Install browser
+        run: npm exec --no -- playwright install --with-deps chromium || npm exec --no -- playwright install chromium
+      - name: Build tokens
+        run: npm run build:tokens
+      # Every script runs, also after one has failed. None is run a second time.
+      - name: Run the checks
+        env:
+          CHECKS: ${{ matrix.checks }}
+          # menu-dialog has several hundred separate pages, mostly waiting.
+          WW_CONCURRENCY: 3
+        run: |
+          status=0
+          while read -r script framework; do
+            [ -n "$script" ] || continue
+            echo "== $script $framework"
+            node ".claude/skills/verify/playground/examples/$script.mjs" $framework < /dev/null || {
+              status=1
+              echo "::error::$script $framework failed"
+            }
+          done <<< "$CHECKS"
+          exit "$status"
+      # The pictures a script takes of a scene, such as of a scenario that failed.
+      - name: Keep the screenshots
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: screenshots-${{ matrix.group }}
+          path: /tmp/werewolf-verify-*/
+          if-no-files-found: ignore
+          retention-days: 7
