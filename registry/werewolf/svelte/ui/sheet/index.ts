@@ -130,13 +130,16 @@ export const sheetDetentFractions: Record<SheetSize, number> = {
   full: 1,
 }
 
-// A drag in the body must not take over a control that drags or edits on its own: a field, a slider, or anything
-// marked with the data-sheet-swipe-ignore attribute.
+// A drag in the body must not take over a control that drags, edits, or opens an overlay on its own: a field, a
+// slider, a button/link/overlay trigger, or anything marked with the data-sheet-swipe-ignore attribute.
 export function ownsDrag(target: Element, content: Element) {
   for (let node: Element | null = target; node && node !== content; node = node.parentElement) {
     if (node instanceof HTMLElement && (node.isContentEditable || node.dataset.sheetSwipeIgnore !== undefined)) return true
     if (node instanceof HTMLInputElement || node instanceof HTMLTextAreaElement || node instanceof HTMLSelectElement) return true
-    if (node.getAttribute("role") === "slider") return true
+    if (node instanceof HTMLButtonElement || node instanceof HTMLAnchorElement) return true
+    const role = node.getAttribute("role")
+    if (role === "slider" || role === "combobox" || role === "button" || role === "listbox" || role === "option") return true
+    if (node.hasAttribute("aria-haspopup")) return true
   }
   return false
 }
