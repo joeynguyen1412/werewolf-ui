@@ -116,7 +116,7 @@ test("the field is revealed again once the sheet has eased to its new height", (
   expect(scrolled.scroller).toEqual([])
   place(scroller, 80, 210)
   resized?.()
-  expect(scrolled.scroller).toEqual([26])
+  expect(scrolled.scroller).toEqual([34])
 })
 
 test("a sheet that scrolls as a whole reveals the field above the keyboard, not above its own covered end", () => {
@@ -126,7 +126,7 @@ test("a sheet that scrolls as a whole reveals the field above the keyboard, not 
   place(field, 300, 336)
   field.focus()
   keyboard(273)
-  expect(scrolled.sheet).toEqual([63])
+  expect(scrolled.sheet).toEqual([71])
 })
 
 test("a field taller than the room shows its start", () => {
@@ -136,5 +136,5 @@ test("a field taller than the room shows its start", () => {
   place(field, 100, 400)
   field.focus()
   keyboard(273)
-  expect(scrolled.sheet).toEqual([84])
+  expect(scrolled.sheet).toEqual([76])
 })

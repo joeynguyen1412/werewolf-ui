@@ -2,6 +2,9 @@
 // header and a fixed footer, the field being typed in is cut off.
 const minimumRoom = 132
 
+// Room for the focus ring around a revealed field, so the edge of the scrolling area does not cut it.
+const ringRoom = 8
+
 const scrolls = (node: Element) => /auto|scroll/.test(getComputedStyle(node).overflowY)
 
 /**
@@ -50,10 +53,10 @@ export function followKeyboard(content: HTMLElement): () => void {
     const scroller = tight ? content : scrollerOf(field, (node) => scrolls(node) && node.scrollHeight > node.clientHeight)
     const box = scroller.getBoundingClientRect()
     const target = field.getBoundingClientRect()
-    const below = target.bottom - Math.min(box.bottom, viewport.offsetTop + viewport.height)
-    const above = box.top - target.top
+    const below = target.bottom + ringRoom - Math.min(box.bottom, viewport.offsetTop + viewport.height)
+    const above = box.top + ringRoom - target.top
     // A field taller than the room shows its start.
-    const delta = below > 0 ? Math.min(below, target.top - box.top) : above > 0 ? -above : 0
+    const delta = below > 0 ? Math.min(below, -above) : above > 0 ? -above : 0
     // Smooth or instant comes from the scroller's motion-safe:scroll-smooth, so reduced motion jumps.
     if (delta) scroller.scrollBy({ top: delta })
   }

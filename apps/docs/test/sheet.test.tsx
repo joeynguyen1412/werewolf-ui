@@ -654,14 +654,14 @@ describe("a bottom Sheet stays above the on-screen keyboard", () => {
     await act(async () => field.focus())
     expect(calls).toEqual([])
     await keyboard(300)
-    expect(calls).toEqual([{ top: 80 }])
+    expect(calls).toEqual([{ top: 88 }])
     // Focus moving to another field while the keyboard is open reveals it at once.
     field.getBoundingClientRect = () => ({ top: 260, bottom: 300, height: 40, width: 300, left: 0, right: 300, x: 0, y: 260, toJSON: () => ({}) })
     await act(async () => {
       field.blur()
       field.focus()
     })
-    expect(calls).toEqual([{ top: 80 }, { top: -40 }])
+    expect(calls).toEqual([{ top: 88 }, { top: -40 }])
   })
 
   test("a side sheet ignores the keyboard, and closing clears the inset", async () => {
