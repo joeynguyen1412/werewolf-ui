@@ -12,6 +12,8 @@ try {
       assert.equal(await state.textContent(), "undefined")
       await control.tap()
       assert.equal(await state.textContent(), "true", "a tap reaches the bound variable")
+      // Chromium holds a tapped button down a little longer, and a Space held over its release clicks nothing.
+      await page.waitForFunction(() => !document.querySelector('[role="switch"]').matches(":active"))
       await control.focus()
       await page.keyboard.press("Space")
       assert.equal(await state.textContent(), "false", "Space turns it off")
