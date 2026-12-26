@@ -11,7 +11,7 @@
     AlertDialog: [AlertDialog, AlertDialogContent, AlertDialogTitle],
   }
   const { layer = "Dialog", nonModal = false, keep = false, menuId } = (window as any).scenarioProps ?? {}
-  // What the DropdownMenu told the app. With keep, the app holds it open against a press outside.
+  // What the menus told the app. With keep, the app holds them open against a press outside.
   const calls: unknown[] = []
   const outside = (event: Event) => {
     calls.push("outside")
@@ -49,9 +49,9 @@
       <DropdownMenuTrigger>Menu</DropdownMenuTrigger>
       <DropdownMenuContent id={menuId} onInteractOutside={outside}>{@render items(DropdownMenuItem, DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent)}</DropdownMenuContent>
     </DropdownMenu>
-    <ContextMenu modal={!nonModal}>
+    <ContextMenu modal={!nonModal} onOpenChange={(value) => calls.push(value)}>
       <ContextMenuTrigger aria-label="Area">Area</ContextMenuTrigger>
-      <ContextMenuContent>{@render items(ContextMenuItem, ContextMenuSub, ContextMenuSubTrigger, ContextMenuSubContent)}</ContextMenuContent>
+      <ContextMenuContent onInteractOutside={outside}>{@render items(ContextMenuItem, ContextMenuSub, ContextMenuSubTrigger, ContextMenuSubContent)}</ContextMenuContent>
     </ContextMenu>
   </div>
   {/if}

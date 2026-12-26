@@ -17,12 +17,17 @@ const menuParts = [
   { Menu: DropdownMenu, Trigger: DropdownMenuTrigger, Body: DropdownMenuContent, Item: DropdownMenuItem, Sub: DropdownMenuSub, SubTrigger: DropdownMenuSubTrigger, SubContent: DropdownMenuSubContent, name: "Menu" },
   { Menu: ContextMenu, Trigger: ContextMenuTrigger, Body: ContextMenuContent, Item: ContextMenuItem, Sub: ContextMenuSub, SubTrigger: ContextMenuSubTrigger, SubContent: ContextMenuSubContent, name: "Area" },
 ]
+// What the menus told the app.
+const calls: unknown[] = []
+const change = (value: boolean) => void calls.push(value)
+const outside = () => void calls.push("outside")
 const open = ref(false)
 const second = ref(false)
 const mounted = ref(true)
 const clicks = ref(0)
 const menusShown = ref(true)
 Object.assign(window, {
+  calls,
   app: { open: (value: boolean) => (open.value = value), second: (value: boolean) => (second.value = value), unmount: () => (mounted.value = false), menus: (value: boolean) => (menusShown.value = value) },
 })
 </script>
@@ -38,9 +43,9 @@ Object.assign(window, {
           <component :is="Title" v-if="layer !== 'page'">First</component>
           <div v-if="menusShown" class="flex gap-md">
             <button type="button" @click="clicks++">Inside</button>
-            <component :is="parts.Menu" v-for="parts in menuParts" :key="parts.name" :modal="!nonModal">
+            <component :is="parts.Menu" v-for="parts in menuParts" :key="parts.name" :modal="!nonModal" @update:open="change">
               <component :is="parts.Trigger" :aria-label="parts.name === 'Area' ? 'Area' : undefined">{{ parts.name }}</component>
-              <component :is="parts.Body">
+              <component :is="parts.Body" @interact-outside="outside">
                 <component :is="parts.Item">One</component>
                 <component :is="parts.Sub">
                   <component :is="parts.SubTrigger">More</component>

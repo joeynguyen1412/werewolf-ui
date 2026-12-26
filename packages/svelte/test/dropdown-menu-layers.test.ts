@@ -1,5 +1,6 @@
-// A finger outside a modal DropdownMenu or ContextMenu in a Svelte Dialog, Sheet or AlertDialog closes only the menu:
-// the control behind it gets neither the press nor the click. jsdom sends the events by hand; the Chromium check is
+// A press outside a modal DropdownMenu or ContextMenu in a Svelte Dialog, Sheet or AlertDialog closes only the menu:
+// the control behind it gets neither the press nor the click. A finger closes it at the click, a mouse or a pen at the
+// press. jsdom sends the events by hand; the Chromium check is
 // .claude/skills/verify/playground/examples/menu-dialog.mjs.
 import { flushSync } from "svelte"
 import { afterEach, describe, expect, test } from "vitest"
@@ -46,8 +47,8 @@ async function openMenu(layer: keyof typeof layers | "page", kind: keyof typeof 
 
 const isOpen = () => document.querySelector('[role="menu"][data-state="open"]') !== null
 
-async function send(target: Element, type: string, pointerType = "touch") {
-  const event = new MouseEvent(type, { bubbles: true, cancelable: true })
+async function send(target: Element, type: string, pointerType = "touch", button = 0) {
+  const event = new MouseEvent(type, { bubbles: true, cancelable: true, button })
   Object.defineProperty(event, "pointerType", { value: pointerType })
   target.dispatchEvent(event)
   flushSync()
@@ -91,7 +92,7 @@ describe.each(["DropdownMenu", "ContextMenu"] as const)("%s in a layer", (kind) 
     expect([heard, isOpen()]).toEqual([[], true])
   })
 
-  test("a non-modal menu leaves the press to the primitive", async () => {
+  test.each(["touch", "mouse", "pen"])("a non-modal menu leaves a %s press to the primitive", async (pointerType) => {
     const inside = `<button data-behind>Behind</button><DropdownMenu modal={false}><DropdownMenuTrigger>Menu</DropdownMenuTrigger><DropdownMenuContent><DropdownMenuItem>One</DropdownMenuItem></DropdownMenuContent></DropdownMenu>`
     destroy = (await mountSvelte(sv([dropdown, ui("dialog", "Dialog", "DialogContent", "DialogTitle")], `<Dialog open={true}><DialogContent aria-describedby={undefined}><DialogTitle>First</DialogTitle>${inside}</DialogContent></Dialog>`))).destroy
     flushSync()
@@ -103,32 +104,72 @@ describe.each(["DropdownMenu", "ContextMenu"] as const)("%s in a layer", (kind) 
     const behind = document.querySelector("[data-behind]")!
     const heard: string[] = []
     behind.addEventListener("pointerdown", () => heard.push("pointerdown"))
-    await send(behind, "pointerdown")
-    expect(heard).toEqual(["pointerdown"])
-  })
-
-  test.each(["mouse", "pen"])("a %s press is left to the primitive", async (pointerType) => {
-    const { behind, heard } = await openMenu("Dialog", kind)
     await send(behind, "pointerdown", pointerType)
     expect(heard).toEqual(["pointerdown"])
   })
+
+  describe.each(["mouse", "pen"])("a %s", (pointerType) => {
+    test.each(Object.keys(layers) as (keyof typeof layers)[])("%s: a press behind the menu closes it and reaches nothing", async (layer) => {
+      const { behind, heard } = await openMenu(layer, kind)
+      await send(behind, "pointerdown", pointerType)
+      expect([heard, isOpen()]).toEqual([[], false])
+      await send(behind, "pointerup", pointerType)
+      await send(behind, "click", pointerType)
+      expect(heard).toEqual([])
+      await send(behind, "click", pointerType)
+      expect(heard).toEqual(["click"])
+    })
+
+    // No click follows a right press, so nothing may still be waiting for one when the next press comes.
+    test("a right press closes it, lets the contextmenu through and eats no later click", async () => {
+      const { behind, heard } = await openMenu("Dialog", kind)
+      await send(behind, "pointerdown", pointerType, 2)
+      expect([heard, isOpen()]).toEqual([[], false])
+      await send(behind, "contextmenu", pointerType, 2)
+      await send(behind, "pointerup", pointerType, 2)
+      await send(behind, "pointerdown", pointerType)
+      await send(behind, "click", pointerType)
+      expect(heard).toEqual(["contextmenu", "pointerdown", "click"])
+    })
+
+    test("a middle press closes it and its auxclick reaches nothing", async () => {
+      const { behind, heard } = await openMenu("Dialog", kind)
+      behind.addEventListener("auxclick", () => heard.push("auxclick"))
+      await send(behind, "pointerdown", pointerType, 1)
+      await send(behind, "pointerup", pointerType, 1)
+      await send(behind, "auxclick", pointerType, 1)
+      expect([heard, isOpen()]).toEqual([[], false])
+    })
+
+    test("an app that keeps the menu open keeps the press, the click and the contextmenu from the control", async () => {
+      const { behind, heard } = await openMenu("Dialog", kind, "onInteractOutside={(event) => event.preventDefault()}")
+      for (const [button, after] of [[0, "click"], [0, "click"], [2, "contextmenu"]] as const) {
+        await send(behind, "pointerdown", pointerType, button)
+        await send(behind, "pointerup", pointerType, button)
+        await send(behind, after, pointerType, button)
+      }
+      expect([heard, isOpen()]).toEqual([[], true])
+      // The last press brought no click, so its listeners go with their timer.
+      await new Promise((resolve) => setTimeout(resolve, 450))
+    })
+  })
 })
 
-test.each(["DropdownMenu", "ContextMenu"] as const)("%s on the page leaves the press to the primitive", async (kind) => {
+test.each([["DropdownMenu", "touch"], ["DropdownMenu", "mouse"], ["ContextMenu", "touch"], ["ContextMenu", "mouse"]] as const)("%s on the page leaves a %s press to the primitive", async (kind, pointerType) => {
   const { behind, heard } = await openMenu("page", kind)
-  await send(behind, "pointerdown")
+  await send(behind, "pointerdown", pointerType)
   expect(heard).toEqual(["pointerdown"])
 })
 
-test("a Dialog that opened after the menu keeps its presses", async () => {
+test.each(["touch", "mouse"])("a Dialog that opened after the menu keeps its %s presses", async (pointerType) => {
   await openMenu("Dialog", "DropdownMenu")
   const later = document.body.appendChild(document.createElement("div"))
   later.setAttribute("role", "dialog")
   const button = later.appendChild(document.createElement("button"))
   const heard: string[] = []
   for (const type of ["pointerdown", "click"]) button.addEventListener(type, () => heard.push(type))
-  await send(button, "pointerdown")
-  await send(button, "click")
+  await send(button, "pointerdown", pointerType)
+  await send(button, "click", pointerType)
   expect(heard).toEqual(["pointerdown", "click"])
 })
 
@@ -145,7 +186,7 @@ test.each(["DropdownMenu", "ContextMenu"] as const)("%s the app keeps open: a la
   expect([heard, isOpen()]).toEqual([[], true])
 })
 
-test("a tap on the menu's own trigger is left to the primitive", async () => {
+test.each(["touch", "mouse"])("a %s press on the menu's own trigger is left to the primitive", async (pointerType) => {
   const calls: string[] = []
   Object.assign(window, { calls })
   const menu = `<DropdownMenu onOpenChange={(open) => window.calls.push("open " + open)}><DropdownMenuTrigger>Menu</DropdownMenuTrigger><DropdownMenuContent onInteractOutside={() => window.calls.push("outside")}><DropdownMenuItem>One</DropdownMenuItem></DropdownMenuContent></DropdownMenu>`
@@ -159,8 +200,8 @@ test("a tap on the menu's own trigger is left to the primitive", async () => {
   calls.length = 0
   const heard: string[] = []
   for (const type of ["pointerdown", "click"]) trigger.addEventListener(type, () => heard.push(type))
-  await send(trigger, "pointerdown")
-  await send(trigger, "pointerup")
+  await send(trigger, "pointerdown", pointerType)
+  await send(trigger, "pointerup", pointerType)
   // detail 1, as a tap has: the primitive takes a click with none as a press of its own.
   trigger.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }))
   flushSync()
