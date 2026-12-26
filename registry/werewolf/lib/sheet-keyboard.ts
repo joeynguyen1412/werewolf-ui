@@ -32,13 +32,14 @@ export function followKeyboard(content: HTMLElement): () => void {
     return body()
   }
 
-  // What stays fixed around the scrolling area, and how much that area holds. Read once per keyboard, before the sheet
-  // becomes one scrolling area and the answer is lost.
+  // What stays fixed around the scrolling area, and how much that area holds. Read once per keyboard, before
+  // anything on the sheet changes: the clear border arrives at once but the height eases to its new cap, so for the first
+  // frames the scrolling area has no height at all.
   let fixed = 0
   let natural = 0
-  const measureRoom = (inset: number) => {
+  const measureRoom = () => {
     const scroller = scrollerOf(focused(), scrolls)
-    fixed = content.offsetHeight - inset - scroller.clientHeight
+    fixed = content.offsetHeight - scroller.clientHeight
     natural = scroller.scrollHeight
   }
 
@@ -51,7 +52,8 @@ export function followKeyboard(content: HTMLElement): () => void {
     const target = field.getBoundingClientRect()
     const below = target.bottom - Math.min(box.bottom, viewport.offsetTop + viewport.height)
     const above = box.top - target.top
-    const delta = below > 0 ? below : above > 0 ? -above : 0
+    // A field taller than the room shows its start.
+    const delta = below > 0 ? Math.min(below, target.top - box.top) : above > 0 ? -above : 0
     // Smooth or instant comes from the scroller's motion-safe:scroll-smooth, so reduced motion jumps.
     if (delta) scroller.scrollBy({ top: delta })
   }
@@ -69,12 +71,9 @@ export function followKeyboard(content: HTMLElement): () => void {
       clear()
       return
     }
+    if (!content.dataset["keyboard"]) measureRoom()
     content.style.setProperty("--sheet-keyboard-inset", `${inset}px`)
     content.style.setProperty("--sheet-visible-height", `${Math.round(viewport.height)}px`)
-    if (!content.dataset["keyboard"]) {
-      content.dataset["keyboard"] = "open"
-      measureRoom(inset)
-    }
     content.dataset["keyboard"] = viewport.height - fixed < Math.min(natural, minimumRoom) ? "tight" : "open"
     revealFocus()
   }

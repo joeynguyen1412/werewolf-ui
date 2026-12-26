@@ -26,9 +26,11 @@ function sheet({ nested, fixed, form }: { nested: boolean; fixed: number; form: 
   const content = document.getElementById("sheet")!
   const scroller = document.getElementById("scroller")!
   const shown = Math.min(form, 595 * 0.75 - fixed)
-  size(scroller, { clientHeight: shown, scrollHeight: form })
-  // The covered part is a border of the sheet, so the sheet is that much taller when it is measured.
-  Object.defineProperty(content, "offsetHeight", { get: () => fixed + shown + parseFloat(content.style.getPropertyValue("--sheet-keyboard-inset") || "0") })
+  // The clear border takes its room at once, while the sheet still has its old height: it eases to the new one.
+  const covered = () => parseFloat(content.style.getPropertyValue("--sheet-keyboard-inset") || "0")
+  size(content, { offsetHeight: fixed + shown })
+  size(scroller, { scrollHeight: form })
+  Object.defineProperty(scroller, "clientHeight", { get: () => Math.max(shown - covered(), 0) })
   const field = document.querySelector("input")!
   const scrolled = { sheet: [] as number[], scroller: [] as number[] }
   content.scrollBy = ((o: ScrollToOptions) => scrolled.sheet.push(o.top!)) as typeof content.scrollBy
@@ -125,4 +127,14 @@ test("a sheet that scrolls as a whole reveals the field above the keyboard, not 
   field.focus()
   keyboard(273)
   expect(scrolled.sheet).toEqual([63])
+})
+
+test("a field taller than the room shows its start", () => {
+  const { content, field, scrolled } = sheet({ nested: true, fixed: 222, form: 700 })
+  stop = followKeyboard(content)
+  place(content, 16, 595)
+  place(field, 100, 400)
+  field.focus()
+  keyboard(273)
+  expect(scrolled.sheet).toEqual([84])
 })
