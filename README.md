@@ -106,6 +106,7 @@ Supported `--agent` values: `claude`, `copilot`, `windsurf`, `gemini`, `cline`, 
 | **Agent rules and skill** | `init` writes `.agents/skills/werewolf-design/SKILL.md`, a managed block in `AGENTS.md`, and per-agent rule files so the agent reads the rules before writing UI. |
 | **Offline MCP server** | Ships eight tools: seven read-only (`list_components`, `search`, `get_component`, `get_skill_file`, `generate_theme`, `lint`, `check_page`) plus `operate_page` for apps that mount `AgentBridge`. |
 | **Deterministic checks** | Static source lint (`npx werewolf-ui lint`) catches hardcoded colors, invalid tokens and styling violations; render check (`npx werewolf-ui check`) inspects live desktop and mobile views in both themes. |
+| **Same behavior, tested** | NumberInput, SortableList and Combobox are tested with over 300 scenarios of presses, keys and drags, shared by React, Vue, Svelte and, in part, Angular ([what is covered and what is not](https://www.werewolf-ui.dev/docs/interaction-testing)). |
 | **Remote registries & `llms.txt`** | `add @<namespace>/<item>` installs from configured registries in `werewolf.json` (`login` authenticates in the browser). The docs site serves `/llms.txt`, `/llms-full.txt`, and Markdown via content negotiation. |
 
 ## CLI and MCP

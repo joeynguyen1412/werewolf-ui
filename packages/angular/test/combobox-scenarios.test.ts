@@ -3,8 +3,9 @@ import { afterEach } from "vitest"
 import { Combobox, ComboboxGroup, ComboboxItem } from "@/registry/werewolf/angular/ui/combobox"
 import data from "../../../apps/docs/test/combobox-scenarios.json"
 import { grouped, hear, keepKeys, recordKey, type Item } from "../../../apps/docs/test/helpers/combobox-app"
+import { angularPlays } from "../../../apps/docs/test/helpers/angular-scenarios"
 import { scenarioTests, type ScenarioData } from "../../../apps/docs/test/helpers/scenarios"
-import { appRefuses, mountScenarios } from "./helpers/scenarios"
+import { mountScenarios } from "./helpers/scenarios"
 
 afterEach(() => {
   document.body.innerHTML = ""
@@ -31,10 +32,8 @@ const template = `<form (submit)="$event.preventDefault()" (keydown)="record($ev
 </form>`
 
 // Angular has no defaultValue or defaultOpen: a binding that never changes starts the model and writes nothing after.
-// An Angular model reports a change of its value, so picking the picked option again asks nothing of the app.
-const modelSilent = "picking the picked option again reports it"
 const all = data as unknown as ScenarioData
-scenarioTests({ ...all, scenarios: all.scenarios.filter((scenario) => !appRefuses(scenario) && scenario.name !== modelSilent) }, ({ props = {} }) => {
+scenarioTests({ ...all, scenarios: all.scenarios.filter(angularPlays) }, ({ props = {} }) => {
   let cached: [Item[], ReturnType<typeof grouped>] | undefined
   const mounted = mountScenarios([Combobox, ComboboxGroup, ComboboxItem], template, props, {
     controlled: { value: "value" in props, open: "open" in props },

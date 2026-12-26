@@ -131,6 +131,7 @@ export const vi: Dictionary = {
     theming: "Theme",
     agents: "AI agent và MCP",
     accessibility: "Khả năng tiếp cận",
+    interactionTesting: "Kiểm thử tương tác",
     reference: "Tra cứu",
     cli: "CLI",
     troubleshooting: "Xử lý sự cố và FAQ",

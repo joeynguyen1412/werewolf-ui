@@ -1,0 +1,51 @@
+// The numbers and names the Interaction testing page prints. A test compares them with the scenario lists in
+// apps/docs/test, so the page cannot fall behind them. The lists themselves stay out of the site.
+
+export type ScenarioCoverage = {
+  component: string
+  /** File names in apps/docs/test, without `-scenarios.json`. */
+  lists: readonly string[]
+  /** The record of what was found and checked, a file name in docs/evidence. */
+  evidence: readonly string[]
+  /** Scenarios the React, Vue and Svelte suites and the Chromium run play. */
+  web: number
+  /** The part of them the Angular unit suite plays. */
+  angular: number
+}
+
+export const SCENARIO_COVERAGE: readonly ScenarioCoverage[] = [
+  {
+    component: "NumberInput",
+    lists: ["number-input", "number-input-editing", "number-input-scrubbing"],
+    evidence: ["number-input-machine", "number-input-editing", "number-input-scrubbing"],
+    web: 131,
+    angular: 113,
+  },
+  { component: "SortableList", lists: ["sortable-list"], evidence: ["sortable-list-reordering"], web: 92, angular: 83 },
+  { component: "Combobox", lists: ["combobox"], evidence: ["combobox-selection"], web: 104, angular: 95 },
+]
+
+const total = (framework: "web" | "angular") => SCENARIO_COVERAGE.reduce((sum, row) => sum + row[framework], 0)
+export const WEB_SCENARIOS = total("web")
+export const ANGULAR_SCENARIOS = total("angular")
+
+/** The scenario the page shows as code, copied from `number-input-editing-scenarios.json`. */
+export const SAMPLE_SCENARIO = {
+  list: "number-input-editing",
+  scenario: {
+    name: "Enter during a composition does not commit",
+    props: { value: null },
+    steps: [["compose", "input", "12"], ["key", "Enter"], ["expect"], ["commit", "input", "12"], ["key", "Enter"], ["expect", 12]],
+  },
+}
+
+/** The scenarios behind each sample the page describes, as `[list, name]`. */
+export const SAMPLE_SOURCES: readonly (readonly [string, string])[] = [
+  ["combobox", "text typed without accents finds the accented option"],
+  ["combobox", "Enter that ends a composition picks nothing"],
+  ["number-input-editing", "Enter during a composition does not commit"],
+  ["sortable-list", "Escape during a pointer drag cancels it"],
+  ["sortable-list", "a new order from the app ends the drag"],
+  ["number-input-editing", "a rejecting app is asked for the same step during a hold"],
+  ["combobox", "Tab into the field selects the picked text, so typing replaces it"],
+]

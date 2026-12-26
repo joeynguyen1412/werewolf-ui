@@ -78,6 +78,7 @@ describe("docs sidebar", () => {
       "/docs/theming",
       "/docs/agents",
       "/docs/accessibility",
+      "/docs/interaction-testing",
     ])
     expect(nav[2].items.map((i) => i.href)).toEqual([
       "/docs/foundations/colors",

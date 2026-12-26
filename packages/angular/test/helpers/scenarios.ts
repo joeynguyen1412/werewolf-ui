@@ -1,5 +1,5 @@
 import { createScenarioApp } from "../../../../apps/docs/test/helpers/scenario-app"
-import type { Field, Scenario } from "../../../../apps/docs/test/helpers/scenarios"
+import type { Field } from "../../../../apps/docs/test/helpers/scenarios"
 import { change, show } from "./act"
 
 /**
@@ -17,9 +17,3 @@ export function mountScenarios(imports: readonly unknown[], template: string, in
   }
   return { app, set, flush, destroy: mounted.destroy }
 }
-
-/**
- * In Angular a model holds what the person picked, also when the app did not store it: a binding whose own value never
- * changed writes nothing back. So the scenarios of an app that refuses or caps a change are left out.
- */
-export const appRefuses = ({ props, steps }: Scenario) => props?.["cap"] !== undefined || steps.some(([action]) => action === "hold")

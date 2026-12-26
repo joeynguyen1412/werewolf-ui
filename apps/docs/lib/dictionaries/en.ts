@@ -132,6 +132,7 @@ export const en = {
     theming: "Theming",
     agents: "AI agents and MCP",
     accessibility: "Accessibility",
+    interactionTesting: "Interaction testing",
     reference: "Reference",
     cli: "CLI",
     troubleshooting: "Troubleshooting and FAQ",

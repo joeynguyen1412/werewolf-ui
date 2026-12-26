@@ -1,5 +1,7 @@
 # Shared interaction logic for Werewolf UI
 
+Status: complete (2026-12-25). Evidence: [NumberInput press and hold](../evidence/number-input-machine.md), [editing](../evidence/number-input-editing.md), [scrubbing](../evidence/number-input-scrubbing.md), [SortableList](../evidence/sortable-list-reordering.md), [Combobox](../evidence/combobox-selection.md).
+
 Roadmap, based on `cc24ea6c` and revised with the results of the NumberInput pilot. [Phase A](2026-12-25-number-input-machine.md) is accepted and merged ([#715](https://github.com/joeynguyen1412/werewolf-ui/pull/715)). On 2026-12-25 Joey commissioned the remaining rows of the queue, in the order B3, B1, B2, C5, C1. B3 is done. All rows are done, and so are the [C5 follow-up](../evidence/sortable-list-reordering.md#follow-up), accepted and merged ([#738](https://github.com/joeynguyen1412/werewolf-ui/pull/738)), the [C1 follow-up](../evidence/combobox-selection.md#follow-up), accepted and merged ([#739](https://github.com/joeynguyen1412/werewolf-ui/pull/739)), and [Escape in a Dialog](../evidence/sortable-list-reordering.md#escape-in-a-dialog).
 
 ## Goal
