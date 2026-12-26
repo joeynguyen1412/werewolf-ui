@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from "@angular/common"
-import { ChangeDetectionStrategy, Component, ElementRef, Injector, TemplateRef, afterNextRender, booleanAttribute, computed, contentChild, inject, input, model, viewChild } from "@angular/core"
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, Injector, TemplateRef, afterNextRender, booleanAttribute, computed, contentChild, inject, input, model, viewChild, type OnInit } from "@angular/core"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { choiceControl, useAgentControl } from "@/registry/werewolf/angular/lib/agent-control"
@@ -214,7 +214,7 @@ export class RadioGroup extends FormPart {
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class RadioGroupItem extends Part {
+export class RadioGroupItem extends Part implements OnInit {
   /** What the group holds once this option is picked. */
   readonly value = input.required<string>()
   /** The visible name, after the circle. A press on it picks this option. An <ng-template #label> takes richer content. */
@@ -231,6 +231,7 @@ export class RadioGroupItem extends Part {
 
   readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement
   protected readonly root = inject(RadioGroup)
+  private readonly destroyRef = inject(DestroyRef)
   private readonly nativeRef = viewChild<ElementRef<HTMLInputElement>>("native")
   private readonly dot = viewChild<ElementRef<HTMLElement>>("dot")
   private readonly uid = useId("radio")
@@ -247,9 +248,9 @@ export class RadioGroupItem extends Part {
   protected readonly rowClasses = computed(() => cn(this.root.variant() === "card" && radioGroupCardClassName, this.class()))
   protected readonly indicatorClasses = radioGroupIndicatorClassName
 
-  constructor() {
-    super()
-    this.root.collection.join(this)
+  ngOnInit() {
+    // Join after required inputs are bound so RadioGroup.tabStop never reads an unset value() across @for siblings.
+    this.root.collection.join(this, this.destroyRef)
   }
 
   get native() {

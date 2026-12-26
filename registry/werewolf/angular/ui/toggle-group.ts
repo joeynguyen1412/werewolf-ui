@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Directive, ElementRef, booleanAttribute, computed, inject, input, model, signal } from "@angular/core"
+import { ChangeDetectionStrategy, Component, DestroyRef, Directive, ElementRef, booleanAttribute, computed, inject, input, model, signal, type OnInit } from "@angular/core"
 
 import { toggleGroupControl, useAgentControl } from "@/registry/werewolf/angular/lib/agent-control"
 import { Collection } from "@/registry/werewolf/angular/lib/collection"
@@ -124,7 +124,7 @@ export class ToggleGroup<T extends "single" | "multiple" = "single" | "multiple"
     "(focus)": "group.lastFocused.set(this)",
   },
 })
-export class ToggleGroupItem extends StyledPart {
+export class ToggleGroupItem extends StyledPart implements OnInit {
   /** Names the item in the group's value. */
   readonly value = input.required<string>()
   readonly variant = input<ToggleVariant>()
@@ -135,6 +135,7 @@ export class ToggleGroupItem extends StyledPart {
 
   readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement
   protected readonly group = inject<ToggleGroup>(ToggleGroup)
+  private readonly destroyRef = inject(DestroyRef)
   protected readonly single = computed(() => this.group.type() === "single")
   readonly on = computed(() => this.group.isOn(this.value()))
   readonly off = computed(() => this.disabled() || this.group.disabled())
@@ -142,7 +143,11 @@ export class ToggleGroupItem extends StyledPart {
 
   constructor() {
     super()
-    this.group.collection.join(this)
     listenAfterApp("click", () => this.group.toggle(this.value()))
+  }
+
+  ngOnInit() {
+    // Join after required inputs are bound so ToggleGroup.tabStop never reads an unset value() across @for siblings.
+    this.group.collection.join(this, this.destroyRef)
   }
 }

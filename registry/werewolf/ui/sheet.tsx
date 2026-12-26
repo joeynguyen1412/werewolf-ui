@@ -131,13 +131,16 @@ const sheetDetentFractions: Record<NonNullable<SheetContentProps["size"]>, numbe
   full: 1,
 }
 
-// A drag in the body must not take over a control that drags or edits on its own: a field, a slider, or anything
-// marked with the data-sheet-swipe-ignore attribute.
+// A drag in the body must not take over a control that drags, edits, or opens an overlay on its own: a field, a
+// slider, a button/link/overlay trigger, or anything marked with the data-sheet-swipe-ignore attribute.
 function ownsDrag(target: Element, content: Element) {
   for (let node: Element | null = target; node && node !== content; node = node.parentElement) {
     if (node instanceof HTMLElement && (node.isContentEditable || node.dataset.sheetSwipeIgnore !== undefined)) return true
     if (node instanceof HTMLInputElement || node instanceof HTMLTextAreaElement || node instanceof HTMLSelectElement) return true
-    if (node.getAttribute("role") === "slider") return true
+    if (node instanceof HTMLButtonElement || node instanceof HTMLAnchorElement) return true
+    const role = node.getAttribute("role")
+    if (role === "slider" || role === "combobox" || role === "button" || role === "listbox" || role === "option") return true
+    if (node.hasAttribute("aria-haspopup")) return true
   }
   return false
 }
@@ -206,6 +209,7 @@ function useSheetSwipe(
   const overlayRef = React.useRef<HTMLDivElement | null>(null)
   const closeRef = React.useRef<HTMLButtonElement | null>(null)
   const swipe = React.useRef<Swipe | null>(null)
+  const stopTrackingRef = React.useRef<(() => void) | undefined>(undefined)
   const didDragRef = React.useRef(false)
   const restingHeightRef = React.useRef(0)
   const expandedHeightRef = React.useRef(0)
@@ -265,6 +269,20 @@ function useSheetSwipe(
     }
   }
 
+  React.useEffect(() => {
+    return () => {
+      stopTrackingRef.current?.()
+      stopTrackingRef.current = undefined
+      swipe.current = null
+    }
+  }, [])
+
+  const endTracking = React.useCallback(() => {
+    swipe.current = null
+    stopTrackingRef.current?.()
+    stopTrackingRef.current = undefined
+  }, [])
+
   const clearInline = () => {
     const content = contentRef.current
     if (content) {
@@ -273,6 +291,56 @@ function useSheetSwipe(
       delete content.dataset.resizing
     }
     if (overlayRef.current) overlayRef.current.style.opacity = ""
+  }
+
+  const cancelSwipe = React.useCallback(() => {
+    const s = swipe.current
+    endTracking()
+    const content = contentRef.current
+    if (!content || content.dataset.swipe === undefined) return
+    didDragRef.current = false
+    if (s) {
+      try {
+        content.releasePointerCapture?.(s.pointerId)
+      } catch {
+        // Capture may already have been lost mid-gesture.
+      }
+    }
+    for (const el of [contentRef.current, overlayRef.current]) {
+      if (el) delete el.dataset.swipe
+    }
+    clearInline()
+  }, [endTracking])
+
+  const trackSwipe = (content: HTMLDivElement, session: Swipe) => {
+    stopTrackingRef.current?.()
+    // Capture-phase window listeners catch pointerup/pointercancel intercepted by a portaled overlay; waiting a
+    // microtask lets panel's normal bubble handler commit the gesture first when it does run.
+    const onWindowUp = (event: PointerEvent) => {
+      if (event.pointerId !== session.pointerId) return
+      queueMicrotask(() => {
+        if (swipe.current === session) cancelSwipe()
+      })
+    }
+    const onWindowCancel = (event: PointerEvent) => {
+      if (event.pointerId === session.pointerId && swipe.current === session) cancelSwipe()
+    }
+    const onLostCapture = (event: PointerEvent) => {
+      if (event.pointerId === session.pointerId && swipe.current === session) cancelSwipe()
+    }
+    const onBlur = () => {
+      if (swipe.current === session) cancelSwipe()
+    }
+    window.addEventListener("pointerup", onWindowUp, true)
+    window.addEventListener("pointercancel", onWindowCancel, true)
+    window.addEventListener("blur", onBlur)
+    content.addEventListener("lostpointercapture", onLostCapture)
+    stopTrackingRef.current = () => {
+      window.removeEventListener("pointerup", onWindowUp, true)
+      window.removeEventListener("pointercancel", onWindowCancel, true)
+      window.removeEventListener("blur", onBlur)
+      content.removeEventListener("lostpointercapture", onLostCapture)
+    }
   }
 
   const moveDismiss = (offset: number, height: number) => {
@@ -290,6 +358,7 @@ function useSheetSwipe(
     const content = contentRef.current
     const active = isBottom && (swipeToDismiss || canExpand)
     if (!active || !content || event.button !== 0 || !event.isPrimary) return
+    if (swipe.current) cancelSwipe()
     didDragRef.current = false
     if (content.dataset.swipe === "settling") setSwipe(null)
     const target = event.target as Element
@@ -320,12 +389,17 @@ function useSheetSwipe(
       offset: 0,
       heightDelta: 0,
     }
+    trackSwipe(content, swipe.current)
   }
 
   const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
     const s = swipe.current
     const content = contentRef.current
     if (!s || !content || event.pointerId !== s.pointerId) return
+    if (event.pointerType === "mouse" && event.buttons === 0) {
+      cancelSwipe()
+      return
+    }
     const dy = event.clientY - s.startY
     if (Math.abs(dy) >= 4) {
       s.moved = true
@@ -336,17 +410,17 @@ function useSheetSwipe(
     const bodyAtTop = scroller.scrollTop <= 0 && content.scrollTop <= 0
     // A first move up when the sheet cannot expand (or is already expanded) is a scroll, not a swipe.
     if (!content.dataset.swipe && dy < 0 && (!canExpand || s.startDetent === "expanded")) {
-      swipe.current = null
+      endTracking()
       return
     }
     // A first move down when swipeToDismiss is off and we are already at rest does nothing.
     if (!content.dataset.swipe && dy > 0 && !swipeToDismiss && (!canExpand || s.startDetent === "resting")) {
-      swipe.current = null
+      endTracking()
       return
     }
     // From a scrolled-down body, ignore downward moves.
     if (!content.dataset.swipe && dy > 0 && !target.closest('[data-slot="sheet-handle-row"], [data-slot="sheet-header"]') && !bodyAtTop) {
-      swipe.current = null
+      endTracking()
       return
     }
     if (dy === 0 && content.dataset.swipe === undefined) return
@@ -396,10 +470,18 @@ function useSheetSwipe(
   const onPointerEnd = (event: React.PointerEvent<HTMLDivElement>) => {
     const s = swipe.current
     if (!s || event.pointerId !== s.pointerId) return
-    swipe.current = null
+    if (event.defaultPrevented) {
+      cancelSwipe()
+      return
+    }
+    endTracking()
     const content = contentRef.current
     if (!content || content.dataset.swipe === undefined) return
-    content.releasePointerCapture?.(event.pointerId)
+    try {
+      content.releasePointerCapture?.(event.pointerId)
+    } catch {
+      // Capture may already have been lost mid-gesture.
+    }
 
     const isUp = event.type === "pointerup"
     const closes =
@@ -490,6 +572,7 @@ function useSheetSwipe(
     onPointerDown,
     onPointerMove,
     onPointerEnd,
+    cancelSwipe,
     onBodyWheel,
     onBodyFocusCapture,
     onHandleClick,
@@ -624,9 +707,18 @@ function SheetContent({
         ref={setRefs}
         className={panelClassName}
         onPointerDown={composeHandlers(onPointerDown, swipe.onPointerDown)}
-        onPointerMove={composeHandlers(onPointerMove, swipe.onPointerMove)}
-        onPointerUp={composeHandlers(onPointerUp, swipe.onPointerEnd)}
-        onPointerCancel={composeHandlers(onPointerCancel, swipe.onPointerEnd)}
+        onPointerMove={(event) => {
+          onPointerMove?.(event)
+          if (!event.defaultPrevented || (event.pointerType === "mouse" && event.buttons === 0)) swipe.onPointerMove(event)
+        }}
+        onPointerUp={(event) => {
+          onPointerUp?.(event)
+          swipe.onPointerEnd(event)
+        }}
+        onPointerCancel={(event) => {
+          onPointerCancel?.(event)
+          swipe.onPointerEnd(event)
+        }}
         {...props}
       >
         {showHandle && (
