@@ -533,7 +533,8 @@ Base `dbbf964`, Node 22, Chromium through Playwright, touch emulated. The look c
 | `menu-dialog.mjs`, behind the menu, Svelte | | 24 of 24 |
 | `menu-dialog.mjs`, tap and long press behind the menu in a layer, Svelte | 0 of 12 | 12 of 12 |
 | `menu-dialog.mjs` whole, React and Vue | | 180 of 180 each |
-| `menu-dialog.mjs` whole, Svelte, with 3 new checks | | 183 of 183 |
+| `menu-dialog.mjs` whole, Svelte, with 6 new checks | | 186 of 186 |
+| `menu-dialog.mjs`, a tap behind a menu with the app's own id, Svelte, new | | 3 of 3 |
 | `menu-dialog.mjs`, a second tap behind a menu the app keeps open, Svelte, new | | 3 of 3 |
 
 A new Angular 22 app, development server, in a Dialog and on the page: a tap and a 900ms press behind the menu closed it and pressed nothing.
