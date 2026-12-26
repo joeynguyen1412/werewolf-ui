@@ -117,3 +117,20 @@ export type DialogContentProps = Omit<DialogPrimitive.ContentProps, "child" | "c
 
 /** Context key: a getter for the root's modal prop, read by DialogContent. */
 export const dialogModalKey = Symbol("dialog-modal")
+
+/**
+ * Leaves alone an Escape that an earlier handler of the app already took. The primitive hands over a copy of the key,
+ * which no longer says so. note goes on the document, to hear the key before the primitive does.
+ */
+export function keepTakenEscape(app: () => ((event: KeyboardEvent) => void) | null | undefined) {
+  let taken = false
+  return {
+    note: (event: KeyboardEvent) => {
+      if (event.key === "Escape") taken = event.defaultPrevented
+    },
+    onEscapeKeydown: (event: KeyboardEvent) => {
+      if (taken) event.preventDefault()
+      app()?.(event)
+    },
+  }
+}

@@ -3,7 +3,7 @@
 // takes Escape. The Chromium check is .claude/skills/verify/playground/examples/phone-input-dialog.mjs.
 import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
-import { afterEach, beforeAll, beforeEach, describe, expect, test } from "vitest"
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test } from "vitest"
 
 import { AlertDialog, AlertDialogContent, AlertDialogTitle } from "@/registry/werewolf/ui/alert-dialog"
 import { Dialog, DialogContent, DialogTitle } from "@/registry/werewolf/ui/dialog"
@@ -98,5 +98,46 @@ describe("Escape with the country list open in a layer", () => {
     expect(second.contains(document.activeElement)).toBe(true)
     await escape()
     expect(list()).not.toBeNull()
+  })
+})
+
+test("outside a layer, an input method's Escape keeps the list and the next one closes it", async () => {
+  await act(async () => root.render(<PhoneInput aria-label="Phone" />))
+  await openList()
+  await escape({ isComposing: true })
+  expect(list()).not.toBeNull()
+  // Safari marks the key this way instead.
+  await escape({ keyCode: 229 })
+  expect(list()).not.toBeNull()
+  await escape()
+  expect(list()).toBeNull()
+})
+
+describe("searching and picking in a layer", () => {
+  // jsdom has no popovers. Chromium shows where the list is drawn; here the layer's focus trap is what counts.
+  const shown: Element[] = []
+  beforeAll(() => {
+    HTMLElement.prototype.showPopover = function (this: HTMLElement) { shown.push(this) }
+  })
+  afterAll(() => {
+    delete (HTMLElement.prototype as { showPopover?: unknown }).showPopover
+  })
+
+  for (const layer of Object.keys(layers) as (keyof typeof layers)[])
+    test(`${layer}: the list is inside, its search takes focus and a press picks`, async () => {
+      await render({ layer })
+      await openList()
+      const content = list() as HTMLElement
+      expect(document.querySelector('[role="dialog"], [role="alertdialog"]')!.contains(content)).toBe(true)
+      expect([content.getAttribute("popover"), shown.at(-1) === content]).toEqual(["manual", true])
+      expect(document.activeElement).toBe(content.querySelector('[role="combobox"]'))
+      await act(async () => document.querySelector<HTMLElement>('[role="option"][id$="_VN"]')!.click())
+      expect([trigger().textContent, dialogs()]).toEqual(["+84", 1])
+    })
+
+  test("outside a layer the list is on the page, as before", async () => {
+    await act(async () => root.render(<PhoneInput aria-label="Phone" />))
+    await openList()
+    expect([list()!.parentElement, list()!.getAttribute("popover")]).toEqual([document.body, null])
   })
 })

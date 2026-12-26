@@ -20,27 +20,29 @@ const layers = {
   AlertDialog: [AlertDialog, AlertDialogContent, AlertDialogTitle],
 } as const
 
-function Menu({ context = false }: { context?: boolean }) {
+function Menu({ context = false, modal = true }: { context?: boolean; modal?: boolean }) {
   return context ? (
-    <ContextMenu>
+    <ContextMenu modal={modal}>
       <ContextMenuTrigger aria-label="Area">Area</ContextMenuTrigger>
       <ContextMenuContent>
         <ContextMenuItem>One</ContextMenuItem>
+        <ContextMenuItem>Two</ContextMenuItem>
       </ContextMenuContent>
     </ContextMenu>
   ) : (
-    <DropdownMenu>
+    <DropdownMenu modal={modal}>
       <DropdownMenuTrigger>Menu</DropdownMenuTrigger>
       <DropdownMenuContent>
         <DropdownMenuItem>One</DropdownMenuItem>
+        <DropdownMenuItem>Two</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   )
 }
 
-type Scene = { layer?: keyof typeof layers | null; second?: boolean; menu?: boolean; context?: boolean; onOpenChange?: (open: boolean) => void }
+type Scene = { layer?: keyof typeof layers | null; second?: boolean; menu?: boolean; context?: boolean; modal?: boolean; onOpenChange?: (open: boolean) => void }
 
-function App({ layer = "Dialog", second = false, menu = true, context, onOpenChange }: Scene) {
+function App({ layer = "Dialog", second = false, menu = true, context, modal, onOpenChange }: Scene) {
   const [Root, Content, Title] = layers[layer ?? "Dialog"] as typeof layers.Dialog
   return (
     <>
@@ -48,11 +50,11 @@ function App({ layer = "Dialog", second = false, menu = true, context, onOpenCha
         <Root defaultOpen onOpenChange={onOpenChange}>
           <Content aria-describedby={undefined}>
             <Title>First</Title>
-            {menu && <Menu context={context} />}
+            {menu && <Menu context={context} modal={modal} />}
           </Content>
         </Root>
       ) : (
-        menu && <Menu context={context} />
+        menu && <Menu context={context} modal={modal} />
       )}
       <Dialog open={second}>
         <DialogContent aria-describedby={undefined}>
@@ -159,6 +161,56 @@ describe("a menu inside a layer", () => {
     await act(async () => root.render(null))
     expect(document.body.style.pointerEvents).toBe("")
   })
+})
+
+// A press where an inert Dialog lets it through to: the page. The Dialog listens a tick after it opens, and acts on
+// the click that follows.
+const press_outside = () =>
+  act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 10))
+    for (const type of ["pointerdown", "pointerup", "click"]) document.body.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true }))
+    await new Promise((resolve) => setTimeout(resolve, 10))
+  })
+
+describe("a press outside a modal menu in a layer", () => {
+  for (const layer of ["Dialog", "Sheet", "AlertDialog"] as const) {
+    for (const context of [false, true]) {
+      test(`${layer}: closes only the ${context ? "ContextMenu" : "DropdownMenu"}`, async () => {
+        const onOpenChange = vi.fn()
+        await render({ layer, context, onOpenChange })
+        await open(context)
+        await press_outside()
+        expect(menu()).toBeNull()
+        expect(dialogs()).toBe(1)
+        expect(onOpenChange).not.toHaveBeenCalled()
+      })
+    }
+  }
+
+  test("with the menu closed, a press outside closes the Dialog as before", async () => {
+    await render()
+    await press_outside()
+    expect(dialogs()).toBe(0)
+  })
+})
+
+describe("a non-modal menu in a layer", () => {
+  for (const layer of ["Dialog", "Sheet", "AlertDialog"] as const) {
+    for (const context of [false, true]) {
+      test(`${layer}: the ${context ? "ContextMenu" : "DropdownMenu"} takes focus and the arrows move in it`, async () => {
+        await render({ layer, context, modal: false })
+        await open(context)
+        if (context) await press("ArrowDown")
+        expect(document.activeElement?.textContent).toBe("One")
+        await press("ArrowDown")
+        expect(document.activeElement?.textContent).toBe("Two")
+        expect(menu()).not.toBeNull()
+        await press("Tab")
+        expect(menu()).toBeNull()
+        expect(document.activeElement?.closest('[role="dialog"], [role="alertdialog"]')).not.toBeNull()
+      })
+    }
+  }
 })
 
 describe("a Dialog opened over a menu", () => {

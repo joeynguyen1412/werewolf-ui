@@ -49,3 +49,28 @@ describe("Escape with the country list open in a layer", () => {
       expect(dialogs()).toBe(0)
     })
 })
+
+test("outside a layer, an input method's Escape keeps the list and the next one closes it", async () => {
+  shown = show([PhoneInput], `<ww-phone-input />`)
+  document.body.append(shown.host)
+  const settle = async () => {
+    shown.draw()
+    await wait(20)
+    shown.draw()
+  }
+  const list = () => document.querySelector('[data-slot="phone-input-content"][data-state="open"]')
+  await settle()
+  $(document, '[data-slot="phone-input-country"]').click()
+  await settle()
+  const escape = async (init: KeyboardEventInit = {}) => {
+    document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true, ...init }))
+    await settle()
+  }
+  await escape({ isComposing: true })
+  expect(list()).not.toBeNull()
+  // Safari marks the key this way instead.
+  await escape({ keyCode: 229 })
+  expect(list()).not.toBeNull()
+  await escape()
+  expect(list()).toBeNull()
+})
