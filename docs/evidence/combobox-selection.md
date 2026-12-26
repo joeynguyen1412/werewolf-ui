@@ -268,8 +268,8 @@ In one earlier Svelte run on the base, one check on the plain page failed and a 
 
 ### Unchanged, and found on the way
 
-- A press outside a modal menu in a React Dialog or Sheet closes the menu and the layer, also a press inside the layer. An AlertDialog stays. In Vue, Svelte and Angular the Dialog stays.
-- A menu with `modal={false}` in a React Dialog does not get focus: the Dialog takes it back, so the arrow keys do not reach the items. Escape now closes the menu all the same.
+- A press outside a modal menu in a React Dialog or Sheet closes the menu and the layer, also a press inside the layer. An AlertDialog stays. In Vue, Svelte and Angular the Dialog stays. Fixed since: see [Layers around a list or a menu](#layers-around-a-list-or-a-menu).
+- A menu with `modal={false}` in a React Dialog does not get focus: the Dialog takes it back, so the arrow keys do not reach the items. Escape now closes the menu all the same. Fixed since, in the same section.
 - PhoneInput in a React Dialog: one Escape closes its country list and the Dialog. The page stays clickable. Not changed then; Escape is fixed since, see [Leftovers](#leftovers).
 
 ### Size
@@ -329,11 +329,11 @@ A fresh Vite React app: `init`, `add combobox command phone-input emoji-picker d
 
 ### Found and left
 
-- **PhoneInput's country list cannot be used inside a React Dialog**, on the base too: it is drawn outside the Dialog, so the search field never gets focus, typing filters nothing and a press on a country does nothing. Vue and Svelte draw it inside the Dialog and work. Seen in Chromium. Only Escape was fixed here.
-- A Svelte Dialog closes on an Escape that an app's earlier handler already took, with no list in it. React and Vue stay open. `phone-input-dialog.mjs` leaves that case out for Svelte.
+- **PhoneInput's country list cannot be used inside a React Dialog**, on the base too: it is drawn outside the Dialog, so the search field never gets focus, typing filters nothing and a press on a country does nothing. Vue and Svelte draw it inside the Dialog and work. Seen in Chromium. Only Escape was fixed here. Fixed since: see [Layers around a list or a menu](#layers-around-a-list-or-a-menu).
+- A Svelte Dialog closes on an Escape that an app's earlier handler already took, with no list in it. React and Vue stay open. `phone-input-dialog.mjs` leaves that case out for Svelte. Fixed since, in the same section, also in Angular.
 - A pick with the pointer also keeps focus, and typing then adds to the picked text.
-- Filtering takes the breve and the diaeresis off Cyrillic "й" and "ё" too, and Greek accents, in Combobox since #739 and now in the other three: those marks share Unicode's range with the Latin ones.
-- Outside a layer, PhoneInput's list closes on an Escape that ends a composition. Read, not run.
+- Filtering takes the breve and the diaeresis off Cyrillic "й" and "ё" too, and Greek accents, in Combobox since #739 and now in the other three: those marks share Unicode's range with the Latin ones. Fixed since, in the same section.
+- Outside a layer, PhoneInput's list closes on an Escape that ends a composition. Read, not run. Fixed since, in the same section.
 
 ### Size
 
@@ -367,3 +367,79 @@ node .claude/skills/verify/playground/examples/phone-input-dialog.mjs
 ### Not tested
 
 A real input method, physical touch devices (also the selection after "Enter" on a soft keyboard), screen readers, Firefox, Safari, a Turkish page, a server-rendered page, and an Angular app in a browser.
+
+## Layers around a list or a menu
+
+Base `d732fd8`, Node 22.24.0, Vite 8.4.0, Chromium through Playwright.
+
+### What changed
+
+| | What a person or an app sees now | React | Vue | Svelte | Angular |
+| --- | --- | --- | --- | --- | --- |
+| 1 | PhoneInput's country list works in a Dialog, Sheet and AlertDialog: search, filter, press, Enter, Tab | changed | no defect | no defect | no defect |
+| 2 | A press outside a modal DropdownMenu or ContextMenu, in the layer or on its scrim, closes only the menu and gives focus back to the trigger | changed | no defect | no defect | no defect |
+| 3 | A menu with `modal={false}` in a layer takes focus, and the arrow keys reach its items | changed | no defect | no defect | no defect |
+| 4 | A Dialog, Sheet or AlertDialog stays open on an Escape that an earlier handler of the app took with `preventDefault()` | no defect | no defect | changed | changed |
+| 5 | PhoneInput outside a layer keeps its list on an Escape that ends a composition | changed | changed | changed | changed, only for Safari's `keyCode` 229 |
+| 6 | Filtering removes marks only after a Latin letter, so "й", "ё" and Greek accents count | changed | changed | changed | changed |
+
+- **1.** The list is drawn inside the layer, so the layer lets it take focus and presses, as a manual popover in the browser's top layer, so the layer's edges do not clip it. It is placed and looks as it does on the page. A browser without popovers draws it on the page, as before. Outside a layer nothing changes.
+- **2.** The menu takes the press on `window` in the capture phase, stops it and prevents its default, only while it is modal and a Dialog is on the page. Other `pointerdown` listeners on the document and the page do not hear that press. `onPointerDownOutside` and `onInteractOutside` hear it, and preventing them keeps the menu open.
+- **3.** The focus events of the menu stop at `<body>`, before the Dialog's listeners on the document. Document listeners of the app do not hear them either. Tab from the menu goes on from its trigger.
+- **4.** In Svelte, `onEscapeKeydown` of the app is still called, with `defaultPrevented` set. In Angular no layer acts on a taken Escape any more, so `(escape)` outputs are not emitted for it either: the change is in `lib/overlay.ts`, which every overlay uses. A handler on an element inside the layer is earlier than the layer in Svelte, and later in Angular and React, which listen in the capture phase.
+- **6.** PhoneInput's country names are built in and all Latin, so no search there can show a difference. Its line changed with the others so the code and comment agree.
+
+### Results
+
+| Check | Base | Now |
+| --- | --- | --- |
+| `phone-input-dialog.mjs`, React | 9 of 15 | 15 of 15 |
+| `phone-input-dialog.mjs`, Vue and Svelte | 27 of 27 | 30 of 30, with Svelte's three "app handles Escape" checks added |
+| `menu-dialog.mjs`, React | 113 of 130 | 130 of 130 |
+| `menu-dialog.mjs`, Svelte | 130 of 130 | 130 of 130 |
+| `menu-dialog.mjs`, Vue | 127 of 130 | 127 of 130 |
+| `phone-input-layers.test`, React, the new tests | 0 of 4 | 4 of 4, and the one that keeps the list on the page |
+| `dropdown-menu-layers.test`, React | 15 of 25 | 25 of 25 |
+| `escape-taken.test`, React and Vue | 3 of 3 each | 3 of 3 each |
+| `escape-taken.test`, Svelte | 0 of 6 | 6 of 6 |
+| `escape-taken.test`, Angular | 0 of 3 | 3 of 3 |
+| Composing Escape outside a layer, one test in each framework | 0 of 4 | 4 of 4 |
+| `search-folding.test` and `combobox-scenarios`, each framework | 3 fail | pass |
+| `combobox.mjs`, React, Vue and Svelte | | 104 of 104 each |
+| `combobox-focus.mjs`, `combobox-dialog.mjs`, `sortable-list-escape.mjs` | | pass |
+
+Vue's three failures are Tab leaving the layer from a non-modal DropdownMenu, on the base and now. See below. The script leaves that step out for Vue, so it now runs 127 checks there and all pass.
+
+Unit suites: docs 9,352 passed and 85 skipped, Vue 1,331, Svelte 1,346, Angular 1,346. `npm run verify` and `npm run check:comments` pass. No existing test or scenario was removed or loosened, and none asserted a behavior reversed here.
+
+By hand in Chromium, PhoneInput in a React Dialog, at desktop width with a mouse and at phone width with emulated touch, dark and light: open, search, pick, type, Shift+Tab, pick by keyboard, Escape twice. A fresh Vite React app, which resolved `@radix-ui/react-dialog` 1.3: `init`, `add`, a second `add` that changed nothing, a production build, and in Chromium a search and pick in a Dialog, a press outside a modal menu, and arrows and Tab in a non-modal one.
+
+### Size
+
+| Entry | Gzip before | Gzip after | Change |
+| --- | ---: | ---: | ---: |
+| DropdownMenu, React | 10,954 | 11,128 | +174 |
+| ContextMenu, React | 12,026 | 12,208 | +182 |
+| PhoneInput, React | 76,987 | 77,112 | +125 |
+| PhoneInput, Vue | 76,614 | 76,653 | +39 |
+| PhoneInput, Svelte | 76,957 | 76,993 | +36 |
+| Dialog, Svelte | 7,066 | 7,202 | +136 |
+| Sheet, Svelte | 9,500 | 9,610 | +110 |
+| AlertDialog, Svelte | 6,484 | 6,591 | +107 |
+| Command, Svelte | 11,880 | 12,003 | +123 |
+| Combobox, React, Vue and Svelte | | | +14 to +17 |
+| Command and EmojiPicker, React and Vue; EmojiPicker, Svelte | | | +16 to +20 |
+
+The limit is 300. Dialog, Sheet, AlertDialog and Popover in React and Vue are unchanged. Measured with `node scripts/measure-component.mjs`. The script does not measure Angular.
+
+### Found and left
+
+- **The country list of PhoneInput is clipped in Vue and Svelte** by a short Dialog, Sheet or AlertDialog: only the top of the search field shows. Search and picks work, and a press scrolls the layer to the option. The React fix, a manual popover, would fit both.
+- **Vue: Tab from a non-modal DropdownMenu in a layer takes focus out of the layer.**
+- A tap on a button behind a modal menu closes the menu and also presses the button, in React, on the page and in a layer, on the base too. A mouse press does not. Seen with emulated touch.
+- A press on the scrim with a non-modal menu open closes the menu and the layer, as before.
+- The native EmojiPicker search still drops the marks of every script.
+
+### Not tested
+
+A real input method, physical touch devices and long press on a ContextMenu in a layer, screen readers, Firefox, Safari (also a browser without popovers), right to left, a server-rendered page, an Angular app in a browser, PhoneInput or a menu in a Popover, and a Toast that appears over an open menu in a Dialog.

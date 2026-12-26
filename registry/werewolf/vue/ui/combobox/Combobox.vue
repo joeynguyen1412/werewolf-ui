@@ -105,8 +105,8 @@ const box = ref<HTMLElement | null>(null)
 const input = ref<HTMLInputElement | null>(null)
 const listId = useId()
 
-// What typing is matched on: no letter case and no accents. Unicode does not take the stroke off đ.
-const fold = (text: string) => text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").normalize()
+// What typing is matched on: no letter case and no Latin accents. Marks of other scripts count. Unicode keeps đ whole.
+const fold = (text: string) => text.toLowerCase().normalize("NFD").replace(/(\p{sc=Latn})[\u0300-\u036f]+/gu, "$1").replace(/đ/g, "d").normalize()
 
 const selected = computed(() => options().find((o) => o.value === value.value))
 const text = computed(() => query.value ?? selected.value?.text ?? "")
