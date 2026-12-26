@@ -497,12 +497,61 @@ The limit is 300. Measured with `node scripts/measure-component.mjs dropdown-men
 
 ### Found and left
 
-- **Svelte has the same tap defect, in a layer only:** a tap or long press on a control behind a modal DropdownMenu or ContextMenu in a Dialog, Sheet or AlertDialog presses it. `menu-dialog.mjs` holds Svelte to this on the page only.
+- **Svelte has the same tap defect, in a layer only:** a tap or long press on a control behind a modal DropdownMenu or ContextMenu in a Dialog, Sheet or AlertDialog presses it. `menu-dialog.mjs` holds Svelte to this on the page only. Fixed since: see [The list's place, and a tap behind a Svelte menu](#the-lists-place-and-a-tap-behind-a-svelte-menu).
 - In Vue and Svelte a swipe outside a modal menu leaves the menu open.
 - React's Select: a long press behind the open list presses the control there. A tap does not. Its closing is in the popup package, not in the menu's code.
 - React's modal Popover, on the page: a tap on its own trigger leaves it open.
-- In Vue and Svelte the country list sits 7px left of the field, on the page too. React's lines up with it.
+- In Vue and Svelte the country list sits 7px left of the field, on the page too. React's lines up with it. Fixed since: see [The list's place, and a tap behind a Svelte menu](#the-lists-place-and-a-tap-behind-a-svelte-menu).
 
 ### Not tested
 
 Physical touch devices and a real long press (the emulated one ends in a click), screen readers, Firefox, Safari (also a browser without popovers), right to left, a server-rendered page, a menu in an Angular app, and PhoneInput or a menu in a Popover.
+
+## The list's place, and a tap behind a Svelte menu
+
+Base `d126afd`, Node 22, Chromium through Playwright, touch emulated. The look change in item 1 was approved by Joey on 2026-12-26.
+
+| | What a person sees now | React | Vue | Svelte | Angular |
+| --- | --- | --- | --- | --- | --- |
+| 1 | PhoneInput's country list lines up with its field | no defect | changed | changed | no defect |
+| 2 | A tap or a long press behind a modal menu in a Dialog, Sheet or AlertDialog closes only the menu | no defect | no defect | changed | not run |
+
+- **1.** The list is placed while it still scales in from 0.95. Vue and Svelte find the origin of the containing block from the drawn box, so they read the scale as an offset: 288px x 0.05 / 2 = 7.2px to the left, and 17 to 18px of gap where the list opens over the field instead of 4. With reduced motion there was no offset. A later scroll or resize then moved the list into place. The origin is now read from the centre of the list and the edge it grows from, which the scale does not move. The correction itself stays: without it the list is 385 to 465px off in a layer in a browser without `showPopover`.
+- **2.** The Dialog under a Svelte menu keeps `pointer-events: auto`, so the tap's click reached it. There the menu now takes a finger's press at `window` before anything behind it hears it, and closes at its click, or at the `contextmenu` of a long press. A swipe leaves the menu open, as before. The page, a non-modal menu, a mouse and a pen are left to the primitive.
+
+![Vue, before and after](2026-12-26-phone-list-offset/vue.png)
+
+![Svelte, before and after](2026-12-26-phone-list-offset/svelte.png)
+
+### Results
+
+| Check | Base | Now |
+| --- | --- | --- |
+| `phone-input-dialog.mjs`, all checks, Vue | 21 of 41 | 41 of 41 |
+| `phone-input-dialog.mjs`, all checks, React and Svelte | | 41 of 41 each |
+| `phone-input-placement.test`, Vue and Svelte, new | 0 of 2 each | 2 of 2 each |
+| `menu-dialog.mjs`, behind the menu, Svelte | | 24 of 24 |
+| `menu-dialog.mjs`, tap and long press behind the menu in a layer, Svelte | 0 of 12 | 12 of 12 |
+| `menu-dialog.mjs` whole, React, Vue and Svelte | | 180 of 180 each |
+
+`combobox-dialog.mjs` and `sortable-list-escape.mjs` pass. No existing test or check was removed or loosened, and the exception for Svelte in a layer is gone from `menu-dialog.mjs`.
+
+### Size
+
+| Entry | Gzip before | Gzip after | Change |
+| --- | ---: | ---: | ---: |
+| PhoneInput, Vue | 76,757 | 76,789 | +32 |
+| PhoneInput, Svelte | 77,103 | 77,139 | +36 |
+| DropdownMenu, Svelte | 6,617 | 6,915 | +298 |
+| ContextMenu, Svelte | 8,242 | 8,511 | +269 |
+
+The limit is 300.
+
+### Found and left
+
+- **Svelte: a mouse or a pen click on a control behind a modal DropdownMenu or ContextMenu in a Dialog presses it** and closes the menu. React and Vue do not. It did so on the base, and was left as it was: this change is for a finger.
+- In Svelte on a browser that fires no `contextmenu` for a long press, the menu stays open after one. Nothing behind it is pressed.
+
+### Not tested
+
+Physical touch devices and a real long press, iOS Safari, screen readers, Firefox, a server-rendered page, PhoneInput or a menu in a Popover, a menu in an Angular app, and a long press behind a Svelte menu on the area of another ContextMenu.
