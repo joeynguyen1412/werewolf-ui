@@ -1,8 +1,8 @@
 ---
-title: "108 benchmark runs with 3 coding agents: how Werewolf UI changes the way agents write UI"
-description: "The AXIS score stayed at 96, but with Werewolf UI plus its skill and MCP, agents left no hardcoded colors, Tailwind color classes or arbitrary values, and wrote up to 43% less code."
+title: "What changes when AI builds UI with Werewolf UI?"
+description: "I had 3 coding agents build the same 4 screens over and over, 108 runs in total, to see how their code changes with Werewolf UI."
 date: 2026-12-15
-updated: 2026-12-19
+updated: 2026-12-26
 author: Joey Nguyen
 tags: AXIS, benchmark, Agent Experience
 cover: /blog/axis-benchmark/cover.webp
@@ -15,57 +15,63 @@ English version of axis-benchmark.vi.md. Keep the two in step: same numbers, sam
 docs/axis/2026-12-12-baseline-beta9.md.
 -->
 
-The overall score didn't change. All three setups I tried scored 96 out of 100. What changed was the code. With plain Tailwind, 36 runs left 718 hardcoded color values, 2,502 Tailwind color classes, 924 arbitrary values and 5,690 lint errors. With Werewolf UI plus its skill and MCP, all four went to 0, and the code was up to 43% shorter. The cost is that agents took longer, and with Claude Code the runs cost twice as much.
+I had 3 coding agents build UI 108 times in total, with and without Werewolf UI, and scored the results with AXIS. All three setups got 96/100.
 
-This post covers how I measured it, what came out, and what this run doesn't answer yet.
+Going by the score alone, installing Werewolf makes no difference. The difference is in the code. With plain Tailwind, I counted 718 hardcoded colors, 2,502 Tailwind color classes, 924 arbitrary values and 5,690 lint errors across 36 runs. With Werewolf plus its skill, its MCP server and a line telling the agent to run the linter before finishing, all four numbers went to 0. Antigravity's code also got 43% shorter.
+
+In return, every agent took longer, and the cost of running Claude Code more than doubled.
 
 ## Why I measured this
 
-I'm a product designer. Werewolf UI exists because I got tired of asking an agent for one more screen and getting a new shade of gray, a new spacing value and a new font size every time.
+I'm a product designer, and lately I've been using AI agents to build more of my UI. I used to design in Figma with existing UI libraries (Radix, Ant Design, shadcn and so on). My workflow is different now: I build the interface directly and ship code. AI agents are very fast and they follow the design system visually, but they're bad at its principles and at staying consistent, so I kept having to go back and fix things to match. That's why I made Werewolf UI.
 
-The comparison on the homepage shows what that looks like. It's an illustration; this run was to check whether it holds up when you count.
+There's an example on the homepage, the same contacts screen with Werewolf on one side and without it on the other:
 
 ```demo home-compare
-Same prompt, very different result: a contacts screen made by AI on its own, next to the same screen with Werewolf installed. The AI version has gradients, glows and emoji everywhere, a different hex code on every card and no dark mode. The Werewolf version uses tokens for every color, so it follows your theme and dark mode. This is the illustrative example from the homepage, not a measured result.
+Same prompt, two versions of a contacts screen: one the AI made on its own, one with Werewolf installed. The AI's own version has gradients, glows and emoji everywhere, a different hex code on every card and no dark mode. The Werewolf version takes every color from a token, so the colors follow when you change the theme or turn on dark mode. This is the illustrative example from the homepage, not a measured result.
 ```
+
+I picked that example myself, so it doesn't prove much. I wanted to try more screens and more agents, run them several times, and count whether it holds up.
 
 ## How I measured it
 
-AXIS (Agent Experience Index Score) is an open source framework from Netlify that measures how well agents work with a tool. I wrote the scenarios and configuration for Werewolf to run on AXIS 1.21.0. The run on December 12, 2026 used Werewolf UI 0.1.0-beta.9 and covered:
+I used AXIS (Agent Experience Index Score), an open source framework from Netlify that measures how well agents work with a tool. I wrote the scenarios and the configuration for Werewolf myself. The numbers in this post come from the run on December 12, 2026, with AXIS 1.21.0 and Werewolf UI 0.1.0-beta.9.
 
-- **3 agents:** Claude Code running `claude-sonnet-5-5`, Antigravity running `gemini-4-hydrogen-medium`, and Codex running `gpt-6.2-sol`. All three were set to medium effort, but each CLI has its own effort scale, so the three levels are close rather than identical.
-- **4 screens:** a sign-in form, a table with filters, a settings page and a card dashboard. Each screen ran 3 times per agent.
-- **Limits per run:** 10 minutes and 3 million tokens, with 4 runs going at once.
-- **3 setups**, all with the same models and effort levels above. Only the Werewolf part differs:
-  - **A:** plain Tailwind, no Werewolf.
-  - **B:** Werewolf UI (tokens, CSS and CLI), without the skill, MCP or AGENTS.md.
-  - **C:** B plus the werewolf-design skill, the MCP server, and a prompt telling the agent to run `werewolf-ui lint --fix` before finishing.
+The three agents were Claude Code (`claude-sonnet-5-5`), Antigravity (`gemini-4-hydrogen-medium`) and Codex (`gpt-6.2-sol`), all at `medium` effort. Each CLI has its own effort scale, so the three levels are only roughly equal.
 
-That's 108 runs in total. 107 finished; one Codex run in setup C, on the dashboard, went past 10 minutes and was stopped.
+Each agent had to build 4 screens: a sign-in form, a table with filters, a settings page and a card dashboard. It built each screen 3 times in each of these setups.
 
-The rules: AXIS gives the overall score, and no agent grades its own work. Antigravity graded Claude Code and Codex, and Claude Code graded Antigravity. How closely the code follows the design system was counted by a script I wrote, using Werewolf's own linter, with no LLM tokens at all. That part is the maker grading with their own tool; all the measuring code is in the [axis folder of the repo](https://github.com/joeynguyen1412/werewolf-ui/tree/main/axis).
+- **A:** plain Tailwind, no Werewolf.
+- **B:** Werewolf UI installed (tokens, CSS and CLI), with no skill, MCP or `AGENTS.md`.
+- **C:** B plus the `werewolf-design` skill, the Werewolf MCP server and a line in the prompt telling the agent to run `npx werewolf-ui lint --fix` before finishing.
 
-Setup C tells the agent to run `lint --fix` itself, so the zeros below come partly from the agent being told to fix its own code. I think that's still fair, because that's how Werewolf is meant to be used, but you should know it before you read the tables.
+That adds up to 108 runs. I ran 4 at a time, each with a limit of 10 minutes and 3 million tokens. 107 finished. The other one, Codex building the dashboard in C, ran out of time and was stopped.
+
+The AXIS score comes from the agents grading each other, and no agent grades its own work. Antigravity graded Claude Code and Codex, and Claude Code graded Antigravity.
+
+To check whether the code sticks to the design system, I wrote a script that counts with Werewolf's own linter and uses no LLM tokens. So in this part I'm grading my own product with my own tool. The script is in the [axis folder](https://github.com/joeynguyen1412/werewolf-ui/tree/main/axis) if you want to see how I count.
+
+Only the agents in C were told to run `lint --fix`, because that's how I normally use Werewolf. So the 0 in the lint column is what was left after the agent fixed its own code. There may have been errors when it first finished writing.
 
 ## Overall results
 
-| Setup | AXIS score | Hardcoded colors | Tailwind color classes | Arbitrary values | Inline styles | Lint errors | Runs |
+| Setup | AXIS score | Hardcoded colors | Tailwind color classes | Arbitrary values | Inline styles | Lint errors | Finished runs |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| A: plain Tailwind | 96 | 718 | 2,502 | 924 | 13 | 5,690 | 36 |
-| B: Werewolf, no skill or MCP | 96 | 29 | 0 | 38 | 7 | 199 | 36 |
-| C: Werewolf, with skill and MCP | 96 | 0 | 0 | 0 | 2 | 0 | 35 |
+| A. Plain Tailwind | 96 | 718 | 2,502 | 924 | 13 | 5,690 | 36 |
+| B. Werewolf, no skill or MCP | 96 | 29 | 0 | 38 | 7 | 199 | 36 |
+| C. Werewolf, with skill, MCP and `lint --fix` | 96 | 0 | 0 | 0 | 2 | 0 | 35 |
 
-A hardcoded color is a hex code or a color function like `rgb()` written straight into the code. A Tailwind color class is one like `bg-slate-100`, which takes its color from Tailwind's palette instead of a token. An arbitrary value is a class like `p-[13px]`. An inline style is a `style={{...}}` attribute.
+A hardcoded color is a hex code or a color function like `rgb()` written straight into the code. A Tailwind color class is one like `bg-slate-100`, which takes its color from Tailwind's built-in palette. An arbitrary value is one like `p-[13px]`, and an inline style is `style={{...}}`.
 
-The overall score is the same in all three. That means Werewolf didn't make the agent build better screens by AXIS's measure. The whole difference is in whether the code sticks to the design system.
+Lint errors went from 5,690 to 0 and the AXIS score didn't move, because AXIS doesn't grade that.
 
 ## AXIS scores by agent
 
-The AXIS overall score combines four parts: Goal Achievement is 40%, and Environment, Service and Agent are 20% each. Netlify explains the details on [how AXIS scores](https://axis.run/scoring). Goal Achievement checks whether the screen works, meets accessibility and has the requested layout. It doesn't check whether the code uses Werewolf's tokens.
+[AXIS grades four parts](https://axis.run/scoring): Goal Achievement is 40%, and Environment, Service and Agent are 20% each. Goal Achievement looks at whether the screen has all its features, the right layout and the accessibility it was asked for. Whether a color comes from a token or is hardcoded doesn't directly affect that score.
 
-Average across the 4 screens, per agent:
+These are each agent's averages across the 4 screens:
 
-| Setup | Agent | AXIS | Goal | Environment | Service | Agent |
+| Setup | Tool | AXIS | Goal | Environment | Service | Agent |
 | --- | --- | --- | --- | --- | --- | --- |
 | A | Claude Code | 97.8 | 99.3 | 95.3 | 100.0 | 96.0 |
 | A | Antigravity | 94.3 | 88.3 | 100.0 | 100.0 | 94.5 |
@@ -77,15 +83,15 @@ Average across the 4 screens, per agent:
 | C | Antigravity | 94.3 | 91.5 | 100.0 | 97.0 | 91.3 |
 | C | Codex | 96.0 | 100.0 | 91.8 | 95.8 | 93.0 |
 
-A few things stand out, though with 3 runs per screen it's too early to read much into them:
+Claude Code scored highest and Antigravity lowest in every setup. Overall, switching agents moved the score more than switching setups.
 
-- Antigravity's Goal Achievement rose from 88.3 in A to 91.5 in C. Codex's rose from 96.0 to 100 in both B and C. Claude Code was close to the ceiling from the start, around 99.3 to 99.5.
-- Service dropped for Claude Code and Codex in setup C, to 95.5 and 95.8. I haven't looked into why yet.
-- The gap between agents is bigger than the gap between setups. Claude Code always scored highest and Antigravity always lowest.
+On Goal Achievement, Antigravity went from 88.3 in A to 91.5 in C, and Codex from 96.0 in A to 100 in both B and C. Claude Code was close to the maximum from the start, between 99.3 and 99.5 everywhere.
 
-## Median for each screen
+Service went the other way: in C, Claude Code dropped to 95.5 and Codex to 95.8. I don't know why yet. With only 3 runs per screen, I wouldn't conclude anything from differences this small.
 
-Each cell is the median of 3 runs, with the lowest and highest in brackets:
+## Median score for each screen
+
+Each cell is the middle score of the 3 runs (the median), with the lowest and highest in brackets. Codex's dashboard in C only has 2 finished runs, and both scored 96.
 
 | Screen | Agent | A | B | C |
 | --- | --- | --- | --- | --- |
@@ -102,9 +108,9 @@ Each cell is the median of 3 runs, with the lowest and highest in brackets:
 | Settings page | Antigravity | 92 (91-95) | 93 (93-94) | 93 (93-93) |
 | Settings page | Codex | 94 (92-95) | 97 (97-97) | 96 (96-97) |
 
-Most cells move by only a few points. The exception is Codex on the table with filters in setup A: one run scored only 76, the other two 95 and 96. In setups B and C, Codex's scores on each screen stay within 3 points.
+Most scores are within a few points of each other. The biggest gap is Codex building the table with filters in A: two runs got 95 and 96, and the third dropped to 76. In B and C, Codex's scores on each screen vary by 3 points at most.
 
-## Design system fit by agent
+## Each agent's code
 
 | Setup | Agent | Hardcoded colors | Tailwind color classes | Arbitrary values | Inline styles | Lint errors |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -118,13 +124,15 @@ Most cells move by only a few points. The exception is Codex on the table with f
 | C | Antigravity | 0 | 0 | 0 | 0 | 0 |
 | C | Codex | 0 | 0 | 0 | 2 | 0 |
 
-Each agent drifts in its own way without a design system. Codex hardcoded the most colors: 676 of the 718 in setup A, along with 912 arbitrary values. Antigravity used the most Tailwind color classes, 1,640 of them. Claude Code made the fewest mistakes but still left 650 color classes and 1,156 lint errors.
+In A, each agent has its own bad habit. Codex likes to hardcode colors, with 676 of the 718, plus 912 arbitrary values. Antigravity used the most Tailwind color classes, 1,640 of them. Claude Code had the fewest lint errors and still left 1,156 of them, along with 650 color classes.
 
-Just installing Werewolf brought Tailwind color classes to 0 for all three agents. But without the skill, Codex still left 17 hardcoded colors, 35 arbitrary values and all 199 lint errors in setup B. With the skill and MCP, only 2 inline styles remained, both in the same Codex dashboard run.
+In B, just installing Werewolf was enough for all three to stop using Tailwind color classes. But Codex still left 17 hardcoded colors and 35 arbitrary values, and all 199 lint errors in B are its own. By C, only 2 inline styles were left, both in the same Codex dashboard.
 
-I combine these counts into a code hygiene score from 0 to 100: 25 points for passing `tsc --noEmit`, 25 for passing `vite build`, and 50 for style, reduced for each problem counted. Every run that wrote code passed both `tsc` and `vite build`, so the differences come only from style.
+I combined these numbers into a clean code score out of 100. Passing `tsc --noEmit` is worth 25 points and passing `vite build` another 25. The remaining 50 are for style and go down with every problem found. All 107 finished runs passed `tsc` and `vite build`, so the scores only differ on style.
 
-| Setup | Agent | Code hygiene score | Werewolf components per run | Lines of code per run |
+This table shows the average per run:
+
+| Setup | Agent | Clean code score | Werewolf components | Lines of code |
 | --- | --- | --- | --- | --- |
 | A | Claude Code | 50.0 | 0 | 312 |
 | A | Antigravity | 50.0 | 0 | 840 |
@@ -136,48 +144,46 @@ I combine these counts into a code hygiene score from 0 to 100: 25 points for pa
 | C | Antigravity | 100.0 | 8.8 | 479 |
 | C | Codex | 99.5 | 8.9 | 314 |
 
-Across all agents, the average code hygiene score was 50.0 in A, 92.4 in B and 99.8 in C. In setup C, 34 of 35 runs scored 100.
+Across all three agents, the clean code score was 50.0 in A, 92.4 in B and 99.8 in C. In C, 34 of the 35 runs got a full 100. The number of Werewolf components per run went up too, from an average of 7.4 in B to 8.6 in C.
 
-With the skill and MCP, agents also used more Werewolf components: 7.4 per run on average in B, up to 8.6 in C. The code was shorter than with plain Tailwind too: Claude Code wrote 211 lines instead of 312, 32% fewer. Antigravity wrote 479 instead of 840, 43% fewer. Codex wrote 314 instead of 374, 16% fewer. My guess is that most of this comes from the agent using ready-made components instead of building them from scratch, but I haven't tested that separately. In setup B, without the skill, Codex actually wrote more than with plain Tailwind: 440 lines.
+Comparing A with C, every agent wrote less code. Antigravity went from 840 lines to 479 (43% less), Claude Code from 312 to 211 (32% less) and Codex from 374 to 314 (16% less).
 
-## What's the trade-off?
+My guess is that most of this comes from agents using ready-made components instead of writing them from scratch, but I haven't tested that on its own. In B, Codex used Werewolf components too and still wrote 440 lines, more than with plain Tailwind.
 
-Sticking to a design system is slower and costs more.
+## Slower and more expensive
 
-| Agent | Average time per run, A | B | C |
+Every agent took longer with Werewolf. This is the average time of the runs that finished:
+
+| Agent | A | B | C |
 | --- | --- | --- | --- |
 | Claude Code | 35.9 seconds | 66.9 seconds | 56.8 seconds |
 | Antigravity | 54.3 seconds | 91.7 seconds | 90.7 seconds |
 | Codex | 259.4 seconds | 289.1 seconds | 307.9 seconds |
 
-With Claude Code, the 12 runs in setup A cost $1.62, setup B $2.81 and setup C $3.45, more than double. I ran Antigravity and Codex on signed-in accounts, so AXIS couldn't record their cost; getting that number means running them again with an API key.
+The full set took about 23 minutes for A, 30 minutes for B and 33 minutes for C.
 
-I think most of the extra time and cost comes from the skill and the MCP data sent to the agent. A full suite for one setup took about 23 minutes for A, 30 minutes for B and 33 minutes for C.
+As for cost, the 12 Claude Code runs came to $1.62 in A, $2.81 in B and $3.45 in C, so C cost more than twice as much as A. I ran Antigravity and Codex on signed-in accounts, so AXIS couldn't record their cost. To find out, I'd have to run them again with an API key.
 
-## What this run doesn't tell us
+I haven't measured where the extra time and cost come from. Reading the skill and the MCP data probably adds some, but B has neither and was already slower and more expensive than A.
 
-Each agent and setup pair ran only 3 times per screen. That's enough to see a direction, not enough to be sure.
+## What I haven't measured
 
-So far I've graded the code with the linter and counting scripts only. I haven't had an agent read and grade the full code.
+I only ran each screen 3 times, which is enough to see a trend but not enough to be sure. Take the Codex run that dropped to 76: I'd need a few dozen more runs to tell whether it was bad luck or something that happens often.
 
-This post doesn't have token counts per run yet, or the cost of Antigravity and Codex.
+In C I added the skill, the MCP server and the `lint --fix` line all at once, so I can't tell how much each one helped. Maybe `lint --fix` alone would have cleared Codex's 199 errors in B, with no skill needed.
 
-I haven't measured agents operating the UI, meaning clicking, filling in and reading the screen's state through the agent bridge. That's the other half of agent experience, and I'll write about it separately once I have numbers.
+I've only checked the code with the linter and the script. I haven't had an agent read all of it and review it. This post also doesn't have token counts per run, or the cost of Antigravity and Codex. And I measured Werewolf 0.1.0-beta.9. I haven't run it again on the latest version.
 
-The run used 0.1.0-beta.9. Version 0.1.0 came out after that, and I haven't measured it yet.
+I also haven't measured agents using the interface themselves: clicking buttons, filling in forms and reading the state of the screen through Agent Bridge. I'll write a separate post once I have numbers.
 
-Without the skill, Codex still left errors behind. Anyone who installs the components and skips the skill loses most of the benefit above. I'll change `init` so it installs the skill too, in an upcoming update.
+## If you want to check it yourself
 
-## Run it yourself
+The scenarios and configuration are in the [axis folder](https://github.com/joeynguyen1412/werewolf-ui/tree/main/axis), and you can read about AXIS at [axis.run](https://axis.run). Three things cost me quite a bit of time, so here they are to save you the trouble:
 
-Everything you need to run it again is in the [axis folder of the repo](https://github.com/joeynguyen1412/werewolf-ui/tree/main/axis), and AXIS itself is at [axis.run](https://axis.run). If you get different numbers, I'd really like to hear about it.
+- **Changing the Werewolf version:** delete `axis/.axis/npm-cache` before you run. Otherwise npm keeps using the old cache and says it can't find the new version.
+- **Signing in to Claude Code:** sign in again right before you run. If the old session has expired, the first run uses up the refresh token, which only works once, and the runs after it can't sign in. Running with an API key avoids this.
+- **5-hour limits:** I ran everything back to back, and by C I had used up the limits on both Claude Pro and ChatGPT. I had to wait for the next 5-hour window before I could go on.
 
-Three things I ran into, to save you some time:
+The numbers are in [results.json](/blog/axis-benchmark/results.json). The [benchmark log](https://github.com/joeynguyen1412/werewolf-ui/blob/main/docs/axis/2026-12-12-baseline-beta9.md) has more detail, including the runs that went wrong. The raw report for each run is only on my machine. If you get different numbers, I'd really like to know.
 
-- **Changing the Werewolf version:** delete `axis/.axis/npm-cache` before you run, or npm says it can't find the new version.
-- **Claude Code sign-in:** sign in again right before you run. If the session had already expired, the first run uses up the refresh token and every run after it fails to sign in. Running with an API key avoids this.
-- **5-hour limits:** running all three setups back to back used up the 5-hour limits on both the Claude Pro and ChatGPT plans. I had to wait for the limits to reset before running setup C.
-
-The data from this run is in [results.json](/blog/axis-benchmark/results.json). The full record, including what went wrong during the run, is in [docs/axis in the repo](https://github.com/joeynguyen1412/werewolf-ui/blob/main/docs/axis/2026-12-12-baseline-beta9.md). The raw report for each run lives only on the machine that ran the benchmark, so it isn't in the repo.
-
-And if you want to try Werewolf on your own project: `npx werewolf-ui init`. It needs React 19 and Tailwind CSS v4.
+If your project uses React 19 and Tailwind CSS v4, you can try Werewolf by running `npx werewolf-ui init`. It installs the `werewolf-design` skill too.
