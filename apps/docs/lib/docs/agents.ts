@@ -61,6 +61,24 @@ const SVELTE_BRIDGE_SETUP = `<script lang="ts">
   {@render children()}
 </AgentBridge>`
 
+const ANGULAR_BRIDGE_SETUP = `import { Component, isDevMode } from "@angular/core"
+import { RouterOutlet } from "@angular/router"
+import { AgentBridge, type AgentRequest } from "@/lib/agent-bridge"
+
+@Component({
+  selector: "app-root",
+  imports: [AgentBridge, RouterOutlet],
+  template: \`
+    <ng-container wwAgentBridge [allow]="allow" [expose]="expose">
+      <router-outlet />
+    </ng-container>
+  \`,
+})
+export class App {
+  readonly allow = (request: AgentRequest) => request.risk === undefined
+  readonly expose = isDevMode()
+}`
+
 const names = (list: readonly string[], and: string) => `${list.slice(0, -1).join(", ")} ${and} ${list[list.length - 1]}`
 
 const AGENT_FILE_ROWS = [
@@ -122,6 +140,7 @@ const en = {
 
     vue: "In a Vue or Nuxt app the same command installs the Vue `AgentBridge`, with the same props, snapshot and actions. Wrap the app once, in `App.vue` or a Nuxt layout. `@request` takes the place of `onRequest`, and `useAgentBridge()` and `currentAgentRequest()` work as in React:",
     svelte: "In a Svelte or SvelteKit app it installs the Svelte `AgentBridge`, with the same props, snapshot and actions. Wrap the app once, in `+layout.svelte` or your root component. `useAgentBridge()` and `currentAgentRequest()` come from the same file and work as in React:",
+    angular: "In an Angular app it installs the Angular `AgentBridge`, with the same props, snapshot and actions. Wrap the app once, in the template of your root component. `(request)` takes the place of `onRequest`, and `useAgentBridge()`, called where `inject()` is allowed, and `currentAgentRequest()` come from the same file:",
   },
   markdown: {
     title: "Docs as Markdown",
@@ -181,6 +200,7 @@ const vi: typeof en = {
     expose: "`expose` công khai bridge ở `window.__werewolfAgentBridge`, nơi `operate_page` và mọi script trên trang tìm thấy nó. Với `expose={process.env.NODE_ENV !== \"production\"}` như trên, `operate_page` chỉ chạy với dev server. Trong app, `useAgentBridge()` cho trợ lý trong app cùng snapshot và hành động đó, còn `currentAgentRequest()` giúp phân biệt thay đổi của agent với thay đổi của người dùng trong change handler.",
     vue: "Trong app Vue hoặc Nuxt, cùng lệnh đó cài `AgentBridge` cho Vue, với cùng props, snapshot và hành động. Bọc app một lần, trong `App.vue` hoặc một layout của Nuxt. `@request` thay cho `onRequest`, còn `useAgentBridge()` và `currentAgentRequest()` dùng như trong React:",
     svelte: "Trong app Svelte hoặc SvelteKit, lệnh đó cài `AgentBridge` cho Svelte, với cùng props, snapshot và hành động. Bọc app một lần, trong `+layout.svelte` hoặc component gốc. `useAgentBridge()` và `currentAgentRequest()` lấy từ cùng file đó và dùng như trong React:",
+    angular: "Trong app Angular, lệnh đó cài `AgentBridge` cho Angular, với cùng props, snapshot và hành động. Bọc app một lần, trong template của component gốc. `(request)` thay cho `onRequest`, còn `useAgentBridge()` (gọi ở nơi được phép dùng `inject()`) và `currentAgentRequest()` lấy từ cùng file đó:",
   },
   markdown: {
     title: "Tài liệu dạng Markdown",
@@ -233,6 +253,8 @@ export function agentsDoc(lang: Lang): Doc {
         { type: "code", lang: "vue", code: VUE_BRIDGE_SETUP },
         { type: "p", text: c.bridge.svelte },
         { type: "code", lang: "svelte", code: SVELTE_BRIDGE_SETUP },
+        { type: "p", text: c.bridge.angular },
+        { type: "code", lang: "angular", code: ANGULAR_BRIDGE_SETUP },
       ] },
       { id: "discovery", title: c.discovery.title, blocks: [{ type: "p", text: c.discovery.text }] },
       { id: "markdown", title: c.markdown.title, blocks: [{ type: "p", text: c.markdown.text }] },

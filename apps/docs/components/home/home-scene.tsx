@@ -18,6 +18,7 @@ import { DASHBOARD_GRID, DashboardShell, gridArea } from "./dashboard/shell"
 import { Hero } from "./hero"
 import { Reveal } from "./reveal"
 import { revealItem } from "./reveal-item"
+import { TitleText } from "./title-text"
 import { usePinned } from "./pin"
 import { SMOOTH_SCROLL_EVENT } from "./smooth-scroll"
 
@@ -523,7 +524,7 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
                 className="flex min-w-0 flex-col justify-center pin:pointer-events-none pin:opacity-0 pin:group-data-ready/scene:pointer-events-auto pin:group-data-ready/scene:opacity-100"
               >
                 <Reveal stagger className="flex flex-col gap-lg">
-                  <h2 id="setup" {...revealItem(0)} className="font-display text-display-2 text-pretty">
+                  <h2 id="setup" {...revealItem(0)} className="font-display text-display-2 text-balance lg:-me-xl">
                     {copy.setup.title}
                   </h2>
                   <div {...revealItem(1)}>
@@ -600,8 +601,8 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
                 !titleShown && "invisible",
               )}
             >
-              <h2 id="compare-scene" className="max-w-4xl font-display text-display-2 text-pretty">
-                {copy.intro.title}
+              <h2 id="compare-scene" className="font-display text-display-2 text-balance">
+                <TitleText>{copy.intro.title}</TitleText>
               </h2>
               <p className="max-w-2xl text-md text-text-secondary">{copy.intro.text}</p>
             </div>
@@ -706,8 +707,8 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
       <section aria-labelledby="compare" className="pin:hidden">
         <Reveal stagger className="mx-auto grid w-full max-w-6xl gap-2xl px-md py-4xl md:px-xl">
           <div className="flex min-w-0 flex-col gap-md">
-            <h2 id="compare" {...revealItem(0)} className="max-w-3xl font-display text-display-2 text-pretty">
-              {copy.intro.title}
+            <h2 id="compare" {...revealItem(0)} className="font-display text-display-2 text-balance">
+              <TitleText>{copy.intro.title}</TitleText>
             </h2>
             <p {...revealItem(1)} className="max-w-2xl text-md text-text-secondary">
               {copy.intro.text}

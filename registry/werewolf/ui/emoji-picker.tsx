@@ -86,7 +86,8 @@ const CATEGORY_ICONS: Record<string, TablerIcon> = {
   symbols: IconHeart,
 }
 
-const normalize = (text: string) => text.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim()
+// What a search is matched on: no letter case and no Latin accents, and đ as d. Marks of other scripts still count.
+const normalize = (text: string) => text.toLowerCase().normalize("NFD").replace(/(\p{sc=Latn})[\u0300-\u036f]+/gu, "$1").replace(/đ/g, "d").normalize().trim()
 
 function matches(emoji: Emoji, query: string) {
   const words = [emoji.name, ...(emoji.keywords ?? [])].map(normalize)

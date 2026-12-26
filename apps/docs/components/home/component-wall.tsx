@@ -1,5 +1,4 @@
 import type * as React from "react"
-import Link from "next/link"
 
 import { Alert } from "@/registry/werewolf/ui/alert"
 import { Avatar } from "@/registry/werewolf/ui/avatar"
@@ -10,6 +9,7 @@ import { Checkbox } from "@/registry/werewolf/ui/checkbox"
 import { DataTrend } from "@/registry/werewolf/ui/data-trend"
 import { Input } from "@/registry/werewolf/ui/input"
 import { Kbd, KbdGroup } from "@/registry/werewolf/ui/kbd"
+import { Logo } from "@/registry/werewolf/ui/logo"
 import { MessageBubble } from "@/registry/werewolf/ui/message-bubble"
 import { OtpInput } from "@/registry/werewolf/ui/otp-input"
 import { Progress } from "@/registry/werewolf/ui/progress"
@@ -19,11 +19,14 @@ import { Slider } from "@/registry/werewolf/ui/slider"
 import { Switch } from "@/registry/werewolf/ui/switch"
 import { Tabs, TabsList, TabsTrigger } from "@/registry/werewolf/ui/tabs"
 import { cn } from "@/registry/werewolf/lib/utils"
+import { IntentLink } from "@/components/intent-link"
 import type { HomeCopy } from "@/lib/docs/home"
+import { FRAMEWORKS, type Framework } from "@/lib/frameworks"
 import { localePath, type Lang } from "@/lib/i18n"
 import { PauseOffscreen } from "./pause-offscreen"
 import { Reveal } from "./reveal"
 import { revealItem } from "./reveal-item"
+import { TitleText } from "./title-text"
 
 type Samples = HomeCopy["wall"]["samples"]
 type Tile = { name: string; preview: React.ReactNode }
@@ -181,25 +184,46 @@ function WallTile({ tile }: { tile: Tile }) {
   )
 }
 
+/** One group of frameworks: what it covers, then each framework's own mark beside its name. */
+function Frameworks({ id, label, items }: { id: string; label: string; items: Framework[] }) {
+  return (
+    <div className="flex flex-col gap-sm px-md py-lg sm:px-lg">
+      <p id={id} className="text-sm text-text-secondary">
+        {label}
+      </p>
+      <ul aria-labelledby={id} className="flex flex-wrap gap-x-md gap-y-md sm:gap-x-xl">
+        {items.map((framework) => (
+          <li key={framework.id} data-framework={framework.id} className="flex items-center gap-sm text-md text-text-primary">
+            <Logo name={framework.logo} />
+            {framework.name}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
 /**
  * "{n} components. One command each." (Joey, 2026-11-12). {n} is the spec count. The rows slide in opposite directions,
  * and stop while the pointer is on a row or focus is anywhere in the section (the link). With reduced motion they stand still. The rows
- * are decoration: hidden from the accessibility tree, with a real link to the components beside them.
+ * are decoration: hidden from the accessibility tree, with a real link to the components beside them. The frameworks
+ * (Joey, 2026-12-25) are the ones a Code tab offers; the native ones say how many components they cover, because not
+ * every component has a native version.
  */
 export function ComponentWall({
   lang,
   copy,
   count,
+  nativeCount,
   browse,
-  command,
 }: {
   lang: Lang
   copy: HomeCopy["wall"]
   count: number
+  /** How many of them also generate for iOS and Android. */
+  nativeCount: number
   /** The label of the link to the library. */
   browse: string
-  /** The install line shown beside the link. */
-  command: string
 }) {
   return (
     <section
@@ -210,25 +234,29 @@ export function ComponentWall({
       className="group/wall overflow-clip py-4xl"
     >
       <PauseOffscreen />
-      <Reveal stagger className="mx-auto flex w-full max-w-6xl flex-wrap items-end justify-between gap-x-3xl gap-y-xl px-md pb-3xl md:px-xl">
-        <div className="flex min-w-0 flex-1 basis-96 flex-col gap-md">
-          <h2 id="wall" {...revealItem(0)} className="max-w-3xl font-display text-display-2 text-pretty">
-            {copy.title.replace("{n}", String(count))}
-          </h2>
-          <p {...revealItem(1)} className="max-w-xl text-md text-text-secondary">
-            {copy.text}
-          </p>
-        </div>
-        <div {...revealItem(2)} className="flex flex-wrap items-center gap-md">
-          <code className="rounded-item border border-border bg-background-sunken px-md py-sm font-mono text-sm">
-            <span aria-hidden="true" className="text-text-tertiary">
-              ${" "}
-            </span>
-            {command}
-          </code>
-          <Button asChild variant="secondary" size="lg">
-            <Link href={localePath(lang, "/components")}>{browse}</Link>
-          </Button>
+      <Reveal stagger className="mx-auto flex w-full max-w-6xl flex-col gap-2xl px-md pb-3xl md:px-xl">
+        <h2 id="wall" {...revealItem(0)} className="font-display text-display-2 text-balance">
+          <TitleText>{copy.title.replace("{n}", String(count))}</TitleText>
+        </h2>
+        <div className="grid items-start gap-x-3xl gap-y-2xl lg:grid-cols-2">
+          <div {...revealItem(1)} className="flex min-w-0 flex-col gap-xl">
+            <p className="max-w-xl text-md text-text-secondary">{copy.text}</p>
+            <Button asChild variant="secondary" size="lg" className="self-start">
+              <IntentLink href={localePath(lang, "/components")}>{browse}</IntentLink>
+            </Button>
+          </div>
+          <div
+            {...revealItem(2)}
+            data-slot="wall-frameworks"
+            className="min-w-0 divide-y divide-border overflow-clip rounded-container surface-panel"
+          >
+            <Frameworks id="wall-web" label={copy.frameworks.web} items={FRAMEWORKS.filter((f) => f.platform === "web")} />
+            <Frameworks
+              id="wall-native"
+              label={copy.frameworks.native.replace("{native}", String(nativeCount))}
+              items={FRAMEWORKS.filter((f) => f.platform !== "web")}
+            />
+          </div>
         </div>
       </Reveal>
       <div data-slot="wall-rows" aria-hidden="true" className="flex flex-col gap-lg">

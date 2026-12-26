@@ -16,7 +16,9 @@ function onCloseAutoFocus(event: Event) {
 </script>
 
 <template>
+  <!-- Each opening has a menu of its own. One reopened while it leaves would be the same element, which nothing focuses. -->
   <DropdownMenuContent
+    :key="context.opened.value"
     data-slot="context-menu-content"
     side="bottom"
     align="start"

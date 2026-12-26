@@ -1,0 +1,425 @@
+{
+  "accordion": {
+    "Accordion": "[wwAccordion]",
+    "AccordionContent": "ww-accordion-content",
+    "AccordionItem": "[wwAccordionItem]",
+    "AccordionTrigger": "ww-accordion-trigger"
+  },
+  "alert": {
+    "Alert": "ww-alert"
+  },
+  "alert-dialog": {
+    "AlertDialog": "[wwAlertDialog]",
+    "AlertDialogAction": "button[wwAlertDialogAction]",
+    "AlertDialogCancel": "button[wwAlertDialogCancel]",
+    "AlertDialogContent": "ww-alert-dialog-content",
+    "AlertDialogDescription": "p[wwAlertDialogDescription]",
+    "AlertDialogFooter": "[wwAlertDialogFooter]",
+    "AlertDialogHeader": "[wwAlertDialogHeader]",
+    "AlertDialogMedia": "[wwAlertDialogMedia]",
+    "AlertDialogTitle": "h2[wwAlertDialogTitle]",
+    "AlertDialogTrigger": "[wwAlertDialogTrigger]"
+  },
+  "attachment-preview": {
+    "AttachmentPreview": "ww-attachment-preview"
+  },
+  "avatar": {
+    "Avatar": "ww-avatar"
+  },
+  "avatar-stack": {
+    "AvatarStack": "ww-avatar-stack"
+  },
+  "badge": {
+    "Badge": "span[wwBadge]"
+  },
+  "bottom-nav": {
+    "BottomNav": "ww-bottom-nav",
+    "BottomNavItem": "ww-bottom-nav-item"
+  },
+  "breadcrumb": {
+    "Breadcrumb": "nav[wwBreadcrumb]",
+    "BreadcrumbEllipsis": "span[wwBreadcrumbEllipsis]",
+    "BreadcrumbItem": "li[wwBreadcrumbItem]",
+    "BreadcrumbLink": "[wwBreadcrumbLink]",
+    "BreadcrumbList": "ol[wwBreadcrumbList]",
+    "BreadcrumbPage": "[wwBreadcrumbPage]",
+    "BreadcrumbSeparator": "li[wwBreadcrumbSeparator]"
+  },
+  "button": {
+    "Button": "button[wwButton], a[wwButton]"
+  },
+  "button-group": {
+    "ButtonGroup": "[wwButtonGroup]",
+    "ButtonGroupSeparator": "[wwButtonGroupSeparator]"
+  },
+  "calendar": {
+    "Calendar": "ww-calendar"
+  },
+  "card": {
+    "Card": "[wwCard]",
+    "CardAction": "[wwCardAction]",
+    "CardContent": "[wwCardContent]",
+    "CardDescription": "[wwCardDescription]",
+    "CardFooter": "[wwCardFooter]",
+    "CardHeader": "[wwCardHeader]",
+    "CardMedia": "[wwCardMedia]",
+    "CardTitle": "[wwCardTitle]"
+  },
+  "carousel": {
+    "Carousel": "ww-carousel",
+    "CarouselSlide": "ng-template[wwCarouselSlide]"
+  },
+  "chart": {
+    "Chart": "ww-chart"
+  },
+  "checkbox": {
+    "Checkbox": "ww-checkbox"
+  },
+  "checklist": {
+    "Checklist": "ww-checklist"
+  },
+  "citation": {
+    "Citation": "ww-citation"
+  },
+  "code-block": {
+    "CodeBlock": "ww-code-block"
+  },
+  "collapsible": {
+    "Collapsible": "[wwCollapsible]",
+    "CollapsibleContent": "ww-collapsible-content",
+    "CollapsibleTrigger": "button[wwCollapsibleTrigger]"
+  },
+  "color-picker": {
+    "ColorPicker": "ww-color-picker",
+    "ColorPickerPanel": "ww-color-picker-panel",
+    "ColorPickerSwatch": "span[wwColorPickerSwatch]",
+    "ColorPickerTrigger": "button[wwColorPickerTrigger]"
+  },
+  "combobox": {
+    "Combobox": "ww-combobox",
+    "ComboboxGroup": "ww-combobox-group",
+    "ComboboxItem": "ww-combobox-item"
+  },
+  "command": {
+    "Command": "ww-command",
+    "CommandDialog": "ww-command-dialog",
+    "CommandDialogBody": "ng-container[wwCommandDialogBody]",
+    "CommandGroup": "ww-command-group",
+    "CommandItem": "ww-command-item",
+    "CommandSeparator": "ww-command-separator",
+    "CommandShortcut": "kbd[wwCommandShortcut]"
+  },
+  "composer": {
+    "Composer": "ww-composer"
+  },
+  "context-menu": {
+    "ContextMenu": "[wwContextMenu]",
+    "ContextMenuCheckboxItem": "[wwContextMenuCheckboxItem]",
+    "ContextMenuContent": "ww-context-menu-content",
+    "ContextMenuGroup": "[wwContextMenuGroup]",
+    "ContextMenuItem": "[wwContextMenuItem]",
+    "ContextMenuLabel": "[wwContextMenuLabel]",
+    "ContextMenuRadioGroup": "[wwContextMenuRadioGroup]",
+    "ContextMenuRadioItem": "[wwContextMenuRadioItem]",
+    "ContextMenuSeparator": "[wwContextMenuSeparator]",
+    "ContextMenuShortcut": "span[wwContextMenuShortcut]",
+    "ContextMenuSub": "[wwContextMenuSub]",
+    "ContextMenuSubContent": "ww-context-menu-sub-content",
+    "ContextMenuSubTrigger": "[wwContextMenuSubTrigger]",
+    "ContextMenuTrigger": "[wwContextMenuTrigger]"
+  },
+  "conversation-list": {
+    "ConversationList": "ww-conversation-list",
+    "ConversationListItem": "ww-conversation-list-item"
+  },
+  "copy-button": {
+    "CopyButton": "button[wwCopyButton]"
+  },
+  "counter": {
+    "Counter": "ww-counter"
+  },
+  "data-trend": {
+    "DataTrend": "ww-data-trend"
+  },
+  "date-picker": {
+    "DatePicker": "ww-date-picker"
+  },
+  "dialog": {
+    "Dialog": "[wwDialog]",
+    "DialogBody": "[wwDialogBody]",
+    "DialogClose": "[wwDialogClose]",
+    "DialogContent": "ww-dialog-content",
+    "DialogDescription": "p[wwDialogDescription]",
+    "DialogFooter": "[wwDialogFooter]",
+    "DialogHeader": "[wwDialogHeader]",
+    "DialogTitle": "h2[wwDialogTitle]",
+    "DialogTrigger": "[wwDialogTrigger]"
+  },
+  "dropdown-menu": {
+    "DropdownMenu": "[wwDropdownMenu]",
+    "DropdownMenuCheckboxItem": "[wwDropdownMenuCheckboxItem]",
+    "DropdownMenuContent": "ww-dropdown-menu-content",
+    "DropdownMenuGroup": "[wwDropdownMenuGroup]",
+    "DropdownMenuItem": "[wwDropdownMenuItem]",
+    "DropdownMenuLabel": "[wwDropdownMenuLabel]",
+    "DropdownMenuRadioGroup": "[wwDropdownMenuRadioGroup]",
+    "DropdownMenuRadioItem": "[wwDropdownMenuRadioItem]",
+    "DropdownMenuSeparator": "[wwDropdownMenuSeparator]",
+    "DropdownMenuShortcut": "span[wwDropdownMenuShortcut]",
+    "DropdownMenuSub": "[wwDropdownMenuSub]",
+    "DropdownMenuSubContent": "ww-dropdown-menu-sub-content",
+    "DropdownMenuSubTrigger": "[wwDropdownMenuSubTrigger]",
+    "DropdownMenuTrigger": "[wwDropdownMenuTrigger]"
+  },
+  "emoji-picker": {
+    "EmojiPicker": "ww-emoji-picker"
+  },
+  "empty-state": {
+    "EmptyState": "ww-empty-state"
+  },
+  "field": {
+    "Field": "[wwField]",
+    "FieldControl": "[wwFieldControl]",
+    "FieldDescription": "ww-field-description",
+    "FieldError": "ww-field-error",
+    "FieldLabel": "ww-label[wwFieldLabel]"
+  },
+  "file-upload": {
+    "FileUpload": "ww-file-upload",
+    "FileUploadRow": "ww-file-upload-row"
+  },
+  "group-avatar": {
+    "GroupAvatar": "ww-group-avatar"
+  },
+  "hover-card": {
+    "HoverCard": "[wwHoverCard]",
+    "HoverCardContent": "ww-hover-card-content",
+    "HoverCardTrigger": "[wwHoverCardTrigger]"
+  },
+  "image": {
+    "Image": "ww-image"
+  },
+  "input": {
+    "Input": "ww-input",
+    "InputGroup": "[wwInputGroup]",
+    "InputGroupAddon": "[wwInputGroupAddon]",
+    "InputGroupButton": "button[wwInputGroupButton]"
+  },
+  "kbd": {
+    "Kbd": "kbd[wwKbd]",
+    "KbdGroup": "[wwKbdGroup]"
+  },
+  "label": {
+    "Label": "ww-label",
+    "LabelRow": "ww-label-row"
+  },
+  "link": {
+    "Link": "a[wwLink]"
+  },
+  "list": {
+    "List": "ul[wwList]",
+    "ListItem": "ww-list-item",
+    "ListSwipeRow": "ww-list-swipe-row"
+  },
+  "logo": {
+    "Logo": "ww-logo"
+  },
+  "message-actions": {
+    "MessageActions": "ww-message-actions"
+  },
+  "message-bubble": {
+    "MessageBubble": "ww-message-bubble"
+  },
+  "message-list": {
+    "MessageList": "ww-message-list"
+  },
+  "metadata": {
+    "Metadata": "dl[wwMetadata]",
+    "MetadataItem": "div[wwMetadataItem]"
+  },
+  "navbar": {
+    "Navbar": "nav[wwNavbar]",
+    "NavbarActions": "[wwNavbarActions]",
+    "NavbarBrand": "a[wwNavbarBrand]",
+    "NavbarLink": "ww-navbar-link",
+    "NavbarLinks": "ww-navbar-links",
+    "NavbarMenu": "ww-navbar-menu",
+    "NavbarSheetList": "ul[wwNavbarSheetList]"
+  },
+  "number-input": {
+    "NumberInput": "ww-number-input"
+  },
+  "otp-input": {
+    "OtpInput": "ww-otp-input"
+  },
+  "pagination": {
+    "Pagination": "nav[wwPagination]",
+    "PaginationContent": "ul[wwPaginationContent]",
+    "PaginationEllipsis": "span[wwPaginationEllipsis]",
+    "PaginationItem": "li[wwPaginationItem]",
+    "PaginationLink": "a[wwPaginationLink], button[wwPaginationLink]",
+    "PaginationNext": "a[wwPaginationNext], button[wwPaginationNext]",
+    "PaginationPrevious": "a[wwPaginationPrevious], button[wwPaginationPrevious]"
+  },
+  "phone-input": {
+    "PhoneInput": "ww-phone-input",
+    "PhoneInputList": "ww-phone-input-list"
+  },
+  "popover": {
+    "Popover": "[wwPopover]",
+    "PopoverAnchor": "[wwPopoverAnchor]",
+    "PopoverClose": "[wwPopoverClose]",
+    "PopoverContent": "ww-popover-content",
+    "PopoverTrigger": "[wwPopoverTrigger]"
+  },
+  "progress": {
+    "Progress": "ww-progress"
+  },
+  "radio-group": {
+    "RadioGroup": "ww-radio-group",
+    "RadioGroupItem": "ww-radio-group-item"
+  },
+  "rating": {
+    "Rating": "ww-rating",
+    "RatingStar": "span[wwRatingStar]"
+  },
+  "resizable-panels": {
+    "ResizableHandle": "[wwResizableHandle]",
+    "ResizablePanel": "[wwResizablePanel]",
+    "ResizablePanelGroup": "[wwResizablePanelGroup]"
+  },
+  "rich-text-editor": {
+    "RichTextEditor": "ww-rich-text-editor"
+  },
+  "scroll-area": {
+    "ScrollArea": "ww-scroll-area"
+  },
+  "select": {
+    "Select": "ww-select",
+    "SelectContent": "ww-select-content",
+    "SelectGroup": "[wwSelectGroup]",
+    "SelectItem": "[wwSelectItem]",
+    "SelectLabel": "[wwSelectLabel]",
+    "SelectSeparator": "[wwSelectSeparator]",
+    "SelectTrigger": "button[wwSelectTrigger]",
+    "SelectValue": "span[wwSelectValue]"
+  },
+  "separator": {
+    "Separator": "ww-separator"
+  },
+  "sheet": {
+    "Sheet": "[wwSheet]",
+    "SheetClose": "[wwSheetClose]",
+    "SheetContent": "ww-sheet-content",
+    "SheetDescription": "p[wwSheetDescription]",
+    "SheetFooter": "[wwSheetFooter]",
+    "SheetHeader": "[wwSheetHeader]",
+    "SheetTitle": "h2[wwSheetTitle]",
+    "SheetTrigger": "[wwSheetTrigger]"
+  },
+  "sidebar": {
+    "Sidebar": "ww-sidebar",
+    "SidebarBrand": "ww-sidebar-brand",
+    "SidebarContent": "nav[wwSidebarContent]",
+    "SidebarFooter": "footer[wwSidebarFooter]",
+    "SidebarGroup": "ww-sidebar-group",
+    "SidebarHeader": "[wwSidebarHeader]",
+    "SidebarInset": "[wwSidebarInset]",
+    "SidebarItem": "ww-sidebar-item",
+    "SidebarProvider": "[wwSidebarProvider]",
+    "SidebarSection": "[wwSidebarSection]",
+    "SidebarTrigger": "ww-sidebar-trigger"
+  },
+  "skeleton": {
+    "Skeleton": "ww-skeleton",
+    "SkeletonGroup": "ww-skeleton-group"
+  },
+  "slider": {
+    "Slider": "ww-slider",
+    "SliderGroup": "[wwSliderGroup]"
+  },
+  "sortable-list": {
+    "SortableList": "ww-sortable-list",
+    "SortableListItem": "ww-sortable-list-item"
+  },
+  "spinner": {
+    "Spinner": "ww-spinner"
+  },
+  "stepper": {
+    "Stepper": "ww-stepper"
+  },
+  "switch": {
+    "Switch": "ww-switch"
+  },
+  "table": {
+    "Table": "ww-table",
+    "TableActions": "[wwTableActions]",
+    "TableBody": "tbody[wwTableBody]",
+    "TableCaption": "caption[wwTableCaption]",
+    "TableCell": "td[wwTableCell]",
+    "TableEmpty": "tr[wwTableEmpty]",
+    "TableFooter": "tfoot[wwTableFooter]",
+    "TableHead": "th[wwTableHead]",
+    "TableHeader": "thead[wwTableHeader]",
+    "TableRow": "tr[wwTableRow]",
+    "TableRowSelect": "ww-table-row-select",
+    "TableSelectAll": "ww-table-select-all",
+    "TableSelection": "[wwTableSelection]",
+    "TableSelectionBar": "ww-table-selection-bar",
+    "TableToolbar": "[wwTableToolbar]"
+  },
+  "tabs": {
+    "Tabs": "[wwTabs]",
+    "TabsContent": "ww-tabs-content",
+    "TabsList": "[wwTabsList]",
+    "TabsTrigger": "button[wwTabsTrigger]"
+  },
+  "textarea": {
+    "Textarea": "ww-textarea"
+  },
+  "time-picker": {
+    "TimePicker": "ww-time-picker",
+    "TimePickerColumn": "div[wwTimePickerColumn]"
+  },
+  "timeline": {
+    "Timeline": "ww-timeline",
+    "TimelineItem": "ww-timeline-item"
+  },
+  "toast": {
+    "Toast": "ww-toast",
+    "ToastAction": "button[wwToastAction]",
+    "Toaster": "ww-toaster",
+    "ToasterGroup": "ww-toaster-group"
+  },
+  "toggle": {
+    "Toggle": "button[wwToggle]"
+  },
+  "toggle-group": {
+    "ToggleGroup": "[wwToggleGroup]",
+    "ToggleGroupItem": "button[wwToggleGroupItem]"
+  },
+  "token": {
+    "Token": "span[wwToken]"
+  },
+  "tokenizer": {
+    "Tokenizer": "ww-tokenizer"
+  },
+  "tool-call": {
+    "ToolCall": "ww-tool-call"
+  },
+  "toolbar": {
+    "Toolbar": "[wwToolbar]",
+    "ToolbarGroup": "[wwToolbarGroup]",
+    "ToolbarSeparator": "[wwToolbarSeparator]"
+  },
+  "tooltip": {
+    "Tooltip": "[wwTooltip]",
+    "TooltipGroup": "[wwTooltipGroup]",
+    "TooltipPanel": "ww-tooltip-panel"
+  },
+  "tree": {
+    "Tree": "ww-tree",
+    "TreeBranch": "ww-tree-branch",
+    "TreeItem": "ww-tree-item"
+  }
+}

@@ -3,14 +3,15 @@
 
   import { cn } from "@/registry/werewolf/lib/utils"
   import { layerControl, useAgentControl } from "@/registry/werewolf/svelte/lib/agent-control"
-  import { dialogOverlayClassName } from "@/registry/werewolf/svelte/ui/dialog"
+  import { dialogOverlayClassName, keepTakenEscape } from "@/registry/werewolf/svelte/ui/dialog"
   import { alertDialogContentClassName, alertDialogSizeClassNames, type AlertDialogContentProps } from "."
 
   // The primitive gives role="alertdialog", the focus trap, Escape to cancel and no close on a scrim click. No corner
   // close: Cancel or Escape are the way out.
-  let { size = "md", class: className, children, ...rest }: AlertDialogContentProps = $props()
+  let { size = "md", class: className, onEscapeKeydown: escapeKeydown, children, ...rest }: AlertDialogContentProps = $props()
   let panel = $state<HTMLElement | null>(null)
   useAgentControl(() => layerControl(() => panel, { kind: "alertdialog" }))
+  const escape = keepTakenEscape(() => escapeKeydown)
 
   // Focus goes to Cancel when it opens, so a stray Enter loses nothing.
   function onOpenAutoFocus(event: Event) {
@@ -21,6 +22,8 @@
   }
 </script>
 
+<svelte:document onkeydown={escape.note} />
+
 <AlertDialogPrimitive.Portal>
   <AlertDialogPrimitive.Overlay data-slot="alert-dialog-overlay" class={dialogOverlayClassName} />
   <AlertDialogPrimitive.Content
@@ -30,6 +33,7 @@
     data-size={size}
     class={cn(alertDialogContentClassName, alertDialogSizeClassNames[size], className)}
     {onOpenAutoFocus}
+    onEscapeKeydown={escape.onEscapeKeydown}
   >
     {@render children?.()}
   </AlertDialogPrimitive.Content>

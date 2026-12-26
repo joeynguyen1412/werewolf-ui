@@ -6,6 +6,7 @@ import { Checkbox } from "@/registry/werewolf/vue/ui/checkbox"
 import { Command, CommandItem } from "@/registry/werewolf/vue/ui/command"
 import { Composer } from "@/registry/werewolf/vue/ui/composer"
 import { ConversationListItem } from "@/registry/werewolf/vue/ui/conversation-list"
+import { Input } from "@/registry/werewolf/vue/ui/input"
 import { Label } from "@/registry/werewolf/vue/ui/label"
 import { MessageBubble } from "@/registry/werewolf/vue/ui/message-bubble"
 import { MessageList } from "@/registry/werewolf/vue/ui/message-list"
@@ -15,6 +16,7 @@ import { RadioGroup, RadioGroupItem } from "@/registry/werewolf/vue/ui/radio-gro
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/registry/werewolf/vue/ui/select"
 import { Separator } from "@/registry/werewolf/vue/ui/separator"
 import { Switch } from "@/registry/werewolf/vue/ui/switch"
+import { Textarea } from "@/registry/werewolf/vue/ui/textarea"
 import { TimePicker } from "@/registry/werewolf/vue/ui/time-picker"
 import { TimelineItem } from "@/registry/werewolf/vue/ui/timeline"
 import { Tokenizer } from "@/registry/werewolf/vue/ui/tokenizer"
@@ -144,6 +146,27 @@ test("a form reset takes a bound Select back to its first value", async () => {
   expect(value.value).toBe("1")
   expect(submitted(host)).toEqual({ select: "1" })
   expect(host.querySelector('[data-slot="select-value"]')!.textContent).toBe("One")
+})
+
+test.each([
+  ["Input", Input],
+  ["Textarea", Textarea],
+] as [string, Component][])("a form reset takes %s back to its first text, and submits that", async (_, component) => {
+  const model = ref("first")
+  const host = show(() =>
+    h("form", null, [
+      h(component, { name: "own", defaultValue: "start", "aria-label": "a" }),
+      h(component, { name: "bound", "aria-label": "b", modelValue: model.value, "onUpdate:modelValue": (next: string) => (model.value = next) }),
+    ]),
+  )
+  const fields = [...host.querySelectorAll<HTMLInputElement>("input, textarea")]
+  for (const each of fields) await type(each, "typed")
+  expect(submitted(host)).toEqual({ own: "typed", bound: "typed" })
+  host.querySelector("form")!.reset()
+  await wait()
+  expect(submitted(host)).toEqual({ own: "start", bound: "first" })
+  expect(fields.map((each) => each.value)).toEqual(["start", "first"])
+  expect(model.value).toBe("first")
 })
 
 const word = () => "words"

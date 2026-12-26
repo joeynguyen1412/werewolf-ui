@@ -54,6 +54,11 @@ test.each(lists)("%s follows the order of its parts", async (_, source, selector
   expect(shown()).toEqual(["c", "b", "a"])
   await set(["c", "a"])
   expect(shown()).toEqual(["c", "a"])
+  // Parts that leave in the same change as others arrive, as when an app replaces the list with a search result.
+  await set(["x", "y"])
+  expect(shown()).toEqual(["x", "y"])
+  await set(["y", "z"])
+  expect(shown()).toEqual(["y", "z"])
   destroy()
 })
 

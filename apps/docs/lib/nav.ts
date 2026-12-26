@@ -82,6 +82,7 @@ export function navFor(lang: Lang, dict: Dictionary, area: "docs" | "components"
         item(dict.nav.theming, docsPath("theming")),
         item(dict.nav.agents, docsPath("agents")),
         item(dict.nav.accessibility, docsPath("accessibility")),
+        item(dict.nav.interactionTesting, docsPath("interaction-testing")),
       ],
     },
     {

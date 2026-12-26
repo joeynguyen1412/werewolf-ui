@@ -26,7 +26,7 @@
       },
       {
         "keys": "Escape",
-        "action": "Cancels the move and puts the row back where it was picked up."
+        "action": "Cancels the move and puts the row back where it was picked up. It also cancels a pointer drag."
       }
     ],
     "notes": [

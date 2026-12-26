@@ -12,11 +12,13 @@ import { Switch } from "@/registry/werewolf/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/werewolf/ui/tabs"
 import { cn } from "@/registry/werewolf/lib/utils"
 import type { ComponentSpec } from "@/lib/spec"
-import { exampleId, sectionsFor, variantId, type SectionId } from "@/lib/doc-sections"
+import { sectionsFor, type SectionId } from "@/lib/doc-sections"
+import { exampleId, variantId } from "@/lib/heading-ids"
 import { usage } from "@/lib/usage"
 import { localizeCode, localizeData, localizeValues, sampleText } from "@/lib/dictionaries/samples"
 import { responsiveExamples } from "@/lib/responsive-examples"
 import { parseJsx, renderJsx, type JsxNode } from "@/lib/jsx-lite"
+import { angularCode } from "@/lib/angular-code"
 import { svelteCode } from "@/lib/svelte-code"
 import { vueCode } from "@/lib/vue-code"
 import { exampleHandlers, scopeComponents } from "@/lib/example-scope"
@@ -41,7 +43,9 @@ import { FitStage } from "@/components/fit-stage"
 import { format, getDictionary } from "@/lib/dictionaries"
 import { installCommand } from "@/lib/docs/release"
 import { previewLabels } from "@/lib/dictionaries/preview-labels"
-import type { Lang } from "@/lib/i18n"
+import { localePath, type Lang } from "@/lib/i18n"
+import { IntentLink } from "@/components/intent-link"
+import { SCENARIO_COVERAGE } from "@/lib/interaction-scenarios"
 import {
   defaultNativeCode,
   deferredComponentNote,
@@ -124,8 +128,17 @@ export function ComponentDoc({
         <main className="flex min-w-0 flex-1 flex-col gap-3xl">
           {/* The name large, what it is below it, both at the full content width. */}
           <header className="flex flex-col gap-md">
-            <h1 className="min-w-0 font-display text-display-1 text-balance break-words">{spec.title}</h1>
+            <h1 className="min-w-0 font-display text-display-1 text-balance break-words">
+              {/* A long name breaks before a capital, never in the middle of a word. */}
+              {spec.title.split(/(?<=[a-z])(?=[A-Z])/).map((word, index) => (
+                <React.Fragment key={index}>
+                  {index > 0 ? <wbr /> : null}
+                  {word}
+                </React.Fragment>
+              ))}
+            </h1>
             <p className="text-body text-text-secondary">{spec.description}</p>
+            <TestedLine component={spec.title} framework={shownFramework} />
           </header>
 
           {shown.has("preview") && <PreviewSection spec={spec} />}
@@ -147,6 +160,28 @@ export function ComponentDoc({
     </DocFramework.Provider>
     </DocPlatform.Provider>
     </DocLang.Provider>
+  )
+}
+
+/**
+ * One fact under the description, only for a component the shared interaction scenarios test, with the count of the
+ * framework on show. Nothing tests SwiftUI or Compose this way, so they get no line.
+ */
+function TestedLine({ component, framework }: { component: string; framework: FrameworkId }) {
+  const t = useText()
+  const lang = React.useContext(DocLang)
+  const row = SCENARIO_COVERAGE.find((entry) => entry.component === component)
+  if (!row || frameworkById(framework).platform !== "web") return null
+  const angular = framework === "angular"
+  return (
+    <p data-slot="tested" className="text-sm text-text-secondary">
+      <IntentLink
+        href={localePath(lang, "/docs/interaction-testing")}
+        className="rounded-element underline underline-offset-2 hover:text-text-primary focus-visible:focus-ring"
+      >
+        {format(angular ? t.tested.angular : t.tested.web, { n: angular ? row.angular : row.web })}
+      </IntentLink>
+    </p>
   )
 }
 
@@ -408,15 +443,17 @@ function nativeFooters(spec: ComponentSpec, code: FrameworkCode, options: { size
   )
 }
 
+const PRINTERS: Partial<Record<FrameworkId, (tree: JsxNode[], lang: Lang) => string | undefined>> = { vue: vueCode, svelte: svelteCode, angular: angularCode }
+
 /**
- * The code of one cell per framework: React, Vue and Svelte printed from the rendered tree, native from the spec when
- * it has some.
+ * The code of one cell per framework: each web framework printed from the rendered tree, native from the spec when it has
+ * some.
  */
 function cellCode(tree: JsxNode[], lang: Lang, native: (platform: NativePlatform) => string | undefined, available: FrameworkId[]): FrameworkCode {
   const code: FrameworkCode = { react: previewCode(tree, lang) }
   for (const id of available) {
     if (id === "react") continue
-    const value = id === "vue" ? vueCode(tree, lang) : id === "svelte" ? svelteCode(tree, lang) : native(frameworkById(id).platform as NativePlatform)
+    const value = PRINTERS[id] ? PRINTERS[id](tree, lang) : native(frameworkById(id).platform as NativePlatform)
     if (value) code[id] = value
   }
   return code
@@ -929,7 +966,7 @@ function InstallSection({ name }: { name: string }) {
   return (
     <Section id="install" className="gap-sm">
       {platform === "web" ? (
-        <CodeBlock code={installCommand(name, shown === "vue" || shown === "svelte" ? shown : "react")} />
+        <CodeBlock code={installCommand(name, shown === "swiftui" || shown === "compose" ? "react" : shown)} />
       ) : (
         <ol className="flex flex-col gap-md">
           {[

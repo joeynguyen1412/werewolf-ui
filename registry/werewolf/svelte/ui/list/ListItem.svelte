@@ -40,7 +40,8 @@
   }: ListItemProps = $props()
 
   const list = getContext<ListContext | undefined>(listKey)
-  const row = list?.register()
+  let element = $state<HTMLLIElement | null>(null)
+  const row = list?.register(() => element)
   onDestroy(() => row?.unregister())
 
   let own = $state(false)
@@ -107,8 +108,8 @@
 
 <!-- Inside a List each row sits in its own list item; in a grouped list a Separator draws the line above every row but the first. -->
 {#if list && row}
-  <li data-slot="list-row" class={cn("flex min-w-0 flex-col", list.variant === "cards" ? listCardRowClassName : listGroupedEdgeClassName)}>
-    {#if list.variant === "grouped" && row.index > 0}<Separator />{/if}
+  <li bind:this={element} data-slot="list-row" class={cn("flex min-w-0 flex-col", list.variant === "cards" ? listCardRowClassName : listGroupedEdgeClassName)}>
+    {#if list.variant === "grouped" && !row.first}<Separator />{/if}
     {@render swipe()}
   </li>
 {:else}

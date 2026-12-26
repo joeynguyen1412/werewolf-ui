@@ -16,6 +16,7 @@ import {
 
 import { indicatorStyle, useIndicatorBox } from "@/registry/werewolf/lib/indicator";
 import { cn } from "@/registry/werewolf/lib/utils";
+import { IntentLink } from "@/components/intent-link";
 import { LinkPending } from "@/components/nav-pending";
 import { GROUP_ICONS } from "@/lib/group-icons";
 import { parsePathname, writeLangCookie, type Lang } from "@/lib/i18n";
@@ -145,19 +146,19 @@ type RailRow = {
   groups: RailGroup[];
 };
 
-type NavLinkProps = Omit<React.ComponentProps<typeof Link>, "href"> & { href: string; zone: boolean };
+type NavLinkProps = Omit<React.ComponentProps<typeof IntentLink>, "href"> & { href: string; zone: boolean };
 
-// Docs and components are this app (pending state included); the Pro zone is another app, so those are plain anchors.
+// Components are this app (pending state included); the Pro zone is another app, so those are plain anchors.
 function NavLink({ zone, href, children, ...props }: NavLinkProps) {
   return zone ? (
     <a href={href} {...props}>
       {children}
     </a>
   ) : (
-    <Link href={href} {...props}>
+    <IntentLink href={href} {...props}>
       {children}
       <LinkPending href={href} />
-    </Link>
+    </IntentLink>
   );
 }
 
@@ -585,7 +586,7 @@ export function MegaNav({
             pathname={pathname}
             onNavigate={() => close()}
             footer={
-              <Link
+              <IntentLink
                 href={components.all.href}
                 className={cn(
                   panelLinkClassName,
@@ -598,7 +599,7 @@ export function MegaNav({
                   aria-hidden
                   className="text-icon-secondary rtl:rotate-180"
                 />
-              </Link>
+              </IntentLink>
             }
           />
         </MegaPanel>

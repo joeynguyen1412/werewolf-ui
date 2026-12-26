@@ -56,7 +56,7 @@
       },
       {
         "keys": "Escape",
-        "action": "Hủy di chuyển và đặt hàng về chỗ đã nhấc lên."
+        "action": "Hủy di chuyển và đặt hàng về chỗ đã nhấc lên. Phím này cũng hủy thao tác kéo bằng con trỏ."
       }
     ],
     "notes": [

@@ -6,7 +6,7 @@
   import { cn } from "@/registry/werewolf/lib/utils"
   import { layerControl, useAgentControl } from "@/registry/werewolf/svelte/lib/agent-control"
   import { omitProps } from "@/registry/werewolf/svelte/lib/props"
-  import { dialogCloseClassName, dialogModalKey } from "@/registry/werewolf/svelte/ui/dialog"
+  import { dialogCloseClassName, dialogModalKey, keepTakenEscape } from "@/registry/werewolf/svelte/ui/dialog"
   import { sheetContentVariants, sheetDescriptionKey, sheetHandleClassName, sheetHandleRowClassName, sheetOverlayClassName, type SheetContentProps } from "."
   import { useKeyboardInset, useSheetSwipe } from "./swipe.svelte"
 
@@ -26,10 +26,12 @@
     onpointermove,
     onpointerup,
     onpointercancel,
+    onEscapeKeydown: escapeKeydown,
     ...rest
   }: SheetContentProps = $props()
   const modal = getContext<(() => boolean) | undefined>(dialogModalKey) ?? (() => true)
   const isBottom = () => side === "bottom"
+  const escape = keepTakenEscape(() => escapeKeydown)
   const swipe = useSheetSwipe(isBottom, () => swipeToDismiss, () => size)
   useAgentControl(() => layerControl(() => swipe.content.value, { kind: "sheet" }))
   // The panel mounts only while open, so the keyboard inset and detent sizing follow the element.
@@ -63,6 +65,8 @@
   }
 </script>
 
+<svelte:document onkeydown={escape.note} />
+
 <DialogPrimitive.Portal>
   {#if modal()}
     <DialogPrimitive.Overlay>
@@ -71,7 +75,7 @@
       {/snippet}
     </DialogPrimitive.Overlay>
   {/if}
-  <DialogPrimitive.Content trapFocus={modal()} preventScroll={modal()} preventBodyPointerEvents={modal()} {...rest}>
+  <DialogPrimitive.Content trapFocus={modal()} preventScroll={modal()} preventBodyPointerEvents={modal()} {...rest} onEscapeKeydown={escape.onEscapeKeydown}>
     {#snippet child({ props })}
       <div
         data-slot="sheet-content"

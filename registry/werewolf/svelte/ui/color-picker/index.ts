@@ -1,7 +1,6 @@
 import type { Snippet } from "svelte"
 import type { ClassValue } from "svelte/elements"
 
-import { cn } from "@/registry/werewolf/lib/utils"
 import { fieldFocusClassName, fieldHoverClassName, fieldInDataDisabledClassName, fieldSurfaceClassName } from "@/registry/werewolf/lib/field-surface"
 import { popoverContentClassName } from "@/registry/werewolf/svelte/ui/popover"
 

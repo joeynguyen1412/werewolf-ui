@@ -10,6 +10,7 @@
   let open = $state(false)
   let position = $state({ x: 0, y: 0 })
   let trigger = $state<HTMLElement>()
+  let opened = $state(0)
 
   function setOpen(next: boolean) {
     open = next
@@ -22,7 +23,11 @@
     },
     openAt: (x, y) => {
       position = { x, y }
+      opened++
       setOpen(true)
+    },
+    get opened() {
+      return opened
     },
     get longPressDelay() {
       return longPressDelay

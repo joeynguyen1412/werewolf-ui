@@ -112,7 +112,8 @@ export function formatEditingNumber(value: number, locale: string, options?: Int
   return new Intl.NumberFormat(locale, {
     useGrouping: false,
     minimumFractionDigits,
-    maximumFractionDigits,
+    // The default of 3 would cut a finer value while it is edited. 12 is as far as step rounding goes.
+    maximumFractionDigits: maximumFractionDigits ?? Math.max(12, minimumFractionDigits ?? 0),
     minimumSignificantDigits,
     maximumSignificantDigits,
   }).format(value)

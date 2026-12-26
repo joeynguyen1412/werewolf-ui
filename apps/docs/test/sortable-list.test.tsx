@@ -2,14 +2,16 @@
 import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { renderToStaticMarkup } from "react-dom/server"
-import { afterEach, beforeEach, describe, expect, test } from "vitest"
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 
 import { expectKeySteps } from "./helpers/keyboard"
+import { escapeTaken, press } from "./helpers/sortable-app"
 import spec from "../../../components/sortable-list.spec.json"
 import { exampleHandlers, scopeComponents } from "@/lib/example-scope"
 import { parseJsx, renderJsx } from "@/lib/jsx-lite"
 import { controlsFor, defaultValues, previewCode, previewTree } from "@/lib/previews"
 import { bindingsFor, type ComponentSpec } from "@/lib/spec"
+import { Dialog, DialogContent, DialogTitle } from "@/registry/werewolf/ui/dialog"
 import { SortableList, SortableListItem, moveValue, resolveOrder } from "@/registry/werewolf/ui/sortable-list"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -79,6 +81,77 @@ describe("SortableList", () => {
     expect(names()).toEqual(["Gamma", "Alpha", "Beta", "Delta"])
     await act(async () => root.render(list({ value: ["d", "c", "b", "a"] })))
     expect(names()).toEqual(["Delta", "Gamma", "Beta", "Alpha"])
+  })
+
+  test("Escape is taken only while a pointer drags", async () => {
+    await act(async () => root.render(list()))
+    expect(escapeTaken()).toBe(false)
+    for (const end of ["escape", "unmount"]) {
+      await act(async () => { press(handle("Alpha"), "pointerdown") })
+      if (end === "unmount") await act(async () => root.render(null))
+      else await act(async () => { expect(escapeTaken()).toBe(true) })
+      expect(escapeTaken()).toBe(false)
+    }
+  })
+
+  // The Dialog renders into document.body, so these look there. The second list has no row picked up.
+  test("Escape on a picked up row keeps a Dialog open, and the next Escape closes it", async () => {
+    const changed = vi.fn()
+    await act(async () =>
+      root.render(
+        <Dialog defaultOpen onOpenChange={changed}>
+          <DialogContent aria-describedby={undefined}>
+            <DialogTitle>Widgets</DialogTitle>
+            {list()}
+            <SortableList label="Others">
+              <SortableListItem value="x" label="Other" />
+            </SortableList>
+          </DialogContent>
+        </Dialog>
+      )
+    )
+    const row = document.querySelector<HTMLButtonElement>('button[aria-label="Move Alpha"]')!
+    await act(async () => row.focus())
+    for (const k of [" ", "ArrowDown", "Escape"]) await key(row, k)
+    expect(changed).not.toHaveBeenCalled()
+    expect(document.querySelector('[role="status"]')!.textContent).toBe("Move canceled. Alpha is back at position 1 of 4.")
+    expect(document.activeElement).toBe(row)
+    await key(row, "Escape")
+    expect(changed.mock.calls).toEqual([[false]])
+  })
+
+  test.each(["a drop", "the list is disabled"])("Escape after %s reaches the Dialog", async (end) => {
+    const changed = vi.fn()
+    const view = (disabled: boolean) => (
+      <Dialog defaultOpen onOpenChange={changed}>
+        <DialogContent aria-describedby={undefined}>
+          <DialogTitle>Widgets</DialogTitle>
+          {list({ disabled })}
+        </DialogContent>
+      </Dialog>
+    )
+    await act(async () => root.render(view(false)))
+    const row = document.querySelector<HTMLButtonElement>('button[aria-label="Move Alpha"]')!
+    await act(async () => row.focus())
+    await key(row, " ")
+    if (end === "a drop") await key(row, " ")
+    else await act(async () => root.render(view(true)))
+    await key(row, "Escape")
+    expect(changed.mock.calls).toEqual([[false]])
+  })
+
+  test("a keyboard move scrolls its row into view, and an order the app sets does not", async () => {
+    const scroll = vi.fn()
+    Element.prototype.scrollIntoView = scroll
+    await act(async () => root.render(list()))
+    handle("Alpha").focus()
+    await key(handle("Alpha"), " ")
+    await key(handle("Alpha"), "ArrowDown")
+    expect(scroll.mock.contexts).toEqual([handle("Alpha")])
+    expect(scroll.mock.calls).toEqual([[{ block: "nearest" }]])
+    await act(async () => root.render(list({ value: ["d", "c", "b", "a"] })))
+    expect(scroll).toHaveBeenCalledTimes(1)
+    delete (Element.prototype as Partial<Element>).scrollIntoView
   })
 
   test("the keyboard picks up, moves, and drops with announcements", async () => {

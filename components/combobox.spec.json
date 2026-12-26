@@ -10,7 +10,7 @@
     "keyboard": [
       {
         "keys": "Type",
-        "action": "Filters the options to those that contain the text, and opens the list."
+        "action": "Filters the options to those that contain the text, whatever the letter case or Latin accents, opens the list and highlights the first match."
       },
       {
         "keys": "ArrowDown, ArrowUp",
@@ -18,7 +18,7 @@
       },
       {
         "keys": "Enter",
-        "action": "Picks the highlighted option and closes the list."
+        "action": "Picks the highlighted option and closes the list. While the list is open, Enter never submits the form, also with nothing highlighted."
       },
       {
         "keys": "Escape",
@@ -31,9 +31,11 @@
     ],
     "notes": [
       "The field is a combobox with aria-expanded, aria-controls and aria-autocomplete=\"list\"; the highlighted option is its aria-activedescendant, so focus stays in the field.",
+      "Taking focus selects the field's text, so typing replaces the picked option's. So does a pick with Enter, which leaves focus in the field. A press in a field that has focus places the caret, and a drag over the text keeps its selection.",
+      "When the highlighted option is removed, filtered out or disabled, as after a server search, the first match is highlighted.",
       "Name it with a Field label or aria-label. The options are read with their selected state; a group is named by its heading.",
       "When no option matches, the list says emptyText.",
-      "With name, the picked value is submitted under it in a hidden input."
+      "With name, the picked value is submitted under it in a hidden input. A disabled field submits nothing."
     ]
   },
   "anatomy": {

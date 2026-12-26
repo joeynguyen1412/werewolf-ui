@@ -98,3 +98,31 @@ test.each([
   expect(submitted(host)).toBe("2")
   destroy()
 })
+
+test("typing on a closed Select picks an option by its words", async () => {
+  const fruit = `<SelectItem value="1">Apricot pie</SelectItem><SelectItem value="2">Banana</SelectItem><SelectItem value="3" disabled>Blueberry</SelectItem><SelectItem value="4">Black tea</SelectItem><SelectItem value="5">Black rice</SelectItem>`
+  const { host, destroy } = await mountSvelte(select("bind:value", fruit))
+  await settle()
+  const trigger = host.querySelector<HTMLElement>('[data-slot="select-trigger"]')!
+  const type = async (keys: string, init: KeyboardEventInit = {}) => {
+    for (const key of keys) trigger.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, ...init }))
+    await settle()
+  }
+  await type("b")
+  expect(submitted(host)).toBe("2")
+  expect(host.querySelector("output")!.textContent).toBe("2")
+  // The same letter steps on past the disabled option, and comes back around.
+  await type("b")
+  expect(submitted(host)).toBe("4")
+  await type("bb")
+  expect(submitted(host)).toBe("2")
+  await new Promise((resolve) => setTimeout(resolve, 1050))
+  // Several letters are one search, and a space between them does not open the list.
+  await type("black r")
+  expect(submitted(host)).toBe("5")
+  expect(document.querySelector('[role="listbox"]')).toBeNull()
+  await new Promise((resolve) => setTimeout(resolve, 1050))
+  await type("a", { ctrlKey: true })
+  expect(submitted(host)).toBe("5")
+  destroy()
+})

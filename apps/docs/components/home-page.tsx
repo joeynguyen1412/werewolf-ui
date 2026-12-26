@@ -7,12 +7,11 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { BlogPostRow } from "@/components/blog-view"
 import { Inline } from "@/components/doc-view"
 import { BLOG_PATH, type BlogPost } from "@/lib/blog"
-import { hasSvelte } from "@/lib/svelte-code"
-import { hasVue } from "@/lib/vue-code"
 import { getDictionary } from "@/lib/dictionaries"
 import { homeCopy } from "@/lib/docs/home"
 import { localePath, type Lang } from "@/lib/i18n"
 import { SPECS } from "@/lib/specs"
+import { WEB_SCENARIOS } from "@/lib/interaction-scenarios"
 import { nativeInstallCommand } from "@/lib/native-page"
 import { HomeScene } from "./home/home-scene"
 import { AgentBridgeDemo } from "./home/agent-bridge-demo"
@@ -25,8 +24,10 @@ import { SeedPlayground } from "./home/seed-playground"
 import { ProEffects } from "./home/zone-effects"
 import { ProScreens } from "./home/zone-screens"
 import { Reveal } from "./home/reveal"
+import { SameBehavior } from "./home/same-behavior"
 import { revealItem } from "./home/reveal-item"
 import { SmoothScroll } from "./home/smooth-scroll"
+import { TitleText } from "./home/title-text"
 
 /**
  * One homepage section. Sections are separated by whitespace only (no rule, no eyebrow): the heading opens the
@@ -62,8 +63,8 @@ function Section({
         )}
       >
         <div className="flex min-w-0 flex-col gap-md">
-          <h2 id={id} {...revealItem(0)} className="max-w-3xl font-display text-display-2 text-pretty">
-            {title}
+          <h2 id={id} {...revealItem(0)} className="font-display text-display-2 text-balance">
+            <TitleText>{title}</TitleText>
           </h2>
           {text && (
             <div {...revealItem(1)} className="max-w-2xl text-md text-text-secondary">
@@ -103,8 +104,6 @@ export function HomePage({
   const c = homeCopy(lang)
   const count = Object.keys(SPECS).length
   const nativeCount = Object.values(SPECS).filter((spec) => spec.native).length
-  const vueCount = Object.values(SPECS).filter(hasVue).length
-  const svelteCount = Object.values(SPECS).filter(hasSvelte).length
   const facts = buttonFacts()
   const inline = (text: string) => <Inline text={text} lang={lang} tokenNames={tokenNames} />
   return (
@@ -134,13 +133,13 @@ export function HomePage({
         lang={lang}
         copy={c.wall}
         count={count}
+        nativeCount={nativeCount}
         browse={c.secondary}
-        command="npx werewolf-ui add button input dialog"
       />
 
       <Platforms
         copy={c.platforms}
-        counts={{ components: count, vue: vueCount, svelte: svelteCount, native: nativeCount }}
+        counts={{ components: count, native: nativeCount }}
         variants={facts.variants}
         installs={{
           web: "npx werewolf-ui add button",
@@ -148,6 +147,16 @@ export function HomePage({
           android: nativeInstallCommand("button", "android"),
         }}
       />
+
+      <Section
+        id="same-behavior"
+        title={c.behavior.title}
+        text={c.behavior.text.replace("{n}", String(WEB_SCENARIOS))}
+        split
+        belowFold
+      >
+        <SameBehavior lang={lang} copy={c.behavior} />
+      </Section>
 
       {/* Pro gets its own dark showcase, wider than the other sections, with the heading inside it (Joey, 2026-10-31). */}
       <section aria-labelledby="pro" data-below-fold="" className="mx-auto w-full max-w-7xl px-md py-4xl md:px-xl">
@@ -157,8 +166,8 @@ export function HomePage({
             enabled={proZone}
             copy={c.pro}
             title={
-              <h2 id="pro" className="font-display text-display-2 text-pretty">
-                {c.pro.title}
+              <h2 id="pro" className="font-display text-display-2 text-balance">
+                <TitleText>{c.pro.title}</TitleText>
               </h2>
             }
           />
@@ -197,7 +206,7 @@ export function HomePage({
 
       <section aria-labelledby="final" className="relative isolate px-md pt-4xl pb-5xl text-center md:px-xl">
         <Reveal stagger className="mx-auto flex max-w-4xl flex-col items-center gap-2xl">
-          <h2 id="final" {...revealItem(0)} className="font-display text-display-1 text-pretty">
+          <h2 id="final" {...revealItem(0)} className="font-display text-display-1 text-balance">
             {c.h1.before}
             <span data-shimmer="">{c.h1.shimmer}</span>
             {c.h1.after}

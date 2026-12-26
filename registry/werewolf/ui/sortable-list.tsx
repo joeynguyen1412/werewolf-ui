@@ -101,7 +101,17 @@ export function resolveOrder(saved: readonly string[], present: readonly string[
   return [...kept, ...present.filter((value) => !placed.has(value))]
 }
 
-type Grab = { value: string; origin: string[] }
+/** Puts one row back after the row it followed in origin, and leaves the others as they are now. */
+function putBack(order: readonly string[], origin: readonly string[], value: string): string[] {
+  const next = order.filter((entry) => entry !== value)
+  const before = origin.slice(0, origin.indexOf(value)).reverse().find((entry) => next.includes(entry))
+  // No such row: indexOf gives -1, and the row goes first.
+  next.splice(next.indexOf(before!) + 1, 0, value)
+  return next
+}
+
+// asked: whether a move was asked of the app since the pick up, which Escape then has to take back.
+type Grab = { value: string; origin: string[]; asked: boolean }
 
 type SortableListContextValue = {
   order: string[]
@@ -144,13 +154,14 @@ function SortableList({
       React.isValidElement<SortableListItemProps>(child) && typeof child.props.value === "string"
   )
   const present = items.map((item) => item.props.value)
-  const [inner, setInner] = React.useState<readonly string[]>(defaultValue ?? present)
+  const [inner, setInner] = React.useState<readonly string[]>(defaultValue ?? [])
   const order = resolveOrder(value ?? inner, present)
   const words = { ...DEFAULT_LABELS, ...labels }
 
   const [announcement, setAnnouncement] = React.useState("")
   const [grab, setGrab] = React.useState<Grab | null>(null)
-  const pointerLabel = React.useRef("")
+  // The pointer drag's row, and the order it was measured in.
+  const pointerDrag = React.useRef({ value: "", label: "", order: "" })
   const elements = React.useRef(new Map<string, HTMLLIElement>())
   const focusAfterMove = React.useRef<string | null>(null)
   // Where the dropped row was on screen when the pointer lifted, so it can glide into its slot instead of jumping.
@@ -168,7 +179,10 @@ function SortableList({
     if (!target) return
     focusAfterMove.current = null
     const handle = elements.current.get(target)?.querySelector<HTMLButtonElement>('[data-slot="sortable-list-handle"]')
-    if (handle && document.activeElement !== handle) handle.focus()
+    if (!handle) return
+    if (document.activeElement !== handle) handle.focus()
+    // Only the person's own move gets here. Focus alone does not scroll to a handle that kept it while other rows moved.
+    handle.scrollIntoView?.({ block: "nearest" })
   })
 
   // The dropped row eases from where the finger left it to its new slot. The other rows are already in place: their
@@ -204,11 +218,13 @@ function SortableList({
   }, [])
 
   const onHandleKeyDown = (itemValue: string, itemLabel: string, event: React.KeyboardEvent<HTMLButtonElement>) => {
+    // One move at a time: keys wait while a pointer drags.
+    if (reorder.drag) return
     const index = order.indexOf(itemValue)
     if (!grab || grab.value !== itemValue) {
       if (event.key === " " || event.key === "Enter") {
         event.preventDefault()
-        setGrab({ value: itemValue, origin: order })
+        setGrab({ value: itemValue, origin: order, asked: false })
         setAnnouncement(fill(words.pickedUp, { label: itemLabel, ...position(order, itemValue) }))
       }
       return
@@ -219,6 +235,7 @@ function SortableList({
       if (to < 0 || to >= order.length || to === index) return
       const next = moveValue(order, index, to)
       focusAfterMove.current = itemValue
+      setGrab({ ...grab, asked: true })
       commit(next)
       setAnnouncement(fill(words.moved, { label: itemLabel, ...position(next, itemValue) }))
       return
@@ -230,17 +247,29 @@ function SortableList({
     } else if (event.key === "Escape") {
       event.preventDefault()
       setGrab(null)
-      focusAfterMove.current = itemValue
-      commit([...grab.origin])
-      setAnnouncement(fill(words.canceled, { label: itemLabel, ...position(grab.origin, itemValue) }))
-    } else if (event.key === "Tab") {
-      setGrab(null)
+      const next = grab.asked ? putBack(order, grab.origin, itemValue) : order
+      if (grab.asked) {
+        focusAfterMove.current = itemValue
+        commit(next)
+      }
+      setAnnouncement(fill(words.canceled, { label: itemLabel, ...position(next, itemValue) }))
     }
   }
 
+  // A dialog around the list hears Escape before the handle does. Marking the key as handled keeps it open, and the
+  // handle and the app still hear it.
+  React.useEffect(() => {
+    if (!grab) return
+    const keep = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && event.target === elements.current.get(grab.value)?.querySelector("button")) event.preventDefault()
+    }
+    window.addEventListener("keydown", keep, true)
+    return () => window.removeEventListener("keydown", keep, true)
+  }, [grab])
+
   // Focus leaving a picked-up handle drops it where it is.
   const onHandleBlur = (itemValue: string, itemLabel: string) => {
-    if (grab?.value !== itemValue || focusAfterMove.current) return
+    if (grab?.value !== itemValue) return
     setGrab(null)
     setAnnouncement(fill(words.dropped, { label: itemLabel, ...position(order, itemValue) }))
   }
@@ -251,7 +280,7 @@ function SortableList({
     onStart: (from) => {
       // A row still gliding from the last drop stops gliding, so it follows the pointer with no lag.
       for (const element of elements.current.values()) delete element.dataset.settling
-      setAnnouncement(fill(words.pickedUp, { label: pointerLabel.current, ...position(order, order[from]) }))
+      setAnnouncement(fill(words.pickedUp, { label: pointerDrag.current.label, ...position(order, order[from]) }))
     },
     onEnd: ({ from, to, canceled }) => {
       const itemValue = order[from]
@@ -259,13 +288,14 @@ function SortableList({
       if (dropped) settle.current = { value: itemValue, top: dropped.getBoundingClientRect().top }
       const next = to === from ? order : moveValue(order, from, to)
       if (to !== from) commit(next)
-      setAnnouncement(fill(canceled ? words.canceled : words.dropped, { label: pointerLabel.current, ...position(next, itemValue) }))
+      setAnnouncement(fill(canceled ? words.canceled : words.dropped, { label: pointerDrag.current.label, ...position(next, itemValue) }))
     },
   })
 
   const onHandlePointerDown = (itemValue: string, itemLabel: string, event: React.PointerEvent<HTMLButtonElement>) => {
-    if (event.button !== 0 || grab) return
-    pointerLabel.current = itemLabel
+    // A disabled button still gets pointer events. A second finger must not rename the drag that is running.
+    if (event.button !== 0 || event.currentTarget.disabled || grab || reorder.drag) return
+    pointerDrag.current = { value: itemValue, label: itemLabel, order: order.join("\n") }
     reorder.onPointerDown(order.indexOf(itemValue), event)
   }
 
@@ -279,6 +309,21 @@ function SortableList({
     const after = next.filter(isItemDisabled)
     return before.every((itemValue, index) => after[index] === itemValue)
   }
+  // What a move was measured or started on can change under it: the app sets an order, adds or removes a row, or turns
+  // one off. A pointer drag then ends with nothing asked, and a picked-up row that cannot move is put down.
+  React.useLayoutEffect(() => {
+    if (reorder.drag) {
+      const { value: dragged, label: draggedLabel, order: measured } = pointerDrag.current
+      if (order.join("\n") !== measured || isItemDisabled(dragged)) {
+        reorder.cancel()
+        if (order.includes(dragged)) setAnnouncement(fill(words.canceled, { label: draggedLabel, ...position(order, dragged) }))
+      }
+    }
+    if (grab && (!order.includes(grab.value) || isItemDisabled(grab.value))) {
+      setGrab(null)
+      if (order.includes(grab.value)) setAnnouncement(fill(words.dropped, { label: labelOf(grab.value), ...position(order, grab.value) }))
+    }
+  })
   const step = (name: unknown, by: -1 | 1) => {
     const key = String(name)
     const itemValue = order.includes(key) ? key : order.find((entry) => labelOf(entry) === key)

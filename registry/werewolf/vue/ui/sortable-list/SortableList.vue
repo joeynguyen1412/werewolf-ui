@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Comment, Fragment, Text, cloneVNode, computed, onBeforeUpdate, onUpdated, provide, ref, shallowRef, useId, type VNode } from "vue"
+import { Comment, Fragment, Text, cloneVNode, computed, nextTick, onBeforeUnmount, onBeforeUpdate, onUpdated, provide, ref, shallowRef, useId, watch, type VNode } from "vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { useAgentControl, type AgentControl } from "@/registry/werewolf/vue/lib/agent-control"
@@ -8,6 +8,7 @@ import {
   defaultSortableListLabels,
   fillSortableListLabel,
   moveValue,
+  putBack,
   resolveOrder,
   sortableListKey,
   sortableListListClassName,
@@ -46,35 +47,45 @@ const itemNodes = () => {
 const inner = ref<readonly string[]>(defaultValue ?? [])
 const words = computed(() => ({ ...defaultSortableListLabels, ...labels }))
 const announcement = ref("")
-const grab = ref<{ value: string; origin: string[] } | null>(null)
+// asked: whether a move was asked of the app since the pick up, which Escape then has to take back.
+const grab = ref<{ value: string; label: string; origin: string[]; asked: boolean } | null>(null)
 const drag = ref<SortableDrag | null>(null)
 let shift = 0
-let pointerLabel = ""
+// The running pointer drag: its row, the order it was measured in, and how to stop following the pointer.
+let pointerDrag: { value: string; label: string; order: string; stop: () => void } | null = null
 const elements = new Map<string, HTMLLIElement>()
-let focusAfterMove: string | null = null
+let moving = false
 // Where the dropped row was on screen when the pointer lifted, so it can glide into its slot instead of jumping.
 let settle: { value: string; top: number } | null = null
 
 const present = () => itemNodes().map((node) => node.props!.value as string)
 const order = () => resolveOrder(value ?? inner.value, present())
 
-function commit(next: string[]) {
+// handle: the one the person moved with a key. Its focus comes back here, which may scroll to follow the row, ahead of the
+// restore that never scrolls.
+function commit(next: string[], handle?: EventTarget | null) {
   if (value === undefined) inner.value = next
   emit("update:value", next)
+  if (!handle) return
+  void nextTick(() => {
+    ;(handle as HTMLElement).focus()
+    // Focus alone does not scroll to a handle that kept it while other rows moved.
+    ;(handle as HTMLElement).scrollIntoView?.({ block: "nearest" })
+  })
 }
 const position = (list: readonly string[], itemValue: string) => ({ position: list.indexOf(itemValue) + 1, total: list.length })
 const say = (template: string, itemLabel: string, list: readonly string[], itemValue: string) => {
   announcement.value = fillSortableListLabel(template, { label: itemLabel, ...position(list, itemValue) })
 }
 
+function endPointerDrag() {
+  pointerDrag?.stop()
+  pointerDrag = null
+  drag.value = null
+}
+onBeforeUnmount(endPointerDrag)
+
 onUpdated(() => {
-  // Moving a row in the DOM can take focus from its handle; give it back once the new order is on screen.
-  const target = focusAfterMove
-  if (target) {
-    focusAfterMove = null
-    const handle = elements.get(target)?.querySelector<HTMLButtonElement>('[data-slot="sortable-list-handle"]')
-    if (handle && document.activeElement !== handle) handle.focus()
-  }
   // The dropped row eases from where the finger left it to its new slot. The other rows are already in place: their
   // slide offsets equal the reorder, so only the dragged row moves.
   const drop = settle
@@ -102,12 +113,14 @@ onUpdated(() => {
 })
 
 function onHandleKeydown(itemValue: string, itemLabel: string, event: KeyboardEvent) {
+  // One move at a time: keys wait while a pointer drags.
+  if (drag.value) return
   const list = order()
   const index = list.indexOf(itemValue)
   if (!grab.value || grab.value.value !== itemValue) {
     if (event.key === " " || event.key === "Enter") {
       event.preventDefault()
-      grab.value = { value: itemValue, origin: list }
+      grab.value = { value: itemValue, label: itemLabel, origin: list, asked: false }
       say(words.value.pickedUp, itemLabel, list, itemValue)
     }
     return
@@ -126,8 +139,8 @@ function onHandleKeydown(itemValue: string, itemLabel: string, event: KeyboardEv
     event.preventDefault()
     if (to === index) return
     const next = moveValue(list, index, to)
-    focusAfterMove = itemValue
-    commit(next)
+    grab.value.asked = true
+    commit(next, event.target)
     say(words.value.moved, itemLabel, next, itemValue)
     return
   }
@@ -137,24 +150,26 @@ function onHandleKeydown(itemValue: string, itemLabel: string, event: KeyboardEv
     say(words.value.dropped, itemLabel, list, itemValue)
   } else if (event.key === "Escape") {
     event.preventDefault()
-    const origin = grab.value.origin
+    const { origin, asked } = grab.value
+    const next = asked ? putBack(list, origin, itemValue) : list
     grab.value = null
-    focusAfterMove = itemValue
-    commit([...origin])
-    say(words.value.canceled, itemLabel, origin, itemValue)
-  } else if (event.key === "Tab") grab.value = null
+    if (asked) commit(next, event.target)
+    say(words.value.canceled, itemLabel, next, itemValue)
+  }
 }
 
 // Focus leaving a picked-up handle drops it where it is.
 function onHandleBlur(itemValue: string, itemLabel: string) {
-  if (grab.value?.value !== itemValue || focusAfterMove) return
+  if (grab.value?.value !== itemValue || moving) return
   grab.value = null
-  say(words.value.dropped, itemLabel, order(), itemValue)
+  // A removed row's handle blurs too, and it has no position to announce.
+  if (order().includes(itemValue)) say(words.value.dropped, itemLabel, order(), itemValue)
 }
 
 // Pointer reordering: the rows are measured when a drag starts, the pointer is followed, and the order changes when it lifts.
 function onHandlePointerdown(itemValue: string, itemLabel: string, event: PointerEvent) {
-  if (event.button !== 0 || grab.value) return
+  // A disabled button still gets pointer events. A second finger must not start a drag over the one that is running.
+  if (event.button !== 0 || (event.currentTarget as HTMLButtonElement).disabled || grab.value || drag.value) return
   const list = order()
   const from = list.indexOf(itemValue)
   const boxes: DOMRect[] = []
@@ -163,49 +178,62 @@ function onHandlePointerdown(itemValue: string, itemLabel: string, event: Pointe
     if (!box) return
     boxes.push(box)
   }
-  pointerLabel = itemLabel
   const centers = boxes.map((box) => box.top + box.height / 2)
   const gap = boxes.length > 1 ? Math.max(boxes[1].top - (boxes[0].top + boxes[0].height), 0) : 0
   shift = boxes[from].height + gap
   const targetFor = (delta: number) => sortableReorderTarget(centers, from, centers[from] + delta)
   const handle = event.currentTarget as HTMLElement
   const startY = event.clientY
+  const { pointerId } = event
   try {
-    handle.setPointerCapture?.(event.pointerId)
+    handle.setPointerCapture?.(pointerId)
   } catch {
     // Synthetic pointer events in headless tests may have no active pointer id to capture.
   }
   const move = (pointer: PointerEvent) => {
+    if (pointer.pointerId !== pointerId) return
     const delta = pointer.clientY - startY
     drag.value = { from, to: targetFor(delta), delta }
   }
-  const finish = (pointer: PointerEvent, canceled: boolean) => {
-    handle.removeEventListener("pointermove", move)
-    handle.removeEventListener("pointerup", up)
-    handle.removeEventListener("pointercancel", cancel)
-    const to = canceled ? from : targetFor(pointer.clientY - startY)
+  const finish = (canceled: boolean, to = from) => {
     const dropped = elements.get(itemValue)
     if (dropped) settle = { value: itemValue, top: dropped.getBoundingClientRect().top }
-    drag.value = null
-    shift = 0
+    endPointerDrag()
     const next = to === from ? list : moveValue(list, from, to)
     if (to !== from) commit(next)
-    say(canceled ? words.value.canceled : words.value.dropped, pointerLabel, next, itemValue)
+    say(canceled ? words.value.canceled : words.value.dropped, itemLabel, next, itemValue)
   }
-  const up = (pointer: PointerEvent) => finish(pointer, false)
-  const cancel = (pointer: PointerEvent) => finish(pointer, true)
+  const up = (pointer: PointerEvent) => {
+    if (pointer.pointerId === pointerId) finish(false, targetFor(pointer.clientY - startY))
+  }
+  const cancel = (pointer: PointerEvent) => {
+    if (pointer.pointerId === pointerId) finish(true)
+  }
+  // On the window and before anything else: focus may be anywhere, and a dialog around the list must not close.
+  const escape = (keyboard: KeyboardEvent) => {
+    if (keyboard.key !== "Escape") return
+    keyboard.preventDefault()
+    keyboard.stopPropagation()
+    finish(true)
+  }
   handle.addEventListener("pointermove", move)
   handle.addEventListener("pointerup", up)
   handle.addEventListener("pointercancel", cancel)
+  window.addEventListener("keydown", escape, true)
+  const stop = () => {
+    handle.removeEventListener("pointermove", move)
+    handle.removeEventListener("pointerup", up)
+    handle.removeEventListener("pointercancel", cancel)
+    window.removeEventListener("keydown", escape, true)
+  }
+  pointerDrag = { value: itemValue, label: itemLabel, order: String(list), stop }
   // A row still gliding from the last drop stops gliding, so it follows the pointer with no lag.
   for (const element of elements.values()) delete element.dataset.settling
   drag.value = { from, to: from, delta: 0 }
   say(words.value.pickedUp, itemLabel, list, itemValue)
 }
 
-provide(
-  sortableListKey,
-  computed(() => ({
+const context = computed(() => ({
     order: order(),
     size,
     disabled,
@@ -221,7 +249,28 @@ provide(
     onHandleKeydown,
     onHandleBlur,
     onHandlePointerdown,
-  })),
+}))
+provide(sortableListKey, context)
+
+// What a move was measured or started on can change under it: the app sets an order, adds or removes a row, or turns
+// one off. A pointer drag then ends with nothing asked, and a picked-up row that cannot move is put down.
+// This reads the context, which holds the order the rows are drawn in, so the slot is not read a second time.
+const handleOff = (itemValue: string) => elements.get(itemValue)?.querySelector("button")?.disabled
+watch(
+  context,
+  ({ order: rows }) => {
+    if (pointerDrag && (String(rows) !== pointerDrag.order || handleOff(pointerDrag.value))) {
+      const { value: dragged, label: draggedLabel } = pointerDrag
+      endPointerDrag()
+      if (rows.includes(dragged)) say(words.value.canceled, draggedLabel, rows, dragged)
+    }
+    const held = grab.value
+    if (held && (!rows.includes(held.value) || handleOff(held.value))) {
+      grab.value = null
+      if (rows.includes(held.value)) say(words.value.dropped, held.label, rows, held.value)
+    }
+  },
+  { flush: "post" },
 )
 
 const list = ref<HTMLUListElement | null>(null)
@@ -274,12 +323,26 @@ useAgentControl((): AgentControl => {
   }
 })
 
+// Moving a row in the DOM can take focus from it, whether the move was the person's or the app's. Rows renders just
+// before the rows move, and focus goes back once they are on screen. No list element means the server.
+function keepFocus() {
+  if (!list.value?.contains(document.activeElement)) return
+  const focused = document.activeElement as HTMLElement
+  moving = true
+  void nextTick(() => {
+    moving = false
+    focused.focus({ preventScroll: true })
+  })
+}
+
 // The rows in the current order, keyed by itemValue so reordering moves DOM nodes instead of patching props in place.
 const Rows = () => {
+  keepFocus()
   const byValue = new Map(itemNodes().map((node) => [node.props!.value as string, node]))
   return order().map((itemValue) => {
     const node = byValue.get(itemValue)
-    return node ? cloneVNode(node, { key: node.key ?? itemValue }) : undefined
+    // Never the node's own key: the compiler gives v-if branches the same ones in every turn of a v-for.
+    return node ? cloneVNode(node, { key: itemValue }) : undefined
   })
 }
 </script>

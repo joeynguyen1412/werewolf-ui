@@ -4,7 +4,8 @@ import { el } from "@/lib/jsx-lite"
 import { installCommand } from "@/lib/docs/release"
 import { frameworksFor } from "@/lib/frameworks"
 import { SPECS } from "@/lib/specs"
-import { hasSvelte, iconFile, svelteCode } from "@/lib/svelte-code"
+import { hasSvelte } from "@/lib/framework-support"
+import { iconFile, svelteCode } from "@/lib/svelte-code"
 
 describe("svelteCode", () => {
   test("a component with the parts imported from their folders and each icon from its own file", () => {
@@ -22,6 +23,10 @@ describe("svelteCode", () => {
         "</ButtonGroup>",
       ].join("\n"),
     )
+  })
+
+  test("a class with & in it stays as written, because Tailwind reads the source as text", () => {
+    expect(svelteCode([el("Table", { className: "[&_th]:px-sm" })])).toContain('class="[&_th]:px-sm"')
   })
 
   test("Tabler icon files in kebab case, numbers apart", () => {

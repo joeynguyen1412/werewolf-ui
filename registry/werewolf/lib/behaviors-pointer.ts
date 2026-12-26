@@ -12,7 +12,8 @@ export type PointerDragHandlers = {
 
 /**
  * Follows one pointer from a pointerdown until it lifts or the browser cancels it. Captures the pointer on the element
- * that got the pointerdown, so the drag keeps going outside it. Returns a function that stops listening.
+ * that got the pointerdown, so the drag keeps going outside it. A second finger on the same element is ignored. Returns
+ * a function that stops listening.
  */
 export function startPointerDrag(
   event: { currentTarget: EventTarget; pointerId: number; clientX: number; clientY: number },
@@ -21,9 +22,12 @@ export function startPointerDrag(
   const target = event.currentTarget as HTMLElement
   const startX = event.clientX
   const startY = event.clientY
-  target.setPointerCapture?.(event.pointerId)
+  const { pointerId } = event
+  target.setPointerCapture?.(pointerId)
   const delta = (pointer: PointerEvent) => ({ x: pointer.clientX - startX, y: pointer.clientY - startY })
-  const move = (pointer: PointerEvent) => onMove?.(delta(pointer), pointer)
+  const move = (pointer: PointerEvent) => {
+    if (pointer.pointerId === pointerId) onMove?.(delta(pointer), pointer)
+  }
   const up = (pointer: PointerEvent) => finish(pointer, false)
   const cancel = (pointer: PointerEvent) => finish(pointer, true)
   const stop = () => {
@@ -32,6 +36,7 @@ export function startPointerDrag(
     target.removeEventListener("pointercancel", cancel)
   }
   function finish(pointer: PointerEvent, canceled: boolean) {
+    if (pointer.pointerId !== pointerId) return
     stop()
     onEnd?.(delta(pointer), pointer, canceled)
   }
@@ -75,24 +80,36 @@ export type ReorderOptions = {
   /** For a horizontal list: rtl lays index 0 on the right. */
   dir?: BehaviorDirection
   onStart?: (from: number) => void
-  /** Runs when the pointer lifts (canceled false) or the browser cancels the drag (canceled true, `to` equals `from`). */
+  /** Runs when the pointer lifts (canceled false), or Escape or the browser cancels the drag (canceled true, `to` equals `from`). */
   onEnd?: (result: { from: number; to: number; canceled: boolean }) => void
 }
 
 /**
  * Pointer reordering for a list: measures the items when a drag starts, follows the pointer, reports the slot it would
- * drop into and how far each item slides, and hands the result back when the pointer lifts. The list owns the order.
+ * drop into and how far each item slides, and hands the result back when the pointer lifts. The list owns the order, and
+ * calls cancel when what was measured no longer holds. One pointer drags at a time.
  */
 export function useReorder({ count, getElement, axis = "y", dir = "ltr", onStart, onEnd }: ReorderOptions) {
   const [drag, setDrag] = React.useState<ReorderDrag | null>(null)
   const shift = React.useRef(0)
   const callbacks = React.useRef({ onStart, onEnd })
   callbacks.current = { onStart, onEnd }
+  const stop = React.useRef<(() => void) | null>(null)
+  React.useEffect(() => () => stop.current?.(), [])
+
+  /** Ends the drag with no result: stops listening and puts every item back. */
+  const cancel = () => {
+    stop.current?.()
+    stop.current = null
+    shift.current = 0
+    setDrag(null)
+  }
 
   const onPointerDown = (
     from: number,
     event: { currentTarget: EventTarget; pointerId: number; clientX: number; clientY: number }
   ): boolean => {
+    if (stop.current) return false
     const boxes: DOMRect[] = []
     for (let index = 0; index < count; index += 1) {
       const box = getElement(index)?.getBoundingClientRect()
@@ -109,18 +126,29 @@ export function useReorder({ count, getElement, axis = "y", dir = "ltr", onStart
     const along = (delta: PointerDelta) => (axis === "y" ? delta.y : delta.x * flip)
     const targetFor = (delta: number) => reorderTarget(centers, from, centers[from] + delta)
 
-    startPointerDrag(event, {
+    const end = (to: number, canceled: boolean) => {
+      cancel()
+      callbacks.current.onEnd?.({ from, to, canceled })
+    }
+    const release = startPointerDrag(event, {
       onMove: (delta) => {
         const moved = along(delta)
         setDrag({ from, to: targetFor(moved), delta: axis === "y" ? moved : moved * flip })
       },
-      onEnd: (delta, _event, canceled) => {
-        const to = canceled ? from : targetFor(along(delta))
-        setDrag(null)
-        shift.current = 0
-        callbacks.current.onEnd?.({ from, to, canceled })
-      },
+      onEnd: (delta, _event, canceled) => end(canceled ? from : targetFor(along(delta)), canceled),
     })
+    // On the window and before anything else: focus may be anywhere, and a dialog around the list must not close.
+    const escape = (keyboard: KeyboardEvent) => {
+      if (keyboard.key !== "Escape") return
+      keyboard.preventDefault()
+      keyboard.stopPropagation()
+      end(from, true)
+    }
+    window.addEventListener("keydown", escape, true)
+    stop.current = () => {
+      release()
+      window.removeEventListener("keydown", escape, true)
+    }
     setDrag({ from, to: from, delta: 0 })
     callbacks.current.onStart?.(from)
     return true
@@ -131,6 +159,7 @@ export function useReorder({ count, getElement, axis = "y", dir = "ltr", onStart
     /** Pixels the item at `index` slides along the axis right now. */
     offsetFor: (index: number) => reorderOffset(drag, index, axis === "x" && dir === "rtl" ? -shift.current : shift.current),
     onPointerDown,
+    cancel,
   }
 }
 

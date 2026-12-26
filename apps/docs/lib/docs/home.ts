@@ -195,6 +195,8 @@ export type HomeCopy = {
   wall: {
     title: string
     text: string
+    /** Over each group of frameworks. "{native}" is how many components generate for iOS and Android. */
+    frameworks: { web: string; native: string }
     samples: Record<
       | "cancel" | "getStarted" | "email" | "emailPlaceholder" | "notifications" | "paid" | "due" | "failed" | "beta"
       | "grid" | "list" | "board" | "alertTitle" | "alertText" | "volume" | "uploading" | "remember" | "revenue"
@@ -211,6 +213,18 @@ export type HomeCopy = {
     sizes: { web: string; native: string }
     fields: { name: string; variant: string; native: string }
     native: { ios: string; android: string }
+  }
+  /** One Combobox interaction, pictured in React, Vue and Svelte. `text` holds "{n}", the number of scenarios. */
+  behavior: {
+    title: string
+    text: string
+    /** The two steps, each followed by the keys on a key cap. */
+    type: string
+    press: string
+    /** The pictures' text alternatives. "{framework}" is the framework pictured. */
+    alt: { typed: string; picked: string }
+    caption: string
+    link: string
   }
   pro: {
     title: string
@@ -493,7 +507,8 @@ const copy: Translated<HomeCopy> = {
     },
     wall: {
       title: "{n} components. One command each.",
-      text: "Handwritten React styled only with semantic tokens. Each one ships with a machine-readable JSON spec your agent can query.",
+      text: "Real source code, styled only with semantic tokens. Each one ships with a machine-readable JSON spec your agent can query.",
+      frameworks: { web: "Web", native: "iOS and Android, {native} components" },
       samples: {
         cancel: "Cancel",
         getStarted: "Get started",
@@ -521,12 +536,24 @@ const copy: Translated<HomeCopy> = {
     },
     platforms: {
       title: "One spec. Web, iOS and Android.",
-      text: "Every component starts as a machine-readable JSON spec. The same spec generates the React component. {vue} of the {n} components also come in Vue and {svelte} in Svelte with the same props, {native} also generate a SwiftUI view and a Compose function, and tokens export with the same role names.",
+      text: "Every component has a machine-readable JSON spec. For {native} of the {n}, the same spec also generates a SwiftUI view and a Compose function, real source code in your project. Tokens export with the same role names.",
       source: "Source",
       specFile: "components/{name}.spec.json",
       sizes: { web: "md, 32px with a mouse", native: "md, 36px on touch" },
       fields: { name: "name", variant: "variant", native: "native" },
       native: { ios: "ios: stable", android: "android: stable" },
+    },
+    behavior: {
+      title: "Same keys. Same result.",
+      text: "{n} shared scenarios test NumberInput, SortableList and Combobox in React, Vue and Svelte, in unit tests and in Chromium.",
+      type: "Type",
+      press: "Press",
+      alt: {
+        typed: "{framework} Combobox after typing da: the list shows Đà Nẵng and Đà Lạt.",
+        picked: "{framework} Combobox after pressing Enter: the field holds Đà Nẵng.",
+      },
+      caption: "In Combobox, typing without accents finds Đà Nẵng. Each picture is that framework's own component, taken in Chromium.",
+      link: "How it is tested",
     },
     pro: {
       title: "Whole screens, ready to ship",
@@ -593,7 +620,7 @@ const copy: Translated<HomeCopy> = {
         { q: "Do I need to know design?", a: "No. The design decisions are already in the tokens and rules." },
         {
           q: "How do I start, and what stack does it need?",
-          a: "Easiest way: copy the prompt above into your AI tool and let it run `init`. Components need React 19 and Tailwind CSS v4 in a React TypeScript app, such as Next.js or Vite; the components that have a Vue or Svelte version also install in a Vue or Nuxt app or a Svelte or SvelteKit app. Tokens also export to CSS, JSON, SwiftUI and Compose, and components that have a native version generate as SwiftUI and Compose from the same specs.",
+          a: "Easiest way: copy the prompt above into your AI tool and let it run `init`. Components need React 19 and Tailwind CSS v4 in a React TypeScript app, such as Next.js or Vite; the components that have a Vue, Svelte or Angular version also install in a Vue, Nuxt, Svelte, SvelteKit or Angular app. Tokens also export to CSS, JSON, SwiftUI and Compose, and components that have a native version generate as SwiftUI and Compose from the same specs.",
         },
         {
           q: "What's free and what's Pro?",
@@ -788,7 +815,7 @@ const copy: Translated<HomeCopy> = {
       },
     },
     agentBridge: {
-      title: "Agent không chỉ viết UI. Agent vận hành được nó.",
+      title: "Agent không chỉ viết UI. Agent vận\u00a0hành được nó.",
       text: `${AGENT_BRIDGE_COMPONENT_COUNT} component của Werewolf khai báo tên, trạng thái và hành động qua AgentBridge. MCP server chạy cục bộ đọc snapshot dạng JSON và gọi thẳng handler của component: không chụp ảnh màn hình, không đoán DOM.`,
       pillars: [
         {
@@ -855,7 +882,8 @@ const copy: Translated<HomeCopy> = {
     },
     wall: {
       title: "{n} component. Mỗi cái một lệnh.",
-      text: "React viết tay, chỉ dùng semantic token để tạo style. Mỗi component đi kèm một spec JSON máy đọc được để agent tra cứu.",
+      text: "Mã nguồn thật, chỉ dùng semantic token để tạo style. Mỗi component đi kèm một spec JSON máy đọc được để agent tra cứu.",
+      frameworks: { web: "Web", native: "iOS và Android, {native} component" },
       samples: {
         cancel: "Hủy",
         getStarted: "Bắt đầu",
@@ -883,12 +911,24 @@ const copy: Translated<HomeCopy> = {
     },
     platforms: {
       title: "Một spec. Web, iOS và Android.",
-      text: "Mỗi component bắt đầu từ một spec JSON máy đọc được. Cùng spec đó sinh ra component React. {vue} trong {n} component còn có bản Vue và {svelte} component có bản Svelte, cùng prop, {native} component còn sinh ra một view SwiftUI và một hàm Compose, còn token xuất ra với cùng tên theo vai trò.",
+      text: "Mỗi component có một spec JSON máy đọc được. Với {native} trong {n} component, chính spec đó còn sinh ra view SwiftUI và hàm Compose, là mã nguồn thật nằm trong dự án của bạn. Token xuất ra với cùng tên theo vai trò.",
       source: "Nguồn",
       specFile: "components/{name}.spec.json",
       sizes: { web: "md, 32px khi dùng chuột", native: "md, 36px khi chạm" },
       fields: { name: "name", variant: "variant", native: "native" },
       native: { ios: "ios: stable", android: "android: stable" },
+    },
+    behavior: {
+      title: "Cùng thao tác, cùng kết quả.",
+      text: "{n} kịch bản dùng chung kiểm thử NumberInput, SortableList và Combobox trên React, Vue và Svelte, bằng unit test và trên Chromium.",
+      type: "Gõ",
+      press: "Bấm",
+      alt: {
+        typed: "Combobox bản {framework} sau khi gõ da: danh sách hiện Đà Nẵng và Đà Lạt.",
+        picked: "Combobox bản {framework} sau khi bấm Enter: ô đã nhận Đà Nẵng.",
+      },
+      caption: "Trong Combobox, gõ không dấu vẫn tìm ra Đà Nẵng. Mỗi ảnh là component của chính framework đó, chụp trên Chromium.",
+      link: "Xem cách kiểm thử",
     },
     pro: {
       title: "Nguyên màn hình, sẵn sàng ship",
@@ -951,7 +991,7 @@ const copy: Translated<HomeCopy> = {
         { q: "Có cần biết design không?", a: "Không. Phần quyết định design đã nằm sẵn trong token và luật." },
         {
           q: "Bắt đầu thế nào, cần stack gì?",
-          a: "Cách dễ nhất: copy prompt ở trên dán vào AI tool, để nó tự chạy `init`. Component cần React 19 và Tailwind CSS v4 trong một app React TypeScript, ví dụ Next.js hoặc Vite; các component đã có bản Vue hoặc Svelte cũng cài được vào app Vue, Nuxt, Svelte hoặc SvelteKit. Token còn xuất được ra CSS, JSON, SwiftUI và Compose, và component có bản native thì được sinh ra SwiftUI và Compose từ cùng spec.",
+          a: "Cách dễ nhất: copy prompt ở trên dán vào AI tool, để nó tự chạy `init`. Component cần React 19 và Tailwind CSS v4 trong một app React TypeScript, ví dụ Next.js hoặc Vite; các component đã có bản Vue, Svelte hoặc Angular cũng cài được vào app Vue, Nuxt, Svelte, SvelteKit hoặc Angular. Token còn xuất được ra CSS, JSON, SwiftUI và Compose, và component có bản native thì được sinh ra SwiftUI và Compose từ cùng spec.",
         },
         {
           q: "Cái gì miễn phí, cái gì là Pro?",

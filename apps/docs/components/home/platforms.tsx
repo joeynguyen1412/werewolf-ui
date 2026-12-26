@@ -10,6 +10,7 @@ import type { HomeCopy } from "@/lib/docs/home"
 import { useReducedMotion } from "./pin"
 import { Reveal } from "./reveal"
 import { revealItem } from "./reveal-item"
+import { TitleText } from "./title-text"
 
 type Output = "web" | "ios" | "android"
 
@@ -118,8 +119,8 @@ export function Platforms({
   installs,
 }: {
   copy: HomeCopy["platforms"]
-  /** Components in all, and how many of them also come in Vue and Svelte and generate for iOS and Android. */
-  counts: { components: number; vue: number; svelte: number; native: number }
+  /** Components in all, and how many of them also generate for iOS and Android. */
+  counts: { components: number; native: number }
   /** The Button spec's variants; those the box turns through are picked out of them. */
   variants: readonly string[]
   installs: Record<Output, string>
@@ -193,11 +194,11 @@ export function Platforms({
       className="mx-auto w-full max-w-6xl px-md py-5xl md:px-xl"
     >
       <Reveal stagger className="flex flex-col items-center gap-md pb-3xl text-center">
-        <h2 id="platforms" {...revealItem(0)} className="font-display text-display-2 text-pretty">
-          {copy.title}
+        <h2 id="platforms" {...revealItem(0)} className="font-display text-display-2 text-balance">
+          <TitleText>{copy.title}</TitleText>
         </h2>
         <p {...revealItem(1)} className="max-w-2xl text-md text-text-secondary text-pretty">
-          {copy.text.replace("{n}", String(counts.components)).replace("{vue}", String(counts.vue)).replace("{svelte}", String(counts.svelte)).replace("{native}", String(counts.native))}
+          {copy.text.replace("{n}", String(counts.components)).replace("{native}", String(counts.native))}
         </p>
       </Reveal>
 

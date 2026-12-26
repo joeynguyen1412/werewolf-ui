@@ -4,7 +4,8 @@ import { el } from "@/lib/jsx-lite"
 import { installCommand } from "@/lib/docs/release"
 import { frameworksFor } from "@/lib/frameworks"
 import { SPECS } from "@/lib/specs"
-import { hasVue, vueCode } from "@/lib/vue-code"
+import { hasVue } from "@/lib/framework-support"
+import { vueCode } from "@/lib/vue-code"
 
 describe("vueCode", () => {
   test("a single-file component with the parts imported from their folders and the icons from Tabler's Vue package", () => {
@@ -24,6 +25,10 @@ describe("vueCode", () => {
         "</template>",
       ].join("\n"),
     )
+  })
+
+  test("a class with & in it stays as written, because Tailwind reads the source as text", () => {
+    expect(vueCode([el("Table", { className: "[&_th]:px-sm" })])).toContain('class="[&_th]:px-sm"')
   })
 
   test("props in kebab case, values bound unless they are strings, React's DOM names as HTML spells them", () => {

@@ -6,18 +6,21 @@
   import { cn } from "@/registry/werewolf/lib/utils"
   import { layerControl, useAgentControl } from "@/registry/werewolf/svelte/lib/agent-control"
   import { omitProps } from "@/registry/werewolf/svelte/lib/props"
-  import { dialogCloseClassName, dialogContentVariants, dialogModalKey, dialogOverlayClassName, type DialogContentProps } from "."
+  import { dialogCloseClassName, dialogContentVariants, dialogModalKey, keepTakenEscape, dialogOverlayClassName, type DialogContentProps } from "."
 
-  let { size = "md", showCloseButton = true, overlayClass, dismissible = true, closeLabel = "Close", class: className, onInteractOutside: interactOutside, children, ...rest }: DialogContentProps = $props()
+  let { size = "md", showCloseButton = true, overlayClass, dismissible = true, closeLabel = "Close", class: className, onInteractOutside: interactOutside, onEscapeKeydown: escapeKeydown, children, ...rest }: DialogContentProps = $props()
   const modal = getContext<(() => boolean) | undefined>(dialogModalKey) ?? (() => true)
   let panel = $state<HTMLElement | null>(null)
   useAgentControl(() => layerControl(() => panel, { kind: "dialog" }))
+  const escape = keepTakenEscape(() => escapeKeydown)
 
   function onInteractOutside(event: PointerEvent) {
     interactOutside?.(event)
     if (!dismissible) event.preventDefault()
   }
 </script>
+
+<svelte:document onkeydown={escape.note} />
 
 <DialogPrimitive.Portal>
   <!-- As in React, a dialog that is not modal has no scrim, and the page behind it still takes presses. -->
@@ -33,6 +36,7 @@
     preventScroll={modal()}
     preventBodyPointerEvents={modal()}
     {onInteractOutside}
+    onEscapeKeydown={escape.onEscapeKeydown}
   >
     {@render children?.()}
     {#if showCloseButton}

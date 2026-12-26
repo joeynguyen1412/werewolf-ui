@@ -26,6 +26,15 @@
     },
   })
 
+  // Items that change places neither join nor leave, so the list watches its own children.
+  let root = $state<HTMLOListElement | null>(null)
+  $effect(() => {
+    if (!root) return
+    const observer = new MutationObserver(() => (version += 1))
+    observer.observe(root, { childList: true })
+    return () => observer.disconnect()
+  })
+
   // True while the scroll region is wider inside than out, so it can scroll sideways.
   let scroll = $state<HTMLDivElement | null>(null)
   let overflows = $state(false)
@@ -45,7 +54,7 @@
 </script>
 
 {#snippet list()}
-  <ol data-slot="timeline" {...rest} data-orientation={orientation} data-size={size} class={cn(timelineRootClassNames[orientation], className)}>{@render children?.()}</ol>
+  <ol bind:this={root} data-slot="timeline" {...rest} data-orientation={orientation} data-size={size} class={cn(timelineRootClassNames[orientation], className)}>{@render children?.()}</ol>
 {/snippet}
 
 {#if orientation === "horizontal"}

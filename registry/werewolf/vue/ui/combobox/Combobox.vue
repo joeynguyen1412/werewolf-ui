@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Comment, Fragment, Text, computed, createTextVNode, getCurrentInstance, h, onBeforeUnmount, ref, useId, watch, type VNode } from "vue"
+import { Comment, Fragment, Text, computed, createTextVNode, getCurrentInstance, h, onBeforeUnmount, onBeforeUpdate, ref, useId, watch, type VNode } from "vue"
 import { PopoverAnchor, PopoverContent, PopoverPortal, PopoverRoot } from "reka-ui"
 import { IconCheck, IconChevronDown } from "@tabler/icons-vue"
 
@@ -79,7 +79,10 @@ function optionsIn(nodes: VNode[], group?: string): ComboboxOption[] {
 }
 // Kept from the last render, where the slot may be read, for the AgentBridge to list between renders.
 let renderedOptions: ComboboxOption[] = []
-const options = () => (renderedOptions = optionsIn(slots.default?.() ?? []))
+// A slot can read what no computed tracks, such as a variable of its parent's render, so every redraw reads it again.
+const redraws = ref(0)
+onBeforeUpdate(() => redraws.value++)
+const options = () => (redraws.value, (renderedOptions = optionsIn(slots.default?.() ?? [])))
 
 const instance = getCurrentInstance()
 const isControlled = (prop: string) => {
@@ -89,19 +92,40 @@ const isControlled = (prop: string) => {
 const uncontrolledValue = ref(defaultValue)
 const value = computed(() => (isControlled("value") ? (valueProp ?? "") : uncontrolledValue.value))
 const uncontrolledOpen = ref(defaultOpen)
-const open = computed(() => (isControlled("open") ? Boolean(openProp) : uncontrolledOpen.value))
+const askedOpen = computed(() => (isControlled("open") ? Boolean(openProp) : uncontrolledOpen.value))
+// A disabled field has no list, and the app is told so.
+const open = computed(() => askedOpen.value && !disabled)
 // The text the user typed; null while they haven't, so the field shows the picked option.
 const query = ref<string | null>(null)
-const highlighted = ref<string | null>(null)
+// undefined: a person opened the list before it had an option, so the first to arrive takes the highlight.
+const highlighted = ref<string | null | undefined>(null)
 const width = ref<number>()
 const availableHeight = ref<number>()
 const box = ref<HTMLElement | null>(null)
 const input = ref<HTMLInputElement | null>(null)
 const listId = useId()
 
+// What typing is matched on: no letter case and no Latin accents. Marks of other scripts count. Unicode keeps đ whole.
+const fold = (text: string) => text.toLowerCase().normalize("NFD").replace(/(\p{sc=Latn})[\u0300-\u036f]+/gu, "$1").replace(/đ/g, "d").normalize()
+
 const selected = computed(() => options().find((o) => o.value === value.value))
-const shown = computed(() => (query.value ? options().filter((o) => o.text.toLowerCase().includes(query.value!.toLowerCase())) : options()))
+const text = computed(() => query.value ?? selected.value?.text ?? "")
+// The field's text as selected by a pick with Enter, until the person does something else; otherwise null.
+let picked: string | null = null
+function selectPicked() {
+  const field = input.value
+  if (!field?.matches(":focus")) return
+  field.select()
+  picked = field.value
+}
+// The text changes after the pick, also when the app changes it, and stays selected, so typing replaces it.
+watch(text, () => picked !== null && picked !== input.value?.value && selectPicked(), { flush: "post" })
+const shown = computed(() => (query.value ? options().filter((o) => fold(o.text).includes(fold(query.value!))) : options()))
 const enabled = computed(() => shown.value.filter((o) => !o.disabled))
+// When the highlighted option is removed, filtered out or disabled, the first match takes its place.
+const active = computed(
+  () => (enabled.value.find((o) => o.value === highlighted.value) ?? (query.value !== null || highlighted.value !== null ? enabled.value[0] : undefined))?.value,
+)
 const idOf = (v: string) => `${listId}${options().findIndex((o) => o.value === v)}`
 const groups = computed(() => [...new Set(shown.value.map((o) => o.group))])
 
@@ -124,7 +148,10 @@ function listen(on: boolean) {
 watch(
   open,
   (now) => {
-    if (!now) query.value = null
+    if (!now) {
+      query.value = null
+      highlighted.value ??= null
+    }
     if (typeof window === "undefined") return
     listen(false)
     if (!now) return
@@ -134,9 +161,29 @@ watch(
   },
   { immediate: true, flush: "post" },
 )
+watch(
+  () => disabled && askedOpen.value,
+  (closes) => {
+    if (!closes) return
+    uncontrolledOpen.value = false
+    emit("update:open", false)
+  },
+  { immediate: true },
+)
 onBeforeUnmount(() => {
   if (typeof window !== "undefined") listen(false)
 })
+
+// Kept, so it stays on its option when others arrive in front of it. The list shows it from the top.
+watch(
+  [open, active],
+  ([now, next]) => {
+    if (!now || next === undefined || next === highlighted.value) return
+    highlighted.value = next
+    document.getElementById(listId)?.scrollTo?.(0, 0)
+  },
+  { flush: "post" },
+)
 
 function setOpen(next: boolean) {
   if (next === open.value) return
@@ -157,7 +204,7 @@ function pick(option: ComboboxOption) {
 function openAt(start: "selected" | "first" | "last") {
   setOpen(true)
   const first = start === "last" ? enabled.value[enabled.value.length - 1] : enabled.value[0]
-  highlighted.value = start === "selected" && selected.value && !selected.value.disabled ? selected.value.value : (first?.value ?? null)
+  highlighted.value = start === "selected" && selected.value && !selected.value.disabled ? selected.value.value : first?.value
 }
 
 function highlight(next: string) {
@@ -170,11 +217,17 @@ function navigate(event: KeyboardEvent) {
   if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return false
   event.preventDefault()
   const items = enabled.value
-  const current = items.findIndex((o) => o.value === highlighted.value)
+  const current = items.findIndex((o) => o.value === active.value)
   const down = event.key === "ArrowDown"
   const next = current < 0 ? (down ? 0 : items.length - 1) : Math.min(Math.max(current + (down ? 1 : -1), 0), items.length - 1)
   if (items[next]) highlight(items[next].value)
   return true
+}
+
+// A key that an input method uses while it composes. Safari sends the Enter that ends one afterwards, as key code 229.
+const composing = (event: KeyboardEvent) => event.isComposing || event.keyCode === 229
+function onEscapeKeyDown(event: KeyboardEvent) {
+  if (composing(event)) event.preventDefault()
 }
 
 // A press on the box or the caret focuses the field and opens or closes the list.
@@ -186,15 +239,40 @@ function onBoxMousedown(event: MouseEvent) {
   else openAt("selected")
 }
 
+// A press is bringing focus: its release decides what is selected.
+let pressing = false
+function onMousedown(event: MouseEvent) {
+  const field = event.currentTarget as HTMLInputElement
+  picked = null
+  pressing = event.button === 0 && !field.matches(":focus")
+  // The selection of an earlier focus would be dragged as text, not replaced by this press.
+  if (pressing) field.ownerDocument.getSelection()?.removeAllRanges()
+}
+// Taking focus selects the text, so typing replaces it. A press that dragged over part of it keeps that.
+function onFocus(event: FocusEvent) {
+  const field = event.currentTarget as HTMLInputElement
+  if (!pressing && !(open.value && query.value !== null) && field.matches(":focus")) field.select()
+}
+function onMouseup(event: MouseEvent) {
+  const field = event.currentTarget as HTMLInputElement
+  if (pressing && field.selectionStart === field.selectionEnd && field.matches(":focus")) {
+    event.preventDefault()
+    field.select()
+  }
+  pressing = false
+}
+
 function onInput(event: Event) {
+  picked = null
   const text = (event.target as HTMLInputElement).value
   query.value = text
   setOpen(true)
-  highlighted.value = options().find((o) => !o.disabled && o.text.toLowerCase().includes(text.toLowerCase()))?.value ?? null
+  highlighted.value = options().find((o) => !o.disabled && fold(o.text).includes(fold(text)))?.value ?? null
 }
 
 function onKeydown(event: KeyboardEvent) {
-  if (event.defaultPrevented) return
+  picked = null
+  if (event.defaultPrevented || composing(event)) return
   if (open.value && navigate(event)) return
   if (event.key === "ArrowDown") {
     event.preventDefault()
@@ -203,11 +281,12 @@ function onKeydown(event: KeyboardEvent) {
     event.preventDefault()
     openAt("last")
   } else if (event.key === "Enter" && open.value) {
-    const option = enabled.value.find((o) => o.value === highlighted.value)
-    if (option) {
-      event.preventDefault()
-      pick(option)
-    }
+    // Also with nothing highlighted, so an open list never submits the form.
+    event.preventDefault()
+    const option = enabled.value.find((o) => o.value === active.value)
+    if (!option) return
+    pick(option)
+    selectPicked()
   } else if (event.key === "Escape" && open.value) {
     event.preventDefault()
     setOpen(false)
@@ -231,10 +310,8 @@ const Item = (props: { option: ComboboxOption }) => {
       "aria-selected": option.value === value.value,
       "aria-disabled": option.disabled || undefined,
       "data-disabled": option.disabled ? "" : undefined,
-      "data-highlighted": option.value === highlighted.value ? "" : undefined,
+      "data-highlighted": option.value === active.value ? "" : undefined,
       class: comboboxItemClassName,
-      // Keeps focus in the field, so typing goes on.
-      onMousedown: (event: MouseEvent) => event.preventDefault(),
       onPointermove: () => option.disabled || (highlighted.value = option.value),
       onClick: () => option.disabled || pick(option),
     },
@@ -277,18 +354,22 @@ useAgentControl(() =>
           :aria-expanded="open"
           :aria-controls="listId"
           aria-autocomplete="list"
-          :aria-activedescendant="open && highlighted !== null ? idOf(highlighted) : undefined"
+          :aria-activedescendant="open && active !== undefined ? idOf(active) : undefined"
           autocomplete="off"
           :class="inputInGroupClassName"
-          :value="query ?? selected?.text ?? ''"
+          :value="text"
           :disabled="disabled"
           :aria-invalid="invalid ? true : ($attrs['aria-invalid'] as boolean | undefined)"
           @input="onInput"
           @click="open ? undefined : openAt('selected')"
+          @mousedown="onMousedown"
+          @focus="onFocus"
+          @mouseup="onMouseup"
+          @blur="(pressing = false), (picked = null)"
           @keydown="onKeydown"
         />
         <IconChevronDown :size="size === 'xl' ? 20 : 16" aria-hidden="true" />
-        <input v-if="name" type="hidden" :name="name" :value="value" />
+        <input v-if="name" type="hidden" :name="name" :value="value" :disabled="disabled" />
       </div>
     </PopoverAnchor>
     <PopoverPortal>
@@ -303,6 +384,7 @@ useAgentControl(() =>
         @open-auto-focus.prevent
         @close-auto-focus.prevent
         @interact-outside="onInteractOutside"
+        @escape-key-down="onEscapeKeyDown"
       >
         <!-- Its own element, so the layer keeps role presentation and no dialog name. -->
         <div
@@ -310,6 +392,7 @@ useAgentControl(() =>
           role="presentation"
           :aria-labelledby="undefined"
           :class="comboboxContentClassName"
+          @mousedown.prevent
           :style="{ width: width === undefined ? undefined : `${width}px`, '--combobox-available-height': availableHeight === undefined ? undefined : `${availableHeight}px` }"
         >
           <ul :id="listId" role="listbox" :class="comboboxListClassName">

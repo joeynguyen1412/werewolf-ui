@@ -13,8 +13,8 @@ import { remapComponentImports } from '../src/imports.mjs';
 
 const core = await createCore({ dataUrl: new URL('../../core/data/manifest.json', import.meta.url) });
 
-async function initialized(t, framework) {
-  const app = await consumer(t, { framework });
+async function initialized(t, framework, kit) {
+  const app = await consumer(t, { framework, kit });
   const io = { cwd: app.root, core, isTTY: false, env: {} };
   const init = await runCli(['init', '--yes', '--json'], io);
   assert.equal(init.exitCode, 0, JSON.stringify(init));
@@ -124,6 +124,56 @@ test('add agent-bridge installs the Svelte AgentBridge', async t => {
   const bridge = await app.read('src/lib/agent-bridge.svelte');
   assert.ok(bridge.includes('from "$lib/agent-control"'), bridge);
   assert.ok(bridge.includes('from "$lib/agent-core"'), bridge);
+});
+
+test('a SvelteKit 3 app takes its aliases from the imports of package.json', async t => {
+  const app = await consumer(t, { framework: 'sveltekit', kit: 3 });
+  const project = await detectProject({ cwd: app.root });
+  assert.equal(project.framework, 'sveltekit');
+  assert.deepEqual(project.config.aliases, { ui: '#lib/components/ui', lib: '#lib', hooks: '#lib/hooks' });
+  assert.deepEqual(project.config.directories, { ui: 'src/lib/components/ui', lib: 'src/lib', hooks: 'src/lib/hooks' });
+});
+
+test('add names the files it imports in a SvelteKit 3 app', async t => {
+  const { app, io } = await initialized(t, 'sveltekit', 3);
+  io.installDependencies = async ({ specs }) => ({ installed: specs });
+  const result = await runCli(['add', 'checkbox', 'chart', 'agent-bridge', '--yes', '--json'], io);
+  assert.equal(result.exitCode, 0, JSON.stringify(result));
+  const component = await app.read('src/lib/components/ui/checkbox/Checkbox.svelte');
+  for (const specifier of ['#lib/utils.js', '#lib/presence.svelte.js', '#lib/components/ui/label/index.js']) assert.ok(component.includes(`from "${specifier}"`), `${specifier} in ${component}`);
+  // package.json imports are exact: TypeScript adds neither an extension nor index to them.
+  const files = result.result.data.changedFiles.filter(file => /^src\/lib\/.*\.(ts|svelte)$/.test(file));
+  for (const file of files) {
+    for (const [, specifier] of (await app.read(file)).matchAll(/["'](#lib\/[^"']+)["']/g)) {
+      const target = specifier.replace('#lib/', 'src/lib/').replace(/\.js$/, '.ts');
+      assert.ok(files.includes(target), `${file} imports ${specifier}`);
+    }
+  }
+});
+
+test('a SvelteKit 3 app that keeps an alias or paths of its own uses it', async t => {
+  const app = await consumer(t, { framework: 'sveltekit', kit: 3 });
+  await app.write('node_modules/$app/tsconfig.json', { compilerOptions: { paths: { $lib: ['../../src/lib'], '$lib/*': ['../../src/lib/*'] } } });
+  const kept = await detectProject({ cwd: app.root });
+  assert.deepEqual(kept.config.aliases, { ui: '$lib/components/ui', lib: '$lib', hooks: '$lib/hooks' });
+  assert.equal(kept.config.directories.ui, 'src/lib/components/ui');
+  await app.write('node_modules/$app/tsconfig.json', { compilerOptions: { paths: {} } });
+  await app.write('tsconfig.json', { extends: '$app/tsconfig', compilerOptions: { paths: { '@/*': ['./src/*'] } } });
+  const own = await detectProject({ cwd: app.root });
+  assert.deepEqual(own.config.directories, { ui: 'src/components/ui', lib: 'src/lib', hooks: 'src/hooks' });
+});
+
+test('a SvelteKit 3 app without svelte-kit sync is told to run it', async t => {
+  const app = await consumer(t, { framework: 'sveltekit', kit: 3 });
+  await fs.rm(`${app.root}/node_modules`, { recursive: true });
+  await assert.rejects(detectProject({ cwd: app.root }), error => /svelte-kit sync/.test(error.message));
+});
+
+test('a SvelteKit app made with the Tailwind add-on keeps its CSS in src/routes/layout.css', async t => {
+  const app = await consumer(t, { framework: 'sveltekit', kit: 3 });
+  await fs.rm(`${app.root}/src/app.css`);
+  await app.write('src/routes/layout.css', "@import 'tailwindcss';\n");
+  assert.equal((await detectProject({ cwd: app.root })).config.css, 'src/routes/layout.css');
 });
 
 test('a component with no Svelte version yet says so', async t => {

@@ -1,6 +1,5 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch, type ComputedRef, type HTMLAttributes, type InjectionKey, type Ref } from "vue"
 
-import { cn } from "@/registry/werewolf/lib/utils"
 import { fieldFocusClassName, fieldHoverClassName, fieldInDataDisabledClassName, fieldSurfaceClassName } from "@/registry/werewolf/lib/field-surface"
 import { popoverContentClassName } from "@/registry/werewolf/vue/ui/popover"
 

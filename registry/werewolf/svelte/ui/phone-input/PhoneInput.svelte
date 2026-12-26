@@ -92,17 +92,21 @@
   let highlighted = $state<string | null>(selected.code)
   let placement = $state<PhonePopupPlacement | null>(null)
   let portalTarget = $state<string | HTMLElement>("body")
+  // In a Dialog, Sheet or AlertDialog the list is in the browser's top layer, so the layer's edges do not clip it.
+  let inTopLayer = $state(false)
 
+  // What a search is matched on: no letter case and no Latin accents, and đ as d. Marks of other scripts still count.
+  const fold = (text: string) => text.toLowerCase().normalize("NFD").replace(/(\p{sc=Latn})[\u0300-\u036f]+/gu, "$1").replace(/đ/g, "d").normalize()
   const matches = (trimmed: string) => {
     const normalizedDial = trimmed.replace(/^\+/, "")
     return (item: { name: string; code: string; dialCode: string }) =>
-      item.name.toLowerCase().includes(trimmed) ||
+      fold(item.name).includes(trimmed) ||
       item.code.toLowerCase().includes(trimmed) ||
       item.dialCode.includes(trimmed) ||
       (normalizedDial.length > 0 && item.dialCode.slice(1).includes(normalizedDial))
   }
   const filtered = $derived.by(() => {
-    const trimmed = query.trim().toLowerCase()
+    const trimmed = fold(query.trim())
     return trimmed ? available.filter(matches(trimmed)) : available
   })
   const activeDescendant = $derived(highlighted !== null && filtered.some((item) => item.code === highlighted) ? idOf(highlighted) : undefined)
@@ -111,7 +115,8 @@
   const submittedValue = $derived(formatSubmittedPhone(selected.dialCode, currentValue))
   const iconSize = $derived(size === "xl" ? 20 : 16)
   const popupStyle = $derived(
-    [`position: fixed`, `left: ${placement?.x ?? 0}px`, `top: ${placement?.y ?? 0}px`, placement ? `max-height: ${placement.maxHeight}px` : "", `pointer-events: auto`]
+    // The first part undoes what the browser gives a popover.
+    [inTopLayer ? `margin: 0; right: auto; bottom: auto; overflow: visible` : "", `position: fixed`, `left: ${placement?.x ?? 0}px`, `top: ${placement?.y ?? 0}px`, placement ? `max-height: ${placement.maxHeight}px` : "", `pointer-events: auto`]
       .filter(Boolean)
       .join("; "),
   )
@@ -129,8 +134,11 @@
       const placed = placePhoneContent(anchor.getBoundingClientRect(), node.offsetWidth, node.offsetHeight, rtl)
       // A modal ancestor with backdrop-filter or transform becomes the containing block for fixed positioning; subtract its origin.
       const currentRect = node.getBoundingClientRect()
-      const offsetX = currentRect.left - (Number.parseFloat(node.style.left) || 0)
-      const offsetY = currentRect.top - (Number.parseFloat(node.style.top) || 0)
+      // The list may still be scaling in. Its centre and the edge it grows from stay put; its other edges do not.
+      const left = currentRect.left + (currentRect.width - node.offsetWidth) / 2
+      const top = node.dataset.side === "top" ? currentRect.bottom - node.offsetHeight : currentRect.top
+      const offsetX = left - (Number.parseFloat(node.style.left) || 0)
+      const offsetY = top - (Number.parseFloat(node.style.top) || 0)
       placement = { ...placed, x: placed.x - offsetX, y: placed.y - offsetY }
     }
     update()
@@ -169,6 +177,8 @@
     if (event.key !== "Escape" || event.defaultPrevented) return
     event.preventDefault()
     event.stopPropagation()
+    // An input method's Escape ends its composition and nothing else.
+    if (event.isComposing || event.keyCode === 229) return
     setOpen(false)
     trigger?.focus()
   }
@@ -179,6 +189,8 @@
     if (next) {
       // Mounting inside an enclosing modal dialog keeps focus inside its trap and clicks inside its dismiss layer.
       portalTarget = group?.closest<HTMLElement>('[role="dialog"], [role="alertdialog"]') ?? "body"
+      inTopLayer = portalTarget !== "body" && typeof HTMLElement.prototype.showPopover === "function"
+      const drawn = mounted
       mounted = true
       query = ""
       highlighted = selected.code
@@ -186,6 +198,7 @@
       document.addEventListener("keydown", onDocumentKeyDown, true)
       await tick()
       if (!open) return
+      if (!drawn && inTopLayer) popup?.showPopover()
       startPlacement()
       search?.focus()
       return
@@ -263,7 +276,7 @@
   function onSearchInput(event: Event & { currentTarget: EventTarget & HTMLInputElement }) {
     const next = event.currentTarget.value
     query = next
-    const trimmed = next.trim().toLowerCase()
+    const trimmed = fold(next.trim())
     highlighted = trimmed ? (available.find(matches(trimmed))?.code ?? null) : selected.code
   }
 
@@ -346,6 +359,7 @@
         data-state={open ? "open" : "closed"}
         data-side={placement?.side ?? "bottom"}
         class={phoneCountryContentClassName}
+        popover={inTopLayer ? "manual" : undefined}
         style={popupStyle}
       >
         <div data-slot="phone-input-search" class={phoneCountrySearchBoxClassName}>

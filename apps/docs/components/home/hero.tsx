@@ -3,6 +3,7 @@ import Link from "next/link"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Button } from "@/registry/werewolf/ui/button"
+import { IntentLink } from "@/components/intent-link"
 import type { HomeCopy } from "@/lib/docs/home"
 import { localePath, type Lang } from "@/lib/i18n"
 import { HeroStage } from "./hero-stage"
@@ -78,9 +79,9 @@ export function Hero({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
                 </Link>
               </Button>
               <Button asChild size="lg" variant="secondary">
-                <Link href={localePath(lang, "/components")} data-pro-motion="magnetic">
+                <IntentLink href={localePath(lang, "/components")} data-pro-motion="magnetic">
                   {copy.secondary}
-                </Link>
+                </IntentLink>
               </Button>
             </div>
           </div>

@@ -46,6 +46,7 @@ export type ContextMenuContentProps = {
 export type ContextMenuContext = {
   open: Ref<boolean>
   openAt: (x: number, y: number) => void
+  opened: Ref<number>
   longPressDelay: () => number
   trigger: Ref<HTMLElement | undefined>
 }

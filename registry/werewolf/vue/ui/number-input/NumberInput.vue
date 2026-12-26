@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, useAttrs, useId, watch } from "vue"
 import { IconChevronDown, IconChevronUp, IconRuler3 } from "@tabler/icons-vue"
 
+import { createStepButtons } from "@/registry/werewolf/lib/number-input-hold"
 import { cn } from "@/registry/werewolf/lib/utils"
 import { numberControl, useAgentControl } from "@/registry/werewolf/vue/lib/agent-control"
 import { Button } from "@/registry/werewolf/vue/ui/button"
@@ -72,23 +73,21 @@ watch(
   { flush: "sync" },
 )
 const currentValue = computed(() => (value !== undefined ? (value ?? null) : uncontrolledValue.value))
-const editing = ref(false)
-const draft = ref(defaultValue == null ? "" : formatEditingNumber(defaultValue, localeProp || "en", formatOptions))
-const parseInvalid = ref(false)
-const rangeInvalid = ref(false)
-let wasCleared = false
+const focused = ref(false)
+// Typed text that is not committed yet, or that could not be. null shows the value the app holds.
+const draft = ref<string | null>(null)
+const draftInvalid = ref(false)
 const input = ref<HTMLInputElement | null>(null)
-let repeatDelay: number | undefined
-let repeatInterval: number | undefined
-let didRepeat = false
 const scrubbing = ref(false)
 let suppressBlurCommit = false
 
 const actualStep = computed(() => (step > 0 && Number.isFinite(step) ? step : 1))
 const actualLargeStep = computed(() => (largeStep !== undefined && largeStep > 0 && Number.isFinite(largeStep) ? largeStep : actualStep.value * 10))
 const formattedValue = computed(() => (currentValue.value == null ? "" : formatNumber(currentValue.value, locale.value, formatOptions)))
-const visibleValue = computed(() => (editing.value || parseInvalid.value || rangeInvalid.value ? draft.value : formattedValue.value))
-const isInvalid = computed(() => invalid || attrs["aria-invalid"] === true || attrs["aria-invalid"] === "true" || parseInvalid.value || rangeInvalid.value)
+const visibleValue = computed(
+  () => draft.value ?? (focused.value && currentValue.value != null ? formatEditingNumber(currentValue.value, locale.value, formatOptions) : formattedValue.value),
+)
+const isInvalid = computed(() => invalid || attrs["aria-invalid"] === true || attrs["aria-invalid"] === "true" || draftInvalid.value)
 const inputMode = computed(() => (Number.isInteger(actualStep.value) && min !== undefined && min >= 0 ? "numeric" : "decimal"))
 const generatedId = useId()
 const leadingTextId = useId()
@@ -100,15 +99,10 @@ const hasTrailing = () => Boolean(trailingText) || Boolean(slots["trailing-text"
 const describedByAll = () => [ariaDescribedby, hasLeading() ? leadingTextId : undefined, hasTrailing() ? trailingTextId : undefined].filter(Boolean).join(" ") || undefined
 const textClassName = (position: "leading" | "trailing") => cn(inputTextVariants({ position, size }), disabled && inputTextDisabledClassName)
 
-// The value as last set, ahead of the parent's update, so steps in a row build on each other.
-let latest: number | null = currentValue.value
-watch(currentValue, (next) => (latest = next), { flush: "sync" })
 function setValue(next: number | null) {
-  latest = next
   if (value === undefined) uncontrolledValue.value = next
   emit("update:value", next)
 }
-const valueNow = () => latest
 
 function normalize(rawValue: number, clamp: boolean) {
   const clamped = clamp ? Math.min(max ?? Number.POSITIVE_INFINITY, Math.max(min ?? Number.NEGATIVE_INFINITY, rawValue)) : rawValue
@@ -116,93 +110,67 @@ function normalize(rawValue: number, clamp: boolean) {
   return clamp ? Math.min(max ?? Number.POSITIVE_INFINITY, Math.max(min ?? Number.NEGATIVE_INFINITY, rounded)) : rounded
 }
 
-function settle(next: number, keepEditing: boolean) {
-  setValue(next)
-  draft.value = formatEditingNumber(next, locale.value, formatOptions)
-  editing.value = keepEditing
-  parseInvalid.value = false
-  rangeInvalid.value = false
-  wasCleared = false
+function clearDraft() {
+  draft.value = null
+  draftInvalid.value = false
 }
 
-function commit(raw: string, reason: "enter" | "blur") {
-  if (!raw.trim()) {
-    parseInvalid.value = false
-    rangeInvalid.value = false
-    draft.value = ""
-    if (currentValue.value !== null && !wasCleared) setValue(null)
-    wasCleared = true
-    if (reason === "blur") editing.value = false
+// Every committed change goes through here, so the field then shows what the app holds.
+function settle(next: number | null) {
+  setValue(next)
+  clearDraft()
+}
+
+function commit(reason: "enter" | "blur") {
+  const raw = draft.value
+  // Without typed text there is nothing to commit. A cleared field already reported null as it was cleared.
+  if (raw === null) return
+  if (disabled || readOnly || !raw.trim()) {
+    clearDraft()
     return
   }
   const parsed = parseLocalizedNumber(raw, locale.value)
-  if (parsed === null || Number.isNaN(parsed)) {
-    parseInvalid.value = true
-    rangeInvalid.value = false
-    if (reason === "blur") editing.value = false
+  const outOfRange = parsed !== null && ((min !== undefined && parsed < min) || (max !== undefined && parsed > max))
+  if (parsed === null || Number.isNaN(parsed) || (reason === "blur" && !clampOnBlur && outOfRange)) {
+    draftInvalid.value = true
     return
   }
-  const outOfRange = (min !== undefined && parsed < min) || (max !== undefined && parsed > max)
-  if (reason === "blur" && !clampOnBlur && outOfRange) {
-    parseInvalid.value = false
-    rangeInvalid.value = true
-    editing.value = false
-    return
-  }
-  settle(normalize(parsed, true), reason === "blur" ? false : editing.value)
+  settle(normalize(parsed, true))
+}
+
+function typedDraft() {
+  return draft.value !== null && !draftInvalid.value ? parseLocalizedNumber(draft.value, locale.value) : null
 }
 
 function stepValue(direction: -1 | 1, amount = actualStep.value) {
   if (disabled || readOnly) return
-  const typed = editing.value && !parseInvalid.value && !rangeInvalid.value ? parseLocalizedNumber(draft.value, locale.value) : null
-  const current = valueNow()
+  const typed = typedDraft()
+  const current = currentValue.value
   const base =
     typeof typed === "number" && Number.isFinite(typed) ? typed : (current ?? (direction > 0 ? (min ?? 0) - amount : (max ?? min ?? 0) + amount))
   const next = normalize(base + direction * amount, true)
   if (next === current) return
-  // Only switch to the raw editing text while the input has focus; a step button press keeps the formatted display.
-  settle(next, typeof document !== "undefined" && document.activeElement === input.value)
+  settle(next)
 }
 
-function clearRepeat() {
-  if (repeatDelay !== undefined) window.clearTimeout(repeatDelay)
-  if (repeatInterval !== undefined) window.clearInterval(repeatInterval)
-  repeatDelay = undefined
-  repeatInterval = undefined
-}
-// Holding a step button repeats the step after a pause.
-function startRepeat(direction: -1 | 1) {
-  clearRepeat()
-  didRepeat = false
-  repeatDelay = window.setTimeout(() => {
-    didRepeat = true
-    stepValue(direction)
-    repeatInterval = window.setInterval(() => stepValue(direction), 100)
-  }, 450)
-}
-function onStepClick(direction: -1 | 1) {
-  if (didRepeat) {
-    didRepeat = false
-    return
-  }
-  stepValue(direction)
-}
+const stepButtons = createStepButtons(stepValue)
 
 function onKeydown(event: KeyboardEvent) {
-  if (event.defaultPrevented || disabled || readOnly) return
+  // While an input method composes, Enter and the arrows belong to it.
+  if (event.defaultPrevented || disabled || readOnly || event.isComposing || event.keyCode === 229) return
   if (event.key === "ArrowUp" || event.key === "ArrowDown" || event.key === "PageUp" || event.key === "PageDown") {
     event.preventDefault()
     const direction = event.key === "ArrowUp" || event.key === "PageUp" ? 1 : -1
     stepValue(direction, event.key.startsWith("Page") ? actualLargeStep.value : actualStep.value)
   } else if (event.key === "Home" && min !== undefined) {
     event.preventDefault()
-    settle(normalize(min, true), true)
+    settle(normalize(min, true))
   } else if (event.key === "End" && max !== undefined) {
     event.preventDefault()
-    settle(normalize(max, true), true)
+    settle(normalize(max, true))
   } else if (event.key === "Enter") {
     event.preventDefault()
-    commit(draft.value, "enter")
+    commit("enter")
   }
 }
 
@@ -213,26 +181,19 @@ const buttonDisabled = (direction: -1 | 1) =>
   (direction > 0 && currentValue.value !== null && currentValue.value >= (max ?? Number.POSITIVE_INFINITY))
 
 function onFocus() {
-  draft.value = currentValue.value == null ? "" : formatEditingNumber(currentValue.value, locale.value, formatOptions)
-  editing.value = true
-  parseInvalid.value = false
-  rangeInvalid.value = false
+  clearDraft()
+  focused.value = true
 }
 function onInput(event: Event) {
   const next = (event.target as HTMLInputElement).value
+  // Reported once: when text turns into none.
+  if (!next.trim() && visibleValue.value.trim()) setValue(null)
   draft.value = next
-  editing.value = true
-  parseInvalid.value = false
-  rangeInvalid.value = false
-  if (next.trim()) wasCleared = false
-  else if (!wasCleared) {
-    setValue(null)
-    wasCleared = true
-  }
+  draftInvalid.value = false
 }
 function onBlur() {
-  if (suppressBlurCommit || scrubDrag) editing.value = false
-  else commit(draft.value, "blur")
+  focused.value = false
+  if (!suppressBlurCommit && !scrubDrag) commit("blur")
 }
 
 // Scrubbing: a horizontal drag on the field steps the value, Shift for finer steps, Alt for large ones, Escape puts it back.
@@ -245,10 +206,10 @@ let scrubDrag: {
     pending: number
     base: number | null
     startValue: number | null
-    startDraft: string
-    startEditing: boolean
-    startParseInvalid: boolean
-    startRangeInvalid: boolean
+    startDraft: string | null
+    startInvalid: boolean
+    asked: number | null
+    moved: boolean
     shift: boolean
     alt: boolean
     direction: 1 | -1
@@ -274,29 +235,31 @@ function releaseScrub(revert: boolean) {
   if (input.value) input.value.readOnly = readOnly
   scrubbing.value = false
   if (!revert) return
-  setValue(bag.session.startValue)
+  // A drag that never asked for another value has none to undo, unless the app changed it meanwhile.
+  const { asked, startValue } = bag.session
+  if (asked !== startValue || currentValue.value !== startValue) setValue(startValue)
   draft.value = bag.session.startDraft
-  editing.value = bag.session.startEditing
-  parseInvalid.value = bag.session.startParseInvalid
-  rangeInvalid.value = bag.session.startRangeInvalid
-  wasCleared = bag.session.startValue == null
+  draftInvalid.value = bag.session.startInvalid
 }
 onBeforeUnmount(() => {
-  clearRepeat()
+  stepButtons.cancel()
   releaseScrub(false)
+  // Taking a focused field off the page blurs it, which must not commit.
+  suppressBlurCommit = true
 })
 
 function onScrubPointerdown(event: PointerEvent) {
   if (event.button !== 0 || disabled || readOnly || scrubDrag) return
   event.preventDefault()
   event.stopPropagation()
-  const typed = editing.value && !parseInvalid.value && !rangeInvalid.value ? parseLocalizedNumber(draft.value, locale.value) : null
-  const origin = typeof typed === "number" && Number.isFinite(typed) ? typed : valueNow()
+  const typed = typedDraft()
+  const origin = typeof typed === "number" && Number.isFinite(typed) ? typed : currentValue.value
   suppressBlurCommit = true
   const field = input.value
   if (field) {
     field.readOnly = true
-    if ((event.target as HTMLElement).closest("input") && document.activeElement === field) field.blur()
+    // Blur would leave typed text behind in an unfocused field, and the focus after a click would drop it.
+    if (draft.value === null && (event.target as HTMLElement).closest("input") && document.activeElement === field) field.blur()
   }
   const session = {
     pointerId: event.pointerId,
@@ -305,23 +268,23 @@ function onScrubPointerdown(event: PointerEvent) {
     startY: event.clientY,
     pending: 0,
     base: origin,
-    startValue: valueNow(),
+    startValue: currentValue.value,
     startDraft: draft.value,
-    startEditing: editing.value,
-    startParseInvalid: parseInvalid.value,
-    startRangeInvalid: rangeInvalid.value,
+    startInvalid: draftInvalid.value,
+    asked: currentValue.value,
+    moved: false,
     shift: event.shiftKey,
     alt: event.altKey,
     direction: scrubDirection(event.currentTarget as HTMLElement) as 1 | -1,
     cursor: document.body.style.cursor,
     userSelect: document.body.style.userSelect,
   }
+  // Once past the click slop the press is a drag, also if the pointer comes back.
+  const reach = (pointer: PointerEvent) =>
+    (session.moved ||= Math.abs(pointer.clientX - session.startX) >= SCRUB_CLICK_SLOP || Math.abs(pointer.clientY - session.startY) >= SCRUB_CLICK_SLOP)
   const move = (pointer: PointerEvent) => {
     if (!scrubDrag || pointer.pointerId !== session.pointerId) return
-    if (disabled || readOnly) {
-      releaseScrub(false)
-      return
-    }
+    reach(pointer)
     if (pointer.altKey !== session.alt) {
       session.pending = 0
       session.alt = pointer.altKey
@@ -330,6 +293,8 @@ function onScrubPointerdown(event: PointerEvent) {
     const deltaX = pointer.clientX - session.lastX
     session.lastX = pointer.clientX
     if (deltaX === 0) return
+    // Travel past a bound is not owed: it would have to be dragged back before the value moved again.
+    if (session.base === (session.pending > 0 ? max : min)) session.pending = 0
     session.pending += (deltaX * session.direction) / scrubPixelsPerStep(session.shift, pointer.clientY - session.startY)
     const whole = Math.trunc(session.pending)
     if (whole === 0) return
@@ -340,11 +305,12 @@ function onScrubPointerdown(event: PointerEvent) {
       return
     }
     session.base = next
-    settle(next, typeof document !== "undefined" && document.activeElement === input.value)
+    session.asked = next
+    settle(next)
   }
   const up = (pointer: PointerEvent) => {
     if (!scrubDrag || pointer.pointerId !== session.pointerId) return
-    const moved = Math.abs(pointer.clientX - session.startX) >= SCRUB_CLICK_SLOP || Math.abs(pointer.clientY - session.startY) >= SCRUB_CLICK_SLOP
+    const moved = reach(pointer)
     releaseScrub(false)
     // A press without a drag is a click: it focuses the field to type.
     if (!moved && pointer.type !== "pointercancel") input.value?.focus()
@@ -372,6 +338,16 @@ function onScrubPointerdown(event: PointerEvent) {
 
 const showScrubber = computed(() => scrub && !readOnly)
 const showButtons = computed(() => showStepButtons && !readOnly)
+// Buttons that go away send no release or leave, so the hold ends here.
+watch([showButtons, () => disabled], ([shown, off]) => {
+  if (!shown) stepButtons.cancel()
+  else if (off) stepButtons.leave()
+})
+
+// A drag ends as soon as the field stops being draggable, with or without a further move.
+watch([showScrubber, () => disabled], ([shown, off]) => {
+  if (off || !shown) releaseScrub(false)
+})
 
 // The box is the visible field, so a press on its padding focuses the text; with scrub on, it starts a drag.
 function onPointerdownCapture(event: PointerEvent) {
@@ -399,16 +375,9 @@ useAgentControl(() =>
     readOnly,
     // The value an agent gives lands as a typed value followed by Enter: clamped and rounded to the step.
     set: (next) => {
-      if (next === null) {
-        commit("", "enter")
-        return
-      }
-      const normalized = normalize(next, true)
-      setValue(normalized)
-      draft.value = formatEditingNumber(normalized, locale.value, formatOptions)
-      parseInvalid.value = false
-      rangeInvalid.value = false
-      wasCleared = false
+      if (next !== null) settle(normalize(next, true))
+      else if (currentValue.value !== null) settle(null)
+      else clearDraft()
     },
     stepBy: (direction) => stepValue(direction),
     clearable: true,
@@ -485,11 +454,11 @@ useAgentControl(() =>
         tabindex="-1"
         type="button"
         variant="ghost"
-        @click="onStepClick(direction)"
-        @pointerdown="startRepeat(direction)"
-        @pointerup="clearRepeat"
-        @pointercancel="clearRepeat"
-        @pointerleave="clearRepeat"
+        @click="stepButtons.click(direction)"
+        @pointerdown="stepButtons.press(direction, $event.button)"
+        @pointerup="stepButtons.release(direction)"
+        @pointercancel="stepButtons.cancel"
+        @pointerleave="stepButtons.leave"
       >
         <!-- A 16px chevron would cross the half-height rule, so the arrows stay at 12px. -->
         <IconChevronDown v-if="direction < 0" :size="12" aria-hidden="true" class="size-icon-sm shrink-0" />

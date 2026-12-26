@@ -101,6 +101,9 @@ export const PHONE_COUNTRIES: readonly PhoneCountry[] = [
 
 const COUNTRIES_BY_CODE = new Map(PHONE_COUNTRIES.map((country) => [country.code, country]))
 
+// What a Dialog, a Sheet and an AlertDialog put on the page.
+const DIALOG = '[role="dialog"], [role="alertdialog"]'
+
 // Token bindings mirror components/phone-input.spec.json. The group draws the unified raised field box so focus,
 // disabled and invalid states stay synchronized across the country trigger and phone input.
 const phoneInputVariants = cva(
@@ -359,6 +362,9 @@ function usePhonePopupPlacement(
   return placement
 }
 
+// What a search is matched on: no letter case and no Latin accents, and đ as d. Marks of other scripts still count.
+const fold = (text: string) => text.toLowerCase().normalize("NFD").replace(/(\p{sc=Latn})[\u0300-\u036f]+/gu, "$1").replace(/đ/g, "d").normalize()
+
 function focusPhoneInput(event: React.PointerEvent<HTMLDivElement>) {
   const input = event.currentTarget.querySelector<HTMLInputElement>('[data-slot="phone-input-input"]')
   const target = event.target as HTMLElement
@@ -426,23 +432,55 @@ function PhoneInput({
   useDismiss({
     enabled: popup.open,
     inside: [triggerRef, popupRef],
-    onDismiss: (reason) => {
+    onDismiss: (reason, event) => {
+      // An input method's Escape ends its composition and nothing else.
+      const key = event as KeyboardEvent
+      if (key.isComposing || key.keyCode === 229) return
       popup.setOpen(false)
       if (reason === "escape") triggerRef.current?.focus()
     },
   })
 
+  // A Dialog, Sheet or AlertDialog around the field hears Escape on the document before useDismiss does, and closes unless
+  // the key is already taken. So inside one, the open list takes Escape one step earlier, on the window. It leaves the key
+  // to a Dialog that opened over it, which holds the focus.
+  React.useEffect(() => {
+    const layer = popup.open && triggerRef.current?.closest(DIALOG)
+    if (!layer) return
+    const take = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented) return
+      const around = (event.target as Element).closest?.(DIALOG)
+      if (around && around !== layer) return
+      event.preventDefault()
+      // An input method's Escape ends its composition and nothing else.
+      if (event.isComposing || event.keyCode === 229) return
+      popup.setOpen(false)
+      triggerRef.current?.focus()
+    }
+    window.addEventListener("keydown", take, true)
+    return () => window.removeEventListener("keydown", take, true)
+  }, [popup.open])
+
   const mounted = usePresence(popup.open, popupRef)
+
+  // Inside a Dialog, Sheet or AlertDialog the list is drawn inside it, so the layer lets it take focus and presses. The
+  // browser's top layer keeps it where it would be on the page: the layer's edges do not clip it. A browser without
+  // that draws it on the page.
+  const layer = mounted && typeof HTMLElement.prototype.showPopover === "function" ? triggerRef.current?.closest(DIALOG) : null
+  React.useLayoutEffect(() => {
+    if (layer) popupRef.current?.showPopover()
+  }, [layer])
+
   const placement = usePhonePopupPlacement(popupRef, groupRef, mounted)
 
   const filteredCountries = React.useMemo(() => {
-    const trimmed = query.trim().toLowerCase()
+    const trimmed = fold(query.trim())
     if (!trimmed) return availableCountries
     const normalizedDial = trimmed.replace(/^\+/, "")
     return availableCountries.filter((item) => {
       const dialDigits = item.dialCode.slice(1)
       return (
-        item.name.toLowerCase().includes(trimmed) ||
+        fold(item.name).includes(trimmed) ||
         item.code.toLowerCase().includes(trimmed) ||
         item.dialCode.includes(trimmed) ||
         (normalizedDial.length > 0 && dialDigits.includes(normalizedDial))
@@ -556,7 +594,10 @@ function PhoneInput({
           data-slot="phone-input-content"
           data-side={placement?.side ?? "bottom"}
           className={phoneCountryContentClassName}
+          popover={layer ? "manual" : undefined}
           style={{
+            // Undoes what the browser gives a popover.
+            ...(layer && { margin: 0, right: "auto", bottom: "auto", overflow: "visible" }),
             position: "fixed",
             left: placement?.x ?? 0,
             top: placement?.y ?? 0,
@@ -581,7 +622,7 @@ function PhoneInput({
               onChange={(event) => {
                 const next = event.currentTarget.value
                 setQuery(next)
-                const trimmed = next.trim().toLowerCase()
+                const trimmed = fold(next.trim())
                 if (!trimmed) {
                   setHighlighted(selectedCountry.code)
                   return
@@ -590,7 +631,7 @@ function PhoneInput({
                 const first = availableCountries.find((item) => {
                   const dialDigits = item.dialCode.slice(1)
                   return (
-                    item.name.toLowerCase().includes(trimmed) ||
+                    fold(item.name).includes(trimmed) ||
                     item.code.toLowerCase().includes(trimmed) ||
                     item.dialCode.includes(trimmed) ||
                     (normalizedDial.length > 0 && dialDigits.includes(normalizedDial))
@@ -651,7 +692,7 @@ function PhoneInput({
             </p>
           )}
         </div>,
-        document.body
+        layer ?? document.body
       )}
     </div>
   )

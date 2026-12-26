@@ -6,7 +6,7 @@ import { colorCopy, tokenCopy, tokenSectionLabel } from "@/lib/dictionaries/foun
 import { localizeCode } from "@/lib/dictionaries/samples"
 import { componentBlurb, localizeSpec, usageFor } from "@/lib/dictionaries/localize-spec"
 import { dependencyCountFor } from "@/lib/dependency-counts"
-import { exampleId } from "@/lib/doc-sections"
+import { exampleId } from "@/lib/heading-ids"
 import type { Lang } from "@/lib/i18n"
 import { COMPONENT_GROUPS, components, componentsIn, firstSentence } from "@/lib/nav"
 import type { ComponentSpec } from "@/lib/spec"

@@ -36,18 +36,14 @@ const RENAMED: Record<string, string> = {
 /** React DOM events, which Svelte writes in lower case. A component's own callbacks (onSubmit, onRemove) keep their names. */
 const DOM_EVENTS = new Set(["onClick", "onDoubleClick", "onKeyDown", "onKeyUp", "onFocus", "onBlur", "onMouseEnter", "onMouseLeave", "onPointerDown", "onPointerUp", "onInput"])
 
-/** True when the component has a Svelte folder, so its page offers Svelte code. */
-export function hasSvelte(spec: ComponentSpec): boolean {
-  return spec.name in svelteParts
-}
-
 /**
  * readOnly is a prop of many Svelte components (Rating, Counter, NumberInput) and the HTML attribute of a native field,
  * which Input and Textarea take under its HTML name.
  */
 const HTML_READONLY = new Set(["Input", "Textarea", ...INTRINSIC])
 
-const quoteAttr = (value: string) => value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/\{/g, "&#x7B;").replace(/\}/g, "&#x7D;")
+// A class like [&_th]:px-sm keeps its plain &, because Tailwind reads the source as text and would miss the class.
+const quoteAttr = (value: string) => value.replace(/&(?=[#\w])(?!_)/g, "&amp;").replace(/"/g, "&quot;").replace(/\{/g, "&#x7B;").replace(/\}/g, "&#x7D;")
 const quoteText = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/\{/g, "&#x7B;").replace(/\}/g, "&#x7D;")
 const isElement = (value: AttrValue): value is JsxElement => typeof value === "object" && !Array.isArray(value) && "type" in value && value.type === "element"
 const literal = (item: string | number | boolean) => (typeof item === "string" ? JSON.stringify(item) : String(item))

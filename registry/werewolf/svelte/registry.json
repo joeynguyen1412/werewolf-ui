@@ -91,6 +91,20 @@
       ]
     },
     {
+      "name": "ordered-parts",
+      "type": "registry:lib",
+      "title": "Ordered parts",
+      "description": "orderedParts for Svelte: lists what the parts inside a component describe, in the order they stand in the page.",
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "registry/werewolf/svelte/lib/ordered-parts.svelte.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "presence",
       "type": "registry:lib",
       "title": "Presence",
@@ -1047,7 +1061,8 @@
         "@werewolf/utils",
         "@werewolf/tokens",
         "@werewolf/input",
-        "@werewolf/select"
+        "@werewolf/select",
+        "@werewolf/ordered-parts"
       ],
       "files": [
         {
@@ -2276,6 +2291,10 @@
           "path": "registry/werewolf/svelte/ui/number-input/index.ts",
           "type": "registry:ui",
           "target": "components/ui/number-input/index.ts"
+        },
+        {
+          "path": "registry/werewolf/lib/number-input-hold.ts",
+          "type": "registry:lib"
         }
       ]
     },
@@ -3008,7 +3027,8 @@
       ],
       "registryDependencies": [
         "@werewolf/utils",
-        "@werewolf/tokens"
+        "@werewolf/tokens",
+        "@werewolf/ordered-parts"
       ],
       "files": [
         {

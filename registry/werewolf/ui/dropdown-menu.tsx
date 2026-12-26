@@ -84,6 +84,54 @@ const SUBMENU_REST_DELAY = 150
 // The triangle's tip starts this many px back over the item, so a pointer that leaves along the edge starts inside it.
 const SAFE_TRIANGLE_BLEED = 4
 
+// What a Dialog, a Sheet and an AlertDialog put on the page.
+const DIALOG = '[role="dialog"], [role="alertdialog"]'
+
+// The modal menus that stop the page under them from taking the pointer, and what <body> held before the first one.
+let pointerBlocks = 0
+let pointerEventsBefore = ""
+let pointerWatcher: MutationObserver | undefined
+
+function blockPointer() {
+  const body = document.body
+  pointerWatcher?.disconnect()
+  if (!pointerBlocks++) pointerEventsBefore = body.style.pointerEvents
+  body.style.pointerEvents = "none"
+  return () => {
+    // A "none" from before is a Dialog's, which takes it back itself. Writing it here would outlast that Dialog.
+    if (--pointerBlocks || pointerEventsBefore === "none") return
+    body.style.pointerEvents = pointerEventsBefore
+    // A Dialog that opened over the menu took the menu's "none" for the page's own, and writes it back when it closes:
+    // once it is gone, or right away when it leaves in the same commit as the menu.
+    const clear = () => {
+      if (pointerBlocks || document.querySelector(DIALOG)) return
+      if (body.style.pointerEvents === "none") body.style.pointerEvents = ""
+      observer.disconnect()
+    }
+    const observer = (pointerWatcher = new MutationObserver(clear))
+    // The Dialog writes the style as it starts to close, and is still on the page until its exit animation ends.
+    observer.observe(body, { attributeFilter: ["style"] })
+    observer.observe(document.documentElement, { childList: true, subtree: true })
+    queueMicrotask(clear)
+  }
+}
+
+// A finger's click comes after it lifts and lands on what is on top by then. So a modal menu closes at that click, with
+// the page still blocked. A swipe or a long press may bring no click: then it closes once the browser cancels the
+// pointer, or a moment after the finger lifts.
+function closeAfterTouch(close: () => void) {
+  const types = ["click", "pointerup", "pointercancel", "pointerdown", "keydown"]
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const done = (event?: Event) => {
+    if (event?.type === "pointerup") return void (timer = setTimeout(done, 400))
+    clearTimeout(timer)
+    for (const type of types) window.removeEventListener(type, done, true)
+    // Another press or a key first: it finds the menu as it was.
+    if (event?.type !== "pointerdown" && event?.type !== "keydown") close()
+  }
+  for (const type of types) window.addEventListener(type, done, true)
+}
+
 type Point = { x: number; y: number }
 
 type SafeTriangle = {
@@ -388,13 +436,7 @@ function DropdownMenu({ open: openProp, defaultOpen, onOpenChange, modal = true,
   // Scroll lock and hiding the rest of the page from assistive tech live in useScrollLock and useHideOthers (the
   // latter runs in the content, once the portal is in the tree).
   React.useEffect(() => {
-    if (!open || !modal) return
-    const body = document.body
-    const previous = body.style.pointerEvents
-    body.style.pointerEvents = "none"
-    return () => {
-      body.style.pointerEvents = previous
-    }
+    if (open && modal) return blockPointer()
   }, [open, modal])
 
   useScrollLock(open && modal)
@@ -582,6 +624,9 @@ function MenuSurface({
       if (root.modal) {
         event.preventDefault()
       } else {
+        // The menu is at the end of the page. From a trigger in a Dialog, Tab goes on from that trigger.
+        const trigger = root.triggerRef.current
+        if (trigger?.closest(DIALOG)) trigger.focus()
         root.interactedOutside.current = true
         root.close()
       }
@@ -717,25 +762,83 @@ function DropdownMenuContent({
     root.closeAutoFocus.current = onCloseAutoFocus
   })
 
+  const closeOnEscape = () => {
+    const escape = new KeyboardEvent("keydown", { key: "Escape", cancelable: true })
+    onEscapeKeyDown?.(escape)
+    if (!escape.defaultPrevented) close()
+  }
+
+  const closeOnPress = (event: Event) => {
+    const outside = outsideEvent(event)
+    onPointerDownOutside?.(outside)
+    onInteractOutside?.(outside)
+    if (outside.defaultPrevented) return
+    const pointer = event as PointerEvent
+    const rightClick = pointer.button === 2 || (pointer.button === 0 && pointer.ctrlKey)
+    if (!root.modal || rightClick) interactedOutside.current = true
+    if (root.modal && pointer.pointerType === "touch") closeAfterTouch(close)
+    else close()
+  }
+
   useDismiss({
     enabled: open,
     inside: [triggerRef, layerRef],
-    onDismiss: (reason, event) => {
-      if (reason === "escape") {
-        const escape = new KeyboardEvent("keydown", { key: "Escape", cancelable: true })
-        onEscapeKeyDown?.(escape)
-        if (!escape.defaultPrevented) close()
-        return
-      }
-      const outside = outsideEvent(event)
-      onPointerDownOutside?.(outside)
-      onInteractOutside?.(outside)
-      if (outside.defaultPrevented) return
-      const pointer = event as PointerEvent
-      const rightClick = pointer.button === 2 || (pointer.button === 0 && pointer.ctrlKey)
-      if (!root.modal || rightClick) interactedOutside.current = true
-      close()
-    },
+    onDismiss: (reason, event) => (reason === "escape" ? closeOnEscape() : closeOnPress(event)),
+  })
+
+  // A modal menu makes a Dialog under it inert, so a press on that Dialog lands on the page and the Dialog closes too.
+  // While one is open, the menu takes a press outside itself before the Dialog hears it. A Dialog that opened after the
+  // menu keeps its presses.
+  React.useEffect(() => {
+    if (!open || !root.modal) return
+    const take = (event: PointerEvent) => {
+      const layer = layerRef.current
+      const target = event.target as Element
+      if (!layer || layer.contains(target) || triggerRef.current?.contains(target) || !document.querySelector(DIALOG)) return
+      const around = target.closest?.(DIALOG)
+      if (around && !(around.compareDocumentPosition(layer) & Node.DOCUMENT_POSITION_FOLLOWING)) return
+      event.stopPropagation()
+      // No mousedown follows, which would move focus off the trigger the menu gives it back to.
+      event.preventDefault()
+      closeOnPress(event)
+    }
+    window.addEventListener("pointerdown", take, true)
+    return () => window.removeEventListener("pointerdown", take, true)
+  })
+
+  // A Dialog keeps focus inside itself, and a non-modal menu is drawn outside it. So focus going into the menu, or
+  // moving in it, stops before the Dialog's listeners on the document. A layout effect, so that it listens before the
+  // menu takes focus.
+  React.useLayoutEffect(() => {
+    const layer = root.layer
+    if (!open || root.modal || !layer || !document.querySelector(DIALOG)) return
+    const keep = (event: FocusEvent) => {
+      if (layer.contains(event.target as Node) || layer.contains(event.relatedTarget as Node)) event.stopPropagation()
+    }
+    document.body.addEventListener("focusin", keep)
+    document.body.addEventListener("focusout", keep)
+    return () => {
+      document.body.removeEventListener("focusin", keep)
+      document.body.removeEventListener("focusout", keep)
+    }
+  }, [open, root.modal, root.layer])
+
+  // A Dialog around the menu hears Escape on the document before useDismiss does, and closes unless the key is already
+  // taken. So while a Dialog is open, the menu takes Escape one step earlier. It leaves the key to a Dialog that opened
+  // after the menu, which holds the focus and comes later in the page, and to an open Tooltip, which can sit on an item.
+  React.useEffect(() => {
+    if (!open) return
+    const take = (event: KeyboardEvent) => {
+      const layer = layerRef.current
+      if (event.key !== "Escape" || event.defaultPrevented || !layer) return
+      if (!document.querySelector(DIALOG) || document.querySelector('[role="tooltip"]')) return
+      const around = (event.target as Element).closest?.(DIALOG)
+      if (around && !(around.compareDocumentPosition(layer) & Node.DOCUMENT_POSITION_FOLLOWING)) return
+      event.preventDefault()
+      closeOnEscape()
+    }
+    window.addEventListener("keydown", take, true)
+    return () => window.removeEventListener("keydown", take, true)
   })
 
   // A non-modal menu closes when focus moves on to something outside it.

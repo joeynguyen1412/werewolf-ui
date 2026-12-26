@@ -52,7 +52,7 @@
     "keyboard": [
       {
         "keys": "Type",
-        "action": "Lọc các lựa chọn còn những cái chứa chữ đó, và mở danh sách."
+        "action": "Lọc các lựa chọn còn những cái chứa chữ đó, không phân biệt hoa thường hay dấu của chữ Latin, mở danh sách và tô sáng kết quả khớp đầu tiên."
       },
       {
         "keys": "ArrowDown, ArrowUp",
@@ -60,7 +60,7 @@
       },
       {
         "keys": "Enter",
-        "action": "Chọn lựa chọn đang tô sáng và đóng danh sách."
+        "action": "Chọn lựa chọn đang tô sáng và đóng danh sách. Khi danh sách đang mở, Enter không bao giờ gửi form, kể cả khi không có gì được tô sáng."
       },
       {
         "keys": "Escape",
@@ -73,9 +73,11 @@
     ],
     "notes": [
       "Field là một combobox với aria-expanded, aria-controls và aria-autocomplete=\"list\"; lựa chọn đang tô sáng là aria-activedescendant của nó, nên focus ở lại trong field.",
+      "Khi nhận focus, chữ trong field được chọn hết, nên gõ sẽ thay chữ của lựa chọn đã chọn. Chọn bằng Enter cũng vậy, và focus vẫn ở field. Nhấn vào field đang có focus thì đặt con trỏ, còn kéo qua chữ thì giữ đúng phần đã chọn.",
+      "Khi lựa chọn đang tô sáng bị gỡ, bị lọc đi hoặc bị disabled, như sau một lần tìm trên server, kết quả khớp đầu tiên được tô sáng.",
       "Đặt tên bằng label của Field hoặc aria-label. Các lựa chọn được đọc kèm trạng thái selected; một nhóm được đặt tên bằng tiêu đề của nó.",
       "Khi không lựa chọn nào khớp, danh sách nói emptyText.",
-      "Khi có name, giá trị đã chọn được gửi dưới tên đó trong một input ẩn."
+      "Khi có name, giá trị đã chọn được gửi dưới tên đó trong một input ẩn. Field bị disabled thì không gửi gì."
     ]
   },
   "examples": [

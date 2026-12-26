@@ -6,7 +6,7 @@
   <h1>Werewolf UI</h1>
 
   <p>
-    An agent-ready design system built for Agent Experience (AX). Role-based tokens, JSON component specs, React, Vue, Svelte, SwiftUI and Jetpack Compose components, written rules, an offline MCP server and deterministic checks.
+    An agent-ready design system built for Agent Experience (AX). Role-based tokens, JSON component specs, React, Vue, Svelte, Angular, SwiftUI and Jetpack Compose components, written rules, an offline MCP server and deterministic checks.
   </p>
 
   <p>
@@ -37,7 +37,7 @@
 
 Werewolf UI is made for designers, design engineers and engineers who build apps with coding agents such as Cursor, Claude Code or Codex. Instead of letting an agent hardcode colors, spacing and sizes, Werewolf gives it semantic tokens, machine-readable specs, written rules and checks it can run itself.
 
-The CLI and offline MCP server are published on npm as `werewolf-ui@0.2.2` (dist tag `latest`).
+The CLI and offline MCP server are published on npm as `werewolf-ui@0.2.3` (dist tag `latest`).
 
 ## Quick start
 
@@ -60,6 +60,15 @@ npx werewolf-ui add button input dialog
 ### Svelte (Svelte 5 or SvelteKit, Tailwind CSS v4, Node 20+)
 
 The same commands in a Svelte or SvelteKit app install the Svelte version of each component.
+
+```bash
+npx werewolf-ui init
+npx werewolf-ui add button input dialog
+```
+
+### Angular (Angular 21 or 22, Tailwind CSS v4, Node 20+)
+
+Comes with the next CLI release; `werewolf-ui@0.2.3` does not install into an Angular app yet. A new Angular app needs an import alias in `tsconfig.json` (`"paths": { "@/*": ["./src/*"] }` in `compilerOptions`) and Tailwind (`ng add tailwindcss`) first.
 
 ```bash
 npx werewolf-ui init
@@ -97,6 +106,7 @@ Supported `--agent` values: `claude`, `copilot`, `windsurf`, `gemini`, `cline`, 
 | **Agent rules and skill** | `init` writes `.agents/skills/werewolf-design/SKILL.md`, a managed block in `AGENTS.md`, and per-agent rule files so the agent reads the rules before writing UI. |
 | **Offline MCP server** | Ships eight tools: seven read-only (`list_components`, `search`, `get_component`, `get_skill_file`, `generate_theme`, `lint`, `check_page`) plus `operate_page` for apps that mount `AgentBridge`. |
 | **Deterministic checks** | Static source lint (`npx werewolf-ui lint`) catches hardcoded colors, invalid tokens and styling violations; render check (`npx werewolf-ui check`) inspects live desktop and mobile views in both themes. |
+| **Same behavior, tested** | NumberInput, SortableList and Combobox are tested with over 300 scenarios of presses, keys and drags, shared by React, Vue, Svelte and, in part, Angular ([what is covered and what is not](https://www.werewolf-ui.dev/docs/interaction-testing)). |
 | **Remote registries & `llms.txt`** | `add @<namespace>/<item>` installs from configured registries in `werewolf.json` (`login` authenticates in the browser). The docs site serves `/llms.txt`, `/llms-full.txt`, and Markdown via content negotiation. |
 
 ## CLI and MCP
@@ -126,6 +136,8 @@ Components are also served as a registry under the `@werewolf` namespace (`https
 **85 Vue components** ship in `registry/werewolf/vue/ui/`, one folder per component with a `.vue` file per part, written against the same specs with the same props and classes as React. `add` installs them in a Vue 3 or Nuxt app, and each component page on the docs site shows their code in the Code tab. [packages/vue](packages/vue/README.md) explains how they are laid out and tested.
 
 **85 Svelte components** ship in `registry/werewolf/svelte/ui/`, one folder per component with a `.svelte` file per part, in Svelte 5 with runes, written against the same specs with the same props and classes as React. `add` installs them in a Svelte or SvelteKit app, and each component page on the docs site shows their code in the Code tab. [packages/svelte](packages/svelte/README.md) explains how they are laid out and tested.
+
+**85 Angular components** ship in `registry/werewolf/angular/ui/`, one file per component, for Angular 21 and 22 with standalone components and signals, written against the same specs with the same props and classes as React. Each component page on the docs site shows their code in the Code tab. [packages/angular](packages/angular/README.md) explains how they are laid out and tested.
 
 **69 native components** are generated from the same JSON specs for SwiftUI (iOS 16+) and Jetpack Compose (minSdk 24+). Each component page on the docs site lists its native support status and any platform differences; requesting an unsupported native component returns `WW_NATIVE_UNSUPPORTED`.
 

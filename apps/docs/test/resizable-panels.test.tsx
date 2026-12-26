@@ -67,6 +67,27 @@ describe("ResizablePanels", () => {
       separator().dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }))
     })
 
+  test("a panel added or removed later shares the group again, and keeps what a handle sets after that", async () => {
+    const view = (names: string[]) => (
+      <ResizablePanelGroup>
+        {names.flatMap((name, index) => [
+          index > 0 && <ResizableHandle key={`${name}-handle`} label={`Resize before ${name}`} />,
+          <ResizablePanel key={name}>{name}</ResizablePanel>,
+        ])}
+      </ResizablePanelGroup>
+    )
+    const grow = () => panels().map((panel) => Math.round(Number(panel.style.flexGrow)))
+    await act(async () => root.render(view(["a", "b"])))
+    await key("ArrowRight")
+    expect(grow()).toEqual([55, 45])
+    await act(async () => root.render(view(["a", "b", "c"])))
+    expect(grow()).toEqual([33, 33, 33])
+    await key("ArrowRight")
+    expect(grow()).toEqual([38, 28, 33])
+    await act(async () => root.render(view(["a", "b"])))
+    expect(grow()).toEqual([50, 50])
+  })
+
   test("the handle is a named, focusable separator that controls the panel before it", async () => {
     await act(async () => root.render(group()))
     const handle = separator()

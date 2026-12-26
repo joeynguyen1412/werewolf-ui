@@ -2,7 +2,8 @@ name: CI
 
 # Runs automatically on every pull request and push to main: comment hygiene
 # (formerly the local pre-push hook), CLI build, full workspace test suite
-# (Node 20 and 24), docs typecheck and build, and token build.
+# (Node 20 and 24, five groups side by side), docs typecheck and build, and
+# token build.
 on:
   push:
     branches: [main]
@@ -45,12 +46,21 @@ jobs:
           node scripts/deslop-comments.mjs --diff "$base" --check
 
   test:
+    name: Test ${{ matrix.suite }} (Node ${{ matrix.node }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
         node: [20, 24]
+        suite: [docs-1, docs-2, cli, packages, frameworks]
+        # Every workspace with a test script belongs to one suite; packages/cli/test/publish-workflow.test.mjs checks it.
+        include:
+          - { suite: docs-1, args: '-w @werewolf-ui/docs -- --shard=1/2' }
+          - { suite: docs-2, args: '-w @werewolf-ui/docs -- --shard=2/2' }
+          - { suite: cli, args: '-w werewolf-ui' }
+          - { suite: packages, args: '-w @werewolf-ui/core -w @werewolf-ui/font -w @werewolf-ui/mcp -w @werewolf-ui/tokens -w @werewolf-ui/vibe-test' }
+          - { suite: frameworks, args: '-w @werewolf-ui/angular -w @werewolf-ui/svelte -w @werewolf-ui/vue' }
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -62,14 +72,27 @@ jobs:
       - run: npm ci
       - name: Build CLI and packaged catalog
         run: npm run build:cli
-      - run: npm test
-      # Node-independent builds run once.
+      - run: npm test ${{ matrix.args }}
+
+  # Node-independent builds run once.
+  build:
+    name: Build docs and tokens
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Build CLI and packaged catalog
+        run: npm run build:cli
       - name: Typecheck docs
-        if: matrix.node == 24
         run: npm run typecheck -w @werewolf-ui/docs
       - name: Build docs
-        if: matrix.node == 24
         run: npm run build -w @werewolf-ui/docs
       - name: Build tokens
-        if: matrix.node == 24
         run: npm run build:tokens

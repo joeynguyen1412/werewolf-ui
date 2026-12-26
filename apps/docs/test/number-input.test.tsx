@@ -77,6 +77,17 @@ function press(input: HTMLInputElement, key: string) {
 }
 
 describe("NumberInput", () => {
+  test("unmount stops a repeating step button", () => {
+    const { container, rerender } = mount(<NumberInput defaultValue={0} />)
+    vi.useFakeTimers()
+    const up = container.querySelector('button[aria-label="Increase"]')!
+    act(() => up.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true })))
+    act(() => vi.advanceTimersByTime(450))
+    expect(inputOf(container).value).toBe("1")
+    rerender(null)
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
   test("renders a text spinbutton with formatted value and accessible bounds", () => {
     const out = html(<NumberInput defaultValue={1000} min={0} max={5000} locale="en-US" />)
     expect(out).toContain('type="text"')

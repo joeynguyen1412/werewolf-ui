@@ -49,7 +49,7 @@ test('every release layout passes before anything is staged', () => {
   const layouts = consumers.match(/^ {10}- \{ os: .+ \}$/gm) ?? [];
   assert.deepEqual(layouts.map(line => line.trim()), [
     "- { os: ubuntu-latest, node: 20, manager: npm, frameworks: 'next,vite' }",
-    "- { os: ubuntu-latest, node: 24, manager: npm, frameworks: 'next,vite' }",
+    "- { os: ubuntu-latest, node: 24, manager: npm, frameworks: 'next,vite', native: android }",
     '- { os: windows-latest, node: 20, manager: npm, frameworks: vite }',
     '- { os: windows-latest, node: 24, manager: npm, frameworks: vite }',
     '- { os: ubuntu-latest, node: 24, manager: pnpm, frameworks: vite }',
@@ -110,7 +110,36 @@ test('CI runs automatically on pull requests and main with comment hygiene and s
   assert.match(ci, /^permissions:\n {2}contents: read$/m);
   assert.match(ci, /node scripts\/deslop-comments\.mjs --diff "\$base" --check/);
   assert.ok(!/consumers|test:consumers/.test(ci), 'the consumer matrix stays in consumers.yml');
+  const [, build] = ci.split(/^ {2}build:$/m);
+  assert.ok(!/matrix/.test(build), 'the builds do not depend on Node, so they run once');
   for (const step of ['Typecheck docs', 'Build docs', 'Build tokens']) {
-    assert.match(ci, new RegExp(`- name: ${step}\\n {8}if: matrix\\.node == 24\\n`), step);
+    assert.equal(ci.split(`- name: ${step}\n`).length, 2, step);
+    assert.ok(build.includes(`- name: ${step}\n`), step);
+  }
+});
+
+test('CI tests every workspace on Node 20 and 24, each in one suite or split into complete parts', async () => {
+  const root = new URL('../../../', import.meta.url);
+  const tested = [];
+  for (const group of ['packages', 'apps']) {
+    for (const entry of await fs.readdir(new URL(`${group}/`, root), { withFileTypes: true })) {
+      if (!entry.isDirectory()) continue;
+      const pkg = JSON.parse(await fs.readFile(new URL(`${group}/${entry.name}/package.json`, root), 'utf8'));
+      if (pkg.scripts?.test) tested.push(pkg.name);
+    }
+  }
+  assert.match(ci, /^ {8}node: \[20, 24\]$/m);
+  const suites = ci.match(/^ {8}suite: \[(.+)\]$/m)[1].split(', ');
+  const rows = [...ci.matchAll(/^ {10}- \{ suite: (\S+), args: '(.+)' \}$/gm)];
+  assert.deepEqual(rows.map(row => row[1]), suites);
+  assert.match(ci, /- run: npm test \$\{\{ matrix\.args \}\}\n/);
+  const parts = new Map();
+  for (const [, , args] of rows) {
+    const [workspaces, shard = '1/1'] = args.split(' -- --shard=');
+    for (const name of workspaces.split(/ ?-w /).filter(Boolean)) parts.set(name, [...(parts.get(name) ?? []), shard]);
+  }
+  assert.deepEqual([...parts.keys()].sort(), tested.sort());
+  for (const [name, shards] of parts) {
+    assert.deepEqual(shards, shards.map((_, index) => `${index + 1}/${shards.length}`), `${name} runs every part once`);
   }
 });

@@ -37,6 +37,25 @@
   $effect(() => {
     if (label) select.labels.set(value, label)
   })
+  onMount(() => {
+    if (!collecting) return
+    const option = {
+      get value() {
+        return value
+      },
+      get label() {
+        return label
+      },
+      get disabled() {
+        return Boolean(disabled)
+      },
+      get element() {
+        return item
+      },
+    }
+    select.options.add(option)
+    return () => select.options.delete(option)
+  })
 </script>
 
 {#if collecting}

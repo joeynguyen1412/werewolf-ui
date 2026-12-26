@@ -61,6 +61,11 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          # Publish and manual runs take no dependency cache.
+          cache: ${{ github.event_name != 'workflow_dispatch' && 'gradle' || '' }}
+          cache-dependency-path: |
+            packages/cli/consumers/native/android/*.gradle.kts
+            packages/cli/consumers/native/android/gradle/wrapper/gradle-wrapper.properties
       - name: Set up Android SDK
         if: runner.os == 'Linux'
         uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3.2.2
@@ -73,6 +78,8 @@ jobs:
         run: node scripts/native-gate.mjs
         env:
           WW_NATIVE_REQUIRE: ${{ matrix.require }}
+          # The macOS image has an Android SDK, so without this the iOS job builds and tests Android as well.
+          WW_NATIVE_PLATFORMS: ${{ matrix.require }}
       - name: Verify iOS snapshots
         if: matrix.require == 'ios'
         working-directory: packages/cli/consumers/native/ios

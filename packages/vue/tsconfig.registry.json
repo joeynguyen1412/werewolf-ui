@@ -1,0 +1,13 @@
+{
+  "$comment": "Type checks the Vue registry components with the flags of a new Vite app, which has no Node types. Its build stops at the first error.",
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "erasableSyntaxOnly": true,
+    "noFallthroughCasesInSwitch": true,
+    "verbatimModuleSyntax": true,
+    "types": []
+  },
+  "include": ["../../registry/werewolf/vue/**/*.ts", "../../registry/werewolf/vue/**/*.vue"]
+}

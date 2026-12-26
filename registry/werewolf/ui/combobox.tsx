@@ -31,6 +31,12 @@ const comboboxEmptyClassName = "px-sm py-sm text-sm text-text-secondary"
 const COMBOBOX_SIDE_OFFSET = 4
 const COMBOBOX_COLLISION_PADDING = 8
 
+// A key that an input method uses while it composes. Safari sends the Enter that ends one afterwards, as key code 229.
+const composing = (event: KeyboardEvent) => event.isComposing || event.keyCode === 229
+
+// What typing is matched on: no letter case and no Latin accents. Marks of other scripts count. Unicode keeps đ whole.
+const fold = (text: string) => text.toLowerCase().normalize("NFD").replace(/(\p{sc=Latn})[\u0300-\u036f]+/gu, "$1").replace(/đ/g, "d").normalize()
+
 type ComboboxItemProps = {
   value: string
   /** What the option shows. */
@@ -119,7 +125,12 @@ function Combobox(comboboxProps: ComboboxProps) {
     name,
     disabled = false,
     children,
+    onClick,
     onKeyDown,
+    onMouseDown,
+    onMouseUp,
+    onFocus,
+    onBlur,
     ref,
     ...props
   } = comboboxProps
@@ -131,18 +142,45 @@ function Combobox(comboboxProps: ComboboxProps) {
   const [uncontrolledValue, setUncontrolledValue] = React.useState(defaultValue)
   const value = (controlled ? valueProp : uncontrolledValue) ?? ""
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen)
-  const open = openProp ?? uncontrolledOpen
+  const askedOpen = openProp ?? uncontrolledOpen
+  // A disabled field has no list, and the app is told so.
+  const open = askedOpen && !disabled
   // The text the user typed; null while they haven't, so the field shows the picked option.
   const [query, setQuery] = React.useState<string | null>(null)
-  const [highlighted, setHighlighted] = React.useState<string | null>(null)
+  // undefined: a person opened the list before it had an option, so the first to arrive takes the highlight.
+  const [highlighted, setHighlighted] = React.useState<string | null | undefined>(null)
   const [width, setWidth] = React.useState<number>()
   const [availableHeight, setAvailableHeight] = React.useState<number>()
   const boxRef = React.useRef<HTMLDivElement>(null)
   const [inputRef, setInputRef] = useInputRef(ref)
   const listId = React.useId()
+  // A press is bringing focus: its release decides what is selected.
+  const pressing = React.useRef(false)
+  // The field's text as selected by a pick with Enter, until the person does something else; otherwise null.
+  const picked = React.useRef<string | null>(null)
+  const selectPicked = () => {
+    const field = inputRef.current
+    if (!field?.matches(":focus")) return
+    field.select()
+    picked.current = field.value
+  }
+  // The app can change that text afterwards, and it stays selected, so typing still replaces it.
+  React.useLayoutEffect(() => {
+    if (picked.current !== null && picked.current !== inputRef.current?.value) selectPicked()
+  })
+
+  React.useEffect(() => {
+    if (!disabled || !askedOpen) return
+    setUncontrolledOpen(false)
+    onOpenChange?.(false)
+  }, [disabled, askedOpen])
 
   React.useLayoutEffect(() => {
-    if (!open) return
+    // Also when the app closes the list: the field goes back to the picked option's text.
+    if (!open) {
+      setHighlighted((kept) => kept ?? null)
+      return setQuery(null)
+    }
     const updateHeight = () => {
       const bounds = boxRef.current?.getBoundingClientRect()
       if (!bounds) return
@@ -166,9 +204,18 @@ function Combobox(comboboxProps: ComboboxProps) {
   }, [open])
 
   const selected = options.find((o) => o.value === value)
-  const shown = query ? options.filter((o) => o.text.toLowerCase().includes(query.toLowerCase())) : options
+  const shown = query ? options.filter((o) => fold(o.text).includes(fold(query))) : options
   const enabled = shown.filter((o) => !o.disabled)
+  // When the highlighted option is removed, filtered out or disabled, the first match takes its place.
+  const active = enabled.find((o) => o.value === highlighted) ?? (query !== null || highlighted !== null ? enabled[0] : undefined)
   const idOf = (v: string) => `${listId}${options.findIndex((o) => o.value === v)}`
+
+  // Kept, so it stays on its option when others arrive in front of it. The list shows it from the top.
+  React.useLayoutEffect(() => {
+    if (!open || !active || active.value === highlighted) return
+    setHighlighted(active.value)
+    document.getElementById(listId)?.scrollTo?.(0, 0)
+  })
 
   const setOpen = (next: boolean) => {
     if (next === open) return
@@ -216,7 +263,7 @@ function Combobox(comboboxProps: ComboboxProps) {
 
   const navigation = useListNavigation({
     items: enabled,
-    highlighted,
+    highlighted: active?.value,
     onHighlight: (next) => {
       setHighlighted(next)
       document.getElementById(idOf(next))?.scrollIntoView({ block: "nearest" })
@@ -228,7 +275,7 @@ function Combobox(comboboxProps: ComboboxProps) {
   const openAt = (start: "selected" | "first" | "last") => {
     setOpen(true)
     const first = start === "last" ? enabled[enabled.length - 1] : enabled[0]
-    setHighlighted(start === "selected" && selected && !selected.disabled ? selected.value : (first?.value ?? null))
+    setHighlighted(start === "selected" && selected && !selected.disabled ? selected.value : first?.value)
   }
 
   const groups = [...new Set(shown.map((o) => o.group))]
@@ -241,10 +288,8 @@ function Combobox(comboboxProps: ComboboxProps) {
       aria-selected={option.value === value}
       aria-disabled={option.disabled || undefined}
       data-disabled={option.disabled ? "" : undefined}
-      data-highlighted={option.value === highlighted ? "" : undefined}
+      data-highlighted={option === active ? "" : undefined}
       className={comboboxItemClassName}
-      // Keeps focus in the field, so typing goes on.
-      onMouseDown={(event) => event.preventDefault()}
       onPointerMove={() => option.disabled || setHighlighted(option.value)}
       onClick={() => option.disabled || pick(option)}
     >
@@ -281,21 +326,53 @@ function Combobox(comboboxProps: ComboboxProps) {
             aria-expanded={open}
             aria-controls={listId}
             aria-autocomplete="list"
-            aria-activedescendant={open && highlighted !== null ? idOf(highlighted) : undefined}
+            aria-activedescendant={open && active ? idOf(active.value) : undefined}
             autoComplete="off"
             className={inputInGroupClassName}
             value={query ?? selected?.text ?? ""}
             disabled={disabled}
             onChange={(event) => {
+              picked.current = null
               setQuery(event.target.value)
               setOpen(true)
-              const text = event.target.value.toLowerCase()
-              setHighlighted(options.find((o) => !o.disabled && o.text.toLowerCase().includes(text))?.value ?? null)
+              setHighlighted(options.find((o) => !o.disabled && fold(o.text).includes(fold(event.target.value)))?.value ?? null)
             }}
-            onClick={() => (open ? undefined : openAt("selected"))}
+            onClick={(event) => {
+              onClick?.(event)
+              if (!open) openAt("selected")
+            }}
+            onMouseDown={(event) => {
+              onMouseDown?.(event)
+              picked.current = null
+              const field = event.currentTarget
+              pressing.current = event.button === 0 && !field.matches(":focus")
+              // The selection of an earlier focus would be dragged as text, not replaced by this press.
+              if (pressing.current) field.ownerDocument.getSelection()?.removeAllRanges()
+            }}
+            // Taking focus selects the text, so typing replaces it. A press that dragged over part of it keeps that.
+            onFocus={(event) => {
+              onFocus?.(event)
+              const field = event.currentTarget
+              if (!pressing.current && !(open && query !== null) && field.matches(":focus")) field.select()
+            }}
+            onMouseUp={(event) => {
+              onMouseUp?.(event)
+              const field = event.currentTarget
+              if (pressing.current && field.selectionStart === field.selectionEnd && field.matches(":focus")) {
+                event.preventDefault()
+                field.select()
+              }
+              pressing.current = false
+            }}
+            onBlur={(event) => {
+              onBlur?.(event)
+              pressing.current = false
+              picked.current = null
+            }}
             onKeyDown={(event) => {
+              picked.current = null
               onKeyDown?.(event)
-              if (event.defaultPrevented) return
+              if (event.defaultPrevented || composing(event.nativeEvent)) return
               if (open && navigation.onKeyDown(event)) return
               if (event.key === "ArrowDown") {
                 event.preventDefault()
@@ -304,11 +381,11 @@ function Combobox(comboboxProps: ComboboxProps) {
                 event.preventDefault()
                 openAt("last")
               } else if (event.key === "Enter" && open) {
-                const option = enabled.find((o) => o.value === highlighted)
-                if (option) {
-                  event.preventDefault()
-                  pick(option)
-                }
+                // Also with nothing highlighted, so an open list never submits the form.
+                event.preventDefault()
+                if (!active) return
+                pick(active)
+                selectPicked()
               } else if (event.key === "Escape" && open) {
                 event.preventDefault()
                 setOpen(false)
@@ -320,7 +397,7 @@ function Combobox(comboboxProps: ComboboxProps) {
             aria-invalid={invalid ? true : ariaInvalid}
           />
           <IconChevronDown size={size === "xl" ? 20 : 16} aria-hidden="true" />
-          {name && <input type="hidden" name={name} value={value} />}
+          {name && <input type="hidden" name={name} value={value} disabled={disabled} />}
         </div>
       </PopoverPrimitive.Anchor>
       <PopoverPrimitive.Portal>
@@ -339,6 +416,9 @@ function Combobox(comboboxProps: ComboboxProps) {
           } as React.CSSProperties}
           // Focus stays in the field while the list is open, and a press on the field doesn't count as outside.
           onOpenAutoFocus={(event) => event.preventDefault()}
+          // A press anywhere in the list keeps focus in the field, so typing goes on.
+          onMouseDown={(event) => event.preventDefault()}
+          onEscapeKeyDown={(event) => composing(event) && event.preventDefault()}
           onCloseAutoFocus={(event) => event.preventDefault()}
           onInteractOutside={(event) => {
             if (boxRef.current?.contains(event.target as Node)) event.preventDefault()

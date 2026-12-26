@@ -1,0 +1,2598 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "werewolf-angular",
+  "homepage": "https://github.com/joeynguyen1412/werewolf-ui",
+  "items": [
+    {
+      "name": "utils",
+      "type": "registry:lib",
+      "title": "cn",
+      "description": "Class joining and Tailwind conflict resolution, configured with every class Werewolf generates from its tokens, and the shared class constants of the raised field box (field-surface). And agent-control: what components use to register with an AgentBridge, on agent-core, the framework-free part React and Angular share; without a bridge on the page they register nothing.",
+      "dependencies": [
+        "cn@0.4.0"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/lib/utils.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/werewolf/lib/field-surface.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/werewolf/lib/agent-core.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/werewolf/angular/lib/agent-control.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "agent-bridge",
+      "type": "registry:lib",
+      "title": "Agent bridge",
+      "description": "AgentBridge provider: Input, Textarea, Select, Switch, Checkbox, RadioGroup, Slider, Tabs, Combobox, DatePicker, Toggle, ToggleGroup, Rating, Accordion, Command, NumberInput, Counter, TimePicker, Composer, Tokenizer, Collapsible, Tree, SortableList, DropdownMenu, ContextMenu, Dialog, AlertDialog and Sheet register their name, kind, state and actions, Stepper, every Button, a Table column's sort, a Token's remove, a pressable List row and its swipe actions, Link, Breadcrumb links, a Button given a link, the links of Sidebar, Navbar, BottomNav and Pagination, and any element marked data-agent-control are found in the page, data-agent-risk marks an action's risk (payment, approval and the rest), elements CSS does not draw are left out, and a Toast is listed read-only, so an agent reads the page with snapshot() and acts with invoke() through the components' own change handlers, without screenshots. Read-only unless the app passes allow; password, payment and one-time-code fields never register. No dependency.",
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/lib/agent-bridge.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "collection",
+      "type": "registry:lib",
+      "title": "Collection",
+      "description": "The items of an Angular group in the order they stand on the page, also when an app component wraps them.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/lib/collection.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "composite-focus",
+      "type": "registry:lib",
+      "title": "Composite focus",
+      "description": "useCompositeFocus for Angular: one Tab stop for a row or list of controls, and arrow keys between them.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/lib/composite-focus.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "content",
+      "type": "registry:lib",
+      "title": "Content",
+      "description": "For Angular parts that take text or a template: what tells the two apart, and what draws an element only when something was put inside it.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/lib/content.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "form",
+      "type": "registry:lib",
+      "title": "Form part",
+      "description": "What every Angular form control here takes (name, disabled, required, invalid, touched), so it works with signal forms, reactive forms and ngModel, and its form reset.",
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/part"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/lib/form.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "icon",
+      "type": "registry:lib",
+      "title": "Icon",
+      "description": "svg[wwIcon] for Angular: draws a Tabler icon in the svg it is on.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/lib/icon.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "id",
+      "type": "registry:lib",
+      "title": "Id",
+      "description": "useId for Angular: an id to point an ARIA attribute or a label at.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/lib/id.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "indicator",
+      "type": "registry:lib",
+      "title": "Indicator",
+      "description": "useIndicatorBox for Angular: where the selected item is, so a highlight can slide to it.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/lib/indicator.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "mark-swap",
+      "type": "registry:lib",
+      "title": "Mark swap",
+      "description": "wwMarkSwap for Angular: crossfades between the marks of a status, such as copy and copied.",
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/part",
+        "@werewolf/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/lib/mark-swap.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "overlay",
+      "type": "registry:lib",
+      "title": "Overlay",
+      "description": "What Angular overlays are built on: a portal, placement next to an anchor, focus, dismissal, and the page behind a modal layer.",
+      "dependencies": [
+        "@floating-ui/dom@^1.8.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/part",
+        "@werewolf/presence"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/lib/overlay.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "part",
+      "type": "registry:lib",
+      "title": "Part",
+      "description": "The base of Angular parts: classes merged over the defaults, and attributes passed on to the element inside.",
+      "dependencies": [
+        "cn@0.4.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/lib/part.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "presence",
+      "type": "registry:lib",
+      "title": "Presence",
+      "description": "useInitial and usePresence for Angular: tells what was already on at the first render, so its entrance does not play, and keeps a part mounted while its exit animation runs.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/lib/presence.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "reveal",
+      "type": "registry:lib",
+      "title": "Reveal",
+      "description": "ww-reveal for Angular: content that opens and closes by height, and stays on the page until it has closed.",
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/part",
+        "@werewolf/presence",
+        "@werewolf/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/lib/reveal.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "roving-focus",
+      "type": "registry:lib",
+      "title": "Roving focus",
+      "description": "One Tab stop for a set of Angular options (tabs, radios, toggles), and arrow keys between them.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/lib/roving-focus.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "typeahead",
+      "type": "registry:lib",
+      "title": "Typeahead",
+      "description": "useTypeahead for Angular: finds an item of a menu or a list by the first letters of its words.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/lib/typeahead.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "material",
+      "type": "registry:lib",
+      "title": "Liquid glass optics for material-chrome, material-refract and material-clear",
+      "description": "enableMaterialRefraction(): detects Chromium and sets data-material-refract on the root. refractMaterial(element): paints a lit glass lip and inner glow (matching CSS superellipse corners) in every browser and builds a Snell-law curved bezel SVG refraction filter with chromatic dispersion in Chromium. observeMaterialRefraction(): auto-mounts optics on glass elements. No framework dependency.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "registry/werewolf/lib/material.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "tokens",
+      "type": "registry:file",
+      "title": "Tokens",
+      "description": "The Werewolf design tokens as Tailwind v4 CSS: colors, type, spacing, radius and motion for light and dark. Installs to styles/werewolf.css. Import it once in your root CSS, after @import \"tailwindcss\", with a path relative to that file (from app/globals.css: @import \"../styles/werewolf.css\").",
+      "files": [
+        {
+          "path": "dist/tokens/web/tailwind.css",
+          "type": "registry:file",
+          "target": "styles/werewolf.css"
+        }
+      ]
+    },
+    {
+      "name": "accordion",
+      "type": "registry:ui",
+      "title": "Accordion",
+      "description": "Sections that open in place: Accordion (type single or multiple, collapsible, headingLevel), AccordionItem, AccordionTrigger, AccordionContent.",
+      "categories": [
+        "Layout"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/icon",
+        "@werewolf/id",
+        "@werewolf/part",
+        "@werewolf/presence"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/accordion.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "alert",
+      "type": "registry:ui",
+      "title": "Alert",
+      "description": "An inline named message with optional action and dismissal. Variants: info, success, warning, danger.",
+      "categories": [
+        "Feedback"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/content",
+        "@werewolf/icon",
+        "@werewolf/id",
+        "@werewolf/part"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/alert.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "alert-dialog",
+      "type": "registry:ui",
+      "title": "AlertDialog",
+      "description": "Confirmation for a destructive action: Dialog's look, focus on Cancel, no close on a scrim click. Sizes: sm, md.",
+      "categories": [
+        "Overlays"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/overlay",
+        "@werewolf/part",
+        "@werewolf/button",
+        "@werewolf/dialog"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/alert-dialog.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "attachment-preview",
+      "type": "registry:ui",
+      "title": "AttachmentPreview",
+      "description": "A file attached to a message: thumbnail or type icon, name, then size, upload progress or error, and a remove button.",
+      "categories": [
+        "Chat"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/icon",
+        "@werewolf/id",
+        "@werewolf/part",
+        "@werewolf/button",
+        "@werewolf/progress"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/attachment-preview.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "avatar",
+      "type": "registry:ui",
+      "title": "Avatar",
+      "description": "A person, team or workspace as a photo, or one or two initials on a hue pair when there is no photo. Variants: soft, solid. Sizes: xs, sm, md, lg, xl. Shapes: circle, square. Optional status: online, away, busy, offline. The name goes on alt, required.",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/content",
+        "@werewolf/part"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/avatar.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "avatar-stack",
+      "type": "registry:ui",
+      "title": "AvatarStack",
+      "description": "A few people as Avatars that overlap in a row, the first on top, then +N for the rest. Each one is cut out of the next by a ring in the color behind it. Sizes: sm, md, lg.",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/part",
+        "@werewolf/avatar"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/avatar-stack.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "badge",
+      "type": "registry:ui",
+      "title": "Badge",
+      "description": "Compact status or category label: soft fills (background-<hue> with text-<hue>) or outline. Variants: default, accent, outline, destructive, success, warning, info, red, orange, yellow, green, teal, blue, purple, pink. Sizes: sm, md. dot adds a status dot.",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/content",
+        "@werewolf/part"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/badge.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "bottom-nav",
+      "type": "registry:ui",
+      "title": "BottomNav",
+      "description": "A named mobile navigation bar with links, optional counts, and the selected state.",
+      "categories": [
+        "Navigation"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/indicator",
+        "@werewolf/part",
+        "@werewolf/badge",
+        "@werewolf/material"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/bottom-nav.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "breadcrumb",
+      "type": "registry:ui",
+      "title": "Breadcrumb",
+      "description": "The path to the current page: Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbLink (asChild), BreadcrumbPage, BreadcrumbSeparator, BreadcrumbEllipsis.",
+      "categories": [
+        "Navigation"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/icon",
+        "@werewolf/part"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/breadcrumb.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "button",
+      "type": "registry:ui",
+      "title": "Button",
+      "description": "Triggers an action. Variants: solid, secondary, soft, ghost, link, destructive, destructive-soft, glossy, destructive-glossy, glass. Sizes: sm, md, lg, xl. iconOnly for a square icon button with a required aria-label. fullWidth, leadingIcon, trailingIcon, loading and loadingText.",
+      "categories": [
+        "Actions"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/icon",
+        "@werewolf/part"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/button.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "button-group",
+      "type": "registry:ui",
+      "title": "ButtonGroup",
+      "description": "A named row or column of related Buttons, joined with shared edges or spaced apart, with one size and variant for the group and an optional separator. Variants: secondary, solid, soft, ghost, destructive, destructive-soft, glossy, destructive-glossy. Sizes: sm, md, lg, xl. Orientations: horizontal, vertical.",
+      "categories": [
+        "Actions"
+      ],
+      "dependencies": [
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/part",
+        "@werewolf/button"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/button-group.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "calendar",
+      "type": "registry:ui",
+      "title": "Calendar",
+      "description": "A month grid for picking one date or a range inline (mode: single, range), with month and year selects in the caption. value, defaultValue, onValueChange, disabled days, minDate, maxDate, locale, weekStartsOn and numberOfMonths.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0",
+        "date-fns@^4"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/icon",
+        "@werewolf/part"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/calendar.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "card",
+      "type": "registry:ui",
+      "title": "Card",
+      "description": "Bordered surface for grouping related content. Variants: outline, sunken, glass. Sizes: sm, md. Compound: Header, Title, Description, Action, Content, Footer, Media.",
+      "categories": [
+        "Layout"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/part"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/card.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "carousel",
+      "type": "registry:ui",
+      "title": "Carousel",
+      "description": "Shows one slide at a time, with previous and next buttons and a dot for each slide on a glass pill.",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/icon",
+        "@werewolf/part"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/carousel.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "chart",
+      "type": "registry:ui",
+      "title": "Chart",
+      "description": "Eleven typed chart forms with responsive geometry, inspection and an accessible data table.",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/id",
+        "@werewolf/part",
+        "@werewolf/button",
+        "@werewolf/table"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/chart.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/angular/lib/chart/cartesian.ts",
+          "type": "registry:lib",
+          "target": "lib/chart/cartesian.ts"
+        },
+        {
+          "path": "registry/werewolf/angular/lib/chart/geometry.ts",
+          "type": "registry:lib",
+          "target": "lib/chart/geometry.ts"
+        },
+        {
+          "path": "registry/werewolf/angular/lib/chart/h.ts",
+          "type": "registry:lib",
+          "target": "lib/chart/h.ts"
+        },
+        {
+          "path": "registry/werewolf/angular/lib/chart/interaction.ts",
+          "type": "registry:lib",
+          "target": "lib/chart/interaction.ts"
+        },
+        {
+          "path": "registry/werewolf/angular/lib/chart/matrices.ts",
+          "type": "registry:lib",
+          "target": "lib/chart/matrices.ts"
+        },
+        {
+          "path": "registry/werewolf/angular/lib/chart/model-validation.ts",
+          "type": "registry:lib",
+          "target": "lib/chart/model-validation.ts"
+        },
+        {
+          "path": "registry/werewolf/angular/lib/chart/model.ts",
+          "type": "registry:lib",
+          "target": "lib/chart/model.ts"
+        },
+        {
+          "path": "registry/werewolf/angular/lib/chart/nodes.ts",
+          "type": "registry:lib",
+          "target": "lib/chart/nodes.ts"
+        },
+        {
+          "path": "registry/werewolf/angular/lib/chart/parts.ts",
+          "type": "registry:lib",
+          "target": "lib/chart/parts.ts"
+        },
+        {
+          "path": "registry/werewolf/angular/lib/chart/plot-shared.ts",
+          "type": "registry:lib",
+          "target": "lib/chart/plot-shared.ts"
+        },
+        {
+          "path": "registry/werewolf/angular/lib/chart/plot.ts",
+          "type": "registry:lib",
+          "target": "lib/chart/plot.ts"
+        },
+        {
+          "path": "registry/werewolf/angular/lib/chart/timeline.ts",
+          "type": "registry:lib",
+          "target": "lib/chart/timeline.ts"
+        },
+        {
+          "path": "registry/werewolf/angular/lib/chart/types.ts",
+          "type": "registry:lib",
+          "target": "lib/chart/types.ts"
+        }
+      ]
+    },
+    {
+      "name": "checkbox",
+      "type": "registry:ui",
+      "title": "Checkbox",
+      "description": "A 16px box that turns one option on or off, or shows partly on (indeterminate). label puts its name after it, description a second line under the name.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/content",
+        "@werewolf/form",
+        "@werewolf/icon",
+        "@werewolf/id",
+        "@werewolf/part",
+        "@werewolf/presence",
+        "@werewolf/label"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/checkbox.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "checklist",
+      "type": "registry:ui",
+      "title": "Checklist",
+      "description": "A titled list of tasks with a progress bar, such as getting started steps. Each task has a checkbox, or a status icon when the app decides what is done.",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/content",
+        "@werewolf/icon",
+        "@werewolf/id",
+        "@werewolf/mark-swap",
+        "@werewolf/part",
+        "@werewolf/checkbox",
+        "@werewolf/progress"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/checklist.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "citation",
+      "type": "registry:ui",
+      "title": "Citation",
+      "description": "Inline source reference pill for RAG and AI answers that opens a keyboard- and touch-accessible preview popover with the source domain, external title link and optional snippet.",
+      "categories": [
+        "Chat"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/content",
+        "@werewolf/icon",
+        "@werewolf/id",
+        "@werewolf/part",
+        "@werewolf/popover"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/citation.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "code-block",
+      "type": "registry:ui",
+      "title": "CodeBlock",
+      "description": "A block of code to read and copy: file name and language header, copy button with feedback, line numbers, highlighted lines, wrap or scroll, and a small pluggable highlighter. Variants: default, surface, plain. Sizes: sm, md, lg.",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/icon",
+        "@werewolf/id",
+        "@werewolf/part",
+        "@werewolf/button"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/code-block.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "collapsible",
+      "type": "registry:ui",
+      "title": "Collapsible",
+      "description": "Single disclosure section that expands and collapses content in place without a mandatory heading wrapper. Supports open, defaultOpen, onOpenChange and disabled.",
+      "categories": [
+        "Layout"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/id",
+        "@werewolf/part",
+        "@werewolf/presence"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/collapsible.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "color-picker",
+      "type": "registry:ui",
+      "title": "ColorPicker",
+      "description": "Picks a color from a 2D saturation and brightness area, a hue bar and a hex field, in a Popover. value is a hex string; onValueChange fires while dragging, onValueCommit on release. Variants: input, swatch, inline. Sizes: sm, md, lg, xl.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/form",
+        "@werewolf/id",
+        "@werewolf/overlay",
+        "@werewolf/part",
+        "@werewolf/input",
+        "@werewolf/label",
+        "@werewolf/popover",
+        "@werewolf/sheet"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/color-picker.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "combobox",
+      "type": "registry:ui",
+      "title": "Combobox",
+      "description": "Picks one value from a long list by typing to filter it: Combobox (value, defaultValue, onValueChange, open, emptyText, placeholder, size, name) with ComboboxItem and ComboboxGroup children. Sizes: sm, md, lg, xl.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/collection",
+        "@werewolf/content",
+        "@werewolf/form",
+        "@werewolf/icon",
+        "@werewolf/id",
+        "@werewolf/overlay",
+        "@werewolf/part",
+        "@werewolf/input",
+        "@werewolf/select"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/combobox.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "command",
+      "type": "registry:ui",
+      "title": "Command",
+      "description": "Searches and runs actions inline or in a dialog.",
+      "categories": [
+        "Overlays"
+      ],
+      "dependencies": [
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/collection",
+        "@werewolf/content",
+        "@werewolf/id",
+        "@werewolf/overlay",
+        "@werewolf/part",
+        "@werewolf/combobox",
+        "@werewolf/dialog",
+        "@werewolf/kbd",
+        "@werewolf/select"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/command.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "composer",
+      "type": "registry:ui",
+      "title": "Composer",
+      "description": "The field where a message is written: a reply bar, attachments, text that grows as you type, your tools and a send button that becomes stop while a reply streams in.",
+      "categories": [
+        "Chat"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/content",
+        "@werewolf/icon",
+        "@werewolf/id",
+        "@werewolf/mark-swap",
+        "@werewolf/part",
+        "@werewolf/reveal",
+        "@werewolf/button"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/composer.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "context-menu",
+      "type": "registry:ui",
+      "title": "ContextMenu",
+      "description": "Opens a menu at a pointer on right click, a keyboard context key or a touch long press, with the same items and submenus as DropdownMenu.",
+      "categories": [
+        "Actions"
+      ],
+      "dependencies": [
+        "@floating-ui/dom@^1.8.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/overlay",
+        "@werewolf/part",
+        "@werewolf/dropdown-menu"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/context-menu.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "conversation-list",
+      "type": "registry:ui",
+      "title": "ConversationList",
+      "description": "A list of conversations beside a chat: avatar, name, time, last message and an unread count. The open one is marked.",
+      "categories": [
+        "Chat"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/content",
+        "@werewolf/part"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/conversation-list.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "copy-button",
+      "type": "registry:ui",
+      "title": "CopyButton",
+      "description": "Copies a text value to the clipboard with an in-place icon cross-fade and polite status announcement. Variants: ghost, secondary, soft. Sizes: sm, md, lg, xl. iconOnly by default with label, copiedLabel, timeout and onCopy.",
+      "categories": [
+        "Actions"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/icon",
+        "@werewolf/part"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/copy-button.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "counter",
+      "type": "registry:ui",
+      "title": "Counter",
+      "description": "A compact whole-number count: a minus button, the value, and a plus button. For guests, seats and items. Sizes: sm, md, lg, xl.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/form",
+        "@werewolf/icon",
+        "@werewolf/id",
+        "@werewolf/part"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/counter.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "data-trend",
+      "type": "registry:ui",
+      "title": "DataTrend",
+      "description": "A metric block with a label, current value and change. An optional metric icon and comparison text provide context. Trend sets the tone automatically: up is success, down is danger and flat is neutral. Sizes: sm, md, lg.",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/icon",
+        "@werewolf/part"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/data-trend.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "date-picker",
+      "type": "registry:ui",
+      "title": "DatePicker",
+      "description": "A field-looking trigger that opens a Calendar in a Popover, for picking one date or a range in a form (mode: single, range). The same value props as Calendar, plus placeholder and modal. Sizes: sm, md, lg, xl.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0",
+        "date-fns@^4"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/form",
+        "@werewolf/icon",
+        "@werewolf/id",
+        "@werewolf/part",
+        "@werewolf/calendar",
+        "@werewolf/popover"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/date-picker.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "dialog",
+      "type": "registry:ui",
+      "title": "Dialog",
+      "description": "Modal dialog with scrim and focus trap. Sizes: sm, md, lg, xl, full.",
+      "categories": [
+        "Overlays"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/icon",
+        "@werewolf/id",
+        "@werewolf/overlay",
+        "@werewolf/part",
+        "@werewolf/button"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/dialog.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "dropdown-menu",
+      "type": "registry:ui",
+      "title": "DropdownMenu",
+      "description": "A menu of actions behind a button: DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem (destructive, inset, leadingIcon, shortcut, asChild), DropdownMenuCheckboxItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuGroup, DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent, DropdownMenuPortal.",
+      "categories": [
+        "Actions"
+      ],
+      "dependencies": [
+        "@floating-ui/dom@^1.8.0",
+        "@tabler/icons-angular@^3.62.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/icon",
+        "@werewolf/id",
+        "@werewolf/overlay",
+        "@werewolf/part",
+        "@werewolf/typeahead",
+        "@werewolf/kbd"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/dropdown-menu.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "emoji-picker",
+      "type": "registry:ui",
+      "title": "EmojiPicker",
+      "description": "Search and pick an emoji from a grid in categories, with frequently used ones first and full keyboard support.",
+      "categories": [
+        "Chat"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/icon",
+        "@werewolf/id",
+        "@werewolf/part",
+        "@werewolf/input"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/emoji-picker.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/lib/emoji-data.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "empty-state",
+      "type": "registry:ui",
+      "title": "EmptyState",
+      "description": "Explains an empty successful result and its next action.",
+      "categories": [
+        "Feedback"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/content",
+        "@werewolf/id",
+        "@werewolf/part"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/empty-state.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "field",
+      "type": "registry:ui",
+      "title": "Field",
+      "description": "One form field: FieldLabel, FieldControl, FieldDescription and FieldError, with the ids linked and required, disabled and invalid set once. Orientations: vertical, horizontal.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/content",
+        "@werewolf/form",
+        "@werewolf/icon",
+        "@werewolf/id",
+        "@werewolf/part",
+        "@werewolf/reveal",
+        "@werewolf/label"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/field.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "file-upload",
+      "type": "registry:ui",
+      "title": "FileUpload",
+      "description": "A dropzone around a real file input, with accept, maxSize, maxFiles and multiple, and a list of files with upload progress, retry and remove buttons. Sizes: sm, md, lg.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/content",
+        "@werewolf/form",
+        "@werewolf/icon",
+        "@werewolf/id",
+        "@werewolf/mark-swap",
+        "@werewolf/part",
+        "@werewolf/presence",
+        "@werewolf/reveal",
+        "@werewolf/attachment-preview",
+        "@werewolf/button",
+        "@werewolf/progress"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/file-upload.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "group-avatar",
+      "type": "registry:ui",
+      "title": "GroupAvatar",
+      "description": "One circle for a group, split into tiles instead of stacked: two halves, a half and two quarters, or four quarters with +N. Sizes: sm, md, lg.",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/part",
+        "@werewolf/avatar"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/group-avatar.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "hover-card",
+      "type": "registry:ui",
+      "title": "HoverCard",
+      "description": "Read-only preview content that opens on hover or keyboard focus of a link.",
+      "categories": [
+        "Overlays"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/overlay",
+        "@werewolf/part",
+        "@werewolf/popover"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/hover-card.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "image",
+      "type": "registry:ui",
+      "title": "Image",
+      "description": "Displays an image in a frame that keeps its size, with a blurred placeholder that the full image fades in over.",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/part"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/image.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "input",
+      "type": "registry:ui",
+      "title": "Input",
+      "description": "Single-line text field. Sizes: sm, md, lg, xl. Optional decorative leadingIcon and trailingIcon, leadingText and trailingText, invalid, clearable, showPasswordToggle, loading, and an InputGroup with addons and buttons.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/content",
+        "@werewolf/form",
+        "@werewolf/icon",
+        "@werewolf/id",
+        "@werewolf/part",
+        "@werewolf/presence"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/input.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "kbd",
+      "type": "registry:ui",
+      "title": "Kbd",
+      "description": "Displays a keyboard shortcut or key sequence. Sizes: sm, md.",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/part"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/kbd.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "label",
+      "type": "registry:ui",
+      "title": "Label",
+      "description": "Visible name of a form control, with an optional required marker or \"(optional)\" note, and an optional info button with a tooltip.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/content",
+        "@werewolf/icon",
+        "@werewolf/part",
+        "@werewolf/tooltip"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/label.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "link",
+      "type": "registry:ui",
+      "title": "Link",
+      "description": "An underlined destination with optional external indicator. Variants: default, subtle.",
+      "categories": [
+        "Navigation"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/icon",
+        "@werewolf/part"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/link.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "list",
+      "type": "registry:ui",
+      "title": "List",
+      "description": "A named list of rows for records, settings and choices: a leading mark, a title with a supporting line, trailing content and a chevron. A row is a link, a button or plain, and selectionMode puts a checkbox on every row. Variants: grouped, cards. grouped is one Card with a divider between rows; cards is one Card per row.",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/collection",
+        "@werewolf/content",
+        "@werewolf/icon",
+        "@werewolf/id",
+        "@werewolf/part",
+        "@werewolf/checkbox",
+        "@werewolf/separator"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/list.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "logo",
+      "type": "registry:ui",
+      "title": "Logo",
+      "description": "The mark of another product (AI agents, Google services, social networks, developer tools) or the flag of a country, at icon sizes, in the icon color or its own colors. Sizes: sm, md, lg, xl.",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/id",
+        "@werewolf/part"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/logo.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/lib/flag-data.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/werewolf/lib/logo-data.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "message-actions",
+      "type": "registry:ui",
+      "title": "MessageActions",
+      "description": "The toolbar a message shows on hover, focus or a tap: react with quick reactions or the full emoji picker, reply, forward, pin, select and your own menu.",
+      "categories": [
+        "Chat"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/icon",
+        "@werewolf/part",
+        "@werewolf/button",
+        "@werewolf/emoji-picker",
+        "@werewolf/popover",
+        "@werewolf/tooltip"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/message-actions.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/lib/emoji-data.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "message-bubble",
+      "type": "registry:ui",
+      "title": "MessageBubble",
+      "description": "One message: the bubble, avatar and author, a reply quote, reactions, a hover toolbar slot, selection, and the time, edited, pinned and delivery status (sending, sent, delivered, read, failed; read shows as Seen, failed offers a retry). Variants: default, accent, plain. Sides: start, end.",
+      "categories": [
+        "Chat"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/content",
+        "@werewolf/icon",
+        "@werewolf/id",
+        "@werewolf/mark-swap",
+        "@werewolf/part",
+        "@werewolf/presence",
+        "@werewolf/checkbox"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/message-bubble.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "message-list",
+      "type": "registry:ui",
+      "title": "MessageList",
+      "description": "The scrolling log of a conversation. It opens at the newest message, follows new ones while the reader is at the end, shows a typing indicator and picks messages in selection mode.",
+      "categories": [
+        "Chat"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/icon",
+        "@werewolf/part",
+        "@werewolf/presence",
+        "@werewolf/avatar",
+        "@werewolf/avatar-stack",
+        "@werewolf/button",
+        "@werewolf/message-bubble"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/message-list.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/lib/arrivals.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "metadata",
+      "type": "registry:ui",
+      "title": "Metadata",
+      "description": "Read-only label and value pairs in a description list: <MetadataItem label=\"Owner\">. The value is a slot for text or any component; leadingIcon puts an icon before the label. Orientations: horizontal, vertical.",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/content",
+        "@werewolf/part"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/metadata.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "navbar",
+      "type": "registry:ui",
+      "title": "Navbar",
+      "description": "Site navigation across the top of the page: brand, links, one submenu of links and actions. The links move into a slide-in menu when the bar is narrower than sm.",
+      "categories": [
+        "Navigation"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/icon",
+        "@werewolf/id",
+        "@werewolf/indicator",
+        "@werewolf/overlay",
+        "@werewolf/part",
+        "@werewolf/presence",
+        "@werewolf/button",
+        "@werewolf/popover",
+        "@werewolf/sheet"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/navbar.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "number-input",
+      "type": "registry:ui",
+      "title": "NumberInput",
+      "description": "A formatted numeric field with a ruled stepper. The value sits at the start. The stepper sits at the end, split from the value by a vertical line and split into up and down by a horizontal line. The lines use the same border as the field. An optional ruler handle drags the value. Supports locale-aware values and keyboard stepping. Sizes: sm, md, lg, xl.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/content",
+        "@werewolf/form",
+        "@werewolf/icon",
+        "@werewolf/id",
+        "@werewolf/part",
+        "@werewolf/button",
+        "@werewolf/input"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/number-input.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/lib/number-input-hold.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "otp-input",
+      "type": "registry:ui",
+      "title": "OtpInput",
+      "description": "A one-time code field shown as equal slots: one real input with autocomplete one-time-code over a visual slot layer. Variants: joined, split. Sizes: md, lg, xl. Props: length, pattern (numeric, alphanumeric), onComplete.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/form",
+        "@werewolf/part"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/otp-input.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "pagination",
+      "type": "registry:ui",
+      "title": "Pagination",
+      "description": "Moves between pages: Pagination with page, pageCount, siblingCount and getHref (links) or onPageChange (buttons); or PaginationContent, PaginationItem, PaginationLink, PaginationPrevious, PaginationNext, PaginationEllipsis for your own layout.",
+      "categories": [
+        "Navigation"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/icon",
+        "@werewolf/part",
+        "@werewolf/button"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/pagination.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "phone-input",
+      "type": "registry:ui",
+      "title": "PhoneInput",
+      "description": "Telephone field pairing a searchable country dial-code selector with a national number input inside one unified raised field box. Sizes: sm, md, lg, xl. Supports defaultCountry, country, countries allowlist, invalid, disabled, readOnly and name.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/form",
+        "@werewolf/icon",
+        "@werewolf/id",
+        "@werewolf/overlay",
+        "@werewolf/part",
+        "@werewolf/logo"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/phone-input.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "popover",
+      "type": "registry:ui",
+      "title": "Popover",
+      "description": "A panel anchored to its trigger for a short form, filters or a share link: Popover, PopoverTrigger, PopoverContent, PopoverAnchor, PopoverClose. Content takes side, align and sideOffset.",
+      "categories": [
+        "Overlays"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/id",
+        "@werewolf/overlay",
+        "@werewolf/part"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/popover.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "progress",
+      "type": "registry:ui",
+      "title": "Progress",
+      "description": "A bar, circle or half circle for how much of a task is done, drawn as Slider's 12px track. The gray remainder is its own track, 4px from the accent. variant: bar, circle, semicircle. Sizes: sm, md. No value makes it indeterminate. label names it, showValue adds the percentage; without label it needs aria-label or aria-labelledby.",
+      "categories": [
+        "Feedback"
+      ],
+      "dependencies": [
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/content",
+        "@werewolf/id",
+        "@werewolf/part"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/progress.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "radio-group",
+      "type": "registry:ui",
+      "title": "RadioGroup",
+      "description": "One choice out of a few options: RadioGroup with RadioGroupItem, each with a label and an optional description. Variants: default, card. Orientations: vertical, horizontal. The group needs aria-labelledby or aria-label.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/collection",
+        "@werewolf/content",
+        "@werewolf/form",
+        "@werewolf/id",
+        "@werewolf/part",
+        "@werewolf/presence",
+        "@werewolf/roving-focus",
+        "@werewolf/label"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/radio-group.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "rating",
+      "type": "registry:ui",
+      "title": "Rating",
+      "description": "Picks or shows a score on a short scale of stars. Supports whole or half steps, locale-aware labels, and read-only display. Sizes: sm, md, lg.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/form",
+        "@werewolf/icon",
+        "@werewolf/id",
+        "@werewolf/part",
+        "@werewolf/roving-focus"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/rating.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "resizable-panels",
+      "type": "registry:ui",
+      "title": "ResizablePanels",
+      "description": "Panels side by side or stacked, with a line between them that the user drags or moves with the arrow keys. Sizes are percents, with limits per panel.",
+      "categories": [
+        "Layout"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/collection",
+        "@werewolf/icon",
+        "@werewolf/id",
+        "@werewolf/part"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/resizable-panels.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "rich-text-editor",
+      "type": "registry:ui",
+      "title": "RichTextEditor",
+      "description": "A text field with formatting: a toolbar of marks, headings, lists, quotes, code and links over editable text, with HTML in and out, a placeholder, a character count and limit, and a hidden input for forms.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0",
+        "@tiptap/core@3.32.0",
+        "@tiptap/pm@3.32.0",
+        "@tiptap/starter-kit@3.32.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/form",
+        "@werewolf/icon",
+        "@werewolf/id",
+        "@werewolf/part",
+        "@werewolf/input",
+        "@werewolf/toggle",
+        "@werewolf/toolbar",
+        "@werewolf/tooltip"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/rich-text-editor.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "scroll-area",
+      "type": "registry:ui",
+      "title": "ScrollArea",
+      "description": "Scrollable content with a thin themed native scrollbar. Set orientation, type and an optional accessible label.",
+      "categories": [
+        "Layout"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/part"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/scroll-area.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "select",
+      "type": "registry:ui",
+      "title": "Select",
+      "description": "Picks one value from a list. Sizes: sm, md, lg, xl. Options can be grouped under headings (SelectGroup, SelectLabel, SelectSeparator).",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/collection",
+        "@werewolf/form",
+        "@werewolf/icon",
+        "@werewolf/id",
+        "@werewolf/overlay",
+        "@werewolf/part",
+        "@werewolf/typeahead"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/select.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "separator",
+      "type": "registry:ui",
+      "title": "Separator",
+      "description": "A 1px line that splits content into groups. Orientations: horizontal, vertical. Decorative by default; decorative={false} makes it a separator for screen readers.",
+      "categories": [
+        "Layout"
+      ],
+      "dependencies": [
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/content",
+        "@werewolf/part"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/separator.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "sheet",
+      "type": "registry:ui",
+      "title": "Sheet",
+      "description": "A dialog that slides in from an edge: Sheet, SheetTrigger, SheetContent (side: top, right, bottom, left; size: sm, md, lg, full; showCloseButton; swipeToDismiss on bottom), SheetHeader, SheetTitle, SheetDescription, SheetFooter, SheetClose. Every SheetContent needs a SheetTitle.",
+      "categories": [
+        "Overlays"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/content",
+        "@werewolf/icon",
+        "@werewolf/overlay",
+        "@werewolf/part",
+        "@werewolf/dialog"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/sheet.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/angular/lib/sheet/swipe.ts",
+          "type": "registry:lib",
+          "target": "lib/sheet/swipe.ts"
+        }
+      ]
+    },
+    {
+      "name": "sidebar",
+      "type": "registry:ui",
+      "title": "Sidebar",
+      "description": "App shell navigation: SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarFooter, SidebarSection, SidebarItem, SidebarTrigger, SidebarInset. Collapses to an icon rail with Tooltips, or to a Sheet below the md breakpoint. Optional panel variant with SidebarBrand and SidebarGroup for an internal header toggle and nested destinations. Panel icon rails show nested destinations in a side flyout on hover. Variants: default, panel. Sides: left, right. collapsible: icon, offcanvas, none.",
+      "categories": [
+        "Navigation"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/icon",
+        "@werewolf/id",
+        "@werewolf/indicator",
+        "@werewolf/part",
+        "@werewolf/presence",
+        "@werewolf/badge",
+        "@werewolf/button",
+        "@werewolf/popover",
+        "@werewolf/separator",
+        "@werewolf/sheet",
+        "@werewolf/tooltip"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/sidebar.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "skeleton",
+      "type": "registry:ui",
+      "title": "Skeleton",
+      "description": "A gray block that holds the place of content while it loads. Shapes: text, circular, rectangular, control. Sizes: sm, md, lg, xl. Hidden from screen readers; set aria-busy on the region that loads.",
+      "categories": [
+        "Feedback"
+      ],
+      "dependencies": [
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/part"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/skeleton.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "slider",
+      "type": "registry:ui",
+      "title": "Slider",
+      "description": "Picks a number, or a range of two, by dragging a handle along a split track: one handle per value. Orientations: horizontal, vertical. Needs aria-label or aria-labelledby; thumbLabels names each thumb of a range. variant: default, steps, inline. A tooltip always shows the value while dragging. showValue prints it beside the track (formatValue). inline prints label and the value inside the track; SliderGroup lines up a group of them.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/part",
+        "@werewolf/tooltip"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/slider.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "sortable-list",
+      "type": "registry:ui",
+      "title": "SortableList",
+      "description": "A list the user reorders by dragging a row's grip handle or with the keyboard, with every move announced. Rows hold any content. Sizes: sm, md.",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/collection",
+        "@werewolf/icon",
+        "@werewolf/id",
+        "@werewolf/part"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/sortable-list.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "spinner",
+      "type": "registry:ui",
+      "title": "Spinner",
+      "description": "A turning arc for work of unknown length, with a visually hidden label. Sizes: sm, md, lg. Tones: secondary, accent, current.",
+      "categories": [
+        "Feedback"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/icon",
+        "@werewolf/part"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/spinner.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "stepper",
+      "type": "registry:ui",
+      "title": "Stepper",
+      "description": "Shows progress through an ordered flow. Completed steps can be selected to go back; current and upcoming steps are not navigation targets. Orientations: horizontal, vertical. Sizes: sm, md, lg.",
+      "categories": [
+        "Navigation"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/content",
+        "@werewolf/icon",
+        "@werewolf/part"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/stepper.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "switch",
+      "type": "registry:ui",
+      "title": "Switch",
+      "description": "Turns a setting on or off at once. Sizes: md, lg, xl, lg by default. label puts its name after it, description a second line under the name.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/content",
+        "@werewolf/form",
+        "@werewolf/id",
+        "@werewolf/part",
+        "@werewolf/label"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/switch.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "table",
+      "type": "registry:ui",
+      "title": "Table",
+      "description": "Rows of data: Table, TableHeader, TableBody, TableFooter, TableRow (selected), TableHead (align, numeric, fit, sortDirection, onSort), TableCell (align, numeric, fit), TableCaption, TableEmpty, and TableToolbar with TableActions for the bars above and below. Cells hold any component. Row picking: TableSelection (defaultValue, value, onValueChange) with TableSelectAll, TableRowSelect (value, label) and TableSelectionBar (max).",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/icon",
+        "@werewolf/mark-swap",
+        "@werewolf/part",
+        "@werewolf/reveal",
+        "@werewolf/button",
+        "@werewolf/checkbox"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/table.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tabs",
+      "type": "registry:ui",
+      "title": "Tabs",
+      "description": "Switches between panels in place. Variants: underline, segmented. Sizes: sm, md, lg, xl. Orientations: horizontal, vertical. Tabs show text, an icon and text, or only an icon. fullWidth splits the width equally.",
+      "categories": [
+        "Navigation"
+      ],
+      "dependencies": [
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/collection",
+        "@werewolf/id",
+        "@werewolf/indicator",
+        "@werewolf/part",
+        "@werewolf/presence",
+        "@werewolf/roving-focus"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/tabs.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "textarea",
+      "type": "registry:ui",
+      "title": "Textarea",
+      "description": "Text field over several lines, with Input's look and states. Sizes: sm, md, lg, xl. resize: none, vertical, both.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/form",
+        "@werewolf/id",
+        "@werewolf/part"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/textarea.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "time-picker",
+      "type": "registry:ui",
+      "title": "TimePicker",
+      "description": "A field-looking trigger that opens hours and minutes, for picking a time of day. The value is a 24-hour HH:mm string. Sizes: sm, md, lg, xl.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/form",
+        "@werewolf/icon",
+        "@werewolf/id",
+        "@werewolf/part",
+        "@werewolf/popover"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/time-picker.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "timeline",
+      "type": "registry:ui",
+      "title": "Timeline",
+      "description": "An ordered list of events with dot, icon or avatar markers colored by status, a connector line, title, time, description and content; vertical or horizontal. Sizes: sm, md, lg. Marker status: default, success, warning, danger, info.",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/collection",
+        "@werewolf/content",
+        "@werewolf/part"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/timeline.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "toast",
+      "type": "registry:ui",
+      "title": "Toast",
+      "description": "A short message after an action, in the corner of the screen: mount one Toaster at the root and call toast({ title, description, variant, action, duration }). Variants: default, success, danger, warning, info. Also Toast, ToastTitle, ToastDescription, ToastAction (altText required), ToastClose for toasts shown with state.",
+      "categories": [
+        "Overlays"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/content",
+        "@werewolf/icon",
+        "@werewolf/overlay",
+        "@werewolf/part",
+        "@werewolf/presence",
+        "@werewolf/button"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/toast.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "toggle",
+      "type": "registry:ui",
+      "title": "Toggle",
+      "description": "A button with a persistent on or off state. Variants: default, outline. Sizes: sm, md, lg, xl.",
+      "categories": [
+        "Actions"
+      ],
+      "dependencies": [
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/part"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/toggle.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "toggle-group",
+      "type": "registry:ui",
+      "title": "ToggleGroup",
+      "description": "A keyboard-navigable group of single or multiple toggle choices. Variants: default, outline. Sizes: sm, md, lg, xl. Orientations: horizontal, vertical.",
+      "categories": [
+        "Actions"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/collection",
+        "@werewolf/composite-focus",
+        "@werewolf/indicator",
+        "@werewolf/part",
+        "@werewolf/roving-focus",
+        "@werewolf/toggle"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/toggle-group.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "token",
+      "type": "registry:ui",
+      "title": "Token",
+      "description": "Pill that names a token or short machine value, on a soft hue pair (pink by default), with an optional 12px icon, color swatch or 16px avatar, and an optional remove button (onRemove, removeLabel).",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/icon",
+        "@werewolf/part"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/token.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tokenizer",
+      "type": "registry:ui",
+      "title": "Tokenizer",
+      "description": "A field that collects several short values as Tokens: Enter or a comma adds one, Backspace removes the last. value, defaultValue, onValueChange, max, name, size (sm, md, lg, xl), removeLabel.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/form",
+        "@werewolf/part",
+        "@werewolf/input",
+        "@werewolf/token"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/tokenizer.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tool-call",
+      "type": "registry:ui",
+      "title": "ToolCall",
+      "description": "Compact, expandable step for tool and function invocations in chat and agent streams. Shows a status mark (running, success, error), title, optional tool identifier and duration, and expands to reveal input, output or custom details.",
+      "categories": [
+        "Chat"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/content",
+        "@werewolf/icon",
+        "@werewolf/id",
+        "@werewolf/mark-swap",
+        "@werewolf/part",
+        "@werewolf/presence",
+        "@werewolf/spinner"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/tool-call.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "toolbar",
+      "type": "registry:ui",
+      "title": "Toolbar",
+      "description": "A row or column of Buttons, Toggles and ToggleGroups that takes one Tab stop; the arrow keys, Home and End move between its controls. Groups and separators. Orientations: horizontal, vertical.",
+      "categories": [
+        "Actions"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/composite-focus",
+        "@werewolf/part"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/toolbar.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tooltip",
+      "type": "registry:ui",
+      "title": "Tooltip",
+      "description": "Short text hint for the element it wraps, on hover and keyboard focus: <Tooltip content=\"Copy link\">. Sides: top, right, bottom, left.",
+      "categories": [
+        "Overlays"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/content",
+        "@werewolf/id",
+        "@werewolf/overlay",
+        "@werewolf/part"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/tooltip.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tree",
+      "type": "registry:ui",
+      "title": "Tree",
+      "description": "Nested items that open and close, such as a file tree or an outline. Arrow keys move and open branches, typing jumps to a name. Selection: none, single or multiple with Shift ranges, or check boxes that cascade to children. Sizes: sm, md.",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [
+        "@tabler/icons-angular@^3.62.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/collection",
+        "@werewolf/content",
+        "@werewolf/icon",
+        "@werewolf/id",
+        "@werewolf/part",
+        "@werewolf/presence"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/angular/ui/tree.ts",
+          "type": "registry:ui"
+        }
+      ]
+    }
+  ]
+}
