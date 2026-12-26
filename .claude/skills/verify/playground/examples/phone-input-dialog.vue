@@ -10,12 +10,16 @@ const layers = {
   Sheet: [Sheet, SheetContent, SheetTitle],
   AlertDialog: [AlertDialog, AlertDialogContent, AlertDialogTitle],
 }
-const [Root, Content, Title] = layers[((window as any).scenarioProps?.layer ?? "Dialog") as keyof typeof layers]
+const layer: string = (window as any).scenarioProps?.layer ?? "Dialog"
+const [Root, Content, Title] = layers[layer as keyof typeof layers] ?? []
 const open = ref(true)
 </script>
 
 <template>
-  <component :is="Root" v-model:open="open">
+  <div v-if="layer === 'page'" class="w-panel-popover p-md">
+    <PhoneInput aria-label="Phone" />
+  </div>
+  <component :is="Root" v-else v-model:open="open">
     <component :is="Content">
       <component :is="Title">Call me</component>
       <PhoneInput aria-label="Phone" />

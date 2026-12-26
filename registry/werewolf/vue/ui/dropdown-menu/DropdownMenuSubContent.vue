@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { DropdownMenuPortal, DropdownMenuSubContent } from "reka-ui"
+import { DropdownMenuPortal, DropdownMenuSubContent, injectDropdownMenuRootContext } from "reka-ui"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import {
@@ -7,6 +7,7 @@ import {
   DROPDOWN_MENU_SUB_ALIGN_OFFSET,
   DROPDOWN_MENU_SUB_SIDE_OFFSET,
   dropdownMenuContentClassName,
+  tabFromTrigger,
   type DropdownMenuSubContentProps,
 } from "."
 
@@ -21,6 +22,7 @@ const {
   forceMount,
   class: className,
 } = defineProps<DropdownMenuSubContentProps>()
+const root = injectDropdownMenuRootContext()
 </script>
 
 <template>
@@ -35,6 +37,7 @@ const {
       :loop="loop"
       :force-mount="forceMount || undefined"
       :class="cn(dropdownMenuContentClassName, className)"
+      @keydown="tabFromTrigger($event, root)"
     >
       <slot />
     </DropdownMenuSubContent>

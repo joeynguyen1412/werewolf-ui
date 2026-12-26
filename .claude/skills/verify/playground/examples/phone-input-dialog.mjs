@@ -1,6 +1,6 @@
 // Escape with a PhoneInput's country list open in a Dialog, Sheet or AlertDialog: the first closes only the list and
-// puts focus back on its trigger, the next closes the layer. Also searching and picking a country in the layer, and, in
-// React, that nothing clips the list. jsdom shows neither the layers nor where focus goes.
+// puts focus back on its trigger, the next closes the layer. Also searching and picking a country in the layer, that
+// nothing clips the list, and that it looks and sits there as it does on the page. jsdom shows none of this.
 // `node phone-input-dialog.mjs vue` runs one framework. About 30s.
 import assert from "node:assert/strict"
 import { start } from "../browser.mjs"
@@ -65,8 +65,7 @@ try {
           await page.waitForTimeout(600)
           await open()
           assert.equal(await search.evaluate(element => element === document.activeElement), true, "the search did not get focus")
-          // Vue and Svelte clip the list at the edge of a short layer, so only React is held to this.
-          if (file.endsWith(".tsx")) {
+          {
             const clipped = await page.locator('[data-slot="phone-input-content"]').evaluate(list => {
               const box = list.getBoundingClientRect()
               return !list.contains(document.elementFromPoint(box.x + box.width / 2, box.bottom - 8))
@@ -108,6 +107,46 @@ try {
           console.log(`${file}: ${layer}, ${view}, search and pick: ${error.message.split("\n")[0]}`)
         }
         await page.context().close()
+      }
+    }
+    // The list in a layer has the style and size it has on the page, and the same place next to the field.
+    for (const view of ["desktop", "phone"]) {
+      const drawn = async layer => {
+        const { page } = await browser.scene(file, { view, props: { layer } })
+        await page.waitForTimeout(600)
+        await page.getByRole("button", { name: /^Country code/ }).click()
+        await page.waitForTimeout(600)
+        const result = await page.evaluate(() => {
+          const list = document.querySelector('[data-slot="phone-input-content"]')
+          const field = document.querySelector('[data-slot="phone-input-group"]').getBoundingClientRect()
+          const box = list.getBoundingClientRect()
+          // Where the element is drawn, not how, and what only says it is in the top layer.
+          // max-height is the room left under or over the field, so it follows where the field is.
+          const skipped = /^(top|left|right|bottom|inset.*|overlay|transform-origin|perspective-origin|max-height|max-block-size)$/
+          const styles = {}
+          for (const [name, node] of [["list", list], ["search", list.querySelector("input")], ["options", list.querySelector('[role="listbox"]')], ["option", list.querySelector('[role="option"]')]]) {
+            const computed = getComputedStyle(node)
+            for (const property of computed) if (!skipped.test(property)) styles[`${name} ${property}`] = computed.getPropertyValue(property)
+          }
+          const above = list.dataset.side === "top"
+          return { styles, size: [list.offsetWidth, list.offsetHeight], offset: [Math.round(box.x - field.x), Math.round(above ? field.top - box.bottom : box.top - field.bottom)] }
+        })
+        await page.context().close()
+        return result
+      }
+      const onPage = await drawn("page")
+      for (const layer of ["Dialog", "Sheet", "AlertDialog"]) {
+        try {
+          const inLayer = await drawn(layer)
+          const differing = Object.keys(onPage.styles).filter(key => onPage.styles[key] !== inLayer.styles[key]).map(key => `${key}: ${onPage.styles[key]} -> ${inLayer.styles[key]}`)
+          assert.deepEqual(differing, [], "style")
+          assert.deepEqual(inLayer.size, onPage.size, "size")
+          assert.deepEqual(inLayer.offset, onPage.offset, "offset from the field")
+          console.log(`${file}: ${layer}, ${view}, as on the page: ok (${inLayer.size.join(" by ")}, at ${inLayer.offset.join(", ")})`)
+        } catch (error) {
+          failed++
+          console.log(`${file}: ${layer}, ${view}, as on the page: ${error.message.replace(/\s+/g, " ").slice(0, 600)}`)
+        }
       }
     }
   }

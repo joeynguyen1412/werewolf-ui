@@ -9,13 +9,20 @@
     Sheet: [Sheet, SheetContent, SheetTitle],
     AlertDialog: [AlertDialog, AlertDialogContent, AlertDialogTitle],
   }
-  const [Root, Content, Title] = layers[((window as any).scenarioProps?.layer ?? "Dialog") as keyof typeof layers]
+  const layer: string = (window as any).scenarioProps?.layer ?? "Dialog"
+  const [Root, Content, Title] = layers[layer as keyof typeof layers] ?? []
   let open = $state(true)
 </script>
 
-<Root bind:open>
-  <Content>
-    <Title>Call me</Title>
+{#if layer === "page"}
+  <div class="w-panel-popover p-md">
     <PhoneInput aria-label="Phone" />
-  </Content>
-</Root>
+  </div>
+{:else}
+  <Root bind:open>
+    <Content>
+      <Title>Call me</Title>
+      <PhoneInput aria-label="Phone" />
+    </Content>
+  </Root>
+{/if}
