@@ -157,6 +157,50 @@ try {
             await app.free("after")
           }, { nonModal })
         }
+        if (inLayer) {
+          // A modal menu owns the press: inside the layer or outside it, only the menu closes.
+          for (const where of ["inside the layer", "outside the layer"]) {
+            await each(`a press ${where} closes only the menu`, async app => {
+              await open(app)
+              if (where === "inside the layer") await app.clickAt(app.page.getByRole("heading", { name: "First", includeHidden: true }))
+              else {
+                await app.page.mouse.click(5, 790)
+                await app.page.waitForTimeout(450)
+              }
+              await app.layerUsable(where)
+              await app.press("Escape")
+              await app.free("Escape")
+            })
+          }
+          for (const nonModal of [false, true]) {
+            await each("the keyboard reaches the items", async app => {
+              await open(app)
+              if (kind === "Area") await app.press("ArrowDown")
+              else {
+                await app.press("Escape")
+                await app.press("ArrowDown")
+              }
+              await app.expect("open", { menus: 1, focus: "One" })
+              await app.press("ArrowDown")
+              await app.expect("ArrowDown", { focus: "More" })
+              await app.press("ArrowRight")
+              await app.expect("ArrowRight", { menus: 2, focus: "Deep" })
+              await app.press("ArrowLeft")
+              await app.press("ArrowUp")
+              await app.press("Enter")
+              await app.layerUsable("Enter")
+            }, { nonModal })
+          }
+          // Where Tab goes from a menu that lets it go: it has to stay in the layer.
+          await each("Tab leaves the menu and stays in the layer", async app => {
+            await open(app)
+            await app.press("ArrowDown")
+            await app.press("Tab")
+            await note("Tab", app)
+            await app.expect("Tab", { menus: 0, dialogs: 1 })
+            assert.equal(await app.page.evaluate(() => Boolean(document.activeElement?.closest('[role="dialog"], [role="alertdialog"]'))), true, "Tab: focus left the layer")
+          }, { nonModal: true })
+        }
         await each("an item", async app => {
           await open(app)
           await app.item("One").click()

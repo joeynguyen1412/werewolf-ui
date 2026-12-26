@@ -608,6 +608,9 @@ function MenuSurface({
       if (root.modal) {
         event.preventDefault()
       } else {
+        // The menu is at the end of the page. From a trigger in a Dialog, Tab goes on from that trigger.
+        const trigger = root.triggerRef.current
+        if (trigger?.closest(DIALOG)) trigger.focus()
         root.interactedOutside.current = true
         root.close()
       }
@@ -749,21 +752,59 @@ function DropdownMenuContent({
     if (!escape.defaultPrevented) close()
   }
 
+  const closeOnPress = (event: Event) => {
+    const outside = outsideEvent(event)
+    onPointerDownOutside?.(outside)
+    onInteractOutside?.(outside)
+    if (outside.defaultPrevented) return
+    const pointer = event as PointerEvent
+    const rightClick = pointer.button === 2 || (pointer.button === 0 && pointer.ctrlKey)
+    if (!root.modal || rightClick) interactedOutside.current = true
+    close()
+  }
+
   useDismiss({
     enabled: open,
     inside: [triggerRef, layerRef],
-    onDismiss: (reason, event) => {
-      if (reason === "escape") return closeOnEscape()
-      const outside = outsideEvent(event)
-      onPointerDownOutside?.(outside)
-      onInteractOutside?.(outside)
-      if (outside.defaultPrevented) return
-      const pointer = event as PointerEvent
-      const rightClick = pointer.button === 2 || (pointer.button === 0 && pointer.ctrlKey)
-      if (!root.modal || rightClick) interactedOutside.current = true
-      close()
-    },
+    onDismiss: (reason, event) => (reason === "escape" ? closeOnEscape() : closeOnPress(event)),
   })
+
+  // A modal menu makes a Dialog under it inert, so a press on that Dialog lands on the page and the Dialog closes too.
+  // While one is open, the menu takes a press outside itself before the Dialog hears it. A Dialog that opened after the
+  // menu keeps its presses.
+  React.useEffect(() => {
+    if (!open || !root.modal) return
+    const take = (event: PointerEvent) => {
+      const layer = layerRef.current
+      const target = event.target as Element
+      if (!layer || layer.contains(target) || triggerRef.current?.contains(target) || !document.querySelector(DIALOG)) return
+      const around = target.closest?.(DIALOG)
+      if (around && !(around.compareDocumentPosition(layer) & Node.DOCUMENT_POSITION_FOLLOWING)) return
+      event.stopPropagation()
+      // No mousedown follows, which would move focus off the trigger the menu gives it back to.
+      event.preventDefault()
+      closeOnPress(event)
+    }
+    window.addEventListener("pointerdown", take, true)
+    return () => window.removeEventListener("pointerdown", take, true)
+  })
+
+  // A Dialog keeps focus inside itself, and a non-modal menu is drawn outside it. So focus going into the menu, or
+  // moving in it, stops before the Dialog's listeners on the document. A layout effect, so that it listens before the
+  // menu takes focus.
+  React.useLayoutEffect(() => {
+    const layer = root.layer
+    if (!open || root.modal || !layer || !document.querySelector(DIALOG)) return
+    const keep = (event: FocusEvent) => {
+      if (layer.contains(event.target as Node) || layer.contains(event.relatedTarget as Node)) event.stopPropagation()
+    }
+    document.body.addEventListener("focusin", keep)
+    document.body.addEventListener("focusout", keep)
+    return () => {
+      document.body.removeEventListener("focusin", keep)
+      document.body.removeEventListener("focusout", keep)
+    }
+  }, [open, root.modal, root.layer])
 
   // A Dialog around the menu hears Escape on the document before useDismiss does, and closes unless the key is already
   // taken. So while a Dialog is open, the menu takes Escape one step earlier. It leaves the key to a Dialog that opened
