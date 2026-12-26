@@ -169,3 +169,24 @@ test("a tap on the menu's own trigger is left to the primitive", async () => {
   expect(calls.filter((call) => call !== "open false")).toEqual([])
   expect(calls.length).toBeLessThan(2)
 })
+
+// An id the app sets need not be one a CSS selector can hold.
+describe.each(["row:1", "1", "a.b"])("a menu with the id %s", (id) => {
+  test("a tap behind it only closes it", async () => {
+    const { behind, heard } = await openMenu("Dialog", "DropdownMenu", `id="${id}"`)
+    await send(behind, "pointerdown")
+    await send(behind, "pointerup")
+    await send(behind, "click")
+    expect([heard, isOpen()]).toEqual([[], false])
+  })
+
+  test("a tap on its trigger is still left to the primitive", async () => {
+    await openMenu("Dialog", "DropdownMenu", `id="${id}"`)
+    const trigger = [...document.querySelectorAll("button")].find((node) => node.textContent === "Menu")!
+    expect(trigger.getAttribute("aria-controls")).toBe(id)
+    const heard: string[] = []
+    trigger.addEventListener("pointerdown", () => heard.push("pointerdown"))
+    await send(trigger, "pointerdown")
+    expect(heard).toEqual(["pointerdown"])
+  })
+})

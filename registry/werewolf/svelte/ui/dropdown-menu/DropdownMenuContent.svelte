@@ -24,17 +24,15 @@
   // A Dialog, Sheet or AlertDialog under a modal menu still takes a finger. So there the menu takes a finger's press
   // before anything else hears it, and closes at its click, or at the contextmenu of a long press. Neither goes further.
   // A swipe brings neither and leaves the menu open. The listeners go a moment after the finger lifts.
-  // A Dialog, Sheet or AlertDialog under a modal menu still takes a finger. So there the menu takes a finger's press
-  // before anything else hears it, and closes at its click, or at the contextmenu of a long press. Neither goes further.
-  // A swipe brings neither and leaves the menu open. The listeners go a moment after the finger lifts.
   function guardTouch(menu: HTMLElement) {
     function take(event: PointerEvent) {
       const target = event.target as Element
       // The layer pressed in, or else the first one. A Dialog that opened after the menu, so comes after it in the
       // document, keeps its presses.
       const layer = target.closest("[role$=dialog]") ?? document.querySelector("[role$=dialog]")
-      // A press on the menu's own trigger (the last selector), which names the menu it controls, is the primitive's to close.
-      if (!layer || menu.compareDocumentPosition(layer) & 4 || menu.matches("[data-state=closed]") || !modal() || event.pointerType !== "touch" || target.closest('[role=menu],[aria-controls=' + menu.id + ']')) return
+      // A press on the menu's own trigger, which names the menu it controls, is the primitive's to close. The id is
+      // compared, as one the app sets may not fit in a selector.
+      if (event.pointerType !== "touch" || !layer || menu.compareDocumentPosition(layer) & 4 || menu.matches("[data-state=closed]") || !modal() || target.closest('[role=menu]') || target.closest('[aria-controls]')?.getAttribute("aria-controls") === menu.id) return
       event.stopPropagation()
       rest.onInteractOutside?.(event)
       // The app keeps the menu open, or it is closed already.

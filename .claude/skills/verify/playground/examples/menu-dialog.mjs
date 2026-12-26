@@ -232,6 +232,16 @@ try {
             await app.expect("after the taps", { menus: 1 })
           }, { view: "phone", keep: true })
         }
+        // An id the app sets may be one no selector can hold, such as a number. Only the Svelte scene takes one.
+        if (inLayer && kind === "Menu" && file.endsWith(".svelte")) {
+          await each("a tap behind a menu with the app's own id presses nothing", async app => {
+            await open(app)
+            const before = await app.clicks()
+            await app.touch(app.page.getByRole("button", { name: "Inside", includeHidden: true }))
+            assert.equal(await app.clicks(), before, "the tap got through")
+            await app.expect("tap", { menus: 0, dialogs: 1 })
+          }, { view: "phone", menuId: "1" })
+        }
         if (inLayer) {
           // A modal menu owns the press: inside the layer or outside it, only the menu closes.
           for (const where of ["inside the layer", "outside the layer"]) {

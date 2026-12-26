@@ -10,7 +10,7 @@
     Sheet: [Sheet, SheetContent, SheetTitle],
     AlertDialog: [AlertDialog, AlertDialogContent, AlertDialogTitle],
   }
-  const { layer = "Dialog", nonModal = false, keep = false } = (window as any).scenarioProps ?? {}
+  const { layer = "Dialog", nonModal = false, keep = false, menuId } = (window as any).scenarioProps ?? {}
   // What the DropdownMenu told the app. With keep, the app holds it open against a press outside.
   const calls: unknown[] = []
   const outside = (event: Event) => {
@@ -47,7 +47,7 @@
     <button type="button" onclick={() => clicks++}>Inside</button>
     <DropdownMenu modal={!nonModal} onOpenChange={(value) => calls.push(value)}>
       <DropdownMenuTrigger>Menu</DropdownMenuTrigger>
-      <DropdownMenuContent onInteractOutside={outside}>{@render items(DropdownMenuItem, DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent)}</DropdownMenuContent>
+      <DropdownMenuContent id={menuId} onInteractOutside={outside}>{@render items(DropdownMenuItem, DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent)}</DropdownMenuContent>
     </DropdownMenu>
     <ContextMenu modal={!nonModal}>
       <ContextMenuTrigger aria-label="Area">Area</ContextMenuTrigger>
