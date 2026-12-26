@@ -509,15 +509,15 @@ Physical touch devices and a real long press (the emulated one ends in a click),
 
 ## The list's place, and a tap behind a Svelte menu
 
-Base `d126afd`, Node 22, Chromium through Playwright, touch emulated. The look change in item 1 was approved by Joey on 2026-12-26.
+Base `dbbf964`, Node 22, Chromium through Playwright, touch emulated. The look change in item 1 was approved by Joey on 2026-12-26.
 
 | | What a person sees now | React | Vue | Svelte | Angular |
 | --- | --- | --- | --- | --- | --- |
 | 1 | PhoneInput's country list lines up with its field | no defect | changed | changed | no defect |
-| 2 | A tap or a long press behind a modal menu in a Dialog, Sheet or AlertDialog closes only the menu | no defect | no defect | changed | not run |
+| 2 | A tap or a long press behind a modal menu in a Dialog, Sheet or AlertDialog closes only the menu | no defect | no defect | changed | no defect |
 
 - **1.** The list is placed while it still scales in from 0.95. Vue and Svelte find the origin of the containing block from the drawn box, so they read the scale as an offset: 288px x 0.05 / 2 = 7.2px to the left, and 17 to 18px of gap where the list opens over the field instead of 4. With reduced motion there was no offset. A later scroll or resize then moved the list into place. The origin is now read from the centre of the list and the edge it grows from, which the scale does not move. The correction itself stays: without it the list is 385 to 465px off in a layer in a browser without `showPopover`.
-- **2.** The Dialog under a Svelte menu keeps `pointer-events: auto`, so the tap's click reached it. There the menu now takes a finger's press at `window` before anything behind it hears it, and closes at its click, or at the `contextmenu` of a long press. A swipe leaves the menu open, as before. The page, a non-modal menu, a mouse and a pen are left to the primitive.
+- **2.** The Dialog under a Svelte menu keeps `pointer-events: auto`, so the tap's click reached it. There the menu now takes a finger's press at `window` before anything behind it hears it, and closes at its click, or at the `contextmenu` of a long press. A swipe leaves the menu open, as before. The page, a non-modal menu, the menu's own trigger, a mouse and a pen are left to the primitive. Each press has listeners of its own, so the timer that ends one press cannot unguard the next.
 
 ![Vue, before and after](2026-12-26-phone-list-offset/vue.png)
 
@@ -532,7 +532,11 @@ Base `d126afd`, Node 22, Chromium through Playwright, touch emulated. The look c
 | `phone-input-placement.test`, Vue and Svelte, new | 0 of 2 each | 2 of 2 each |
 | `menu-dialog.mjs`, behind the menu, Svelte | | 24 of 24 |
 | `menu-dialog.mjs`, tap and long press behind the menu in a layer, Svelte | 0 of 12 | 12 of 12 |
-| `menu-dialog.mjs` whole, React, Vue and Svelte | | 180 of 180 each |
+| `menu-dialog.mjs` whole, React and Vue | | 180 of 180 each |
+| `menu-dialog.mjs` whole, Svelte, with 3 new checks | | 183 of 183 |
+| `menu-dialog.mjs`, a second tap behind a menu the app keeps open, Svelte, new | | 3 of 3 |
+
+A new Angular 22 app, development server, in a Dialog and on the page: a tap and a 900ms press behind the menu closed it and pressed nothing.
 
 `combobox-dialog.mjs` and `sortable-list-escape.mjs` pass. No existing test or check was removed or loosened, and the exception for Svelte in a layer is gone from `menu-dialog.mjs`.
 
@@ -542,8 +546,8 @@ Base `d126afd`, Node 22, Chromium through Playwright, touch emulated. The look c
 | --- | ---: | ---: | ---: |
 | PhoneInput, Vue | 76,757 | 76,789 | +32 |
 | PhoneInput, Svelte | 77,103 | 77,139 | +36 |
-| DropdownMenu, Svelte | 6,617 | 6,915 | +298 |
-| ContextMenu, Svelte | 8,242 | 8,511 | +269 |
+| DropdownMenu, Svelte | 6,617 | 6,916 | +299 |
+| ContextMenu, Svelte | 8,242 | 8,515 | +273 |
 
 The limit is 300.
 
@@ -554,4 +558,4 @@ The limit is 300.
 
 ### Not tested
 
-Physical touch devices and a real long press, iOS Safari, screen readers, Firefox, a server-rendered page, PhoneInput or a menu in a Popover, a menu in an Angular app, and a long press behind a Svelte menu on the area of another ContextMenu.
+Physical touch devices and a real long press, iOS Safari, screen readers, Firefox, a server-rendered page, PhoneInput or a menu in a Popover, and a long press behind a Svelte menu on the area of another ContextMenu.
