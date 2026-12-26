@@ -10,7 +10,13 @@
     Sheet: [Sheet, SheetContent, SheetTitle],
     AlertDialog: [AlertDialog, AlertDialogContent, AlertDialogTitle],
   }
-  const { layer = "Dialog", nonModal = false } = (window as any).scenarioProps ?? {}
+  const { layer = "Dialog", nonModal = false, keep = false } = (window as any).scenarioProps ?? {}
+  // What the DropdownMenu told the app. With keep, the app holds it open against a press outside.
+  const calls: unknown[] = []
+  const outside = (event: Event) => {
+    calls.push("outside")
+    if (keep) event.preventDefault()
+  }
   const [Root, Content, Title] = layers[layer] ?? layers.Dialog
   let open = $state(false)
   let second = $state(false)
@@ -18,6 +24,7 @@
   let clicks = $state(0)
   let menusShown = $state(true)
   Object.assign(window, {
+    calls,
     app: { open: (value: boolean) => (open = value), second: (value: boolean) => (second = value), unmount: () => (mounted = false), menus: (value: boolean) => (menusShown = value) },
   })
 </script>
@@ -38,9 +45,9 @@
   {#if menusShown}
   <div class="flex gap-md">
     <button type="button" onclick={() => clicks++}>Inside</button>
-    <DropdownMenu modal={!nonModal}>
+    <DropdownMenu modal={!nonModal} onOpenChange={(value) => calls.push(value)}>
       <DropdownMenuTrigger>Menu</DropdownMenuTrigger>
-      <DropdownMenuContent>{@render items(DropdownMenuItem, DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent)}</DropdownMenuContent>
+      <DropdownMenuContent onInteractOutside={outside}>{@render items(DropdownMenuItem, DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent)}</DropdownMenuContent>
     </DropdownMenu>
     <ContextMenu modal={!nonModal}>
       <ContextMenuTrigger aria-label="Area">Area</ContextMenuTrigger>

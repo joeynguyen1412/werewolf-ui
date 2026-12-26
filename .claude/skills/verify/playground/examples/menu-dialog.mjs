@@ -203,8 +203,35 @@ try {
           const trigger = kind === "Menu" ? app.page.getByRole("button", { name: "Menu", includeHidden: true }) : app.page.locator('[data-slot="context-menu-trigger"]')
           await app.touch(trigger)
           await app.expect("tap on the trigger", { menus: 0, dialogs: inLayer ? 1 : 0 })
+          if (kind === "Menu") {
+            // The trigger closed it itself, so in a layer the app hears of it once, and of no press outside. On the page
+            // the primitive reports the tap as one outside, too.
+            if (file.endsWith(".svelte")) assert.deepEqual(await app.page.evaluate(() => window.calls), inLayer ? [true, false] : [true, "outside", false], "what the app heard")
+            await app.touch(trigger)
+            await app.expect("a second tap", { menus: 1 })
+            await app.touch(trigger)
+          }
           await app.layerUsable("closed")
         }, { view: "phone" })
+        // Only the Svelte scene can keep its menu open. Two taps, the second still down when the first one's timer runs
+        // out: neither may get through to the button.
+        if (inLayer && kind === "Menu" && file.endsWith(".svelte")) {
+          await each("a second tap behind a menu the app keeps open presses nothing", async app => {
+            await open(app)
+            const box = await app.page.getByRole("button", { name: "Inside", includeHidden: true }).boundingBox()
+            const cdp = await app.page.context().newCDPSession(app.page)
+            const before = await app.clicks()
+            for (const held of [120, 300]) {
+              await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }] })
+              await app.page.waitForTimeout(held)
+              await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] })
+              await app.page.waitForTimeout(200)
+            }
+            await app.page.waitForTimeout(500)
+            assert.equal(await app.clicks(), before, "a tap got through")
+            await app.expect("after the taps", { menus: 1 })
+          }, { view: "phone", keep: true })
+        }
         if (inLayer) {
           // A modal menu owns the press: inside the layer or outside it, only the menu closes.
           for (const where of ["inside the layer", "outside the layer"]) {

@@ -131,3 +131,41 @@ test("a Dialog that opened after the menu keeps its presses", async () => {
   await send(button, "click")
   expect(heard).toEqual(["pointerdown", "click"])
 })
+
+test.each(["DropdownMenu", "ContextMenu"] as const)("%s the app keeps open: a later tap is not let through by an earlier one", async (kind) => {
+  const { behind, heard } = await openMenu("Dialog", kind, "onInteractOutside={(event) => event.preventDefault()}")
+  await send(behind, "pointerdown")
+  await send(behind, "pointerup")
+  await send(behind, "click")
+  await new Promise((resolve) => setTimeout(resolve, 250))
+  await send(behind, "pointerdown")
+  // The first tap's finger lifted more than 400ms ago by now.
+  await new Promise((resolve) => setTimeout(resolve, 200))
+  await send(behind, "click")
+  expect([heard, isOpen()]).toEqual([[], true])
+})
+
+test("a tap on the menu's own trigger is left to the primitive", async () => {
+  const calls: string[] = []
+  Object.assign(window, { calls })
+  const menu = `<DropdownMenu onOpenChange={(open) => window.calls.push("open " + open)}><DropdownMenuTrigger>Menu</DropdownMenuTrigger><DropdownMenuContent onInteractOutside={() => window.calls.push("outside")}><DropdownMenuItem>One</DropdownMenuItem></DropdownMenuContent></DropdownMenu>`
+  destroy = (await mountSvelte(sv([dropdown, ui("dialog", "Dialog", "DialogContent", "DialogTitle")], `<Dialog open={true}><DialogContent aria-describedby={undefined}><DialogTitle>First</DialogTitle>${menu}</DialogContent></Dialog>`))).destroy
+  flushSync()
+  await tick()
+  const trigger = [...document.querySelectorAll("button")].find((node) => node.textContent === "Menu")!
+  trigger.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }))
+  flushSync()
+  await tick()
+  calls.length = 0
+  const heard: string[] = []
+  for (const type of ["pointerdown", "click"]) trigger.addEventListener(type, () => heard.push(type))
+  await send(trigger, "pointerdown")
+  await send(trigger, "pointerup")
+  // detail 1, as a tap has: the primitive takes a click with none as a press of its own.
+  trigger.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }))
+  flushSync()
+  await tick()
+  expect(heard).toEqual(["pointerdown", "click"])
+  expect(calls.filter((call) => call !== "open false")).toEqual([])
+  expect(calls.length).toBeLessThan(2)
+})
