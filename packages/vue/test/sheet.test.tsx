@@ -4,6 +4,7 @@ import { flushPromises, mount } from "@vue/test-utils"
 
 import * as RS from "@/registry/werewolf/ui/sheet"
 import * as VS from "@/registry/werewolf/vue/ui/sheet"
+import * as VSelect from "@/registry/werewolf/vue/ui/select"
 import { expectClientParity } from "./helpers/parity"
 
 const IGNORE = /^(?:tabindex|data-aria-hidden|aria-hidden|data-dismissable-layer|dir|style)$/
@@ -52,13 +53,52 @@ describe("Sheet", () => {
 })
 
 // jsdom has no PointerEvent; a MouseEvent with the pointer fields stands in for it.
-const pointer = (type: string, clientY: number, timeStamp = 0) => {
-  const event = Object.assign(new MouseEvent(type, { bubbles: true, clientY, button: 0 }), { pointerId: 1, isPrimary: true, pointerType: "touch" })
+const pointer = (type: string, clientY: number, timeStamp = 0, init: { pointerType?: string; buttons?: number } = {}) => {
+  const event = Object.assign(new MouseEvent(type, { bubbles: true, cancelable: true, clientY, button: 0, buttons: init.buttons ?? 0 }), { pointerId: 1, isPrimary: true, pointerType: init.pointerType ?? "touch" })
   Object.defineProperty(event, "timeStamp", { value: timeStamp })
   return event
 }
 
 describe("Sheet swipe", () => {
+  test("a Select trigger and stale swipe never leave a bottom sheet dragging", async () => {
+    Element.prototype.hasPointerCapture ||= () => false
+    Element.prototype.scrollIntoView ||= () => {}
+    const wrapper = mount(VS.Sheet, {
+      props: { open: true },
+      slots: {
+        default: () =>
+          h(VS.SheetContent, { side: "bottom" }, () => [
+            h(VS.SheetHeader, null, () => h(VS.SheetTitle, null, () => "Edit")),
+            h(VSelect.Select, null, () => [
+              h(VSelect.SelectTrigger, null, () => h(VSelect.SelectValue, { placeholder: "Pick" })),
+              h(VSelect.SelectContent, null, () => h(VSelect.SelectItem, { value: "a" }, () => "Alpha")),
+            ]),
+            h(VS.SheetFooter, null, () => h("button", { type: "button", id: "save" }, "Save")),
+          ]),
+      },
+      attachTo: document.body,
+    })
+    await flushPromises()
+    const panel = document.querySelector<HTMLElement>('[data-slot="sheet-content"]')!
+    const trigger = document.querySelector<HTMLElement>('[data-slot="select-trigger"]')!
+    trigger.dispatchEvent(pointer("pointerdown", 100, 0, { pointerType: "mouse", buttons: 1 }))
+    await flushPromises()
+    panel.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))
+    await flushPromises()
+    panel.dispatchEvent(pointer("pointermove", 250, 50, { pointerType: "mouse", buttons: 0 }))
+    expect(panel.dataset.swipe).toBeUndefined()
+    expect(panel.style.translate).toBe("")
+
+    const body = panel.querySelector<HTMLElement>('[data-slot="sheet-body"]')!
+    body.dispatchEvent(pointer("pointerdown", 100, 0, { pointerType: "mouse", buttons: 1 }))
+    body.dispatchEvent(pointer("pointermove", 160, 50, { pointerType: "mouse", buttons: 1 }))
+    expect(panel.dataset.swipe).toBe("dragging")
+    panel.dispatchEvent(pointer("pointermove", 220, 100, { pointerType: "mouse", buttons: 0 }))
+    expect(panel.dataset.swipe).toBeUndefined()
+    expect(panel.style.translate).toBe("")
+    wrapper.unmount()
+  })
+
   test("a drag down past the release rule closes a bottom sheet", async () => {
     const wrapper = mount(VS.Sheet, {
       props: { open: true },

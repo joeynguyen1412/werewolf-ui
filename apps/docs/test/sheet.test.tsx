@@ -32,6 +32,7 @@ import {
   sheetOverlayClassName,
   sheetSwipeDismiss,
 } from "@/registry/werewolf/ui/sheet"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/registry/werewolf/ui/select"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -314,6 +315,56 @@ describe("Sheet in the browser", () => {
     await pointer(header, "pointerup", 130, 4000)
     expect(content()).not.toBeNull()
     expect(panel.getAttribute("data-swipe")).toBe("settling")
+    expect(panel.style.translate).toBe("")
+  })
+
+  test("a Select trigger and stale swipe never leave a bottom sheet dragging", async () => {
+    Element.prototype.hasPointerCapture ??= () => false
+    Element.prototype.scrollIntoView ??= () => {}
+    await act(async () =>
+      root.render(
+        <Sheet defaultOpen>
+          <SheetContent side="bottom">
+            <SheetHeader>
+              <SheetTitle>Edit</SheetTitle>
+            </SheetHeader>
+            <Select>
+              <SelectTrigger>
+                <SelectValue placeholder="Pick" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="a">Alpha</SelectItem>
+              </SelectContent>
+            </Select>
+            <SheetFooter>
+              <button type="button" id="save">Save</button>
+            </SheetFooter>
+          </SheetContent>
+        </Sheet>
+      )
+    )
+    const panel = content()!
+    const trigger = panel.querySelector<HTMLElement>('[data-slot="select-trigger"]')!
+    const mousePointer = (el: Element, type: string, clientY: number, buttons: number) =>
+      act(async () => {
+        const event = new MouseEvent(type, { bubbles: true, cancelable: true, clientY, button: 0, buttons })
+        Object.defineProperties(event, { pointerId: { value: 1 }, isPrimary: { value: true }, pointerType: { value: "mouse" } })
+        el.dispatchEvent(event)
+      })
+    await mousePointer(trigger, "pointerdown", 100, 1)
+    await act(async () => {
+      panel.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))
+    })
+    await mousePointer(panel, "pointermove", 250, 0)
+    expect(panel.dataset.swipe).toBeUndefined()
+    expect(panel.style.translate).toBe("")
+
+    const body = panel.querySelector<HTMLElement>('[data-slot="sheet-body"]')!
+    await mousePointer(body, "pointerdown", 100, 1)
+    await mousePointer(body, "pointermove", 160, 1)
+    expect(panel.dataset.swipe).toBe("dragging")
+    await mousePointer(panel, "pointermove", 220, 0)
+    expect(panel.dataset.swipe).toBeUndefined()
     expect(panel.style.translate).toBe("")
   })
 

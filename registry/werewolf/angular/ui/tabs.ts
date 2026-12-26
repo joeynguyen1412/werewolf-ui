@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Directive, ElementRef, booleanAttribute, computed, inject, input, model } from "@angular/core"
+import { ChangeDetectionStrategy, Component, DestroyRef, Directive, ElementRef, booleanAttribute, computed, inject, input, model, type OnInit } from "@angular/core"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { choiceControl, useAgentControl } from "@/registry/werewolf/angular/lib/agent-control"
@@ -271,7 +271,7 @@ export class TabsList extends StyledPart {
     "(focus)": "focused()",
   },
 })
-export class TabsTrigger extends StyledPart {
+export class TabsTrigger extends StyledPart implements OnInit {
   /** The tab it selects. Its TabsContent has the same value. */
   readonly value = input.required<string>()
   /** Square, holding only an icon. Give it an aria-label. */
@@ -281,6 +281,7 @@ export class TabsTrigger extends StyledPart {
   readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement
   protected readonly tabs = inject(Tabs)
   private readonly list = inject(TabsList, { optional: true })
+  private readonly destroyRef = inject(DestroyRef)
   readonly selected = computed(() => this.tabs.value() === this.value())
   protected readonly tabsTriggerId = tabsTriggerId
   protected readonly tabsContentId = tabsContentId
@@ -289,7 +290,6 @@ export class TabsTrigger extends StyledPart {
 
   constructor() {
     super()
-    this.tabs.collection.join(this)
     // A press selects on mouse down, like a native tab; Enter and Space select too, and with automatic activation focus
     // alone does.
     listenAfterApp("mousedown", (event) => {
@@ -299,6 +299,11 @@ export class TabsTrigger extends StyledPart {
     listenAfterApp("keydown", (event) => {
       if (event.key === " " || event.key === "Enter") this.tabs.select(this.value())
     })
+  }
+
+  ngOnInit() {
+    // Join after required inputs are bound so Tabs.tabStop never reads an unset value() across @for siblings.
+    this.tabs.collection.join(this, this.destroyRef)
   }
 
   protected focused() {

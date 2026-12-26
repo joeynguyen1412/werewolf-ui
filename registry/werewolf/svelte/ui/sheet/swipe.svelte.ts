@@ -56,6 +56,7 @@ export function useSheetSwipe(isBottom: () => boolean, swipeToDismiss: () => boo
   const detent = box<SheetDetent>(isFull() ? "expanded" : "resting")
   const canExpand = box(false)
   let swipe: Swipe | null = null
+  let stopTracking: (() => void) | undefined
   let didDrag = false
   let restingHeight = 0
   let expandedHeight = 0
@@ -112,7 +113,12 @@ export function useSheetSwipe(isBottom: () => boolean, swipeToDismiss: () => boo
       }
     },
   )
-  $effect(() => () => stopObserving?.())
+  $effect(() => () => {
+    stopObserving?.()
+    stopTracking?.()
+    stopTracking = undefined
+    swipe = null
+  })
 
   const setSwipe = (state: "dragging" | "settling" | null) => {
     for (const el of [content.value, overlay.value]) {
@@ -142,11 +148,66 @@ export function useSheetSwipe(isBottom: () => boolean, swipeToDismiss: () => boo
     detent.value = detent.value === "expanded" ? "resting" : "expanded"
   }
 
+  const endTracking = () => {
+    swipe = null
+    stopTracking?.()
+    stopTracking = undefined
+  }
+
+  const cancelSwipe = () => {
+    const s = swipe
+    endTracking()
+    const panel = content.value
+    if (!panel || panel.dataset.swipe === undefined) return
+    didDrag = false
+    if (s) {
+      try {
+        panel.releasePointerCapture?.(s.pointerId)
+      } catch {
+        // Capture may already have been lost mid-gesture.
+      }
+    }
+    setSwipe(null)
+    clearInline()
+  }
+
+  const trackSwipe = (panel: HTMLElement, session: Swipe) => {
+    stopTracking?.()
+    // Capture-phase window listeners catch pointerup/pointercancel intercepted by a portaled overlay; waiting a
+    // microtask lets panel's normal bubble handler commit the gesture first when it does run.
+    const onWindowUp = (event: PointerEvent) => {
+      if (event.pointerId !== session.pointerId) return
+      queueMicrotask(() => {
+        if (swipe === session) cancelSwipe()
+      })
+    }
+    const onWindowCancel = (event: PointerEvent) => {
+      if (event.pointerId === session.pointerId && swipe === session) cancelSwipe()
+    }
+    const onLostCapture = (event: PointerEvent) => {
+      if (event.pointerId === session.pointerId && swipe === session) cancelSwipe()
+    }
+    const onBlur = () => {
+      if (swipe === session) cancelSwipe()
+    }
+    window.addEventListener("pointerup", onWindowUp, true)
+    window.addEventListener("pointercancel", onWindowCancel, true)
+    window.addEventListener("blur", onBlur)
+    panel.addEventListener("lostpointercapture", onLostCapture)
+    stopTracking = () => {
+      window.removeEventListener("pointerup", onWindowUp, true)
+      window.removeEventListener("pointercancel", onWindowCancel, true)
+      window.removeEventListener("blur", onBlur)
+      panel.removeEventListener("lostpointercapture", onLostCapture)
+    }
+  }
+
   const onPointerDown = (event: PointerEvent) => {
     if (event.defaultPrevented) return
     const panel = content.value
     const active = isBottom() && (swipeToDismiss() || canExpand.value)
     if (!active || !panel || event.button !== 0 || !event.isPrimary) return
+    if (swipe) cancelSwipe()
     didDrag = false
     if (panel.dataset.swipe === "settling") setSwipe(null)
     const target = event.target as Element
@@ -177,13 +238,18 @@ export function useSheetSwipe(isBottom: () => boolean, swipeToDismiss: () => boo
       offset: 0,
       heightDelta: 0,
     }
+    trackSwipe(panel, swipe)
   }
 
   const onPointerMove = (event: PointerEvent) => {
-    if (event.defaultPrevented) return
     const s = swipe
     const panel = content.value
     if (!s || !panel || event.pointerId !== s.pointerId) return
+    if (event.pointerType === "mouse" && event.buttons === 0) {
+      cancelSwipe()
+      return
+    }
+    if (event.defaultPrevented) return
     const dy = event.clientY - s.startY
     if (Math.abs(dy) >= 4) {
       s.moved = true
@@ -194,17 +260,17 @@ export function useSheetSwipe(isBottom: () => boolean, swipeToDismiss: () => boo
     const bodyAtTop = scroller.scrollTop <= 0 && panel.scrollTop <= 0
     // A first move up when the sheet cannot expand (or is already expanded) is a scroll, not a swipe.
     if (!panel.dataset.swipe && dy < 0 && (!canExpand.value || s.startDetent === "expanded")) {
-      swipe = null
+      endTracking()
       return
     }
     // A first move down when swipeToDismiss is off and we are already at rest does nothing.
     if (!panel.dataset.swipe && dy > 0 && !swipeToDismiss() && (!canExpand.value || s.startDetent === "resting")) {
-      swipe = null
+      endTracking()
       return
     }
     // From a scrolled-down body, ignore downward moves.
     if (!panel.dataset.swipe && dy > 0 && !target.closest('[data-slot="sheet-handle-row"], [data-slot="sheet-header"]') && !bodyAtTop) {
-      swipe = null
+      endTracking()
       return
     }
     if (dy === 0 && panel.dataset.swipe === undefined) return
@@ -256,10 +322,13 @@ export function useSheetSwipe(isBottom: () => boolean, swipeToDismiss: () => boo
   }
 
   const onPointerEnd = (event: PointerEvent) => {
-    if (event.defaultPrevented) return
     const s = swipe
     if (!s || event.pointerId !== s.pointerId) return
-    swipe = null
+    if (event.defaultPrevented) {
+      cancelSwipe()
+      return
+    }
+    endTracking()
     const panel = content.value
     if (!panel || panel.dataset.swipe === undefined) return
     try {
