@@ -230,7 +230,7 @@ export function Platforms({
                 setAuto(false)
                 setIndex(order.indexOf(value as (typeof order)[number]))
               }}
-              className="max-w-full flex-nowrap justify-self-start overflow-x-auto gap-2xs rounded-element border border-border bg-background-sunken p-2xs shadow-inset max-sm:col-span-2"
+              className="max-w-full flex-nowrap justify-self-start overflow-x-auto overflow-y-hidden gap-2xs rounded-element border border-border bg-background-sunken p-2xs shadow-inset max-sm:col-span-2"
             >
               {order.map((value) => (
                 <ToggleGroupItem

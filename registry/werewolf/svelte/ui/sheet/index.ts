@@ -40,14 +40,18 @@ export const sheetContentCva = cva(
         // ease-spring) and never fades while it moves. Under reduced motion it fades in and out like the other sides.
         // On wide screens it caps at size-panel-xl (640px) and centers horizontally. At rest it hugs content up to its
         // size cap; taller content can expand up to the viewport minus the top safe area and spacing-lg.
-        // While the on-screen keyboard is open (data-keyboard, useKeyboardInset) it sits on top of the keyboard, no
-        // taller than the visible viewport minus the top safe area, and drops the home indicator inset that the keyboard covers.
+        // While the on-screen keyboard is open (data-keyboard, lib/sheet-keyboard) the sheet reaches down behind it. The
+        // covered part is a clear bottom border, which shows the sheet's own fill and stays out of the scrolling area. The
+        // rest is no taller than the visible viewport minus the top safe area. When the header and the footer leave a field
+        // too little room (tight), the whole sheet scrolls.
+        // Write data-[keyboard], not data-keyboard: only the bracket form sorts after data-[detent=expanded] and caps it too.
         bottom: [
-          "inset-x-0 mx-auto w-full max-w-panel-xl bottom-[var(--sheet-keyboard-inset,0)] overflow-hidden border-t sm:border-x pb-[calc(var(--spacing-xl)+var(--spacing-safe-bottom))] pl-[calc(var(--spacing-xl)+var(--spacing-safe-left))] pr-[calc(var(--spacing-xl)+var(--spacing-safe-right))]",
+          "inset-x-0 mx-auto bottom-0 w-full max-w-panel-xl overflow-hidden border-t sm:border-x pb-[calc(var(--spacing-xl)+var(--spacing-safe-bottom))] pl-[calc(var(--spacing-xl)+var(--spacing-safe-left))] pr-[calc(var(--spacing-xl)+var(--spacing-safe-right))]",
           "motion-safe:starting:translate-y-full motion-safe:transition-[translate,height,max-height] motion-safe:duration-spring motion-safe:ease-spring data-[state=closed]:animate-exit-spring-bottom",
           "data-[detent=expanded]:max-h-[calc(100dvh-var(--spacing-safe-top)-var(--spacing-lg))]",
           "data-[resizing=true]:max-h-[calc(100dvh-var(--spacing-safe-top)-var(--spacing-lg))]",
-          "data-[keyboard=open]:max-h-[calc(var(--sheet-visible-height)-var(--spacing-safe-top)-var(--spacing-lg))] data-[keyboard=open]:pb-xl motion-safe:scroll-smooth",
+          "data-[keyboard]:max-h-[calc(var(--sheet-visible-height)+var(--sheet-keyboard-inset)-var(--spacing-safe-top)-var(--spacing-lg))] data-[keyboard]:border-b-(length:--sheet-keyboard-inset) data-[keyboard]:border-b-transparent data-[keyboard]:pb-xl",
+          "data-[keyboard=tight]:overflow-y-auto motion-safe:scroll-smooth",
         ],
         left: "inset-y-0 left-0 w-full overflow-y-auto border-e pl-[calc(var(--spacing-xl)+var(--spacing-safe-left))] pt-[calc(var(--spacing-xl)+var(--spacing-safe-top))] pb-[calc(var(--spacing-xl)+var(--spacing-safe-bottom))] motion-safe:starting:-translate-x-full data-[state=closed]:animate-exit-slide-left",
       },
@@ -72,7 +76,7 @@ export const sheetContentCva = cva(
         side: "bottom",
         size: "full",
         className:
-          "h-[calc(100dvh-var(--spacing-safe-top)-var(--spacing-lg))] data-[keyboard=open]:h-[calc(var(--sheet-visible-height)-var(--spacing-safe-top)-var(--spacing-lg))]",
+          "h-[calc(100dvh-var(--spacing-safe-top)-var(--spacing-lg))] data-[keyboard]:h-[calc(var(--sheet-visible-height)+var(--sheet-keyboard-inset)-var(--spacing-safe-top)-var(--spacing-lg))]",
       },
       // Deep shell corners on the two corners that face the content. Bottom full keeps shell corners because it stops
       // below the top safe area and spacing-lg; top, left and right full stay flush with the screen edges.

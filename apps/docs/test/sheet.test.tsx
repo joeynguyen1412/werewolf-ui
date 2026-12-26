@@ -596,7 +596,7 @@ describe("a bottom Sheet stays above the on-screen keyboard", () => {
     expect(panel.style.getPropertyValue("--sheet-keyboard-inset")).toBe("")
   })
 
-  test("Android Chrome: the visual viewport shrinks, so the sheet sits on the keyboard and is capped to what is visible", async () => {
+  test("Android Chrome: the visual viewport shrinks, so the sheet pads out the covered part and is capped to what is visible", async () => {
     const panel = await open()
     await keyboard(300)
     expect(panel.getAttribute("data-keyboard")).toBe("open")
@@ -621,17 +621,21 @@ describe("a bottom Sheet stays above the on-screen keyboard", () => {
     expect(panel.hasAttribute("data-keyboard")).toBe(false)
   })
 
-  test("the classes read the inset and the cap; a full sheet takes the visible height minus the top safe area", () => {
+  test("the sheet reaches behind the keyboard, so no gap shows the page where a browser reports the viewport too short", () => {
     const classes = classesOf("bottom", "md")
     expect(classes).toEqual(
       expect.arrayContaining([
-        "bottom-[var(--sheet-keyboard-inset,0)]",
-        "data-[keyboard=open]:max-h-[calc(var(--sheet-visible-height)-var(--spacing-safe-top)-var(--spacing-lg))]",
-        "data-[keyboard=open]:pb-xl",
+        "bottom-0",
+        "data-[keyboard]:max-h-[calc(var(--sheet-visible-height)+var(--sheet-keyboard-inset)-var(--spacing-safe-top)-var(--spacing-lg))]",
+        "data-[keyboard]:border-b-(length:--sheet-keyboard-inset)",
+        "data-[keyboard]:border-b-transparent",
+        "data-[keyboard]:pb-xl",
+        "data-[keyboard=tight]:overflow-y-auto",
       ])
     )
-    expect(classes).not.toContain("bottom-0")
-    expect(classesOf("bottom", "full")).toContain("data-[keyboard=open]:h-[calc(var(--sheet-visible-height)-var(--spacing-safe-top)-var(--spacing-lg))]")
+    expect(classesOf("bottom", "full")).toContain(
+      "data-[keyboard]:h-[calc(var(--sheet-visible-height)+var(--sheet-keyboard-inset)-var(--spacing-safe-top)-var(--spacing-lg))]"
+    )
     expect(classesOf("right", "md").some((c) => c.includes("keyboard"))).toBe(false)
   })
 
@@ -650,14 +654,14 @@ describe("a bottom Sheet stays above the on-screen keyboard", () => {
     await act(async () => field.focus())
     expect(calls).toEqual([])
     await keyboard(300)
-    expect(calls).toEqual([{ top: 80 }])
+    expect(calls).toEqual([{ top: 88 }])
     // Focus moving to another field while the keyboard is open reveals it at once.
     field.getBoundingClientRect = () => ({ top: 260, bottom: 300, height: 40, width: 300, left: 0, right: 300, x: 0, y: 260, toJSON: () => ({}) })
     await act(async () => {
       field.blur()
       field.focus()
     })
-    expect(calls).toEqual([{ top: 80 }, { top: -40 }])
+    expect(calls).toEqual([{ top: 88 }, { top: -48 }])
   })
 
   test("a side sheet ignores the keyboard, and closing clears the inset", async () => {

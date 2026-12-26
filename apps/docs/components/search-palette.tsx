@@ -79,6 +79,10 @@ const fullScreenClassName = [
   "max-md:pt-safe-top max-md:pl-safe-left max-md:pr-safe-right max-md:pb-safe-bottom",
 ].join(" ")
 
+// Behind it the scrim is the same solid surface. While the keyboard moves, and in browsers with a bottom toolbar, the
+// panel ends a little above the keys, and the page must not flash through that strip.
+const fullScreenOverlayClassName = "max-md:bg-background-raised"
+
 // The list fills what the bar and field leave, scrolls inside it, and each row is at least a finger tall.
 const fullScreenCommandClassName = [
   // Air between the bar's line and the field, whose focus halo reaches past its edge.
@@ -114,7 +118,7 @@ export function SearchPalette({
         showCloseButton={false}
         className={cn("gap-0 overflow-visible rounded-container p-0 transition-none data-[state=closed]:animate-none", fullScreenClassName)}
         style={viewportBox}
-        overlayClassName="transition-none data-[state=closed]:animate-none"
+        overlayClassName={cn("transition-none data-[state=closed]:animate-none", fullScreenOverlayClassName)}
         onCompositionStartCapture={() => { composing.current = true }}
         onCompositionEndCapture={() => { composing.current = false }}
         onEscapeKeyDown={(event) => {

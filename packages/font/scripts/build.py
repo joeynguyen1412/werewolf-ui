@@ -3,12 +3,14 @@
 Every glyph is a TrueType composite of one simple glyph, `_dot`. Only `_dot` carries outline variations, so
 the weight (dot size) and roundness (square to round dot) axes cost one glyph of gvar data, and the font stays
 small however many dots the glyphs have. The grid axis is a COLRv1 layer of unlit dots painted in the text
-color at a variable alpha; renderers without COLRv1 draw the lit dots only.
+color at a variable alpha. Only the TTF carries it: Safari on iOS 27 fills the bounding box of every COLRv1 glyph
+(WebKit bug 337117), so the web font leaves the color tables out and draws plain outlines.
 
 Usage: python3 scripts/build.py   (from packages/font; needs fonttools[woff], see requirements.txt)
 """
 
 import hashlib
+import io
 import json
 import math
 import sys
@@ -26,7 +28,8 @@ from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables import otTables as ot
 from fontTools.ttLib.tables._g_l_y_f import Glyph, GlyphComponent, GlyphCoordinates
 from fontTools.ttLib.tables.ttProgram import Program
-from fontTools import varLib
+from fontTools import subset, varLib
+from fontTools.varLib import instancer
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "src" / "werewolf-dot.json"
@@ -446,6 +449,27 @@ def build_master(data, glyphs, order, grids, wght, rond, grid):
     return fb.font
 
 
+def web_font(ttf):
+    """The font without its color layer: no COLR or CPAL, no GRID axis, no grid glyphs. At GRID 0 the unlit dots are
+    fully transparent, so the lit dots look the same as in the TTF."""
+    font = instancer.instantiateVariableFont(TTFont(ttf, recalcTimestamp=False), {"GRID": 0})
+    del font["COLR"], font["CPAL"]
+    # The instancer drops glyphs that no longer vary from gvar, and the subsetter expects every glyph there: a round
+    # trip fills them in.
+    buffer = io.BytesIO()
+    font.save(buffer)
+    font = TTFont(buffer, recalcTimestamp=False)
+    options = subset.Options(
+        layout_features=["*"], name_IDs=["*"], name_languages=["*"], notdef_outline=True, glyph_names=False,
+        recalc_timestamp=False,
+    )
+    subsetter = subset.Subsetter(options)
+    subsetter.populate(unicodes=font.getBestCmap())
+    subsetter.subset(font)
+    font.flavor = "woff2"
+    return font
+
+
 def main():
     data, source_glyphs = load_source()
     glyphs, order = build_glyph_set(data, source_glyphs)
@@ -513,8 +537,7 @@ def main():
     ttf = OUT / TTF_NAME
     vf.flavor = None
     vf.save(ttf)
-    woff = TTFont(ttf, recalcTimestamp=False)
-    woff.flavor = "woff2"
+    woff = web_font(ttf)
     woff.save(OUT / WOFF2_NAME)
 
     info = {
@@ -523,6 +546,7 @@ def main():
         "fonttools": fontTools.version,
         "glyphs": len(vf.getGlyphOrder()),
         "codepoints": len(vf.getBestCmap()),
+        "webTables": sorted(t for t in TTFont(OUT / WOFF2_NAME).keys() if t != "GlyphOrder"),
         "files": {
             TTF_NAME: (OUT / TTF_NAME).stat().st_size,
             WOFF2_NAME: (OUT / WOFF2_NAME).stat().st_size,

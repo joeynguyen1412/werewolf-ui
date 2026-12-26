@@ -2759,6 +2759,10 @@
           "path": "registry/werewolf/vue/ui/sheet/index.ts",
           "type": "registry:ui",
           "target": "components/ui/sheet/index.ts"
+        },
+        {
+          "path": "registry/werewolf/lib/sheet-keyboard.ts",
+          "type": "registry:lib"
         }
       ]
     },

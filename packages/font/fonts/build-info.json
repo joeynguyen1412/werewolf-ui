@@ -1,11 +1,29 @@
 {
   "source": "8e564a55aca715f27e9e89e73082f3c58f0c6f0e008d960c59cb8fde17ed577f",
-  "builder": "a51f84876bb87273b1b057e682e260500faaa5ae1c467863cd845f246808eb96",
+  "builder": "d010c5081caf61db5f7604c695c344870628c2bbaa82c5c84577424e3bf1ff76",
   "fonttools": "4.60.1",
   "glyphs": 310,
   "codepoints": 289,
+  "webTables": [
+    "GDEF",
+    "GSUB",
+    "HVAR",
+    "OS/2",
+    "STAT",
+    "cmap",
+    "fvar",
+    "glyf",
+    "gvar",
+    "head",
+    "hhea",
+    "hmtx",
+    "loca",
+    "maxp",
+    "name",
+    "post"
+  ],
   "files": {
     "WerewolfDot[GRID,ROND,wght].ttf": 190148,
-    "WerewolfDot.woff2": 11800
+    "WerewolfDot.woff2": 7768
   }
 }

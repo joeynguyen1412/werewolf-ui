@@ -31,7 +31,7 @@ Shipped, pending and planned state lives in [docs/STATUS.md](docs/STATUS.md). If
 | `packages/tokens/src/build.mjs` | Style Dictionary build to CSS, JSON, SwiftUI, Compose, Tailwind |
 | `packages/tokens/src/write.mjs` | Writer using supplied seed, alias and chart data, with selected platforms |
 | `packages/tokens/src/tailwind.mjs` | Tailwind v4 output: `@theme` utilities that point at the token variables |
-| `packages/font/` | Werewolf Dot, the dot-matrix display face: glyph bitmaps in `src/werewolf-dot.json`, a fontTools build (`scripts/build.py`, Python) to a variable COLRv1 font (`wght`, `ROND`, `GRID`) in `fonts/`, committed; the test checks the fonts match the source |
+| `packages/font/` | Werewolf Dot, the dot-matrix display face: glyph bitmaps in `src/werewolf-dot.json`, a fontTools build (`scripts/build.py`, Python) to variable fonts in `fonts/`, committed: a TTF (`wght`, `ROND`, and `GRID` through COLRv1) and the web font without color tables (Safari on iOS 27 draws COLRv1 glyphs as solid boxes); the test checks the fonts match the source |
 | `packages/vibe-test/` | Token and class naming vibe test harness (agents, blind judges, linter numbers, Tailwind class mode) |
 | `axis/` | AXIS benchmark kit (`@netlify/axis`): three coding agents build four screens under three configs. Own `package.json`, not a workspace and not published. See `axis/README.md` |
 | `docs/cli.md` | CLI reference: commands, options, exit codes, every `WW_*` diagnostic code, compatibility, limitations (a CLI test fails if a code is missing) |

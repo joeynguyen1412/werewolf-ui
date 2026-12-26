@@ -1031,6 +1031,10 @@
         {
           "path": "registry/werewolf/ui/sheet.tsx",
           "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/lib/sheet-keyboard.ts",
+          "type": "registry:lib"
         }
       ]
     },

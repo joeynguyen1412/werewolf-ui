@@ -378,7 +378,7 @@ function FrameworkSwitch({ listed, shown }: { listed: FrameworkId[]; shown: Fram
   return (
     // The top gap sits on the root, not the list: the list has a fixed height, so padding on it would shrink the tabs.
     <Tabs value={shown} onValueChange={(value) => setFramework(value as FrameworkId)} className="pt-sm">
-      <TabsList size="sm" aria-label={t.framework} data-slot="framework-switch" className="overflow-x-auto px-md">
+      <TabsList size="sm" aria-label={t.framework} data-slot="framework-switch" className="overflow-x-auto overflow-y-hidden px-md">
         {listed.map((id) => (
           <TabsTrigger key={id} value={id}>
             <Logo name={frameworkById(id).logo} size="sm" />
@@ -627,7 +627,7 @@ function ControlInput({
       control.labels?.[option] === undefined ? undefined : previewLabel(component, control.name, option)
     return (
       <Tabs value={String(value)} onValueChange={onChange} className="max-w-full">
-        <TabsList variant="segmented" size="sm" aria-label={control.name} data-slot="control-segmented" className="max-w-full overflow-x-auto">
+        <TabsList variant="segmented" size="sm" aria-label={control.name} data-slot="control-segmented" className="max-w-full overflow-x-auto overflow-y-hidden">
           {control.options.map((option) => (
             <TabsTrigger key={option} value={option} disabled={disabled}>
               {label(option) ?? option}
