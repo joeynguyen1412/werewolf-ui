@@ -241,3 +241,17 @@ describe("a Dialog opened over a menu", () => {
     expect(document.body.style.pointerEvents).toBe("")
   })
 })
+
+// The browser moves focus at the mousedown that follows a press, after the menu has given it back to its trigger.
+describe("a mouse press outside a menu on the page", () => {
+  test.each([[true, "mouse", true], [true, "pen", true], [true, "touch", false], [false, "mouse", false]] as const)("modal %s, %s: brings no mousedown %s", async (modal, pointerType, prevented) => {
+    await render({ layer: null, modal })
+    await open()
+    const event = Object.defineProperty(new MouseEvent("pointerdown", { bubbles: true, cancelable: true }), "pointerType", { value: pointerType })
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 10))
+      document.body.dispatchEvent(event)
+    })
+    expect(event.defaultPrevented).toBe(prevented)
+  })
+})

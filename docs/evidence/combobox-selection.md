@@ -619,24 +619,26 @@ The limit is 300.
 
 ### Non-modal menus and focus on the page
 
-Base `f993dc5` (main after the change above). Compared over 48 cases in each framework: the page and a Dialog, modal and non-modal, DropdownMenu and ContextMenu, a left, middle and right press, a press on empty space and a tap. All three now agree on open menus, focus, what was clicked and what the app heard.
+Base `8d4deae` (main after the change above). Compared over 48 cases in each framework: the page and a Dialog, modal and non-modal, DropdownMenu and ContextMenu, a left, middle and right press, a press on empty space and a tap. All three agree on open menus, focus, what was clicked and what the app heard.
 
-| What differed from React | Fix |
+The owner chose on 2026-12-26 where focus goes after a mouse press outside a modal menu on the page: back to the trigger or area, as Vue and Svelte did, so React changed. A keyboard or screen reader user goes on from where the menu was, not from the top of the page. A right press outside a DropdownMenu still leaves focus on the page.
+
+| What differed | Fix |
 | --- | --- |
+| React, page: a mouse or pen press outside a modal menu left focus on the page | the press brings no `mousedown`, which moved focus after it had gone back |
+| Svelte, page: a left press or a tap outside a DropdownMenu left focus on the page | the menu takes every press on the page, as in a layer |
 | Svelte: a right or middle press left a non-modal menu open | the menu closes itself for those buttons and lets the press through |
 | Vue and Svelte: a non-modal ContextMenu took focus back from the control that was pressed | no focus return after a press outside a non-modal menu |
-| Vue and Svelte, page: focus went back to the trigger or area after a mouse press outside | no focus return for a mouse or a pen on the page |
-| Svelte, page: a tap outside a DropdownMenu left focus on the page | the menu takes every press on the page, as in a layer |
 | Vue: a tap outside a non-modal menu reached `onInteractOutside` twice, and a ContextMenu's `update:open` twice | the focus move that follows a press is not reported |
 
-Where focus goes is now React's: on a mouse press outside on the page, it stays where the press puts it, which for empty space is the page. A tap still returns it to the trigger or area. In a modal menu in a layer nothing changed.
+In a non-modal menu a press on empty space leaves focus on the page, as React did before.
 
-Tests changed: "on the page leaves a %s press to the primitive" described the old behavior. The page now has the cases "a %s press outside only closes it", and a non-modal menu has cases for the middle and right buttons.
+Tests changed: "on the page leaves a %s press to the primitive" described the old behavior. The page now has the cases "a %s press outside only closes it", and a non-modal menu has cases for the middle and right buttons. `menu-dialog.mjs` has checks for a non-modal menu and for focus on the page, the same for all three frameworks. On main, the React ones for page focus failed 20 of 24.
 
-`menu-dialog.mjs` gains checks for a non-modal menu and for focus on the page, run in all three frameworks.
+Sizes against `8d4deae`, gzip: DropdownMenu React +3, Vue +74, Svelte +55; ContextMenu React +6, Vue +63, Svelte +53. The limit is 300.
 
-Sizes against `f993dc5`, gzip: DropdownMenu Svelte +97, ContextMenu Svelte +146, DropdownMenu Vue +167, ContextMenu Vue +294. The limit is 300.
+A new Angular 22 app, development server, on the page: after the same left, middle, right, empty-space and tap presses, focus was on the trigger or area in all 12 cases, so the Angular menus lose nothing. After a right press outside a DropdownMenu they give focus back to the trigger, where the other three leave it on the page. That was left as it is.
 
 ### Not tested
 
-A physical mouse or pen, a Mac, Windows (where the `contextmenu` follows the release), Firefox, Safari, screen readers, a server-rendered page, and a menu in an Angular app.
+A physical mouse or pen, a Mac, Windows (where the `contextmenu` follows the release), Firefox, Safari, screen readers and a server-rendered page.

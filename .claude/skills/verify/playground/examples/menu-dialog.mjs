@@ -417,7 +417,8 @@ try {
             assert.equal(await app.clicks(), before + (how?.button ? 0 : 1), "clicks")
           }, { nonModal: true, view: how ? undefined : "phone" })
         }
-        // On the page a press outside closes a modal menu and leaves focus there, and the area opens its own again.
+        // On the page a press outside closes a modal menu and gives focus back to its trigger or area, but not to a
+        // DropdownMenu's trigger after a right press. The area opens its own again.
         if (!inLayer) {
           const behind = app => app.page.getByRole("button", { name: "Page button", includeHidden: true })
           const area = app => app.page.locator('[data-slot="context-menu-trigger"]')
@@ -425,16 +426,19 @@ try {
           for (const pen of [false, true]) {
             const pointer = pen ? "pen" : "mouse"
             for (const button of ["left", "middle", "right"]) {
-              await each(`a ${pointer} ${button} press outside closes the menu`, async app => {
+              for (const where of ["on a button", "on empty page"]) await each(`a ${pointer} ${button} press outside closes the menu, ${where}`, async app => {
                 await open(app)
                 await app.listen(behind(app))
                 const before = await app.clicks()
-                await app.point(behind(app), { button, pen, down: async () => assert.equal(await openMenus(app), 0, "the menu is open at the press") })
+                await app.point(where === "on a button" ? behind(app) : [600, 700], { button, pen, down: async () => assert.equal(await openMenus(app), 0, "the menu is open at the press") })
                 await app.expect("after the release", { menus: 0, pointer: "auto" })
                 assert.deepEqual(await app.calls(), ["outside", false], "what the app heard")
-                await app.expect("focus", { focus: "body" })
+                await app.expect("focus", { focus: button === "right" && kind === "Menu" ? "body" : kind })
                 await app.point(behind(app), { pen })
                 assert.equal(await app.clicks(), before + 1, "the next click did not press the button")
+                await app.expect("the next press", { focus: "Page button" })
+                await app.page.getByTestId("clicks").dblclick()
+                assert.notEqual(await app.page.evaluate(() => String(getSelection())), "", "text can no longer be selected")
               })
             }
             await each(`a ${pointer} right press on the area opens the context menu there`, async app => {

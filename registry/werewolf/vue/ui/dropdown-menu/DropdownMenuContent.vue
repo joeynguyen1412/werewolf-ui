@@ -26,8 +26,7 @@ const emit = defineEmits<{
 }>()
 const root = injectDropdownMenuRootContext()
 
-// After a press outside closes the menu, focus stays where the press puts it: for a non-modal menu, and for a mouse or a
-// pen on the page. Otherwise it goes back to the trigger.
+// After a press outside closes a non-modal menu, focus stays where the press puts it.
 let stays = false
 let heard = false
 function onCloseAutoFocus(event: Event) {
@@ -47,9 +46,8 @@ function onInteractOutside(event: Event) {
   if (event.defaultPrevented || press.type !== "pointerdown" || (press.target as Element).closest("[role=menu]")) return
   heard = true
   setTimeout(() => (heard = false))
-  const page = !document.querySelector("[role$=dialog]")
-  stays = !root.modal.value || (press.pointerType !== "touch" && page)
-  if (press.button === 2 && root.modal.value && page) document.body.style.pointerEvents = ""
+  stays = !root.modal.value
+  if (press.button === 2 && root.modal.value && !document.querySelector("[role$=dialog]")) document.body.style.pointerEvents = ""
 }
 </script>
 

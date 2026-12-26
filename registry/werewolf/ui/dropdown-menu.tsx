@@ -776,8 +776,10 @@ function DropdownMenuContent({
     const pointer = event as PointerEvent
     const rightClick = pointer.button === 2 || (pointer.button === 0 && pointer.ctrlKey)
     if (!root.modal || rightClick) interactedOutside.current = true
-    if (root.modal && pointer.pointerType === "touch") closeAfterTouch(close)
-    else close()
+    if (root.modal && pointer.pointerType === "touch") return closeAfterTouch(close)
+    // No mousedown follows, which would move focus off the trigger the menu gives it back to.
+    if (root.modal) event.preventDefault()
+    close()
   }
 
   useDismiss({
@@ -798,7 +800,7 @@ function DropdownMenuContent({
       const around = target.closest?.(DIALOG)
       if (around && !(around.compareDocumentPosition(layer) & Node.DOCUMENT_POSITION_FOLLOWING)) return
       event.stopPropagation()
-      // No mousedown follows, which would move focus off the trigger the menu gives it back to.
+      // As in closeOnPress, and for a finger too, or one the app keeps the menu open against.
       event.preventDefault()
       closeOnPress(event)
     }

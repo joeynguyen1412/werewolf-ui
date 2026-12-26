@@ -23,13 +23,13 @@
   }: DropdownMenuContentProps = $props()
   const modal = getContext<((close?: boolean) => boolean) | undefined>(dropdownMenuModalKey) ?? (() => true)
 
-  // After a press outside closes the menu, focus stays where the press puts it: for a non-modal menu, and for a mouse or
-  // a pen on the page. It goes back to the trigger otherwise, but not after a right press in a layer.
+  // After a press outside closes a non-modal menu, focus stays where the press puts it. A modal menu gives it back to the
+  // trigger, but not after a right press.
   let stays = false
   let rightPress = false
   function interactOutside(event: PointerEvent) {
     onInteractOutside?.(event)
-    if (!event.defaultPrevented && !(event.target as Element).closest("[role=menu]")) stays = !modal() || (event.pointerType !== "touch" && !document.querySelector("[role$=dialog]"))
+    if (!event.defaultPrevented && !(event.target as Element).closest("[role=menu]")) stays = !modal()
   }
   function closeAutoFocus(event: Event) {
     if (stays) event.preventDefault()
