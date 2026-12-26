@@ -14,6 +14,9 @@ const en = {
     text: "On the site and registry, not yet in the published CLI. Install updated components from the registry, as shown in [Troubleshooting](/docs/troubleshooting). CLI changes arrive with the next version.",
     none: "Nothing yet: every component on the site is in the published CLI.",
     rows: [
+      ["2026-12-26", "PhoneInput (Vue and Svelte): a short Dialog, Sheet or AlertDialog no longer clips the country list."],
+      ["2026-12-26", "DropdownMenu and ContextMenu (React): on a touch screen, a tap behind a modal menu closes only the menu and no longer presses what was behind it."],
+      ["2026-12-26", "DropdownMenu (Vue): in a Dialog, Sheet or AlertDialog, Tab out of a non-modal menu goes on from its trigger and stays in the layer."],
       ["2026-12-26", "PhoneInput (React): the country list works inside a Dialog, Sheet and AlertDialog, and the first Escape closes only the list."],
       ["2026-12-26", "DropdownMenu and ContextMenu (React): in a Dialog or Sheet, a press outside closes only the menu, and a non-modal menu takes the keyboard."],
       ["2026-12-26", "Dialog, Sheet and AlertDialog (Svelte, Angular): stay open when your code already handled Escape. In Angular this holds for every overlay."],
@@ -151,6 +154,9 @@ const vi: typeof en = {
     text: "Đã có trên site và registry, chưa có trong bản CLI đã phát hành. Cài các component đã cập nhật qua registry như hướng dẫn ở [Xử lý sự cố](/docs/troubleshooting). Thay đổi của CLI có trong phiên bản tiếp theo.",
     none: "Chưa có gì: mọi component trên site đều đã có trong bản CLI đã phát hành.",
     rows: [
+      ["2026-12-26", "PhoneInput (Vue và Svelte): Dialog, Sheet hoặc AlertDialog thấp không còn cắt mất danh sách quốc gia."],
+      ["2026-12-26", "DropdownMenu và ContextMenu (React): trên màn hình cảm ứng, chạm vào phía sau menu modal chỉ đóng menu, không còn bấm vào thứ nằm phía sau."],
+      ["2026-12-26", "DropdownMenu (Vue): trong Dialog, Sheet hoặc AlertDialog, Tab ra khỏi menu non-modal đi tiếp từ nút mở menu và ở lại trong lớp."],
       ["2026-12-26", "PhoneInput (React): danh sách quốc gia dùng được bên trong Dialog, Sheet và AlertDialog, và lần Escape đầu chỉ đóng danh sách."],
       ["2026-12-26", "DropdownMenu và ContextMenu (React): trong Dialog hoặc Sheet, nhấn ra ngoài chỉ đóng menu, và menu không modal nhận được bàn phím."],
       ["2026-12-26", "Dialog, Sheet và AlertDialog (Svelte, Angular): vẫn mở khi code của bạn đã xử lý phím Escape. Ở Angular, mọi overlay đều như vậy."],

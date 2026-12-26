@@ -434,12 +434,75 @@ The limit is 300. Dialog, Sheet, AlertDialog and Popover in React and Vue are un
 
 ### Found and left
 
-- **The country list of PhoneInput is clipped in Vue and Svelte** by a short Dialog, Sheet or AlertDialog: only the top of the search field shows. Search and picks work, and a press scrolls the layer to the option. The React fix, a manual popover, would fit both.
-- **Vue: Tab from a non-modal DropdownMenu in a layer takes focus out of the layer.**
-- A tap on a button behind a modal menu closes the menu and also presses the button, in React, on the page and in a layer, on the base too. A mouse press does not. Seen with emulated touch.
+- **The country list of PhoneInput is clipped in Vue and Svelte** by a short Dialog, Sheet or AlertDialog: only the top of the search field shows. Search and picks work, and a press scrolls the layer to the option. The React fix, a manual popover, would fit both. Fixed since: see [The list in Vue and Svelte, a tap behind a menu, and Tab](#the-list-in-vue-and-svelte-a-tap-behind-a-menu-and-tab).
+- **Vue: Tab from a non-modal DropdownMenu in a layer takes focus out of the layer.** Fixed since, in the same section.
+- A tap on a button behind a modal menu closes the menu and also presses the button, in React, on the page and in a layer, on the base too. A mouse press does not. Seen with emulated touch. Fixed since, in the same section.
 - A press on the scrim with a non-modal menu open closes the menu and the layer, as before.
 - The native EmojiPicker search still drops the marks of every script.
 
 ### Not tested
 
 A real input method, physical touch devices and long press on a ContextMenu in a layer, screen readers, Firefox, Safari (also a browser without popovers), right to left, a server-rendered page, an Angular app in a browser, PhoneInput or a menu in a Popover, and a Toast that appears over an open menu in a Dialog.
+
+## The list in Vue and Svelte, a tap behind a menu, and Tab
+
+Base `ac6473a`, Node 22.24.0, Vite 8.4.0, Chromium through Playwright, touch emulated. The look change in item 1 was approved by Joey on 2026-12-26.
+
+### What changed
+
+| | What a person sees now | React | Vue | Svelte | Angular |
+| --- | --- | --- | --- | --- | --- |
+| 1 | PhoneInput's country list is whole in a short Dialog, Sheet or AlertDialog | no defect | changed | changed | no defect |
+| 2 | A tap or a long press behind a modal DropdownMenu or ContextMenu closes only the menu | changed | no defect | **not changed**, see below | not run |
+| 3 | Tab out of a non-modal DropdownMenu in a layer goes on from its trigger | no defect | changed | no defect | not run |
+
+- **1.** As React since #746: the list stays inside the layer, as a manual popover in the browser's top layer. A browser without popovers draws it as before. Outside a layer nothing changes. Angular draws the list at the end of the page, so nothing clips it.
+- **2.** The menu closed as the finger landed, which lifted the block on the page before the browser placed the tap's click. A modal menu now closes at that click. A swipe or a long press may bring none, so it also closes when the browser cancels the pointer, or 400ms after the finger lifts. A mouse, a pen and a non-modal menu close at the press, as before. `onPointerDownOutside` and `onInteractOutside` are still called at the press.
+- **3.** As React: the trigger takes focus, the menu closes, and the browser's Tab goes on from there. Outside a layer nothing changes.
+
+![Vue, before and after](2026-12-26-phone-list/vue.png)
+
+![Svelte, before and after](2026-12-26-phone-list/svelte.png)
+
+### Results
+
+| Check | Base | Now |
+| --- | --- | --- |
+| `phone-input-dialog.mjs`, search and pick with nothing clipped, Vue and Svelte | 2 of 6 each | 6 of 6 each |
+| `phone-input-dialog.mjs`, all checks, React, Vue and Svelte | | 21 of 21 each |
+| `phone-input-layers.test`, Vue and Svelte, new | 1 of 4 each | 4 of 4 each |
+| `menu-dialog.mjs`, tap and long press behind the menu, React | 0 of 16 | 16 of 16 |
+| `menu-dialog.mjs`, Tab out of a DropdownMenu in a layer, Vue | 0 of 3 | 3 of 3 |
+| `dropdown-menu-touch.test`, React, new | 3 of 5 | 5 of 5 |
+| `dropdown-menu-layers.test`, Vue, new | 0 of 1 | 1 of 1 |
+
+The list in a layer is compared with the list on the page, at desktop and phone width: every computed style but position and `max-height`, the size (288 by 286, on a phone 288 by 290) and the offset from the field are equal. `max-height` is the room left under the field, so it follows where the field is. A new Angular 22 app, production build, gave the same size and offset in all three layers, nothing clipped.
+
+`combobox-dialog.mjs` and `sortable-list-escape.mjs` pass. `menu-dialog.mjs` passes whole: React 180 of 180, Vue 180 of 180, Svelte 162 of 162 (it has no tap, long press or swipe check in a layer). Unit suites: docs 9,381 passed and 85 skipped, Vue 1,336, Svelte 1,350, Angular 1,346. `npm run verify` and `npm run check:comments` pass. No existing test or scenario was removed or loosened.
+
+Fresh Vite Vue and Svelte apps: `init`, `add phone-input dialog dropdown-menu`, a second `add` that changed nothing, a production build, and in Chromium the list in a Dialog with nothing clipped, a search and a pick, and in Vue Tab out of a non-modal menu.
+
+### Size
+
+| Entry | Gzip before | Gzip after | Change |
+| --- | ---: | ---: | ---: |
+| PhoneInput, Vue | 76,653 | 76,757 | +104 |
+| PhoneInput, Svelte | 76,993 | 77,103 | +110 |
+| DropdownMenu, React | 11,128 | 11,243 | +115 |
+| ContextMenu, React | 12,208 | 12,319 | +111 |
+| DropdownMenu, Vue | 5,850 | 5,993 | +143 |
+| ContextMenu, Vue | 7,493 | 7,602 | +109 |
+
+The limit is 300. Measured with `node scripts/measure-component.mjs dropdown-menu context-menu phone-input`.
+
+### Found and left
+
+- **Svelte has the same tap defect, in a layer only:** a tap or long press on a control behind a modal DropdownMenu or ContextMenu in a Dialog, Sheet or AlertDialog presses it. `menu-dialog.mjs` holds Svelte to this on the page only.
+- In Vue and Svelte a swipe outside a modal menu leaves the menu open.
+- React's Select: a long press behind the open list presses the control there. A tap does not. Its closing is in the popup package, not in the menu's code.
+- React's modal Popover, on the page: a tap on its own trigger leaves it open.
+- In Vue and Svelte the country list sits 7px left of the field, on the page too. React's lines up with it.
+
+### Not tested
+
+Physical touch devices and a real long press (the emulated one ends in a click), screen readers, Firefox, Safari (also a browser without popovers), right to left, a server-rendered page, a menu in an Angular app, and PhoneInput or a menu in a Popover.
