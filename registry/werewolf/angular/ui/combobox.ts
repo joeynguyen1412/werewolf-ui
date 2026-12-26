@@ -33,8 +33,8 @@ export const COMBOBOX_SIDE_OFFSET = 4
 
 export const COMBOBOX_COLLISION_PADDING = 8
 
-// What typing is matched on: no letter case and no accents. Unicode does not take the stroke off đ.
-const fold = (text: string) => text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").normalize()
+// What typing is matched on: no letter case and no Latin accents. Marks of other scripts count. Unicode keeps đ whole.
+const fold = (text: string) => text.toLowerCase().normalize("NFD").replace(/(\p{sc=Latn})[\u0300-\u036f]+/gu, "$1").replace(/đ/g, "d").normalize()
 
 /** Options under a heading: `<ww-combobox-group heading="Asia">`. */
 @Directive({ selector: "ww-combobox-group" })

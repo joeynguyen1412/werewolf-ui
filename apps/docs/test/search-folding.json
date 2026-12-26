@@ -6,7 +6,11 @@
       { "value": "sp", "label": "São Paulo" },
       { "value": "zr", "label": "Zürich" },
       { "value": "food", "label": "Noodles", "keywords": ["Phở"] },
-      { "value": "jp", "label": "がくせい" }
+      { "value": "jp", "label": "がくせい" },
+      { "value": "iy", "label": "Йод" },
+      { "value": "i", "label": "Иод" },
+      { "value": "gr", "label": "Άλφα" },
+      { "value": "vi", "label": "Việt" }
     ],
     "cases": [
       ["da", ["Đà Nẵng", "Data export"]],
@@ -16,7 +20,12 @@
       ["pho", ["Noodles"]],
       ["がく", ["がくせい"]],
       ["かく", []],
-      ["export", ["Data export"]]
+      ["export", ["Data export"]],
+      ["ио", ["Иод"]],
+      ["йо", ["Йод"]],
+      ["αλ", []],
+      ["άλ", ["Άλφα"]],
+      ["viet", ["Việt"]]
     ]
   },
   "phone": {
@@ -36,7 +45,9 @@
           { "emoji": "🍑", "name": "quả đào" },
           { "emoji": "🍜", "name": "noodles", "keywords": ["Phở"] },
           { "emoji": "🎓", "name": "がくせい" },
-          { "emoji": "🍎", "name": "red apple" }
+          { "emoji": "🍎", "name": "red apple" },
+          { "emoji": "🌲", "name": "ёлка" },
+          { "emoji": "🧪", "name": "йод", "keywords": ["Άλφα"] }
         ]
       }
     ],
@@ -46,7 +57,12 @@
       ["pho", ["noodles"]],
       ["がく", ["がくせい"]],
       ["かく", []],
-      ["red app", ["red apple"]]
+      ["red app", ["red apple"]],
+      ["елка", []],
+      ["ёлка", ["ёлка"]],
+      ["иод", []],
+      ["αλ", []],
+      ["άλ", ["йод"]]
     ]
   }
 }

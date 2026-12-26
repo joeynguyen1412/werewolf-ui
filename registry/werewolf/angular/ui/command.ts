@@ -61,7 +61,7 @@ export function optionsIn(entries: Entry[]): Option[] {
 }
 
 // What a search is matched on: no letter case and no Latin accents, and đ as d. Marks of other scripts still count.
-const fold = (text: string) => text.toLocaleLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").normalize()
+const fold = (text: string) => text.toLocaleLowerCase().normalize("NFD").replace(/(\p{sc=Latn})[\u0300-\u036f]+/gu, "$1").replace(/đ/g, "d").normalize()
 
 function matches(option: Option, query: string) {
   return [option.text, ...(option.keywords ?? [])].some((text) => fold(text).includes(query))

@@ -52,7 +52,7 @@
     "keyboard": [
       {
         "keys": "Type",
-        "action": "Lọc các lựa chọn còn những cái chứa chữ đó, không phân biệt hoa thường hay dấu, mở danh sách và tô sáng kết quả khớp đầu tiên."
+        "action": "Lọc các lựa chọn còn những cái chứa chữ đó, không phân biệt hoa thường hay dấu của chữ Latin, mở danh sách và tô sáng kết quả khớp đầu tiên."
       },
       {
         "keys": "ArrowDown, ArrowUp",

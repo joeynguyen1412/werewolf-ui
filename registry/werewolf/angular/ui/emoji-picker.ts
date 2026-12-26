@@ -79,7 +79,7 @@ export const defaultEmojiPickerLabels: Required<EmojiPickerLabels> = {
 }
 
 // What a search is matched on: no letter case and no Latin accents, and đ as d. Marks of other scripts still count.
-export const normalizeEmojiQuery = (text: string) => text.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").normalize().trim()
+export const normalizeEmojiQuery = (text: string) => text.toLowerCase().normalize("NFD").replace(/(\p{sc=Latn})[\u0300-\u036f]+/gu, "$1").replace(/đ/g, "d").normalize().trim()
 
 export function emojiMatches(emoji: Emoji, query: string) {
   const words = [emoji.name, ...(emoji.keywords ?? [])].map(normalizeEmojiQuery)

@@ -10,7 +10,7 @@
     "keyboard": [
       {
         "keys": "Type",
-        "action": "Filters the options to those that contain the text, whatever the letter case or accents, opens the list and highlights the first match."
+        "action": "Filters the options to those that contain the text, whatever the letter case or Latin accents, opens the list and highlights the first match."
       },
       {
         "keys": "ArrowDown, ArrowUp",

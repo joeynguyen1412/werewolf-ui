@@ -261,7 +261,7 @@ const POPUP_SIDE_OFFSET = 4
 const POPUP_COLLISION_PADDING = 8
 
 // What a search is matched on: no letter case and no Latin accents, and đ as d. Marks of other scripts still count.
-const fold = (text: string) => text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").normalize()
+const fold = (text: string) => text.toLowerCase().normalize("NFD").replace(/(\p{sc=Latn})[\u0300-\u036f]+/gu, "$1").replace(/đ/g, "d").normalize()
 
 /** The countries to pick from, with a field that searches them. */
 @Component({
@@ -345,7 +345,8 @@ export class PhoneInputList {
       escape: (event) => {
         event.preventDefault()
         event.stopPropagation()
-        this.phone.close(true)
+        // Safari's Escape that ends a composition. The layer already leaves the others.
+        if (event.keyCode !== 229) this.phone.close(true)
       },
       outside: (event) => {
         if (!this.phone.isTrigger(event.target as Node)) this.phone.close()
