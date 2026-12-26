@@ -26,12 +26,28 @@ const emit = defineEmits<{
 }>()
 const root = injectDropdownMenuRootContext()
 
+// After a press outside closes a non-modal menu, focus stays where the press puts it.
+let stays = false
+let heard = false
+function onCloseAutoFocus(event: Event) {
+  if (stays) event.preventDefault()
+  stays = false
+  emit("closeAutoFocus", event)
+}
+
 // On the page a right press unlocks the body at once, so its contextmenu reaches what is under a modal menu, such as the
 // area that opens it again. In a Dialog, Sheet or AlertDialog it reaches it already.
 function onInteractOutside(event: Event) {
+  // A tap on a non-modal menu brings the focus move as well as the press, which already closes it.
+  if (heard) return event.preventDefault()
   emit("interactOutside", event)
   const press = (event as CustomEvent<{ originalEvent: PointerEvent }>).detail.originalEvent
-  if (press.button === 2 && !event.defaultPrevented && root.modal.value && !document.querySelector("[role$=dialog]")) document.body.style.pointerEvents = ""
+  // Focus that leaves by the keyboard is no press.
+  if (event.defaultPrevented || press.type !== "pointerdown" || (press.target as Element).closest("[role=menu]")) return
+  heard = true
+  setTimeout(() => (heard = false))
+  stays = !root.modal.value
+  if (press.button === 2 && root.modal.value && !document.querySelector("[role$=dialog]")) document.body.style.pointerEvents = ""
 }
 </script>
 
@@ -53,7 +69,7 @@ function onInteractOutside(event: Event) {
       @pointer-down-outside="emit('pointerDownOutside', $event)"
       @focus-outside="emit('focusOutside', $event)"
       @interact-outside="onInteractOutside"
-      @close-auto-focus="emit('closeAutoFocus', $event)"
+      @close-auto-focus="onCloseAutoFocus"
       @keydown="tabFromTrigger($event, root)"
     >
       <slot />

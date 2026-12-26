@@ -15,6 +15,8 @@ const en = {
     none: "Nothing yet: every component on the site is in the published CLI.",
     rows: [
       ["2026-12-26", "DropdownMenu and ContextMenu (Svelte): with a mouse or a pen, a press behind a modal menu in a Dialog, Sheet or AlertDialog closes only the menu and no longer presses what was behind it. A right or middle press closes the menu there too, and a right click on a ContextMenu area no longer leaves a DropdownMenu open beside it. On the page, a right or middle press outside a modal menu closes it too."],
+      ["2026-12-26", "DropdownMenu and ContextMenu (React): on the page, a mouse or pen press outside a modal menu now gives focus back to the trigger or area. It went to the page."],
+      ["2026-12-26", "DropdownMenu and ContextMenu (Vue and Svelte): a non-modal menu closed by a press outside leaves focus on what you pressed. In Svelte it closes on a right or middle press too, and on the page a tap or a left press outside a menu gives focus back to the trigger. Vue reports a tap outside a non-modal menu once."],
       ["2026-12-26", "ContextMenu (Vue): a right click on the area of an open menu opens it there with focus inside. On the page the menu only closed, and in a layer focus was lost."],
       ["2026-12-26", "PhoneInput (Vue and Svelte): the country list lines up with its field, on the page and in a layer. It sat 7px to the left, and higher than it should over the field."],
       ["2026-12-26", "DropdownMenu and ContextMenu (Svelte): on a touch screen, a tap behind a modal menu in a Dialog, Sheet or AlertDialog closes only the menu and no longer presses what was behind it."],
@@ -159,6 +161,8 @@ const vi: typeof en = {
     none: "Chưa có gì: mọi component trên site đều đã có trong bản CLI đã phát hành.",
     rows: [
       ["2026-12-26", "DropdownMenu và ContextMenu (Svelte): dùng chuột hoặc bút, nhấn vào phía sau menu modal trong Dialog, Sheet hoặc AlertDialog chỉ đóng menu, không còn bấm vào thứ nằm phía sau. Nhấn chuột phải hoặc chuột giữa ở đó giờ cũng đóng menu, và nhấp chuột phải vào vùng của ContextMenu không còn để DropdownMenu mở song song. Trên trang, nhấn chuột phải hoặc chuột giữa ra ngoài menu modal giờ cũng đóng menu."],
+      ["2026-12-26", "DropdownMenu và ContextMenu (React): trên trang, nhấn bằng chuột hoặc bút ra ngoài menu modal giờ trả focus về nút mở hoặc vùng menu. Trước đây focus rơi về trang."],
+      ["2026-12-26", "DropdownMenu và ContextMenu (Vue và Svelte): menu non-modal đóng vì nhấn ra ngoài sẽ để focus ở chỗ bạn vừa nhấn. Ở Svelte, menu này cũng đóng khi nhấn chuột phải hoặc chuột giữa, và trên trang, chạm hoặc nhấn chuột trái ra ngoài menu trả focus về nút mở. Vue chỉ báo một lần khi chạm ra ngoài menu non-modal."],
       ["2026-12-26", "ContextMenu (Vue): nhấp chuột phải vào vùng của menu đang mở sẽ mở lại menu ở đó và đưa focus vào trong. Trước đây trên trang menu chỉ đóng, còn trong lớp thì mất focus."],
       ["2026-12-26", "PhoneInput (Vue và Svelte): danh sách quốc gia thẳng hàng với ô nhập, trên trang và trong lớp. Trước đây nó lệch trái 7px, và khi mở lên trên thì nằm cao hơn mức cần."],
       ["2026-12-26", "DropdownMenu và ContextMenu (Svelte): trên màn hình cảm ứng, chạm vào phía sau menu modal trong Dialog, Sheet hoặc AlertDialog chỉ đóng menu, không còn bấm vào thứ nằm phía sau."],

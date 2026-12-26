@@ -578,7 +578,7 @@ In a Svelte Dialog, Sheet or AlertDialog, with a modal DropdownMenu or ContextMe
 
 The rule for a finger now covers every pointer: the menu takes the press at `window` before anything behind it hears it. Only the moment it closes differs. A mouse or a pen closes it at the press, as React and Vue do, so the `contextmenu` of a right press reaches what is under it, as in React. A finger closes it at the click, as before. `onInteractOutside` gets the `pointerdown`, with its button, once. The listeners of one press now also go with the next press, so a right press, which brings no click, eats no later click.
 
-A non-modal menu and the menu's own trigger are still the primitive's, and so are a left press and a finger on the page.
+A non-modal menu and the menu's own trigger are still the primitive's, and so are a left press and a finger on the page. The page and a non-modal menu changed since: see [Non-modal menus and focus on the page](#non-modal-menus-and-focus-on-the-page).
 
 ### On the page, and Vue
 
@@ -617,11 +617,28 @@ Tests changed: "a mouse or pen press is left to the primitive" described the old
 
 The limit is 300.
 
-### Found and left
+### Non-modal menus and focus on the page
 
-- On the page, React's ContextMenu leaves focus on the page after a press outside, and Vue and Svelte send it back to the area. The same holds for a middle press outside a DropdownMenu.
-- Svelte: a right or middle press outside a non-modal menu leaves it open. React and Vue close it.
+Base `8d4deae` (main after the change above). Compared over 48 cases in each framework: the page and a Dialog, modal and non-modal, DropdownMenu and ContextMenu, a left, middle and right press, a press on empty space and a tap. All three agree on open menus, focus, what was clicked and what the app heard.
+
+The owner chose on 2026-12-26 where focus goes after a mouse press outside a modal menu on the page: back to the trigger or area, as Vue and Svelte did, so React changed. A keyboard or screen reader user goes on from where the menu was, not from the top of the page. A right press outside a DropdownMenu still leaves focus on the page.
+
+| What differed | Fix |
+| --- | --- |
+| React, page: a mouse or pen press outside a modal menu left focus on the page | the press brings no `mousedown`, which moved focus after it had gone back |
+| Svelte, page: a left press or a tap outside a DropdownMenu left focus on the page | the menu takes every press on the page, as in a layer |
+| Svelte: a right or middle press left a non-modal menu open | the menu closes itself for those buttons and lets the press through |
+| Vue and Svelte: a non-modal ContextMenu took focus back from the control that was pressed | no focus return after a press outside a non-modal menu |
+| Vue: a tap outside a non-modal menu reached `onInteractOutside` twice, and a ContextMenu's `update:open` twice | the focus move that follows a press is not reported |
+
+In a non-modal menu a press on empty space leaves focus on the page, as React did before.
+
+Tests changed: "on the page leaves a %s press to the primitive" described the old behavior. The page now has the cases "a %s press outside only closes it", and a non-modal menu has cases for the middle and right buttons. `menu-dialog.mjs` has checks for a non-modal menu and for focus on the page, the same for all three frameworks. On main, the React ones for page focus failed 20 of 24.
+
+Sizes against `8d4deae`, gzip: DropdownMenu React +3, Vue +74, Svelte +55; ContextMenu React +6, Vue +63, Svelte +53. The limit is 300.
+
+A new Angular 22 app, development server, on the page: after the same left, middle, right, empty-space and tap presses, focus was on the trigger or area in all 12 cases, so the Angular menus lose nothing. After a right press outside a DropdownMenu they give focus back to the trigger, where the other three leave it on the page. That was left as it is.
 
 ### Not tested
 
-A physical mouse or pen, a Mac, Windows (where the `contextmenu` follows the release), Firefox, Safari, screen readers, a server-rendered page, and a menu in an Angular app.
+A physical mouse or pen, a Mac, Windows (where the `contextmenu` follows the release), Firefox, Safari, screen readers and a server-rendered page.
