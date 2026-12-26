@@ -134,8 +134,11 @@
       const placed = placePhoneContent(anchor.getBoundingClientRect(), node.offsetWidth, node.offsetHeight, rtl)
       // A modal ancestor with backdrop-filter or transform becomes the containing block for fixed positioning; subtract its origin.
       const currentRect = node.getBoundingClientRect()
-      const offsetX = currentRect.left - (Number.parseFloat(node.style.left) || 0)
-      const offsetY = currentRect.top - (Number.parseFloat(node.style.top) || 0)
+      // The list may still be scaling in. Its centre and the edge it grows from stay put; its other edges do not.
+      const left = currentRect.left + (currentRect.width - node.offsetWidth) / 2
+      const top = node.dataset.side === "top" ? currentRect.bottom - node.offsetHeight : currentRect.top
+      const offsetX = left - (Number.parseFloat(node.style.left) || 0)
+      const offsetY = top - (Number.parseFloat(node.style.top) || 0)
       placement = { ...placed, x: placed.x - offsetX, y: placed.y - offsetY }
     }
     update()

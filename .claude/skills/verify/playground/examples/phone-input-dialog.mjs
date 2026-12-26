@@ -1,7 +1,9 @@
 // Escape with a PhoneInput's country list open in a Dialog, Sheet or AlertDialog: the first closes only the list and
 // puts focus back on its trigger, the next closes the layer. Also searching and picking a country in the layer, that
-// nothing clips the list, and that it looks and sits there as it does on the page. jsdom shows none of this.
-// `node phone-input-dialog.mjs vue` runs one framework. About 30s.
+// nothing clips the list, that it looks and sits there as it does on the page, and that it lines up with the field:
+// under it and over it, in right to left, while it scales in, and in a browser without showPopover, where a layer is
+// the containing block of the list. jsdom shows none of this.
+// `node phone-input-dialog.mjs vue` runs one framework. About 90s.
 import assert from "node:assert/strict"
 import { start, why } from "../browser.mjs"
 
@@ -130,12 +132,20 @@ try {
             for (const property of computed) if (!skipped.test(property)) styles[`${name} ${property}`] = computed.getPropertyValue(property)
           }
           const above = list.dataset.side === "top"
-          return { styles, size: [list.offsetWidth, list.offsetHeight], offset: [Math.round(box.x - field.x), Math.round(above ? field.top - box.bottom : box.top - field.bottom)] }
+          return { styles, size: [list.offsetWidth, list.offsetHeight], offset: [Math.round(box.x - field.x) || 0, Math.round(above ? field.top - box.bottom : box.top - field.bottom)] }
         })
         await page.context().close()
         return result
       }
       const onPage = await drawn("page")
+      // Left edges level with the field, and the gap the list asks for.
+      try {
+        assert.deepEqual(onPage.offset, [0, 4], "offset from the field")
+        console.log(`${file}: page, ${view}, lines up with the field: ok`)
+      } catch (error) {
+        failed++
+        console.log(`${file}: page, ${view}, lines up with the field: ${why(error).replace(/\s+/g, " ")}`)
+      }
       for (const layer of ["Dialog", "Sheet", "AlertDialog"]) {
         try {
           const inLayer = await drawn(layer)
@@ -147,6 +157,50 @@ try {
         } catch (error) {
           failed++
           console.log(`${file}: ${layer}, ${view}, as on the page: ${why(error).replace(/\s+/g, " ").slice(0, 600)}`)
+        }
+      }
+    }
+    // Where the list is, against the field: how far its leading edge is off, and the gap between the two.
+    for (const view of ["desktop", "phone"]) {
+      for (const layer of ["page", "Dialog"]) {
+        for (const place of ["under the field", "over the field", "in right to left", "scrolled while it grows", "without showPopover"]) {
+          if (layer === "page" && place === "without showPopover") continue
+          const { page } = await browser.scene(file, { view, props: { layer } })
+          const measure = () => page.evaluate(() => {
+            const list = document.querySelector('[data-slot="phone-input-content"]')
+            const field = document.querySelector('[data-slot="phone-input-group"]').getBoundingClientRect()
+            const box = list.getBoundingClientRect()
+            const above = list.dataset.side === "top"
+            const edge = document.documentElement.dir === "rtl" ? box.right - field.right : box.left - field.left
+            return [list.dataset.side, Math.round(edge) || 0, Math.round(above ? field.top - box.bottom : box.top - field.bottom)]
+          })
+          try {
+            await page.waitForTimeout(600)
+            if (place === "without showPopover") await page.evaluate(() => { delete HTMLElement.prototype.showPopover })
+            if (place === "in right to left") await page.evaluate(() => { document.documentElement.dir = "rtl" })
+            // A short screen leaves more room over a centred layer's field than under it; on the page the field moves.
+            if (place === "over the field" && layer !== "page") await page.setViewportSize({ width: page.viewportSize().width, height: 520 })
+            if (place === "over the field" && layer === "page") await page.locator('[data-slot="phone-input"]').evaluate(element => Object.assign(element.parentElement.style, { position: "fixed", bottom: "0", left: "40px" }))
+            await page.getByRole("button", { name: /^Country code/ }).click()
+            if (place === "scrolled while it grows") {
+              await page.waitForTimeout(40)
+              await page.evaluate(() => window.dispatchEvent(new Event("scroll")))
+            }
+            await page.waitForTimeout(600)
+            const expected = [place === "over the field" ? "top" : "bottom", 0, 4]
+            assert.deepEqual(await measure(), expected, "open")
+            await page.evaluate(() => {
+              window.dispatchEvent(new Event("scroll"))
+              window.dispatchEvent(new Event("resize"))
+            })
+            await page.waitForTimeout(200)
+            assert.deepEqual(await measure(), expected, "after a scroll and a resize")
+            console.log(`${file}: ${layer}, ${view}, ${place}: ok`)
+          } catch (error) {
+            failed++
+            console.log(`${file}: ${layer}, ${view}, ${place}: ${why(error).replace(/\s+/g, " ")}`)
+          }
+          await page.context().close()
         }
       }
     }

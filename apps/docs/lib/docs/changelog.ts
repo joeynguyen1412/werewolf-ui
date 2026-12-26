@@ -14,6 +14,8 @@ const en = {
     text: "On the site and registry, not yet in the published CLI. Install updated components from the registry, as shown in [Troubleshooting](/docs/troubleshooting). CLI changes arrive with the next version.",
     none: "Nothing yet: every component on the site is in the published CLI.",
     rows: [
+      ["2026-12-26", "PhoneInput (Vue and Svelte): the country list lines up with its field, on the page and in a layer. It sat 7px to the left, and higher than it should over the field."],
+      ["2026-12-26", "DropdownMenu and ContextMenu (Svelte): on a touch screen, a tap behind a modal menu in a Dialog, Sheet or AlertDialog closes only the menu and no longer presses what was behind it."],
       ["2026-12-26", "PhoneInput (Vue and Svelte): a short Dialog, Sheet or AlertDialog no longer clips the country list."],
       ["2026-12-26", "DropdownMenu and ContextMenu (React): on a touch screen, a tap behind a modal menu closes only the menu and no longer presses what was behind it."],
       ["2026-12-26", "DropdownMenu (Vue): in a Dialog, Sheet or AlertDialog, Tab out of a non-modal menu goes on from its trigger and stays in the layer."],
@@ -154,6 +156,8 @@ const vi: typeof en = {
     text: "Đã có trên site và registry, chưa có trong bản CLI đã phát hành. Cài các component đã cập nhật qua registry như hướng dẫn ở [Xử lý sự cố](/docs/troubleshooting). Thay đổi của CLI có trong phiên bản tiếp theo.",
     none: "Chưa có gì: mọi component trên site đều đã có trong bản CLI đã phát hành.",
     rows: [
+      ["2026-12-26", "PhoneInput (Vue và Svelte): danh sách quốc gia thẳng hàng với ô nhập, trên trang và trong lớp. Trước đây nó lệch trái 7px, và khi mở lên trên thì nằm cao hơn mức cần."],
+      ["2026-12-26", "DropdownMenu và ContextMenu (Svelte): trên màn hình cảm ứng, chạm vào phía sau menu modal trong Dialog, Sheet hoặc AlertDialog chỉ đóng menu, không còn bấm vào thứ nằm phía sau."],
       ["2026-12-26", "PhoneInput (Vue và Svelte): Dialog, Sheet hoặc AlertDialog thấp không còn cắt mất danh sách quốc gia."],
       ["2026-12-26", "DropdownMenu và ContextMenu (React): trên màn hình cảm ứng, chạm vào phía sau menu modal chỉ đóng menu, không còn bấm vào thứ nằm phía sau."],
       ["2026-12-26", "DropdownMenu (Vue): trong Dialog, Sheet hoặc AlertDialog, Tab ra khỏi menu non-modal đi tiếp từ nút mở menu và ở lại trong lớp."],
