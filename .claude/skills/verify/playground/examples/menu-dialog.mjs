@@ -77,6 +77,38 @@ async function check(file, props, name, steps, view) {
       await settle()
     },
     clicks: () => page.getByTestId("clicks").textContent().then(Number),
+    // A mouse or a pen, one event at a time. `from` and `to` are a control or a point, and `down` runs while it is held.
+    async point(from, { to = from, button = "left", pen = false, down, rest = 450 } = {}) {
+      const at = async target => {
+        if (Array.isArray(target)) return { x: target[0], y: target[1] }
+        const box = await target.boundingBox()
+        return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+      }
+      const [start, end] = [await at(from), await at(to)]
+      const cdp = await page.context().newCDPSession(page)
+      const send = (type, point, held) => cdp.send("Input.dispatchMouseEvent", { type, ...point, button, buttons: held ? { left: 1, right: 2, middle: 4 }[button] : 0, clickCount: 1, pointerType: pen ? "pen" : "mouse" })
+      await send("mouseMoved", start)
+      await send("mousePressed", start, true)
+      if (down) {
+        await page.waitForTimeout(150)
+        await down()
+      }
+      if (to !== from) await send("mouseMoved", end, true)
+      await send("mouseReleased", end)
+      await cdp.detach()
+      await page.waitForTimeout(rest)
+    },
+    // Forgets what was heard so far, and listens on the control for what a press would bring it.
+    async listen(locator) {
+      await locator.evaluate(node => {
+        window.calls.length = 0
+        window.heard = []
+        for (const type of ["pointerdown", "mousedown", "click", "auxclick", "dragstart"]) node.addEventListener(type, () => window.heard.push(type))
+        document.addEventListener("selectstart", () => window.heard.push("selectstart"))
+      })
+    },
+    heard: () => page.evaluate(() => window.heard),
+    calls: () => page.evaluate(() => window.calls),
     async expect(label, expected) {
       const actual = await state()
       for (const [key, value] of Object.entries(expected)) assert.deepEqual(actual[key], value, `${label}: ${key} in ${JSON.stringify(actual)}`)
@@ -295,6 +327,94 @@ try {
               }, { nonModal: true })
             }
           }
+        }
+        // The same for a mouse and a pen, which close a modal menu at the press.
+        if (inLayer) {
+          const inside = app => app.page.getByRole("button", { name: "Inside", includeHidden: true })
+          const area = app => app.page.locator('[data-slot="context-menu-trigger"]')
+          for (const pen of [false, true]) {
+            const pointer = pen ? "pen" : "mouse"
+            for (const button of ["left", "middle", "right"]) {
+              for (const where of ["behind the menu", "on the overlay"]) {
+                await each(`a ${pointer} ${button} press ${where} closes only the menu`, async app => {
+                  await open(app)
+                  const target = where === "on the overlay" ? [5, 700] : inside(app)
+                  await app.listen(inside(app))
+                  const before = await app.clicks()
+                  const closed = async label => {
+                    // A menu on its way out is still drawn, so only an open one counts.
+                    assert.equal(await app.page.locator('[role="menu"]:not([data-state="closed"])').count(), 0, `${label}: the menu is open`)
+                    await app.expect(label, { dialogs: 1 })
+                    assert.deepEqual(await app.calls(), ["outside", false], `${label}: what the app heard`)
+                  }
+                  await app.point(target, { button, pen, down: () => closed("at the press") })
+                  await closed("after the release")
+                  await app.expect("after the release", { menus: 0 })
+                  // A right press leaves a DropdownMenu's focus where it is, and a ContextMenu's goes back to its area.
+                  await app.expect("focus", { focus: button === "right" && kind === "Menu" ? "body" : kind })
+                  // In Vue a middle or a right press starts a selection, which selects nothing.
+                  const heard = (await app.heard()).filter(type => !(file.endsWith(".vue") && type === "selectstart"))
+                  assert.deepEqual(heard, [], "the control heard the press")
+                  assert.equal(await app.page.evaluate(() => String(getSelection())), "", "text is selected")
+                  assert.equal(await app.clicks(), before, "the button behind the menu was pressed")
+                  await app.point(inside(app), { pen, rest: 60 })
+                  assert.equal(await app.clicks(), before + 1, "the next click did not press the button")
+                })
+              }
+            }
+            await each(`a ${pointer} right press on the area opens the context menu there`, async app => {
+              await open(app)
+              await app.listen(inside(app))
+              await app.point(area(app), { button: "right", pen })
+              await app.expect("right press", { menus: 1, dialogs: 1 })
+              assert.deepEqual(await app.calls(), ["outside", false, true], "what the app heard")
+              // Vue's ContextMenu leaves focus on the page here, unlike React's.
+              if (!(file.endsWith(".vue") && kind === "Area")) assert.equal(await app.page.evaluate(() => Boolean(document.activeElement?.closest('[role="menu"]'))), true, "focus is not in the menu")
+              await app.press("Escape")
+              await app.layerUsable("Escape")
+            })
+            await each(`a ${pointer} drag from behind the menu selects and drags nothing`, async app => {
+              await open(app)
+              await app.listen(inside(app))
+              const before = await app.clicks()
+              await app.point(inside(app), { to: [5, 700], pen })
+              await app.expect("drag", { menus: 0, dialogs: 1 })
+              assert.deepEqual(await app.heard(), [], "the control heard the drag")
+              assert.equal(await app.page.evaluate(() => String(getSelection())), "", "text is selected")
+              await app.point(inside(app), { pen })
+              assert.equal(await app.clicks(), before + 1, "the next click did not press the button")
+            })
+            await each(`a ${pointer} press released behind the menu presses nothing`, async app => {
+              await open(app)
+              const before = await app.clicks()
+              await app.point([5, 700], { to: inside(app), pen })
+              await app.expect("release behind", { menus: 0, dialogs: 1 })
+              assert.equal(await app.clicks(), before, "the button was pressed")
+              assert.equal(await app.page.evaluate(() => String(getSelection())), "", "text is selected")
+              await app.layerUsable("closed")
+            })
+          }
+          await each("two clicks behind the menu 60ms apart press the button once", async app => {
+            await open(app)
+            const before = await app.clicks()
+            await app.point(inside(app), { rest: 60 })
+            await app.point(inside(app))
+            await app.expect("clicks", { menus: 0, dialogs: 1 })
+            assert.equal(await app.clicks(), before + 1, "clicks")
+          })
+        }
+        // Only the Svelte scene can keep its menu open. The control behind gets nothing, however fast the presses come.
+        if (inLayer && file.endsWith(".svelte")) {
+          await each("presses behind a menu the app keeps open reach nothing", async app => {
+            await open(app)
+            const behind = app.page.getByRole("button", { name: "Inside", includeHidden: true })
+            await app.listen(behind)
+            const before = await app.clicks()
+            for (const [button, pen] of [["left"], ["left"], ["right"], ["left"], ["middle"], ["left", true]]) await app.point(behind, { button, pen, rest: 60 })
+            await app.expect("presses", { menus: 1 })
+            assert.deepEqual(await app.heard(), [], "the control heard a press")
+            assert.equal(await app.clicks(), before, "a press got through")
+          }, { keep: true })
         }
         await each("an item", async app => {
           await open(app)

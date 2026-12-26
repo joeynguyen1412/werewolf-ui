@@ -554,9 +554,59 @@ The limit is 300.
 
 ### Found and left
 
-- **Svelte: a mouse or a pen click on a control behind a modal DropdownMenu or ContextMenu in a Dialog presses it** and closes the menu. React and Vue do not. It did so on the base, and was left as it was: this change is for a finger.
+- **Svelte: a mouse or a pen click on a control behind a modal DropdownMenu or ContextMenu in a Dialog presses it** and closes the menu. React and Vue do not. It did so on the base, and was left as it was: this change is for a finger. Fixed since: see [A mouse or a pen behind a Svelte menu](#a-mouse-or-a-pen-behind-a-svelte-menu).
 - In Svelte on a browser that fires no `contextmenu` for a long press, the menu stays open after one. Nothing behind it is pressed.
 
 ### Not tested
 
 Physical touch devices and a real long press, iOS Safari, screen readers, Firefox, a server-rendered page, PhoneInput or a menu in a Popover, and a long press behind a Svelte menu on the area of another ContextMenu.
+
+## A mouse or a pen behind a Svelte menu
+
+Base `7ba4e52`, Node 22, Chromium through Playwright, mouse and pen events sent over the DevTools protocol.
+
+In a Svelte Dialog, Sheet or AlertDialog, with a modal DropdownMenu or ContextMenu open:
+
+| Gesture | Base | Now | React | Vue |
+| --- | --- | --- | --- | --- |
+| Left press behind the menu | closes and presses the control | closes only the menu, at the press | as Svelte now | as Svelte now |
+| Right or middle press behind the menu or on the overlay | menu stays open, control gets the press | closes at the press | closes | closes |
+| Right click on a ContextMenu area while a menu is open | the menu moves, or a DropdownMenu stays open beside the context menu | `onOpenChange(false)`, then `true` | same | closes and reopens, and a ContextMenu leaves focus on the page |
+| Focus after a left press | the control behind, or the page for the overlay | the trigger or the area | same | same |
+| Focus after a right press on a DropdownMenu | the menu stays open | the page | same | same |
+| Drag from behind the menu | starts on the control | no selection, no drag | same | same |
+
+The rule for a finger now covers every pointer: the menu takes the press at `window` before anything behind it hears it. Only the moment it closes differs. A mouse or a pen closes it at the press, as React and Vue do, so the `contextmenu` of a right press reaches what is under it, as in React. A finger closes it at the click, as before. `onInteractOutside` gets the `pointerdown`, with its button, once. The listeners of one press now also go with the next press, so a right press, which brings no click, eats no later click.
+
+The page without a layer, a non-modal menu and the menu's own trigger are still the primitive's.
+
+### Results
+
+| Check | Base | Now |
+| --- | --- | --- |
+| `dropdown-menu-layers.test`, Svelte | 24 of the new cases fail | all pass |
+| `menu-dialog.mjs` whole, Svelte | 187 of 306 | 306 of 306 |
+| `menu-dialog.mjs` whole, React and Vue | | 294 of 294 each |
+| Svelte unit tests | | 1,410 of 1,410 |
+
+By hand against React: a double click, right to left, a button held 2s, Control with a click, a tap after a mouse click, two right clicks on the area, Enter and a click at once after a right press.
+
+Tests changed: "a mouse or pen press is left to the primitive" described the old behavior and is replaced by the cases for a mouse and a pen. The tests for a non-modal menu, the page, a later Dialog and the menu's own trigger now run for a mouse as well as a finger.
+
+### Size
+
+| Entry | Gzip before | Gzip after | Change |
+| --- | ---: | ---: | ---: |
+| DropdownMenu, Svelte | 6,917 | 7,053 | +136 |
+| ContextMenu, Svelte | 8,517 | 8,638 | +121 |
+
+The limit is 300.
+
+### Found and left
+
+- Svelte, on the page: a right or middle press outside a modal menu leaves it open. React and Vue close it.
+- Vue: a right click on a ContextMenu's area while its menu is open leaves focus on the page.
+
+### Not tested
+
+A physical mouse or pen, a Mac, Windows (where the `contextmenu` follows the release), Firefox, Safari, screen readers and a server-rendered page.

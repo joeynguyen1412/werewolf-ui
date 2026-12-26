@@ -22,6 +22,10 @@ export default function Scene() {
   const [mounted, setMounted] = useState(true)
   const [clicks, setClicks] = useState(0)
   const [menusShown, setMenusShown] = useState(true)
+  // What the menus told the app.
+  const calls = ((window as unknown as { calls?: unknown[] }).calls ??= [])
+  const change = (value: boolean) => void calls.push(value)
+  const outside = () => void calls.push("outside")
   Object.assign(window, { app: { open: setOpen, second: setSecond, unmount: () => setMounted(false), menus: setMenusShown } })
 
   const items = ({ Item, Sub, SubTrigger, SubContent }: Parts) => (
@@ -40,13 +44,13 @@ export default function Scene() {
   const menus = menusShown && (
     <div className="flex gap-md">
       <button type="button" onClick={() => setClicks(count => count + 1)}>Inside</button>
-      <DropdownMenu modal={!nonModal}>
+      <DropdownMenu modal={!nonModal} onOpenChange={change}>
         <DropdownMenuTrigger>Menu</DropdownMenuTrigger>
-        <DropdownMenuContent>{items({ Item: DropdownMenuItem, Sub: DropdownMenuSub, SubTrigger: DropdownMenuSubTrigger, SubContent: DropdownMenuSubContent })}</DropdownMenuContent>
+        <DropdownMenuContent onInteractOutside={outside}>{items({ Item: DropdownMenuItem, Sub: DropdownMenuSub, SubTrigger: DropdownMenuSubTrigger, SubContent: DropdownMenuSubContent })}</DropdownMenuContent>
       </DropdownMenu>
-      <ContextMenu modal={!nonModal}>
+      <ContextMenu modal={!nonModal} onOpenChange={change}>
         <ContextMenuTrigger aria-label="Area">Area</ContextMenuTrigger>
-        <ContextMenuContent>{items({ Item: ContextMenuItem, Sub: ContextMenuSub, SubTrigger: ContextMenuSubTrigger, SubContent: ContextMenuSubContent })}</ContextMenuContent>
+        <ContextMenuContent onInteractOutside={outside}>{items({ Item: ContextMenuItem, Sub: ContextMenuSub, SubTrigger: ContextMenuSubTrigger, SubContent: ContextMenuSubContent })}</ContextMenuContent>
       </ContextMenu>
     </div>
   )
