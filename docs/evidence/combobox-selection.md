@@ -546,8 +546,8 @@ A new Angular 22 app, development server, in a Dialog and on the page: a tap and
 | --- | ---: | ---: | ---: |
 | PhoneInput, Vue | 76,757 | 76,789 | +32 |
 | PhoneInput, Svelte | 77,103 | 77,139 | +36 |
-| DropdownMenu, Svelte | 6,617 | 6,916 | +299 |
-| ContextMenu, Svelte | 8,242 | 8,515 | +273 |
+| DropdownMenu, Svelte | 6,617 | 6,917 | +300 |
+| ContextMenu, Svelte | 8,242 | 8,517 | +275 |
 
 The limit is 300.
 

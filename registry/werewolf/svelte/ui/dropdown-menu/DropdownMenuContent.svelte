@@ -34,7 +34,7 @@
       // document, keeps its presses.
       const layer = target.closest("[role$=dialog]") ?? document.querySelector("[role$=dialog]")
       // A press on the menu's own trigger (the last selector), which names the menu it controls, is the primitive's to close.
-      if (!layer || menu.compareDocumentPosition(layer) & 4 || menu.matches("[data-state=closed]") || !modal() || event.pointerType !== "touch" || target.closest(`[role=menu],[aria-controls=${menu.id}]`)) return
+      if (!layer || menu.compareDocumentPosition(layer) & 4 || menu.matches("[data-state=closed]") || !modal() || event.pointerType !== "touch" || target.closest('[role=menu],[aria-controls=' + menu.id + ']')) return
       event.stopPropagation()
       rest.onInteractOutside?.(event)
       // The app keeps the menu open, or it is closed already.
