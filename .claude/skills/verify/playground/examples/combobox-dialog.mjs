@@ -17,6 +17,7 @@ try {
         return { dialogs: await page.getByRole("dialog").count(), expanded: (await field.count()) ? await field.getAttribute("aria-expanded") : null }
       }
       const name = `${file}${stopKeys ? " in a wrapper" : ""}`
+      console.log(`checking ${name}`)
       await field.focus()
       await press("ArrowDown")
       assert.deepEqual(await press("Escape"), { dialogs: 1, expanded: "false" }, `${name}: the first Escape`)

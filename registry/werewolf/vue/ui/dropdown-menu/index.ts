@@ -18,6 +18,15 @@ export { default as DropdownMenuSub } from "./DropdownMenuSub.vue"
 export { default as DropdownMenuSubTrigger } from "./DropdownMenuSubTrigger.vue"
 export { default as DropdownMenuSubContent } from "./DropdownMenuSubContent.vue"
 
+// The menu is at the end of the page. From a trigger in a Dialog, Sheet or AlertDialog, Tab out of a non-modal menu goes
+// on from that trigger.
+export function tabFromTrigger(event: KeyboardEvent, root: { modal: { value: boolean }; triggerElement: { value?: HTMLElement }; onOpenChange: (open: boolean) => void }) {
+  const trigger = root.triggerElement.value
+  if (event.key !== "Tab" || event.defaultPrevented || root.modal.value || !trigger?.closest('[role="dialog"], [role="alertdialog"]')) return
+  trigger.focus()
+  root.onOpenChange(false)
+}
+
 // Token bindings mirror components/dropdown-menu.spec.json. A list of actions on the same raised surface as Select's
 // list, with items of the same height, corners and highlight, so menus and selects read as one family. A long menu
 // scrolls inside the screen minus spacing-sm at the top and bottom, the margin it keeps from the edges.

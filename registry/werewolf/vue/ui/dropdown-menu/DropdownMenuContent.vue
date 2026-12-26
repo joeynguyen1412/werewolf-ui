@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { DropdownMenuContent, DropdownMenuPortal } from "reka-ui"
+import { DropdownMenuContent, DropdownMenuPortal, injectDropdownMenuRootContext } from "reka-ui"
 
 import { cn } from "@/registry/werewolf/lib/utils"
-import { DROPDOWN_MENU_COLLISION_PADDING, DROPDOWN_MENU_SIDE_OFFSET, dropdownMenuContentClassName, type DropdownMenuContentProps } from "."
+import { DROPDOWN_MENU_COLLISION_PADDING, DROPDOWN_MENU_SIDE_OFFSET, dropdownMenuContentClassName, tabFromTrigger, type DropdownMenuContentProps } from "."
 
 // Attributes (an aria-label, a data-slot of a menu built on this one) go on the menu, not on the portal around it.
 defineOptions({ inheritAttrs: false })
@@ -24,6 +24,7 @@ const emit = defineEmits<{
   interactOutside: [event: Event]
   closeAutoFocus: [event: Event]
 }>()
+const root = injectDropdownMenuRootContext()
 </script>
 
 <template>
@@ -45,6 +46,7 @@ const emit = defineEmits<{
       @focus-outside="emit('focusOutside', $event)"
       @interact-outside="emit('interactOutside', $event)"
       @close-auto-focus="emit('closeAutoFocus', $event)"
+      @keydown="tabFromTrigger($event, root)"
     >
       <slot />
     </DropdownMenuContent>

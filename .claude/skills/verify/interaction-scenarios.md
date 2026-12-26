@@ -1,6 +1,6 @@
 # Interaction scenarios
 
-A scenario is a short script a person could follow (press, wait, type, change a prop) with what they should see. A component's scenarios are data. The React, Vue and Svelte unit suites play them in jsdom, and the playground plays them again in Chromium with a real pointer and keyboard. NumberInput is the worked example.
+A scenario is a short script a person could follow (press, wait, type, change a prop) with what they should see. A component's scenarios are data. The React, Vue and Svelte unit suites play them in jsdom, and the playground plays them again in Chromium with a real pointer and keyboard, also in CI (see [In CI](#in-ci)). NumberInput is the worked example.
 
 ## Add scenarios for a component
 
@@ -20,6 +20,15 @@ A scenario is a short script a person could follow (press, wait, type, change a 
    (cd packages/svelte && npx vitest run test/<name>)
    ```
    The first needs `npm ci` and `npm run build:tokens`.
+5. **CI:** add `<name>` to a group in `.github/workflows/interaction-checks.yml`.
+
+## In CI
+
+The **Interaction checks** workflow runs the scenario lists and the layer and page checks in `playground/examples/` in Chromium, for React, Vue and Svelte, when something they depend on changes (its `paths`), and by hand. The `*-cost.mjs` measurements and `home-combobox.mjs` (pictures) are not part of it.
+
+- A script there exits with a failure when a check fails, and its log names the framework, the check, and the expected and actual values. No check is run a second time.
+- Put a new script in one group of the workflow; `packages/cli/test/interaction-workflow.test.mjs` fails until you do. Keep a job around five minutes.
+- `menu-dialog.mjs` runs `WW_CONCURRENCY` checks at a time, one by default and three in CI. To repeat a CI failure that does not show on its own, set it to 3.
 
 ## The app
 

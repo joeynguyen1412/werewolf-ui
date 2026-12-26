@@ -3,15 +3,24 @@
 // the two layer stacks sharing one key nor body pointer-events as a person meets it, so this runs in Chromium.
 // The `state` lines are not asserted: compare them between two runs to see what a change altered.
 import assert from "node:assert/strict"
-import { start } from "../browser.mjs"
+import { start, why } from "../browser.mjs"
 
-const only = process.argv[2]
+// `node menu-dialog.mjs vue "Tab leaves"` runs one framework, and only the checks with those words in their name.
+// WW_CONCURRENCY runs that many checks at a time, each in a browser context of its own.
+const [only, words = ""] = process.argv.slice(2)
+const concurrency = Number(process.env.WW_CONCURRENCY) || 1
+const files = ["menu-dialog.tsx", "menu-dialog.vue", "menu-dialog.svelte"].filter(file => !only || file.endsWith(only === "react" ? "tsx" : only))
 const browser = await start()
-const failures = []
+const queue = []
+let failed = 0
 let checks = 0
 
-async function run(file, props, name, steps) {
-  const { page, errors } = await browser.scene(file, { props })
+function run(file, props, name, steps, view) {
+  if (name.includes(words)) queue.push(() => check(file, props, name, steps, view))
+}
+
+async function check(file, props, name, steps, view) {
+  const { page, errors } = await browser.scene(file, { props, view })
   page.setDefaultTimeout(5_000)
   const settle = () => page.waitForTimeout(450)
   const state = () =>
@@ -34,6 +43,21 @@ async function run(file, props, name, steps) {
     },
     async openLayer() {
       if (this.layer !== "page") await page.getByRole("button", { name: "Open layer" }).click()
+      await settle()
+    },
+    // A finger on the control's place, which reaches whatever is on top there. `held` keeps it down, and `swipe` moves it
+    // before it lifts.
+    async touch(locator, { held = 60, swipe = false } = {}) {
+      const box = await locator.boundingBox()
+      const x = box.x + box.width / 2
+      const y = box.y + box.height / 2
+      const cdp = await page.context().newCDPSession(page)
+      const send = (type, dy) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: dy === undefined ? [] : [{ x, y: y + dy }] })
+      await send("touchStart", 0)
+      if (swipe) for (const dy of [30, 60, 90, 120]) await send("touchMove", dy)
+      else await page.waitForTimeout(held)
+      await send("touchEnd")
+      await cdp.detach()
       await settle()
     },
     async openMenu(kind) {
@@ -88,7 +112,8 @@ async function run(file, props, name, steps) {
     // The layers that have no description warn about it.
     assert.deepEqual(errors.filter(error => !/aria-describedby|Description/.test(error)), [])
   } catch (error) {
-    failures.push(`${name}: ${error.message.split("\n")[0]}`)
+    failed += 1
+    console.log(`FAIL ${name}: ${why(error).split("\n")[0]}`)
   }
   await page.context().close()
 }
@@ -96,8 +121,7 @@ async function run(file, props, name, steps) {
 const note = async (name, app) => console.log(`state ${name}: ${JSON.stringify(await app.state())}`)
 
 try {
-  for (const file of ["menu-dialog.tsx", "menu-dialog.vue", "menu-dialog.svelte"]) {
-    if (only && !file.endsWith(only)) continue
+  for (const file of files) {
     for (const layer of ["page", "Dialog", "Sheet", "AlertDialog"]) {
       for (const kind of ["Menu", "Area"]) {
         const inLayer = layer !== "page"
@@ -107,7 +131,7 @@ try {
         }
         const each = (label, steps, extra = {}) => {
           const name = `${file.split(".")[1]} ${layer} ${kind === "Menu" ? "DropdownMenu" : "ContextMenu"}${extra.nonModal ? " non-modal" : ""}, ${label}`
-          return run(file, { layer, ...extra }, name, app => steps(app, name))
+          return run(file, { layer, ...extra }, name, app => steps(app, name), extra.view)
         }
 
         for (const nonModal of [false, true]) {
@@ -157,6 +181,33 @@ try {
             await app.free("after")
           }, { nonModal })
         }
+        // A finger outside a modal menu closes it and nothing else: its click must not reach what was behind the menu.
+        // In Svelte it still does in a layer, so only the page is held to it there.
+        if (!file.endsWith(".svelte") || !inLayer) {
+          for (const [gesture, how] of [["a tap", {}], ["a long press", { held: 900 }], ["a swipe", { swipe: true }]]) {
+            await each(`${gesture} behind the menu presses nothing`, async app => {
+              await open(app)
+              const behind = app.page.getByRole("button", { name: inLayer ? "Inside" : "Page button", includeHidden: true })
+              const before = await app.clicks()
+              await app.touch(behind, how)
+              // A touch that ends in no click closes a React menu a moment after the finger lifts.
+              await app.page.waitForTimeout(500)
+              assert.equal(await app.clicks(), before, `${gesture}: the button behind the menu was pressed`)
+              // In Vue and Svelte a swipe leaves the menu open, so only React is asked to have closed it.
+              if (how.swipe && !file.endsWith(".tsx")) return
+              await app.expect(gesture, { menus: 0, dialogs: inLayer ? 1 : 0 })
+              await app.touch(behind)
+              assert.equal(await app.clicks(), before + 1, `${gesture}: the next tap did not press the button`)
+            }, { view: "phone" })
+          }
+        }
+        await each("a tap on the trigger closes the menu", async app => {
+          await open(app)
+          const trigger = kind === "Menu" ? app.page.getByRole("button", { name: "Menu", includeHidden: true }) : app.page.locator('[data-slot="context-menu-trigger"]')
+          await app.touch(trigger)
+          await app.expect("tap on the trigger", { menus: 0, dialogs: inLayer ? 1 : 0 })
+          await app.layerUsable("closed")
+        }, { view: "phone" })
         if (inLayer) {
           // A modal menu owns the press: inside the layer or outside it, only the menu closes.
           for (const where of ["inside the layer", "outside the layer"]) {
@@ -191,15 +242,25 @@ try {
               await app.layerUsable("Enter")
             }, { nonModal })
           }
-          // Where Tab goes from a menu that lets it go: it has to stay in the layer. In Vue it leaves the layer today.
-          if (!file.endsWith(".vue")) await each("Tab leaves the menu and stays in the layer", async app => {
-            await open(app)
-            await app.press("ArrowDown")
-            await app.press("Tab")
-            await note("Tab", app)
-            await app.expect("Tab", { menus: 0, dialogs: 1 })
-            assert.equal(await app.page.evaluate(() => Boolean(document.activeElement?.closest('[role="dialog"], [role="alertdialog"]'))), true, "Tab: focus left the layer")
-          }, { nonModal: true })
+          // Where Tab goes from a menu that lets it go: on from the trigger, so it stays in the layer. A ContextMenu has no
+          // control to go on from, so only the layer is asserted there.
+          for (const [key, next] of [["Tab", "Area"], ["Shift+Tab", "Inside"]]) {
+            for (const from of ["menu", "submenu"]) {
+              await each(`${key} leaves the ${from} and stays in the layer`, async app => {
+                await open(app)
+                await app.press("ArrowDown")
+                if (from === "submenu") {
+                  await app.press("ArrowDown")
+                  await app.press("ArrowRight")
+                  await app.expect("ArrowRight", { menus: 2 })
+                }
+                await app.press(key)
+                await note(key, app)
+                await app.expect(key, { menus: 0, dialogs: 1, ...(kind === "Menu" && { focus: next }) })
+                assert.equal(await app.page.evaluate(() => Boolean(document.activeElement?.closest('[role="dialog"], [role="alertdialog"]'))), true, `${key}: focus left the layer`)
+              }, { nonModal: true })
+            }
+          }
         }
         await each("an item", async app => {
           await open(app)
@@ -285,9 +346,14 @@ try {
       }
     }
   }
+  // One at a time first: the server prepares each framework's packages on the first visit.
+  for (const file of files) await (await browser.scene(file)).page.context().close()
+  let next = 0
+  await Promise.all(Array.from({ length: concurrency }, async () => {
+    while (next < queue.length) await queue[next++]()
+  }))
 } finally {
   await browser.stop()
 }
-console.log(failures.join("\n"))
-console.log(`${checks - failures.length} of ${checks} checks passed`)
-process.exit(failures.length ? 1 : 0)
+console.log(`${checks - failed} of ${checks} checks passed`)
+process.exit(failed || !checks ? 1 : 0)

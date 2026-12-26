@@ -92,6 +92,8 @@
   let highlighted = $state<string | null>(selected.code)
   let placement = $state<PhonePopupPlacement | null>(null)
   let portalTarget = $state<string | HTMLElement>("body")
+  // In a Dialog, Sheet or AlertDialog the list is in the browser's top layer, so the layer's edges do not clip it.
+  let inTopLayer = $state(false)
 
   // What a search is matched on: no letter case and no Latin accents, and đ as d. Marks of other scripts still count.
   const fold = (text: string) => text.toLowerCase().normalize("NFD").replace(/(\p{sc=Latn})[\u0300-\u036f]+/gu, "$1").replace(/đ/g, "d").normalize()
@@ -113,7 +115,8 @@
   const submittedValue = $derived(formatSubmittedPhone(selected.dialCode, currentValue))
   const iconSize = $derived(size === "xl" ? 20 : 16)
   const popupStyle = $derived(
-    [`position: fixed`, `left: ${placement?.x ?? 0}px`, `top: ${placement?.y ?? 0}px`, placement ? `max-height: ${placement.maxHeight}px` : "", `pointer-events: auto`]
+    // The first part undoes what the browser gives a popover.
+    [inTopLayer ? `margin: 0; right: auto; bottom: auto; overflow: visible` : "", `position: fixed`, `left: ${placement?.x ?? 0}px`, `top: ${placement?.y ?? 0}px`, placement ? `max-height: ${placement.maxHeight}px` : "", `pointer-events: auto`]
       .filter(Boolean)
       .join("; "),
   )
@@ -183,6 +186,8 @@
     if (next) {
       // Mounting inside an enclosing modal dialog keeps focus inside its trap and clicks inside its dismiss layer.
       portalTarget = group?.closest<HTMLElement>('[role="dialog"], [role="alertdialog"]') ?? "body"
+      inTopLayer = portalTarget !== "body" && typeof HTMLElement.prototype.showPopover === "function"
+      const drawn = mounted
       mounted = true
       query = ""
       highlighted = selected.code
@@ -190,6 +195,7 @@
       document.addEventListener("keydown", onDocumentKeyDown, true)
       await tick()
       if (!open) return
+      if (!drawn && inTopLayer) popup?.showPopover()
       startPlacement()
       search?.focus()
       return
@@ -350,6 +356,7 @@
         data-state={open ? "open" : "closed"}
         data-side={placement?.side ?? "bottom"}
         class={phoneCountryContentClassName}
+        popover={inTopLayer ? "manual" : undefined}
         style={popupStyle}
       >
         <div data-slot="phone-input-search" class={phoneCountrySearchBoxClassName}>

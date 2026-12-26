@@ -10,7 +10,13 @@ const layers = {
 } as const
 
 export default function Scene() {
-  const { layer = "Dialog" } = (window as unknown as { scenarioProps?: { layer?: keyof typeof layers } }).scenarioProps ?? {}
+  const { layer = "Dialog" } = (window as unknown as { scenarioProps?: { layer?: keyof typeof layers | "page" } }).scenarioProps ?? {}
+  if (layer === "page")
+    return (
+      <div className="w-panel-popover p-md">
+        <PhoneInput aria-label="Phone" />
+      </div>
+    )
   const [Root, Content, Title] = layers[layer] as typeof layers.Dialog
   return (
     <Root defaultOpen>

@@ -91,6 +91,8 @@ const query = ref("")
 const highlighted = ref<string | null>(selected.value.code)
 const placement = ref<PhonePopupPlacement | null>(null)
 const portalTarget = ref<string | HTMLElement>("body")
+// In a Dialog, Sheet or AlertDialog the list is in the browser's top layer, so the layer's edges do not clip it.
+const inTopLayer = ref(false)
 
 // What a search is matched on: no letter case and no Latin accents, and đ as d. Marks of other scripts still count.
 const fold = (text: string) => text.toLowerCase().normalize("NFD").replace(/(\p{sc=Latn})[\u0300-\u036f]+/gu, "$1").replace(/đ/g, "d").normalize()
@@ -181,6 +183,8 @@ watch(open, async (next) => {
   if (next) {
     // Mounting inside an enclosing modal dialog keeps focus inside its trap and clicks inside its dismiss layer.
     portalTarget.value = group.value?.closest<HTMLElement>('[role="dialog"], [role="alertdialog"]') ?? "body"
+    inTopLayer.value = portalTarget.value !== "body" && typeof HTMLElement.prototype.showPopover === "function"
+    const drawn = mounted.value
     mounted.value = true
     query.value = ""
     highlighted.value = selected.value.code
@@ -188,6 +192,7 @@ watch(open, async (next) => {
     document.addEventListener("keydown", onDocumentKeyDown, true)
     await nextTick()
     if (!open.value) return
+    if (!drawn && inTopLayer.value) popup.value?.showPopover()
     startPlacement()
     search.value?.focus()
     return
@@ -346,7 +351,8 @@ function onSearchKeyDown(event: KeyboardEvent) {
         :data-state="open ? 'open' : 'closed'"
         :data-side="placement?.side ?? 'bottom'"
         :class="phoneCountryContentClassName"
-        :style="{ position: 'fixed', left: `${placement?.x ?? 0}px`, top: `${placement?.y ?? 0}px`, maxHeight: placement ? `${placement.maxHeight}px` : undefined, pointerEvents: 'auto' }"
+        :popover="inTopLayer ? 'manual' : undefined"
+        :style="{ ...(inTopLayer && { margin: 0, right: 'auto', bottom: 'auto', overflow: 'visible' }), position: 'fixed', left: `${placement?.x ?? 0}px`, top: `${placement?.y ?? 0}px`, maxHeight: placement ? `${placement.maxHeight}px` : undefined, pointerEvents: 'auto' }"
       >
         <div data-slot="phone-input-search" :class="phoneCountrySearchBoxClassName">
           <IconSearch :size="16" aria-hidden="true" class="shrink-0 text-icon-secondary" />

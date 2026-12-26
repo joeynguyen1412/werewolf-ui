@@ -116,6 +116,22 @@ function blockPointer() {
   }
 }
 
+// A finger's click comes after it lifts and lands on what is on top by then. So a modal menu closes at that click, with
+// the page still blocked. A swipe or a long press may bring no click: then it closes once the browser cancels the
+// pointer, or a moment after the finger lifts.
+function closeAfterTouch(close: () => void) {
+  const types = ["click", "pointerup", "pointercancel", "pointerdown", "keydown"]
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const done = (event?: Event) => {
+    if (event?.type === "pointerup") return void (timer = setTimeout(done, 400))
+    clearTimeout(timer)
+    for (const type of types) window.removeEventListener(type, done, true)
+    // Another press or a key first: it finds the menu as it was.
+    if (event?.type !== "pointerdown" && event?.type !== "keydown") close()
+  }
+  for (const type of types) window.addEventListener(type, done, true)
+}
+
 type Point = { x: number; y: number }
 
 type SafeTriangle = {
@@ -760,7 +776,8 @@ function DropdownMenuContent({
     const pointer = event as PointerEvent
     const rightClick = pointer.button === 2 || (pointer.button === 0 && pointer.ctrlKey)
     if (!root.modal || rightClick) interactedOutside.current = true
-    close()
+    if (root.modal && pointer.pointerType === "touch") closeAfterTouch(close)
+    else close()
   }
 
   useDismiss({
