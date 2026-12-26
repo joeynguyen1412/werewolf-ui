@@ -104,3 +104,9 @@ test("the web font stays small", () => {
   // Every glyph is a composite of one dot, so the file grows with the number of dots, not with the outlines.
   assert.ok(info.files["WerewolfDot.woff2"] < 24_000, `WerewolfDot.woff2 is ${info.files["WerewolfDot.woff2"]} bytes`)
 })
+
+test("the web font has no color tables", () => {
+  // Safari on iOS 27 draws every COLRv1 glyph as a filled rectangle, so the web font must be plain outlines.
+  assert.ok(info.webTables.includes("glyf"))
+  for (const table of ["COLR", "CPAL", "SVG ", "sbix", "CBDT"]) assert.ok(!info.webTables.includes(table), `${table} in WerewolfDot.woff2`)
+})

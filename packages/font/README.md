@@ -10,8 +10,8 @@ Status: pending review (2026-12-05). License: MIT, like the rest of this reposit
 | --- | --- |
 | `src/werewolf-dot.json` | The source: metrics, axes, every glyph as a bitmap, the combining marks and how they stack, the characters the font must cover |
 | `scripts/build.py` | Builds the fonts with fontTools (MIT) |
-| `fonts/WerewolfDot.woff2` | The web font (about 12 KB) |
-| `fonts/WerewolfDot[GRID,ROND,wght].ttf` | The same font for design tools |
+| `fonts/WerewolfDot.woff2` | The web font (about 8 KB): plain outlines, without the `GRID` axis and its color layer |
+| `fonts/WerewolfDot[GRID,ROND,wght].ttf` | The font for design tools, with all three axes |
 | `fonts/build-info.json` | Hashes of the source and the build script; the test fails when either changed and the fonts were not rebuilt |
 
 ## The grid
@@ -29,15 +29,16 @@ Status: pending review (2026-12-05). License: MIT, like the rest of this reposit
 | --- | --- | --- | --- |
 | `wght` | 100 to 900 | 400 | Dot diameter, from 30% to 96% of the grid step. At 400 (55%) each stroke reads as two rows of separate dots; from about 600 they merge into a solid line. |
 | `ROND` | 0 to 100 | 100 | Dot shape, from square (0) to round (100) |
-| `GRID` | 0 to 100 | 0 | Shows the unlit dots of every cell in the text color, up to 22% alpha (COLRv1). Off by default |
+| `GRID` | 0 to 100 | 0 | Shows the unlit dots of every cell in the text color, up to 22% alpha (COLRv1). Off by default, and only in the TTF |
 
 ```css
 .title { font-family: var(--font-display); font-weight: 400; }
-.title-led { font-variation-settings: "GRID" 100; }
 .title-pixel { font-variation-settings: "ROND" 0; }
 ```
 
-The unlit dots use the text color, so they follow `color-text-*` tokens and both themes. Browsers without COLRv1 support draw the lit dots only.
+The unlit dots of `GRID` use the text color. Renderers without COLRv1 support draw the lit dots only.
+
+The web font has no color layer because Safari on iOS 27 fills the bounding box of every COLRv1 glyph, so a title showed as a row of solid blocks ([WebKit bug 337117](https://bugs.webkit.org/show_bug.cgi?id=337117)). The site never turned `GRID` on, so its titles look the same without it. A test keeps color tables out of the web font.
 
 ## OpenType features
 
