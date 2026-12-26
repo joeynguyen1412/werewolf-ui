@@ -34,8 +34,20 @@ async function play({ scene }, file, data, { name, on = data.target, touch = fal
     assert.ok(box, `${selector(target)} is not on screen`)
     return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
   }
+  const loading = new Set()
+  page.on("request", request => loading.add(request))
+  for (const end of ["requestfinished", "requestfailed"]) page.on(end, request => loading.delete(request))
   // The page clock stands still, but the browser needs a moment to notice a button that moved, went or was disabled.
-  const settle = () => new Promise(resolve => setTimeout(resolve, 60))
+  // The content of a Vue popover is a file of its own that loads the first time it opens, so that moment starts once
+  // nothing loads any more.
+  const settle = async () => {
+    const giveUp = Date.now() + 5_000
+    let busy
+    do {
+      busy = loading.size > 0
+      await new Promise(resolve => setTimeout(resolve, 60))
+    } while ((busy || loading.size > 0) && Date.now() < giveUp)
+  }
   try {
     if (dir) await page.evaluate(dir => { document.documentElement.dir = dir }, dir)
     const session = await page.context().newCDPSession(page)
