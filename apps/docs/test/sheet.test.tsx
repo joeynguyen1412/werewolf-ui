@@ -661,7 +661,7 @@ describe("a bottom Sheet stays above the on-screen keyboard", () => {
       field.blur()
       field.focus()
     })
-    expect(calls).toEqual([{ top: 88 }, { top: -40 }])
+    expect(calls).toEqual([{ top: 88 }, { top: -48 }])
   })
 
   test("a side sheet ignores the keyboard, and closing clears the inset", async () => {
