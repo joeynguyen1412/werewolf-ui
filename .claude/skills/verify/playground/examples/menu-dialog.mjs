@@ -182,24 +182,21 @@ try {
           }, { nonModal })
         }
         // A finger outside a modal menu closes it and nothing else: its click must not reach what was behind the menu.
-        // In Svelte it still does in a layer, so only the page is held to it there.
-        if (!file.endsWith(".svelte") || !inLayer) {
-          for (const [gesture, how] of [["a tap", {}], ["a long press", { held: 900 }], ["a swipe", { swipe: true }]]) {
-            await each(`${gesture} behind the menu presses nothing`, async app => {
-              await open(app)
-              const behind = app.page.getByRole("button", { name: inLayer ? "Inside" : "Page button", includeHidden: true })
-              const before = await app.clicks()
-              await app.touch(behind, how)
-              // A touch that ends in no click closes a React menu a moment after the finger lifts.
-              await app.page.waitForTimeout(500)
-              assert.equal(await app.clicks(), before, `${gesture}: the button behind the menu was pressed`)
-              // In Vue and Svelte a swipe leaves the menu open, so only React is asked to have closed it.
-              if (how.swipe && !file.endsWith(".tsx")) return
-              await app.expect(gesture, { menus: 0, dialogs: inLayer ? 1 : 0 })
-              await app.touch(behind)
-              assert.equal(await app.clicks(), before + 1, `${gesture}: the next tap did not press the button`)
-            }, { view: "phone" })
-          }
+        for (const [gesture, how] of [["a tap", {}], ["a long press", { held: 900 }], ["a swipe", { swipe: true }]]) {
+          await each(`${gesture} behind the menu presses nothing`, async app => {
+            await open(app)
+            const behind = app.page.getByRole("button", { name: inLayer ? "Inside" : "Page button", includeHidden: true })
+            const before = await app.clicks()
+            await app.touch(behind, how)
+            // A touch that ends in no click closes a React menu a moment after the finger lifts.
+            await app.page.waitForTimeout(500)
+            assert.equal(await app.clicks(), before, `${gesture}: the button behind the menu was pressed`)
+            // In Vue and Svelte a swipe leaves the menu open, so only React is asked to have closed it.
+            if (how.swipe && !file.endsWith(".tsx")) return
+            await app.expect(gesture, { menus: 0, dialogs: inLayer ? 1 : 0 })
+            await app.touch(behind)
+            assert.equal(await app.clicks(), before + 1, `${gesture}: the next tap did not press the button`)
+          }, { view: "phone" })
         }
         await each("a tap on the trigger closes the menu", async app => {
           await open(app)
