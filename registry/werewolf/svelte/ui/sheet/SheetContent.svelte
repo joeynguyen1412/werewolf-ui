@@ -45,10 +45,11 @@
     const bodyGap = !tokens.includes("gap-0")
     return cn(
       "flex min-h-0 flex-1 flex-col overscroll-y-contain motion-safe:scroll-smooth",
+      "in-data-[keyboard=tight]:grid in-data-[keyboard=tight]:grid-cols-1 in-data-[keyboard=tight]:flex-none in-data-[keyboard=tight]:auto-rows-max in-data-[keyboard=tight]:overflow-visible",
       bodyGap && "gap-lg",
       bleedX && "-mx-xl px-xl",
       bleedY && "-my-sm py-sm",
-      isBottom() && swipe.canExpand.value && swipe.detent.value === "resting" ? "overflow-y-hidden touch-none" : "overflow-y-auto",
+      isBottom() && swipe.canExpand.value && swipe.detent.value === "resting" ? "overflow-y-hidden touch-none in-data-[keyboard=open]:overflow-y-auto in-data-[keyboard=open]:touch-auto" : "overflow-y-auto",
     )
   })
   let descriptions = $state(0)

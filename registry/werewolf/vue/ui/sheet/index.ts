@@ -3,6 +3,7 @@ import { cva } from "class-variance-authority"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { dialogFooterClassName, dialogOverlayClassName } from "@/registry/werewolf/vue/ui/dialog"
+import { followKeyboard } from "@/registry/werewolf/lib/sheet-keyboard"
 
 export { default as Sheet } from "./Sheet.vue"
 export { default as SheetTrigger } from "./SheetTrigger.vue"
@@ -38,14 +39,18 @@ export const sheetContentCva = cva(
         // ease-spring) and never fades while it moves. Under reduced motion it fades in and out like the other sides.
         // On wide screens it caps at size-panel-xl (640px) and centers horizontally. At rest it hugs content up to its
         // size cap; taller content can expand up to the viewport minus the top safe area and spacing-lg.
-        // While the on-screen keyboard is open (data-keyboard, useKeyboardInset) it sits on top of the keyboard, no
-        // taller than the visible viewport minus the top safe area, and drops the home indicator inset that the keyboard covers.
+        // While the on-screen keyboard is open (data-keyboard, lib/sheet-keyboard) the sheet reaches down behind it. The
+        // covered part is a clear bottom border, which shows the sheet's own fill and stays out of the scrolling area. The
+        // rest is no taller than the visible viewport minus the top safe area. When the header and the footer leave a field
+        // too little room (tight), the whole sheet scrolls.
+        // Write data-[keyboard], not data-keyboard: only the bracket form sorts after data-[detent=expanded] and caps it too.
         bottom: [
-          "inset-x-0 mx-auto w-full max-w-panel-xl bottom-[var(--sheet-keyboard-inset,0)] overflow-hidden border-t sm:border-x pb-[calc(var(--spacing-xl)+var(--spacing-safe-bottom))] pl-[calc(var(--spacing-xl)+var(--spacing-safe-left))] pr-[calc(var(--spacing-xl)+var(--spacing-safe-right))]",
+          "inset-x-0 mx-auto bottom-0 w-full max-w-panel-xl overflow-hidden border-t sm:border-x pb-[calc(var(--spacing-xl)+var(--spacing-safe-bottom))] pl-[calc(var(--spacing-xl)+var(--spacing-safe-left))] pr-[calc(var(--spacing-xl)+var(--spacing-safe-right))]",
           "motion-safe:starting:translate-y-full motion-safe:transition-[translate,height,max-height] motion-safe:duration-spring motion-safe:ease-spring data-[state=closed]:animate-exit-spring-bottom",
           "data-[detent=expanded]:max-h-[calc(100dvh-var(--spacing-safe-top)-var(--spacing-lg))]",
           "data-[resizing=true]:max-h-[calc(100dvh-var(--spacing-safe-top)-var(--spacing-lg))]",
-          "data-[keyboard=open]:max-h-[calc(var(--sheet-visible-height)-var(--spacing-safe-top)-var(--spacing-lg))] data-[keyboard=open]:pb-xl motion-safe:scroll-smooth",
+          "data-[keyboard]:max-h-[calc(var(--sheet-visible-height)+var(--sheet-keyboard-inset)-var(--spacing-safe-top)-var(--spacing-lg))] data-[keyboard]:border-b-(length:--sheet-keyboard-inset) data-[keyboard]:border-b-transparent data-[keyboard]:pb-xl",
+          "data-[keyboard=tight]:overflow-y-auto motion-safe:scroll-smooth",
         ],
         left: "inset-y-0 left-0 w-full overflow-y-auto border-e pl-[calc(var(--spacing-xl)+var(--spacing-safe-left))] pt-[calc(var(--spacing-xl)+var(--spacing-safe-top))] pb-[calc(var(--spacing-xl)+var(--spacing-safe-bottom))] motion-safe:starting:-translate-x-full data-[state=closed]:animate-exit-slide-left",
       },
@@ -70,7 +75,7 @@ export const sheetContentCva = cva(
         side: "bottom",
         size: "full",
         className:
-          "h-[calc(100dvh-var(--spacing-safe-top)-var(--spacing-lg))] data-[keyboard=open]:h-[calc(var(--sheet-visible-height)-var(--spacing-safe-top)-var(--spacing-lg))]",
+          "h-[calc(100dvh-var(--spacing-safe-top)-var(--spacing-lg))] data-[keyboard]:h-[calc(var(--sheet-visible-height)+var(--sheet-keyboard-inset)-var(--spacing-safe-top)-var(--spacing-lg))]",
       },
       // Deep shell corners on the two corners that face the content. Bottom full keeps shell corners because it stops
       // below the top safe area and spacing-lg; top, left and right full stay flush with the screen edges.
@@ -569,13 +574,7 @@ export function useSheetSwipe(isBottom: () => boolean, swipeToDismiss: () => boo
   }
 }
 
-/**
- * Keeps a bottom sheet above the on-screen keyboard. Neither iOS Safari nor Android Chrome (by default) shrinks the
- * layout viewport for the keyboard, so a fixed sheet at bottom 0 ends up under it. The visual viewport does shrink:
- * the keyboard inset is the part of the layout viewport below it. The sheet gets that inset as its bottom and the
- * visible height as its cap, and a focused field inside it is scrolled into view. Pinch zoom also shrinks the visual
- * viewport, so a zoomed page is left alone.
- */
+/** Keeps a bottom sheet clear of the on-screen keyboard while its panel is on screen. */
 export function useKeyboardInset(enabled: () => boolean, panel: Ref<HTMLElement | null>) {
   let stop: (() => void) | undefined
   watch(
@@ -583,57 +582,8 @@ export function useKeyboardInset(enabled: () => boolean, panel: Ref<HTMLElement 
     ([on, content]) => {
       stop?.()
       stop = undefined
-      const viewport = typeof window === "undefined" ? undefined : window.visualViewport
-      if (!on || !viewport || !content) return
-
-      const revealFocus = () => {
-        const field = document.activeElement
-        if (!(field instanceof HTMLElement) || field === content || !content.contains(field)) return
-        const scroller = content.querySelector<HTMLElement>('[data-slot="sheet-body"]') ?? content
-        const box = scroller.getBoundingClientRect()
-        const target = field.getBoundingClientRect()
-        const below = target.bottom - box.bottom
-        const above = box.top - target.top
-        const delta = below > 0 ? below : above > 0 ? -above : 0
-        // Smooth or instant comes from the scroller's motion-safe:scroll-smooth, so reduced motion jumps.
-        if (delta) scroller.scrollBy({ top: delta })
-      }
-
-      const update = () => {
-        const zoomed = Math.abs(viewport.scale - 1) > 0.01
-        const inset = zoomed ? 0 : Math.max(0, Math.round(window.innerHeight - viewport.height - viewport.offsetTop))
-        if (inset > 0) {
-          content.style.setProperty("--sheet-keyboard-inset", `${inset}px`)
-          content.style.setProperty("--sheet-visible-height", `${Math.round(viewport.height)}px`)
-          content.dataset.keyboard = "open"
-          revealFocus()
-        } else {
-          content.style.removeProperty("--sheet-keyboard-inset")
-          content.style.removeProperty("--sheet-visible-height")
-          delete content.dataset.keyboard
-        }
-      }
-
-      // The keyboard usually opens after the focus moves, so the next viewport resize reveals the field; when it is
-      // already open, reveal it at once.
-      const onFocusIn = () => {
-        if (content.dataset.keyboard === "open") revealFocus()
-      }
-
-      update()
-      viewport.addEventListener("resize", update)
-      viewport.addEventListener("scroll", update)
-      content.addEventListener("focusin", onFocusIn)
-      stop = () => {
-        viewport.removeEventListener("resize", update)
-        viewport.removeEventListener("scroll", update)
-        content.removeEventListener("focusin", onFocusIn)
-        content.style.removeProperty("--sheet-keyboard-inset")
-        content.style.removeProperty("--sheet-visible-height")
-        delete content.dataset.keyboard
-      }
+      if (on && content) stop = followKeyboard(content)
     },
-    { immediate: true, flush: "post" },
   )
   onBeforeUnmount(() => stop?.())
 }

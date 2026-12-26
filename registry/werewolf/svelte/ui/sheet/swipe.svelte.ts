@@ -1,6 +1,7 @@
 import { untrack } from "svelte"
 
 import { ownsDrag, sheetDetentFractions, sheetSwipeDismiss, type SheetSize } from "."
+import { followKeyboard } from "@/registry/werewolf/lib/sheet-keyboard"
 
 /** A piece of state read and written through .value, so the swipe code reads the same as React's and Vue's. */
 export type Box<T> = { value: T }
@@ -426,13 +427,7 @@ export function useSheetSwipe(isBottom: () => boolean, swipeToDismiss: () => boo
   }
 }
 
-/**
- * Keeps a bottom sheet above the on-screen keyboard. Neither iOS Safari nor Android Chrome (by default) shrinks the
- * layout viewport for the keyboard, so a fixed sheet at bottom 0 ends up under it. The visual viewport does shrink:
- * the keyboard inset is the part of the layout viewport below it. The sheet gets that inset as its bottom and the
- * visible height as its cap, and a focused field inside it is scrolled into view. Pinch zoom also shrinks the visual
- * viewport, so a zoomed page is left alone.
- */
+/** Keeps a bottom sheet clear of the on-screen keyboard while its panel is on screen. */
 export function useKeyboardInset(enabled: () => boolean, panel: Box<HTMLElement | null>) {
   let stop: (() => void) | undefined
   watch(
@@ -440,55 +435,7 @@ export function useKeyboardInset(enabled: () => boolean, panel: Box<HTMLElement 
     ([on, content]) => {
       stop?.()
       stop = undefined
-      const viewport = typeof window === "undefined" ? undefined : window.visualViewport
-      if (!on || !viewport || !content) return
-
-      const revealFocus = () => {
-        const field = document.activeElement
-        if (!(field instanceof HTMLElement) || field === content || !content.contains(field)) return
-        const scroller = content.querySelector<HTMLElement>('[data-slot="sheet-body"]') ?? content
-        const box = scroller.getBoundingClientRect()
-        const target = field.getBoundingClientRect()
-        const below = target.bottom - box.bottom
-        const above = box.top - target.top
-        const delta = below > 0 ? below : above > 0 ? -above : 0
-        // Smooth or instant comes from the scroller's motion-safe:scroll-smooth, so reduced motion jumps.
-        if (delta) scroller.scrollBy({ top: delta })
-      }
-
-      const update = () => {
-        const zoomed = Math.abs(viewport.scale - 1) > 0.01
-        const inset = zoomed ? 0 : Math.max(0, Math.round(window.innerHeight - viewport.height - viewport.offsetTop))
-        if (inset > 0) {
-          content.style.setProperty("--sheet-keyboard-inset", `${inset}px`)
-          content.style.setProperty("--sheet-visible-height", `${Math.round(viewport.height)}px`)
-          content.dataset.keyboard = "open"
-          revealFocus()
-        } else {
-          content.style.removeProperty("--sheet-keyboard-inset")
-          content.style.removeProperty("--sheet-visible-height")
-          delete content.dataset.keyboard
-        }
-      }
-
-      // The keyboard usually opens after the focus moves, so the next viewport resize reveals the field; when it is
-      // already open, reveal it at once.
-      const onFocusIn = () => {
-        if (content.dataset.keyboard === "open") revealFocus()
-      }
-
-      update()
-      viewport.addEventListener("resize", update)
-      viewport.addEventListener("scroll", update)
-      content.addEventListener("focusin", onFocusIn)
-      stop = () => {
-        viewport.removeEventListener("resize", update)
-        viewport.removeEventListener("scroll", update)
-        content.removeEventListener("focusin", onFocusIn)
-        content.style.removeProperty("--sheet-keyboard-inset")
-        content.style.removeProperty("--sheet-visible-height")
-        delete content.dataset.keyboard
-      }
+      if (on && content) stop = followKeyboard(content)
     },
   )
   $effect(() => () => stop?.())

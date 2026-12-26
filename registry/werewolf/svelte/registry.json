@@ -2834,6 +2834,10 @@
           "path": "registry/werewolf/svelte/ui/sheet/swipe.svelte.ts",
           "type": "registry:ui",
           "target": "components/ui/sheet/swipe.svelte.ts"
+        },
+        {
+          "path": "registry/werewolf/lib/sheet-keyboard.ts",
+          "type": "registry:lib"
         }
       ]
     },
