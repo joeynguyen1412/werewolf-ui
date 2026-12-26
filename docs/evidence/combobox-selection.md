@@ -578,35 +578,50 @@ In a Svelte Dialog, Sheet or AlertDialog, with a modal DropdownMenu or ContextMe
 
 The rule for a finger now covers every pointer: the menu takes the press at `window` before anything behind it hears it. Only the moment it closes differs. A mouse or a pen closes it at the press, as React and Vue do, so the `contextmenu` of a right press reaches what is under it, as in React. A finger closes it at the click, as before. `onInteractOutside` gets the `pointerdown`, with its button, once. The listeners of one press now also go with the next press, so a right press, which brings no click, eats no later click.
 
-The page without a layer, a non-modal menu and the menu's own trigger are still the primitive's.
+A non-modal menu and the menu's own trigger are still the primitive's, and so are a left press and a finger on the page.
+
+### On the page, and Vue
+
+Two defects found by the work above, fixed in the same change.
+
+| What a person saw | Cause | Fix |
+| --- | --- | --- |
+| Svelte, page: a right or middle press outside a modal menu left it open | the primitive ignores every button but the left one | the menu takes those presses on the page too |
+| Svelte and Vue, page: a right click on the area of an open menu did not open it again (Vue closed it, Svelte left it where it was) | the body still refused pointers when the `contextmenu` came | a right press unlocks the body at once, as React does |
+| Vue, in a layer: that right click left focus on the page | the menu reopened on the element that was leaving, which nothing focuses | each opening has a menu of its own, in Vue and in Svelte |
 
 ### Results
 
 | Check | Base | Now |
 | --- | --- | --- |
-| `dropdown-menu-layers.test`, Svelte | 24 of the new cases fail | all pass |
-| `menu-dialog.mjs` whole, Svelte | 187 of 306 | 306 of 306 |
-| `menu-dialog.mjs` whole, React and Vue | | 294 of 294 each |
-| Svelte unit tests | | 1,410 of 1,410 |
+| `dropdown-menu-layers.test`, Svelte | 24 of the cases for a layer fail | all pass |
+| The same, the cases for the page, against the first commit | 4 fail | all pass |
+| `dropdown-menu-layers.test`, Vue, right press on the page, new | fails | passes |
+| `menu-dialog.mjs`, Svelte and Vue, against the first commit | 306 of 318, 296 of 306 | all pass |
+| `menu-dialog.mjs` whole, Svelte, before the cases for the page | 187 of 306 | 318 of 318 with them |
+| `menu-dialog.mjs` whole, React and Vue | | 306 of 306 each |
+| Unit tests, Svelte and Vue | | 1,414 and 1,340 |
 
 By hand against React: a double click, right to left, a button held 2s, Control with a click, a tap after a mouse click, two right clicks on the area, Enter and a click at once after a right press.
 
-Tests changed: "a mouse or pen press is left to the primitive" described the old behavior and is replaced by the cases for a mouse and a pen. The tests for a non-modal menu, the page, a later Dialog and the menu's own trigger now run for a mouse as well as a finger.
+Tests changed: "a mouse or pen press is left to the primitive" described the old behavior and is replaced by the cases for a mouse and a pen. The tests for a non-modal menu, the page, a later Dialog and the menu's own trigger now run for a mouse as well as a finger. On the page only a left press is still left to the primitive.
 
 ### Size
 
 | Entry | Gzip before | Gzip after | Change |
 | --- | ---: | ---: | ---: |
-| DropdownMenu, Svelte | 6,917 | 7,053 | +136 |
-| ContextMenu, Svelte | 8,517 | 8,638 | +121 |
+| DropdownMenu, Svelte | 6,917 | 7,081 | +164 |
+| ContextMenu, Svelte | 8,517 | 8,717 | +200 |
+| DropdownMenu, Vue | 5,993 | 6,065 | +72 |
+| ContextMenu, Vue | 7,602 | 7,816 | +214 |
 
 The limit is 300.
 
 ### Found and left
 
-- Svelte, on the page: a right or middle press outside a modal menu leaves it open. React and Vue close it.
-- Vue: a right click on a ContextMenu's area while its menu is open leaves focus on the page.
+- On the page, React's ContextMenu leaves focus on the page after a press outside, and Vue and Svelte send it back to the area. The same holds for a middle press outside a DropdownMenu.
+- Svelte: a right or middle press outside a non-modal menu leaves it open. React and Vue close it.
 
 ### Not tested
 
-A physical mouse or pen, a Mac, Windows (where the `contextmenu` follows the release), Firefox, Safari, screen readers and a server-rendered page.
+A physical mouse or pen, a Mac, Windows (where the `contextmenu` follows the release), Firefox, Safari, screen readers, a server-rendered page, and a menu in an Angular app.

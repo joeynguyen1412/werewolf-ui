@@ -16,14 +16,18 @@
   }
 </script>
 
-<DropdownMenuContent
-  data-slot="context-menu-content"
-  {...rest}
-  side="bottom"
-  align="start"
-  sideOffset={0}
-  class={cn(contextMenuContentClassName, className)}
-  onCloseAutoFocus={closeAutoFocus}
->
-  {@render children?.()}
-</DropdownMenuContent>
+<!-- Each opening has a menu of its own. One reopened while it leaves would be the same element, which nothing focuses
+     and which does not lock the page again. -->
+{#key context.opened}
+  <DropdownMenuContent
+    data-slot="context-menu-content"
+    {...rest}
+    side="bottom"
+    align="start"
+    sideOffset={0}
+    class={cn(contextMenuContentClassName, className)}
+    onCloseAutoFocus={closeAutoFocus}
+  >
+    {@render children?.()}
+  </DropdownMenuContent>
+{/key}

@@ -11,6 +11,7 @@ const emit = defineEmits<{ "update:open": [open: boolean] }>()
 const open = ref(false)
 const position = ref({ x: 0, y: 0 })
 const trigger = ref<HTMLElement>()
+const opened = ref(0)
 
 function setOpen(next: boolean) {
   open.value = next
@@ -21,10 +22,12 @@ provide(contextMenuKey, {
   open,
   openAt: (x, y) => {
     position.value = { x, y }
+    opened.value++
     setOpen(true)
   },
   longPressDelay: () => longPressDelay,
   trigger,
+  opened,
 })
 
 // Scoped to the hidden anchor trigger only, so nested DropdownMenus inside <slot /> keep their own registration.

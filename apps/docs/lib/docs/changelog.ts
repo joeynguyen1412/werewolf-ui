@@ -14,7 +14,8 @@ const en = {
     text: "On the site and registry, not yet in the published CLI. Install updated components from the registry, as shown in [Troubleshooting](/docs/troubleshooting). CLI changes arrive with the next version.",
     none: "Nothing yet: every component on the site is in the published CLI.",
     rows: [
-      ["2026-12-26", "DropdownMenu and ContextMenu (Svelte): with a mouse or a pen, a press behind a modal menu in a Dialog, Sheet or AlertDialog closes only the menu and no longer presses what was behind it. A right or middle press closes the menu there too, and a right click on a ContextMenu area no longer leaves a DropdownMenu open beside it."],
+      ["2026-12-26", "DropdownMenu and ContextMenu (Svelte): with a mouse or a pen, a press behind a modal menu in a Dialog, Sheet or AlertDialog closes only the menu and no longer presses what was behind it. A right or middle press closes the menu there too, and a right click on a ContextMenu area no longer leaves a DropdownMenu open beside it. On the page, a right or middle press outside a modal menu closes it too."],
+      ["2026-12-26", "ContextMenu (Vue): a right click on the area of an open menu opens it there with focus inside. On the page the menu only closed, and in a layer focus was lost."],
       ["2026-12-26", "PhoneInput (Vue and Svelte): the country list lines up with its field, on the page and in a layer. It sat 7px to the left, and higher than it should over the field."],
       ["2026-12-26", "DropdownMenu and ContextMenu (Svelte): on a touch screen, a tap behind a modal menu in a Dialog, Sheet or AlertDialog closes only the menu and no longer presses what was behind it."],
       ["2026-12-26", "PhoneInput (Vue and Svelte): a short Dialog, Sheet or AlertDialog no longer clips the country list."],
@@ -157,7 +158,8 @@ const vi: typeof en = {
     text: "Đã có trên site và registry, chưa có trong bản CLI đã phát hành. Cài các component đã cập nhật qua registry như hướng dẫn ở [Xử lý sự cố](/docs/troubleshooting). Thay đổi của CLI có trong phiên bản tiếp theo.",
     none: "Chưa có gì: mọi component trên site đều đã có trong bản CLI đã phát hành.",
     rows: [
-      ["2026-12-26", "DropdownMenu và ContextMenu (Svelte): dùng chuột hoặc bút, nhấn vào phía sau menu modal trong Dialog, Sheet hoặc AlertDialog chỉ đóng menu, không còn bấm vào thứ nằm phía sau. Nhấn chuột phải hoặc chuột giữa ở đó giờ cũng đóng menu, và nhấp chuột phải vào vùng của ContextMenu không còn để DropdownMenu mở song song."],
+      ["2026-12-26", "DropdownMenu và ContextMenu (Svelte): dùng chuột hoặc bút, nhấn vào phía sau menu modal trong Dialog, Sheet hoặc AlertDialog chỉ đóng menu, không còn bấm vào thứ nằm phía sau. Nhấn chuột phải hoặc chuột giữa ở đó giờ cũng đóng menu, và nhấp chuột phải vào vùng của ContextMenu không còn để DropdownMenu mở song song. Trên trang, nhấn chuột phải hoặc chuột giữa ra ngoài menu modal giờ cũng đóng menu."],
+      ["2026-12-26", "ContextMenu (Vue): nhấp chuột phải vào vùng của menu đang mở sẽ mở lại menu ở đó và đưa focus vào trong. Trước đây trên trang menu chỉ đóng, còn trong lớp thì mất focus."],
       ["2026-12-26", "PhoneInput (Vue và Svelte): danh sách quốc gia thẳng hàng với ô nhập, trên trang và trong lớp. Trước đây nó lệch trái 7px, và khi mở lên trên thì nằm cao hơn mức cần."],
       ["2026-12-26", "DropdownMenu và ContextMenu (Svelte): trên màn hình cảm ứng, chạm vào phía sau menu modal trong Dialog, Sheet hoặc AlertDialog chỉ đóng menu, không còn bấm vào thứ nằm phía sau."],
       ["2026-12-26", "PhoneInput (Vue và Svelte): Dialog, Sheet hoặc AlertDialog thấp không còn cắt mất danh sách quốc gia."],

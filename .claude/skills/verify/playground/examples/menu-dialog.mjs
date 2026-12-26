@@ -368,8 +368,7 @@ try {
               await app.point(area(app), { button: "right", pen })
               await app.expect("right press", { menus: 1, dialogs: 1 })
               assert.deepEqual(await app.calls(), ["outside", false, true], "what the app heard")
-              // Vue's ContextMenu leaves focus on the page here, unlike React's.
-              if (!(file.endsWith(".vue") && kind === "Area")) assert.equal(await app.page.evaluate(() => Boolean(document.activeElement?.closest('[role="menu"]'))), true, "focus is not in the menu")
+              assert.equal(await app.page.evaluate(() => Boolean(document.activeElement?.closest('[role="menu"]'))), true, "focus is not in the menu")
               await app.press("Escape")
               await app.layerUsable("Escape")
             })
@@ -402,6 +401,43 @@ try {
             await app.expect("clicks", { menus: 0, dialogs: 1 })
             assert.equal(await app.clicks(), before + 1, "clicks")
           })
+        }
+        // On the page too, a right or a middle press outside closes a modal menu, and the area opens its own again.
+        if (!inLayer) {
+          const behind = app => app.page.getByRole("button", { name: "Page button", includeHidden: true })
+          const area = app => app.page.locator('[data-slot="context-menu-trigger"]')
+          const openMenus = app => app.page.locator('[role="menu"]:not([data-state="closed"])').count()
+          for (const pen of [false, true]) {
+            const pointer = pen ? "pen" : "mouse"
+            for (const button of ["middle", "right"]) {
+              await each(`a ${pointer} ${button} press outside closes the menu`, async app => {
+                await open(app)
+                await app.listen(behind(app))
+                const before = await app.clicks()
+                await app.point(behind(app), { button, pen, down: async () => assert.equal(await openMenus(app), 0, "the menu is open at the press") })
+                await app.expect("after the release", { menus: 0, pointer: "auto" })
+                assert.deepEqual(await app.calls(), ["outside", false], "what the app heard")
+                // After a middle press, and on a ContextMenu, React leaves focus on the page and Vue and Svelte send it back.
+                if (kind === "Menu" && button === "right") await app.expect("focus", { focus: "body" })
+                await app.point(behind(app), { pen })
+                assert.equal(await app.clicks(), before + 1, "the next click did not press the button")
+              })
+            }
+            await each(`a ${pointer} right press on the area opens the context menu there`, async app => {
+              await open(app)
+              await app.listen(behind(app))
+              for (const x of [0, 4]) {
+                const box = await area(app).boundingBox()
+                await app.point([box.x + box.width / 2 + x, box.y + box.height / 2], { button: "right", pen })
+                assert.equal(await openMenus(app), 1, "open menus")
+                assert.equal(await app.page.evaluate(() => Boolean(document.activeElement?.closest('[role="menu"]'))), true, "focus is not in the menu")
+                await app.expect("right press", { pointer: "none" })
+              }
+              assert.deepEqual(await app.calls(), ["outside", false, true, "outside", false, true], "what the app heard")
+              await app.press("Escape")
+              await app.free("Escape")
+            })
+          }
         }
         // Only the Svelte scene can keep its menu open. The control behind gets nothing, however fast the presses come.
         if (inLayer && file.endsWith(".svelte")) {
