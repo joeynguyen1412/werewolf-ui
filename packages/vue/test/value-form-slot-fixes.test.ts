@@ -1,5 +1,5 @@
 import { mount } from "@vue/test-utils"
-import { afterEach, expect, test } from "vitest"
+import { afterEach, expect, test, vi } from "vitest"
 import { h, nextTick, ref, type Component } from "vue"
 
 import { Checkbox } from "@/registry/werewolf/vue/ui/checkbox"
@@ -45,7 +45,12 @@ async function type(field: HTMLInputElement | HTMLTextAreaElement, text: string,
 const field = (host: HTMLElement) => host.querySelector<HTMLInputElement | HTMLTextAreaElement>("input:not([type=hidden]), textarea")!
 const text = (host: HTMLElement) => field(host).value
 const press = async (selector: string, words?: string) => {
-  const target = [...document.querySelectorAll<HTMLElement>(selector)].find((element) => !words || element.textContent?.trim() === words)!
+  // reka-ui imports the popover on its first open, which reads files on Node 20 and can take longer than one wait.
+  const target = await vi.waitFor(() => {
+    const found = [...document.querySelectorAll<HTMLElement>(selector)].find((element) => !words || element.textContent?.trim() === words)
+    if (!found) throw new Error(`Nothing to press: ${selector} ${words ?? ""}`)
+    return found
+  })
   target.click()
   await wait()
 }
