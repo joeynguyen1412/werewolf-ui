@@ -46,12 +46,12 @@ describe("legal pages", () => {
   })
 
   test("each page carries Legal's date", () => {
-    expect(legalContent("terms", "en").updated).toBe("Updated December 3, 2026")
+    expect(legalContent("terms", "en").updated).toBe("Updated December 27, 2026")
     expect(legalContent("privacy", "en").updated).toBe("Updated December 6, 2026")
-    expect(legalContent("terms", "vi").updated).toBe("Cập nhật 03/12/2026")
+    expect(legalContent("terms", "vi").updated).toBe("Cập nhật 27/12/2026")
     expect(legalContent("privacy", "vi").updated).toBe("Cập nhật 06/12/2026")
-    expect(legalContent("license", "en").updated).toBe("Version: 1.0")
-    expect(textOf(legalContent("license", "en").lead)).toContain("Effective date: December 3, 2026")
+    expect(legalContent("license", "en").updated).toBe("Version: 1.1")
+    expect(textOf(legalContent("license", "en").lead)).toContain("Effective date: December 27, 2026")
   })
 
   test("terms state the decided commercial cases", () => {
@@ -68,6 +68,8 @@ describe("legal pages", () => {
     }
     expect(allText("terms", "en")).toContain("within 14 days")
     expect(allText("terms", "vi")).toContain("14 ngày")
+    expect(allText("terms", "en")).toContain("USD 29, one time, for one license")
+    expect(allText("terms", "vi")).toContain("29 USD, trả một lần, cho một giấy phép")
   })
 
   test("privacy names each provider, the retention and the 30-day deletion", () => {
@@ -123,7 +125,7 @@ describe("legal pages", () => {
   test("each section is a heading with lists, and written URLs become links", () => {
     const terms = legalContent("terms", "en")
     const out = renderToStaticMarkup(<LegalPage {...terms} lang="en" />)
-    expect(out).toContain("Updated December 3, 2026")
+    expect(out).toContain("Updated December 27, 2026")
     expect(out.match(/<h2 /g)).toHaveLength(terms.sections.length)
     expect(out).toContain('id="section-2"')
     expect(out).toContain("<ol ")

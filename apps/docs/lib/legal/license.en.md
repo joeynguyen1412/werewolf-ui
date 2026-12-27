@@ -1,8 +1,8 @@
 # Werewolf UI Pro License Agreement
 
-Version: 1.0
+Version: 1.1
 
-Effective date: December 3, 2026
+Effective date: December 27, 2026
 
 Copyright (c) 2026 Nguyễn Duy Khánh (Joey Nguyen). All rights reserved.
 
@@ -34,11 +34,11 @@ The Free Core is licensed under the MIT license. Nothing in this agreement limit
 
 Subject to this agreement and to payment of the price, the Licensor grants you a worldwide, non-exclusive, non-transferable, non-sublicensable license to use, copy, and modify the Pro Materials, only as set out in this section. The license lasts as described in sections 3.4 and 9. Updates are available during the Product Lifetime (section 7).
 
-**3.1 Solo.** A Solo license is for one Seat Holder, the individual who bought it. That person may use the Pro Materials on an unlimited number of Projects, personal or commercial, including Projects built for clients.
+**3.1 Solo.** A Solo license is the license shown as Templates on the pricing page. It is for one Seat Holder, the individual who bought it. That person may use the Pro Materials on an unlimited number of Projects, personal or commercial, including Projects built for clients.
 
-**3.2 Team.** A Team license is for the number of Seats bought in the Order. The Team Owner may invite Seat Holders by email and remove them at any time on the account page. Removing a person ends that person's access at once and frees the Seat. Each Seat is for one named individual. A Seat may be reassigned when a person leaves the team or no longer needs access, but not in a way that lets more people use the Pro Materials than the number of Seats bought. Every Seat Holder may use the Pro Materials on an unlimited number of Projects, personal or commercial, including client Projects.
+**3.2 Team.** Team licenses are not sold as of the effective date of this version. This section applies to Team licenses bought before it. A Team license is for the number of Seats bought in the Order. The Team Owner may invite Seat Holders by email and remove them at any time on the account page. Removing a person ends that person's access at once and frees the Seat. Each Seat is for one named individual. A Seat may be reassigned when a person leaves the team or no longer needs access, but not in a way that lets more people use the Pro Materials than the number of Seats bought. Every Seat Holder may use the Pro Materials on an unlimited number of Projects, personal or commercial, including client Projects.
 
-**3.3 No upgrade between plans.** At the date of this agreement there is no upgrade from Solo to Team. If more than one person will use Pro, buy Team.
+**3.3 More than one person.** If more than one person will use Pro, each person needs their own Solo license, unless they hold a Seat under a Team license.
 
 **3.4 Perpetual use of installed copies.** Pro Materials that you installed while your license was valid remain licensed to you for use in the Projects you installed them into, and in other Projects of yours, for as long as you comply with this agreement, even after the Product Lifetime ends. This does not apply after a refund or a termination under section 9.
 

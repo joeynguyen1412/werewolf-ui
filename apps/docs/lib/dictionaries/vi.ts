@@ -64,11 +64,6 @@ export const vi: Dictionary = {
     save: "Lưu lựa chọn",
     cancel: "Hủy",
   },
-  presale: {
-    text: "Mã WEREWOLFLAUNCH giảm $40 cho Solo (còn $59), từ 03/12/2026 đến 31/01/2027.",
-    link: "Xem giá",
-    dismiss: "Đóng",
-  },
   account: {
     menu: "Menu tài khoản",
     favorites: "Yêu thích",
@@ -323,7 +318,7 @@ export const vi: Dictionary = {
     privacy: "Quyền riêng tư · Werewolf UI",
     license: "Thỏa thuận Giấy phép Pro · Werewolf UI",
     licenseDescription:
-      "Thỏa thuận giấy phép Werewolf UI Pro: ghế Solo và Team, quyền dùng bản đã cài vô thời hạn, hoàn tiền trong 14 ngày. Phần lõi miễn phí vẫn dùng giấy phép MIT.",
+      "Thỏa thuận giấy phép Werewolf UI Pro: ai được dùng, quyền dùng bản đã cài vô thời hạn, hoàn tiền trong 14 ngày. Phần lõi miễn phí vẫn dùng giấy phép MIT.",
     home: "Werewolf UI: design system xây cho Agent Experience (AX)",
     homeDescription:
       "Agent-ready design system với semantic token, spec component JSON, MCP tools và kiểm tra tự động giúp AI coding agent ship giao diện chỉn chu ngay từ prompt đầu tiên.",

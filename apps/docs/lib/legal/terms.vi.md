@@ -1,6 +1,6 @@
 # Điều khoản
 
-Cập nhật 03/12/2026
+Cập nhật 27/12/2026
 
 ## 1. Chúng tôi là ai
 
@@ -26,8 +26,8 @@ Trang này chỉ tóm tắt các điểm chính. Nếu trang này và Thỏa thu
 
 ## 5. Giấy phép Pro bao gồm những gì
 
-- **Solo** dành cho một lập trình viên (1 seat).
-- **Team** dành cho số seat bạn mua. Bạn mời và gỡ thành viên trên trang tài khoản, và mỗi seat dành cho một người có tên cụ thể.
+- Mỗi giấy phép dành cho một lập trình viên (1 seat). Nếu nhiều người dùng Pro, mỗi người cần giấy phép riêng.
+- Giấy phép Team không còn được bán. Giấy phép Team đã mua trước đó vẫn có hiệu lực với số seat trong đơn hàng đó. Bạn mời và gỡ thành viên trên trang tài khoản, và mỗi seat dành cho một người có tên cụ thể.
 - Bạn được dùng Pro cho số lượng dự án cá nhân không giới hạn và số lượng công việc cho khách hàng không giới hạn, và được sửa đổi Pro.
 - Bạn được giao mã nguồn của một dự án có chứa Pro cho khách hàng của dự án đó, để họ chạy và bảo trì dự án. Khách hàng cần giấy phép riêng nếu muốn dùng Pro ở nơi khác.
 
@@ -42,7 +42,7 @@ Danh sách đầy đủ nằm trong Thỏa thuận Giấy phép Pro.
 
 ## 7. Giá, khuyến mãi và thuế
 
-Giá Pro được niêm yết trên trang bảng giá (https://www.werewolf-ui.dev/pro/pricing), tính bằng đô la Mỹ, chưa gồm thuế: Solo 99 USD và Team từ 299 USD tùy số lượng seat. Mọi mã khuyến mãi, mức giảm và thời hạn áp dụng (nếu có) đều được hiển thị rõ trên trang bảng giá trước khi bạn thanh toán. Sau thời điểm khuyến mãi kết thúc, giá niêm yết sẽ được áp dụng.
+Giá Pro được niêm yết trên trang bảng giá (https://www.werewolf-ui.dev/pro/pricing), tính bằng đô la Mỹ, chưa gồm thuế: 29 USD, trả một lần, cho một giấy phép. Mọi mã khuyến mãi, mức giảm và thời hạn áp dụng (nếu có) đều được hiển thị rõ trên trang bảng giá trước khi bạn thanh toán. Sau thời điểm khuyến mãi kết thúc, giá niêm yết sẽ được áp dụng.
 
 Polar cộng thêm thuế VAT, thuế bán hàng hoặc thuế tương tự khi pháp luật yêu cầu, và hiển thị ở bước thanh toán trước khi bạn trả tiền.
 
