@@ -2,9 +2,10 @@ import type { Lang } from "@/lib/i18n"
 
 // The menu of the connected Pro zone: titles and links only, read from the zone's public menu.json. This repository
 // holds no Pro list of its own. Without the zone (WEREWOLF_PRO_ORIGIN) or when the file cannot be read, the header
-// keeps "Pro" as a plain link.
+// keeps "Templates" as a plain link.
 
-export type ZoneLink = { title: string; href: string }
+/** `keywords` are other names a search finds the link by, such as the screens of an app. */
+export type ZoneLink = { title: string; href: string; keywords?: string[] }
 export type ZoneGroup = { label: string; items: ZoneLink[] }
 export type ZoneKind = { id: string; label: string; all: ZoneLink; groups: ZoneGroup[] }
 export type ZoneMenu = { all: ZoneLink; kinds: ZoneKind[] }
@@ -13,6 +14,7 @@ const MAX_KINDS = 6
 const MAX_GROUPS = 24
 const MAX_ITEMS = 60
 const MAX_TEXT = 120
+const MAX_KEYWORDS = 40
 
 const text = (value: unknown): value is string => typeof value === "string" && value.length > 0 && value.length <= MAX_TEXT
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value)
@@ -23,7 +25,9 @@ const zonePath = (value: unknown): value is string =>
 
 function link(value: unknown): ZoneLink | null {
   if (!isRecord(value) || !text(value.title) || !zonePath(value.href)) return null
-  return { title: value.title, href: value.href }
+  if (value.keywords === undefined) return { title: value.title, href: value.href }
+  if (!Array.isArray(value.keywords) || value.keywords.length > MAX_KEYWORDS || !value.keywords.every(text)) return null
+  return { title: value.title, href: value.href, keywords: value.keywords }
 }
 
 /** The menu of one language from the file's JSON, or null when anything in it is off (the header then falls back). */

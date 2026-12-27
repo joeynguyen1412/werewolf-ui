@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { IconArrowRight, IconBolt, IconCheck, IconHeart } from "@tabler/icons-react"
+import { IconArrowRight, IconCheck, IconHeart } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 
@@ -91,7 +91,7 @@ export function FavoritesList({ lang }: { lang: Lang }) {
 
 /**
  * A saved Pro item drawn as on the Pro library: its live screen on top, then its name, an arrow, the summary and the
- * Pro badge. The screen is the Pro zone's own thumbnail render, on this same origin, so the docs load none of its code.
+ * Owned badge of a license holder. The screen is the Pro zone's own thumbnail render, on this same origin, so the docs load none of its code.
  */
 function ProCard({ entry, lang }: { entry: Favorite; lang: Lang }) {
   const dict = getDictionary(lang)
@@ -109,7 +109,7 @@ function ProCard({ entry, lang }: { entry: Favorite; lang: Lang }) {
         </h3>
         <p className="line-clamp-2 min-h-[2lh] text-sm text-text-secondary">{entry.description}</p>
         <div className="flex min-h-element-sm items-center gap-sm pt-xs">
-          <ProBadge />
+          <OwnedBadge label={dict.library.owned} />
           {entry.category && <span className="min-w-0 flex-1 truncate text-sm text-text-secondary">{entry.category}</span>}
         </div>
       </div>
@@ -173,18 +173,14 @@ const readAccess = () => {
   return hint?.status === "signed-in" && hint.access
 }
 
-/** As on the Pro cards: pink before Pro is bought, green with a check after (Joey, 2026-10-27). */
-function ProBadge() {
+/** As on the Templates cards: nothing before buying, a green check after. */
+function OwnedBadge({ label }: { label: string }) {
   const access = React.useSyncExternalStore(noSubscribe, readAccess, () => false)
-  return access ? (
+  if (!access) return null
+  return (
     <Badge variant="success">
       <IconCheck size={12} aria-hidden="true" />
-      Pro
-    </Badge>
-  ) : (
-    <Badge variant="pink">
-      <IconBolt size={12} aria-hidden="true" />
-      Pro
+      {label}
     </Badge>
   )
 }

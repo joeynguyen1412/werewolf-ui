@@ -76,7 +76,7 @@ describe("MegaNav folder rail", () => {
           home={{ href: "/", label: "Home" }}
           docs={{ label: "Docs", groups: [] }}
           components={{ label: "Components", groups, all: { label: "All components", href: "/components" } }}
-          pro={{ label: "Pro", href: "/pro" }}
+          pro={{ label: "Templates", href: "/pro" }}
         />
       )
     )

@@ -632,12 +632,12 @@ describe("home page", () => {
     expect(html).not.toMatch(/ · /)
   })
 
-  test("seven FAQ questions, the last about free and Pro", () => {
+  test("seven FAQ questions, the last about free and paid", () => {
     const t = text(page("en"))
     const questions = homeCopy("en").faq.items.map((item) => item.q)
     expect(questions).toHaveLength(7)
     for (const q of questions) expect(t, q).toContain(q)
-    expect(questions.at(-1)).toBe("What's free and what's Pro?")
+    expect(questions.at(-1)).toBe("What's free and what's paid?")
   })
 
   test("the hero keeps the area under the buttons clean without a Works with block", () => {

@@ -450,7 +450,7 @@ const SERVICES: Service[] = [
   {
     name: "Polar",
     url: "https://polar.sh",
-    what: { en: "Checkout for the paid Pro library.", vi: "Thanh toán cho thư viện Pro trả phí." },
+    what: { en: "Checkout for the paid Templates.", vi: "Thanh toán cho Templates trả phí." },
   },
 ]
 

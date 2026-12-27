@@ -14,11 +14,11 @@ const pro = (lang: "en" | "vi", enabled: boolean) => (
 )
 
 describe("Pro showcase", () => {
-  test("a dark panel with the Available badge, Explore Pro, and the four screens as tabs", () => {
+  test("a dark panel with the Available badge, Explore Templates, and the four screens as tabs", () => {
     const html = renderToStaticMarkup(pro("en", false))
     expect(html).toMatch(/<div data-slot="pro-screens" data-theme="dark"/)
     expect(html).toContain("Available")
-    expect(html).toMatch(/<a[^>]*href="\/pro"[^>]*>Explore Pro<\/a>/)
+    expect(html).toMatch(/<a[^>]*href="\/pro"[^>]*>Explore Templates<\/a>/)
     const tabs = [
       ...html.matchAll(/<button[^>]*role="tab"[^>]*aria-selected="(true|false)"[^>]*>([\s\S]*?)<\/button>/g),
     ]
@@ -64,8 +64,8 @@ describe("Pro showcase", () => {
       'data-grain=""',
     ])
       expect(board, attr).toContain(attr)
-    expect(board).not.toContain("The effects play with Pro.")
-    expect(renderToStaticMarkup(pro("en", false))).toContain("The effects play with Pro.")
+    expect(board).not.toContain("The effects play with Templates.")
+    expect(renderToStaticMarkup(pro("en", false))).toContain("The effects play with Templates.")
   })
 
   test("the progress bar times each screen and is drawn only under the current one", () => {
@@ -93,7 +93,7 @@ describe("Pro showcase", () => {
           expect(decodeURIComponent(block.match(/<img[^>]*src="([^"]+)"/)![1]), screen).toContain(`media/${screen}.webp`)
           const link = block.match(/<a [^>]*>/)![0]
           expect(link).toContain(`href="${prefix}/screens/${screen}"`)
-          expect(link).toContain(`aria-label="${lang === "en" ? `Open ${names[i]} in Pro` : `Mở ${names[i]} trong Pro`}"`)
+          expect(link).toContain(`aria-label="${lang === "en" ? `Open ${names[i]} in Templates` : `Mở ${names[i]} trong Templates`}"`)
           expect(link).toContain("focus-visible:focus-ring")
           expect(link).toContain("hover:overlay-hover")
         })
@@ -114,8 +114,8 @@ describe("Pro showcase", () => {
       return html.slice(html.indexOf('data-slot="pro-effects"'))
     }
     expect(board(true)).not.toContain("<a ")
-    expect(board(false)).toContain("The effects play with Pro.")
-    expect(board(true)).not.toContain("The effects play with Pro.")
+    expect(board(false)).toContain("The effects play with Templates.")
+    expect(board(true)).not.toContain("The effects play with Templates.")
   })
 
   test("clicking a tab or pressing the arrow keys changes the screen", async () => {

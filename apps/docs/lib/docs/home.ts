@@ -556,11 +556,11 @@ const copy: Translated<HomeCopy> = {
       link: "How it is tested",
     },
     pro: {
-      title: "Whole screens, ready to ship",
-      text: "Pro adds complete screens built only from Werewolf components and tokens. Each one follows your theme, in light and dark.",
-      cta: "Explore Pro",
-      screensLabel: "Pro screens",
-      open: "Open {name} in Pro",
+      title: "Whole apps, ready to ship",
+      text: "Templates add complete apps built only from Werewolf components and tokens. Each one follows your theme, in light and dark.",
+      cta: "Explore Templates",
+      screensLabel: "Template screens",
+      open: "Open {name} in Templates",
       screens: {
         files: "File browser",
         "cash-health": "Cash flow",
@@ -583,7 +583,7 @@ const copy: Translated<HomeCopy> = {
         magnetic: { name: "Magnetic", text: "A button that leans toward the pointer." },
         grain: { name: "Grain", text: "Fine film grain over a surface." },
       },
-      effectsOff: "The effects play with Pro.",
+      effectsOff: "The effects play with Templates.",
     },
     guides: {
       title: "Start here",
@@ -623,8 +623,8 @@ const copy: Translated<HomeCopy> = {
           a: "Easiest way: copy the prompt above into your AI tool and let it run `init`. Components need React 19 and Tailwind CSS v4 in a React TypeScript app, such as Next.js or Vite; the components that have a Vue, Svelte or Angular version also install in a Vue, Nuxt, Svelte, SvelteKit or Angular app. Tokens also export to CSS, JSON, SwiftUI and Compose, and components that have a native version generate as SwiftUI and Compose from the same specs.",
         },
         {
-          q: "What's free and what's Pro?",
-          a: "Tokens, components, the CLI and the MCP server are free under MIT. Pro is available: whole screens and large agent components, bought once on the Pro page.",
+          q: "What's free and what's paid?",
+          a: "Tokens, components, the CLI and the MCP server are free under MIT. Templates are paid: whole apps, page blocks and effects, bought once on the Templates page.",
         },
       ],
     },
@@ -932,10 +932,10 @@ const copy: Translated<HomeCopy> = {
     },
     pro: {
       title: "Nguyên màn hình, sẵn sàng ship",
-      text: "Pro có sẵn các màn hình hoàn chỉnh, chỉ dùng component và token của Werewolf. Màn nào cũng theo theme của bạn, cả sáng lẫn tối.",
-      cta: "Xem Pro",
-      screensLabel: "Màn hình Pro",
-      open: "Mở {name} trong Pro",
+      text: "Templates có sẵn các app hoàn chỉnh, chỉ dùng component và token của Werewolf. Màn nào cũng theo theme của bạn, cả sáng lẫn tối.",
+      cta: "Xem Templates",
+      screensLabel: "Màn hình trong Templates",
+      open: "Mở {name} trong Templates",
       screens: {
         files: "Trình duyệt tệp",
         "cash-health": "Dòng tiền",
@@ -958,7 +958,7 @@ const copy: Translated<HomeCopy> = {
         magnetic: { name: "Magnetic", text: "Nút hơi nghiêng về phía con trỏ." },
         grain: { name: "Grain", text: "Lớp hạt phim mịn phủ lên bề mặt." },
       },
-      effectsOff: "Hiệu ứng chạy khi có Pro.",
+      effectsOff: "Hiệu ứng chạy khi có Templates.",
     },
     guides: {
       title: "Bắt đầu từ đây",
@@ -994,8 +994,8 @@ const copy: Translated<HomeCopy> = {
           a: "Cách dễ nhất: copy prompt ở trên dán vào AI tool, để nó tự chạy `init`. Component cần React 19 và Tailwind CSS v4 trong một app React TypeScript, ví dụ Next.js hoặc Vite; các component đã có bản Vue, Svelte hoặc Angular cũng cài được vào app Vue, Nuxt, Svelte, SvelteKit hoặc Angular. Token còn xuất được ra CSS, JSON, SwiftUI và Compose, và component có bản native thì được sinh ra SwiftUI và Compose từ cùng spec.",
         },
         {
-          q: "Cái gì miễn phí, cái gì là Pro?",
-          a: "Token, component, CLI và MCP server miễn phí theo MIT. Pro đã mở bán: các màn hình hoàn chỉnh và component lớn cho agent, mua một lần trên trang Pro.",
+          q: "Cái gì miễn phí, cái gì trả phí?",
+          a: "Token, component, CLI và MCP server miễn phí theo MIT. Templates là phần trả phí: app hoàn chỉnh, block và hiệu ứng, mua một lần trên trang Templates.",
         },
       ],
     },

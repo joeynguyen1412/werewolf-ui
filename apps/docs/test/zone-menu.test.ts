@@ -34,6 +34,16 @@ describe("parseZoneMenu", () => {
     expect(parseZoneMenu(file(), "vi")?.kinds[0].label).toBe("Màn hình")
   })
 
+  test("keeps the other names of a link for search, and refuses a list that is not text", () => {
+    const named = file()
+    Object.assign(named.langs.en.kinds[0].groups[0].items[0], { keywords: ["Cash flow", "Invoices"] })
+    expect(parseZoneMenu(named, "en")?.kinds[0].groups[0].items[0].keywords).toEqual(["Cash flow", "Invoices"])
+    for (const keywords of ["Cash flow", [1], Array(41).fill("x")]) {
+      Object.assign(named.langs.en.kinds[0].groups[0].items[0], { keywords })
+      expect(parseZoneMenu(named, "en")).toBeNull()
+    }
+  })
+
   test("refuses anything that is not a plain path inside the zone", () => {
     for (const href of ["https://evil.example/pro", "//evil.example/pro", "/docs/tokens", "/pro/../docs", "/pro\\x", "javascript:alert(1)", "/pro/a?b=1"]) {
       const bad = file()
