@@ -5,7 +5,7 @@ import { navFor } from "@/lib/nav"
 import type { ZoneMenu } from "@/lib/zone-menu"
 
 /**
- * Docs pages, components and, when the Pro zone is connected, its screens, blocks and effects: one list for the whole
+ * Docs pages, components and, when the Pro zone is connected, its apps, blocks and effects: one list for the whole
  * site. The zone is a separate app, so its entries open with a full page load. The Pro list stays in the zone; this
  * only reads its titles and links.
  */
@@ -16,11 +16,11 @@ export function searchGroups(lang: Lang, dict: Dictionary, proMenu: ZoneMenu | n
   }))
   if (!proMenu) return site
   const pro = proMenu.kinds.map((kind) => ({
-    label: `Pro: ${kind.label}`,
+    label: `${dict.header.pro}: ${kind.label}`,
     items: [
       { title: kind.all.title, href: kind.all.href, external: true },
       ...kind.groups.flatMap((group) =>
-        group.items.map((item) => ({ title: item.title, href: item.href, keywords: [group.label], external: true })),
+        group.items.map((item) => ({ title: item.title, href: item.href, keywords: [group.label, ...(item.keywords ?? [])], external: true })),
       ),
     ],
   }))

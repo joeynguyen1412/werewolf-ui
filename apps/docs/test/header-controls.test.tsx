@@ -100,7 +100,7 @@ describe("SiteHeader markup", () => {
     expect(wordmark).toContain("md:hidden")
     const bar = out.slice(out.indexOf('data-slot="mega-nav-bar"'))
     const items = [...bar.matchAll(/<(a|button)[^>]*>(.*?)<\/\1>/g)].map((m) => m[2].replace(/<[^>]+>/g, ""))
-    expect(items.slice(0, 4)).toEqual(["", "Docs", "Components", "Pro"])
+    expect(items.slice(0, 4)).toEqual(["", "Docs", "Components", "Templates"])
     expect(bar.match(/<a[^>]*aria-label="werewolf-ui"[^>]*>/)?.[0]).toContain('href="/"')
     expect(bar).toMatch(/<a[^>]*href="\/pro"/)
     for (const href of ["/docs/introduction", "/docs/installation", "/components", "/components#group-forms"])
@@ -162,18 +162,18 @@ describe("SiteHeader markup", () => {
     expect(out).toContain('href="/vi/docs/installation"')
     expect(out).toContain('href="/pro/vi"')
     expect(out).not.toContain('href="/vi/pro"')
-    for (const label of ["Tài liệu", "Component", "Pro", "Bắt đầu"]) expect(out).toContain(label)
+    for (const label of ["Tài liệu", "Component", "Templates", "Bắt đầu"]) expect(out).toContain(label)
   })
 
   describe("the Pro menu", () => {
     const proMenu = {
-      all: { title: "All Pro resources", href: "/pro/library" },
+      all: { title: "All Templates", href: "/pro/library" },
       kinds: [
         {
-          id: "screens",
-          label: "Screens",
-          all: { title: "All Screens", href: "/pro/screens" },
-          groups: [{ label: "Finance", items: [{ title: "Cash health", href: "/pro/screens/cash-health" }] }],
+          id: "apps",
+          label: "Apps",
+          all: { title: "All Apps", href: "/pro/apps" },
+          groups: [{ label: "Finance", items: [{ title: "Cash health", href: "/pro/apps/cash-health" }] }],
         },
         { id: "effects", label: "Effects", all: { title: "All Effects", href: "/pro/effects" }, groups: [] },
       ],
@@ -183,35 +183,35 @@ describe("SiteHeader markup", () => {
 
     test("without the zone's menu, Pro stays a link", () => {
       const out = header()
-      expect(out).toMatch(/<a[^>]*href="\/pro"[^>]*>Pro<\/a>/)
-      expect(out).not.toContain("Get Pro")
+      expect(out).toMatch(/<a[^>]*href="\/pro"[^>]*>Templates<\/a>/)
+      expect(out).not.toContain("Buy Templates")
     })
 
     test("with it, Pro is a menu button like Docs and Components, and its panel lists the kinds and their items", () => {
       const out = withMenu()
       const bar = out.slice(out.indexOf('data-slot="mega-nav-bar"'), out.indexOf('role="region"'))
       const items = [...bar.matchAll(/<(a|button)[^>]*>(.*?)<\/\1>/g)].map((m) => m[2].replace(/<[^>]+>/g, ""))
-      expect(items.slice(0, 4)).toEqual(["", "Docs", "Components", "Pro"])
-      expect(bar).toMatch(/<button[^>]*aria-expanded="false"[^>]*>Pro/)
-      for (const href of ["/pro/screens", "/pro/effects", "/pro/screens/cash-health", "/pro/library"]) expect(out).toContain(`href="${href}"`)
-      expect(out).toContain(">All Pro resources<")
+      expect(items.slice(0, 4)).toEqual(["", "Docs", "Components", "Templates"])
+      expect(bar).toMatch(/<button[^>]*aria-expanded="false"[^>]*>Templates/)
+      for (const href of ["/pro/apps", "/pro/effects", "/pro/apps/cash-health", "/pro/library"]) expect(out).toContain(`href="${href}"`)
+      expect(out).toContain(">All Templates<")
     })
 
-    test("Get Pro sits at the end of the panel's footer and leads to the pricing page; the bar keeps Get started", () => {
+    test("Buy Templates sits at the end of the panel's footer and leads to the pricing page; the bar keeps Get started", () => {
       const out = withMenu()
       const panel = out.slice(out.indexOf('id="', out.indexOf("Cash health") - 3000))
-      const footer = out.slice(out.lastIndexOf(">All Pro resources<"))
-      expect(footer.indexOf("Get Pro")).toBeGreaterThan(-1)
+      const footer = out.slice(out.lastIndexOf(">All Templates<"))
+      expect(footer.indexOf("Buy Templates")).toBeGreaterThan(-1)
       expect(footer).toMatch(/<a[^>]*href="\/pricing"/)
       expect(panel).toBeTruthy()
       expect(out).toContain(">Get started<")
-      expect(withMenu("vi")).toContain("Mua Pro")
+      expect(withMenu("vi")).toContain("Mua Templates")
       expect(withMenu("vi")).toContain('href="/vi/pricing"')
     })
 
     test("the first column is the folders at text-sm, with no counts", () => {
       const out = withMenu()
-      const rail = out.match(/<a[^>]*href="\/pro\/screens"[^>]*>/)?.[0] ?? ""
+      const rail = out.match(/<a[^>]*href="\/pro\/apps"[^>]*>/)?.[0] ?? ""
       expect(rail).toContain("text-sm")
       expect(rail).toContain("min-h-element-md")
       expect(rail).not.toContain("text-lg")
@@ -276,7 +276,7 @@ describe("SiteHeader markup", () => {
     expect(out).not.toMatch(/<span class="hidden xl:inline">/)
     const bar = out.slice(out.indexOf('data-slot="mega-nav-bar"'), out.indexOf('role="region"'))
     const separator = bar.search(/data-orientation="vertical"/)
-    expect(separator).toBeGreaterThan(bar.indexOf(">Pro<"))
+    expect(separator).toBeGreaterThan(bar.indexOf(">Templates<"))
     expect(separator).toBeLessThan(bar.indexOf('data-slot="header-search"'))
   })
 })
@@ -576,7 +576,7 @@ describe("header controls in the browser", () => {
     await settle()
     const menu = document.querySelector('[data-slot="mobile-menu"]')!
     expect(menu.getAttribute("data-side")).toBe("bottom")
-    for (const text of ["Docs", "Components", "Pro", "Theme", "Get started"]) expect(menu.textContent).toContain(text)
+    for (const text of ["Docs", "Components", "Templates", "Theme", "Get started"]) expect(menu.textContent).toContain(text)
     await press(menu.querySelector('[data-slot="mobile-menu-theme"]')!)
     await settle()
     expect(document.querySelector('[data-slot="mobile-menu"]')).toBeNull()

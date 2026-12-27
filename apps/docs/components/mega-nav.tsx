@@ -8,7 +8,7 @@ import {
   IconBolt,
   IconChevronDown,
   IconChevronRight,
-  IconLayoutDashboard,
+  IconLayoutGrid,
   IconPuzzle,
   IconSparkles,
   type TablerIcon,
@@ -100,7 +100,7 @@ const railIndicatorClassName =
 const paneClassName = "flex flex-col gap-sm transition-opacity duration-fast ease-standard starting:opacity-0";
 
 const KIND_ICONS: Record<string, TablerIcon> = {
-  screens: IconLayoutDashboard,
+  apps: IconLayoutGrid,
   blocks: IconPuzzle,
   effects: IconSparkles,
 };
@@ -165,7 +165,8 @@ function NavLink({ zone, href, children, ...props }: NavLinkProps) {
 function paneLines(groups: RailGroup[]) {
   const lines: ({ kind: "label"; text: string } | { kind: "item"; title: string; href: string })[] = [];
   for (const group of groups) {
-    if (group.label) lines.push({ kind: "label", text: group.label });
+    // The only group of a pane needs no name: the pane has it.
+    if (group.label && groups.length > 1) lines.push({ kind: "label", text: group.label });
     for (const item of group.items) {
       lines.push({ kind: "item", ...item });
     }

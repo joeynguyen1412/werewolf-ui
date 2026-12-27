@@ -134,10 +134,15 @@ const nextConfig = {
         ? [
             { source: '/pricing', destination: '/pro', permanent: false },
             { source: '/vi/pricing', destination: '/pro/vi', permanent: false },
+            // The name of what /pro sells, as a short link to share.
+            { source: '/templates', destination: '/pro', permanent: false },
+            { source: '/vi/templates', destination: '/pro/vi', permanent: false },
           ]
         : [
             { source: '/pro', destination: '/pricing', permanent: false },
             { source: '/pro/vi', destination: '/vi/pricing', permanent: false },
+            { source: '/templates', destination: '/pricing', permanent: false },
+            { source: '/vi/templates', destination: '/vi/pricing', permanent: false },
           ]),
     ];
   },

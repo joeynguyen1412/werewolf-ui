@@ -176,9 +176,9 @@ npx werewolf-ui tokens build --platform ios --out exported-tokens
 npx werewolf-ui tokens build --platform android --out exported-tokens
 ```
 
-## Werewolf UI Pro
+## Werewolf UI Templates
 
-Werewolf UI Pro adds page blocks, app templates, effects and motion built on this MIT core. See the library at [werewolf-ui.dev/pro](https://www.werewolf-ui.dev/pro).
+Werewolf UI Templates adds whole apps, page blocks, effects and motion built on this MIT core. See the library at [werewolf-ui.dev/pro](https://www.werewolf-ui.dev/pro).
 
 ## Repository structure
 

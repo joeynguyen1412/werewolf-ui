@@ -55,8 +55,8 @@ const en = (count: number) => ({
     text: `The CLI is published on npm as \`werewolf-ui@${CLI_VERSION}\`. Werewolf is before 1.0, so component APIs are still drafts and can change between releases; each component page shows its spec status. The [changelog](/docs/changelog) lists what changed.`,
   },
   pro: {
-    title: "Free and Pro",
-    text: "Tokens, components, the CLI and the MCP server are free under the MIT license. Pro is available: whole screens and large agent components, bought once on the [Pro page](https://www.werewolf-ui.dev/pro). Docs and Pro share one sign-in: sign in on the Pro page with your email and a 6-digit code, and the header shows your account on every page.",
+    title: "Free core and Templates",
+    text: "Tokens, components, the CLI and the MCP server are free under the MIT license. Templates are the paid part: whole apps, page blocks and effects, bought once on the [Templates page](https://www.werewolf-ui.dev/pro). The docs and Templates share one sign-in: sign in on the Templates page with your email and a 6-digit code, and the header shows your account on every page.",
   },
   map: {
     title: "How these docs are organized",
@@ -118,8 +118,8 @@ const vi = (count: number): ReturnType<typeof en> => ({
     text: `CLI đã có trên npm với tên \`werewolf-ui@${CLI_VERSION}\`. Werewolf chưa tới 1.0, nên API của component vẫn là bản nháp và có thể đổi giữa các bản phát hành; trang mỗi component ghi trạng thái spec của nó. [Changelog](/docs/changelog) liệt kê những gì đã thay đổi.`,
   },
   pro: {
-    title: "Miễn phí và Pro",
-    text: "Token, component, CLI và MCP server miễn phí theo giấy phép MIT. Pro đã mở bán: các màn hình hoàn chỉnh và component agent lớn, mua một lần trên [trang Pro](https://www.werewolf-ui.dev/pro). Docs và Pro dùng chung một lần đăng nhập: đăng nhập trên trang Pro bằng email và mã 6 số, header sẽ hiện tài khoản của bạn trên mọi trang.",
+    title: "Core miễn phí và Templates",
+    text: "Token, component, CLI và MCP server miễn phí theo giấy phép MIT. Templates là phần trả phí: app hoàn chỉnh, block và hiệu ứng, mua một lần trên [trang Templates](https://www.werewolf-ui.dev/pro). Docs và Templates dùng chung một lần đăng nhập: đăng nhập trên trang Templates bằng email và mã 6 số, header sẽ hiện tài khoản của bạn trên mọi trang.",
   },
   map: {
     title: "Tài liệu được sắp xếp thế nào",

@@ -225,13 +225,13 @@ describe("header search", () => {
 
   describe("with the Pro zone's menu", () => {
     const proMenu: ZoneMenu = {
-      all: { title: "All Pro resources", href: "/pro/library" },
+      all: { title: "All Templates", href: "/pro/library" },
       kinds: [
         {
-          id: "screens",
-          label: "Screens",
-          all: { title: "All Screens", href: "/pro/screens" },
-          groups: [{ label: "Finance", items: [{ title: "Cash health", href: "/pro/screens/cash-health" }] }],
+          id: "apps",
+          label: "Apps",
+          all: { title: "All Apps", href: "/pro/apps" },
+          groups: [{ label: "Finance", items: [{ title: "Cash health", href: "/pro/apps/cash-health" }] }],
         },
       ],
     }
@@ -243,9 +243,9 @@ describe("header search", () => {
     test("one list covers docs, components and the Pro kinds", async () => {
       await open(proMenu)
       const { labels, options } = await collectVisibleGroupsAndOptions()
-      expect(labels.at(-1)).toBe("Pro: Screens")
+      expect(labels.at(-1)).toBe("Templates: Apps")
       expect(labels).toContain(navFor("en", en, "components")[0].label)
-      expect(options).toEqual(expect.arrayContaining(["Installation", "Button", "All Screens", "Cash health"]))
+      expect(options).toEqual(expect.arrayContaining(["Installation", "Button", "All Apps", "Cash health"]))
     })
 
     test("a Pro result opens with a full page load, a docs result through the router", async () => {
@@ -259,7 +259,7 @@ describe("header search", () => {
           await act(async () => option.click())
         }
         await pick("Cash health")
-        expect(assign).toHaveBeenCalledWith("/pro/screens/cash-health")
+        expect(assign).toHaveBeenCalledWith("/pro/apps/cash-health")
         expect(push).not.toHaveBeenCalled()
         await act(async () => trigger().click())
         await pick("Button")
@@ -279,7 +279,7 @@ describe("header search", () => {
     test("without the menu there are no Pro groups", async () => {
       await open(null)
       const { labels } = await collectVisibleGroupsAndOptions()
-      expect(labels.some((label) => label?.startsWith("Pro"))).toBe(false)
+      expect(labels.some((label) => label?.startsWith("Templates"))).toBe(false)
     })
   })
 })

@@ -113,7 +113,7 @@ describe("account slot", () => {
     vi.stubGlobal("fetch", proMember)
     await mount(true)
     await openMenu()
-    expect(menuLinks().map(([text]) => text)).toEqual(["Favorites", "Account", "Pro library"])
+    expect(menuLinks().map(([text]) => text)).toEqual(["Favorites", "Account", "Template library"])
   })
 
   test("signed in: the menu shows the plan beside the email", async () => {
@@ -125,7 +125,7 @@ describe("account slot", () => {
         .dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key: "ArrowDown" }))
     })
     const badge = document.body.querySelector('[data-slot="badge"]')
-    expect(badge?.textContent).toBe("Pro")
+    expect(badge?.textContent).toBe("Templates")
   })
 
   test("a free account reads Free", async () => {
