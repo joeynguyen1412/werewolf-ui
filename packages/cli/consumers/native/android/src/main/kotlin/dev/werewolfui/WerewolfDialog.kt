@@ -1,4 +1,4 @@
-// Generated file, must not be edited by hand. Source: components/dialog.spec.json (werewolf-ui 0.2.3).
+// Generated file, must not be edited by hand. Source: components/dialog.spec.json (werewolf-ui 0.2.4).
 package dev.werewolfui
 
 import androidx.compose.foundation.background

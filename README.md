@@ -37,7 +37,7 @@
 
 Werewolf UI is made for designers, design engineers and engineers who build apps with coding agents such as Cursor, Claude Code or Codex. Instead of letting an agent hardcode colors, spacing and sizes, Werewolf gives it semantic tokens, machine-readable specs, written rules and checks it can run itself.
 
-The CLI and offline MCP server are published on npm as `werewolf-ui@0.2.3` (dist tag `latest`).
+The CLI and offline MCP server are published on npm as `werewolf-ui@0.2.4` (dist tag `latest`).
 
 ## Quick start
 
@@ -68,7 +68,7 @@ npx werewolf-ui add button input dialog
 
 ### Angular (Angular 21 or 22, Tailwind CSS v4, Node 20+)
 
-Comes with the next CLI release; `werewolf-ui@0.2.3` does not install into an Angular app yet. A new Angular app needs an import alias in `tsconfig.json` (`"paths": { "@/*": ["./src/*"] }` in `compilerOptions`) and Tailwind (`ng add tailwindcss`) first.
+The same commands in an Angular app install the Angular version of each component. A new Angular app needs an import alias in `tsconfig.json` (`"paths": { "@/*": ["./src/*"] }` in `compilerOptions`) and Tailwind (`ng add tailwindcss`) first.
 
 ```bash
 npx werewolf-ui init
