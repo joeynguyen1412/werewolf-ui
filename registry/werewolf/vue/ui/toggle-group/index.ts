@@ -11,6 +11,9 @@ export { default as ToggleGroupItem } from "./ToggleGroupItem.vue"
 // its own disabled fill.
 export const toggleGroupIndicatorClassName =
   "pointer-events-none absolute top-0 left-0 rounded-element surface-seat transition-none motion-safe:transition-[translate,width,height] duration-seat ease-seat"
+// Each item's 44px hit area is taller than the row. contain-layout keeps it out of the scroll height, so a group that
+// scrolls sideways, or a box around one, never moves up and down under a finger.
+export const toggleGroupItemClassName = "contain-layout"
 export const toggleGroupSlidingItemClassName = "in-data-indicator:data-[state=on]:enabled:bg-none in-data-indicator:data-[state=on]:enabled:shadow-none"
 
 type ToggleStyle = {

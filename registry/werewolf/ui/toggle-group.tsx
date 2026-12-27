@@ -30,6 +30,9 @@ const ToggleGroupContext = React.createContext<ToggleStyleProps>({ variant: "def
 // its own disabled fill.
 const toggleGroupIndicatorClassName =
   "pointer-events-none absolute top-0 left-0 rounded-element surface-seat transition-none motion-safe:transition-[translate,width,height] duration-seat ease-seat"
+// Each item's 44px hit area is taller than the row. contain-layout keeps it out of the scroll height, so a group that
+// scrolls sideways, or a box around one, never moves up and down under a finger.
+const toggleGroupItemClassName = "contain-layout"
 const toggleGroupSlidingItemClassName = "in-data-indicator:data-[state=on]:enabled:bg-none in-data-indicator:data-[state=on]:enabled:shadow-none"
 
 function ToggleGroup({ className, variant = "default", size = "md", orientation = "horizontal", loop = true, children, ref, ...props }: ToggleGroupProps) {
@@ -81,7 +84,7 @@ function ToggleGroupItem({ className, variant, size, iconOnly = false, type = "b
       data-icon-only={iconOnly || undefined}
       data-value={props.value}
       type={type}
-      className={cn(toggleVariants({ variant: itemVariant, size: itemSize, iconOnly }), toggleGroupSlidingItemClassName, className)}
+      className={cn(toggleVariants({ variant: itemVariant, size: itemSize, iconOnly }), toggleGroupItemClassName, toggleGroupSlidingItemClassName, className)}
       {...props}
     />
   )

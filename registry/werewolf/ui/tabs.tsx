@@ -29,7 +29,8 @@ const tabsListVariants = cva(tabsListBaseClassName, {
         "data-[orientation=vertical]:border-b-0 data-[orientation=vertical]:border-e data-[orientation=vertical]:pb-0 data-[orientation=vertical]:pe-xs",
       ],
       // A sunken recessed track; the selected tab lifts into a concentric seat inside it.
-      segmented: "inline-flex w-fit gap-2xs rounded-element border border-border bg-background-sunken p-2xs shadow-inset",
+      // align-top: contained tabs have no baseline, and in a block parent the list would sit on a taller line.
+      segmented: "inline-flex w-fit align-top gap-2xs rounded-element border border-border bg-background-sunken p-2xs shadow-inset",
     },
     size: {
       sm: "h-element-sm",
@@ -56,6 +57,9 @@ const tabsTriggerVariants = cva(
     "font-sans font-medium text-text-secondary [&_svg]:text-icon-secondary",
     // Hit area: a transparent ::before, never smaller than size-target-min (24px on mouse, 44px on touch).
     "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
+    // The hit area is taller than an sm or md list. contain-layout keeps it out of the scroll height, so a list that
+    // scrolls sideways, or a box around one, never moves up and down under a finger.
+    "contain-layout",
     // transition-control, not transition-colors: it fades the hover and pressed overlays, never the focus ring.
     // Press feedback: shrink to scale-pressed, unless the user asked for reduced motion.
     "transition-control duration-fast ease-standard motion-safe:active:scale-pressed",
@@ -143,6 +147,10 @@ const tabsIndicatorVariants = cva(
     },
   }
 )
+
+// The underline bar reaches 1px past the list, onto its baseline. Its layer keeps that pixel out of the scroll height,
+// as contain-layout does on the tabs.
+const tabsIndicatorLayerClassName = "pointer-events-none absolute inset-0 contain-layout"
 
 // Horizontal bars start at the physical left: the measured offset is a translate-x from there.
 const tabsIndicatorHorizontalClassName = "left-0"
@@ -237,12 +245,14 @@ function TabsList({ className, variant = "underline", size = "md", fullWidth = f
         {...props}
       >
         {box && (
-          <span
-            data-slot="tabs-indicator"
-            aria-hidden="true"
-            className={cn(tabsIndicatorVariants({ variant: context.variant }), verticalBar ? tabsIndicatorVerticalClassName : tabsIndicatorHorizontalClassName)}
-            style={indicatorStyle(box, slide, segmented ? "both" : verticalBar ? "y" : "x")}
-          />
+          <span aria-hidden="true" className={tabsIndicatorLayerClassName}>
+            <span
+              data-slot="tabs-indicator"
+              aria-hidden="true"
+              className={cn(tabsIndicatorVariants({ variant: context.variant }), verticalBar ? tabsIndicatorVerticalClassName : tabsIndicatorHorizontalClassName)}
+              style={indicatorStyle(box, slide, segmented ? "both" : verticalBar ? "y" : "x")}
+            />
+          </span>
         )}
         {children}
       </TabsPrimitive.List>

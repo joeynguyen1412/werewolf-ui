@@ -15,6 +15,9 @@ import { toggleVariants, type ToggleSize, type ToggleVariant } from "@/registry/
 export const toggleGroupIndicatorClassName =
   "pointer-events-none absolute top-0 left-0 rounded-element surface-seat transition-none motion-safe:transition-[translate,width,height] duration-seat ease-seat"
 
+// Each item's 44px hit area is taller than the row. contain-layout keeps it out of the scroll height, so a group that
+// scrolls sideways, or a box around one, never moves up and down under a finger.
+export const toggleGroupItemClassName = "contain-layout"
 export const toggleGroupSlidingItemClassName = "in-data-indicator:data-[state=on]:enabled:bg-none in-data-indicator:data-[state=on]:enabled:shadow-none"
 
 export type ToggleGroupValue<T extends "single" | "multiple"> = T extends "single" ? string : string[]
@@ -139,7 +142,7 @@ export class ToggleGroupItem extends StyledPart implements OnInit {
   protected readonly single = computed(() => this.group.type() === "single")
   readonly on = computed(() => this.group.isOn(this.value()))
   readonly off = computed(() => this.disabled() || this.group.disabled())
-  protected readonly base = () => [toggleVariants({ variant: this.variant() ?? this.group.variant(), size: this.size() ?? this.group.size(), iconOnly: this.iconOnly() }), toggleGroupSlidingItemClassName]
+  protected readonly base = () => [toggleVariants({ variant: this.variant() ?? this.group.variant(), size: this.size() ?? this.group.size(), iconOnly: this.iconOnly() }), toggleGroupItemClassName, toggleGroupSlidingItemClassName]
 
   constructor() {
     super()
