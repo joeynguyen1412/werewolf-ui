@@ -1,4 +1,4 @@
-// Generated file, must not be edited by hand. Source: components/context-menu.spec.json (werewolf-ui 0.2.3).
+// Generated file, must not be edited by hand. Source: components/context-menu.spec.json (werewolf-ui 0.2.4).
 import SwiftUI
 
 public struct WerewolfContextMenu<ContentContent: View>: View {

@@ -5,7 +5,7 @@ import { format } from "@/lib/dictionaries"
 import { nativeComponentTitles } from "@/lib/native-page"
 import { SPECS } from "@/lib/specs"
 import { hasAngular, hasSvelte, hasVue } from "@/lib/framework-support"
-import { CLI_FRAMEWORKS, CLI_VERSION } from "./release"
+import { CLI_VERSION } from "./release"
 import type { Doc, Translated } from "./types"
 
 const en = {
@@ -36,7 +36,6 @@ const en = {
     vue: "In a Vue or Nuxt app, `add` installs the Vue version of each component: a folder with one `.vue` file per part and an `index.ts` (`@/components/ui/button`), with the same names and props as React, and slots where React takes an element. {n} components have a Vue version, and their pages show it in the Code tab. A component without one returns `WW_COMPONENT`.",
     svelte: "In a Svelte or SvelteKit app, `add` installs the Svelte version of each component: a folder with one `.svelte` file per part and an `index.ts` (`$lib/components/ui/button` in SvelteKit), with the same names and props as React, and snippets where React takes an element. SvelteKit 3 uses `#lib` instead of `$lib` and needs the file name, as in `#lib/components/ui/button/index.js`. {n} components have a Svelte version, and their pages show it in the Code tab.",
     angular: "In an Angular app, `add` installs the Angular version of each component: one file per component (`@/components/ui/button`), with the same names and props as React. A part that stands around your content is an attribute on your own tag, as in `<button wwButton variant=\"secondary\">`; a component that draws its own insides is an element, as in `<ww-switch [(checked)]=\"on\" />`; and a template takes the place of an element React passes as a prop. {n} components have an Angular version, and their pages show it in the Code tab.",
-    angularPending: "Angular support comes with the next CLI release: `werewolf-ui@{version}` does not install into an Angular app yet.",
     newer: "The CLI carries its own copy of the catalog. A component that is newer than your CLI version returns `WW_COMPONENT`; install it from the registry instead, as shown in [Troubleshooting](/docs/troubleshooting).",
   },
   native: {
@@ -109,7 +108,6 @@ const vi: typeof en = {
     vue: "Trong app Vue hoặc Nuxt, `add` cài bản Vue của từng component: một thư mục với mỗi phần là một file `.vue` và một `index.ts` (`@/components/ui/button`), cùng tên và prop như bản React, còn chỗ React nhận một element thì Vue dùng slot. {n} component đã có bản Vue, và trang của chúng hiện code Vue trong tab Code. Component chưa có bản Vue sẽ báo `WW_COMPONENT`.",
     svelte: "Trong app Svelte hoặc SvelteKit, `add` cài bản Svelte của từng component: một thư mục với mỗi phần là một file `.svelte` và một `index.ts` (`$lib/components/ui/button` với SvelteKit), cùng tên và prop như bản React, còn chỗ React nhận một element thì Svelte dùng snippet. SvelteKit 3 dùng `#lib` thay cho `$lib` và cần cả tên file, ví dụ `#lib/components/ui/button/index.js`. {n} component đã có bản Svelte, và trang của chúng hiện code Svelte trong tab Code.",
     angular: "Trong app Angular, `add` cài bản Angular của từng component: mỗi component là một file (`@/components/ui/button`), cùng tên và prop như bản React. Phần bao quanh nội dung của bạn là một attribute trên chính thẻ của bạn, ví dụ `<button wwButton variant=\"secondary\">`; component tự vẽ phần bên trong là một element, ví dụ `<ww-switch [(checked)]=\"on\" />`; còn chỗ React nhận một element thì Angular dùng template. {n} component đã có bản Angular, và trang của chúng hiện code Angular trong tab Code.",
-    angularPending: "Bản CLI kế tiếp mới hỗ trợ Angular: `werewolf-ui@{version}` chưa cài được vào app Angular.",
     newer: "CLI mang theo bản catalog của riêng nó. Component mới hơn phiên bản CLI của bạn sẽ báo `WW_COMPONENT`; khi đó cài qua registry như hướng dẫn ở [Xử lý sự cố](/docs/troubleshooting).",
   },
   native: {
@@ -185,13 +183,7 @@ export function installationDoc(lang: Lang): Doc {
         { type: "p", text: c.add.text },
         { type: "p", text: format(c.add.vue, { n: String(Object.values(SPECS).filter(hasVue).length) }) },
         { type: "p", text: format(c.add.svelte, { n: String(Object.values(SPECS).filter(hasSvelte).length) }) },
-        {
-          type: "p",
-          text: [
-            format(c.add.angular, { n: String(Object.values(SPECS).filter(hasAngular).length) }),
-            ...(CLI_FRAMEWORKS.includes("angular") ? [] : [format(c.add.angularPending, { version: CLI_VERSION })]),
-          ].join(" "),
-        },
+        { type: "p", text: format(c.add.angular, { n: String(Object.values(SPECS).filter(hasAngular).length) }) },
         { type: "p", text: c.add.newer },
       ] },
       { id: "native-apps", title: c.native.title, blocks: [

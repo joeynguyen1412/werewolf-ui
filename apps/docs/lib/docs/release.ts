@@ -4,7 +4,7 @@ import { components } from "@/lib/nav"
 import { registryItemUrl } from "@/lib/site-url.mjs"
 
 /** The version `latest` points to on npm. */
-export const CLI_VERSION = "0.2.3"
+export const CLI_VERSION = "0.2.4"
 
 /** Every registry item packed into CLI_VERSION (`data/manifest.json`), components and support items alike. */
 export const CLI_CATALOG: readonly string[] = [
@@ -21,10 +21,11 @@ export const CLI_CATALOG: readonly string[] = [
   "utils",
 ]
 
-export type Release = { version: string; date: string }
+export type Release = { version: string; date?: string }
 
-/** Published versions, newest first. Dates are the npm publish dates (UTC). */
+/** Versions, newest first. Only the pending release may omit its npm publish date (UTC). */
 export const RELEASES: readonly Release[] = [
+  { version: "0.2.4" },
   { version: "0.2.3", date: "2026-12-25" },
   { version: "0.2.2", date: "2026-12-23" },
   { version: "0.2.1", date: "2026-12-23" },
@@ -54,7 +55,7 @@ export const componentsNewerThanCli = () =>
     .sort((a, b) => a.title.localeCompare(b.title, "en"))
 
 /** The frameworks the published CLI installs into. A new framework joins in the PR that publishes its support. */
-export const CLI_FRAMEWORKS: readonly string[] = ["react", "vue", "svelte"]
+export const CLI_FRAMEWORKS: readonly string[] = ["react", "vue", "svelte", "angular"]
 
 /** True when the published CLI can `add` the component. */
 export const inCliCatalog = (name: string) => CLI_CATALOG.includes(name)
