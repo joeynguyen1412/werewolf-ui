@@ -1,6 +1,6 @@
 # Terms
 
-Updated December 3, 2026
+Updated December 27, 2026
 
 ## 1. Who we are
 
@@ -26,8 +26,8 @@ This page summarizes the key points. If this page and the Pro License Agreement 
 
 ## 5. What a Pro license covers
 
-- **Solo** is for one developer (1 seat).
-- **Team** is for the number of seats you buy. You invite and remove team members on your account page, and each seat is for one named person.
+- A license is for one developer (1 seat). If more than one person uses Pro, each person needs their own license.
+- Team licenses are no longer sold. A Team license bought earlier stays valid for the number of seats in that order. You invite and remove team members on your account page, and each seat is for one named person.
 - You may use Pro on unlimited personal projects and unlimited client work, and you may modify it.
 - You may deliver the source of a client project that contains Pro to that client, to run and maintain that project. The client needs their own license to use Pro anywhere else.
 
@@ -42,7 +42,7 @@ The full list is in the Pro License Agreement.
 
 ## 7. Prices, promotions and tax
 
-Pro prices are shown on the pricing page (https://www.werewolf-ui.dev/pro/pricing), in US dollars, before tax: Solo USD 99 and Team starting at USD 299 based on seat count. Any active promotional code, discount, and end date are displayed on the pricing page before you pay. After a promotion ends, the list price applies.
+Pro prices are shown on the pricing page (https://www.werewolf-ui.dev/pro/pricing), in US dollars, before tax: USD 29, one time, for one license. Any active promotional code, discount, and end date are displayed on the pricing page before you pay. After a promotion ends, the list price applies.
 
 Polar adds VAT, sales tax or a similar tax where the law requires it, and shows it at checkout before you pay.
 

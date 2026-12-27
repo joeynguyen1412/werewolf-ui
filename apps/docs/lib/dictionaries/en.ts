@@ -65,11 +65,6 @@ export const en = {
     save: "Save choices",
     cancel: "Cancel",
   },
-  presale: {
-    text: "Code WEREWOLFLAUNCH takes $40 off Solo ($59), 3 December 2026 through 31 January 2027.",
-    link: "See pricing",
-    dismiss: "Dismiss",
-  },
   account: {
     menu: "Account menu",
     favorites: "Favorites",
@@ -326,7 +321,7 @@ export const en = {
     privacy: "Privacy · Werewolf UI",
     license: "Pro License Agreement · Werewolf UI",
     licenseDescription:
-      "The Werewolf UI Pro License Agreement covers Solo and Team seats, perpetual use of installed copies, and a 14-day refund. The free core stays MIT.",
+      "The Werewolf UI Pro License Agreement covers who may use a license, perpetual use of installed copies, and a 14-day refund. The free core stays MIT.",
     home: "Werewolf UI: the design system built for Agent Experience (AX)",
     homeDescription:
       "An agent-ready design system with semantic tokens, JSON component specs, MCP tools and deterministic checks so AI coding agents ship designed UI from the first prompt.",
