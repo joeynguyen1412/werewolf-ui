@@ -14,6 +14,7 @@ const en = {
     text: "On the site and registry, not yet in the published CLI. Install updated components from the registry, as shown in [Troubleshooting](/docs/troubleshooting). CLI changes arrive with the next version.",
     none: "Nothing yet: every component on the site is in the published CLI.",
     rows: [
+      ["2026-12-27", "Tabs and ToggleGroup: a list that scrolls sideways, or one inside a box that does, no longer moves up and down under a finger. The 44px touch target stays. React, Vue, Svelte and Angular."],
       ["2026-12-26", "Command (React): a list with more than 100 options no longer jumps, skips rows or stops the page with \"Maximum update depth exceeded\" while you scroll it, and Up on the first option shows the last one. `useVirtualList` keeps the size of rows that leave the view."],
       ["2026-12-26", "Sheet (`side=\"bottom\"`): with the on-screen keyboard open, the header and the buttons no longer cut off the field you type in, and the page no longer shows between the sheet and the keyboard on Android browsers with a bottom toolbar. React, Vue, Svelte and Angular."],
       ["2026-12-26", "DropdownMenu and ContextMenu (Svelte): with a mouse or a pen, a press behind a modal menu in a Dialog, Sheet or AlertDialog closes only the menu and no longer presses what was behind it. A right or middle press closes the menu there too, and a right click on a ContextMenu area no longer leaves a DropdownMenu open beside it. On the page, a right or middle press outside a modal menu closes it too."],
@@ -162,6 +163,7 @@ const vi: typeof en = {
     text: "Đã có trên site và registry, chưa có trong bản CLI đã phát hành. Cài các component đã cập nhật qua registry như hướng dẫn ở [Xử lý sự cố](/docs/troubleshooting). Thay đổi của CLI có trong phiên bản tiếp theo.",
     none: "Chưa có gì: mọi component trên site đều đã có trong bản CLI đã phát hành.",
     rows: [
+      ["2026-12-27", "Tabs và ToggleGroup: danh sách cuộn ngang, hoặc nằm trong khung cuộn ngang, không còn bị kéo lên xuống dưới ngón tay. Vùng chạm 44px giữ nguyên. React, Vue, Svelte và Angular."],
       ["2026-12-26", "Command (React): danh sách trên 100 mục không còn giật, bỏ qua dòng hay làm trang dừng với lỗi \"Maximum update depth exceeded\" khi bạn cuộn, và phím Lên ở mục đầu đưa bạn tới đúng mục cuối. `useVirtualList` giữ nguyên kích thước của dòng đã ra khỏi màn hình."],
       ["2026-12-26", "Sheet (`side=\"bottom\"`): khi bàn phím ảo mở, field đang gõ không còn bị header và nút bên dưới che mất, và trang không lộ ra giữa sheet với bàn phím trên trình duyệt Android có thanh công cụ ở dưới. React, Vue, Svelte và Angular."],
       ["2026-12-26", "DropdownMenu và ContextMenu (Svelte): dùng chuột hoặc bút, nhấn vào phía sau menu modal trong Dialog, Sheet hoặc AlertDialog chỉ đóng menu, không còn bấm vào thứ nằm phía sau. Nhấn chuột phải hoặc chuột giữa ở đó giờ cũng đóng menu, và nhấp chuột phải vào vùng của ContextMenu không còn để DropdownMenu mở song song. Trên trang, nhấn chuột phải hoặc chuột giữa ra ngoài menu modal giờ cũng đóng menu."],

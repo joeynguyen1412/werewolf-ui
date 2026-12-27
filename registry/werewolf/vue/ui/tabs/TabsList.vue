@@ -7,6 +7,7 @@ import { choiceControl, useAgentControl } from "@/registry/werewolf/vue/lib/agen
 import { indicatorStyle, useIndicatorBox } from "@/registry/werewolf/vue/lib/indicator"
 import {
   tabsIndicatorHorizontalClassName,
+  tabsIndicatorLayerClassName,
   tabsIndicatorVariants,
   tabsIndicatorVerticalClassName,
   tabsListKey,
@@ -53,13 +54,14 @@ const verticalBar = computed(() => vertical.value && !segmented.value)
     :class="cn(tabsListVariants(context), className)"
   >
     <!-- Once the indicator is placed the tabs stop drawing their own mark, so the selection never shows twice. -->
-    <span
-      v-if="indicator.box"
-      data-slot="tabs-indicator"
-      aria-hidden="true"
-      :class="cn(tabsIndicatorVariants({ variant }), verticalBar ? tabsIndicatorVerticalClassName : tabsIndicatorHorizontalClassName)"
-      :style="indicatorStyle(indicator.box, indicator.slide, segmented ? 'both' : verticalBar ? 'y' : 'x')"
-    />
+    <span v-if="indicator.box" aria-hidden="true" :class="tabsIndicatorLayerClassName">
+      <span
+        data-slot="tabs-indicator"
+        aria-hidden="true"
+        :class="cn(tabsIndicatorVariants({ variant }), verticalBar ? tabsIndicatorVerticalClassName : tabsIndicatorHorizontalClassName)"
+        :style="indicatorStyle(indicator.box, indicator.slide, segmented ? 'both' : verticalBar ? 'y' : 'x')"
+      />
+    </span>
     <slot />
   </TabsList>
 </template>

@@ -7,6 +7,7 @@
   import { rovingKeydown } from "@/registry/werewolf/svelte/lib/roving-focus"
   import {
     tabsIndicatorHorizontalClassName,
+    tabsIndicatorLayerClassName,
     tabsIndicatorVariants,
     tabsIndicatorVerticalClassName,
     tabsKey,
@@ -71,12 +72,14 @@
 >
   <!-- Once the indicator is placed the tabs stop drawing their own mark, so the selection never shows twice. -->
   {#if indicator.box}
-    <span
-      data-slot="tabs-indicator"
-      aria-hidden="true"
-      class={cn(tabsIndicatorVariants({ variant }), verticalBar ? tabsIndicatorVerticalClassName : tabsIndicatorHorizontalClassName)}
-      style={indicatorStyle(indicator.box, indicator.slide, segmented ? "both" : verticalBar ? "y" : "x")}
-    ></span>
+    <span aria-hidden="true" class={tabsIndicatorLayerClassName}>
+      <span
+        data-slot="tabs-indicator"
+        aria-hidden="true"
+        class={cn(tabsIndicatorVariants({ variant }), verticalBar ? tabsIndicatorVerticalClassName : tabsIndicatorHorizontalClassName)}
+        style={indicatorStyle(indicator.box, indicator.slide, segmented ? "both" : verticalBar ? "y" : "x")}
+      ></span>
+    </span>
   {/if}
   {@render children?.()}
 </div>

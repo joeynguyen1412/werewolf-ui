@@ -4,7 +4,7 @@
 
   import { cn } from "@/registry/werewolf/lib/utils"
   import { toggleVariants } from "@/registry/werewolf/svelte/ui/toggle"
-  import { toggleGroupKey, toggleGroupSlidingItemClassName, type ToggleGroupContext, type ToggleGroupItemProps } from "."
+  import { toggleGroupItemClassName, toggleGroupKey, toggleGroupSlidingItemClassName, type ToggleGroupContext, type ToggleGroupItemProps } from "."
 
   let { value, variant, size, iconOnly = false, disabled: disabledProp = false, class: className, children, onclick, onfocus, ...rest }: ToggleGroupItemProps = $props()
   const group = getContext<ToggleGroupContext>(toggleGroupKey)
@@ -44,7 +44,7 @@
   data-value={value}
   data-orientation={group.roving ? group.orientation : undefined}
   tabindex={group.roving ? (group.isTabStop(entry) ? 0 : -1) : undefined}
-  class={cn(toggleVariants({ variant: itemVariant, size: itemSize, iconOnly }), toggleGroupSlidingItemClassName, className)}
+  class={cn(toggleVariants({ variant: itemVariant, size: itemSize, iconOnly }), toggleGroupItemClassName, toggleGroupSlidingItemClassName, className)}
   onclick={press}
   onfocus={(event) => {
     onfocus?.(event)

@@ -5,7 +5,7 @@ import { ToggleGroupItem } from "reka-ui"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { toggleVariants } from "@/registry/werewolf/vue/ui/toggle"
-import { toggleGroupKey, toggleGroupSlidingItemClassName, type ToggleGroupItemProps } from "."
+import { toggleGroupItemClassName, toggleGroupKey, toggleGroupSlidingItemClassName, type ToggleGroupItemProps } from "."
 
 const { value, variant, size, iconOnly = false, disabled, class: className } = defineProps<ToggleGroupItemProps>()
 const group = inject(
@@ -28,7 +28,7 @@ const itemSize = computed(() => size ?? group.value.size)
     :aria-pressed="group.single ? undefined : group.isOn(value)"
     :value="value"
     :disabled="disabled"
-    :class="cn(toggleVariants({ variant: itemVariant, size: itemSize, iconOnly }), toggleGroupSlidingItemClassName, className)"
+    :class="cn(toggleVariants({ variant: itemVariant, size: itemSize, iconOnly }), toggleGroupItemClassName, toggleGroupSlidingItemClassName, className)"
   >
     <slot />
   </ToggleGroupItem>
