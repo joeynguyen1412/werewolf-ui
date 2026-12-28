@@ -192,34 +192,11 @@ fun WerewolfListItem(
     val variant = inherited.variant
     val list = LocalWerewolfList.current
     val selectionMode = list.selectionMode
-    val rowPress = LocalWerewolfRowPress.current
     val largeText = rememberLargeText()
     val inLayer = LocalWerewolfInLayer.current
     val reduced = rememberReduceMotion()
     val interactionSource = remember { MutableInteractionSource() }
     val pressable = enabled && (selectionMode || onClick != null)
-    val rowInteraction: Modifier = if (selectionMode) {
-        Modifier.toggleable(
-            value = selected,
-            interactionSource = interactionSource,
-            indication = null,
-            enabled = enabled,
-            role = Role.Checkbox,
-            onValueChange = { rowPress { onSelectedChange?.invoke(!selected) } },
-        )
-    } else if (onClick != null) {
-        Modifier
-            .clickable(
-                interactionSource = interactionSource,
-                indication = null,
-                enabled = enabled,
-                role = Role.Button,
-                onClick = { rowPress(onClick) },
-            )
-            .semantics { if (selected) this.selected = true }
-    } else {
-        Modifier.semantics(mergeDescendants = true) { if (selected) this.selected = true }
-    }
     val markedLeading: (@Composable () -> Unit)? = if (selectionMode) {
         {
             Row(horizontalArrangement = Arrangement.spacedBy(t.spacingMd), verticalAlignment = Alignment.CenterVertically) {
@@ -459,6 +436,29 @@ fun WerewolfListItem(
             trailing = if (selectionMode) emptyList() else trailingActions,
             enabled = enabled,
         ) { swipe ->
+            val rowPress = LocalWerewolfRowPress.current
+            val rowInteraction: Modifier = if (selectionMode) {
+                Modifier.toggleable(
+                    value = selected,
+                    interactionSource = interactionSource,
+                    indication = null,
+                    enabled = enabled,
+                    role = Role.Checkbox,
+                    onValueChange = { rowPress { onSelectedChange?.invoke(!selected) } },
+                )
+            } else if (onClick != null) {
+                Modifier
+                    .clickable(
+                        interactionSource = interactionSource,
+                        indication = null,
+                        enabled = enabled,
+                        role = Role.Button,
+                        onClick = { rowPress(onClick) },
+                    )
+                    .semantics { if (selected) this.selected = true }
+            } else {
+                Modifier.semantics(mergeDescendants = true) { if (selected) this.selected = true }
+            }
             Column(
                 modifier = modifier.then(swipe)
                     .then(rowInteraction)

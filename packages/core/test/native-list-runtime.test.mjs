@@ -96,7 +96,7 @@ test('swipe is never the only path: every action is a custom action, a long pres
   assert.match(kotlin, /CustomAccessibilityAction\(action\.label\)/);
   assert.match(kotlin, /customActions = /);
   assert.match(swift, /LongPressGesture\(/);
-  assert.match(kotlin, /onLongPress = /);
+  assert.match(kotlin, /longPressTimeoutMillis/);
   assert.match(swift, /\.accessibilityHidden\(!isOpen\)/);
   assert.match(kotlin, /if \(!open\) clearAndSetSemantics \{ \}|clearAndSetSemantics \{ \}/);
   assert.match(swift, /leading \+ trailing/);
@@ -160,4 +160,13 @@ test('a swipe row keeps the card shadow outside its clip and tells the row it is
   assert.match(swift, /\.environment\(\\\.werewolfRowClipped, true\)/);
   assert.match(kotlin, /Box\(modifier = modifier\.then\(if \(list\.cards\) Modifier\.werewolfShadow\(theme\.shadowPanel, shape\) else Modifier\)\.clip\(shape\)\)/);
   assert.match(kotlin, /LocalWerewolfRowClipped provides true/);
+});
+
+test('android: a long press wins over the click of the row and keeps the press until the finger lifts', () => {
+  const body = code(kotlin);
+  const swipe = body.slice(body.indexOf('fun Modifier.werewolfSwipeActions('), body.indexOf('fun WerewolfSwipeRow('));
+  assert.match(swipe, /awaitFirstDown\(requireUnconsumed = false, pass = PointerEventPass\.Initial\)/);
+  assert.match(swipe, /awaitPointerEvent\(PointerEventPass\.Initial\)\s+event\.changes\.forEach \{ it\.consume\(\) \}/);
+  assert.doesNotMatch(swipe, /detectTapGestures/);
+  assert.doesNotMatch(body, /suppressedUntil/);
 });
