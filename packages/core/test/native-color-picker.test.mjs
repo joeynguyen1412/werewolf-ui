@@ -77,6 +77,14 @@ test('Android hue row is adjustable with TalkBack', () => {
   assert.match(androidRuntime, /setProgress \{ target ->/);
 });
 
+test('iOS picker gestures count x from the leading edge in a right-to-left layout', () => {
+  assert.match(iosRuntime, /@Environment\(\\\.layoutDirection\) private var direction/);
+  assert.match(iosRuntime, /direction == \.rightToLeft \? width - x : x/);
+  assert.match(iosRuntime, /leading\(gesture\.location\.x, width: w\) \/ w/);
+  assert.match(iosRuntime, /leading\(gesture\.location\.x, width: w\) - thumbSize \/ 2/);
+  assert.equal((iosRuntime.match(/gesture\.location\.x/g) ?? []).length, 2);
+});
+
 test('iOS hue row is adjustable with VoiceOver', () => {
   assert.match(iosRuntime, /\.accessibilityAdjustableAction \{ direction in/);
   assert.match(iosRuntime, /case \.increment: apply\(WerewolfHsv\(h: min\(hsv\.h \+ step, 359\)/);

@@ -109,6 +109,7 @@ enum WerewolfColorPickerSizeStep {
 struct WerewolfColorPickerControl: View {
     @Environment(\.werewolfTheme) private var t
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.layoutDirection) private var direction
 
     let label: String
     let value: String?
@@ -320,6 +321,10 @@ struct WerewolfColorPickerControl: View {
         }
     }
 
+    private func leading(_ x: CGFloat, width: CGFloat) -> CGFloat {
+        direction == .rightToLeft ? width - x : x
+    }
+
     private var areaView: some View {
         let shape = WerewolfRoundedRectangle(cornerRadius: t.radiusInner, theme: t)
         let pure = WerewolfColorMath.color(fromHex: WerewolfColorMath.hsvToHex(WerewolfHsv(h: hsv.h, s: 100, v: 100)))
@@ -347,7 +352,7 @@ struct WerewolfColorPickerControl: View {
                         DragGesture(minimumDistance: 0, coordinateSpace: .local)
                             .onChanged { gesture in
                                 draggingArea = true
-                                let nx = min(max(gesture.location.x / w, 0), 1)
+                                let nx = min(max(leading(gesture.location.x, width: w) / w, 0), 1)
                                 let ny = min(max(gesture.location.y / h, 0), 1)
                                 let next = WerewolfHsv(h: hsv.h, s: Double(nx) * 100.0, v: (1.0 - Double(ny)) * 100.0)
                                 apply(next)
@@ -398,7 +403,7 @@ struct WerewolfColorPickerControl: View {
                 DragGesture(minimumDistance: 0, coordinateSpace: .local)
                     .onChanged { gesture in
                         draggingHue = true
-                        let f = travel > 0 ? min(max((gesture.location.x - thumbSize / 2) / travel, 0), 1) : 0
+                        let f = travel > 0 ? min(max((leading(gesture.location.x, width: w) - thumbSize / 2) / travel, 0), 1) : 0
                         apply(WerewolfHsv(h: Double(f) * 359.0, s: hsv.s, v: hsv.v))
                     }
                     .onEnded { _ in
