@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { RadioGroup, RadioGroupItem } from "@/registry/werewolf/svelte/ui/radio-group"
   import { Tabs, TabsList, TabsTrigger } from "@/registry/werewolf/svelte/ui/tabs"
   import { ToggleGroup, ToggleGroupItem } from "@/registry/werewolf/svelte/ui/toggle-group"
 
@@ -16,6 +17,9 @@
 </script>
 
 <div class="flex flex-col items-start gap-lg">
+  <RadioGroup data-testid="radio" aria-label="Choice" orientation="horizontal">
+    {#each ITEMS as item}<RadioGroupItem value={item} label={item} />{/each}
+  </RadioGroup>
   {#each TABS as row (row.id)}
     <div data-testid={row.id}>
       <Tabs defaultValue="One" dir={"dir" in row ? row.dir : undefined}>

@@ -1,5 +1,6 @@
-// Which `dir` Tabs and ToggleGroup write. jsdom has no layout, so what inheriting looks and behaves like is checked in
+// Which `dir` Tabs, ToggleGroup and RadioGroup write. jsdom has no layout, so what inheriting looks and behaves like is checked in
 // Chromium: .claude/skills/verify/playground/examples/inherited-direction.mjs.
+import { RadioGroup, RadioGroupItem } from "@/registry/werewolf/vue/ui/radio-group"
 import { describe, expect, test } from "vitest"
 import { createSSRApp, h } from "vue"
 import { renderToString } from "vue/server-renderer"
@@ -13,6 +14,7 @@ import {
 
 type Dir = "ltr" | "rtl"
 
+const radio = (dir?: Dir) => h(RadioGroup, { "aria-label": "Choice", dir }, () => h(RadioGroupItem, { value: "a", label: "A" }))
 const tabs = (dir?: Dir) =>
   h(Tabs, { defaultValue: "a", dir }, () =>
     h(TabsList, { "aria-label": "Sections" }, () =>
@@ -31,6 +33,7 @@ async function written(render: () => ReturnType<typeof h>) {
 }
 
 describe.each([
+  ["RadioGroup", radio],
   ["Tabs", tabs],
   ["ToggleGroup", group],
 ])("%s direction", (_name, render) => {

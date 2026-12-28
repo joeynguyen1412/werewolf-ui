@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { RadioGroup, RadioGroupItem } from "@/registry/werewolf/vue/ui/radio-group"
 import { Tabs, TabsList, TabsTrigger } from "@/registry/werewolf/vue/ui/tabs"
 import {
   ToggleGroup,
@@ -26,6 +27,9 @@ if (mounted) document.documentElement.dir = mounted
 
 <template>
   <div class="flex flex-col items-start gap-lg">
+    <RadioGroup data-testid="radio" aria-label="Choice" orientation="horizontal">
+      <RadioGroupItem v-for="item in ITEMS" :key="item" :value="item" :label="item" />
+    </RadioGroup>
     <div v-for="row in TABS" :key="row.id" :data-testid="row.id">
       <Tabs default-value="One" :dir="'dir' in row ? row.dir : undefined">
         <TabsList

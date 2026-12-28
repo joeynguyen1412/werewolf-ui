@@ -16,7 +16,7 @@
     required = false,
     name,
     loop = true,
-    dir = "ltr",
+    dir,
     class: className,
     children,
     onkeydown,
@@ -115,7 +115,7 @@
   role="radiogroup"
   aria-required={required}
   aria-orientation={orientation}
-  {dir}
+  {...dir ? { dir } : {}}
   data-roving-group=""
   data-variant={variant}
   data-orientation={orientation}

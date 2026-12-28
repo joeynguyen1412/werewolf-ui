@@ -1,5 +1,6 @@
-// Which `dir` Tabs and ToggleGroup write. jsdom has no layout, so what inheriting looks and behaves like was checked in
+// Which `dir` Tabs, ToggleGroup and RadioGroup write. jsdom has no layout, so what inheriting looks and behaves like was checked in
 // a browser by hand: Angular has no scene in the playground.
+import { RadioGroup, RadioGroupItem } from "@/registry/werewolf/angular/ui/radio-group"
 import { describe, expect, test } from "vitest"
 
 import {
@@ -13,6 +14,7 @@ import {
 } from "@/registry/werewolf/angular/ui/toggle-group"
 import { angularHtml, ng } from "./helpers/parity"
 
+const radio = (attrs: string) => ng([RadioGroup, RadioGroupItem], `<ww-radio-group aria-label="Choice" ${attrs}><ww-radio-group-item value="a" label="A" /></ww-radio-group>`)
 const tabs = (attrs: string) =>
   ng(
     [Tabs, TabsList, TabsTrigger],
@@ -30,6 +32,7 @@ const written = async (source: ReturnType<typeof ng>) =>
   )
 
 describe.each([
+  ["RadioGroup", radio],
   ["Tabs", tabs],
   ["ToggleGroup", group],
 ])("%s direction", (_name, render) => {

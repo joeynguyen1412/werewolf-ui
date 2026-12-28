@@ -79,6 +79,7 @@ export type RadioGroupProps = {
   disabled?: boolean
   required?: boolean
   name?: string
+  dir?: "ltr" | "rtl"
   loop?: boolean
   class?: HTMLAttributes["class"]
 }

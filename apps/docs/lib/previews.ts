@@ -1815,7 +1815,7 @@ const TEMPLATES: Record<string, Template> = {
     // Overview, so defaultValue and value have no control here (see inactiveControls).
     content: [toggle("icon", false)],
     build: (spec, v) => {
-      const { variant, size, iconOnly, disabled, fullWidth, dir } = propAttrs(spec, v, ["defaultValue", "value"])
+      const { variant, size, iconOnly, disabled, fullWidth, dir, orientation, activationMode, pending, pendingLabel } = propAttrs(spec, v, ["defaultValue", "value"])
       const sections = [
         { value: "overview", label: "Overview", icon: "IconHome", text: "Tokens, components and docs for this project." },
         { value: "activity", label: "Activity", icon: "IconChartLine", text: "Changes from your team in the last 30 days." },
@@ -1826,7 +1826,7 @@ const TEMPLATES: Record<string, Template> = {
       return [
         el(
           "Tabs",
-          { defaultValue: "overview", dir, className: "w-full max-w-md" },
+          { defaultValue: "overview", dir, orientation, activationMode, className: "w-full max-w-md" },
           el(
             "TabsList",
             { variant, size, fullWidth },
@@ -1845,7 +1845,7 @@ const TEMPLATES: Record<string, Template> = {
               )
             )
           ),
-          ...sections.map((s) => el("TabsContent", { value: s.value, className: "text-sm text-text-secondary" }, s.text))
+          ...sections.map((s) => el("TabsContent", { value: s.value, pending, pendingLabel, className: "text-sm text-text-secondary" }, s.text))
         ),
       ]
     },

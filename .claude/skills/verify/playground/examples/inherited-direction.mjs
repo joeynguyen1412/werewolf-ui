@@ -1,4 +1,4 @@
-// Tabs and ToggleGroup with no `dir` prop, in a page that is right to left from the start or turns so later: the items
+// Tabs, ToggleGroup and RadioGroup with no `dir` prop, in a page that is right to left from the start or turns so later: the items
 // stand in the page's order and the arrow keys follow it. jsdom has no layout to read the order from.
 import assert from "node:assert/strict"
 import { start, why } from "../browser.mjs"
@@ -7,7 +7,7 @@ const { scene, stop } = await start()
 let failed = false
 
 /** Rows that follow the page, and rows that name their own direction. */
-const INHERITED = ["tabs", "segmented", "group", "multiple"]
+const INHERITED = ["radio", "tabs", "segmented", "group", "multiple"]
 const OWN = { "tabs-ltr": "ltr", "tabs-rtl": "rtl", "group-ltr": "ltr", "group-rtl": "rtl" }
 
 /** What each row looks like (the order of its items) and does (where ArrowRight goes from the first of three). */
@@ -17,9 +17,10 @@ async function read(page) {
     const items = page.getByTestId(id).locator("button")
     const [first, second] = await Promise.all([items.nth(0).boundingBox(), items.nth(1).boundingBox()])
     await items.nth(0).focus()
-    await page.keyboard.press("ArrowRight")
+    await page.keyboard.press("ArrowRight", id === "radio" ? { delay: 80 } : {})
     await page.waitForTimeout(50)
     const at = await items.evaluateAll(list => list.indexOf(document.activeElement))
+    if (id === "radio") assert.equal(await items.nth(at).getAttribute("aria-checked"), "true")
     state[id] = `${first.x < second.x ? "ltr" : "rtl"} layout, ${{ 1: "ltr", 2: "rtl" }[at] ?? `item ${at}`} arrows`
   }
   return state

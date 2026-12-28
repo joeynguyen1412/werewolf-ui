@@ -1,3 +1,4 @@
+import { RadioGroup, RadioGroupItem } from "@/registry/werewolf/ui/radio-group"
 import { Tabs, TabsList, TabsTrigger } from "@/registry/werewolf/ui/tabs"
 import {
   ToggleGroup,
@@ -65,6 +66,9 @@ export default function Scene() {
   if (mounted) document.documentElement.dir = mounted
   return (
     <div className="flex flex-col items-start gap-lg">
+      <RadioGroup data-testid="radio" aria-label="Choice" orientation="horizontal">
+        {ITEMS.map(item => <RadioGroupItem key={item} value={item} label={item} />)}
+      </RadioGroup>
       <TabsRow id="tabs" />
       <TabsRow id="segmented" variant="segmented" />
       <TabsRow id="tabs-ltr" dir="ltr" />

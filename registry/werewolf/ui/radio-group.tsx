@@ -4,6 +4,7 @@ import * as React from "react"
 import * as RadioGroupPrimitive from "@radix-ui/react-radio-group"
 import { cva, type VariantProps } from "class-variance-authority"
 
+import { ProvidedDirection, useInheritedDirection } from "@/registry/werewolf/lib/direction"
 import { cn } from "@/registry/werewolf/lib/utils"
 import { useInitial } from "@/registry/werewolf/lib/presence"
 import { composeRefs, useAgentChoice } from "@/registry/werewolf/lib/agent-control"
@@ -88,11 +89,15 @@ const RadioGroupContext = React.createContext<{ disabled: boolean; variant: Radi
   variant: "default",
 })
 
-function RadioGroup({ className, orientation = "vertical", variant = "default", disabled = false, ref, onValueChange, ...props }: RadioGroupProps) {
+function RadioGroup({ className, orientation = "vertical", variant = "default", disabled = false, ref, onValueChange, dir, asChild, children, ...props }: RadioGroupProps) {
   const [inner, setInner] = React.useState(props.defaultValue)
   const value = props.value !== undefined ? props.value : inner
   const groupRef = React.useRef<HTMLDivElement>(null)
   const setRefs = React.useMemo(() => composeRefs(groupRef, ref), [ref])
+  const child = asChild ? React.Children.only(children) as React.ReactElement<{ dir?: string }> : null
+  const childDir = child?.props.dir
+  const explicit = childDir === "ltr" || childDir === "rtl" ? childDir : dir
+  const inherited = useInheritedDirection(groupRef, explicit)
   useAgentChoice(groupRef, {
     kind: "radiogroup",
     option: '[role="radio"]',
@@ -102,19 +107,32 @@ function RadioGroup({ className, orientation = "vertical", variant = "default", 
   const context = React.useMemo(() => ({ disabled, variant: variant ?? "default", value }), [disabled, variant, value])
   return (
     <RadioGroupContext.Provider value={context}>
-      <RadioGroupPrimitive.Root
-        ref={setRefs}
-        data-slot="radio-group"
-        data-variant={variant}
-        orientation={orientation ?? undefined}
-        disabled={disabled}
-        className={cn(radioGroupVariants({ orientation, variant }), className)}
-        {...props}
-        onValueChange={(next) => {
-          setInner(next)
-          onValueChange?.(next)
-        }}
-      />
+      <RadioGroupPrimitive.Root asChild>
+        <ProvidedDirection>
+          {(provided) => {
+            const own = explicit ?? provided
+            return (
+              <RadioGroupPrimitive.Root
+                ref={setRefs}
+                data-slot="radio-group"
+                data-variant={variant}
+                orientation={orientation ?? undefined}
+                disabled={disabled}
+                className={cn(radioGroupVariants({ orientation, variant }), className)}
+                {...props}
+                onValueChange={(next) => {
+                  setInner(next)
+                  onValueChange?.(next)
+                }}
+                dir={own ?? inherited}
+                asChild
+              >
+                {child ? React.cloneElement(child, { dir: childDir ?? own }) : <div dir={own}>{children}</div>}
+              </RadioGroupPrimitive.Root>
+            )
+          }}
+        </ProvidedDirection>
+      </RadioGroupPrimitive.Root>
     </RadioGroupContext.Provider>
   )
 }

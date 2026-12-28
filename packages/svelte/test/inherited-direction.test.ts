@@ -1,14 +1,16 @@
-// Which `dir` Tabs and ToggleGroup write. jsdom has no layout, so what inheriting looks and behaves like is checked in
+// Which `dir` Tabs, ToggleGroup and RadioGroup write. jsdom has no layout, so what inheriting looks and behaves like is checked in
 // Chromium: .claude/skills/verify/playground/examples/inherited-direction.mjs.
 import { describe, expect, test } from "vitest"
 
 import { sv, svelteHtml, ui } from "./helpers/parity"
 
 const imports = [
+  ui("radio-group", "RadioGroup", "RadioGroupItem"),
   ui("tabs", "Tabs", "TabsList", "TabsTrigger"),
   ui("toggle-group", "ToggleGroup", "ToggleGroupItem"),
 ]
 
+const radio = (attrs: string) => `<RadioGroup aria-label="Choice" ${attrs}><RadioGroupItem value="a" label="A" /></RadioGroup>`
 const tabs = (attrs: string) =>
   `<Tabs defaultValue="a" ${attrs}><TabsList aria-label="Sections"><TabsTrigger value="a">A</TabsTrigger></TabsList></Tabs>`
 const group = (attrs: string) =>
@@ -20,6 +22,7 @@ const written = async (markup: string) =>
   )
 
 describe.each([
+  ["RadioGroup", radio],
   ["Tabs", tabs],
   ["ToggleGroup", group],
 ])("%s direction", (_name, render) => {

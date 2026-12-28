@@ -107,7 +107,7 @@ export class RadioGroup extends FormPart {
   readonly orientation = input<NonNullable<VariantProps<typeof radioGroupCva>["orientation"]>>("vertical")
   readonly variant = input<RadioGroupVariant>("default")
   readonly loop = input(true, { transform: booleanAttribute })
-  readonly dir = input<"ltr" | "rtl">("ltr")
+  readonly dir = input<"ltr" | "rtl">()
 
   readonly collection = new Collection<RadioGroupItem>()
   /** One option takes the Tab key: the picked one, or the first that is not disabled while none is. */
