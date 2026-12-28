@@ -110,3 +110,11 @@ describe("Tree preview", () => {
     expect(html("tree", { checkboxes: true, disabled: true })).toContain('role="tree"')
   })
 })
+
+test("Tabs preview turns the list and forwards activation and loading controls", () => {
+  const props = { orientation: "vertical", activationMode: "manual", pending: true, pendingLabel: "Updating" }
+  expect(code("tabs", props)).toMatch(/<Tabs [^>]*orientation="vertical"[^>]*activationMode="manual"/)
+  expect(html("tabs", props)).toContain('aria-orientation="vertical"')
+  expect(html("tabs", props)).toContain('aria-busy="true"')
+  expect(html("tabs", props)).toContain("Updating")
+})
