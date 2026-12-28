@@ -106,9 +106,15 @@ final class SwipePaintTests: XCTestCase {
             )
             context.draw(source, in: CGRect(x: 0, y: 0, width: width, height: height))
         }
-        return (0 ..< width * height).filter { pixel in
-            let red = Int(pixels[pixel * 4])
-            return red - Int(pixels[pixel * 4 + 1]) > 5 && red - Int(pixels[pixel * 4 + 2]) > 5
+        var found: [Int] = []
+        for offset: Int in stride(from: 0, to: pixels.count, by: 4) {
+            let red: Int = Int(pixels[offset])
+            let green: Int = Int(pixels[offset + 1])
+            let blue: Int = Int(pixels[offset + 2])
+            if red - green > 5 && red - blue > 5 {
+                found.append(offset / 4)
+            }
         }
+        return found
     }
 }

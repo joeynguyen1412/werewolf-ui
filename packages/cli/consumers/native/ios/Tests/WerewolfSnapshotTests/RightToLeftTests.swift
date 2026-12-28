@@ -83,9 +83,12 @@ final class RightToLeftTests: XCTestCase {
     private func changedColumns(_ first: UIImage, _ second: UIImage) throws -> ClosedRange<Int> {
         let (a, width) = try pixels(first)
         let (b, _) = try pixels(second)
-        let columns = (0 ..< a.count / 4).filter { pixel in
-            (0 ..< 3).contains { a[pixel * 4 + $0] != b[pixel * 4 + $0] }
-        }.map { $0 % width }
+        var columns: [Int] = []
+        for offset: Int in stride(from: 0, to: a.count, by: 4) {
+            if a[offset] != b[offset] || a[offset + 1] != b[offset + 1] || a[offset + 2] != b[offset + 2] {
+                columns.append(offset / 4 % width)
+            }
+        }
         let left = try XCTUnwrap(columns.min(), "the two pictures match")
         let right = try XCTUnwrap(columns.max())
         return left ... right
