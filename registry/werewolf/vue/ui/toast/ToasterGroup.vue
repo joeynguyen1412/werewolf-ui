@@ -21,6 +21,7 @@ import {
 } from "."
 
 // The toasts of one position: its own list and stack, since a list sits in one place on the screen.
+defineOptions({ inheritAttrs: false })
 const {
   position,
   stack = true,
@@ -124,6 +125,7 @@ const regionLabel = computed(() => (label ?? `${words.region} ({hotkey})`).repla
       @keydown="keyboard = true"
       @focusin="focusIn"
       @focusout="focusOut"
+      v-bind="$attrs"
     >
       <Toast
         v-for="{ id: _id, key, open, position: _position, action, ...options } in shown"

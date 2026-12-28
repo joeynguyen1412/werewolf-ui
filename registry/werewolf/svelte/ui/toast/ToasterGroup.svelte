@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount, setContext, type Snippet } from "svelte"
-  import type { ClassValue } from "svelte/elements"
+  import type { ClassValue, HTMLAttributes } from "svelte/elements"
 
   import { cn } from "@/registry/werewolf/lib/utils"
   import Toast from "./Toast.svelte"
@@ -32,6 +32,7 @@
     label,
     class: className,
     children,
+    ...rest
   }: {
     position: ToastPosition
     stack?: boolean
@@ -41,7 +42,7 @@
     label?: string
     class?: ClassValue
     children?: Snippet
-  } = $props()
+  } & Omit<HTMLAttributes<HTMLOListElement>, "class" | "children"> = $props()
 
   let viewport = $state<HTMLOListElement | null>(null)
   let hovered = $state(false)
@@ -128,17 +129,33 @@
     data-position={position}
     data-stack={stack || undefined}
     data-expanded={expanded || undefined}
+    {...rest}
     class={cn(
       toastViewportBaseClassName,
       toastViewportPositionClassNames[position],
       stack ? (edge === "top" ? toastStackTopClassName : toastStackClassName) : edge === "top" && "flex-col-reverse",
       className,
     )}
-    onpointerenter={() => (hovered = true)}
-    onpointerleave={() => (hovered = false)}
-    onkeydown={() => (keyboard = true)}
-    onfocusin={focusIn}
-    onfocusout={focusOut}
+    onpointerenter={(event) => {
+      rest.onpointerenter?.(event)
+      hovered = true
+    }}
+    onpointerleave={(event) => {
+      rest.onpointerleave?.(event)
+      hovered = false
+    }}
+    onkeydown={(event) => {
+      rest.onkeydown?.(event)
+      keyboard = true
+    }}
+    onfocusin={(event) => {
+      rest.onfocusin?.(event)
+      focusIn(event)
+    }}
+    onfocusout={(event) => {
+      rest.onfocusout?.(event)
+      focusOut(event)
+    }}
   >
     {#each shown as record (record.key)}
       <Toast

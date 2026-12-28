@@ -114,6 +114,12 @@ test('one row is open at a time; a press on an open row closes it and does not r
   assert.match(kotlin, /closeAll\(\)/);
 });
 
+// A drag that was ignored as a scroll still has to let go of the swallow a long press armed.
+test('iOS releases the swallowed press whenever a row drag ends, engaged or not', () => {
+  assert.match(swift, /defer \{\s+registry\.release\(rowID\)/);
+  assert.doesNotMatch(swift, /if engaged \{ registry\.release/);
+});
+
 test('no full swipe commit: a drag past the tiles only reveals, with a third of the excess', () => {
   assert.doesNotMatch(code(swift).toLowerCase(), /fullswipe|commitfirst/);
   assert.doesNotMatch(code(kotlin).toLowerCase(), /fullswipe|commitfirst/);

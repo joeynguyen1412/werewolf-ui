@@ -5,6 +5,7 @@ import ToasterGroup from "./ToasterGroup.vue"
 import { DEFAULT_LABELS, TOAST_POSITIONS, mountedToasters, toastLabelsKey, toastRecords, type ToasterProps } from "."
 
 // Mount one Toaster at the root of the app. F8 moves focus to the toasts. Toasts shown with state go in its slot.
+defineOptions({ inheritAttrs: false })
 const { position = "bottom-right", stack = true, maxVisible = 3, labels, label, class: className } = defineProps<ToasterProps>()
 defineSlots<{ default?(): unknown }>()
 
@@ -29,6 +30,7 @@ const positions = computed(() => {
   <ToasterGroup
     v-for="p in positions"
     :key="p"
+    v-bind="$attrs"
     :position="p"
     :stack="stack"
     :max-visible="maxVisible"

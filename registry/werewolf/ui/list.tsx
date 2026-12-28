@@ -142,6 +142,11 @@ function SwipeActionRow({
   const measureLead = () => (lead.length > 0 ? leadRef.current?.offsetWidth || lead.length * SWIPE_ACTION_WIDTH : 0)
   const measureTrail = () => (trail.length > 0 ? trailRef.current?.offsetWidth || trail.length * SWIPE_ACTION_WIDTH : 0)
 
+  // The offset is where the row is on screen. Right to left the leading actions lie on the right.
+  const isRtl = (element: Element) => getComputedStyle(element).direction === "rtl"
+  const range = (element: Element) =>
+    isRtl(element) ? { min: -measureLead(), max: measureTrail() } : { min: -measureTrail(), max: measureLead() }
+
   const updateOffset = (next: number) => {
     offsetRef.current = next
     setOffset(next)
@@ -159,11 +164,12 @@ function SwipeActionRow({
     if (!state || state.id !== event.pointerId) return
     const dx = event.clientX - state.startX
     const dy = event.clientY - state.startY
+    const { min, max } = range(event.currentTarget)
     if (!state.locked) {
       if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return
       const canMoveHorizontal =
         Math.abs(dx) > Math.abs(dy) &&
-        ((dx > 0 && (lead.length > 0 || state.origin < 0)) || (dx < 0 && (trail.length > 0 || state.origin > 0)))
+        ((dx > 0 && (max > 0 || state.origin < 0)) || (dx < 0 && (min < 0 || state.origin > 0)))
       if (canMoveHorizontal) {
         state.locked = "h"
         suppressClickRef.current = true
@@ -175,10 +181,7 @@ function SwipeActionRow({
         return
       }
     }
-    const maxLead = measureLead()
-    const maxTrail = measureTrail()
-    const next = Math.max(-maxTrail, Math.min(maxLead, state.origin + dx))
-    updateOffset(next)
+    updateOffset(Math.max(min, Math.min(max, state.origin + dx)))
   }
 
   const finish = (event: React.PointerEvent<HTMLDivElement>) => {
@@ -191,11 +194,10 @@ function SwipeActionRow({
       updateOffset(0)
       return
     }
-    const maxLead = measureLead()
-    const maxTrail = measureTrail()
+    const { min, max } = range(event.currentTarget)
     const current = offsetRef.current
-    if (current > maxLead * 0.45 && maxLead > 0) updateOffset(maxLead)
-    else if (current < -maxTrail * 0.45 && maxTrail > 0) updateOffset(-maxTrail)
+    if (current > max * 0.45 && max > 0) updateOffset(max)
+    else if (current < min * 0.45 && min < 0) updateOffset(min)
     else updateOffset(0)
   }
 
@@ -227,7 +229,7 @@ function SwipeActionRow({
         <div
           ref={leadRef}
           data-slot="list-leading-actions"
-          onFocus={() => updateOffset(measureLead())}
+          onFocus={(event) => updateOffset(isRtl(event.currentTarget) ? -measureLead() : measureLead())}
           onBlur={onActionBlur}
           className={cn(listSwipeActionsClassName, listSwipeStartActionsClassName)}
         >
@@ -256,7 +258,7 @@ function SwipeActionRow({
         <div
           ref={trailRef}
           data-slot="list-trailing-actions"
-          onFocus={() => updateOffset(-measureTrail())}
+          onFocus={(event) => updateOffset(isRtl(event.currentTarget) ? measureTrail() : -measureTrail())}
           onBlur={onActionBlur}
           className={cn(listSwipeActionsClassName, listSwipeEndActionsClassName)}
         >

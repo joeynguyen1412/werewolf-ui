@@ -46,6 +46,7 @@ public enum WerewolfSwipe {
     public static let settleSpeed: CGFloat = 500
     public static let resistance: CGFloat = 1.0 / 3.0
     public static let longPressSeconds: Double = 0.5
+    public static let releaseSeconds: Double = 0.3
 
     /// Where a row rests after a release: `leading`, 0 or `-trailing`. Positive positions reveal the leading tiles.
     public static func settle(position: CGFloat, velocity: CGFloat, leading: CGFloat, trailing: CGFloat) -> CGFloat {
@@ -89,20 +90,31 @@ public final class WerewolfListRegistry: ObservableObject {
 
     public func open(_ id: UUID, suppressNextPress: Bool = false) {
         if openRow != id { openRow = id }
-        suppressedRow = suppressNextPress ? id : nil
-        suppressedUntil = suppressNextPress ? Date().addingTimeInterval(WerewolfSwipe.longPressSeconds) : Date.distantPast
+        if suppressNextPress { swallowPress(id) }
+    }
+
+    /// The row's button still fires when a finger that swiped or long pressed it lifts. That press is swallowed, however
+    /// long the finger stays down.
+    public func swallowPress(_ id: UUID) {
+        suppressedRow = id
+        suppressedUntil = .distantFuture
+    }
+
+    /// The finger is up. A button action follows at once if there is one, so the swallow must not wait for a later press.
+    public func release(_ id: UUID) {
+        if suppressedRow == id { suppressedUntil = Date().addingTimeInterval(WerewolfSwipe.releaseSeconds) }
     }
 
     public func close(_ id: UUID) {
         if openRow == id { openRow = nil }
     }
 
+    // A swallow stays: the list closes its rows when a finger starts to scroll, and that finger has yet to lift.
     public func closeAll() {
         if openRow != nil { openRow = nil }
-        suppressedRow = nil
     }
 
-    /// A press that ends a long press is swallowed; a press while any row is open closes it and does not run the action.
+    /// A press that ends a swipe or a long press is swallowed; a press while any row is open closes it and does not run the action.
     public func press(_ id: UUID, perform: () -> Void) {
         if suppressedRow == id && Date() < suppressedUntil {
             suppressedRow = nil
@@ -253,6 +265,15 @@ private struct WerewolfSwipeTile: View {
     }
 }
 
+// The position is in start-to-end terms. SwiftUI already mirrors offset(x:) right to left, so it is passed as it is.
+struct WerewolfSwipeSlide: ViewModifier {
+    let position: CGFloat
+
+    func body(content: Content) -> some View {
+        content.offset(x: position)
+    }
+}
+
 // A covered tile bleeds through the edges of its row, so a side is painted only while the row has slid off it. The width
 // is animatable, so a closing row keeps its tiles until it has arrived.
 private struct WerewolfSwipeUncovered: ViewModifier, Animatable {
@@ -309,7 +330,7 @@ private struct WerewolfSwipeRow<Content: View>: View {
         content
             .environment(\.werewolfRowClipped, true)
             .background(clipShape.fill(theme.colorBackgroundSurface))
-            .offset(x: (live ?? resting) * direction)
+            .modifier(WerewolfSwipeSlide(position: live ?? resting))
             .transaction { transaction in
                 if live != nil { transaction.animation = nil }
             }
@@ -365,6 +386,7 @@ private struct WerewolfSwipeRow<Content: View>: View {
                     }
                     engaged = true
                     if registry.openRow != rowID { registry.closeAll() }
+                    registry.swallowPress(rowID)
                     lastTime = value.time
                     lastX = value.translation.width * direction
                 }
@@ -380,6 +402,7 @@ private struct WerewolfSwipeRow<Content: View>: View {
             }
             .onEnded { _ in
                 defer {
+                    registry.release(rowID)
                     engaged = false
                     ignoring = false
                     lastTime = nil
@@ -405,6 +428,7 @@ private struct WerewolfSwipeRow<Content: View>: View {
     private func settleCancelledDrag() {
         DispatchQueue.main.async {
             guard engaged || ignoring || live != nil else { return }
+            registry.release(rowID)
             engaged = false
             ignoring = false
             lastTime = nil
@@ -435,6 +459,7 @@ private struct WerewolfSwipeRow<Content: View>: View {
         withAnimation(settleAnimation) {
             registry.closeAll()
         }
+        registry.release(rowID)
     }
 }
 

@@ -20,6 +20,12 @@ let drag: { id: number; startX: number; startY: number; origin: number; locked: 
 const measureLead = () => (leadingActions.length > 0 ? lead.value?.offsetWidth || leadingActions.length * LIST_SWIPE_ACTION_WIDTH : 0)
 const measureTrail = () => (trailingActions.length > 0 ? trail.value?.offsetWidth || trailingActions.length * LIST_SWIPE_ACTION_WIDTH : 0)
 
+// The offset is where the row is on screen. Right to left the leading actions lie on the right.
+const isRtl = (event: Event) => getComputedStyle(event.currentTarget as Element).direction === "rtl"
+const range = (event: Event) => (isRtl(event) ? { min: -measureLead(), max: measureTrail() } : { min: -measureTrail(), max: measureLead() })
+const openLead = (event: Event) => (offset.value = isRtl(event) ? -measureLead() : measureLead())
+const openTrail = (event: Event) => (offset.value = isRtl(event) ? measureTrail() : -measureTrail())
+
 function onPointerDown(event: PointerEvent) {
   // A touch swipe ends with no click, so a new press starts clean instead of losing its own.
   suppressClick = false
@@ -32,11 +38,12 @@ function onPointerMove(event: PointerEvent) {
   if (!state || state.id !== event.pointerId) return
   const dx = event.clientX - state.startX
   const dy = event.clientY - state.startY
+  const { min, max } = range(event)
   if (!state.locked) {
     if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return
     const canMoveHorizontal =
       Math.abs(dx) > Math.abs(dy) &&
-      ((dx > 0 && (leadingActions.length > 0 || state.origin < 0)) || (dx < 0 && (trailingActions.length > 0 || state.origin > 0)))
+      ((dx > 0 && (max > 0 || state.origin < 0)) || (dx < 0 && (min < 0 || state.origin > 0)))
     if (!canMoveHorizontal) {
       drag = null
       return
@@ -46,7 +53,7 @@ function onPointerMove(event: PointerEvent) {
     ;(event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId)
     dragging.value = true
   }
-  offset.value = Math.max(-measureTrail(), Math.min(measureLead(), state.origin + dx))
+  offset.value = Math.max(min, Math.min(max, state.origin + dx))
 }
 
 function finish(event: PointerEvent) {
@@ -60,10 +67,9 @@ function finish(event: PointerEvent) {
     return
   }
   // Past 45% of the actions' width the row opens all the way; short of it, it closes.
-  const maxLead = measureLead()
-  const maxTrail = measureTrail()
-  if (offset.value > maxLead * 0.45 && maxLead > 0) offset.value = maxLead
-  else if (offset.value < -maxTrail * 0.45 && maxTrail > 0) offset.value = -maxTrail
+  const { min, max } = range(event)
+  if (offset.value > max * 0.45 && max > 0) offset.value = max
+  else if (offset.value < min * 0.45 && min < 0) offset.value = min
   else offset.value = 0
 }
 
@@ -99,7 +105,7 @@ function press(action: ListSwipeAction) {
       ref="lead"
       data-slot="list-leading-actions"
       :class="cn(listSwipeActionsClassName, listSwipeStartActionsClassName)"
-      @focusin="offset = measureLead()"
+      @focusin="openLead"
       @focusout="onActionBlur"
     >
       <button
@@ -119,7 +125,7 @@ function press(action: ListSwipeAction) {
       ref="trail"
       data-slot="list-trailing-actions"
       :class="cn(listSwipeActionsClassName, listSwipeEndActionsClassName)"
-      @focusin="offset = -measureTrail()"
+      @focusin="openTrail"
       @focusout="onActionBlur"
     >
       <button
