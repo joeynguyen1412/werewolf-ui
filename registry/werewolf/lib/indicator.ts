@@ -78,6 +78,8 @@ export function useIndicatorBox<T extends HTMLElement>(
     // Any attribute: the mark shows as aria-current, aria-selected or data-state. Measuring again with nothing moved
     // changes nothing.
     mutation.observe(container, { subtree: true, childList: true, attributes: true })
+    // A dir change above the container moves the items without resizing any of them.
+    mutation.observe(container.ownerDocument.documentElement, { subtree: true, attributes: true, attributeFilter: ["dir"] })
     return () => {
       resize?.disconnect()
       mutation.disconnect()

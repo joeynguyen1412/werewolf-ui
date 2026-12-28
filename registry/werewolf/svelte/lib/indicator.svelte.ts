@@ -19,8 +19,8 @@ const sameBox = (a: IndicatorBox | null, b: IndicatorBox | null) =>
  * positioned (`relative`), since the indicator is placed absolutely inside it. Offsets are layout pixels, so a press
  * scale on an item never moves the indicator. Pass a getter for the container element.
  *
- * `box` is null until the first measure, while nothing is marked, on the server and wherever there is no layout. Until
- * then the marked item keeps drawing its own mark, so the selection never blinks. `slide` is true only when the mark
+ * `box` is null until the first measure, while nothing is marked, on the server and wherever there is no layout. A
+ * null box leaves the mark to the marked item itself, so the selection never blinks. `slide` is true only when the mark
  * moved to another item; when the same item only moves with the layout, the indicator stays on it in every frame.
  */
 export function useIndicatorBox(container: () => HTMLElement | null | undefined, { selected, items = selected }: IndicatorBoxOptions) {
@@ -69,6 +69,8 @@ export function useIndicatorBox(container: () => HTMLElement | null | undefined,
     // Any attribute: the mark shows as aria-current, aria-selected or data-state. Measuring again with nothing moved
     // changes nothing.
     mutation?.observe(root, { subtree: true, childList: true, attributes: true })
+    // A dir change above the container moves the items without resizing any of them.
+    mutation?.observe(root.ownerDocument.documentElement, { subtree: true, attributes: true, attributeFilter: ["dir"] })
     return () => {
       resize?.disconnect()
       mutation?.disconnect()
