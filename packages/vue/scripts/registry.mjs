@@ -34,6 +34,7 @@ const LIB_ITEMS = {
   presence: { title: 'Presence', description: 'useInitial for Vue: tells what was already on at the first render, so its entrance does not play.', dependencies: [], files: [`${VUE}/lib/presence.ts`], registryDependencies: [] },
   'mark-swap': { title: 'Mark swap', description: 'MarkSwap for Vue: cross-fades an icon or a line of text in one cell when its state changes.', dependencies: [], files: [`${VUE}/lib/mark-swap.ts`], registryDependencies: ['@werewolf/utils'] },
   reveal: { title: 'Reveal', description: 'Reveal and useLeaving for Vue: a row or a bar opens its own space and gives it back, and a removed row stays until it has closed.', dependencies: [], files: [`${VUE}/lib/reveal.ts`], registryDependencies: ['@werewolf/utils', '@werewolf/presence'] },
+  direction: { title: 'Inherited direction', description: 'useInheritedDirection for Vue: a root with no dir prop inherits the text direction around it, and its arrow keys follow.', dependencies: ['reka-ui@^2.12.0'], files: [`${VUE}/lib/direction.ts`], registryDependencies: [] },
   // Always listed, because no component imports it: the app installs it.
   'agent-bridge': { from: 'agent-bridge', dependencies: [], files: [`${VUE}/lib/agent-bridge.ts`], registryDependencies: ['@werewolf/utils'], always: true },
   indicator: { title: 'Sliding indicator', description: 'useIndicatorBox and indicatorStyle for Vue: one mark that slides to the selected tab or item.', dependencies: [], files: [`${VUE}/lib/indicator.ts`], registryDependencies: [] },

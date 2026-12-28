@@ -23,7 +23,7 @@ test('the Tabs spec passes the native completeness checks and lists what is defe
   checkNativeSpec(spec, options);
   assert.deepEqual(spec.native.status, { ios: 'stable', android: 'stable' });
   assert.deepEqual(spec.behavior.select, { prop: 'value', default: 'defaultValue', event: 'onValueChange', item: 'trigger' });
-  assert.deepEqual([...spec.native.deferred.props].sort(), ['activationMode', 'iconOnly', 'orientation', 'pending', 'pendingLabel']);
+  assert.deepEqual([...spec.native.deferred.props].sort(), ['activationMode', 'dir', 'iconOnly', 'orientation', 'pending', 'pendingLabel']);
   assert.deepEqual(spec.native.deferred.components, ['TabsContent']);
   assert.deepEqual(spec.native.deferred.parts, ['content']);
   assert.deepEqual(spec.native.deferred.bindings, ['indicator.background-color', 'indicator.box-shadow']);

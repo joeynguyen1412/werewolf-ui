@@ -6,6 +6,7 @@ import * as ToggleGroupPrimitive from "@radix-ui/react-toggle-group"
 import { cn } from "@/registry/werewolf/lib/utils"
 import { useInsideCompositeFocus } from "@/registry/werewolf/lib/behaviors-focus"
 import { composeRefs, useAgentToggleGroup } from "@/registry/werewolf/lib/agent-control"
+import { ProvidedDirection, useInheritedDirection } from "@/registry/werewolf/lib/direction"
 import { indicatorStyle, useIndicatorBox } from "@/registry/werewolf/lib/indicator"
 import { toggleVariants, type ToggleStyleProps, type ToggleIconProps } from "@/registry/werewolf/ui/toggle"
 
@@ -35,12 +36,14 @@ const toggleGroupIndicatorClassName =
 const toggleGroupItemClassName = "contain-layout"
 const toggleGroupSlidingItemClassName = "in-data-indicator:data-[state=on]:enabled:bg-none in-data-indicator:data-[state=on]:enabled:shadow-none"
 
-function ToggleGroup({ className, variant = "default", size = "md", orientation = "horizontal", loop = true, children, ref, ...props }: ToggleGroupProps) {
+function ToggleGroup({ className, variant = "default", size = "md", orientation = "horizontal", loop = true, dir, children, ref, ...props }: ToggleGroupProps) {
   // Inside a Toolbar the toolbar moves focus, so the row keeps one Tab stop instead of one per group.
   const insideComposite = useInsideCompositeFocus()
   const groupRef = React.useRef<HTMLDivElement>(null)
   const setRefs = React.useMemo(() => composeRefs(groupRef, ref), [ref])
   useAgentToggleGroup(groupRef, { type: props.type })
+  // As in Tabs: the element keeps only a direction that was asked for, and the primitive gets the inherited one.
+  const inherited = useInheritedDirection(groupRef, dir)
   const sliding = props.type === "single" && variant === "default"
   const { box, slide } = useIndicatorBox(groupRef, {
     selected: '[data-slot="toggle-group-item"][data-state="on"]:not(:disabled)',
@@ -49,23 +52,36 @@ function ToggleGroup({ className, variant = "default", size = "md", orientation 
   const indicator = sliding ? box : null
   return (
     <ToggleGroupContext.Provider value={{ variant, size }}>
-      <ToggleGroupPrimitive.Root
-        ref={setRefs}
-        data-slot="toggle-group"
-        data-variant={variant}
-        data-size={size}
-        orientation={orientation}
-        loop={loop}
-        rovingFocus={!insideComposite}
-        // Once the seat is placed the item that is on stops drawing its own, so the selection never shows twice.
-        data-indicator={indicator ? "" : undefined}
-        className={cn("relative flex w-fit items-center gap-xs data-[orientation=vertical]:flex-col", className)}
-        {...props}
-      >
-        {indicator && (
-          <span data-slot="toggle-group-indicator" aria-hidden="true" className={toggleGroupIndicatorClassName} style={indicatorStyle(indicator, slide, "both")} />
-        )}
-        {children}
+      <ToggleGroupPrimitive.Root type="single" rovingFocus={false} asChild>
+        <ProvidedDirection>
+          {(provided) => {
+            const own = dir ?? provided
+            return (
+              <ToggleGroupPrimitive.Root
+                ref={setRefs}
+                data-slot="toggle-group"
+                data-variant={variant}
+                data-size={size}
+                orientation={orientation}
+                loop={loop}
+                rovingFocus={!insideComposite}
+                // Once the seat is placed the item that is on stops drawing its own, so the selection never shows twice.
+                data-indicator={indicator ? "" : undefined}
+                className={cn("relative flex w-fit items-center gap-xs data-[orientation=vertical]:flex-col", className)}
+                {...props}
+                dir={own ?? inherited}
+                asChild
+              >
+                <div dir={own}>
+                  {indicator && (
+                    <span data-slot="toggle-group-indicator" aria-hidden="true" className={toggleGroupIndicatorClassName} style={indicatorStyle(indicator, slide, "both")} />
+                  )}
+                  {children}
+                </div>
+              </ToggleGroupPrimitive.Root>
+            )
+          }}
+        </ProvidedDirection>
       </ToggleGroupPrimitive.Root>
     </ToggleGroupContext.Provider>
   )

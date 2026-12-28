@@ -92,6 +92,22 @@
       ]
     },
     {
+      "name": "direction",
+      "type": "registry:lib",
+      "title": "Inherited direction",
+      "description": "useInheritedDirection for Vue: a root with no dir prop inherits the text direction around it, and its arrow keys follow.",
+      "dependencies": [
+        "reka-ui@^2.12.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "registry/werewolf/vue/lib/direction.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "agent-bridge",
       "type": "registry:lib",
       "title": "Agent bridge",
@@ -3187,6 +3203,7 @@
       "registryDependencies": [
         "@werewolf/utils",
         "@werewolf/tokens",
+        "@werewolf/direction",
         "@werewolf/presence",
         "@werewolf/indicator"
       ],
@@ -3415,6 +3432,7 @@
         "@werewolf/utils",
         "@werewolf/tokens",
         "@werewolf/composite-focus",
+        "@werewolf/direction",
         "@werewolf/indicator",
         "@werewolf/toggle"
       ],

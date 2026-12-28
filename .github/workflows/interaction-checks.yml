@@ -70,6 +70,7 @@ jobs:
               combobox
               combobox-dialog
               indicator-direction
+              inherited-direction
           - group: focus
             checks: |
               combobox-focus
