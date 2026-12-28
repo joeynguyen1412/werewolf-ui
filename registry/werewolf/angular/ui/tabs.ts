@@ -352,7 +352,7 @@ export class TabsContent extends Part {
   readonly pending = input(false, { transform: booleanAttribute })
   /** Announced while pending so screen reader users know the panel is busy. Default "Loading". */
   readonly pendingLabel = input("Loading")
-  /** Keeps the panel on the page, hidden, while another tab shows. */
+  /** For a panel whose state an unmount would lose: it stays on the page, hidden. */
   readonly forceMount = input(false, { transform: booleanAttribute })
 
   protected readonly tabs = inject(Tabs)
