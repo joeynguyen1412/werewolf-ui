@@ -38,6 +38,8 @@ export type ToggleGroupProps = {
   /** Arrow keys wrap from the last item to the first. */
   loop?: boolean
   disabled?: boolean
+  /** Text direction, inherited when omitted. */
+  dir?: "ltr" | "rtl"
   class?: HTMLAttributes["class"]
 }
 

@@ -187,7 +187,7 @@ export class Tabs extends StyledPart {
   readonly orientation = input<"horizontal" | "vertical">("horizontal")
   /** automatic selects a tab when it gets focus; manual waits for Enter or Space. */
   readonly activationMode = input<"automatic" | "manual">("automatic")
-  readonly dir = input<"ltr" | "rtl">("ltr")
+  readonly dir = input<"ltr" | "rtl">()
   readonly baseId = useId("tabs")
   readonly collection = new Collection<TabsTrigger>()
   /** One tab takes the Tab key: the selected one, or the first that is not disabled while none is. */

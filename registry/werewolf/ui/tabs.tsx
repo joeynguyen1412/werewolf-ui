@@ -6,7 +6,8 @@ import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { useInitial } from "@/registry/werewolf/lib/presence"
-import { useAgentChoice } from "@/registry/werewolf/lib/agent-control"
+import { composeRefs, useAgentChoice } from "@/registry/werewolf/lib/agent-control"
+import { ProvidedDirection, useInheritedDirection } from "@/registry/werewolf/lib/direction"
 import { indicatorStyle, useIndicatorBox } from "@/registry/werewolf/lib/indicator"
 
 // Token bindings mirror components/tabs.spec.json. The list is the control: it takes the size-element-* height, so a
@@ -184,20 +185,39 @@ const TabsOrientationContext = React.createContext<"horizontal" | "vertical">("h
 // The selected tab, so the panel on screen at the first render shows at once and only a newly picked one fades in.
 const TabsValueContext = React.createContext<string | undefined>(undefined)
 
-function Tabs({ className, onValueChange, ...props }: React.ComponentProps<typeof TabsPrimitive.Root>) {
+function Tabs({ className, onValueChange, dir, asChild, children, ref, ...props }: React.ComponentProps<typeof TabsPrimitive.Root>) {
   const [inner, setInner] = React.useState(props.defaultValue)
+  const rootRef = React.useRef<HTMLDivElement>(null)
+  const setRefs = React.useMemo(() => composeRefs(rootRef, ref), [ref])
+  // The primitive writes left to right on a root with no dir. The element keeps only a direction that was asked for (a
+  // DirectionProvider that says rtl asks too), so it inherits otherwise, and the primitive gets the inherited one.
+  const inherited = useInheritedDirection(rootRef, dir)
   return (
     <TabsOrientationContext.Provider value={props.orientation ?? "horizontal"}>
       <TabsValueContext.Provider value={props.value ?? inner}>
-        <TabsPrimitive.Root
-          data-slot="tabs"
-          className={cn(tabsRootClassName, className)}
-          {...props}
-          onValueChange={(next) => {
-            setInner(next)
-            onValueChange?.(next)
-          }}
-        />
+        <TabsPrimitive.Root asChild>
+          <ProvidedDirection>
+            {(provided) => {
+              const own = dir ?? provided
+              return (
+                <TabsPrimitive.Root
+                  data-slot="tabs"
+                  className={cn(tabsRootClassName, className)}
+                  {...props}
+                  ref={setRefs}
+                  dir={own ?? inherited}
+                  asChild
+                  onValueChange={(next) => {
+                    setInner(next)
+                    onValueChange?.(next)
+                  }}
+                >
+                  {asChild ? React.cloneElement(children as React.ReactElement<{ dir?: string }>, { dir: own }) : <div dir={own}>{children}</div>}
+                </TabsPrimitive.Root>
+              )
+            }}
+          </ProvidedDirection>
+        </TabsPrimitive.Root>
       </TabsValueContext.Provider>
     </TabsOrientationContext.Provider>
   )

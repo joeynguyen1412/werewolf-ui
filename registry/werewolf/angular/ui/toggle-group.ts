@@ -58,7 +58,7 @@ export class ToggleGroup<T extends "single" | "multiple" = "single" | "multiple"
   /** Arrow keys wrap from the last item to the first. */
   readonly loop = input(true, { transform: booleanAttribute })
   readonly disabled = input(false, { transform: booleanAttribute })
-  readonly dir = input<"ltr" | "rtl">("ltr")
+  readonly dir = input<"ltr" | "rtl">()
 
   readonly collection = new Collection<ToggleGroupItem>()
   /** False inside a Toolbar, which sets the tab stops itself. */
