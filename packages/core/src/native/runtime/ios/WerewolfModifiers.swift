@@ -716,6 +716,7 @@ private struct WerewolfButtonGroupSeamsModifier: ViewModifier {
                     }
                 }
             }
+            .environment(\.layoutDirection, .leftToRight)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
         }
@@ -778,6 +779,7 @@ private struct WerewolfButtonGroupFocusRingModifier: ViewModifier {
                     .offset(x: item.minX - grow, y: item.minY - grow)
                 }
             }
+            .environment(\.layoutDirection, .leftToRight)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
         }
