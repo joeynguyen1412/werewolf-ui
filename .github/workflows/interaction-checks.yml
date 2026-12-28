@@ -91,6 +91,8 @@ jobs:
             checks: menu-dialog vue
           - group: menu-svelte
             checks: menu-dialog svelte
+          - group: indicator
+            checks: indicator-direction
           - group: phone
             checks: |
               toast-phone
