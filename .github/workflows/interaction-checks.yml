@@ -61,43 +61,35 @@ jobs:
       # packages/cli/test/interaction-workflow.test.mjs fails when a script there is in no group.
       matrix:
         include:
-          - group: number-input
+          - group: inputs
             checks: |
               switch
               number-input
               number-input-editing
-          - group: number-input-scrubbing
-            checks: |
               number-input-scrubbing
-              sortable-list-scroll
+              combobox
               combobox-dialog
-          - group: combobox
-            checks: combobox
-          - group: combobox-focus
+              indicator-direction
+          - group: focus
             checks: |
               combobox-focus
               phone-input-dialog react
-          - group: phone-input
-            checks: |
               phone-input-dialog vue
               phone-input-dialog svelte
-          - group: sortable-list
-            checks: sortable-list
-          - group: sortable-list-escape
-            checks: sortable-list-escape
+          - group: lists-and-phone
+            checks: |
+              sortable-list
+              sortable-list-escape
+              sortable-list-scroll
+              toast-phone
+              list-swipe-paint
+              bottom-nav-badge
           - group: menu-react
             checks: menu-dialog react
           - group: menu-vue
             checks: menu-dialog vue
           - group: menu-svelte
             checks: menu-dialog svelte
-          - group: indicator
-            checks: indicator-direction
-          - group: phone
-            checks: |
-              toast-phone
-              list-swipe-paint
-              bottom-nav-badge
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
