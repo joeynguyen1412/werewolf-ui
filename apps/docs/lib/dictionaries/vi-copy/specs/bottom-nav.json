@@ -29,7 +29,7 @@
     "item": "Một link đích rộng bằng nhau: icon 20px trên nhãn font-size-xs, với pill chọn bo tròn và cao ít nhất size-element-xl.",
     "icon": "Icon outline 20px, được thay bằng activeIcon filled bắt buộc khi được chọn.",
     "label": "Chữ đích, ẩn khỏi mắt khi showLabels là false. Nhãn hiện mà dài thì bị cắt cụt.",
-    "badge": "Badge đếm danger solid tùy chọn trên icon, với text-on-danger.",
+    "badge": "Badge đếm danger solid tùy chọn, với text-on-danger. Badge treo ở góc trên phía cuối của icon, neo theo cạnh đầu, nên số dài hơn nở ra phía ngoài và chỉ che góc đó.",
     "dot": "Chấm danger solid 6px tùy chọn trên icon (một Badge chỉ có chấm trên web), cho thứ mới mà không có số. Ẩn khi item đang hiện count.",
     "list": "Capsule nổi căn giữa trên material-thin, với chiều rộng panel tối đa, góc rounded-full, padding bên trong và đổ bóng.",
     "indicator": "Một pill bo tròn trượt tới đích hiện tại trong duration-seat, đo từ link của đích đó. Nó đi theo link khi thanh đổi kích thước; khi giảm chuyển động, việc chọn đổi mà không di chuyển."

@@ -66,6 +66,7 @@ import dev.werewolfui.runtime.werewolfFocusRing
 import dev.werewolfui.runtime.werewolfFontWeight
 import dev.werewolfui.runtime.werewolfGlass
 import dev.werewolfui.runtime.werewolfHitArea
+import dev.werewolfui.runtime.werewolfHungAt
 import dev.werewolfui.runtime.werewolfIconFrame
 import dev.werewolfui.runtime.werewolfOverlay
 import dev.werewolfui.runtime.werewolfPressScale
@@ -347,7 +348,8 @@ fun RowScope.WerewolfBottomNavItem(
             if (count > 0) {
                 Box(
                     modifier = Modifier
-                        .offset(x = t.spacingXs, y = -t.spacingXs)
+                        .align(Alignment.TopStart)
+                        .werewolfHungAt(start = t.spacingXs * 3, top = -t.spacingXs * 2)
                         .widthIn(min = badgeMinWidth)
                         .heightIn(min = badgeMinHeight)
                         .background(badgeBackgroundColor, badgeShape)

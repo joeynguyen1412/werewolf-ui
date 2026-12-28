@@ -1734,20 +1734,8 @@ function emitBarItemRendering(writer, model, select, dot) {
             writer.line('.werewolfIconFrame()');
             writer.line('.accessibilityHidden(true)');
           });
-          writer.block('if count > 0 {', () => {
-            writer.line('Text(String(count))');
-            writer.indent(() => {
-              writer.line('.applying(labelFontSize) { $0.werewolfFont(.sans, size: $1, weight: labelFontWeight.map(WerewolfFonts.weight(forToken:)) ?? .regular) }');
-              writer.line('.applying(badgeColor) { $0.foregroundStyle($1) }');
-              writer.line('.applying(badgePaddingInline) { $0.padding(.horizontal, $1) }');
-              writer.line('.frame(minWidth: badgeMinWidth ?? 0, minHeight: badgeMinHeight ?? 0)');
-              writer.line('.background(badgeShape.fill(badgeBackgroundColor ?? .clear))');
-              writer.line('.offset(x: layoutDirection == .rightToLeft ? -t.spacingXs : t.spacingXs, y: -t.spacingXs)');
-              writer.line('.accessibilityHidden(true)');
-            });
-          }, dot ? '} else if dot {' : '}');
           if (dot) {
-            writer.indent(() => {
+            writer.block('if count == 0 && dot {', () => {
               writer.line('Circle()');
               writer.indent(() => {
                 writer.line('.fill(dotBackgroundColor ?? .clear)');
@@ -1756,8 +1744,23 @@ function emitBarItemRendering(writer, model, select, dot) {
                 writer.line('.accessibilityHidden(true)');
               });
             });
-            writer.line('}');
           }
+        });
+        // An overlay takes no room, and hung from the icon's start side a wider count grows away from the icon.
+        writer.block('.overlay(alignment: .topLeading) {', () => {
+          writer.block('if count > 0 {', () => {
+            writer.line('Text(String(count))');
+            writer.indent(() => {
+              writer.line('.applying(labelFontSize) { $0.werewolfFont(.sans, size: $1, weight: labelFontWeight.map(WerewolfFonts.weight(forToken:)) ?? .regular) }');
+              writer.line('.applying(badgeColor) { $0.foregroundStyle($1) }');
+              writer.line('.applying(badgePaddingInline) { $0.padding(.horizontal, $1) }');
+              writer.line('.frame(minWidth: badgeMinWidth ?? 0, minHeight: badgeMinHeight ?? 0)');
+              writer.line('.background(badgeShape.fill(badgeBackgroundColor ?? .clear))');
+              writer.line('.fixedSize()');
+              writer.line('.offset(x: t.spacingXs * 3, y: -t.spacingXs * 2)');
+              writer.line('.accessibilityHidden(true)');
+            });
+          });
         });
         writer.block('if showLabels {', () => {
           writer.line('Text(label)');

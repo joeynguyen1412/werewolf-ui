@@ -30,7 +30,7 @@
     "item": "One equal-width destination link: 20px icon over a font-size-xs label, with a rounded selection pill and at least size-element-xl height.",
     "icon": "The 20px outline icon, replaced with the required filled activeIcon when selected.",
     "label": "The destination text, visually hidden when showLabels is false. Long visible labels truncate.",
-    "badge": "Optional solid danger count Badge on the icon, with text-on-danger.",
+    "badge": "Optional solid danger count Badge, with text-on-danger. It hangs from the top end corner of the icon, anchored by its start edge, so a wider count grows away from the icon and covers only that corner.",
     "dot": "Optional 6px solid danger dot on the icon (a dot-only Badge on the web), for something new without a number. Hidden while the item shows a count.",
     "list": "Centered floating capsule on material-thin, with a maximum panel width, rounded-full corners, inner padding and a shadow.",
     "indicator": "One rounded pill that slides to the current destination over duration-seat, measured from its link. It follows the link through any resize; reduced motion switches selection without movement."

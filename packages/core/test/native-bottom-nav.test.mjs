@@ -96,9 +96,15 @@ test('compose: a count above zero shows the danger badge with its own text color
   assert.match(code, /contentDescription = accessibleName/);
 });
 
+test('the count hangs from the start side of the icon and takes no room, so a wider one grows away from it', () => {
+  const { swift, kotlin } = emitted();
+  assert.match(swift, /\.overlay\(alignment: \.topLeading\) \{\n\s+if count > 0 \{[\s\S]*?\.fixedSize\(\)\n\s+\.offset\(x: t\.spacingXs \* 3, y: -t\.spacingXs \* 2\)/);
+  assert.match(kotlin.content, /\.align\(Alignment\.TopStart\)\n\s+\.werewolfHungAt\(start = t\.spacingXs \* 3, top = -t\.spacingXs \* 2\)/);
+});
+
 test('swift: a count beats the dot, both in what is drawn and in the name that is read', () => {
   const { swift } = emitted();
-  assert.match(swift, /if count > 0 \{[\s\S]*?\} else if dot \{\n\s+Circle\(\)/);
+  assert.match(swift, /if count == 0 && dot \{\n\s+Circle\(\)/);
   assert.match(swift, /dot: Bool = false/);
   assert.match(swift, /dotLabel: \(\(String\) -> String\)\? = nil,/);
   assert.match(swift, /strings\.format\(strings\.bottomNavDot, \["label": itemLabel\]\)/);
