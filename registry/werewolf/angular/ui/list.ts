@@ -100,12 +100,12 @@ export type ListSwipeAction = {
     </ng-template>
     <div data-slot="list-swipe-container" [attr.data-swipe-exposed]="offset() > 0 ? 'left' : offset() < 0 ? 'right' : null" class="relative overflow-hidden rounded-[inherit]">
       @if (leadingActions().length) {
-        <div #lead data-slot="list-leading-actions" [class]="startActionsClasses" (focusin)="offset.set(leadWidth())" (focusout)="blurred($event)">
+        <div #lead data-slot="list-leading-actions" [class]="startActionsClasses" (focusin)="openLead($event)" (focusout)="blurred($event)">
           <ng-container [ngTemplateOutlet]="actions" [ngTemplateOutletContext]="{ $implicit: leadingActions() }" />
         </div>
       }
       @if (trailingActions().length) {
-        <div #trail data-slot="list-trailing-actions" [class]="endActionsClasses" (focusin)="offset.set(-trailWidth())" (focusout)="blurred($event)">
+        <div #trail data-slot="list-trailing-actions" [class]="endActionsClasses" (focusin)="openTrail($event)" (focusout)="blurred($event)">
           <ng-container [ngTemplateOutlet]="actions" [ngTemplateOutletContext]="{ $implicit: trailingActions() }" />
         </div>
       }
@@ -161,11 +161,25 @@ export class ListSwipeRow {
   private width(list: readonly ListSwipeAction[], panel: ElementRef<HTMLElement> | undefined) {
     return list.length ? panel?.nativeElement.offsetWidth || list.length * LIST_SWIPE_ACTION_WIDTH : 0
   }
-  protected leadWidth() {
+  private leadWidth() {
     return this.width(this.leadingActions(), this.lead())
   }
-  protected trailWidth() {
+  private trailWidth() {
     return this.width(this.trailingActions(), this.trail())
+  }
+
+  // The offset is where the row is on screen. Right to left the leading actions lie on the right.
+  private isRtl(event: Event) {
+    return getComputedStyle(event.currentTarget as Element).direction === "rtl"
+  }
+  private range(event: Event) {
+    return this.isRtl(event) ? { min: -this.leadWidth(), max: this.trailWidth() } : { min: -this.trailWidth(), max: this.leadWidth() }
+  }
+  protected openLead(event: Event) {
+    this.offset.set(this.isRtl(event) ? -this.leadWidth() : this.leadWidth())
+  }
+  protected openTrail(event: Event) {
+    this.offset.set(this.isRtl(event) ? this.trailWidth() : -this.trailWidth())
   }
 
   protected down(event: PointerEvent) {
@@ -180,9 +194,10 @@ export class ListSwipeRow {
     if (!drag || drag.id !== event.pointerId) return
     const dx = event.clientX - drag.startX
     const dy = event.clientY - drag.startY
+    const { min, max } = this.range(event)
     if (!drag.locked) {
       if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return
-      const sideways = Math.abs(dx) > Math.abs(dy) && ((dx > 0 && (this.leadingActions().length > 0 || drag.origin < 0)) || (dx < 0 && (this.trailingActions().length > 0 || drag.origin > 0)))
+      const sideways = Math.abs(dx) > Math.abs(dy) && ((dx > 0 && (max > 0 || drag.origin < 0)) || (dx < 0 && (min < 0 || drag.origin > 0)))
       if (!sideways) {
         this.drag = null
         return
@@ -192,7 +207,7 @@ export class ListSwipeRow {
       ;(event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId)
       this.dragging.set(true)
     }
-    this.offset.set(Math.max(-this.trailWidth(), Math.min(this.leadWidth(), drag.origin + dx)))
+    this.offset.set(Math.max(min, Math.min(max, drag.origin + dx)))
   }
 
   protected finish(event: PointerEvent) {
@@ -202,8 +217,8 @@ export class ListSwipeRow {
     if (!drag.locked) return
     this.dragging.set(false)
     // Past 45% of the actions' width the row opens all the way; short of it, it closes.
-    const [offset, lead, trail] = [this.offset(), this.leadWidth(), this.trailWidth()]
-    this.offset.set(event.type === "pointercancel" ? 0 : lead > 0 && offset > lead * 0.45 ? lead : trail > 0 && offset < -trail * 0.45 ? -trail : 0)
+    const [offset, { min, max }] = [this.offset(), this.range(event)]
+    this.offset.set(event.type === "pointercancel" ? 0 : max > 0 && offset > max * 0.45 ? max : min < 0 && offset < min * 0.45 ? min : 0)
   }
 
   // The click that ends a drag, or a press on an open row, closes the row instead of pressing it.

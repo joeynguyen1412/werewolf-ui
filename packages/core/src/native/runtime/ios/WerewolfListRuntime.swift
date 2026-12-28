@@ -253,6 +253,15 @@ private struct WerewolfSwipeTile: View {
     }
 }
 
+// The position is in start-to-end terms. SwiftUI already mirrors offset(x:) right to left, so it is passed as it is.
+struct WerewolfSwipeSlide: ViewModifier {
+    let position: CGFloat
+
+    func body(content: Content) -> some View {
+        content.offset(x: position)
+    }
+}
+
 // A covered tile bleeds through the edges of its row, so a side is painted only while the row has slid off it. The width
 // is animatable, so a closing row keeps its tiles until it has arrived.
 private struct WerewolfSwipeUncovered: ViewModifier, Animatable {
@@ -309,7 +318,7 @@ private struct WerewolfSwipeRow<Content: View>: View {
         content
             .environment(\.werewolfRowClipped, true)
             .background(clipShape.fill(theme.colorBackgroundSurface))
-            .offset(x: (live ?? resting) * direction)
+            .modifier(WerewolfSwipeSlide(position: live ?? resting))
             .transaction { transaction in
                 if live != nil { transaction.animation = nil }
             }

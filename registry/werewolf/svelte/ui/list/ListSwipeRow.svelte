@@ -16,6 +16,12 @@
   const measureLead = () => (leadingActions.length > 0 ? lead?.offsetWidth || leadingActions.length * LIST_SWIPE_ACTION_WIDTH : 0)
   const measureTrail = () => (trailingActions.length > 0 ? trail?.offsetWidth || trailingActions.length * LIST_SWIPE_ACTION_WIDTH : 0)
 
+  // The offset is where the row is on screen. Right to left the leading actions lie on the right.
+  const isRtl = (event: Event) => getComputedStyle(event.currentTarget as Element).direction === "rtl"
+  const range = (event: Event) => (isRtl(event) ? { min: -measureLead(), max: measureTrail() } : { min: -measureTrail(), max: measureLead() })
+  const openLead = (event: Event) => (offset = isRtl(event) ? -measureLead() : measureLead())
+  const openTrail = (event: Event) => (offset = isRtl(event) ? measureTrail() : -measureTrail())
+
   function onPointerDown(event: PointerEvent) {
     // A touch swipe ends with no click, so a new press starts clean instead of losing its own.
     suppressClick = false
@@ -28,11 +34,12 @@
     if (!current || current.id !== event.pointerId) return
     const dx = event.clientX - current.startX
     const dy = event.clientY - current.startY
+    const { min, max } = range(event)
     if (!current.locked) {
       if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return
       const canMoveHorizontal =
         Math.abs(dx) > Math.abs(dy) &&
-        ((dx > 0 && (leadingActions.length > 0 || current.origin < 0)) || (dx < 0 && (trailingActions.length > 0 || current.origin > 0)))
+        ((dx > 0 && (max > 0 || current.origin < 0)) || (dx < 0 && (min < 0 || current.origin > 0)))
       if (!canMoveHorizontal) {
         drag = null
         return
@@ -42,7 +49,7 @@
       event.currentTarget.setPointerCapture?.(event.pointerId)
       dragging = true
     }
-    offset = Math.max(-measureTrail(), Math.min(measureLead(), current.origin + dx))
+    offset = Math.max(min, Math.min(max, current.origin + dx))
   }
 
   function finish(event: PointerEvent) {
@@ -56,10 +63,9 @@
       return
     }
     // Past 45% of the actions' width the row opens all the way; short of it, it closes.
-    const maxLead = measureLead()
-    const maxTrail = measureTrail()
-    if (offset > maxLead * 0.45 && maxLead > 0) offset = maxLead
-    else if (offset < -maxTrail * 0.45 && maxTrail > 0) offset = -maxTrail
+    const { min, max } = range(event)
+    if (offset > max * 0.45 && max > 0) offset = max
+    else if (offset < min * 0.45 && min < 0) offset = min
     else offset = 0
   }
 
@@ -102,12 +108,12 @@
 
 <div data-slot="list-swipe-container" data-swipe-exposed={offset > 0 ? "left" : offset < 0 ? "right" : undefined} class="relative overflow-hidden rounded-[inherit]">
   {#if leadingActions.length > 0}
-    <div bind:this={lead} data-slot="list-leading-actions" class={cn(listSwipeActionsClassName, listSwipeStartActionsClassName)} onfocusin={() => (offset = measureLead())} onfocusout={onActionBlur}>
+    <div bind:this={lead} data-slot="list-leading-actions" class={cn(listSwipeActionsClassName, listSwipeStartActionsClassName)} onfocusin={openLead} onfocusout={onActionBlur}>
       {@render actions(leadingActions)}
     </div>
   {/if}
   {#if trailingActions.length > 0}
-    <div bind:this={trail} data-slot="list-trailing-actions" class={cn(listSwipeActionsClassName, listSwipeEndActionsClassName)} onfocusin={() => (offset = -measureTrail())} onfocusout={onActionBlur}>
+    <div bind:this={trail} data-slot="list-trailing-actions" class={cn(listSwipeActionsClassName, listSwipeEndActionsClassName)} onfocusin={openTrail} onfocusout={onActionBlur}>
       {@render actions(trailingActions)}
     </div>
   {/if}

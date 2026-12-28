@@ -39,6 +39,15 @@ async function painted(page) {
 const container = (page, title) => page.locator('[data-slot="list-swipe-container"]').filter({ hasText: title })
 const opacity = locator => locator.evaluate(element => Number(getComputedStyle(element).opacity))
 
+const rtl = page => page.evaluate(() => document.documentElement.setAttribute("dir", "rtl"))
+
+/** What a press in the middle of an action reaches: the action itself once the row has slid off it. */
+const uncovered = action =>
+  action.evaluate(button => {
+    const box = button.getBoundingClientRect()
+    return button.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2))
+  })
+
 async function drag(page, row, dx) {
   const box = await row.boundingBox()
   const y = box.y + box.height / 2
@@ -85,6 +94,46 @@ const CHECKS = {
     await page.keyboard.press("Tab")
     await page.waitForTimeout(400)
     assert.equal(await opacity(actions), 0, "hidden again once focus has left")
+  },
+  // Right to left the leading actions lie on the right and the trailing ones on the left, so both drags turn round.
+  async "right to left, each drag uncovers the actions on the side the row leaves"({ page }) {
+    await rtl(page)
+    for (const [title, dx, slot, label] of [
+      ["grouped trailing", 140, "list-trailing-actions", "Delete"],
+      ["cards leading", -140, "list-leading-actions", "Pin"],
+      ["cards both", 140, "list-trailing-actions", "Archive"],
+      ["grouped both", -140, "list-leading-actions", "Pin"],
+    ]) {
+      const row = container(page, title)
+      const actions = row.locator(`[data-slot="${slot}"]`)
+      await drag(page, row, dx)
+      await page.mouse.up()
+      await page.waitForTimeout(400)
+      assert.equal(await opacity(actions), 1, `${title}: painted`)
+      assert.equal(await uncovered(actions.getByRole("button", { name: label })), true, `${title}: uncovered`)
+      assert.equal(await row.getAttribute("data-swipe-exposed"), dx > 0 ? "left" : "right", `${title}: side`)
+      await row.locator('[data-slot="list-swipe-foreground"]').click()
+      await page.waitForTimeout(400)
+      assert.equal(await opacity(actions), 0, `${title}: closed`)
+    }
+    const row = container(page, "grouped trailing")
+    await drag(page, row, -140)
+    await page.mouse.up()
+    assert.equal(await row.getAttribute("data-swipe-exposed"), null, "nothing lies on the other side")
+    assert.equal(await painted(page), 0, "pixels painted after closing")
+  },
+  async "right to left, keyboard focus uncovers the action it lands on"({ page }) {
+    await rtl(page)
+    for (const [title, slot, label] of [
+      ["grouped trailing", "list-trailing-actions", "Delete"],
+      ["cards leading", "list-leading-actions", "Pin"],
+    ]) {
+      const action = container(page, title).locator(`[data-slot="${slot}"]`).getByRole("button", { name: label })
+      await action.focus()
+      await page.waitForTimeout(400)
+      assert.equal(await uncovered(action), true, title)
+      await action.blur()
+    }
   },
 }
 
