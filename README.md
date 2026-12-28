@@ -222,8 +222,9 @@ All checks run automatically on GitHub Actions for pull requests and pushes to `
 
 | Workflow | Trigger | What it checks |
 | --- | --- | --- |
-| **CI** ([ci.yml](.github/workflows/ci.yml)) | Every PR & push to `main` | Narrative comment check (`deslop-comments.mjs`), CLI build, full workspace test suite (Node 20 & 24), docs typecheck & build, token build |
+| **CI** ([ci.yml](.github/workflows/ci.yml)) | Every PR & push to `main` | Narrative comment check (`deslop-comments.mjs`), CLI build, docs, packages (including CLI) and framework tests on Node 20 and 24, docs typecheck & build, token build |
 | **Pro guard** ([pro-guard.yml](.github/workflows/pro-guard.yml)) | Every PR & push to `main` | Ensures no Pro files, license markers or namespaces enter this MIT repository |
+| **Interaction checks** ([interaction-checks.yml](.github/workflows/interaction-checks.yml)) | PR & `main` on component, token or browser check changes | Runs Chromium scenarios for React, Vue and Svelte |
 | **Native fixtures** ([native-fixtures.yml](.github/workflows/native-fixtures.yml)) | Every PR & push to `main` | Verifies committed iOS and Android fixtures match fresh codegen output |
 | **Gitleaks** ([gitleaks.yml](.github/workflows/gitleaks.yml)) | Every PR & push to `main` | Scans commit history and working tree for leaked secrets |
 | **Native** ([native.yml](.github/workflows/native.yml)) | PR & `main` on native/spec/token changes | Typechecks iOS (`macos-latest`, `swiftc`) and compiles Android (`ubuntu-latest`, Gradle) |
