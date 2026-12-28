@@ -8,7 +8,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -115,13 +114,9 @@ val LocalWerewolfList = compositionLocalOf { WerewolfListContext() }
 class WerewolfListRegistry {
     var openRow: Any? by mutableStateOf(null)
         private set
-    private var suppressedRow: Any? = null
-    private var suppressedUntil = 0L
 
-    fun open(id: Any, suppressNextPress: Boolean = false) {
+    fun open(id: Any) {
         if (openRow !== id) openRow = id
-        suppressedRow = if (suppressNextPress) id else null
-        suppressedUntil = if (suppressNextPress) System.nanoTime() + WerewolfSwipe.longPressMillis * 1_000_000L else 0L
     }
 
     fun close(id: Any) {
@@ -130,14 +125,9 @@ class WerewolfListRegistry {
 
     fun closeAll() {
         if (openRow != null) openRow = null
-        suppressedRow = null
     }
 
     fun press(id: Any, perform: () -> Unit) {
-        if (suppressedRow === id && System.nanoTime() < suppressedUntil) {
-            suppressedRow = null
-            return
-        }
         if (openRow != null) {
             closeAll()
             return
@@ -363,13 +353,25 @@ fun Modifier.werewolfSwipeActions(
             },
         )
         .pointerInput(state, trailing.isEmpty()) {
-            detectTapGestures(
-                onLongPress = {
-                    registry.open(state, suppressNextPress = true)
-                    val target = if (trailing.isEmpty()) state.leadingWidth else -state.trailingWidth
-                    scope.launch { settleTo(target) }
-                },
-            )
+            // The row's clickable sits inside this modifier and takes the press on the Main pass, so the long press is
+            // read on the Initial pass, and the rest of the gesture is consumed there to keep the row from clicking.
+            awaitEachGesture {
+                val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                val moved = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+                    do {
+                        val change = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id }
+                    } while (change != null && change.pressed &&
+                        (change.position - down.position).getDistance() <= viewConfiguration.touchSlop)
+                }
+                if (moved != null) return@awaitEachGesture
+                registry.open(state)
+                val target = if (trailing.isEmpty()) state.leadingWidth else -state.trailingWidth
+                scope.launch { settleTo(target) }
+                do {
+                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                    event.changes.forEach { it.consume() }
+                } while (event.changes.any { it.pressed })
+            }
         }
         .semantics {
             customActions = (leading + trailing).map { action ->
