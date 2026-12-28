@@ -46,11 +46,13 @@
   let viewport = $state<HTMLOListElement | null>(null)
   let hovered = $state(false)
   let focused = $state(false)
+  let keyboard = $state(false)
   const expanded = $derived(stack && (hovered || focused))
   const edge = $derived(position.startsWith("top") ? "top" : "bottom")
-  // Every timer waits while the pointer is over the toasts, focus is in them or the window is in the background.
-  let windowBlurred = $state(false)
-  const paused = $derived(hovered || focused || windowBlurred)
+  // Every timer waits while the pointer is over the toasts, keyboard focus is in them or the page is in the background.
+  // The focus a press leaves behind only spreads the stack.
+  let background = $state(false)
+  const paused = $derived(hovered || keyboard || background)
 
   setContext<ToastPositionContext>(toastPositionKey, {
     get position() {
@@ -71,23 +73,41 @@
     swipeThreshold: SWIPE_THRESHOLD,
   })
 
+  function focusIn(event: FocusEvent) {
+    focused = true
+    keyboard = (event.target as Element).matches(":focus-visible")
+  }
   function focusOut(event: FocusEvent) {
-    if (!viewport?.contains(event.relatedTarget as Node | null)) focused = false
+    if (viewport?.contains(event.relatedTarget as Node | null)) return
+    focused = false
+    keyboard = false
   }
   onMount(() => {
     // F8 moves focus to the toasts.
     const hotkey = (event: KeyboardEvent) => {
       if (event.key === "F8" && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) viewport?.focus()
     }
-    const blur = () => (windowBlurred = true)
-    const focus = () => (windowBlurred = false)
+    let blurred = false
+    const check = () => (background = document.hidden || blurred)
+    // A frame that loses focus to the page around it is still in sight, so only a top page counts a lost focus.
+    const blur = () => {
+      blurred = window.parent === window
+      check()
+    }
+    const focus = () => {
+      blurred = false
+      check()
+    }
     document.addEventListener("keydown", hotkey)
     window.addEventListener("blur", blur)
     window.addEventListener("focus", focus)
+    document.addEventListener("visibilitychange", check)
+    check()
     return () => {
       document.removeEventListener("keydown", hotkey)
       window.removeEventListener("blur", blur)
       window.removeEventListener("focus", focus)
+      document.removeEventListener("visibilitychange", check)
     }
   })
 
@@ -99,6 +119,8 @@
 </script>
 
 <div role="region" aria-label={regionLabel} tabindex="-1">
+  <!-- The list listens to keys only to tell that the keyboard is in use. -->
+  <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
   <ol
     bind:this={viewport}
     tabindex="-1"
@@ -114,7 +136,8 @@
     )}
     onpointerenter={() => (hovered = true)}
     onpointerleave={() => (hovered = false)}
-    onfocusin={() => (focused = true)}
+    onkeydown={() => (keyboard = true)}
+    onfocusin={focusIn}
     onfocusout={focusOut}
   >
     {#each shown as record (record.key)}

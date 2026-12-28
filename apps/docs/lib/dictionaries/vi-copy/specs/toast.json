@@ -61,7 +61,7 @@
     ],
     "notes": [
       "Mọi toast được thông báo polite, sau phần trình đọc màn hình đang đọc. Toast không bao giờ lấy focus.",
-      "Bộ đếm tạm dừng khi con trỏ ở trên toast hoặc focus nằm trong toast, và khi cửa sổ đang ở nền.",
+      "Bộ đếm tạm dừng khi con trỏ ở trên toast hoặc focus bàn phím nằm trong các toast, và khi trang đang ở nền. Focus còn lại sau một lần nhấn hay chạm không làm dừng, và khung (iframe) mất focus vào trang bao quanh cũng vậy. Chỉ các toast nhận con trỏ: khoảng trống quanh chúng vẫn dùng được.",
       "Khi chồng, các toast xòe ra lúc con trỏ ở trên hoặc focus nằm trong, nên mọi action và button Đóng thông báo đều đọc được và tới được. Các toast vượt maxVisible bị ẩn, cả với trình đọc màn hình và Tab, tới khi một toast mới hơn đóng; mỗi toast đã được thông báo khi xuất hiện.",
       "ToastAction cần altText: cách làm việc đó khi không có toast (Hoàn tác từ panel Lịch sử). Toast có thể đóng trước khi ai tới được, nên action cũng phải tồn tại ở chỗ khác.",
       "Icon trạng thái chỉ để trang trí; title nói việc đã xảy ra, nên trạng thái không chỉ dựa vào màu.",

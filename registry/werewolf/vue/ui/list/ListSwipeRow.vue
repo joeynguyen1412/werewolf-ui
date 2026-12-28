@@ -2,7 +2,7 @@
 import { ref } from "vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
-import { LIST_SWIPE_ACTION_WIDTH, listSwipeActionClassName, listSwipeActionToneClassNames, type ListSwipeAction } from "."
+import { LIST_SWIPE_ACTION_WIDTH, listSwipeActionClassName, listSwipeActionsClassName, listSwipeActionToneClassNames, listSwipeEndActionsClassName, listSwipeStartActionsClassName, type ListSwipeAction } from "."
 
 const { leadingActions = [], trailingActions = [], disabled = false } = defineProps<{
   leadingActions?: ListSwipeAction[]
@@ -93,12 +93,12 @@ function press(action: ListSwipeAction) {
 </script>
 
 <template>
-  <div data-slot="list-swipe-container" class="relative overflow-hidden rounded-[inherit]">
+  <div data-slot="list-swipe-container" :data-swipe-exposed="offset > 0 ? 'left' : offset < 0 ? 'right' : undefined" class="relative overflow-hidden rounded-[inherit]">
     <div
       v-if="leadingActions.length > 0"
       ref="lead"
       data-slot="list-leading-actions"
-      class="absolute inset-y-0 start-0 flex items-stretch"
+      :class="cn(listSwipeActionsClassName, listSwipeStartActionsClassName)"
       @focusin="offset = measureLead()"
       @focusout="onActionBlur"
     >
@@ -118,7 +118,7 @@ function press(action: ListSwipeAction) {
       v-if="trailingActions.length > 0"
       ref="trail"
       data-slot="list-trailing-actions"
-      class="absolute inset-y-0 end-0 flex items-stretch"
+      :class="cn(listSwipeActionsClassName, listSwipeEndActionsClassName)"
       @focusin="offset = -measureTrail()"
       @focusout="onActionBlur"
     >

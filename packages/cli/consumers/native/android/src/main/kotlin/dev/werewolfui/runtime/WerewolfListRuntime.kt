@@ -223,11 +223,18 @@ fun WerewolfSwipeTiles(
     val close = { registry.closeAll() }
     val hidden = if (!open) Modifier.clearAndSetSemantics { } else Modifier
     Row(modifier = modifier.then(hidden), verticalAlignment = Alignment.CenterVertically) {
-        Row(modifier = Modifier.fillMaxHeight().onSizeChanged { state.leadingWidth = it.width.toFloat() }) {
+        // A covered tile bleeds through the edges of its row, so a side is drawn only while the row has slid off it.
+        Row(
+            modifier = Modifier.fillMaxHeight().onSizeChanged { state.leadingWidth = it.width.toFloat() }
+                .drawWithContent { if ((state.live ?: state.offset.value) > 0f) drawContent() },
+        ) {
             for (action in leading) WerewolfSwipeTile(action, close)
         }
         Spacer(modifier = Modifier.weight(1f))
-        Row(modifier = Modifier.fillMaxHeight().onSizeChanged { state.trailingWidth = it.width.toFloat() }) {
+        Row(
+            modifier = Modifier.fillMaxHeight().onSizeChanged { state.trailingWidth = it.width.toFloat() }
+                .drawWithContent { if ((state.live ?: state.offset.value) < 0f) drawContent() },
+        ) {
             for (action in trailing) WerewolfSwipeTile(action, close)
         }
     }

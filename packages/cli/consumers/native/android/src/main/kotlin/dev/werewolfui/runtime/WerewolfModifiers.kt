@@ -87,6 +87,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -492,6 +493,16 @@ fun Modifier.werewolfBarInsets(): Modifier {
 fun Modifier.werewolfBarWidth(): Modifier {
     val theme = LocalWerewolf.current
     return this.widthIn(max = theme.sizePanelLg).fillMaxWidth()
+}
+
+/** Hangs a mark from a point of its anchor and gives it no room there, so a wider one grows away from the point. */
+fun Modifier.werewolfHungAt(start: Dp, top: Dp): Modifier = layout { measurable, _ ->
+    val mark = measurable.measure(Constraints())
+    layout(0, 0) {
+        // Mirrored by hand: placeRelative leaves a mark as it is in a layout with no width.
+        val x = if (layoutDirection == LayoutDirection.Ltr) start.roundToPx() else -start.roundToPx() - mark.width
+        mark.place(x, top.roundToPx())
+    }
 }
 
 @Composable

@@ -31,6 +31,14 @@ export const listTitleClassName = "truncate text-sm font-medium text-text-primar
 export const listSupportingClassName = "truncate text-xs text-text-secondary in-data-disabled:text-text-disabled"
 export const listTrailingClassName = "flex shrink-0 items-center gap-sm text-sm text-text-secondary in-data-disabled:text-text-disabled"
 export const listChevronClassName = "shrink-0 text-icon-secondary in-data-disabled:text-icon-disabled rtl:-scale-x-100"
+// A covered action bleeds through the edges of its row. Each side stays unpainted until the row has slid off it, then
+// stays painted through the slide back. Opacity, not visibility, so that the actions stay focusable.
+export const listSwipeActionsClassName =
+  "absolute inset-y-0 flex items-stretch opacity-0 transition-[opacity] duration-0 delay-(--duration-fast) motion-reduce:delay-0"
+export const listSwipeStartActionsClassName =
+  "start-0 ltr:in-data-[swipe-exposed=left]:opacity-100 ltr:in-data-[swipe-exposed=left]:delay-0 rtl:in-data-[swipe-exposed=right]:opacity-100 rtl:in-data-[swipe-exposed=right]:delay-0"
+export const listSwipeEndActionsClassName =
+  "end-0 ltr:in-data-[swipe-exposed=right]:opacity-100 ltr:in-data-[swipe-exposed=right]:delay-0 rtl:in-data-[swipe-exposed=left]:opacity-100 rtl:in-data-[swipe-exposed=left]:delay-0"
 export const listSwipeActionClassName =
   "flex min-w-(--size-target-min) flex-col items-center justify-center gap-2xs px-md text-xs font-medium outline-hidden focus-visible:focus-ring in-data-[slot=list-swipe-container]:focus-visible:-outline-offset-(--outline-width-focus-ring)"
 export const listSwipeActionToneClassNames = { default: "bg-accent text-text-on-accent", danger: "bg-danger text-text-on-danger" } as const

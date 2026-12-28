@@ -370,3 +370,79 @@ describe("Toast positions", () => {
     expect(viewports().map((v) => v.dataset.position)).toEqual(["bottom-right"])
   })
 })
+
+// A browser shows no focus ring for the focus a press leaves behind, and jsdom cannot tell the two apart.
+function focusFromAPress() {
+  const matches = Element.prototype.matches
+  vi.spyOn(Element.prototype, "matches").mockImplementation(function (this: Element, selector: string) {
+    return selector === ":focus-visible" ? false : matches.call(this, selector)
+  })
+}
+
+describe("what holds a toast", () => {
+  const open = () => document.querySelectorAll('[data-slot="toast"][data-state="open"]').length
+  const list = () => document.querySelector<HTMLElement>('[data-slot="toast-viewport"]')!
+  const fire = (target: Element, type: string) => target.dispatchEvent(new MouseEvent(type, { bubbles: !/enter|leave/.test(type) }))
+  const showToast = () => act(async () => void toast({ title: "Saved", duration: 1000 }))
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+    vi.useRealTimers()
+  })
+
+  test("the next toast leaves after Dismiss was pressed with the pointer on the toast", async () => {
+    vi.useFakeTimers()
+    await act(async () => root.render(<Toaster />))
+    await showToast()
+    const close = document.querySelector<HTMLButtonElement>('[data-slot="toast-close"]')!
+    focusFromAPress()
+    fire(list(), "pointerenter")
+    fire(close, "pointermove")
+    await act(async () => {})
+    close.focus()
+    close.click()
+    await act(async () => {})
+    fire(list(), "pointerleave")
+    await act(async () => {})
+    await showToast()
+    await act(async () => vi.advanceTimersByTime(1100))
+    expect(open()).toBe(0)
+
+  })
+
+  test("focus left by a press does not hold a toast, keyboard focus does", async () => {
+    vi.useFakeTimers()
+    await act(async () => root.render(<Toaster />))
+    await showToast()
+    document.querySelector<HTMLElement>('[data-slot="toast"]')!.focus()
+    await act(async () => {})
+    await act(async () => vi.advanceTimersByTime(1100))
+    expect(open()).toBe(1)
+    ;(document.activeElement as HTMLElement).blur()
+    focusFromAPress()
+    await act(async () => {})
+    document.querySelector<HTMLElement>('[data-slot="toast"]')!.focus()
+    await act(async () => {})
+    await act(async () => vi.advanceTimersByTime(1100))
+    expect(open()).toBe(0)
+
+  })
+
+  test("a lost window focus holds a top page, not a framed one", async () => {
+    vi.useFakeTimers()
+    await act(async () => root.render(<Toaster />))
+    await showToast()
+    window.dispatchEvent(new Event("blur"))
+    await act(async () => {})
+    await act(async () => vi.advanceTimersByTime(1100))
+    expect(open()).toBe(1)
+    window.dispatchEvent(new Event("focus"))
+    await act(async () => {})
+    vi.spyOn(window, "parent", "get").mockReturnValue({} as Window)
+    window.dispatchEvent(new Event("blur"))
+    await act(async () => {})
+    await act(async () => vi.advanceTimersByTime(1100))
+    expect(open()).toBe(0)
+
+  })
+})

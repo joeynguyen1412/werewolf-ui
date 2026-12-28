@@ -253,6 +253,21 @@ private struct WerewolfSwipeTile: View {
     }
 }
 
+// A covered tile bleeds through the edges of its row, so a side is painted only while the row has slid off it. The width
+// is animatable, so a closing row keeps its tiles until it has arrived.
+private struct WerewolfSwipeUncovered: ViewModifier, Animatable {
+    var width: CGFloat
+
+    var animatableData: CGFloat {
+        get { width }
+        set { width = newValue }
+    }
+
+    func body(content: Content) -> some View {
+        content.opacity(width > 0 ? 1 : 0)
+    }
+}
+
 private struct WerewolfSwipeRow<Content: View>: View {
     @Environment(\.werewolfTheme) private var theme
     @Environment(\.layoutDirection) private var layoutDirection
@@ -324,6 +339,7 @@ private struct WerewolfSwipeRow<Content: View>: View {
             .background(GeometryReader { proxy in
                 Color.clear.preference(key: WerewolfSwipeWidthsKey.self, value: WerewolfSwipeWidths(leading: proxy.size.width, trailing: 0))
             })
+            .modifier(WerewolfSwipeUncovered(width: max(live ?? resting, 0)))
             Spacer(minLength: 0)
             HStack(spacing: 0) {
                 ForEach(Array(trailing.enumerated()), id: \.offset) { _, action in
@@ -333,6 +349,7 @@ private struct WerewolfSwipeRow<Content: View>: View {
             .background(GeometryReader { proxy in
                 Color.clear.preference(key: WerewolfSwipeWidthsKey.self, value: WerewolfSwipeWidths(leading: 0, trailing: proxy.size.width))
             })
+            .modifier(WerewolfSwipeUncovered(width: max(-(live ?? resting), 0)))
         }
         .accessibilityHidden(!isOpen)
     }

@@ -207,6 +207,15 @@ private struct WerewolfBottomNavItemRendering: View {
                     .applying(iconColor) { $0.foregroundStyle($1) }
                     .werewolfIconFrame()
                     .accessibilityHidden(true)
+                if count == 0 && dot {
+                    Circle()
+                        .fill(dotBackgroundColor ?? .clear)
+                        .frame(width: dotWidth ?? 0, height: dotHeight ?? 0)
+                        .offset(x: layoutDirection == .rightToLeft ? -t.spacing2xs : t.spacing2xs, y: -t.spacing2xs)
+                        .accessibilityHidden(true)
+                }
+            }
+            .overlay(alignment: .topLeading) {
                 if count > 0 {
                     Text(String(count))
                         .applying(labelFontSize) { $0.werewolfFont(.sans, size: $1, weight: labelFontWeight.map(WerewolfFonts.weight(forToken:)) ?? .regular) }
@@ -214,13 +223,8 @@ private struct WerewolfBottomNavItemRendering: View {
                         .applying(badgePaddingInline) { $0.padding(.horizontal, $1) }
                         .frame(minWidth: badgeMinWidth ?? 0, minHeight: badgeMinHeight ?? 0)
                         .background(badgeShape.fill(badgeBackgroundColor ?? .clear))
-                        .offset(x: layoutDirection == .rightToLeft ? -t.spacingXs : t.spacingXs, y: -t.spacingXs)
-                        .accessibilityHidden(true)
-                } else if dot {
-                    Circle()
-                        .fill(dotBackgroundColor ?? .clear)
-                        .frame(width: dotWidth ?? 0, height: dotHeight ?? 0)
-                        .offset(x: layoutDirection == .rightToLeft ? -t.spacing2xs : t.spacing2xs, y: -t.spacing2xs)
+                        .fixedSize()
+                        .offset(x: t.spacingXs * 3, y: -t.spacingXs * 2)
                         .accessibilityHidden(true)
                 }
             }

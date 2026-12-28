@@ -107,6 +107,15 @@ export type ListItemProps = Omit<React.ComponentPropsWithoutRef<"div">, "title" 
   trailingActions?: ListSwipeAction[]
 }
 
+// A covered action bleeds through the edges of its row. Each side stays unpainted until the row has slid off it, then
+// stays painted through the slide back. Opacity, not visibility, so that the actions stay focusable.
+const listSwipeActionsClassName =
+  "absolute inset-y-0 flex items-stretch opacity-0 transition-[opacity] duration-0 delay-(--duration-fast) motion-reduce:delay-0"
+const listSwipeStartActionsClassName =
+  "start-0 ltr:in-data-[swipe-exposed=left]:opacity-100 ltr:in-data-[swipe-exposed=left]:delay-0 rtl:in-data-[swipe-exposed=right]:opacity-100 rtl:in-data-[swipe-exposed=right]:delay-0"
+const listSwipeEndActionsClassName =
+  "end-0 ltr:in-data-[swipe-exposed=right]:opacity-100 ltr:in-data-[swipe-exposed=right]:delay-0 rtl:in-data-[swipe-exposed=left]:opacity-100 rtl:in-data-[swipe-exposed=left]:delay-0"
+
 const SWIPE_ACTION_WIDTH = 76
 
 function SwipeActionRow({
@@ -209,14 +218,18 @@ function SwipeActionRow({
   }
 
   return (
-    <div data-slot="list-swipe-container" className="relative overflow-hidden rounded-[inherit]">
+    <div
+      data-slot="list-swipe-container"
+      data-swipe-exposed={offset > 0 ? "left" : offset < 0 ? "right" : undefined}
+      className="relative overflow-hidden rounded-[inherit]"
+    >
       {lead.length > 0 && (
         <div
           ref={leadRef}
           data-slot="list-leading-actions"
           onFocus={() => updateOffset(measureLead())}
           onBlur={onActionBlur}
-          className="absolute inset-y-0 start-0 flex items-stretch"
+          className={cn(listSwipeActionsClassName, listSwipeStartActionsClassName)}
         >
           {lead.map((action) => (
             <button
@@ -245,7 +258,7 @@ function SwipeActionRow({
           data-slot="list-trailing-actions"
           onFocus={() => updateOffset(-measureTrail())}
           onBlur={onActionBlur}
-          className="absolute inset-y-0 end-0 flex items-stretch"
+          className={cn(listSwipeActionsClassName, listSwipeEndActionsClassName)}
         >
           {trail.map((action) => (
             <button
