@@ -358,6 +358,8 @@ extension View {
                         .animation(animation, value: frame)
                 }
             }
+            // The bounds are read from the left, and right to left SwiftUI would mirror the offset on top of them.
+            .environment(\.layoutDirection, .leftToRight)
         }
     }
 

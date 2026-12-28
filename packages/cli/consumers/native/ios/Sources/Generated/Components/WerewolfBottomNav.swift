@@ -185,7 +185,6 @@ public struct WerewolfBottomNavItem: View {
 
 private struct WerewolfBottomNavItemRendering: View {
     @Environment(\.werewolfTheme) private var t
-    @Environment(\.layoutDirection) private var layoutDirection
     private let motion = WerewolfMotion()
 
     let destination: String
@@ -211,7 +210,7 @@ private struct WerewolfBottomNavItemRendering: View {
                     Circle()
                         .fill(dotBackgroundColor ?? .clear)
                         .frame(width: dotWidth ?? 0, height: dotHeight ?? 0)
-                        .offset(x: layoutDirection == .rightToLeft ? -t.spacing2xs : t.spacing2xs, y: -t.spacing2xs)
+                        .offset(x: t.spacing2xs, y: -t.spacing2xs)
                         .accessibilityHidden(true)
                 }
             }

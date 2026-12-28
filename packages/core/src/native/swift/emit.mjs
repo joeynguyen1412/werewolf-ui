@@ -1710,7 +1710,6 @@ function emitBarItemRendering(writer, model, select, dot) {
   const key = select.itemProp;
   writer.block(`private struct ${model.typeName}Rendering: View {`, () => {
     writer.line('@Environment(\\.werewolfTheme) private var t');
-    writer.line('@Environment(\\.layoutDirection) private var layoutDirection');
     writer.line('private let motion = WerewolfMotion()');
     writer.blank();
     writer.line(`let ${key}: String`);
@@ -1740,7 +1739,7 @@ function emitBarItemRendering(writer, model, select, dot) {
               writer.indent(() => {
                 writer.line('.fill(dotBackgroundColor ?? .clear)');
                 writer.line('.frame(width: dotWidth ?? 0, height: dotHeight ?? 0)');
-                writer.line('.offset(x: layoutDirection == .rightToLeft ? -t.spacing2xs : t.spacing2xs, y: -t.spacing2xs)');
+                writer.line('.offset(x: t.spacing2xs, y: -t.spacing2xs)');
                 writer.line('.accessibilityHidden(true)');
               });
             });
