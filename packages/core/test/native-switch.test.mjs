@@ -67,7 +67,8 @@ test('swift: toggle has a binding form, a checked form and an uncontrolled form'
   assert.match(content, /\.werewolfHitArea\(\)/);
   assert.match(content, /frame\(width: \$1, alignment: \.leading\)/);
   assert.match(content, /heat: checked && isEnabled/);
-  assert.match(content, /layoutDirection == \.rightToLeft \? -\$1 : \$1/);
+  assert.match(content, /\$0\.offset\(x: \$1\)/);
+  assert.doesNotMatch(content, /layoutDirection/);
   assert.match(content, /motion\.animation\(easing, duration: \$0\)/);
   assert.deepEqual(content.match(/^import .+$/gm), ['import SwiftUI']);
 });

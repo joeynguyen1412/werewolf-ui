@@ -3830,7 +3830,6 @@ function buildModel(ir) {
     mark: markOf(ir),
     states: usedStates(ir),
     groups: buildGroups(ir),
-    usesLayoutDirection: false,
   };
   model.emitted = emittedParts(ir);
   model.tracked = trackedStates(model);
@@ -4725,10 +4724,6 @@ function renderingFlags(model) {
   if (model.ir.itemsRole) environment.push('@Environment(\\.werewolfInLayer) private var inLayer');
   if (model.ir.itemsRole === 'item') environment.push('@Environment(\\.werewolfRowClipped) private var rowClipped');
   if (model.ir.itemsRole === 'item') environment.push('@Environment(\\.werewolfLargeText) private var largeText');
-  if (model.groups.some(group => group.property === 'offset-inline-start')) {
-    environment.push('@Environment(\\.layoutDirection) private var layoutDirection');
-    model.usesLayoutDirection = true;
-  }
   if (model.toggle && states.has('pressed')) state.push('@State private var isPressed = false');
   if (model.reveal) state.push('@State private var passwordShown = false');
   if (model.step && model.field) {
@@ -5048,7 +5043,7 @@ function partModifiers(model, part, { isShape = false, textOnly = false, filled 
     }
   }
   if (has(model, part, 'offset-inline-start')) {
-    apply('offset-inline-start', '$0.offset(x: layoutDirection == .rightToLeft ? -$1 : $1)');
+    apply('offset-inline-start', '$0.offset(x: $1)');
   }
   if (has(model, part, 'filter-blur')) apply('filter-blur', '$0.blur(radius: $1)');
   if (has(model, part, 'opacity')) apply('opacity', '$0.opacity($1)');

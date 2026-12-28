@@ -20,6 +20,16 @@ final class RightToLeftTests: XCTestCase {
         try assertMirrored(dot(.rightToLeft), dot(.leftToRight))
     }
 
+    func testTheSwitchThumbStaysInItsTrack() throws {
+        func parts(_ direction: LayoutDirection) throws -> ClosedRange<Int> {
+            try changedColumns(
+                render(direction) { WerewolfSwitch(isOn: .constant(true)) },
+                render(direction) { WerewolfSwitch(isOn: .constant(false)) }
+            )
+        }
+        try assertMirrored(parts(.rightToLeft), parts(.leftToRight))
+    }
+
     private let bounds = CGRect(x: 0, y: 0, width: 390, height: 120)
 
     private func assertMirrored(_ rtl: ClosedRange<Int>, _ ltr: ClosedRange<Int>, line: UInt = #line) {

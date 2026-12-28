@@ -278,7 +278,6 @@ public struct WerewolfSwitch: View {
 private struct WerewolfSwitchRendering: View {
     @Environment(\.werewolfTheme) private var t
     @Environment(\.isEnabled) private var isEnabled
-    @Environment(\.layoutDirection) private var layoutDirection
     @State private var isPressed = false
     @State private var isHovered = false
     private let motion = WerewolfMotion()
@@ -301,7 +300,7 @@ private struct WerewolfSwitchRendering: View {
                     .applying(thumbWidth) { $0.frame(width: $1) }
                     .applying(thumbHeight) { $0.frame(height: $1) }
                     .applyingShadows(thumbBoxShadow)
-                    .applying(thumbOffsetInlineStart) { $0.offset(x: layoutDirection == .rightToLeft ? -$1 : $1) }
+                    .applying(thumbOffsetInlineStart) { $0.offset(x: $1) }
             }
             .applying(rootColor) { $0.foregroundStyle($1) }
             .applying(rootWidth) { $0.frame(width: $1, alignment: .leading) }
