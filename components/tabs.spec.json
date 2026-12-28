@@ -107,6 +107,11 @@
       "values": ["automatic", "manual"],
       "default": "automatic",
       "description": "Set on Tabs. automatic shows a panel as soon as its tab gets focus. manual waits for Enter or Space: use it when a panel is slow to render, so arrowing past tabs does not load each one."
+    },
+    "dir": {
+      "type": "enum",
+      "values": ["ltr", "rtl"],
+      "description": "Set on Tabs. Text direction, inherited when omitted. RTL mirrors the list and reverses Left and Right."
     }
   },
   "slots": {
@@ -376,7 +381,7 @@
   "native": {
     "status": { "ios": "stable", "android": "stable" },
     "deferred": {
-      "props": ["iconOnly", "pending", "pendingLabel", "orientation", "activationMode"],
+      "props": ["iconOnly", "pending", "pendingLabel", "orientation", "activationMode", "dir"],
       "parts": ["content"],
       "components": ["TabsContent"],
       "bindings": ["indicator.background-color", "indicator.box-shadow"]

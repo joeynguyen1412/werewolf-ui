@@ -1049,9 +1049,6 @@ const TEMPLATES: Record<string, Template> = {
     },
   },
   progress: {
-    // value starts at 40, so the preview shows a fill; empty it for the indeterminate meter. label has a text control
-    // because it is a node prop; an empty label names the meter with aria-label instead. A bar is held to the same
-    // 256px as Slider, so it does not run the width of the page. A circle or half circle has its own size.
     content: [text("label", "Uploading report.pdf")],
     propDefaults: { value: "40" },
     build: (spec, v) => {
@@ -1818,7 +1815,7 @@ const TEMPLATES: Record<string, Template> = {
     // Overview, so defaultValue and value have no control here (see inactiveControls).
     content: [toggle("icon", false)],
     build: (spec, v) => {
-      const { variant, size, iconOnly, disabled, fullWidth } = propAttrs(spec, v, ["defaultValue", "value"])
+      const { variant, size, iconOnly, disabled, fullWidth, dir } = propAttrs(spec, v, ["defaultValue", "value"])
       const sections = [
         { value: "overview", label: "Overview", icon: "IconHome", text: "Tokens, components and docs for this project." },
         { value: "activity", label: "Activity", icon: "IconChartLine", text: "Changes from your team in the last 30 days." },
@@ -1829,7 +1826,7 @@ const TEMPLATES: Record<string, Template> = {
       return [
         el(
           "Tabs",
-          { defaultValue: "overview", className: "w-full max-w-md" },
+          { defaultValue: "overview", dir, className: "w-full max-w-md" },
           el(
             "TabsList",
             { variant, size, fullWidth },

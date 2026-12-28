@@ -20,6 +20,7 @@ const en = {
     text: `Changes to the site and registry, newest first. Every component below ships in ${CLI_VERSION}.`,
     head: ["Date", "Change"],
     rows: [
+      ["2026-12-28", "Tabs and ToggleGroup: with no `dir` prop they now follow the direction around them, so in a right-to-left page the items mirror and the arrow keys reverse. They stayed left to right. Pass `dir=\"ltr\"` to keep one that way. React, Vue, Svelte and Angular."],
       ["2026-12-27", "Tabs and ToggleGroup: a list that scrolls sideways, or one inside a box that does, no longer moves up and down under a finger. The 44px touch target stays. React, Vue, Svelte and Angular."],
       ["2026-12-26", "Command (React): a list with more than 100 options no longer jumps, skips rows or stops the page with \"Maximum update depth exceeded\" while you scroll it, and Up on the first option shows the last one. `useVirtualList` keeps the size of rows that leave the view."],
       ["2026-12-26", "Sheet (`side=\"bottom\"`): with the on-screen keyboard open, the header and the buttons no longer cut off the field you type in, and the page no longer shows between the sheet and the keyboard on Android browsers with a bottom toolbar. React, Vue, Svelte and Angular."],
@@ -169,6 +170,7 @@ const vi: typeof en = {
     text: `Các thay đổi trên site và registry, mới nhất trước. Mọi component bên dưới đều có trong ${CLI_VERSION}.`,
     head: ["Ngày", "Thay đổi"],
     rows: [
+      ["2026-12-28", "Tabs và ToggleGroup: khi không có prop `dir`, giờ đi theo hướng chữ xung quanh, nên trên trang phải sang trái các mục lật lại và phím mũi tên đảo chiều. Trước đây luôn là trái sang phải. Truyền `dir=\"ltr\"` để giữ nguyên. React, Vue, Svelte và Angular."],
       ["2026-12-27", "Tabs và ToggleGroup: danh sách cuộn ngang, hoặc nằm trong khung cuộn ngang, không còn bị kéo lên xuống dưới ngón tay. Vùng chạm 44px giữ nguyên. React, Vue, Svelte và Angular."],
       ["2026-12-26", "Command (React): danh sách trên 100 mục không còn giật, bỏ qua dòng hay làm trang dừng với lỗi \"Maximum update depth exceeded\" khi bạn cuộn, và phím Lên ở mục đầu đưa bạn tới đúng mục cuối. `useVirtualList` giữ nguyên kích thước của dòng đã ra khỏi màn hình."],
       ["2026-12-26", "Sheet (`side=\"bottom\"`): khi bàn phím ảo mở, field đang gõ không còn bị header và nút bên dưới che mất, và trang không lộ ra giữa sheet với bàn phím trên trình duyệt Android có thanh công cụ ở dưới. React, Vue, Svelte và Angular."],

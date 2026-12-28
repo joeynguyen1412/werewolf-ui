@@ -81,6 +81,8 @@ jobs:
             checks: |
               phone-input-dialog vue
               phone-input-dialog svelte
+          - group: direction
+            checks: inherited-direction
           - group: sortable-list
             checks: sortable-list
           - group: sortable-list-escape

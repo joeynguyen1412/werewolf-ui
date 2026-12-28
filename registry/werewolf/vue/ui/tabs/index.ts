@@ -184,6 +184,8 @@ export type TabsProps = {
   orientation?: "horizontal" | "vertical"
   /** automatic selects a tab when it gets focus; manual waits for Enter or Space. */
   activationMode?: "automatic" | "manual"
+  /** Text direction, inherited when omitted. */
+  dir?: "ltr" | "rtl"
   class?: HTMLAttributes["class"]
 }
 

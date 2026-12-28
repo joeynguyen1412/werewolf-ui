@@ -18,7 +18,7 @@
     orientation = "horizontal",
     loop = true,
     disabled = false,
-    dir = "ltr",
+    dir,
     class: className,
     children,
     onkeydown,
@@ -97,7 +97,7 @@
   data-slot="toggle-group"
   {...rest}
   bind:this={element}
-  {dir}
+  {...dir ? { dir } : {}}
   role={type === "single" ? "radiogroup" : "toolbar"}
   data-roving-group=""
   data-variant={variant}

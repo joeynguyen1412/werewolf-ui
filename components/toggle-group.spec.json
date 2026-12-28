@@ -119,7 +119,6 @@
         "ltr",
         "rtl"
       ],
-      "default": "ltr",
       "description": "Text direction, inherited when omitted. RTL reverses horizontal arrows."
     },
     "loop": {

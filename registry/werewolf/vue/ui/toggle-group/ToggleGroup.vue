@@ -5,10 +5,11 @@ import { ToggleGroupRoot } from "reka-ui"
 import { cn } from "@/registry/werewolf/lib/utils"
 import { toggleGroupControl, useAgentControl } from "@/registry/werewolf/vue/lib/agent-control"
 import { useInsideCompositeFocus } from "@/registry/werewolf/vue/lib/composite-focus"
+import { useInheritedDirection } from "@/registry/werewolf/vue/lib/direction"
 import { indicatorStyle, useIndicatorBox } from "@/registry/werewolf/vue/lib/indicator"
 import { toggleGroupIndicatorClassName, toggleGroupKey, type ToggleGroupProps } from "."
 
-const { type, value: valueProp, defaultValue, variant = "default", size = "md", orientation = "horizontal", loop = true, disabled, class: className } = defineProps<ToggleGroupProps>()
+const { type, value: valueProp, defaultValue, variant = "default", size = "md", orientation = "horizontal", loop = true, disabled, dir, class: className } = defineProps<ToggleGroupProps>()
 const emit = defineEmits<{ "update:value": [value: string & string[]] }>()
 const instance = getCurrentInstance()
 const isControlled = () => {
@@ -35,6 +36,7 @@ provide(
 )
 
 const root = ref<HTMLElement>()
+const { own, direction } = useInheritedDirection(root, () => dir)
 useAgentControl(() => toggleGroupControl(() => root.value ?? null, { type }))
 const indicator = useIndicatorBox(root, {
   selected: '[data-slot="toggle-group-item"][data-state="on"]:not(:disabled)',
@@ -46,11 +48,12 @@ const shown = computed(() => (sliding.value ? indicator.value.box : null))
 </script>
 
 <template>
-  <ToggleGroupRoot :model-value="current" :type="type" :default-value="defaultValue" :orientation="orientation" :loop="loop" :roving-focus="!insideComposite" :disabled="disabled" as-child @update:model-value="onUpdate">
+  <ToggleGroupRoot :model-value="current" :type="type" :default-value="defaultValue" :orientation="orientation" :loop="loop" :roving-focus="!insideComposite" :disabled="disabled" :dir="direction()" as-child @update:model-value="onUpdate">
     <!-- A single group is a radio group of radios; a multiple one a toolbar of toggle buttons. The element is ours, so
          its role stays. -->
     <div
       ref="root"
+      :dir="own()"
       data-slot="toggle-group"
       :data-variant="variant"
       :data-size="size"
