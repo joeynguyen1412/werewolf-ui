@@ -47,6 +47,14 @@ export const listTrailingClassName = "flex shrink-0 items-center gap-sm text-sm 
 
 export const listChevronClassName = "shrink-0 text-icon-secondary in-data-disabled:text-icon-disabled rtl:-scale-x-100"
 
+// A covered action bleeds through the edges of its row. Each side stays unpainted until the row has slid off it, then
+// stays painted through the slide back. Opacity, not visibility, so that the actions stay focusable.
+export const listSwipeActionsClassName =
+  "absolute inset-y-0 flex items-stretch opacity-0 transition-[opacity] duration-0 delay-(--duration-fast) motion-reduce:delay-0"
+export const listSwipeStartActionsClassName =
+  "start-0 ltr:in-data-[swipe-exposed=left]:opacity-100 ltr:in-data-[swipe-exposed=left]:delay-0 rtl:in-data-[swipe-exposed=right]:opacity-100 rtl:in-data-[swipe-exposed=right]:delay-0"
+export const listSwipeEndActionsClassName =
+  "end-0 ltr:in-data-[swipe-exposed=right]:opacity-100 ltr:in-data-[swipe-exposed=right]:delay-0 rtl:in-data-[swipe-exposed=left]:opacity-100 rtl:in-data-[swipe-exposed=left]:delay-0"
 export const listSwipeActionClassName =
   "flex min-w-(--size-target-min) flex-col items-center justify-center gap-2xs px-md text-xs font-medium outline-hidden focus-visible:focus-ring in-data-[slot=list-swipe-container]:focus-visible:-outline-offset-(--outline-width-focus-ring)"
 
@@ -90,14 +98,14 @@ export type ListSwipeAction = {
         >
       }
     </ng-template>
-    <div data-slot="list-swipe-container" class="relative overflow-hidden rounded-[inherit]">
+    <div data-slot="list-swipe-container" [attr.data-swipe-exposed]="offset() > 0 ? 'left' : offset() < 0 ? 'right' : null" class="relative overflow-hidden rounded-[inherit]">
       @if (leadingActions().length) {
-        <div #lead data-slot="list-leading-actions" class="absolute inset-y-0 start-0 flex items-stretch" (focusin)="offset.set(leadWidth())" (focusout)="blurred($event)">
+        <div #lead data-slot="list-leading-actions" [class]="startActionsClasses" (focusin)="offset.set(leadWidth())" (focusout)="blurred($event)">
           <ng-container [ngTemplateOutlet]="actions" [ngTemplateOutletContext]="{ $implicit: leadingActions() }" />
         </div>
       }
       @if (trailingActions().length) {
-        <div #trail data-slot="list-trailing-actions" class="absolute inset-y-0 end-0 flex items-stretch" (focusin)="offset.set(-trailWidth())" (focusout)="blurred($event)">
+        <div #trail data-slot="list-trailing-actions" [class]="endActionsClasses" (focusin)="offset.set(-trailWidth())" (focusout)="blurred($event)">
           <ng-container [ngTemplateOutlet]="actions" [ngTemplateOutletContext]="{ $implicit: trailingActions() }" />
         </div>
       }
@@ -129,6 +137,8 @@ export class ListSwipeRow {
   protected readonly offset = signal(0)
   private readonly dragging = signal(false)
   protected readonly isTemplate = isTemplate
+  protected readonly startActionsClasses = cn(listSwipeActionsClassName, listSwipeStartActionsClassName)
+  protected readonly endActionsClasses = cn(listSwipeActionsClassName, listSwipeEndActionsClassName)
   private suppressClick = false
   private drag: { id: number; startX: number; startY: number; origin: number; locked: boolean } | null = null
   protected readonly foregroundClasses = computed(() =>

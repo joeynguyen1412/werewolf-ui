@@ -2,7 +2,7 @@
   import type { Snippet } from "svelte"
 
   import { cn } from "@/registry/werewolf/lib/utils"
-  import { LIST_SWIPE_ACTION_WIDTH, listSwipeActionClassName, listSwipeActionToneClassNames, type ListSwipeAction } from "."
+  import { LIST_SWIPE_ACTION_WIDTH, listSwipeActionClassName, listSwipeActionsClassName, listSwipeActionToneClassNames, listSwipeEndActionsClassName, listSwipeStartActionsClassName, type ListSwipeAction } from "."
 
   let { leadingActions = [], trailingActions = [], disabled = false, children }: { leadingActions?: ListSwipeAction[]; trailingActions?: ListSwipeAction[]; disabled?: boolean; children: Snippet } = $props()
 
@@ -100,14 +100,14 @@
   {/each}
 {/snippet}
 
-<div data-slot="list-swipe-container" class="relative overflow-hidden rounded-[inherit]">
+<div data-slot="list-swipe-container" data-swipe-exposed={offset > 0 ? "left" : offset < 0 ? "right" : undefined} class="relative overflow-hidden rounded-[inherit]">
   {#if leadingActions.length > 0}
-    <div bind:this={lead} data-slot="list-leading-actions" class="absolute inset-y-0 start-0 flex items-stretch" onfocusin={() => (offset = measureLead())} onfocusout={onActionBlur}>
+    <div bind:this={lead} data-slot="list-leading-actions" class={cn(listSwipeActionsClassName, listSwipeStartActionsClassName)} onfocusin={() => (offset = measureLead())} onfocusout={onActionBlur}>
       {@render actions(leadingActions)}
     </div>
   {/if}
   {#if trailingActions.length > 0}
-    <div bind:this={trail} data-slot="list-trailing-actions" class="absolute inset-y-0 end-0 flex items-stretch" onfocusin={() => (offset = -measureTrail())} onfocusout={onActionBlur}>
+    <div bind:this={trail} data-slot="list-trailing-actions" class={cn(listSwipeActionsClassName, listSwipeEndActionsClassName)} onfocusin={() => (offset = -measureTrail())} onfocusout={onActionBlur}>
       {@render actions(trailingActions)}
     </div>
   {/if}
