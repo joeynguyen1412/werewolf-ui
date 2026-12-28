@@ -16,7 +16,7 @@ type ToastPosition = "top-left" | "top-center" | "top-right" | "bottom-left" | "
 
 const TOAST_POSITIONS: readonly ToastPosition[] = ["top-left", "top-center", "top-right", "bottom-left", "bottom-center", "bottom-right"]
 
-const toastViewportBaseClassName = "fixed z-toast flex max-h-dvh w-full max-w-panel-md flex-col gap-sm p-lg outline-hidden"
+const toastViewportBaseClassName = "pointer-events-none fixed z-toast flex max-h-dvh w-full max-w-panel-md flex-col gap-sm p-lg outline-hidden"
 
 const safeBottom = "pb-[calc(var(--spacing-lg)+var(--spacing-safe-bottom))]"
 const safeTop = "pt-[calc(var(--spacing-lg)+var(--spacing-safe-top))]"
@@ -56,7 +56,7 @@ const SWIPE_DIRECTIONS = {
 const toastBaseClassName = [
   // Icon, text and buttons share the toast's horizontal center line. With a description the icon stays level with the
   // title instead.
-  "relative flex w-full items-center has-data-[slot=toast-description]:items-start gap-md",
+  "pointer-events-auto relative flex w-full items-center has-data-[slot=toast-description]:items-start gap-md",
   "rounded-container border border-border bg-background-raised [--ring-offset-color:var(--color-background-raised)] px-lg py-md font-sans text-text-primary shadow-med",
   // Rises in from its edge on open, only when the user allows motion; otherwise it fades in. While swiped it follows the
   // finger with no transition, and a swipe let go too early springs back.
@@ -64,6 +64,9 @@ const toastBaseClassName = [
   "transition-[opacity] duration-medium ease-enter motion-safe:transition-[translate,scale,opacity]",
   "starting:opacity-0",
   "data-[swipe=move]:transition-none",
+  // A spread stack bridges the gap to the next toast, so the pointer can cross it without collapsing the stack.
+  "data-stack-behind:after:absolute data-stack-behind:after:inset-x-0 data-stack-behind:after:top-full data-stack-behind:after:h-(--spacing-md)",
+  "in-data-[position^=top]:data-stack-behind:after:top-auto in-data-[position^=top]:data-stack-behind:after:bottom-full",
 ].join(" ")
 
 const toastClassName = `${toastBaseClassName} ${toastMotionClassNames["bottom-right"]}`
@@ -114,6 +117,64 @@ const STATUS_ICONS = {
 // The position of the Toaster a Toast renders in, so it knows which way it enters, leaves and swipes.
 const ToastPositionContext = React.createContext<ToastPosition>("bottom-right")
 
+// True while every timer in the Toaster waits.
+const ToastPausedContext = React.createContext(false)
+
+const TOAST_DURATION = 5000
+
+// A toast times itself: the primitive's own timer keeps its paused mark after the last toast leaves, so no later toast
+// would close, and it also waits for a pointer or a focus that is not on a toast.
+function useToastTimer(open: boolean, duration: number, close: () => void) {
+  const paused = React.useContext(ToastPausedContext)
+  const timer = React.useRef<{ of: number | undefined; left: number }>({ of: undefined, left: 0 })
+  const closeRef = React.useRef(close)
+  React.useEffect(() => {
+    closeRef.current = close
+  })
+  React.useEffect(() => {
+    if (!open) {
+      timer.current.of = undefined
+      return
+    }
+    if (timer.current.of !== duration) timer.current = { of: duration, left: duration }
+    if (paused || !Number.isFinite(duration)) return
+    const startedAt = Date.now()
+    const timeout = setTimeout(() => closeRef.current(), Math.max(0, timer.current.left))
+    return () => {
+      clearTimeout(timeout)
+      timer.current.left -= Date.now() - startedAt
+    }
+  }, [open, duration, paused])
+}
+
+// A page nobody can see. A frame that loses focus to the page around it is still in sight, so only a top page counts
+// a lost focus.
+function useInBackground() {
+  const [background, setBackground] = React.useState(false)
+  React.useEffect(() => {
+    let blurred = false
+    const check = () => setBackground(document.hidden || blurred)
+    const blur = () => {
+      blurred = window.parent === window
+      check()
+    }
+    const focus = () => {
+      blurred = false
+      check()
+    }
+    check()
+    window.addEventListener("blur", blur)
+    window.addEventListener("focus", focus)
+    document.addEventListener("visibilitychange", check)
+    return () => {
+      window.removeEventListener("blur", blur)
+      window.removeEventListener("focus", focus)
+      document.removeEventListener("visibilitychange", check)
+    }
+  }, [])
+  return background
+}
+
 type ToastVariant = NonNullable<VariantProps<typeof toastIconCva>["variant"]>
 
 type ToastProps = Omit<React.ComponentProps<typeof ToastPrimitive.Root>, "title" | "type"> & {
@@ -140,10 +201,25 @@ function Toast({
   onSwipeMove,
   onSwipeCancel,
   ref,
+  open: openProp,
+  defaultOpen = true,
+  onOpenChange,
+  duration,
   ...props
 }: ToastProps) {
   const Icon = variant === "default" ? undefined : STATUS_ICONS[variant]
   const toastRef = React.useRef<HTMLLIElement>(null)
+  const [ownOpen, setOwnOpen] = React.useState(defaultOpen)
+  const open = openProp ?? ownOpen
+  const setOpen = (next: boolean) => {
+    setOwnOpen(next)
+    onOpenChange?.(next)
+  }
+  useToastTimer(open, duration || TOAST_DURATION, () => {
+    // Focus would be lost with the toast: it goes to the list of toasts instead.
+    if (toastRef.current?.contains(document.activeElement)) toastRef.current.parentElement?.focus()
+    setOpen(false)
+  })
   const setRefs = React.useMemo(() => composeRefs(toastRef, ref), [ref])
   // Read-only for an agent: the feedback a person reads after an action. Its action Button is listed on its own.
   const slotText = (selector: string) => (toastRef.current?.querySelector(selector)?.textContent ?? "").replace(/\s+/g, " ").trim()
@@ -165,6 +241,9 @@ function Toast({
       data-slot="toast"
       data-variant={variant}
       type="background"
+      open={open}
+      onOpenChange={setOpen}
+      duration={Number.POSITIVE_INFINITY}
       className={cn(toastBaseClassName, toastMotionClassNames[position], className)}
       // The toast moves with the swipe. Set on the toast itself, not through a variable its children would inherit.
       // In a stack it keeps its place in the stack while it moves along the swipe axis.
@@ -346,6 +425,7 @@ function useToastStack(viewport: React.RefObject<HTMLOListElement | null>, enabl
       delete item.dataset.stackIndex
       delete item.dataset.stackY
       delete item.dataset.stackHidden
+      delete item.dataset.stackBehind
     }
     const layout = () => {
       const all = items()
@@ -357,6 +437,8 @@ function useToastStack(viewport: React.RefObject<HTMLOListElement | null>, enabl
       }
       // A closing toast keeps its place while it leaves; the rest close up behind it.
       const open = all.filter((item) => item.dataset.state !== "closed").reverse()
+      // The bridge below a toast would count in its scrollHeight, so it is taken off before measuring.
+      for (const item of all) delete item.dataset.stackBehind
       const gap = parseFloat(getComputedStyle(list).rowGap) || 0
       const heights = open.map((item) => item.scrollHeight + (item.offsetHeight - item.clientHeight))
       const front = heights[0] ?? 0
@@ -369,6 +451,7 @@ function useToastStack(viewport: React.RefObject<HTMLOListElement | null>, enabl
         offset += heights[index] + gap
         item.dataset.stackIndex = String(index)
         item.dataset.stackY = String(y)
+        if (index > 0) item.dataset.stackBehind = ""
         if (hidden) item.dataset.stackHidden = ""
         else delete item.dataset.stackHidden
         // The front toast keeps no inline position, so it rises in like any toast.
@@ -378,7 +461,7 @@ function useToastStack(viewport: React.RefObject<HTMLOListElement | null>, enabl
         item.style.overflow = expanded || index === 0 ? "" : "hidden"
         item.style.visibility = hidden ? "hidden" : ""
       })
-      // The viewport grows over the whole stack, so the pointer can move across the gaps without collapsing it.
+      // The viewport takes the height of the whole stack.
       const shown = Math.min(open.length, maxVisible)
       const spread = heights.slice(0, shown).reduce((sum, h) => sum + h, 0) + gap * Math.max(0, shown - 1)
       const height = expanded ? spread : front + gap * Math.max(0, shown - 1)
@@ -438,24 +521,36 @@ function ToasterGroup({ className, children, position, stack = true, maxVisible 
   const viewport = React.useRef<HTMLOListElement>(null)
   const [hovered, setHovered] = React.useState(false)
   const [focused, setFocused] = React.useState(false)
+  const [keyboard, setKeyboard] = React.useState(false)
+  const background = useInBackground()
   const expanded = stack && (hovered || focused)
   const edge = position.startsWith("top") ? "top" : "bottom"
-  // Spread out while the pointer is over the stack or focus is in it: F8, Tab, or a tap on a toast. Listened to on the
-  // element: the toasts render into it through a portal, so their events never reach its React handlers.
+  // Spread out while the pointer is over the stack or focus is in it: F8, Tab, or a tap on a toast. The timers wait for
+  // keyboard focus only, since the focus a press leaves behind would hold them. The toasts reach the viewport through a
+  // portal, so their events never get to its React handlers: these listeners sit on the element itself.
   React.useEffect(() => {
     const list = viewport.current
     if (!list) return
     const enter = () => setHovered(true)
     const leave = () => setHovered(false)
-    const focusIn = () => setFocused(true)
-    const focusOut = (event: FocusEvent) => {
-      if (!list.contains(event.relatedTarget as Node | null)) setFocused(false)
+    const focusIn = (event: FocusEvent) => {
+      setFocused(true)
+      setKeyboard((event.target as Element).matches(":focus-visible"))
     }
+    const focusOut = (event: FocusEvent) => {
+      if (list.contains(event.relatedTarget as Node | null)) return
+      setFocused(false)
+      setKeyboard(false)
+    }
+    // A key pressed here is keyboard use, also F8 on a list a press had already focused, which gets no new focus.
+    const keyDown = () => setKeyboard(true)
+    list.addEventListener("keydown", keyDown)
     list.addEventListener("pointerenter", enter)
     list.addEventListener("pointerleave", leave)
     list.addEventListener("focusin", focusIn)
     list.addEventListener("focusout", focusOut)
     return () => {
+      list.removeEventListener("keydown", keyDown)
       list.removeEventListener("pointerenter", enter)
       list.removeEventListener("pointerleave", leave)
       list.removeEventListener("focusin", focusIn)
@@ -465,34 +560,36 @@ function ToasterGroup({ className, children, position, stack = true, maxVisible 
   useToastStack(viewport, stack, expanded, Math.max(1, maxVisible), edge)
   return (
     <ToastPositionContext.Provider value={position}>
-      <ToastPrimitive.Provider label={words.region} swipeDirection={SWIPE_DIRECTIONS[position]}>
-        {shown.map(({ id, key, open, position: _position, ...options }) => (
-          <Toast
-            key={key}
-            {...options}
-            open={open}
-            onOpenChange={(next) => (next ? undefined : close([key]))}
-            // Leaves the list once its exit has played.
-            onAnimationEnd={(event) => (open || event.target !== event.currentTarget ? undefined : forget(key))}
+      <ToastPausedContext.Provider value={hovered || keyboard || background}>
+        <ToastPrimitive.Provider label={words.region} swipeDirection={SWIPE_DIRECTIONS[position]}>
+          {shown.map(({ id, key, open, position: _position, ...options }) => (
+            <Toast
+              key={key}
+              {...options}
+              open={open}
+              onOpenChange={(next) => (next ? undefined : close([key]))}
+              // Leaves the list once its exit has played.
+              onAnimationEnd={(event) => (open || event.target !== event.currentTarget ? undefined : forget(key))}
+            />
+          ))}
+          {children}
+          <ToastPrimitive.Viewport
+            ref={viewport}
+            data-slot="toast-viewport"
+            data-position={position}
+            data-stack={stack || undefined}
+            data-expanded={expanded || undefined}
+            className={cn(
+              toastViewportBaseClassName,
+              toastViewportPositionClassNames[position],
+              stack ? (edge === "top" ? toastStackTopClassName : toastStackClassName) : edge === "top" && "flex-col-reverse",
+              className,
+            )}
+            label={label ?? `${words.region} ({hotkey})`}
+            {...props}
           />
-        ))}
-        {children}
-        <ToastPrimitive.Viewport
-          ref={viewport}
-          data-slot="toast-viewport"
-          data-position={position}
-          data-stack={stack || undefined}
-          data-expanded={expanded || undefined}
-          className={cn(
-            toastViewportBaseClassName,
-            toastViewportPositionClassNames[position],
-            stack ? (edge === "top" ? toastStackTopClassName : toastStackClassName) : edge === "top" && "flex-col-reverse",
-            className,
-          )}
-          label={label ?? `${words.region} ({hotkey})`}
-          {...props}
-        />
-      </ToastPrimitive.Provider>
+        </ToastPrimitive.Provider>
+      </ToastPausedContext.Provider>
     </ToastPositionContext.Provider>
   )
 }

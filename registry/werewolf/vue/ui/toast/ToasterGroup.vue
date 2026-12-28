@@ -42,33 +42,53 @@ const {
 const viewport = ref<HTMLOListElement | null>(null)
 const hovered = ref(false)
 const focused = ref(false)
+const keyboard = ref(false)
 const expanded = computed(() => stack && (hovered.value || focused.value))
 const edge = computed(() => (position.startsWith("top") ? "top" : "bottom"))
-// Every timer waits while the pointer is over the toasts, focus is in them or the window is in the background.
-const windowBlurred = ref(false)
-const paused = computed(() => hovered.value || focused.value || windowBlurred.value)
+// Every timer waits while the pointer is over the toasts, keyboard focus is in them or the page is in the background.
+// The focus a press leaves behind only spreads the stack.
+const background = ref(false)
+const paused = computed(() => hovered.value || keyboard.value || background.value)
 
 provide(toastPositionKey, toRef(() => position))
 provide(toastGroupKey, { viewport, paused, region: toRef(() => words.region), duration: TOAST_DURATION, swipeThreshold: SWIPE_THRESHOLD })
 
+function focusIn(event: FocusEvent) {
+  focused.value = true
+  keyboard.value = (event.target as Element).matches(":focus-visible")
+}
 function focusOut(event: FocusEvent) {
-  if (!viewport.value?.contains(event.relatedTarget as Node | null)) focused.value = false
+  if (viewport.value?.contains(event.relatedTarget as Node | null)) return
+  focused.value = false
+  keyboard.value = false
 }
 // F8 moves focus to the toasts.
 function hotkey(event: KeyboardEvent) {
   if (event.key === "F8" && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) viewport.value?.focus()
 }
-const blur = () => (windowBlurred.value = true)
-const focus = () => (windowBlurred.value = false)
+let blurred = false
+const check = () => (background.value = document.hidden || blurred)
+// A frame that loses focus to the page around it is still in sight, so only a top page counts a lost focus.
+function blur() {
+  blurred = window.parent === window
+  check()
+}
+function focus() {
+  blurred = false
+  check()
+}
 onMounted(() => {
   document.addEventListener("keydown", hotkey)
   window.addEventListener("blur", blur)
   window.addEventListener("focus", focus)
+  document.addEventListener("visibilitychange", check)
+  check()
 })
 onBeforeUnmount(() => {
   document.removeEventListener("keydown", hotkey)
   window.removeEventListener("blur", blur)
   window.removeEventListener("focus", focus)
+  document.removeEventListener("visibilitychange", check)
 })
 
 watch(
@@ -101,7 +121,8 @@ const regionLabel = computed(() => (label ?? `${words.region} ({hotkey})`).repla
       "
       @pointerenter="hovered = true"
       @pointerleave="hovered = false"
-      @focusin="focused = true"
+      @keydown="keyboard = true"
+      @focusin="focusIn"
       @focusout="focusOut"
     >
       <Toast

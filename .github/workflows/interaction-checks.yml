@@ -91,6 +91,9 @@ jobs:
             checks: menu-dialog vue
           - group: menu-svelte
             checks: menu-dialog svelte
+          - group: phone
+            checks: |
+              toast-phone
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:

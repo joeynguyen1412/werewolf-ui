@@ -23,7 +23,7 @@ export type ToastPosition = "top-left" | "top-center" | "top-right" | "bottom-le
 
 export const TOAST_POSITIONS: readonly ToastPosition[] = ["top-left", "top-center", "top-right", "bottom-left", "bottom-center", "bottom-right"]
 
-export const toastViewportBaseClassName = "fixed z-toast flex max-h-dvh w-full max-w-panel-md flex-col gap-sm p-lg outline-hidden"
+export const toastViewportBaseClassName = "pointer-events-none fixed z-toast flex max-h-dvh w-full max-w-panel-md flex-col gap-sm p-lg outline-hidden"
 
 const safeBottom = "pb-[calc(var(--spacing-lg)+var(--spacing-safe-bottom))]"
 
@@ -65,7 +65,7 @@ export const SWIPE_DIRECTIONS = {
 export const toastBaseClassName = [
   // Icon, text and buttons share the toast's horizontal center line. With a description the icon stays level with the
   // title instead.
-  "relative flex w-full items-center has-data-[slot=toast-description]:items-start gap-md",
+  "pointer-events-auto relative flex w-full items-center has-data-[slot=toast-description]:items-start gap-md",
   "rounded-container border border-border bg-background-raised [--ring-offset-color:var(--color-background-raised)] px-lg py-md font-sans text-text-primary shadow-med",
   // Rises in from its edge on open, only when the user allows motion; otherwise it fades in. While swiped it follows the
   // finger with no transition, and a swipe let go too early springs back.
@@ -73,6 +73,9 @@ export const toastBaseClassName = [
   "transition-[opacity] duration-medium ease-enter motion-safe:transition-[translate,scale,opacity]",
   "starting:opacity-0",
   "data-[swipe=move]:transition-none",
+  // A spread stack bridges the gap to the next toast, so the pointer can cross it without collapsing the stack.
+  "data-stack-behind:after:absolute data-stack-behind:after:inset-x-0 data-stack-behind:after:top-full data-stack-behind:after:h-(--spacing-md)",
+  "in-data-[position^=top]:data-stack-behind:after:top-auto in-data-[position^=top]:data-stack-behind:after:bottom-full",
 ].join(" ")
 
 export const toastClassName = `${toastBaseClassName} ${toastMotionClassNames["bottom-right"]}`
@@ -147,6 +150,7 @@ export function layoutToastStack(list: HTMLOListElement, enabled: boolean, expan
     delete item.dataset["stackIndex"]
     delete item.dataset["stackY"]
     delete item.dataset["stackHidden"]
+    delete item.dataset["stackBehind"]
   }
   const layout = () => {
     const all = items()
@@ -158,6 +162,8 @@ export function layoutToastStack(list: HTMLOListElement, enabled: boolean, expan
     }
     // A closing toast keeps its place while it leaves; the rest close up behind it.
     const open = all.filter((item) => item.dataset["state"] !== "closed").reverse()
+    // The bridge below a toast would count in its scrollHeight, so it is taken off before measuring.
+    for (const item of all) delete item.dataset["stackBehind"]
     const gap = parseFloat(getComputedStyle(list).rowGap) || 0
     const heights = open.map((item) => item.scrollHeight + (item.offsetHeight - item.clientHeight))
     const front = heights[0] ?? 0
@@ -170,6 +176,7 @@ export function layoutToastStack(list: HTMLOListElement, enabled: boolean, expan
       offset += heights[index] + gap
       item.dataset["stackIndex"] = String(index)
       item.dataset["stackY"] = String(y)
+      if (index > 0) item.dataset["stackBehind"] = ""
       if (hidden) item.dataset["stackHidden"] = ""
       else delete item.dataset["stackHidden"]
       // The front toast keeps no inline position, so it rises in like any toast.
@@ -318,7 +325,7 @@ export const toast = Object.assign(showToast, {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Toast extends Part {
-  /** Open or closed: bind it with [(open)]. Without it the toast is open until it closes. */
+  /** Without [(open)] the toast stays open until it closes itself. */
   readonly open = model(true)
   readonly variant = input<ToastVariant>("default")
   /** What happened, in a few words: Changes saved. */
@@ -572,7 +579,8 @@ export class ToastAction {
         [class]="classes()"
         (pointerenter)="hovered.set(true)"
         (pointerleave)="hovered.set(false)"
-        (focusin)="focused.set(true)"
+        (keydown)="keyboard.set(true)"
+        (focusin)="focusin($event)"
         (focusout)="focusout($event)"
       >
         @for (record of records(); track record.key) {
@@ -605,10 +613,14 @@ export class ToasterGroup {
   protected readonly records = computed(() => this.toaster.shown().filter((record) => (record.position ?? this.toaster.position()) === this.position()))
   protected readonly hovered = signal(false)
   protected readonly focused = signal(false)
-  private readonly windowBlurred = signal(false)
+  protected readonly keyboard = signal(false)
+  private readonly background = signal(false)
   protected readonly expanded = computed(() => this.toaster.stack() && (this.hovered() || this.focused()))
-  /** Every timer waits while the pointer is over the toasts, focus is in them or the window is in the background. */
-  readonly paused = computed(() => this.hovered() || this.focused() || this.windowBlurred())
+  /**
+   * Every timer waits while the pointer is over the toasts, keyboard focus is in them or the page is in the background.
+   * The focus a press leaves behind only spreads the stack.
+   */
+  readonly paused = computed(() => this.hovered() || this.keyboard() || this.background())
   private readonly edge = computed(() => (this.position().startsWith("top") ? "top" : "bottom"))
   protected readonly regionLabel = computed(() => (this.toaster.label() ?? `${this.toaster.words().region} ({hotkey})`).replace("{hotkey}", "F8"))
   protected readonly classes = computed(() => {
@@ -630,15 +642,27 @@ export class ToasterGroup {
       const hotkey = (event: KeyboardEvent) => {
         if (event.key === "F8" && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) this.focus()
       }
-      const blur = () => this.windowBlurred.set(true)
-      const focus = () => this.windowBlurred.set(false)
+      let blurred = false
+      const check = () => this.background.set(page.hidden || blurred)
+      // A frame that loses focus to the page around it is still in sight, so only a top page counts a lost focus.
+      const blur = () => {
+        blurred = view.parent === view
+        check()
+      }
+      const focus = () => {
+        blurred = false
+        check()
+      }
       page.addEventListener("keydown", hotkey)
       view.addEventListener("blur", blur)
       view.addEventListener("focus", focus)
+      page.addEventListener("visibilitychange", check)
+      check()
       destroyRef.onDestroy(() => {
         page.removeEventListener("keydown", hotkey)
         view.removeEventListener("blur", blur)
         view.removeEventListener("focus", focus)
+        page.removeEventListener("visibilitychange", check)
       })
     })
   }
@@ -646,8 +670,14 @@ export class ToasterGroup {
   focus() {
     this.viewport().nativeElement.focus()
   }
+  protected focusin(event: FocusEvent) {
+    this.focused.set(true)
+    this.keyboard.set((event.target as Element).matches(":focus-visible"))
+  }
   protected focusout(event: FocusEvent) {
-    if (!this.viewport().nativeElement.contains(event.relatedTarget as Node | null)) this.focused.set(false)
+    if (this.viewport().nativeElement.contains(event.relatedTarget as Node | null)) return
+    this.focused.set(false)
+    this.keyboard.set(false)
   }
   protected closeToast(key: string) {
     closeToasts([key])

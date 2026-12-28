@@ -18,7 +18,7 @@ export type ToastPosition = "top-left" | "top-center" | "top-right" | "bottom-le
 
 export const TOAST_POSITIONS: readonly ToastPosition[] = ["top-left", "top-center", "top-right", "bottom-left", "bottom-center", "bottom-right"]
 
-export const toastViewportBaseClassName = "fixed z-toast flex max-h-dvh w-full max-w-panel-md flex-col gap-sm p-lg outline-hidden"
+export const toastViewportBaseClassName = "pointer-events-none fixed z-toast flex max-h-dvh w-full max-w-panel-md flex-col gap-sm p-lg outline-hidden"
 
 const safeBottom = "pb-[calc(var(--spacing-lg)+var(--spacing-safe-bottom))]"
 const safeTop = "pt-[calc(var(--spacing-lg)+var(--spacing-safe-top))]"
@@ -58,7 +58,7 @@ export const SWIPE_DIRECTIONS = {
 export const toastBaseClassName = [
   // Icon, text and buttons share the toast's horizontal center line. With a description the icon stays level with the
   // title instead.
-  "relative flex w-full items-center has-data-[slot=toast-description]:items-start gap-md",
+  "pointer-events-auto relative flex w-full items-center has-data-[slot=toast-description]:items-start gap-md",
   "rounded-container border border-border bg-background-raised [--ring-offset-color:var(--color-background-raised)] px-lg py-md font-sans text-text-primary shadow-med",
   // Rises in from its edge on open, only when the user allows motion; otherwise it fades in. While swiped it follows the
   // finger with no transition, and a swipe let go too early springs back.
@@ -66,6 +66,9 @@ export const toastBaseClassName = [
   "transition-[opacity] duration-medium ease-enter motion-safe:transition-[translate,scale,opacity]",
   "starting:opacity-0",
   "data-[swipe=move]:transition-none",
+  // A spread stack bridges the gap to the next toast, so the pointer can cross it without collapsing the stack.
+  "data-stack-behind:after:absolute data-stack-behind:after:inset-x-0 data-stack-behind:after:top-full data-stack-behind:after:h-(--spacing-md)",
+  "in-data-[position^=top]:data-stack-behind:after:top-auto in-data-[position^=top]:data-stack-behind:after:bottom-full",
 ].join(" ")
 
 export const toastClassName = `${toastBaseClassName} ${toastMotionClassNames["bottom-right"]}`
@@ -126,7 +129,6 @@ export type ToastProps = {
   dismissible?: boolean
   /** How long it stays, in ms. Defaults to 5000, from the Toaster. Infinity keeps it until it is closed. */
   duration?: number
-  /** Open when it first renders, for a toast shown without v-model:open. */
   defaultOpen?: boolean
   class?: HTMLAttributes["class"]
 }
@@ -244,6 +246,7 @@ export function layoutToastStack(list: HTMLOListElement, enabled: boolean, expan
     delete item.dataset.stackIndex
     delete item.dataset.stackY
     delete item.dataset.stackHidden
+    delete item.dataset.stackBehind
   }
   const layout = () => {
     const all = items()
@@ -255,6 +258,8 @@ export function layoutToastStack(list: HTMLOListElement, enabled: boolean, expan
     }
     // A closing toast keeps its place while it leaves; the rest close up behind it.
     const open = all.filter((item) => item.dataset.state !== "closed").reverse()
+    // The bridge below a toast would count in its scrollHeight, so it is taken off before measuring.
+    for (const item of all) delete item.dataset.stackBehind
     const gap = parseFloat(getComputedStyle(list).rowGap) || 0
     const heights = open.map((item) => item.scrollHeight + (item.offsetHeight - item.clientHeight))
     const front = heights[0] ?? 0
@@ -267,6 +272,7 @@ export function layoutToastStack(list: HTMLOListElement, enabled: boolean, expan
       offset += heights[index] + gap
       item.dataset.stackIndex = String(index)
       item.dataset.stackY = String(y)
+      if (index > 0) item.dataset.stackBehind = ""
       if (hidden) item.dataset.stackHidden = ""
       else delete item.dataset.stackHidden
       // The front toast keeps no inline position, so it rises in like any toast.

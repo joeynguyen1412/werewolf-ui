@@ -138,3 +138,80 @@ describe("a toast in the Toaster", () => {
     expect(state.open).toBe(true)
   })
 })
+
+// A browser shows no focus ring for the focus a press leaves behind, and jsdom cannot tell the two apart.
+function focusFromAPress() {
+  const matches = Element.prototype.matches
+  vi.spyOn(Element.prototype, "matches").mockImplementation(function (this: Element, selector: string) {
+    return selector === ":focus-visible" ? false : matches.call(this, selector)
+  })
+}
+
+describe("what holds a toast", () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  function stage() {
+    vi.useFakeTimers()
+    const { draw } = show(imports, `<ww-toaster />`)
+    draw()
+    return {
+      draw,
+      showToast: () => {
+        toast({ title: "Saved", duration: 1000 })
+        draw()
+      },
+      pass: () => {
+        vi.advanceTimersByTime(1100)
+        draw()
+      },
+    }
+  }
+
+  test("the next toast leaves after Dismiss was pressed with the pointer on the toast", () => {
+    const { draw, showToast, pass } = stage()
+    showToast()
+    const close = $(document.body, '[data-slot="toast-close"]')
+    focusFromAPress()
+    viewport().dispatchEvent(pointer("pointerenter"))
+    close.focus()
+    close.click()
+    draw()
+    viewport().dispatchEvent(pointer("pointerleave"))
+    draw()
+    showToast()
+    pass()
+    expect(toasts()).toHaveLength(0)
+  })
+
+  test("focus left by a press does not hold a toast, keyboard focus does", () => {
+    const { draw, showToast, pass } = stage()
+    showToast()
+    $(document.body, '[data-slot="toast"]').focus()
+    draw()
+    pass()
+    expect(toasts()).toHaveLength(1)
+    ;(document.activeElement as HTMLElement).blur()
+    focusFromAPress()
+    draw()
+    $(document.body, '[data-slot="toast"]').focus()
+    draw()
+    pass()
+    expect(toasts()).toHaveLength(0)
+  })
+
+  test("a lost window focus holds a top page, not a framed one", () => {
+    const { draw, showToast, pass } = stage()
+    showToast()
+    window.dispatchEvent(new Event("blur"))
+    draw()
+    pass()
+    expect(toasts()).toHaveLength(1)
+    window.dispatchEvent(new Event("focus"))
+    draw()
+    vi.spyOn(window, "parent", "get").mockReturnValue({} as Window)
+    window.dispatchEvent(new Event("blur"))
+    draw()
+    pass()
+    expect(toasts()).toHaveLength(0)
+  })
+})
