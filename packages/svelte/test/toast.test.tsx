@@ -85,6 +85,29 @@ describe("toast()", () => {
     second.destroy()
   })
 
+  test("other attributes and listeners reach every list", async () => {
+    const onClick = vi.fn()
+    const onPointerenter = vi.fn()
+    const { destroy } = await mountSvelte(
+      sv(imports, `<Toaster style="margin-bottom: 4px" data-testid="list" onclick={p.onClick} onpointerenter={p.onPointerenter} />`, `let p = $props()`),
+      { onClick, onPointerenter },
+    )
+    await settle()
+    toast({ title: "Saved", duration: Infinity })
+    toast({ title: "Elsewhere", position: "top-center", duration: Infinity })
+    await settle()
+    const lists = [...document.querySelectorAll<HTMLElement>('[data-slot="toast-viewport"]')]
+    expect(lists).toHaveLength(2)
+    for (const list of lists) expect([list.style.marginBottom, list.dataset.testid]).toEqual(["4px", "list"])
+    lists[0]!.click()
+    lists[0]!.dispatchEvent(new Event("pointerenter"))
+    await settle()
+    expect(onClick).toHaveBeenCalledOnce()
+    expect(onPointerenter).toHaveBeenCalledOnce()
+    expect(lists[0]!.dataset.expanded).toBe("true")
+    destroy()
+  })
+
   test("the action, a snippet, closes the toast", async () => {
     const onUndo = vi.fn()
     const { destroy } = await mountSvelte(

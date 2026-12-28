@@ -176,7 +176,7 @@ export type ToasterProps = {
   class?: ClassValue
   /** Toasts you show with state instead of toast(). */
   children?: Snippet
-}
+} & Omit<HTMLAttributes<HTMLOListElement>, "class" | "children">
 
 // One list of open toasts, so a toast can be shown from any event handler. The first mounted Toaster shows them; a
 // second one, such as a preview in a docs page, shows only the toasts it is given as children, because two lists would

@@ -6,7 +6,7 @@
   import { DEFAULT_LABELS, TOAST_POSITIONS, toastLabelsKey, type ToastLabelsContext, type ToasterProps } from "."
 
   // Mount one Toaster at the root of the app. F8 moves focus to the toasts. Toasts shown with state go in as children.
-  let { position = "bottom-right", stack = true, maxVisible = 3, labels, label, class: className, children }: ToasterProps = $props()
+  let { position = "bottom-right", stack = true, maxVisible = 3, labels, label, class: className, children, ...rest }: ToasterProps = $props()
 
   const words = $derived({ region: labels?.region ?? DEFAULT_LABELS.region, dismiss: labels?.dismiss ?? DEFAULT_LABELS.dismiss })
   setContext<ToastLabelsContext>(toastLabelsKey, {
@@ -33,6 +33,7 @@
 
 {#each positions as p (p)}
   <ToasterGroup
+    {...rest}
     position={p}
     {stack}
     {maxVisible}

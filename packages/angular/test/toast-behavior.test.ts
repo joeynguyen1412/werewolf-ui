@@ -44,6 +44,19 @@ describe("toast()", () => {
     expect(titles()).toEqual(["Once"])
   })
 
+  test("the tag's other attributes reach every list", async () => {
+    const { host, draw } = show(imports, `<ww-toaster style="margin-bottom: 4px" data-testid="list" />`)
+    const settle = async () => (draw(), await wait(5), draw())
+    await settle()
+    toast({ title: "Saved", duration: Infinity })
+    toast({ title: "Elsewhere", position: "top-center", duration: Infinity })
+    await settle()
+    const lists = [...document.querySelectorAll<HTMLElement>('[data-slot="toast-viewport"]')]
+    expect(lists).toHaveLength(2)
+    for (const list of lists) expect([list.style.marginBottom, list.dataset.testid]).toEqual(["4px", "list"])
+    expect($(host, "ww-toaster").hasAttribute("data-testid")).toBe(false)
+  })
+
   test("the action, a template, closes the toast after the app's own handler", async () => {
     const undone: string[] = []
     const { host, draw } = show(imports, `<ww-toaster /><ng-template #undo><button wwButton wwToastAction altText="Undo from History" (click)="undone.push('undone')">Undo</button></ng-template><button id="delete" (click)="toast({ title: 'Deleted', duration: 100000, action: undo })">Delete</button>`, { toast, undone })

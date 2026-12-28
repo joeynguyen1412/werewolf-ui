@@ -11,7 +11,7 @@ import { useAgentControl } from "@/registry/werewolf/angular/lib/agent-control"
 import { isTemplate, type Content } from "@/registry/werewolf/angular/lib/content"
 import { Icon } from "@/registry/werewolf/angular/lib/icon"
 import { useBranch } from "@/registry/werewolf/angular/lib/overlay"
-import { Part, Rest, listenAfterApp, useSlot, type ClassValue } from "@/registry/werewolf/angular/lib/part"
+import { Part, Rest, listenAfterApp, useSlot } from "@/registry/werewolf/angular/lib/part"
 import { usePresence } from "@/registry/werewolf/angular/lib/presence"
 import { BUTTON_GROUP } from "@/registry/werewolf/angular/ui/button"
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -566,7 +566,7 @@ export class ToastAction {
 /** The toasts of one position: its own list and stack, since a list sits in one place on the screen. */
 @Component({
   selector: "ww-toaster-group",
-  imports: [NgTemplateOutlet, Toast],
+  imports: [NgTemplateOutlet, Rest, Toast],
   template: `
     <div role="region" tabindex="-1" [attr.aria-label]="regionLabel()">
       <ol
@@ -577,6 +577,7 @@ export class ToastAction {
         [attr.data-stack]="toaster.stack() || null"
         [attr.data-expanded]="expanded() || null"
         [class]="classes()"
+        [wwRest]="toaster.attributes"
         (pointerenter)="hovered.set(true)"
         (pointerleave)="hovered.set(false)"
         (keydown)="keyboard.set(true)"
@@ -703,7 +704,7 @@ export class ToasterGroup {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: "display: contents" },
 })
-export class Toaster {
+export class Toaster extends Part {
   /** Where the toasts show: a corner, or the center of the top or bottom edge. A toast() call can pick its own. Default "bottom-right". */
   readonly position = input<ToastPosition>("bottom-right")
   /** Overlap the toasts, newest in front, and spread them out on hover or focus. Off, they sit in a column. */
@@ -714,8 +715,11 @@ export class Toaster {
   readonly labels = input<ToasterLabels>()
   /** The name of the region. {hotkey} stands for F8. */
   readonly label = input<string>()
-  readonly class = input<ClassValue>()
 
+  /** The other attributes of the tag, which every list takes. */
+  get attributes() {
+    return this.rest
+  }
   private readonly groups = viewChildren(ToasterGroup)
   /** The list of the Toaster's own position, for its children and the F8 hotkey. */
   readonly main = computed(() => this.groups().find((group) => group.position() === this.position()))
@@ -729,6 +733,7 @@ export class Toaster {
   })
 
   constructor() {
+    super()
     const destroyRef = inject(DestroyRef)
     afterNextRender(() => {
       toasters.update((all) => [...all, this])
