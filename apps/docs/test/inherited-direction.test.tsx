@@ -1,9 +1,10 @@
-// Which `dir` Tabs and ToggleGroup write. jsdom has no layout, so what inheriting looks and behaves like is checked in
+// Which `dir` Tabs, ToggleGroup and RadioGroup write. jsdom has no layout, so what inheriting looks and behaves like is checked in
 // Chromium: .claude/skills/verify/playground/examples/inherited-direction.mjs.
 import { createRequire } from "node:module"
 import { pathToFileURL } from "node:url"
 import type * as React from "react"
 import { renderToStaticMarkup } from "react-dom/server"
+import { RadioGroup, RadioGroupItem } from "@/registry/werewolf/ui/radio-group"
 import { describe, expect, test } from "vitest"
 
 import { Tabs, TabsList, TabsTrigger } from "@/registry/werewolf/ui/tabs"
@@ -12,6 +13,7 @@ import {
   ToggleGroupItem,
 } from "@/registry/werewolf/ui/toggle-group"
 
+const radio = (dir?: "ltr" | "rtl") => <RadioGroup aria-label="Choice" dir={dir}><RadioGroupItem value="a" label="A" /></RadioGroup>
 const tabs = (dir?: "ltr" | "rtl") => (
   <Tabs defaultValue="a" dir={dir}>
     <TabsList aria-label="Sections">
@@ -40,6 +42,7 @@ async function providerOf(primitive: string) {
 }
 
 describe.each([
+  ["RadioGroup", radio, await providerOf("@radix-ui/react-radio-group")],
   ["Tabs", tabs, await providerOf("@radix-ui/react-tabs")],
   ["ToggleGroup", group, await providerOf("@radix-ui/react-toggle-group")],
 ])("%s direction", (_name, render, DirectionProvider) => {
@@ -74,4 +77,15 @@ test("Tabs asChild keeps the app's element and writes no dir on it", () => {
   )
   expect(html).toMatch(/^<section [^>]*data-slot="tabs"/)
   expect(html).not.toContain(" dir=")
+})
+
+test("RadioGroup asChild keeps the direction on the supplied element", () => {
+  const html = renderToStaticMarkup(
+    <RadioGroup aria-label="Choice" asChild>
+      <section dir="rtl">
+        <RadioGroupItem value="a" label="A" />
+      </section>
+    </RadioGroup>,
+  )
+  expect(html).toMatch(/^<section [^>]*dir="rtl"/)
 })
