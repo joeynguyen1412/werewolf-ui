@@ -25,7 +25,11 @@ final class ButtonGroupRightToLeftTests: XCTestCase {
             try changedPixels(buttonRow(direction, ring: true), buttonRow(direction))
         }
         let (ltr, width) = try ring(.leftToRight)
-        let flipped = Set(try ring(.rightToLeft).pixels.map { $0 - $0 % width + width - 1 - $0 % width })
+        let rtl: Set<Int> = try ring(.rightToLeft).pixels
+        let flipped = Set(rtl.map { (pixel: Int) -> Int in
+            let column: Int = pixel % width
+            return pixel - column + width - 1 - column
+        })
         XCTAssertLessThan(flipped.symmetricDifference(ltr).count, ltr.count / 20, "the ring and its corners")
     }
 
@@ -76,10 +80,14 @@ final class ButtonGroupRightToLeftTests: XCTestCase {
     private func changedPixels(_ first: UIImage, _ second: UIImage) throws -> (pixels: Set<Int>, width: Int) {
         let (a, width) = try pixels(first)
         let (b, _) = try pixels(second)
-        let changed = (0 ..< a.count / 4).filter { pixel in
-            (0 ..< 3).contains { a[pixel * 4 + $0] != b[pixel * 4 + $0] }
+        var changed = Set<Int>()
+        for pixel in 0 ..< a.count / 4 {
+            let at: Int = pixel * 4
+            if a[at] != b[at] || a[at + 1] != b[at + 1] || a[at + 2] != b[at + 2] {
+                changed.insert(pixel)
+            }
         }
-        return (Set(changed), width)
+        return (changed, width)
     }
 
     private func pixels(_ image: UIImage) throws -> ([UInt8], Int) {
