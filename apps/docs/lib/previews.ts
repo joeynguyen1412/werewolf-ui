@@ -1049,9 +1049,6 @@ const TEMPLATES: Record<string, Template> = {
     },
   },
   progress: {
-    // value starts at 40, so the preview shows a fill; empty it for the indeterminate meter. label has a text control
-    // because it is a node prop; an empty label names the meter with aria-label instead. A bar is held to the same
-    // 256px as Slider, so it does not run the width of the page. A circle or half circle has its own size.
     content: [text("label", "Uploading report.pdf")],
     propDefaults: { value: "40" },
     build: (spec, v) => {
