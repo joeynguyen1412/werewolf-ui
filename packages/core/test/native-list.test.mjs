@@ -178,6 +178,14 @@ test('a press goes through the list so an open row closes first', () => {
   assert.match(kotlin, /LocalWerewolfRowPress\.current/);
 });
 
+test('android: the row reads its press inside the swipe row that provides it', () => {
+  const wrap = kotlin.indexOf(') { swipe ->');
+  assert.ok(wrap > 0, 'WerewolfSwipeRow content');
+  assert.equal(kotlin.match(/LocalWerewolfRowPress\.current/g).length, 1);
+  assert.ok(kotlin.indexOf('LocalWerewolfRowPress.current') > wrap);
+  assert.ok(kotlin.indexOf('val rowInteraction') > wrap);
+});
+
 test('the title is cut at one line unless the text is large', () => {
   assert.match(swift, /\.lineLimit\(largeText \? nil : 1\)/);
   assert.match(kotlin, /LocalWerewolfLineLimit provides if \(largeText\) Int\.MAX_VALUE else 1/);

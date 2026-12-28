@@ -4847,14 +4847,12 @@ function staticItemEarlyLines(model, use) {
 
 function itemsEarlyLines(model, use) {
   use('dev.werewolfui.runtime.LocalWerewolfList');
-  use('dev.werewolfui.runtime.LocalWerewolfRowPress');
   use('dev.werewolfui.runtime.rememberLargeText');
   return [
     `val inherited = ${itemsLocal(model)}.current`,
     'val variant = inherited.variant',
     'val list = LocalWerewolfList.current',
     'val selectionMode = list.selectionMode',
-    'val rowPress = LocalWerewolfRowPress.current',
     'val largeText = rememberLargeText()',
   ];
 }
@@ -4872,6 +4870,24 @@ function itemsInteractionLines(model, use) {
   use('androidx.compose.ui.semantics.semantics');
   return [
     'val pressable = enabled && (selectionMode || onClick != null)',
+    'val markedLeading: (@Composable () -> Unit)? = if (selectionMode) {',
+    `${indent(1)}{`,
+    `${indent(2)}Row(horizontalArrangement = Arrangement.spacedBy(t.spacingMd), verticalAlignment = Alignment.CenterVertically) {`,
+    `${indent(3)}WerewolfCheckbox(checked = selected, onCheckedChange = { }, enabled = enabled, modifier = Modifier.clearAndSetSemantics { })`,
+    `${indent(3)}leading?.invoke()`,
+    `${indent(2)}}`,
+    `${indent(1)}}`,
+    '} else {',
+    `${indent(1)}leading`,
+    '}',
+  ];
+}
+
+// The swipe row provides the press, so it is read inside the content of that row.
+function itemsRowPressLines(use) {
+  use('dev.werewolfui.runtime.LocalWerewolfRowPress');
+  return [
+    'val rowPress = LocalWerewolfRowPress.current',
     'val rowInteraction: Modifier = if (selectionMode) {',
     `${indent(1)}Modifier.toggleable(`,
     `${indent(2)}value = selected,`,
@@ -4894,16 +4910,6 @@ function itemsInteractionLines(model, use) {
     '} else {',
     `${indent(1)}Modifier.semantics(mergeDescendants = true) { if (selected) this.selected = true }`,
     '}',
-    'val markedLeading: (@Composable () -> Unit)? = if (selectionMode) {',
-    `${indent(1)}{`,
-    `${indent(2)}Row(horizontalArrangement = Arrangement.spacedBy(t.spacingMd), verticalAlignment = Alignment.CenterVertically) {`,
-    `${indent(3)}WerewolfCheckbox(checked = selected, onCheckedChange = { }, enabled = enabled, modifier = Modifier.clearAndSetSemantics { })`,
-    `${indent(3)}leading?.invoke()`,
-    `${indent(2)}}`,
-    `${indent(1)}}`,
-    '} else {',
-    `${indent(1)}leading`,
-    '}',
   ];
 }
 
@@ -4917,6 +4923,7 @@ function itemsSwipeWrap(tree, use) {
     `${indent(1)}trailing = if (selectionMode) emptyList() else trailingActions,`,
     `${indent(1)}enabled = enabled,`,
     ') { swipe ->',
+    ...itemsRowPressLines(use).map((line) => `${indent(1)}${line}`),
     ...next.map((line) => `${indent(1)}${line}`),
     '}',
   ];
