@@ -109,9 +109,9 @@ public final class WerewolfListRegistry: ObservableObject {
         if openRow == id { openRow = nil }
     }
 
+    // A swallow stays: the list closes its rows when a finger starts to scroll, and that finger has yet to lift.
     public func closeAll() {
         if openRow != nil { openRow = nil }
-        suppressedRow = nil
     }
 
     /// A press that ends a swipe or a long press is swallowed; a press while any row is open closes it and does not run the action.
@@ -402,7 +402,7 @@ private struct WerewolfSwipeRow<Content: View>: View {
             }
             .onEnded { _ in
                 defer {
-                    if engaged { registry.release(rowID) }
+                    registry.release(rowID)
                     engaged = false
                     ignoring = false
                     lastTime = nil
@@ -428,7 +428,7 @@ private struct WerewolfSwipeRow<Content: View>: View {
     private func settleCancelledDrag() {
         DispatchQueue.main.async {
             guard engaged || ignoring || live != nil else { return }
-            if engaged { registry.release(rowID) }
+            registry.release(rowID)
             engaged = false
             ignoring = false
             lastTime = nil
@@ -459,6 +459,7 @@ private struct WerewolfSwipeRow<Content: View>: View {
         withAnimation(settleAnimation) {
             registry.closeAll()
         }
+        registry.release(rowID)
     }
 }
 

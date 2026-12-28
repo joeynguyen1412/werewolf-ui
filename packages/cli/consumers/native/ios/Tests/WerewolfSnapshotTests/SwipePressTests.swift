@@ -54,6 +54,25 @@ final class SwipePressTests: XCTestCase {
         XCTAssertEqual(runs, 1)
     }
 
+    // The list closes every row when the finger starts to scroll, with the finger still down.
+    func testScrollingAwayFromALongPressRunsNothing() {
+        registry.open(row, suppressNextPress: true)
+        registry.closeAll()
+        registry.release(row)
+        buttonFires()
+        XCTAssertNil(registry.openRow)
+        XCTAssertEqual(runs, 0)
+    }
+
+    func testAPressAfterScrollingAwayFromALongPressRunsTheRow() {
+        registry.open(row, suppressNextPress: true)
+        registry.closeAll()
+        registry.release(row)
+        wait(1)
+        buttonFires()
+        XCTAssertEqual(runs, 1)
+    }
+
     func testASwipeWithNoButtonActionDoesNotEatALaterPress() {
         registry.swallowPress(row)
         registry.release(row)
