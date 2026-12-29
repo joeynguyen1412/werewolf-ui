@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { EditorContent, Extension, useEditor, useEditorState, type Editor } from "@tiptap/react"
-import { Plugin, PluginKey } from "@tiptap/pm/state"
+import { Plugin, PluginKey, Selection } from "@tiptap/pm/state"
 import StarterKit from "@tiptap/starter-kit"
 import {
   IconArrowBackUp,
@@ -436,6 +436,12 @@ function RichTextEditor({
         return true
       })
       .setContent(value, { emitUpdate: false })
+      .command(({ tr, state }) => {
+        const history = state.plugins.find((plugin) => (plugin as Plugin & { key?: string }).key === "history$")
+        if (history?.spec.state) tr.setMeta("history$", { historyState: history.spec.state.init({} as never, state) })
+        tr.setSelection(Selection.atStart(tr.doc)).setStoredMarks([])
+        return true
+      })
       .run()
     lastEmitted.current = value
     setHtml(value)
@@ -525,8 +531,9 @@ function RichTextEditor({
     }
     const { empty } = editor.state.selection
     const onLink = editor.isActive("link")
-    const done =
-      empty && !onLink
+    const done = !editor.can().setLink({ href })
+      ? false
+      : empty && !onLink
         ? editor.chain().focus().insertContent({ type: "text", text: linkDraft.trim(), marks: [{ type: "link", attrs: { href } }] }).run()
         : editor.chain().focus().extendMarkRange("link").setLink({ href }).run()
     if (!done) {
@@ -564,6 +571,7 @@ function RichTextEditor({
 
   const showToolbar = groups.length > 0 && !readOnly
   const [focused, setFocused] = React.useState(false)
+  const [composing, setComposing] = React.useState(false)
 
   return (
     <div
@@ -586,7 +594,7 @@ function RichTextEditor({
             data-slot="rich-text-editor-toolbar"
             className={toolbarClassName}
             onKeyDown={(event) => {
-              if (event.key !== "Escape") return
+              if (event.nativeEvent.isComposing || event.keyCode === 229 || event.key !== "Escape") return
               event.preventDefault()
               editor?.commands.focus()
             }}
@@ -667,6 +675,7 @@ function RichTextEditor({
                 setLinkInvalid(false)
               }}
               onKeyDown={(event) => {
+                if (event.nativeEvent.isComposing || event.keyCode === 229) return
                 if (event.key === "Enter") {
                   event.preventDefault()
                   applyLink()
@@ -690,14 +699,23 @@ function RichTextEditor({
           </InputGroup>
         </div>
       )}
-      <div className="relative min-w-0" onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}>
+      <div
+        className="relative min-w-0"
+        onFocus={() => setFocused(true)}
+        onBlur={() => {
+          setFocused(false)
+          setComposing(false)
+        }}
+        onCompositionStart={() => setComposing(true)}
+        onCompositionEnd={() => setComposing(false)}
+      >
         {editor ? (
           <EditorContent editor={editor} />
         ) : (
           // Holds the height until the editor mounts on the client.
           <div aria-hidden="true" className={contentClassName} />
         )}
-        {placeholder && (state?.empty ?? !html) && (
+        {placeholder && !composing && (state?.empty ?? !html) && (
           <p aria-hidden="true" data-slot="rich-text-editor-placeholder" className={placeholderClassName}>
             {placeholder}
           </p>

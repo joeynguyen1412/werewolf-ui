@@ -1,7 +1,7 @@
 import type { Component } from "svelte"
 import type { ClassValue } from "svelte/elements"
 import { Extension, type Editor } from "@tiptap/core"
-import { Plugin, PluginKey } from "@tiptap/pm/state"
+import { Plugin, PluginKey, Selection } from "@tiptap/pm/state"
 import IconArrowBackUp from "@tabler/icons-svelte-runes/icons/arrow-back-up"
 import IconArrowForwardUp from "@tabler/icons-svelte-runes/icons/arrow-forward-up"
 import IconBlockquote from "@tabler/icons-svelte-runes/icons/blockquote"
@@ -194,6 +194,24 @@ export function shortcut(parts: string[], mac: boolean) {
 export const htmlOf = (editor: Pick<Editor, "isEmpty" | "getHTML">) => (editor.isEmpty ? "" : editor.getHTML())
 
 export const SYNC = "werewolfRichTextSync"
+
+/** Replaces the document without a history step, clearing prior history and selection. */
+export function replaceDocument(editor: Editor, html: string) {
+  editor
+    .chain()
+    .command(({ tr }) => {
+      tr.setMeta(SYNC, true).setMeta("addToHistory", false)
+      return true
+    })
+    .setContent(html, { emitUpdate: false })
+    .command(({ tr, state }) => {
+      const history = state.plugins.find((plugin) => (plugin as Plugin & { key?: string }).key === "history$")
+      if (history?.spec.state) tr.setMeta("history$", { historyState: history.spec.state.init({} as never, state) })
+      tr.setSelection(Selection.atStart(tr.doc)).setStoredMarks([])
+      return true
+    })
+    .run()
+}
 
 /** Rejects edits that would grow the text past maxLength. Text set through value is always let in. */
 export function maxLengthExtension(limit: () => number | undefined) {

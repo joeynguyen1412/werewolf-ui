@@ -14,7 +14,6 @@
   import {
     ANNOUNCE_DELAY_MS,
     DEFAULT_LABELS,
-    SYNC,
     TOOLS,
     announceFrom,
     defaultCountLabel,
@@ -22,6 +21,7 @@
     isMac,
     maxLengthExtension,
     normalizeHref,
+    replaceDocument,
     richTextContentClassName,
     richTextCountClassName,
     richTextDefaultToolbar,
@@ -118,18 +118,12 @@
 
   // Replaces the document without a history step and without reporting it back.
   function setDocument(current: Editor, next: string) {
-    current
-      .chain()
-      .command(({ tr }) => {
-        tr.setMeta(SYNC, true).setMeta("addToHistory", false)
-        return true
-      })
-      .setContent(next, { emitUpdate: false })
-      .run()
+    replaceDocument(current, next)
     lastEmitted = next
     html = next
   }
 
+  let destroyed = false
   function build() {
     const kept = lastEmitted ?? value ?? defaultValue ?? ""
     editor?.destroy()
@@ -166,7 +160,9 @@
         shortcutsExtension(actions),
       ],
       onTransaction: () => {
-        revision++
+        queueMicrotask(() => {
+          if (!destroyed) revision++
+        })
       },
       onUpdate: ({ editor: current }) => {
         const next = htmlOf(current)
@@ -189,6 +185,7 @@
     builtKey = key
   })
   onDestroy(() => {
+    destroyed = true
     editor?.destroy()
     clearTimeout(announceTimer)
     unbindLabels?.()
@@ -290,8 +287,9 @@
     }
     const { empty } = current.state.selection
     const onLink = current.isActive("link")
-    const done =
-      empty && !onLink
+    const done = !current.can().setLink({ href })
+      ? false
+      : empty && !onLink
         ? current.chain().focus().insertContent({ type: "text", text: linkDraft.trim(), marks: [{ type: "link", attrs: { href } }] }).run()
         : current.chain().focus().extendMarkRange("link").setLink({ href }).run()
     if (!done) {
@@ -307,6 +305,7 @@
     linkOpen = false
   }
   function onLinkKeydown(event: KeyboardEvent) {
+    if (event.isComposing || event.keyCode === 229) return
     if (event.key === "Enter") {
       event.preventDefault()
       applyLink()
@@ -336,7 +335,7 @@
     TOOLS[tool].run?.(current)
   }
   function onToolbarKeydown(event: KeyboardEvent) {
-    if (event.key !== "Escape") return
+    if (event.isComposing || event.keyCode === 229 || event.key !== "Escape") return
     event.preventDefault()
     editor?.commands.focus()
   }
@@ -368,6 +367,7 @@
 
   const showToolbar = $derived(groups.length > 0 && !readOnly)
   let focused = $state(false)
+  let composing = $state(false)
   // Height in lines of text, for the editable area's min and max height.
   const boxStyle = $derived(
     [
@@ -476,14 +476,23 @@
       </InputGroup>
     </div>
   {/if}
-  <div class="relative min-w-0" onfocusin={() => (focused = true)} onfocusout={() => (focused = false)}>
+  <div
+    class="relative min-w-0"
+    onfocusin={() => (focused = true)}
+    onfocusout={() => {
+      focused = false
+      composing = false
+    }}
+    oncompositionstart={() => (composing = true)}
+    oncompositionend={() => (composing = false)}
+  >
     {#if editor}
       {#each [editor] as current (current)}<div {@attach mount(current)}></div>{/each}
     {:else}
       <!-- Holds the height until the editor mounts on the client. -->
       <div aria-hidden="true" class={richTextContentClassName}></div>
     {/if}
-    {#if placeholder && (view?.empty ?? !html)}
+    {#if placeholder && !composing && (view?.empty ?? !html)}
       <p aria-hidden="true" data-slot="rich-text-editor-placeholder" class={richTextPlaceholderClassName}>{placeholder}</p>
     {/if}
   </div>

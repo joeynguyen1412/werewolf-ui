@@ -75,6 +75,7 @@ jobs:
               indicator-direction
               inherited-direction
               resizable-panels
+              rich-text-editor
           - group: focus
             checks: |
               combobox-focus
