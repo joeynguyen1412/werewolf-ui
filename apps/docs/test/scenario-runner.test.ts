@@ -209,3 +209,14 @@ test("dir is set on the document for one scenario only", async () => {
   expect(seen).toEqual(["rtl"])
   expect(document.documentElement.getAttribute("dir")).toBeNull()
 })
+
+test("a press with modifier keys keeps them on the release and click", async () => {
+  const seen: string[] = []
+  for (const type of ["mousedown", "mouseup", "click"])
+    q("#go").addEventListener(type, event => {
+      const mouse = event as MouseEvent
+      seen.push(`${type} ${mouse.shiftKey} ${mouse.ctrlKey} ${mouse.metaKey}`)
+    })
+  await play([["press", "go", { shiftKey: true, ctrlKey: true }], ["release"]])
+  expect(seen).toEqual(["mousedown true true false", "mouseup true true false", "click true true false"])
+})

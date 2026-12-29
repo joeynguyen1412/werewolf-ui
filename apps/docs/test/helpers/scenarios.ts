@@ -70,7 +70,7 @@ export async function playScenario(scenario: Scenario, field: Field, data: Pick<
     return element
   }
 
-  let pressed: { name: string; element: HTMLElement; x: number; y: number } | null = null
+  let pressed: { name: string; element: HTMLElement; x: number; y: number; modifiers: Options } | null = null
   // Where the pointer is, counted from the press.
   let at = { x: 0, y: 0 }
   let mouseButton = 0
@@ -189,7 +189,13 @@ export async function playScenario(scenario: Scenario, field: Field, data: Pick<
       const box = element.getBoundingClientRect()
       mouseButton = options.button ?? 0
       at = { x: 0, y: 0 }
-      pressed = { name, element, x: box.x + box.width / 2 + x, y: box.y + box.height / 2 + y }
+      const modifiers: Options = {
+        ...(options.shiftKey ? { shiftKey: true } : {}),
+        ...(options.altKey ? { altKey: true } : {}),
+        ...(options.ctrlKey ? { ctrlKey: true } : {}),
+        ...(options.metaKey ? { metaKey: true } : {}),
+      }
+      pressed = { name, element, x: box.x + box.width / 2 + x, y: box.y + box.height / 2 + y, modifiers }
       over = name
       entered = true
       mouseEvents = true
@@ -199,17 +205,22 @@ export async function playScenario(scenario: Scenario, field: Field, data: Pick<
     },
     async release() {
       const element = over === null ? null : query(over)
+      const modifiers = pressed?.modifiers ?? {}
       // With no element under the pointer the page gets the release, which ends a drag.
-      if (!element) await pointer(document.body, "pointerup")
+      if (!element) await pointer(document.body, "pointerup", modifiers)
       else if (!isDisabled(element)) {
-        await pointer(element, "pointerup")
-        if (mouseEvents) await pointer(element, "mouseup")
+        await pointer(element, "pointerup", modifiers)
+        if (mouseEvents) await pointer(element, "mouseup", modifiers)
         if (touch) {
           await pointer(element, "pointerout")
           await pointer(element, "pointerleave")
         }
         // A click needs the press and the release on the same element, and the primary button.
-        if (element === pressed?.element && mouseButton === 0) await field.flush(() => element.click())
+        if (element === pressed?.element && mouseButton === 0) {
+          if (Object.keys(modifiers).length)
+            await send(element, new MouseEvent("click", { bubbles: true, cancelable: true, button: 0, ...modifiers }))
+          else await field.flush(() => element.click())
+        }
       }
       pressed = null
     },

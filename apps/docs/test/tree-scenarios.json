@@ -1,0 +1,425 @@
+{
+  "targets": {
+    "tree": "[role=\"tree\"]",
+    "items": "[data-slot=\"tree-item\"]",
+    "labels": "[data-slot=\"tree-label\"]",
+    "selectedLabels": "[data-slot=\"tree-item\"][aria-selected=\"true\"] [data-slot=\"tree-label\"]",
+    "checkedLabels": "[data-slot=\"tree-item\"][aria-checked=\"true\"] [data-slot=\"tree-label\"]",
+    "mixedLabels": "[data-slot=\"tree-item\"][aria-checked=\"mixed\"] [data-slot=\"tree-label\"]",
+    "src": "[data-value=\"src\"]",
+    "srcToggle": "[data-value=\"src\"] [data-slot=\"tree-toggle\"]",
+    "app": "[data-value=\"app\"]",
+    "lib": "[data-value=\"lib\"]",
+    "libToggle": "[data-value=\"lib\"] [data-slot=\"tree-toggle\"]",
+    "utils": "[data-value=\"utils\"]",
+    "behaviors": "[data-value=\"behaviors\"]",
+    "docs": "[data-value=\"docs\"]",
+    "docsToggle": "[data-value=\"docs\"] [data-slot=\"tree-toggle\"]",
+    "readme": "[data-value=\"readme\"]",
+    "appConfig": "[data-value=\"appConfig\"]",
+    "appFile": "[data-value=\"appFile\"]",
+    "archived": "[data-value=\"archived\"]",
+    "package": "[data-value=\"package\"]",
+    "prev": "#prev",
+    "next": "#next",
+    "outside": "#outside"
+  },
+  "target": "tree",
+  "items": [
+    {
+      "value": "src",
+      "label": "src",
+      "children": [
+        { "value": "app", "label": "app.tsx" },
+        {
+          "value": "lib",
+          "label": "lib",
+          "children": [
+            { "value": "utils", "label": "utils.ts" },
+            { "value": "behaviors", "label": "behaviors.ts", "disabled": true }
+          ]
+        }
+      ]
+    },
+    {
+      "value": "docs",
+      "label": "docs",
+      "children": [
+        { "value": "readme", "label": "readme.md" }
+      ]
+    },
+    { "value": "appConfig", "label": "App Config" },
+    { "value": "appFile", "label": "App File" },
+    { "value": "archived", "label": "archived.txt", "disabled": true },
+    { "value": "package", "label": "package.json" }
+  ],
+  "scenarios": [
+    {
+      "name": "tree-view.range: Shift+Click extends from anchor, Shift+Arrow reverses direction past anchor, and Shift+Click on anchor collapses range",
+      "props": { "selectionMode": "multiple", "defaultExpanded": ["src"] },
+      "steps": [
+        ["press", "app"],
+        ["release"],
+        ["expect", ["app"]],
+        ["press", "docs", { "shiftKey": true }],
+        ["release"],
+        ["expect", ["app"], ["app", "lib", "docs"]],
+        ["key", "ArrowDown", { "shiftKey": true }],
+        ["expect", ["app"], ["app", "lib", "docs"], ["app", "lib", "docs", "appConfig"]],
+        ["key", "ArrowUp", { "shiftKey": true }],
+        ["key", "ArrowUp", { "shiftKey": true }],
+        ["key", "ArrowUp", { "shiftKey": true }],
+        ["key", "ArrowUp", { "shiftKey": true }],
+        ["shows", "selectedLabels", "src", "app.tsx"],
+        ["key", "ArrowDown", { "shiftKey": true }],
+        ["shows", "selectedLabels", "app.tsx"],
+        ["press", "app", { "shiftKey": true }],
+        ["release"],
+        ["shows", "selectedLabels", "app.tsx"]
+      ]
+    },
+    {
+      "name": "tree-view.range: Shift+Click without anchor selects target as anchor then extends range",
+      "props": { "selectionMode": "multiple", "defaultExpanded": ["src"] },
+      "steps": [
+        ["press", "docs", { "shiftKey": true }],
+        ["release"],
+        ["expect", ["docs"]],
+        ["press", "app", { "shiftKey": true }],
+        ["release"],
+        ["expect", ["docs"], ["app", "lib", "docs"]],
+        ["shows", "selectedLabels", "app.tsx", "lib", "docs"]
+      ]
+    },
+    {
+      "name": "tree-view.range: Shift+Arrow and Shift+Click with defaultValue and no prior anchor fall back to selected item",
+      "props": { "selectionMode": "multiple", "defaultExpanded": ["src"], "defaultValue": ["app"] },
+      "steps": [
+        ["focus", "app"],
+        ["key", "ArrowDown", { "shiftKey": true }],
+        ["expect", ["app", "lib"]],
+        ["press", "docs", { "shiftKey": true }],
+        ["release"],
+        ["expect", ["app", "lib"], ["app", "lib", "docs"]]
+      ]
+    },
+    {
+      "name": "tree-view.range: Shift+Arrow from unselected focused row anchors on starting row and reverses cleanly",
+      "props": { "selectionMode": "multiple", "defaultExpanded": ["src"] },
+      "steps": [
+        ["focus", "src"],
+        ["key", "ArrowDown", { "shiftKey": true }],
+        ["shows", "selectedLabels", "src", "app.tsx"],
+        ["key", "ArrowUp", { "shiftKey": true }],
+        ["shows", "selectedLabels", "src"],
+        ["expect", ["src", "app"], ["src"]]
+      ]
+    },
+    {
+      "name": "tree-view.range: Shift+Cmd+Click adds range to existing selection",
+      "props": { "selectionMode": "multiple", "defaultExpanded": ["src"] },
+      "steps": [
+        ["press", "src"],
+        ["release"],
+        ["press", "docs", { "metaKey": true }],
+        ["release"],
+        ["press", "package", { "shiftKey": true, "metaKey": true }],
+        ["release"],
+        ["shows", "selectedLabels", "src", "docs", "App Config", "App File", "package.json"]
+      ]
+    },
+    {
+      "name": "tree-view.all: Ctrl+A and Cmd+A select only eligible visible nodes after collapsing a branch",
+      "props": { "selectionMode": "multiple", "defaultExpanded": ["src", "lib"] },
+      "steps": [
+        ["press", "utils"],
+        ["release"],
+        ["press", "libToggle"],
+        ["release"],
+        ["focus", "src"],
+        ["key", "a", { "ctrlKey": true }],
+        ["shows", "selectedLabels", "src", "app.tsx", "lib", "docs", "App Config", "App File", "package.json"],
+        ["press", "srcToggle"],
+        ["release"],
+        ["focus", "src"],
+        ["key", "a", { "metaKey": true }],
+        ["shows", "selectedLabels", "src", "docs", "App Config", "App File", "package.json"]
+      ]
+    },
+    {
+      "name": "tree-view.expand: horizontal arrows open, enter, and close only the focused branch while * expands sibling branches",
+      "steps": [
+        ["focus", "src"],
+        ["key", "ArrowRight"],
+        ["attr", "src", "aria-expanded", "true"],
+        ["attr", "docs", "aria-expanded", "false"],
+        ["attr", "lib", "aria-expanded", "false"],
+        ["key", "ArrowRight"],
+        ["focused", "app"],
+        ["key", "ArrowLeft"],
+        ["focused", "src"],
+        ["attr", "src", "aria-expanded", "true"],
+        ["key", "ArrowLeft"],
+        ["attr", "src", "aria-expanded", "false"],
+        ["focused", "src"],
+        ["key", "*"],
+        ["attr", "src", "aria-expanded", "true"],
+        ["attr", "docs", "aria-expanded", "true"],
+        ["attr", "lib", "aria-expanded", "false"],
+        ["focused", "src"],
+        ["key", "ArrowRight"],
+        ["focused", "app"],
+        ["key", "*"],
+        ["attr", "lib", "aria-expanded", "true"],
+        ["shows", "labels", "src", "app.tsx", "lib", "utils.ts", "behaviors.ts", "docs", "readme.md", "App Config", "App File", "archived.txt", "package.json"]
+      ]
+    },
+    {
+      "name": "tree-view.expand: * does not expand a disabled sibling branch",
+      "props": {
+        "items": [
+          { "value": "src", "label": "src", "children": [{ "value": "app", "label": "app.tsx" }] },
+          { "value": "docs", "label": "docs", "disabled": true, "children": [{ "value": "readme", "label": "readme.md" }] }
+        ]
+      },
+      "steps": [
+        ["focus", "src"],
+        ["key", "*"],
+        ["attr", "src", "aria-expanded", "true"],
+        ["attr", "docs", "aria-expanded", "false"],
+        ["called", "expanded", ["src"]]
+      ]
+    },
+    {
+      "name": "tree-view.expand: horizontal arrows reverse in RTL",
+      "dir": "rtl",
+      "steps": [
+        ["focus", "src"],
+        ["key", "ArrowLeft"],
+        ["attr", "src", "aria-expanded", "true"],
+        ["key", "ArrowLeft"],
+        ["focused", "app"],
+        ["key", "ArrowRight"],
+        ["focused", "src"],
+        ["key", "ArrowRight"],
+        ["attr", "src", "aria-expanded", "false"]
+      ]
+    },
+    {
+      "name": "tree-view.anchor: collapsing branch containing anchor substitutes visible parent for Shift+Click, Shift+Arrow, Shift+Home, and Shift+End",
+      "props": { "selectionMode": "multiple", "defaultExpanded": ["src", "lib"] },
+      "steps": [
+        ["press", "utils"],
+        ["release"],
+        ["press", "libToggle"],
+        ["release"],
+        ["focus", "lib"],
+        ["key", "ArrowDown", { "shiftKey": true }],
+        ["shows", "selectedLabels", "lib", "docs"],
+        ["key", "ArrowUp", { "shiftKey": true }],
+        ["shows", "selectedLabels", "lib"],
+        ["key", "ArrowUp", { "shiftKey": true }],
+        ["shows", "selectedLabels", "app.tsx", "lib"],
+        ["key", "Home", { "shiftKey": true }],
+        ["shows", "selectedLabels", "src", "app.tsx", "lib"],
+        ["key", "End", { "shiftKey": true }],
+        ["shows", "selectedLabels", "lib", "docs", "App Config", "App File", "package.json"]
+      ]
+    },
+    {
+      "name": "tree-view.anchor: collapsing multiple ancestor levels substitutes nearest visible ancestor for Shift+Click",
+      "props": { "selectionMode": "multiple", "defaultExpanded": ["src", "lib"] },
+      "steps": [
+        ["press", "utils"],
+        ["release"],
+        ["press", "srcToggle"],
+        ["release"],
+        ["press", "docs", { "shiftKey": true }],
+        ["release"],
+        ["shows", "selectedLabels", "src", "docs"]
+      ]
+    },
+    {
+      "name": "tree-view.replace-hidden: Shift+Arrow onto collapsed branch containing selected hidden node selects branch and clears hidden node",
+      "props": { "selectionMode": "multiple", "defaultExpanded": ["src", "lib"] },
+      "steps": [
+        ["press", "utils"],
+        ["release"],
+        ["key", "ArrowLeft"],
+        ["key", "ArrowLeft"],
+        ["key", "ArrowDown"],
+        ["focused", "docs"],
+        ["key", "ArrowUp", { "shiftKey": true }],
+        ["focused", "lib"],
+        ["shows", "selectedLabels", "lib"],
+        ["key", "ArrowRight"],
+        ["shows", "selectedLabels", "lib"],
+        ["attr", "utils", "aria-selected", "false"]
+      ]
+    },
+    {
+      "name": "tree-view.entry: Tab into tree with no selection focuses first available enabled node",
+      "props": {
+        "items": [
+          { "value": "archived", "label": "archived.txt", "disabled": true },
+          { "value": "src", "label": "src", "children": [{ "value": "app", "label": "app.tsx" }] },
+          { "value": "docs", "label": "docs" }
+        ]
+      },
+      "steps": [
+        ["focus", "prev"],
+        ["key", "Tab"],
+        ["focused", "src"],
+        ["key", "Tab"],
+        ["focused", "next"]
+      ]
+    },
+    {
+      "name": "tree-view.entry: Tab into tree with selection focuses first selected node in visible tree order",
+      "props": { "selectionMode": "multiple", "defaultExpanded": ["src"], "defaultValue": ["docs", "app"] },
+      "steps": [
+        ["focus", "prev"],
+        ["key", "Tab"],
+        ["focused", "app"],
+        ["key", "Tab"],
+        ["focused", "next"]
+      ]
+    },
+    {
+      "name": "tree-view.navigate: vertical arrows, Home, and End follow visible order and skip disabled nodes",
+      "props": { "defaultExpanded": ["src", "lib"] },
+      "steps": [
+        ["focus", "utils"],
+        ["key", "ArrowDown"],
+        ["focused", "docs"],
+        ["key", "End"],
+        ["focused", "package"],
+        ["key", "ArrowDown"],
+        ["focused", "package"],
+        ["key", "Home"],
+        ["focused", "src"],
+        ["key", "ArrowUp"],
+        ["focused", "src"]
+      ]
+    },
+    {
+      "name": "tree-view.type: Space extends active typeahead query without selecting and selects after timeout",
+      "steps": [
+        ["focus", "src"],
+        ["key", "a"],
+        ["key", "p"],
+        ["key", "p"],
+        ["focused", "appConfig"],
+        ["key", " "],
+        ["expect"],
+        ["focused", "appConfig"],
+        ["key", "f"],
+        ["focused", "appFile"],
+        ["expect"],
+        ["wait", 600],
+        ["key", " "],
+        ["expect", ["appFile"]]
+      ]
+    },
+    {
+      "name": "tree-view.select: single mode replaces selection on click and Space, and toggle button opens without selecting",
+      "props": { "defaultExpanded": ["src"] },
+      "steps": [
+        ["press", "app"],
+        ["release"],
+        ["press", "docs"],
+        ["release"],
+        ["press", "docsToggle"],
+        ["release"],
+        ["attr", "docs", "aria-expanded", "true"],
+        ["focus", "readme"],
+        ["key", " "],
+        ["expect", ["app"], ["docs"], ["readme"]]
+      ]
+    },
+    {
+      "name": "tree-view.select: multiple mode toggles on click and Cmd+Click",
+      "props": { "selectionMode": "multiple", "defaultExpanded": ["src"] },
+      "steps": [
+        ["press", "app"],
+        ["release"],
+        ["press", "docs", { "metaKey": true }],
+        ["release"],
+        ["press", "docs", { "metaKey": true }],
+        ["release"],
+        ["press", "app"],
+        ["release"],
+        ["expect", ["app"], ["app", "docs"], ["app"], []]
+      ]
+    },
+    {
+      "name": "tree-view.expand-all: expanding and collapsing all branches via controlled expanded leaves selection unchanged",
+      "props": { "selectionMode": "multiple", "expanded": [], "defaultValue": ["app", "docs"] },
+      "steps": [
+        ["set", { "expanded": ["src", "lib", "docs"] }],
+        ["shows", "labels", "src", "app.tsx", "lib", "utils.ts", "behaviors.ts", "docs", "readme.md", "App Config", "App File", "archived.txt", "package.json"],
+        ["shows", "selectedLabels", "app.tsx", "docs"],
+        ["set", { "expanded": [] }],
+        ["shows", "labels", "src", "docs", "App Config", "App File", "archived.txt", "package.json"],
+        ["shows", "selectedLabels", "docs"],
+        ["set", { "expanded": ["src"] }],
+        ["shows", "selectedLabels", "app.tsx", "docs"],
+        ["expect"]
+      ]
+    },
+    {
+      "name": "tree checkboxes: clicking and Space cascade selection and show mixed state while skipping disabled leaves",
+      "props": { "checkboxes": true, "defaultExpanded": ["src", "lib"] },
+      "steps": [
+        ["press", "utils"],
+        ["release"],
+        ["shows", "checkedLabels", "lib", "utils.ts"],
+        ["shows", "mixedLabels", "src"],
+        ["focus", "src"],
+        ["key", " "],
+        ["shows", "checkedLabels", "src", "app.tsx", "lib", "utils.ts"],
+        ["expect", ["lib", "utils"], ["src", "app", "lib", "utils"]]
+      ]
+    },
+    {
+      "name": "tree action: selectionMode none never selects while Enter emits action",
+      "props": { "selectionMode": "none", "defaultExpanded": ["src"] },
+      "steps": [
+        ["press", "app"],
+        ["release"],
+        ["expect"],
+        ["attr", "app", "aria-selected", null],
+        ["focus", "app"],
+        ["key", "Enter"],
+        ["expect"],
+        ["called", "action", "app"]
+      ]
+    },
+    {
+      "name": "tree controlled: held value rejects changes until accepted",
+      "props": { "value": ["src"], "defaultExpanded": ["src"] },
+      "steps": [
+        ["hold"],
+        ["press", "app"],
+        ["release"],
+        ["expect", ["app"]],
+        ["shows", "selectedLabels", "src"],
+        ["accept"],
+        ["shows", "selectedLabels", "app.tsx"]
+      ]
+    },
+    {
+      "name": "tree controlled: held expanded rejects collapse until accepted",
+      "props": { "expanded": ["src"] },
+      "steps": [
+        ["hold"],
+        ["press", "srcToggle"],
+        ["release"],
+        ["called", "expanded", []],
+        ["attr", "src", "aria-expanded", "true"],
+        ["accept"],
+        ["attr", "src", "aria-expanded", "false"]
+      ]
+    }
+  ]
+}

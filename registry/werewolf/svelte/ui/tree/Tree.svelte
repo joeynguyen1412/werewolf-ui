@@ -87,11 +87,12 @@
   const roots = $derived(tree.roots)
   const open = $derived(new Set(expandedList))
   const visible = $derived(visibleValues(nodes, roots, open))
+  const visibleSet = $derived(new Set(visible))
   const isDisabled = (item: string) => nodes.get(item)?.disabled === true
   const enabled = $derived(visible.filter((item) => !isDisabled(item)))
   const selectedSet = $derived(new Set(selected))
   const active = $derived(
-    focused !== null && visible.includes(focused) && !isDisabled(focused) ? focused : (selected.find((item) => visible.includes(item)) ?? enabled[0] ?? null),
+    focused !== null && visibleSet.has(focused) && !isDisabled(focused) ? focused : (enabled.find((item) => selectedSet.has(item)) ?? enabled[0] ?? null),
   )
   const keys = $derived([...nodes.keys()])
   const idOf = (item: string) => `${baseId}_${keys.indexOf(item)}`
@@ -105,21 +106,34 @@
     if (open.has(item) === next) return
     setExpanded(next ? [...expandedList, item] : expandedList.filter((entry) => entry !== item))
   }
+  function resolveAnchor(item: string | null) {
+    let current = item
+    while (current !== null) {
+      if (visibleSet.has(current)) return isDisabled(current) ? null : current
+      current = nodes.get(current)?.parent ?? null
+    }
+    return null
+  }
+  function anchorFor(target: string, fallback: string | null = null) {
+    const resolved = resolveAnchor(anchor ?? selected.at(-1) ?? fallback)
+    anchor = resolved ?? target
+    return resolved
+  }
   function press(item: string, modifiers: { shiftKey?: boolean; metaKey?: boolean; ctrlKey?: boolean } = {}) {
     if (isDisabled(item)) return
     if (checkboxes) return setSelected(toggleChecked(nodes, selected, item))
     if (mode === "none") return
-    setSelected(nextSelection(selected, item, { mode, items: enabled, anchor, modifiers }))
-    if (!modifiers.shiftKey || anchor === null) anchor = item
+    const currentAnchor = modifiers.shiftKey ? anchorFor(item) : anchor
+    setSelected(nextSelection(selected, item, { mode, items: enabled, anchor: currentAnchor, modifiers }))
+    if (!modifiers.shiftKey) anchor = item
   }
   function select(item: string) {
     if (mode === "none" || isDisabled(item)) return
     anchor = item
     setSelected(mode === "single" ? [item] : enabled.filter((entry) => entry === item || selectedSet.has(entry)))
   }
-  function extendTo(item: string) {
-    if (anchor === null) anchor = selected[selected.length - 1] ?? item
-    setSelected(selectRange(enabled, anchor, item))
+  function extendTo(item: string, fallback?: string) {
+    setSelected(selectRange(enabled, anchorFor(item, fallback), item))
   }
 
   function onKeydown(item: string, event: KeyboardEvent & { currentTarget: EventTarget & HTMLDivElement }) {
@@ -153,13 +167,20 @@
     }
     if (key === " ") {
       event.preventDefault()
-      press(item, { shiftKey: event.shiftKey })
+      const now = Date.now()
+      if (!event.shiftKey && typeahead.buffer !== "" && now - typeahead.at <= 500) {
+        typeahead = { buffer: typeahead.buffer + " ", at: now }
+        const match = matchTypeahead(typeahead.buffer, index, visible.length, (entry) => labelOf(visible[entry]))
+        if (match !== null) focusItem(visible[match])
+      } else {
+        press(item, { shiftKey: event.shiftKey })
+      }
       return
     }
     if (key === "*") {
       event.preventDefault()
       const siblings = node.parent ? nodes.get(node.parent)!.children : roots
-      const branches = siblings.filter((entry) => nodes.get(entry)!.children.length && !open.has(entry))
+      const branches = siblings.filter((entry) => nodes.get(entry)!.children.length && !open.has(entry) && !isDisabled(entry))
       if (branches.length) setExpanded([...expandedList, ...branches])
       return
     }
@@ -173,7 +194,7 @@
       event.preventDefault()
       if (next === index) return
       focusItem(visible[next])
-      if (event.shiftKey && mode === "multiple" && !checkboxes) extendTo(visible[next])
+      if (event.shiftKey && mode === "multiple" && !checkboxes) extendTo(visible[next], item)
       return
     }
     if (event.ctrlKey || event.metaKey || event.altKey || event.key.length !== 1) return

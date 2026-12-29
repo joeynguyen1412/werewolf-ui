@@ -140,15 +140,16 @@ export default defineComponent({
       const { nodes, roots } = collectTree(slots.default?.())
       const expanded = new Set(expandedList.value)
       const visible = visibleValues(nodes, roots, expanded)
+      const visibleSet = new Set(visible)
       const isDisabled = (item: string) => nodes.get(item)?.disabled === true
       const enabled = visible.filter((item) => !isDisabled(item))
       const selectedSet = new Set(selected.value)
       const firstEnabled = enabled[0] ?? null
       const current = focused.value
       const active =
-        current !== null && visible.includes(current) && !isDisabled(current)
+        current !== null && visibleSet.has(current) && !isDisabled(current)
           ? current
-          : (selected.value.find((item) => visible.includes(item)) ?? firstEnabled)
+          : (enabled.find((item) => selectedSet.has(item)) ?? firstEnabled)
       const keys = [...nodes.keys()]
       const idOf = (item: string) => `${baseId}_${keys.indexOf(item)}`
       const labelOf = (item: string) => {
@@ -164,21 +165,34 @@ export default defineComponent({
         if (expanded.has(item) === open) return
         setExpanded(open ? [...expandedList.value, item] : expandedList.value.filter((entry) => entry !== item))
       }
+      const resolveAnchor = (item: string | null) => {
+        let current = item
+        while (current !== null) {
+          if (visibleSet.has(current)) return isDisabled(current) ? null : current
+          current = nodes.get(current)?.parent ?? null
+        }
+        return null
+      }
+      const anchorFor = (target: string, fallback: string | null = null) => {
+        const resolved = resolveAnchor(anchor ?? selected.value.at(-1) ?? fallback)
+        anchor = resolved ?? target
+        return resolved
+      }
       const press = (item: string, modifiers: { shiftKey?: boolean; metaKey?: boolean; ctrlKey?: boolean } = {}) => {
         if (isDisabled(item)) return
         if (props.checkboxes) return setSelected(toggleChecked(nodes, selected.value, item))
         if (mode.value === "none") return
-        setSelected(nextSelection(selected.value, item, { mode: mode.value, items: enabled, anchor, modifiers }))
-        if (!modifiers.shiftKey || anchor === null) anchor = item
+        const currentAnchor = modifiers.shiftKey ? anchorFor(item) : anchor
+        setSelected(nextSelection(selected.value, item, { mode: mode.value, items: enabled, anchor: currentAnchor, modifiers }))
+        if (!modifiers.shiftKey) anchor = item
       }
       const select = (item: string) => {
         if (mode.value === "none" || isDisabled(item)) return
         anchor = item
         setSelected(mode.value === "single" ? [item] : enabled.filter((entry) => entry === item || selectedSet.has(entry)))
       }
-      const extendTo = (item: string) => {
-        if (anchor === null) anchor = selected.value[selected.value.length - 1] ?? item
-        setSelected(selectRange(enabled, anchor, item))
+      const extendTo = (item: string, fallback?: string) => {
+        setSelected(selectRange(enabled, anchorFor(item, fallback), item))
       }
 
       const onKeyDown = (item: string, event: KeyboardEvent) => {
@@ -212,13 +226,20 @@ export default defineComponent({
         }
         if (key === " ") {
           event.preventDefault()
-          press(item, { shiftKey: event.shiftKey })
+          const now = Date.now()
+          if (!event.shiftKey && typeahead.buffer !== "" && now - typeahead.at <= 500) {
+            typeahead = { buffer: typeahead.buffer + " ", at: now }
+            const match = matchTypeahead(typeahead.buffer, index, visible.length, (entry) => labelOf(visible[entry]))
+            if (match !== null) focusItem(visible[match])
+          } else {
+            press(item, { shiftKey: event.shiftKey })
+          }
           return
         }
         if (key === "*") {
           event.preventDefault()
           const siblings = node.parent ? nodes.get(node.parent)!.children : roots
-          const branches = siblings.filter((entry) => nodes.get(entry)!.children.length && !expanded.has(entry))
+          const branches = siblings.filter((entry) => nodes.get(entry)!.children.length && !expanded.has(entry) && !isDisabled(entry))
           if (branches.length) setExpanded([...expandedList.value, ...branches])
           return
         }
@@ -232,7 +253,7 @@ export default defineComponent({
           event.preventDefault()
           if (next === index) return
           focusItem(visible[next])
-          if (event.shiftKey && mode.value === "multiple" && !props.checkboxes) extendTo(visible[next])
+          if (event.shiftKey && mode.value === "multiple" && !props.checkboxes) extendTo(visible[next], item)
           return
         }
         if (event.ctrlKey || event.metaKey || event.altKey || event.key.length !== 1) return
