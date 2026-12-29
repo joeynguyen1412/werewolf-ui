@@ -44,7 +44,7 @@
   }
 </script>
 
-<Dialog open={isOpen} {modal} onOpenChange={changeOpen}>
+<Dialog bind:open={() => isOpen, () => {}} {modal} onOpenChange={changeOpen}>
   <!-- A palette is opened from the keyboard many times a day, so it opens and closes at once, with no animation. -->
   <DialogContent
     aria-describedby={description ? descriptionId : undefined}

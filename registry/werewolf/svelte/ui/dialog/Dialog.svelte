@@ -18,4 +18,4 @@
   setContext(dialogModalKey, () => modal)
 </script>
 
-<DialogPrimitive.Root open={isOpen} onOpenChange={setOpen}>{@render children?.()}</DialogPrimitive.Root>
+<DialogPrimitive.Root bind:open={() => isOpen, () => {}} onOpenChange={setOpen}>{@render children?.()}</DialogPrimitive.Root>

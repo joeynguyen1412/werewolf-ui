@@ -144,7 +144,6 @@ function CommandOption({ option, id, active, onHighlight, onActivate, place }: {
     data-highlighted={active ? "" : undefined} className={cn(commandItemClassName, place && commandVirtualRowClassName)}
     ref={place?.measure} data-index={place?.row.index} style={place && { top: place.row.start }}
     aria-posinset={place?.posinset} aria-setsize={place?.setsize}
-    onMouseDown={event => event.preventDefault()}
     onPointerMove={() => { if (!option.disabled) onHighlight(option.value) }}
     onClick={() => onActivate(option)}
   >
@@ -169,7 +168,7 @@ function CommandResults({ entries, listId, label, activeValue, onHighlight, onAc
 }) {
   const item = (option: Option) => <CommandOption key={option.value} option={option} id={optionId(listId, option.value)}
     active={option.value === activeValue} onHighlight={onHighlight} onActivate={onActivate} />
-  return <ul id={listId} role="listbox" aria-label={label} data-slot="command-list" className={comboboxListClassName}>
+  return <ul id={listId} role="listbox" aria-label={label} data-slot="command-list" className={comboboxListClassName} onMouseDown={event => event.preventDefault()}>
     {entries.map((entry, index) => {
       if (entry.kind === "item") return item(entry.option)
       if (entry.kind === "separator") return <li key={`separator${index}`} role="presentation" aria-hidden="true" data-slot="command-separator" className={commandSeparatorClassName} />
@@ -264,7 +263,7 @@ function CommandVirtualResults({ entries, listId, label, activeValue, onHighligh
       data-slot="command-label" className={cn(selectLabelClassName, commandVirtualRowClassName)}>{group.heading}</li>
 
   return <ul ref={listRef} id={listId} role="listbox" aria-label={label} data-slot="command-list" data-virtual=""
-    className={cn(comboboxListClassName, "relative")}>
+    className={cn(comboboxListClassName, "relative")} onMouseDown={event => event.preventDefault()}>
     <li role="presentation" aria-hidden="true" data-slot="command-spacer" style={{ height: virtual.totalSize }} />
     {runs.map(({ group, places }) => {
       if (!group) return places.map(place => {
@@ -296,12 +295,17 @@ function useCommandState({ children, search, defaultSearch = "", onSearchChange 
   const [internalSearch, setInternalSearch] = React.useState(defaultSearch)
   const [highlighted, setHighlighted] = React.useState<string>()
   const query = search ?? internalSearch
+  const [prevQuery, setPrevQuery] = React.useState(query)
+  if (prevQuery !== query) {
+    setPrevQuery(query)
+    setHighlighted(undefined)
+  }
   const entries = filterEntries(entriesIn(children), query)
   const options = optionsIn(entries)
   const enabled = options.filter(option => !option.disabled)
   const activeValue = enabled.some(option => option.value === highlighted) ? highlighted : enabled[0]?.value
   const changeSearch = (value: string) => {
-    if (search === undefined) { setInternalSearch(value); setHighlighted(undefined) }
+    if (search === undefined) setInternalSearch(value)
     onSearchChange?.(value)
   }
   return { query, entries, options, enabled, activeValue, changeSearch, setHighlighted }

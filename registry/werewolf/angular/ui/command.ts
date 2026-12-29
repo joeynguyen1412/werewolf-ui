@@ -253,7 +253,6 @@ export class CommandShortcut extends StyledPart {
         [style.top.px]="place?.start"
         [attr.aria-posinset]="place?.posinset"
         [attr.aria-setsize]="place ? setsize() : null"
-        (mousedown)="$event.preventDefault()"
         (pointermove)="option.disabled || highlighted.set(option.value)"
         (click)="activate(option)"
       >
@@ -288,7 +287,7 @@ export class CommandShortcut extends StyledPart {
         (compositionend)="composing = false"
         (input)="typed($event)"
       />
-      <ul #list [id]="listId" role="listbox" [attr.aria-label]="label()" data-slot="command-list" [attr.data-virtual]="virtual() ? '' : null" [class]="virtual() ? virtualListClasses : listClasses" (scroll)="readScroll()">
+      <ul #list [id]="listId" role="listbox" [attr.aria-label]="label()" data-slot="command-list" [attr.data-virtual]="virtual() ? '' : null" [class]="virtual() ? virtualListClasses : listClasses" (mousedown)="$event.preventDefault()" (scroll)="readScroll()">
         @if (virtual()) {
           <li role="presentation" aria-hidden="true" data-slot="command-spacer" [style.height.px]="layout().total"></li>
           @for (run of runs(); track run.group ? "group " + run.group.entry : "rows " + run.places[0]) {
