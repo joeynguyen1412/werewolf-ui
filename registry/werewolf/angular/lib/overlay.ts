@@ -232,17 +232,37 @@ export class Layer {
         if (event.key === "Escape" && !event.defaultPrevented && !event.isComposing && [...layers].at(-1) === this) escape?.(event)
       }
       let touch: ((event: MouseEvent) => void) | null = null
-      const dropTouch = () => {
-        if (touch) page.removeEventListener("click", touch)
-        touch = null
-      }
+      let dropTouch = () => {}
       const pointerdown = (event: PointerEvent) => {
         dropTouch()
         if (!isOutside(event.target) || !reachable()) return
-        // A finger that lands outside may be starting a scroll: only a tap counts, and the browser says so with a click.
         if (event.pointerType === "touch") {
-          touch = () => outside?.(event)
-          page.addEventListener("click", touch, { once: true })
+          if (!this.modal) {
+            // A finger that lands outside a non-modal layer may be starting a scroll: only a tap counts.
+            touch = () => outside?.(event)
+            page.addEventListener("click", touch, { once: true })
+            dropTouch = () => {
+              if (touch) page.removeEventListener("click", touch)
+              touch = null
+            }
+          } else {
+            // Modal layers block page scroll, so close on click, pointercancel or 400ms after pointerup.
+            const types = ["click", "pointerup", "pointercancel", "pointerdown", "keydown"] as const
+            let timer: ReturnType<typeof setTimeout> | undefined
+            const stop = () => {
+              clearTimeout(timer)
+              for (const type of types) page.removeEventListener(type, after, true)
+              dropTouch = () => {}
+            }
+            const after = (next?: Event) => {
+              if (next?.type === "pointerup") return void (timer = setTimeout(() => after(), 400))
+              if (next?.type === "pointerdown" && (next as PointerEvent).isPrimary === false) return
+              stop()
+              if (!next || next.type === "click" || next.type === "pointercancel") outside?.(event)
+            }
+            for (const type of types) page.addEventListener(type, after, { capture: true })
+            dropTouch = stop
+          }
         } else outside?.(event)
       }
       const focusin = (event: FocusEvent) => {

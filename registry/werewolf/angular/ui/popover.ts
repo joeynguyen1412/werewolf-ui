@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, Directive, ElementRef, booleanAttribute, computed, inject, input, model, numberAttribute, signal } from "@angular/core"
+import { ChangeDetectionStrategy, Component, DestroyRef, Directive, ElementRef, booleanAttribute, computed, effect, inject, input, model, numberAttribute, signal } from "@angular/core"
 
 import { useId } from "@/registry/werewolf/angular/lib/id"
 import { DIALOG_STATE, DialogClosePart, DialogPanelPart, DialogTriggerPart, Layer, OVERLAY_ROOT, Portal, useFloating, type Align, type DialogState, type Side } from "@/registry/werewolf/angular/lib/overlay"
@@ -118,5 +118,15 @@ export class PopoverContent extends DialogPanelPart {
       collisionPadding: this.collisionPadding,
     })
     this.start()
+    effect((onCleanup) => {
+      const trigger = popover.trigger()
+      if (!popover.modal() || !popover.open() || !trigger) return
+      const prev = trigger.style.pointerEvents
+      // Modal sets pointer-events: none on body, so keep the trigger clickable to toggle the panel directly.
+      trigger.style.pointerEvents = "auto"
+      onCleanup(() => {
+        trigger.style.pointerEvents = prev
+      })
+    })
   }
 }

@@ -11,6 +11,7 @@
     sideOffset = POPOVER_SIDE_OFFSET,
     collisionPadding = POPOVER_COLLISION_PADDING,
     class: className,
+    onInteractOutside,
     children,
     ...rest
   }: PopoverContentProps = $props()
@@ -28,6 +29,13 @@
     customAnchor={popover.anchor}
     trapFocus={popover.modal}
     preventScroll={popover.modal}
+    onInteractOutside={(event) => {
+      if (popover.modal && event.target instanceof Node && popover.trigger?.contains(event.target)) {
+        event.preventDefault()
+        return
+      }
+      onInteractOutside?.(event)
+    }}
     class={cn(popoverContentClassName, className)}
   >
     {@render children?.()}

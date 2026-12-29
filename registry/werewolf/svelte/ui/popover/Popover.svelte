@@ -15,15 +15,35 @@
     onOpenChange?.(next)
   }
   let anchor = $state<HTMLElement | null>(null)
+  let trigger = $state<HTMLElement | null>(null)
+  $effect(() => {
+    if (!modal || !isOpen || !trigger) return
+    const el = trigger
+    const prev = el.style.pointerEvents
+    // Modal sets pointer-events: none on body, so keep the trigger clickable to toggle the panel directly.
+    el.style.pointerEvents = "auto"
+    return () => {
+      el.style.pointerEvents = prev
+    }
+  })
   setContext<PopoverContext>(popoverKey, {
     get modal() {
       return modal
+    },
+    get open() {
+      return isOpen
     },
     get anchor() {
       return anchor
     },
     set anchor(element) {
       anchor = element
+    },
+    get trigger() {
+      return trigger
+    },
+    set trigger(element) {
+      trigger = element
     },
   })
 </script>

@@ -66,5 +66,40 @@ describe("a right press outside a modal menu", () => {
     press(document.body, button)
     expect(document.body.style.pointerEvents || "auto").toBe(expected)
   })
+})
 
+const touch = (target: Element, type: string) =>
+  target.dispatchEvent(Object.defineProperty(new MouseEvent(type, { bubbles: true, cancelable: true }), "pointerType", { value: "touch" }))
+
+describe("a swipe outside a modal menu", () => {
+  test.each(["DropdownMenu", "ContextMenu"] as const)("%s: pointercancel after touch pointerdown closes it", async (kind) => {
+    const comp =
+      kind === "DropdownMenu"
+        ? () => h(DropdownMenu, { defaultOpen: true }, () => [h(DropdownMenuTrigger, null, () => "Menu"), h(DropdownMenuContent, null, () => h(DropdownMenuItem, null, () => "One"))])
+        : contextMenu
+    wrapper = mount({ render: comp }, { attachTo: document.body }) as VueWrapper<any>
+    await tick()
+    if (kind === "ContextMenu") await rightClickArea()
+    expect(document.querySelector('[role="menu"]')).not.toBeNull()
+    touch(document.documentElement, "pointerdown")
+    touch(document.documentElement, "pointercancel")
+    await tick()
+    expect(document.querySelector('[role="menu"]')).toBeNull()
+  })
+
+  test.each(["DropdownMenu", "ContextMenu"] as const)("%s: pointerup with no click closes it after 400ms", async (kind) => {
+    const comp =
+      kind === "DropdownMenu"
+        ? () => h(DropdownMenu, { defaultOpen: true }, () => [h(DropdownMenuTrigger, null, () => "Menu"), h(DropdownMenuContent, null, () => h(DropdownMenuItem, null, () => "One"))])
+        : contextMenu
+    wrapper = mount({ render: comp }, { attachTo: document.body }) as VueWrapper<any>
+    await tick()
+    if (kind === "ContextMenu") await rightClickArea()
+    expect(document.querySelector('[role="menu"]')).not.toBeNull()
+    touch(document.documentElement, "pointerdown")
+    touch(document.documentElement, "pointerup")
+    await new Promise((resolve) => setTimeout(resolve, 450))
+    await flushPromises()
+    expect(document.querySelector('[role="menu"]')).toBeNull()
+  })
 })

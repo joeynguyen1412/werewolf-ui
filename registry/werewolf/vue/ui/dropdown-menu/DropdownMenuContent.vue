@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { watchEffect } from "vue"
 import { DropdownMenuContent, DropdownMenuPortal, injectDropdownMenuRootContext } from "reka-ui"
 
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -49,6 +50,33 @@ function onInteractOutside(event: Event) {
   stays = !root.modal.value
   if (press.button === 2 && root.modal.value && !document.querySelector("[role$=dialog]")) document.body.style.pointerEvents = ""
 }
+
+// The primitive only closes on a touch click, so a swipe outside a modal menu leaves it open. Close on pointercancel or
+// 400ms after pointerup when no click follows.
+const onTouchStart = (event: PointerEvent) => {
+  if (event.pointerType !== "touch" || event.isPrimary === false) return
+  const target = event.target as Element | null
+  if (!target || target.closest("[role=menu], [role$=dialog]") || root.triggerElement.value?.contains(target)) return
+  const types = ["click", "pointerup", "pointercancel", "pointerdown", "keydown"]
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const after = (next?: Event) => {
+    if (next?.type === "pointerup") return void (timer = setTimeout(() => after(), 400))
+    if (next?.type === "pointerdown" && (next as PointerEvent).isPrimary === false) return
+    clearTimeout(timer)
+    types.map((type) => removeEventListener(type, after, true))
+    if (!next || next.type === "pointercancel") {
+      const outside = new CustomEvent("interactOutside", { cancelable: true, detail: { originalEvent: event } })
+      emit("interactOutside", outside)
+      if (!outside.defaultPrevented) root.onOpenChange(false)
+    }
+  }
+  types.map((type) => addEventListener(type, after, true))
+}
+watchEffect((onCleanup) => {
+  if (typeof window === "undefined" || !root.open.value || !root.modal.value) return
+  addEventListener("pointerdown", onTouchStart, true)
+  onCleanup(() => removeEventListener("pointerdown", onTouchStart, true))
+})
 </script>
 
 <template>

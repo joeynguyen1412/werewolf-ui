@@ -148,6 +148,21 @@ describe("DropdownMenu", () => {
     expect(byPress.state.open).toBe(false)
   })
 
+  test("a touch swipe outside a modal menu (pointercancel or pointerup without click) closes it", async () => {
+    const cancelled = await open("pointer")
+    document.documentElement.dispatchEvent(pointer("pointerdown", {}, "touch"))
+    document.documentElement.dispatchEvent(pointer("pointercancel", {}, "touch"))
+    expect(cancelled.state.open).toBe(false)
+    cancelled.destroy()
+
+    const lifted = await open("pointer")
+    document.documentElement.dispatchEvent(pointer("pointerdown", {}, "touch"))
+    document.documentElement.dispatchEvent(pointer("pointerup", {}, "touch"))
+    expect(lifted.state.open).toBe(true)
+    await wait(450)
+    expect(lifted.state.open).toBe(false)
+  })
+
   test("modal hides the page behind; without it the page stays in reach", async () => {
     const modal = await open()
     expect(modal.host.getAttribute("aria-hidden")).toBe("true")
