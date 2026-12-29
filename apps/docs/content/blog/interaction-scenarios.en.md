@@ -1,6 +1,6 @@
 ---
-title: "Before you ask AI to fix a component, write down what people do with it"
-description: "I wanted the same component to behave the same in React, Vue and Svelte. What helped most turned out to be a very simple list."
+title: "Before you ask AI to fix a component, write down how people will use it"
+description: "How I found bugs my old tests had missed in three components: write down how real people use them and what should happen, and only then fix the code."
 date: 2026-12-26
 author: Joey Nguyen
 tags: testing, components, AI agents
@@ -10,64 +10,57 @@ draft: true
 <!--
 English version. Keep it in step with interaction-scenarios.vi.md: same numbers, same sections. The numbers come from
 docs/evidence/ and apps/docs/test/*-scenarios.json, counted on 2026-12-26.
-Before publishing: the sentence about npm version 0.2.3 is only true until the next release.
 -->
 
-You press Tab to move past a number field. You haven't typed anything, but the 1234.5678 in it is now 1235.
+A component can match the design and still behave wrong. The number field in Werewolf UI used to have this bug: you pressed Tab to move past it, typed nothing, and the 1234.5678 in it turned into 1235. It had rounded the number on its own. My tests at the time didn't catch it.
 
-Next is a field where you pick a city. You're typing in Vietnamese, and you press Enter to finish the word. The list takes that Enter and picks an option you never wanted.
+That bug and many others came out when I tried something fairly simple. I wrote down how people really use a component, put the correct result next to each case, and ran them one by one. For the first three components I had 288 of these lines, and about 30% of them failed.
 
-Both of these bugs were in Werewolf UI, in the React, Vue and Svelte versions alike. None of the tests we had caught them.
+You can do this in any project, with or without Werewolf. I'll go through it from the beginning, including the part where I went the wrong way, and there's a prompt at the end for you to try.
 
-Here's how bugs like these were found, why my first idea went nowhere, and how you can do the same in your own project.
+## The problem I wanted to solve
 
-## What I wanted to solve
+Werewolf UI has 85 web components, and each one has separate React, Vue and Svelte versions. The three look identical, but because the code is written separately, they can behave differently when you use them.
 
-Werewolf has 85 web components, and each framework gets its own version. Side by side they look identical. But when someone holds a button, drags a row or presses Escape halfway through, each version can react in its own way.
+Take a ticket page that lets each person buy at most 2 tickets. A customer holds down the plus button, the component asks to go up to 3, and the app says no. The React version asks for 3 again the next time, because it counts from the number the app is holding. The Vue and Svelte versions kept their own count and went on to ask for 4, then 5. The customer did exactly the same thing, and the app got different numbers.
 
-Take an app that sells at most 2 tickets per person. Someone holds down the plus button. The React version asks for 3, the app says no, and the next time it asks for 3 again. The Vue and Svelte versions didn't notice the no. They went on to ask for 4, then 5.
+Whatever framework a product is built with, I want the same action to give people the same result. I started with three components that have a lot of complex interactions: a number field (NumberInput), a drag and drop list (SortableList) and a searchable select (Combobox).
 
-I wanted people to get the same result whichever framework you use. I started with three components that have a lot of tricky interactions: a number field (NumberInput), a drag and drop list (SortableList) and a searchable select (Combobox).
+## How I did it
 
-## The first idea sounded right
+### The first time, I went straight to the code
 
-The three versions behave differently because they were written three times. So write the interaction logic once and share it.
+I figured the three versions were different because the code had been written three times, so writing it once and sharing it would fix that. I tried it on the plus and minus buttons of the number field, using a state machine. That means you define up front which states a component can be in and when it moves from one to another.
 
-I picked a state machine. Put simply, it's a way of writing code where you list every state a component can be in, such as waiting, holding or released, and spell out when it moves from one to another.
+The trial fixed one old bug and created a new one. If you held the button, moved the pointer off it, moved back and let go, the number jumped one extra step. And since the code was now shared, React, Vue and Svelte all had the bug.
 
-The first trial was for the plus and minus buttons of the number field. It fixed one old bug and added a new one. If you held the button, moved the pointer off it, moved back and let go, the number jumped one extra step. Because the code was shared, all three frameworks had the bug.
+The reason was that when I listed the cases, I missed the one where someone moves the pointer away and comes back. Once all the cases were in, I tried rewriting it as a plain function. It still worked, and the code was shorter. That's when I saw that what I needed was a complete list of cases. Once you have the list, you can check the code no matter how it's written.
 
-The state machine did exactly what its table of cases said. The table was just missing this one.
+### The next time, I wrote the list first
 
-Once the missing cases were in, I compared the corrected state machine with a plain function. Both worked. The plain function was shorter and added about half the size, so I kept that.
+The list has only two columns: what someone does, and the correct result. It's in plain language, so designers, PMs and QA can all read it and comment on it. Here are a few lines:
 
-By then I could see that the most valuable part was the table of cases. With it, any way of writing the code can be checked.
-
-## Starting again from a list
-
-For everything after that, the list came first. Each line says what someone does and what has to be true afterwards.
-
-| What someone does | What has to be true afterwards |
+| What someone does | Correct result |
 | --- | --- |
-| Tabs past a number field without typing | The number stays as it was |
-| Presses Enter while a word is still being composed | Nothing is picked yet |
-| Presses Escape while dragging a row in a Dialog | The row goes back, the Dialog stays open |
+| Tabs past the number field without typing | The number stays the same |
+| Types Vietnamese and presses Enter while the word is still being composed | Nothing is picked yet |
+| Presses Escape while dragging a row | The row goes back to where it was |
 | Types "da" in the city field | "Đà Nẵng" is found |
 
-With the list in hand, there were four steps:
+For each component, I followed four steps:
 
-1. Run the list on the old code, before changing anything.
-2. Look at every line that fails. Sometimes the code is wrong, and sometimes the list is.
-3. Fix the bug where it lives, with as little new code as possible.
-4. Run everything again in React, Vue and Svelte, in unit tests and in the Chromium browser.
+1. **Run the list on the old code** before changing anything, to see which bugs are real.
+2. **Go through every line that fails.** Sometimes the code is wrong, and sometimes the list itself is.
+3. **Fix only the part that's broken**, with as little new code as possible.
+4. **Run everything again** in React, Vue and Svelte, in unit tests and in the Chromium browser.
 
-AI agents wrote the lists, fixed the code and kept the records. My part was to answer what the code couldn't. Should "da" find "Đà Nẵng"? If the data changes while someone is dragging a row, should the drag go on or stop?
+AI agents wrote the lists, fixed the code and recorded the results. My part was deciding the things you can't work out from the code. For example, should typing "da" find "Đà Nẵng"? I said yes. And what if the data changes while someone is dragging a row? I chose to stop the drag and put the row back.
 
-Nobody had decided these things before, so the components did whatever the code happened to do. Having to fill in the "afterwards" column is what showed me the answers were missing.
+Nobody had decided these things before, so the components just did whatever the code happened to do.
 
 ## The results
 
-Each line of a list is a scenario. This is how many of them the old code failed in Chromium, before any fix.
+I call each line of the list a scenario. This is how many scenarios the old code failed in Chromium, before any fixes:
 
 | Component | Scenarios | React | Vue | Svelte |
 | --- | --- | --- | --- | --- |
@@ -76,29 +69,29 @@ Each line of a list is a scenario. This is how many of them the old code failed 
 | Combobox | 76 | 13 | 12 | 18 |
 | Total | 288 | 82 | 83 | 90 |
 
-About three in ten failed. Several scenarios can fail because of the same bug, so this isn't a count of bugs. It's still far more than the existing tests had shown.
+One bug can break several scenarios, so these aren't bug counts, but they do show how much the old tests were missing.
 
-After the fixes, all 288 pass in all three frameworks. The lists have grown since, to 327 scenarios on December 26, 2026.
+After the fixes, all 288 scenarios pass in all three frameworks. This is what changed for the people using them:
 
-In the end, no component needed a state machine. There was no new library to install either, and each component grew by less than 1 KB compressed.
+- The number no longer changes when they just press Tab to move past it.
+- When they type Vietnamese and press Enter to finish a word, the list no longer picks the wrong option.
+- If they change their mind while dragging, Escape puts the row back and doesn't close the Dialog around it.
 
-People using these components probably won't notice anything new. They just won't see a number change by itself, Enter pick the wrong option, or Escape close the whole Dialog.
+I didn't have to install any new library, and each component grew by less than 1 KB compressed. I didn't throw the lists away after the fixes either. They run again in the unit tests on every pull request, and by December 26, 2026 they had grown to 327 scenarios.
 
 ## What I learned
 
-**Know the result you want before you choose how to build it.** I chose a state machine before all the cases were written down. Only with the full list could I see that a plain function was enough.
+**Agree on the correct result before you talk about code.** I lost a round to the state machine because I picked a way to write the code before I knew all the cases. With the list in hand, a simple function was enough.
 
-**Run it on the old code before you fix anything.** That tells you which bugs are real and when you're done. If everything passes the first time, the list may be too easy.
+**Run it on the old code before you fix anything.** If everything passes the first time, the list may be too easy. Try adding moments where people stop halfway, change their mind or get interrupted.
 
-**Shared code means shared bugs.** I moved to sharing the list instead. Each version is still written the way its framework likes, as long as the result is the same.
+**Don't rely on unit tests alone.** SortableList once had a drag handle that was turned off, and people could still drag it. The unit tests for all three versions missed it. It only showed up in a real browser.
 
-**Passing unit tests doesn't mean it works.** One drag handle was turned off, and people could still drag it. The unit tests of all three versions missed it. It only showed up in Chromium.
-
-**Review the fix too.** The first fix for the drag and drop list made the page scroll back to the list by itself in Vue and Svelte. No line in the list was about scrolling, so nothing failed. It took a review to see it. A list only checks what you thought of.
+**Look it over again even when everything passes.** The first fix for SortableList made the page scroll back to the list by itself in Vue and Svelte. No scenario said anything about scrolling, so nothing failed, and it was only caught in review. A list can only check what you thought of.
 
 ## Try it in your own project
 
-You don't need Werewolf for this. Pick the component you get the most bug reports about, and give your AI agent a prompt like the one below. I condensed it from the steps above, so change it to fit your project.
+Pick a component that keeps getting bug reports and give your AI agent the prompt below. I condensed it from the four steps above, so change it to fit your project.
 
 ```text
 Component: [component name]
@@ -111,14 +104,14 @@ Don't change any code yet.
 4. Wait for my approval before you fix anything. Then run everything again.
 ```
 
-Step 2 deserves the most time. The questions your agent asks you there are often the ones your product has no answer for yet.
+Step 2 deserves the most time. Where the agent has to ask you something, it's usually because the product doesn't have an answer yet, so you can take that question straight to your team.
 
-If you'd like to see a finished list, open [Werewolf's scenario files](https://github.com/joeynguyen1412/werewolf-ui/tree/main/apps/docs/test) (their names end in `-scenarios.json`) or read [how to write a scenario](https://github.com/joeynguyen1412/werewolf-ui/blob/main/.claude/skills/verify/interaction-scenarios.md). The [records of each round](https://github.com/joeynguyen1412/werewolf-ui/tree/main/docs/evidence) are there too, including the fixes that went wrong.
+If you want to see real lists, open [Werewolf's scenario files](https://github.com/joeynguyen1412/werewolf-ui/tree/main/apps/docs/test) (their names end in `-scenarios.json`). [This guide](https://github.com/joeynguyen1412/werewolf-ui/blob/main/.claude/skills/verify/interaction-scenarios.md) shows how to write a scenario, and the [records of each round](https://github.com/joeynguyen1412/werewolf-ui/tree/main/docs/evidence) include the fixes that went wrong.
 
 ## What I haven't checked
 
-This covers 3 of 85 components so far. The Angular version runs only part of the lists, in unit tests.
+I've only done this for 3 of the 85 components. The Angular version runs just part of the lists, and only in unit tests.
 
-I haven't tried Safari, Firefox, screen readers or a real phone either. Touch and typing with an input method were simulated in Chromium. The [Interaction testing](/docs/interaction-testing) page shows what has been checked and where the frameworks still differ.
+I haven't tried Safari, Firefox, screen readers or a real phone. Touch and typing in Vietnamese have only been simulated in Chromium. The [Interaction testing](/docs/interaction-testing) page shows what has been checked and where the frameworks still differ.
 
-If you already use Werewolf, these fixes aren't in npm version 0.2.3 yet. You can get the updated components from the registry by following [Troubleshooting](/docs/troubleshooting).
+If you're using Werewolf, these fixes are in npm version 0.2.4 and later. The components live in your own code, so you need to update them, and [Troubleshooting](/docs/troubleshooting) shows how.
