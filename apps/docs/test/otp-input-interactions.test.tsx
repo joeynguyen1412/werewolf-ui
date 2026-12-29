@@ -201,7 +201,6 @@ describe("OtpInput interactions (React)", () => {
     pasteText(input(), "99-99")
     expect(completes).toEqual(["1234"])
 
-    // Clearing back to partial and refilling fires once again.
     typeText(input(), "123")
     typeText(input(), "1234")
     expect(completes).toEqual(["1234", "again:1234"])

@@ -184,7 +184,6 @@ describe("Tokenizer interactions (React)", () => {
     const emptyEnter = press(input(), "Enter")
     expect(emptyEnter.defaultPrevented).toBe(false)
 
-    // Remove middle token updates FormData order.
     act(() => removeBtn("two").click())
     expect(new FormData(form()).getAll("tags")).toEqual(["one", "three"])
 
