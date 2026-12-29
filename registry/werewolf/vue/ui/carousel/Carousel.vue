@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Comment, Fragment, Text, computed, onBeforeUpdate, onMounted, ref, shallowRef, type VNode } from "vue"
+import { Comment, Fragment, Text, computed, onBeforeUnmount, onBeforeUpdate, onMounted, ref, shallowRef, watch, type VNode } from "vue"
 import { IconChevronLeft, IconChevronRight } from "@tabler/icons-vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -42,6 +42,14 @@ function flatten(nodes: VNode[]): VNode[] {
         : [node],
   )
 }
+const EDITABLE = "input, textarea, select, [contenteditable='true'], [contenteditable='']"
+const isEditable = (target: EventTarget | null) =>
+  target instanceof Element && (Boolean(target.closest(EDITABLE)) || (target as HTMLElement).isContentEditable)
+const isRtl = (el: Element) => {
+  const attr = el.closest('[dir="ltr"],[dir="rtl"]')?.getAttribute("dir")
+  return attr ? attr === "rtl" : getComputedStyle(el).direction === "rtl"
+}
+
 const slides = () => flatten(slots.default?.() ?? [])
 const count = computed(() => {
   void slotVersion.value
@@ -62,15 +70,36 @@ const root = ref<HTMLElement | null>(null)
 const viewport = ref<HTMLElement | null>(null)
 const track = ref<HTMLElement | null>(null)
 const direction = ref(1)
+let focusDot = -1
+let observer: MutationObserver | undefined
 onMounted(() => {
-  if (root.value) direction.value = getComputedStyle(root.value).direction === "rtl" ? -1 : 1
+  const el = root.value
+  if (!el) return
+  const sync = () => {
+    direction.value = isRtl(el) ? -1 : 1
+  }
+  sync()
+  observer = new MutationObserver(sync)
+  observer.observe(el.ownerDocument.documentElement, { subtree: true, attributes: true, attributeFilter: ["dir"] })
 })
+onBeforeUnmount(() => observer?.disconnect())
+watch(
+  shown,
+  (value) => {
+    if (focusDot !== value) return
+    focusDot = -1
+    root.value?.querySelectorAll<HTMLElement>('[data-slot="carousel-indicator"]')[value]?.focus()
+  },
+  { flush: "post" },
+)
 
 function commit(next: number) {
+  focusDot = -1
   const value = clampCarouselIndex(next, count.value, loop)
   if (value === shown.value) return
   if (index.value === undefined) inner.value = value
   index.value = value
+  return value
 }
 
 const baseTransform = computed(() => `translate3d(${shown.value * direction.value * -100}%, 0, 0)`)
@@ -95,7 +124,8 @@ function endDrag(pointerId: number) {
 
 function onPointerdown(event: PointerEvent) {
   suppressClick = false
-  if (event.button !== 0 || count.value < 2) return
+  if (drag || event.isPrimary === false || event.button !== 0 || count.value < 2) return
+  if (isEditable(event.target)) return
   drag = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp, locked: false }
 }
 
@@ -153,12 +183,14 @@ function onClickCapture(event: MouseEvent) {
 function onKeydown(event: KeyboardEvent) {
   if (event.defaultPrevented) return
   const target = event.target
-  if (target instanceof HTMLElement && target.closest("input, textarea, select, [contenteditable='true']")) return
-  const rtl = getComputedStyle(event.currentTarget as Element).direction === "rtl"
-  const next = carouselKeyTarget(shown.value, count.value, event.key, loop, rtl)
+  if (isEditable(target)) return
+  const next = carouselKeyTarget(shown.value, count.value, event.key, loop, isRtl(event.currentTarget as Element))
   if (next === null) return
   event.preventDefault()
-  commit(next)
+  const committed = commit(next)
+  if (committed !== undefined && target instanceof Element && target.closest('[data-slot="carousel-indicator"]')) {
+    focusDot = committed
+  }
 }
 </script>
 

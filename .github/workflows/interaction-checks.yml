@@ -95,6 +95,7 @@ jobs:
               toast-phone
               list-swipe-paint
               bottom-nav-badge
+              carousel
           - group: menu-react
             checks: menu-dialog react
           - group: menu-vue

@@ -65,7 +65,17 @@ const DRAG_SLOP = 8
 // Past the first or the last slide, the track moves this share of the finger's distance.
 const EDGE_RESISTANCE = 0.35
 
+const EDITABLE = "input, textarea, select, [contenteditable='true'], [contenteditable='']"
+
+const isEditable = (target: EventTarget | null) =>
+  target instanceof Element && (Boolean(target.closest(EDITABLE)) || (target as HTMLElement).isContentEditable)
+
 type Drag = { pointerId: number; x: number; y: number; time: number; locked: boolean }
+
+function isRtl(element: Element) {
+  const attr = element.closest('[dir="ltr"],[dir="rtl"]')?.getAttribute("dir")
+  return attr ? attr === "rtl" : getComputedStyle(element).direction === "rtl"
+}
 
 function clampIndex(index: number, count: number, loop: boolean) {
   if (count <= 0) return 0
@@ -96,6 +106,7 @@ function Carousel({
   const drag = React.useRef<Drag | null>(null)
   // The browser still fires a click where a drag ends, and a link or button in the slide must not act on it.
   const suppressClick = React.useRef(false)
+  const focusDot = React.useRef(-1)
   const raw = indexProp ?? uncontrolled
   const shown = clampIndex(raw, count, loop)
   const words = {
@@ -111,14 +122,26 @@ function Carousel({
   React.useLayoutEffect(() => {
     const root = rootRef.current
     if (!root) return
-    setDirection(getComputedStyle(root).direction === "rtl" ? -1 : 1)
+    const sync = () => setDirection(isRtl(root) ? -1 : 1)
+    sync()
+    const observer = new MutationObserver(sync)
+    observer.observe(root.ownerDocument.documentElement, { subtree: true, attributes: true, attributeFilter: ["dir"] })
+    return () => observer.disconnect()
   }, [])
 
+  React.useEffect(() => {
+    if (focusDot.current !== shown) return
+    focusDot.current = -1
+    rootRef.current?.querySelectorAll<HTMLElement>('[data-slot="carousel-indicator"]')[shown]?.focus()
+  }, [shown])
+
   function commit(next: number) {
+    focusDot.current = -1
     const value = clampIndex(next, count, loop)
     if (value === shown) return
     onIndexChange?.(value)
     if (indexProp === undefined) setUncontrolled(value)
+    return value
   }
 
   const baseTransform = `translate3d(${shown * direction * -100}%, 0, 0)`
@@ -139,7 +162,8 @@ function Carousel({
 
   function onPointerDown(event: React.PointerEvent<HTMLDivElement>) {
     suppressClick.current = false
-    if (event.button !== 0 || count < 2) return
+    if (drag.current || event.isPrimary === false || event.button !== 0 || count < 2) return
+    if (isEditable(event.target)) return
     drag.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp, locked: false }
   }
 
@@ -198,12 +222,14 @@ function Carousel({
     onKeyDown?.(event)
     if (event.defaultPrevented) return
     const target = event.target
-    if (target instanceof HTMLElement && target.closest("input, textarea, select, [contenteditable='true']")) return
-    const rtl = getComputedStyle(event.currentTarget).direction === "rtl"
-    const next = moveIndex(shown, count, event.key, { orientation: "horizontal", loop, dir: rtl ? "rtl" : "ltr" })
+    if (isEditable(target)) return
+    const next = moveIndex(shown, count, event.key, { orientation: "horizontal", loop, dir: isRtl(event.currentTarget) ? "rtl" : "ltr" })
     if (next === null) return
     event.preventDefault()
-    commit(next)
+    const committed = commit(next)
+    if (committed !== undefined && target instanceof Element && target.closest('[data-slot="carousel-indicator"]')) {
+      focusDot.current = committed
+    }
   }
 
   return (

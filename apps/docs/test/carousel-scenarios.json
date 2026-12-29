@@ -1,0 +1,399 @@
+{
+  "targets": {
+    "before": "#before",
+    "after": "#after",
+    "box": "[data-carousel-box]",
+    "carousel": "[data-slot=\"carousel\"]",
+    "viewport": "[data-slot=\"carousel-viewport\"]",
+    "track": "[data-slot=\"carousel-track\"]",
+    "live": "[data-slot=\"carousel\"] [aria-live=\"polite\"]",
+    "prev": "[data-slot=\"carousel-previous\"]",
+    "next": "[data-slot=\"carousel-next\"]",
+    "dot0": "[data-slot=\"carousel-indicator\"]:nth-of-type(1)",
+    "dot1": "[data-slot=\"carousel-indicator\"]:nth-of-type(2)",
+    "dot2": "[data-slot=\"carousel-indicator\"]:nth-of-type(3)",
+    "dot3": "[data-slot=\"carousel-indicator\"]:nth-of-type(4)",
+    "slide0": "[data-slot=\"carousel-item\"]:nth-of-type(1)",
+    "slide1": "[data-slot=\"carousel-item\"]:nth-of-type(2)",
+    "slide2": "[data-slot=\"carousel-item\"]:nth-of-type(3)",
+    "slide3": "[data-slot=\"carousel-item\"]:nth-of-type(4)",
+    "slide0Btn": "#slide-0-btn",
+    "slide0Input": "#slide-0-input",
+    "slide1Btn": "#slide-1-btn",
+    "slide2Btn": "#slide-2-btn",
+    "slide3Btn": "#slide-3-btn"
+  },
+  "target": "viewport",
+  "scenarios": [
+    {
+      "name": "carousel.initial: initial render shows first slide, current indicator, and inert on hidden slides",
+      "steps": [
+        ["shows", "live", "1 of 3"],
+        ["attr", "dot0", "aria-current", "true"],
+        ["attr", "dot0", "tabindex", "0"],
+        ["attr", "dot1", "aria-current", null],
+        ["attr", "dot1", "tabindex", "-1"],
+        ["attr", "dot2", "aria-current", null],
+        ["attr", "dot2", "tabindex", "-1"],
+        ["attr", "slide0", "inert", null],
+        ["attr", "slide0", "aria-hidden", null],
+        ["attr", "slide1", "inert", ""],
+        ["attr", "slide1", "aria-hidden", "true"],
+        ["attr", "slide2", "inert", ""],
+        ["attr", "slide2", "aria-hidden", "true"]
+      ]
+    },
+    {
+      "name": "carousel.route: controls, indicators and drag synchronize visible slide, live region, and inert state",
+      "steps": [
+        ["activate", "next"],
+        ["called", "index", 1],
+        ["shows", "live", "2 of 3"],
+        ["attr", "dot1", "aria-current", "true"],
+        ["attr", "slide0", "inert", ""],
+        ["attr", "slide1", "inert", null],
+        ["attr", "slide2", "inert", ""],
+        ["activate", "dot2"],
+        ["called", "index", 1, 2],
+        ["shows", "live", "3 of 3"],
+        ["attr", "dot2", "aria-current", "true"],
+        ["attr", "slide1", "inert", ""],
+        ["attr", "slide2", "inert", null],
+        ["activate", "prev"],
+        ["called", "index", 1, 2, 1],
+        ["shows", "live", "2 of 3"],
+        ["attr", "dot1", "aria-current", "true"],
+        ["press", "viewport"],
+        ["move", { "x": -80 }],
+        ["attr", "viewport", "data-dragging", ""],
+        ["release"],
+        ["attr", "viewport", "data-dragging", null],
+        ["called", "index", 1, 2, 1, 2],
+        ["shows", "live", "3 of 3"],
+        ["attr", "slide1", "inert", ""],
+        ["attr", "slide2", "inert", null]
+      ]
+    },
+    {
+      "name": "carousel.stride: pointer drag past threshold and fast flick advance one slide per gesture",
+      "steps": [
+        ["press", "viewport"],
+        ["move", { "x": -60 }],
+        ["release"],
+        ["called", "index", 1],
+        ["shows", "live", "2 of 3"],
+        ["press", "viewport"],
+        ["wait", 5],
+        ["move", { "x": -24 }],
+        ["release"],
+        ["called", "index", 1, 2],
+        ["shows", "live", "3 of 3"]
+      ]
+    },
+    {
+      "name": "carousel.stride: touch swipe past threshold advances one slide and updates inert slides",
+      "touch": true,
+      "steps": [
+        ["press", "viewport"],
+        ["move", { "x": -64 }],
+        ["release"],
+        ["called", "index", 1],
+        ["shows", "live", "2 of 3"],
+        ["attr", "dot1", "aria-current", "true"],
+        ["attr", "slide0", "inert", ""],
+        ["attr", "slide1", "inert", null]
+      ]
+    },
+    {
+      "name": "carousel.tap: tiny drag keeps current slide and suppresses click while plain tap activates slide button",
+      "steps": [
+        ["press", "slide0Btn"],
+        ["move", { "x": -12 }],
+        ["wait", 150],
+        ["release"],
+        ["called", "index"],
+        ["called", "slideAction"],
+        ["shows", "live", "1 of 3"],
+        ["press", "slide0Btn"],
+        ["release"],
+        ["called", "slideAction", 0],
+        ["shows", "live", "1 of 3"]
+      ]
+    },
+    {
+      "name": "carousel.hold: pause mid-drag then reverse below threshold keeps slide while holding past threshold advances",
+      "steps": [
+        ["press", "viewport"],
+        ["move", { "x": -80 }],
+        ["wait", 200],
+        ["move", { "x": -10 }],
+        ["release"],
+        ["called", "index"],
+        ["shows", "live", "1 of 3"],
+        ["press", "viewport"],
+        ["move", { "x": -80 }],
+        ["wait", 200],
+        ["release"],
+        ["called", "index", 1],
+        ["shows", "live", "2 of 3"],
+        ["attr", "dot1", "aria-current", "true"]
+      ]
+    },
+    {
+      "name": "carousel.resize: resizing container mid-drag and while settled finishes at destination slide",
+      "props": { "width": 400 },
+      "steps": [
+        ["press", "viewport"],
+        ["move", { "x": -80 }],
+        ["set", { "width": 240 }],
+        ["wait", 20],
+        ["release"],
+        ["called", "index", 1],
+        ["shows", "live", "2 of 3"],
+        ["attr", "dot1", "aria-current", "true"],
+        ["attr", "slide0", "inert", ""],
+        ["attr", "slide1", "inert", null],
+        ["set", { "width": 520 }],
+        ["wait", 20],
+        ["activate", "next"],
+        ["called", "index", 1, 2],
+        ["shows", "live", "3 of 3"],
+        ["attr", "dot2", "aria-current", "true"]
+      ]
+    },
+    {
+      "name": "carousel.wrap: loop enabled wraps across both ends via buttons, keys, and drag",
+      "props": { "loop": true },
+      "steps": [
+        ["activate", "prev"],
+        ["called", "index", 2],
+        ["shows", "live", "3 of 3"],
+        ["attr", "dot2", "aria-current", "true"],
+        ["attr", "slide0", "inert", ""],
+        ["attr", "slide2", "inert", null],
+        ["activate", "next"],
+        ["called", "index", 2, 0],
+        ["shows", "live", "1 of 3"],
+        ["attr", "dot0", "aria-current", "true"],
+        ["attr", "slide0", "inert", null],
+        ["attr", "slide2", "inert", ""],
+        ["press", "viewport"],
+        ["move", { "x": 80 }],
+        ["release"],
+        ["called", "index", 2, 0, 2],
+        ["shows", "live", "3 of 3"],
+        ["attr", "dot2", "aria-current", "true"],
+        ["press", "viewport"],
+        ["move", { "x": -80 }],
+        ["release"],
+        ["called", "index", 2, 0, 2, 0],
+        ["shows", "live", "1 of 3"],
+        ["attr", "dot0", "aria-current", "true"]
+      ]
+    },
+    {
+      "name": "carousel.limit: loop disabled clamps both ends and disables unavailable step button",
+      "props": { "loop": false },
+      "steps": [
+        ["attr", "prev", "disabled", ""],
+        ["attr", "next", "disabled", null],
+        ["focus", "dot0"],
+        ["key", "ArrowLeft"],
+        ["key", "ArrowLeft"],
+        ["called", "index"],
+        ["shows", "live", "1 of 3"],
+        ["press", "viewport"],
+        ["move", { "x": 80 }],
+        ["release"],
+        ["called", "index"],
+        ["activate", "dot2"],
+        ["called", "index", 2],
+        ["attr", "next", "disabled", ""],
+        ["attr", "prev", "disabled", null],
+        ["focus", "dot2"],
+        ["key", "ArrowRight"],
+        ["key", "ArrowRight"],
+        ["called", "index", 2],
+        ["shows", "live", "3 of 3"],
+        ["press", "viewport"],
+        ["move", { "x": -80 }],
+        ["release"],
+        ["called", "index", 2]
+      ]
+    },
+    {
+      "name": "carousel.keys: arrows, Home, and End on indicators reach pages and move roving focus",
+      "steps": [
+        ["focus", "dot0"],
+        ["focused", "dot0"],
+        ["key", "ArrowRight"],
+        ["called", "index", 1],
+        ["focused", "dot1"],
+        ["attr", "dot1", "tabindex", "0"],
+        ["attr", "dot0", "tabindex", "-1"],
+        ["key", "End"],
+        ["called", "index", 1, 2],
+        ["focused", "dot2"],
+        ["attr", "dot2", "tabindex", "0"],
+        ["key", "ArrowRight"],
+        ["called", "index", 1, 2, 0],
+        ["focused", "dot0"],
+        ["attr", "dot0", "tabindex", "0"],
+        ["key", "ArrowLeft"],
+        ["called", "index", 1, 2, 0, 2],
+        ["focused", "dot2"],
+        ["key", "Home"],
+        ["called", "index", 1, 2, 0, 2, 0],
+        ["focused", "dot0"]
+      ]
+    },
+    {
+      "name": "carousel.axis: RTL direction mirrors arrow keys and drag direction",
+      "dir": "rtl",
+      "steps": [
+        ["focus", "dot0"],
+        ["key", "ArrowLeft"],
+        ["called", "index", 1],
+        ["shows", "live", "2 of 3"],
+        ["attr", "dot1", "aria-current", "true"],
+        ["key", "ArrowRight"],
+        ["called", "index", 1, 0],
+        ["shows", "live", "1 of 3"],
+        ["press", "viewport"],
+        ["move", { "x": 80 }],
+        ["release"],
+        ["called", "index", 1, 0, 1],
+        ["shows", "live", "2 of 3"],
+        ["press", "viewport"],
+        ["move", { "x": -80 }],
+        ["release"],
+        ["called", "index", 1, 0, 1, 0],
+        ["shows", "live", "1 of 3"]
+      ]
+    },
+    {
+      "name": "carousel.configure: changing loop, direction, and slide count away from start clamps and updates controls",
+      "props": { "defaultIndex": 2, "loop": true },
+      "steps": [
+        ["shows", "live", "3 of 3"],
+        ["set", { "loop": false }],
+        ["attr", "next", "disabled", ""],
+        ["set", { "boxDir": "rtl" }],
+        ["wait", 20],
+        ["focus", "dot2"],
+        ["key", "ArrowRight"],
+        ["called", "index", 1],
+        ["shows", "live", "2 of 3"],
+        ["set", { "slides": ["One"] }],
+        ["shows", "live", "1 of 1"],
+        ["shows", "prev"],
+        ["shows", "dot0"]
+      ]
+    },
+    {
+      "name": "carousel.editor: arrow keys and pointer drag inside a slide input do not change slide",
+      "steps": [
+        ["focus", "slide0Input"],
+        ["key", "ArrowRight"],
+        ["key", "ArrowLeft"],
+        ["key", "Home"],
+        ["key", "End"],
+        ["called", "index"],
+        ["shows", "live", "1 of 3"],
+        ["press", "slide0Input"],
+        ["move", { "x": -80 }],
+        ["attr", "viewport", "data-dragging", null],
+        ["release"],
+        ["called", "index"],
+        ["shows", "live", "1 of 3"]
+      ]
+    },
+    {
+      "name": "carousel.insert: appending a slide at the final slide lets navigation reach the new slide",
+      "props": { "defaultIndex": 2 },
+      "steps": [
+        ["shows", "live", "3 of 3"],
+        ["set", { "slides": ["One", "Two", "Three", "Four"] }],
+        ["shows", "live", "3 of 4"],
+        ["activate", "next"],
+        ["called", "index", 3],
+        ["shows", "live", "4 of 4"],
+        ["attr", "dot3", "aria-current", "true"],
+        ["attr", "slide2", "inert", ""],
+        ["attr", "slide3", "inert", null]
+      ]
+    },
+    {
+      "name": "carousel.supersede: interrupting transition with another navigation lands on final intent",
+      "steps": [
+        ["activate", "next"],
+        ["wait", 30],
+        ["activate", "next"],
+        ["called", "index", 1, 2],
+        ["shows", "live", "3 of 3"],
+        ["attr", "dot2", "aria-current", "true"],
+        ["activate", "dot0"],
+        ["wait", 30],
+        ["activate", "dot1"],
+        ["called", "index", 1, 2, 0, 1],
+        ["shows", "live", "2 of 3"],
+        ["attr", "dot1", "aria-current", "true"]
+      ]
+    },
+    {
+      "name": "carousel.pointer: secondary button does not start drag",
+      "steps": [
+        ["press", "viewport", { "button": 2 }],
+        ["move", { "x": -80 }],
+        ["attr", "viewport", "data-dragging", null],
+        ["release"],
+        ["called", "index"],
+        ["shows", "live", "1 of 3"]
+      ]
+    },
+    {
+      "name": "carousel.pointer: second finger tap during touch drag does not break active drag",
+      "touch": true,
+      "steps": [
+        ["press", "viewport"],
+        ["move", { "x": -30 }],
+        ["attr", "viewport", "data-dragging", ""],
+        ["tap", "viewport"],
+        ["move", { "x": -80 }],
+        ["release"],
+        ["attr", "viewport", "data-dragging", null],
+        ["called", "index", 1],
+        ["shows", "live", "2 of 3"]
+      ]
+    },
+    {
+      "name": "carousel.pointer: unmount mid-drag cleans up",
+      "steps": [
+        ["press", "viewport"],
+        ["move", { "x": -40 }],
+        ["attr", "viewport", "data-dragging", ""],
+        ["set", { "mounted": false }],
+        ["move", { "x": -80 }],
+        ["release"]
+      ]
+    },
+    {
+      "name": "carousel.controlled: holding controlled index keeps current slide until parent accepts",
+      "props": { "index": 0 },
+      "steps": [
+        ["hold"],
+        ["activate", "next"],
+        ["called", "index", 1],
+        ["shows", "live", "1 of 3"],
+        ["attr", "dot0", "aria-current", "true"],
+        ["attr", "slide0", "inert", null],
+        ["attr", "slide1", "inert", ""],
+        ["accept"],
+        ["shows", "live", "2 of 3"],
+        ["attr", "dot1", "aria-current", "true"],
+        ["attr", "slide0", "inert", ""],
+        ["attr", "slide1", "inert", null]
+      ]
+    }
+  ]
+}

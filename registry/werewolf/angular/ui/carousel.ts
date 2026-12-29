@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from "@angular/common"
-import { ChangeDetectionStrategy, Component, Directive, ElementRef, TemplateRef, afterNextRender, booleanAttribute, computed, contentChildren, inject, input, model, signal, viewChild } from "@angular/core"
+import { ChangeDetectionStrategy, Component, DestroyRef, Directive, ElementRef, TemplateRef, afterNextRender, booleanAttribute, computed, contentChildren, inject, input, model, signal, viewChild, viewChildren } from "@angular/core"
 import IconChevronLeft from "@tabler/icons-angular/icons/IconChevronLeft"
 import IconChevronRight from "@tabler/icons-angular/icons/IconChevronRight"
 
@@ -78,6 +78,9 @@ export function carouselKeyTarget(current: number, count: number, key: string, l
 }
 
 type Drag = { pointerId: number; x: number; y: number; time: number; locked: boolean }
+const EDITABLE = "input, textarea, select, [contenteditable='true'], [contenteditable='']"
+const isEditable = (target: EventTarget | null) =>
+  target instanceof Element && (Boolean(target.closest(EDITABLE)) || (target as HTMLElement).isContentEditable)
 
 /** One slide. In an `@for` it makes a slide for each item of a list. */
 @Directive({ selector: "ng-template[wwCarouselSlide]" })
@@ -133,6 +136,7 @@ export class CarouselSlide {
           <div data-slot="carousel-indicators" role="group" [attr.aria-label]="words().indicators" [class]="pillClasses">
             @for (slide of slides(); track slide; let i = $index) {
               <button
+                #dot
                 type="button"
                 data-slot="carousel-indicator"
                 [attr.data-current]="i === shown() ? '' : null"
@@ -176,6 +180,7 @@ export class Carousel extends Part {
 
   private readonly viewport = viewChild.required<ElementRef<HTMLElement>>("viewport")
   private readonly track = viewChild.required<ElementRef<HTMLElement>>("track")
+  private readonly dots = viewChildren<ElementRef<HTMLButtonElement>>("dot")
   private readonly direction = signal(1)
   protected readonly transform = computed(() => `translate3d(${this.shown() * this.direction() * -100}%, 0, 0)`)
 
@@ -196,10 +201,15 @@ export class Carousel extends Part {
 
   constructor() {
     super()
+    const destroyRef = inject(DestroyRef)
     listenAfterApp("keydown", (event) => this.keydown(event))
     afterNextRender(() => {
       const viewport = this.viewport().nativeElement
-      this.direction.set(this.rtl() ? -1 : 1)
+      const sync = () => this.direction.set(this.rtl() ? -1 : 1)
+      sync()
+      const observer = new MutationObserver(sync)
+      observer.observe(viewport.ownerDocument.documentElement, { subtree: true, attributes: true, attributeFilter: ["dir"] })
+      destroyRef.onDestroy(() => observer.disconnect())
       viewport.addEventListener(
         "click",
         (event) => {
@@ -214,12 +224,18 @@ export class Carousel extends Part {
   }
 
   private rtl() {
-    return getComputedStyle(this.viewport().nativeElement).direction === "rtl"
+    const el = this.viewport().nativeElement
+    const attr = el.closest('[dir="ltr"],[dir="rtl"]')?.getAttribute("dir")
+    return attr ? attr === "rtl" : getComputedStyle(el).direction === "rtl"
   }
 
   protected commit(next: number) {
     const value = clampCarouselIndex(next, this.count(), this.loop())
-    if (value !== this.shown()) this.index.set(value)
+    if (value !== this.shown()) {
+      this.index.set(value)
+      return value
+    }
+    return undefined
   }
 
   // The track follows the finger by writing its transform straight to the element, so a drag never re-renders.
@@ -235,7 +251,8 @@ export class Carousel extends Part {
 
   protected pointerdown(event: PointerEvent) {
     this.suppressClick = false
-    if (event.button !== 0 || this.count() < 2) return
+    if (this.drag || event.isPrimary === false || event.button !== 0 || this.count() < 2) return
+    if (isEditable(event.target)) return
     this.drag = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp, locked: false }
   }
   protected pointermove(event: PointerEvent) {
@@ -282,10 +299,13 @@ export class Carousel extends Part {
 
   private keydown(event: KeyboardEvent) {
     const target = event.target
-    if (target instanceof HTMLElement && target.closest("input, textarea, select, [contenteditable='true']")) return
+    if (isEditable(target)) return
     const next = carouselKeyTarget(this.shown(), this.count(), event.key, this.loop(), this.rtl())
     if (next === null) return
     event.preventDefault()
-    this.commit(next)
+    const committed = this.commit(next)
+    if (committed !== undefined && target instanceof Element && target.closest('[data-slot="carousel-indicator"]')) {
+      this.dots()[committed]?.nativeElement.focus()
+    }
   }
 }
