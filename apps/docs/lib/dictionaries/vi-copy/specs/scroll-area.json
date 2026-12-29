@@ -1,7 +1,7 @@
 {
   "name": "scroll-area",
   "card": "Nội dung cuộn được với thanh cuộn native mỏng theo theme. Đặt orientation, type và label accessible tùy chọn.",
-  "description": "Vùng cuộn với thanh cuộn native mỏng theo theme, cho panel, menu, danh sách bên và khối code có chiều cao cố định. Cách cuộn native và thanh cuộn native giữ nguyên; chỉ màu và độ rộng được style (scrollbar-width thin, scrollbar-color). Không có thumb vẽ riêng. Chính trang vẫn giữ thanh cuộn của trình duyệt.",
+  "description": "Vùng cuộn với thanh cuộn native mỏng theo theme và giữ cuộn tràn bên trong, cho panel, menu, danh sách bên và khối code có chiều cao cố định. Cách cuộn native và thanh cuộn native giữ nguyên; chỉ màu và độ rộng được style (scrollbar-width thin, scrollbar-color) và cuộn tràn được giữ trong viewport. Không có thumb vẽ riêng. Chính trang vẫn giữ thanh cuộn của trình duyệt.",
   "props": {
     "orientation": "Trục nào được cuộn.",
     "type": "auto hiện thanh cuộn native khi nội dung tràn; always giữ chỗ cho thanh (scrollbar-gutter stable) để nội dung không dịch.",
@@ -16,7 +16,7 @@
   },
   "anatomy": {
     "root": "Hộp ngoài với chiều cao cố định hoặc chiều cao tối đa.",
-    "viewport": "Phần tử cuộn với overflow auto và thanh cuộn native đã được style."
+    "viewport": "Phần tử cuộn với overflow auto, overscroll-behavior contain và thanh cuộn native đã được style."
   },
   "guidelines": {
     "do": [
@@ -42,6 +42,7 @@
     ],
     "notes": [
       "Cách cuộn native giữ nguyên: lăn chuột, cảm ứng, quán tính và tìm trong trang vẫn chạy.",
+      "Cuộn tràn được giữ trong viewport theo mặc định (overscroll-contain) để khi chạm biên cuộn không kéo cuộn cả trang ngoài.",
       "Truyền aria-label khi viewport focus được để vùng có tên.",
       "Khi reduced motion thì không thêm cuộn mượt.",
       "Thanh cuộn là của trình duyệt, nên giữ hành vi nền tảng (thanh cuộn overlay trên cảm ứng, kéo, nhấn vào track)."

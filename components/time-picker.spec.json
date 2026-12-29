@@ -14,7 +14,7 @@
       },
       {
         "keys": "ArrowUp / ArrowDown",
-        "action": "Move through the hours or the minutes. Home and End jump to the first and last."
+        "action": "Move through the hours or the minutes, clamping at the boundaries without wrapping or carrying (ArrowUp at 00 stays at 00; ArrowDown at 23 or the maximum minute stays at the upper bound). Home and End jump to the first and last."
       },
       {
         "keys": "Escape",
@@ -25,6 +25,7 @@
       "The trigger opens a dialog named by aria-label or the placeholder. Hours and minutes are two listboxes.",
       "Picking a minute, once an hour is picked, sends the time and closes. Picking an hour first leaves the popover open.",
       "The trigger accepts id, aria-label and aria-describedby, so a Label and a hint can name and describe it like any field.",
+      "ArrowUp and ArrowDown clamp at 00 and 23 in hours, and at 00 and the last step (55 by default) in minutes, with no wrap or carry between columns.",
       "name submits HH:mm on a hidden input. The trigger is a button, so it does not submit the draft."
     ]
   },

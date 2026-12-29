@@ -44,7 +44,7 @@
       },
       {
         "keys": "ArrowUp / ArrowDown",
-        "action": "Di chuyển trong các giờ hoặc các phút. Home và End nhảy tới đầu và cuối."
+        "action": "Di chuyển trong các giờ hoặc các phút, dừng ở biên mà không quay vòng hay nhớ sang cột kia (ArrowUp tại 00 vẫn ở 00; ArrowDown tại 23 hoặc phút cuối giữ nguyên ở biên trên). Home và End nhảy tới đầu và cuối."
       },
       {
         "keys": "Escape",
@@ -55,6 +55,7 @@
       "Trigger mở một dialog được đặt tên bởi aria-label hoặc placeholder. Giờ và phút là hai listbox.",
       "Chọn một phút, khi đã có giờ, gửi giờ đó và đóng. Chọn giờ trước thì popover vẫn mở.",
       "Trigger nhận id, aria-label và aria-describedby, nên Label và gợi ý có thể đặt tên và mô tả nó như mọi field.",
+      "ArrowUp và ArrowDown dừng ở 00 và 23 với giờ, và ở 00 cùng bước cuối (mặc định 55) với phút, không quay vòng hay nhớ giữa hai cột.",
       "name gửi HH:mm trên một input ẩn. Trigger là button, nên nó không gửi bản nháp."
     ]
   },

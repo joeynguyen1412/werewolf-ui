@@ -87,6 +87,12 @@ test("Avatar keeps the photo out until it loads, with the initials showing", () 
   expect($(root, slot("avatar-fallback")).textContent!.trim()).toBe("AL")
 })
 
+test("ScrollArea (scroll-area.chaining): contains overscroll on the viewport by default", () => {
+  const { host, draw } = show([ScrollArea], '<ww-scroll-area label="Log">Rows</ww-scroll-area>')
+  draw()
+  expect($(host, slot("scroll-area-viewport")).classList.contains("overscroll-contain")).toBe(true)
+})
+
 test("ScrollArea takes focus itself only while it holds no control", () => {
   const stop = (content: string) => {
     const { host, draw } = show([ScrollArea], `<ww-scroll-area label="Log">${content}</ww-scroll-area>`)

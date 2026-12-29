@@ -53,4 +53,34 @@ describe("TimePicker", () => {
     expect(wrapper.find('[data-slot="time-picker-trigger"]').text()).toBe("14:45")
     wrapper.unmount()
   })
+
+  test("time-picker.wrap: ArrowUp at 00 and ArrowDown at 23 or 55 clamp without wrapping or carrying", async () => {
+    const wrapper = mount(VTimePicker, { attachTo: document.body })
+    await wrapper.find('[data-slot="time-picker-trigger"]').trigger("click")
+    for (let i = 0; i < 50 && !document.querySelector('[data-slot="minute"]'); i++) await new Promise((r) => setTimeout(r, 10))
+    const hours = [...document.querySelectorAll<HTMLButtonElement>('[data-slot="hour"] [role="option"]')]
+    const minutes = [...document.querySelectorAll<HTMLButtonElement>('[data-slot="minute"] [role="option"]')]
+    expect(hours[0].textContent?.trim()).toBe("00")
+    expect(hours[23].textContent?.trim()).toBe("23")
+    expect(minutes[0].textContent?.trim()).toBe("00")
+    expect(minutes[11].textContent?.trim()).toBe("55")
+
+    const press = (el: HTMLElement, key: string) => el.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }))
+    hours[0].focus()
+    press(hours[0], "ArrowUp")
+    expect(document.activeElement).toBe(hours[0])
+    press(hours[0], "End")
+    expect(document.activeElement).toBe(hours[23])
+    press(hours[23], "ArrowDown")
+    expect(document.activeElement).toBe(hours[23])
+
+    minutes[0].focus()
+    press(minutes[0], "ArrowUp")
+    expect(document.activeElement).toBe(minutes[0])
+    press(minutes[0], "End")
+    expect(document.activeElement).toBe(minutes[11])
+    press(minutes[11], "ArrowDown")
+    expect(document.activeElement).toBe(minutes[11])
+    wrapper.unmount()
+  })
 })

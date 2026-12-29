@@ -4,7 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
-import { expectRovingFocus } from "./helpers/keyboard";
+import { expectRovingFocus, pressKey } from "./helpers/keyboard";
 import spec from "../../../components/time-picker.spec.json";
 import { bindingsFor, type ComponentSpec } from "@/lib/spec";
 import {
@@ -85,6 +85,35 @@ describe("TimePicker", () => {
       loop: false,
       tabStop: false,
     });
+  });
+
+  test("time-picker.wrap: ArrowUp at 00 and ArrowDown at 23 or 55 clamp without wrapping or carrying", async () => {
+    await act(async () => root.render(<TimePicker />));
+    await act(async () => trigger().click());
+    const hours = options("hour");
+    const minutes = options("minute");
+    expect(hours).toHaveLength(24);
+    expect(hours[0].textContent).toBe("00");
+    expect(hours[23].textContent).toBe("23");
+    expect(minutes).toHaveLength(12);
+    expect(minutes[0].textContent).toBe("00");
+    expect(minutes[11].textContent).toBe("55");
+
+    act(() => hours[0].focus());
+    await pressKey(hours[0], "ArrowUp");
+    expect(document.activeElement).toBe(hours[0]);
+    await pressKey(hours[0], "End");
+    expect(document.activeElement).toBe(hours[23]);
+    await pressKey(hours[23], "ArrowDown");
+    expect(document.activeElement).toBe(hours[23]);
+
+    act(() => minutes[0].focus());
+    await pressKey(minutes[0], "ArrowUp");
+    expect(document.activeElement).toBe(minutes[0]);
+    await pressKey(minutes[0], "End");
+    expect(document.activeElement).toBe(minutes[11]);
+    await pressKey(minutes[11], "ArrowDown");
+    expect(document.activeElement).toBe(minutes[11]);
   });
 
   test("picking an hour then a minute sends HH:mm and closes", async () => {

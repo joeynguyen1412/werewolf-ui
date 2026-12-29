@@ -116,6 +116,12 @@ describe("ScrollArea", () => {
           sv(ui("scroll-area", "ScrollArea"), `<ScrollArea orientation="${orientation}" type="${type}" label="Messages" class="h-40">Rows</ScrollArea>`),
         )
       })
+  test("scroll-area.chaining: contains overscroll on the viewport by default", async () => {
+    const mounted = await mountSvelte(sv(ui("scroll-area", "ScrollArea"), `<ScrollArea label="Log">Rows</ScrollArea>`))
+    flushSync()
+    expect(mounted.host.querySelector('[data-slot="scroll-area-viewport"]')!.classList.contains("overscroll-contain")).toBe(true)
+    mounted.destroy()
+  })
   test("takes focus itself only while it holds no control", async () => {
     const empty = await mountSvelte(sv(ui("scroll-area", "ScrollArea"), `<ScrollArea label="Log">Rows</ScrollArea>`))
     flushSync()

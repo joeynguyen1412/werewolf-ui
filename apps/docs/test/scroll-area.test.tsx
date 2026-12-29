@@ -51,6 +51,12 @@ describe("ScrollArea markup", () => {
     const out = renderToStaticMarkup(<ScrollArea className="w-1/2">Content</ScrollArea>)
     expect(out).toContain('class="relative grid min-h-0 grid-rows-[minmax(0,1fr)] overflow-hidden w-1/2"')
   })
+
+  test("scroll-area.chaining: contains overscroll on the viewport by default", () => {
+    const out = renderToStaticMarkup(<ScrollArea label="Notes">Content</ScrollArea>)
+    const viewport = out.match(/<div data-slot="scroll-area-viewport"[^>]*class="([^"]+)"/)?.[1] ?? ""
+    expect(viewport.split(/\s+/)).toContain("overscroll-contain")
+  })
 })
 
 describe("ScrollArea in the browser", () => {

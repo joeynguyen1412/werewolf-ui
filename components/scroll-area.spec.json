@@ -2,7 +2,7 @@
   "$schema": "./spec.schema.json",
   "name": "scroll-area",
   "title": "ScrollArea",
-  "description": "A scrolling region with a thin themed native scrollbar, for panels, menus, side lists and code blocks of fixed height. Native scrolling and the native scrollbar stay; only its color and width are styled (scrollbar-width thin, scrollbar-color). No custom drawn thumb. The page itself keeps the browser scrollbar.",
+  "description": "A scrolling region with a thin themed native scrollbar and contained overscroll, for panels, menus, side lists and code blocks of fixed height. Native scrolling and the native scrollbar stay; only its color and width are styled (scrollbar-width thin, scrollbar-color) and overscroll stays contained to the viewport. No custom drawn thumb. The page itself keeps the browser scrollbar.",
   "status": "draft",
   "element": "div",
   "a11y": {
@@ -19,6 +19,7 @@
     ],
     "notes": [
       "Native scrolling stays: wheel, touch, momentum and find-in-page work.",
+      "Overscroll is contained to the viewport by default (overscroll-contain) so reaching a scroll boundary does not scroll the outer page.",
       "Pass aria-label when the viewport is focusable so the region has a name.",
       "Under reduced motion no smooth scrolling is added.",
       "The scrollbar is the browser's own, so it keeps its platform behavior (overlay scrollbars on touch, dragging, clicking the track)."
@@ -26,7 +27,7 @@
   },
   "anatomy": {
     "root": "Outer box with a fixed or max height.",
-    "viewport": "The scrolling element with overflow auto and the styled native scrollbar."
+    "viewport": "The scrolling element with overflow auto, overscroll-behavior contain and the styled native scrollbar."
   },
   "props": {
     "orientation": {
