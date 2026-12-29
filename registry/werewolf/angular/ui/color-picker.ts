@@ -242,7 +242,7 @@ export class ColorPickerTrigger {
   imports: [ColorPickerSwatch, Input, Label],
   template: `
     <!-- Dragging here moves the thumb; a bottom Sheet around it must not take the drag as a swipe. -->
-    <div data-slot="color-picker-area" data-sheet-swipe-ignore="" [class]="areaClasses" [style.background]="areaBackground(color().h)" (pointerdown)="press('area', $event)" (pointermove)="drag('area', $event)" (pointerup)="drop()" (pointercancel)="drop()">
+    <div data-slot="color-picker-area" data-sheet-swipe-ignore="" [class]="areaClasses" [style.background]="areaBackground(color().h)" (pointerdown)="press('area', $event)" (pointermove)="drag('area', $event)">
       <div
         #areaThumb
         data-slot="color-picker-area-thumb"
@@ -260,8 +260,9 @@ export class ColorPickerTrigger {
         (keydown)="areaKeydown($event)"
       ></div>
     </div>
-    <div data-slot="color-picker-hue" data-sheet-swipe-ignore="" [class]="hueClasses" [style.background]="hueBackground" (pointerdown)="press('hue', $event)" (pointermove)="drag('hue', $event)" (pointerup)="drop()" (pointercancel)="drop()">
+    <div data-slot="color-picker-hue" data-sheet-swipe-ignore="" [class]="hueClasses" [style.background]="hueBackground" (pointerdown)="press('hue', $event)" (pointermove)="drag('hue', $event)">
       <div
+        #hueThumb
         data-slot="color-picker-hue-thumb"
         role="slider"
         [attr.tabindex]="disabled() ? null : 0"
@@ -320,7 +321,10 @@ export class ColorPickerTrigger {
 })
 export class ColorPickerPanel {
   protected readonly picker = inject(ColorPicker)
+  private readonly page = inject(DOCUMENT)
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement
   private readonly areaThumb = viewChild.required<ElementRef<HTMLElement>>("areaThumb")
+  private readonly hueThumb = viewChild.required<ElementRef<HTMLElement>>("hueThumb")
   private readonly hexField = viewChild(Input)
   protected readonly hexId = useId("color-picker-hex-field")
   protected readonly errorId = useId("color-picker-hex-error")
@@ -331,10 +335,11 @@ export class ColorPickerPanel {
   protected readonly areaNow = computed(() => Math.round(this.axis() === "saturation" ? this.color().s : this.color().v))
   protected readonly hueNow = computed(() => Math.round(this.color().h))
   /** Text in the hex field that is not applied yet. Enter, or leaving the field, applies it. */
-  protected readonly typed = signal<string | null>(null)
+  protected readonly typed = linkedSignal<string, string | null>({ source: this.picker.hex, computation: () => null })
   protected readonly invalid = computed(() => this.typed() !== null && normalizeHex(this.typed()!) === null)
   protected readonly hexSize = computed(() => (this.picker.desktop() ? "md" : "lg"))
-  private dragging = false
+  private dragging: "area" | "hue" | null = null
+  private readonly onEnd = () => this.drop()
 
   protected readonly areaClasses = colorPickerAreaClassName
   protected readonly thumbClasses = colorPickerThumbClassName
@@ -350,9 +355,18 @@ export class ColorPickerPanel {
   protected readonly hueBackground = hueBackground
 
   constructor() {
-    this.picker.panel.set(this)
-    inject(DestroyRef).onDestroy(() => this.picker.panel.set(null))
+    this.picker.panel = this
+    inject(DestroyRef).onDestroy(() => {
+      this.picker.panel = null
+      this.detach()
+    })
     afterRenderEffect(() => {
+      const content = this.host.parentElement
+      if (content?.dataset["slot"] === "color-picker-content") {
+        content.toggleAttribute("data-invalid", this.picker.invalid())
+        content.toggleAttribute("data-disabled", this.disabled())
+      }
+      if (this.disabled()) this.drop()
       const field = this.hexField()?.element
       if (!field) return
       if (this.disabled()) {
@@ -363,6 +377,11 @@ export class ColorPickerPanel {
         field.ariaDisabled = null
       }
     })
+  }
+
+  private detach() {
+    this.page.removeEventListener("pointerup", this.onEnd)
+    this.page.removeEventListener("pointercancel", this.onEnd)
   }
 
   focusArea() {
@@ -379,6 +398,7 @@ export class ColorPickerPanel {
     return normalizeHex(preset) ?? preset
   }
   protected pick(hex: string) {
+    this.typed.set(null)
     this.picker.apply(hexToHsv(hex, this.color().h))
     this.picker.commit()
   }
@@ -387,17 +407,21 @@ export class ColorPickerPanel {
     const hex = typed === null ? null : normalizeHex(typed)
     if (!hex) return
     this.pick(hex)
-    this.typed.set(null)
   }
 
   protected press(part: "area" | "hue", event: PointerEvent) {
     if (this.disabled() || event.button !== 0) return
-    this.dragging = true
+    event.preventDefault()
+    this.dragging = part
     ;(event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId)
+    this.revertHex()
+    ;(part === "area" ? this.areaThumb() : this.hueThumb()).nativeElement.focus()
+    this.page.addEventListener("pointerup", this.onEnd)
+    this.page.addEventListener("pointercancel", this.onEnd)
     this.drag(part, event)
   }
   protected drag(part: "area" | "hue", event: PointerEvent) {
-    if (!this.dragging) return
+    if (this.disabled() || this.dragging !== part) return
     const box = (event.currentTarget as HTMLElement).getBoundingClientRect()
     if (!box.width || !box.height) return
     const x = clamp((event.clientX - box.left) / box.width, 0, 1)
@@ -405,11 +429,11 @@ export class ColorPickerPanel {
     const { h, s, v } = this.color()
     if (part === "hue") return this.picker.apply({ h: x * 359, s, v })
     this.picker.apply({ h, s: x * 100, v: (1 - y) * 100 })
-    this.focusArea()
   }
   protected drop() {
     if (!this.dragging) return
-    this.dragging = false
+    this.dragging = null
+    this.detach()
     this.picker.commit()
   }
 
@@ -466,7 +490,7 @@ export class ColorPickerPanel {
       } @else if (desktop()) {
         <ng-container wwPopover [open]="open()" (openChange)="setOpen($event)">
           <button wwColorPickerTrigger wwPopoverTrigger data-slot="color-picker-trigger"></button>
-          <ww-popover-content *wwPortal data-slot="color-picker-content" [align]="align()" [class]="popoverClasses()" (openAutoFocus)="focusPanel($event)" (escape)="escape($event)">
+          <ww-popover-content *wwPortal data-slot="color-picker-content" [align]="align()" [class]="popoverClasses()" (openAutoFocus)="focusPanel($event)" (closeAutoFocus)="keepFocus($event)" (escape)="escape($event)">
             @if (title()) {<p [class]="titleClasses">{{ title() }}</p>}
             <ww-color-picker-panel><ng-container [ngTemplateOutlet]="extra" /></ww-color-picker-panel>
           </ww-popover-content>
@@ -474,7 +498,7 @@ export class ColorPickerPanel {
       } @else {
         <ng-container wwSheet [open]="open()" (openChange)="setOpen($event)">
           <button wwColorPickerTrigger wwSheetTrigger data-slot="color-picker-trigger"></button>
-          <ww-sheet-content *wwPortal data-slot="color-picker-content" side="bottom" size="lg" [class]="disabled() ? 'gap-md opacity-disabled' : 'gap-md'" (openAutoFocus)="focusPanel($event)" (escape)="escape($event)">
+          <ww-sheet-content *wwPortal data-slot="color-picker-content" side="bottom" size="lg" [class]="disabled() ? 'gap-md opacity-disabled' : 'gap-md'" (openAutoFocus)="focusPanel($event)" (closeAutoFocus)="keepFocus($event)" (escape)="escape($event)">
             <h2 wwSheetTitle [class]="title() ? '' : 'sr-only'">{{ title() ?? ariaLabel() ?? ariaLabelledby() }}</h2>
             <ww-color-picker-panel><ng-container [ngTemplateOutlet]="extra" /></ww-color-picker-panel>
           </ww-sheet-content>
@@ -488,6 +512,7 @@ export class ColorPickerPanel {
 export class ColorPicker extends FormPart {
   /** The color, lowercase 6-digit hex: bind it with [(value)]. */
   readonly value = model<string>()
+  private readonly page = inject(DOCUMENT)
   readonly open = model(false)
   /** input looks like a field, for forms. swatch is a square swatch-only button, for toolbars and headers. inline is the
    * picking panel itself, for embedding in another surface such as a Sheet. */
@@ -514,7 +539,7 @@ export class ColorPicker extends FormPart {
   /** Fires on release, after a key step, on a valid hex and when the panel closes with a changed color. */
   readonly valueCommit = output<string>()
 
-  readonly panel = signal<ColorPickerPanel | null>(null)
+  panel: ColorPickerPanel | null = null
   // The server draws the Popover; a narrow screen swaps to the Sheet once it runs.
   readonly desktop = signal(true)
   private readonly picked = computed(() => normalizeHex(this.value()))
@@ -587,10 +612,14 @@ export class ColorPicker extends FormPart {
   }
   protected focusPanel(event: Event) {
     event.preventDefault()
-    this.panel()?.focusArea()
+    this.panel?.focusArea()
+  }
+  protected keepFocus(event: Event) {
+    const active = this.page.activeElement
+    if (active && active !== this.page.body && !active.closest('[data-slot="color-picker-content"]')) event.preventDefault()
   }
   // The first Escape takes back text in the hex field; the next one closes the panel.
   protected escape(event: OverlayEvent<KeyboardEvent>) {
-    if (this.panel()?.revertHex()) event.preventDefault()
+    if (this.panel?.revertHex()) event.preventDefault()
   }
 }

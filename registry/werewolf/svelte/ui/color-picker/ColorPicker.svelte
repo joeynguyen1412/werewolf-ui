@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { setContext } from "svelte"
+  import { setContext, untrack } from "svelte"
 
   import { cn } from "@/registry/werewolf/lib/utils"
   import { Popover, PopoverContent, PopoverTrigger } from "@/registry/werewolf/svelte/ui/popover"
@@ -18,6 +18,7 @@
     colorPickerTriggerClassName,
     colorPickerTriggerSizeClassName,
     colorPickerTriggerVariantClassName,
+    hexToHsv,
     type ColorPickerContext,
     type ColorPickerProps,
   } from "."
@@ -74,7 +75,20 @@
   const uid = $props.id()
   const hexId = `${uid}-hex`
   let areaThumb = $state<HTMLElement | null>(null)
+  let root = $state<HTMLSpanElement | null>(null)
+  const initialHex = untrack(() => color.hex)
   const revertHex: ColorPickerContext["revertHex"] = { value: null }
+
+  $effect(() => {
+    const page = root?.getRootNode()
+    const onReset = (event: Event) => {
+      if (event.defaultPrevented || event.target !== root?.closest("form")) return
+      color.apply(hexToHsv(initialHex))
+      color.commit()
+    }
+    page?.addEventListener("reset", onReset)
+    return () => page?.removeEventListener("reset", onReset)
+  })
 
   setContext<ColorPickerContext>(colorPickerKey, {
     state: color,
@@ -152,7 +166,7 @@
   </button>
 {/snippet}
 
-<span data-slot="color-picker" class="contents" data-open={isOpen ? "" : undefined} data-disabled={disabled ? "" : undefined} data-invalid={invalid ? "" : undefined}>
+<span bind:this={root} data-slot="color-picker" class="contents" data-open={isOpen ? "" : undefined} data-disabled={disabled ? "" : undefined} data-invalid={invalid ? "" : undefined}>
   {#if variant === "inline"}
     <!-- inline has no trigger and no layer of its own: the host surface owns opening, closing and Escape. The name
          names the group; the hex field stays the main way for screen reader users to pick a color. -->
@@ -204,5 +218,5 @@
       </SheetContent>
     </Sheet>
   {/if}
-  {#if name}<input type="hidden" {name} value={color.committed} />{/if}
+  {#if name}<input type="hidden" {name} value={color.committed} {disabled} />{/if}
 </span>

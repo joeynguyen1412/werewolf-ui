@@ -10,7 +10,20 @@
   const picker = getContext<ColorPickerContext | undefined>(colorPickerKey)
   if (!picker) throw new Error("ColorPicker parts must be used inside ColorPicker")
   const color = picker.state
-  const drag = useDrag(({ x }) => color.apply({ ...color.hsv, h: x * 359 }), color.commit)
+  let thumb = $state<HTMLElement | null>(null)
+  const drag = useDrag(
+    () => {
+      picker!.revertHex.value?.()
+      thumb?.focus()
+    },
+    ({ x }) => color.apply({ ...color.hsv, h: x * 359 }),
+    color.commit,
+    () => picker!.disabled,
+  )
+  $effect(() => {
+    if (picker!.disabled) drag.stop()
+  })
+  $effect(() => () => drag.detach())
 
   function onkeydown(e: KeyboardEvent) {
     if (picker!.disabled || !STEP_KEYS.has(e.key)) return
@@ -29,8 +42,9 @@
 </script>
 
 <!-- Dragging here moves the thumb; a bottom Sheet around it must not take the drag as a swipe. -->
-<div data-slot="color-picker-hue" data-sheet-swipe-ignore="" class={cn(colorPickerHueClassName, className)} style={`background: ${hueBackground}`} {...picker.disabled ? {} : drag}>
+<div data-slot="color-picker-hue" data-sheet-swipe-ignore="" class={cn(colorPickerHueClassName, className)} style={`background: ${hueBackground}`} {...drag.handlers}>
   <div
+    bind:this={thumb}
     data-slot="color-picker-hue-thumb"
     role="slider"
     tabindex={picker.disabled ? undefined : 0}

@@ -11,6 +11,7 @@ function canonical(preset: string) {
   return normalizeHex(preset) ?? preset
 }
 function pick(preset: string) {
+  picker!.revertHex.value?.()
   apply(hexToHsv(canonical(preset), hsv.value.h))
   commit()
 }

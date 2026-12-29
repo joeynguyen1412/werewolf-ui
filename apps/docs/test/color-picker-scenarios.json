@@ -1,0 +1,365 @@
+{
+  "targets": {
+    "root": "[data-slot=\"color-picker\"]",
+    "trigger": "[data-slot=\"color-picker-trigger\"]",
+    "content": "[data-slot=\"color-picker-content\"]",
+    "area": "[data-slot=\"color-picker-area\"]",
+    "areaThumb": "[data-slot=\"color-picker-area-thumb\"]",
+    "hue": "[data-slot=\"color-picker-hue\"]",
+    "hueThumb": "[data-slot=\"color-picker-hue-thumb\"]",
+    "hex": "[data-slot=\"color-picker-hex\"] input",
+    "alert": "[data-slot=\"color-picker-hex\"] [role=\"alert\"]",
+    "swatch1": "[data-slot=\"color-picker-swatches\"] button:nth-child(1)",
+    "swatch2": "[data-slot=\"color-picker-swatches\"] button:nth-child(2)",
+    "hidden": "input[type=\"hidden\"]",
+    "reset": "button[type=\"reset\"]",
+    "next": "#next",
+    "outside": "#outside"
+  },
+  "target": "trigger",
+  "scenarios": [
+    {
+      "name": "color-picker.toggle: trigger toggles the panel open and closed, and Escape closes it",
+      "props": { "defaultValue": "#7c5cff" },
+      "steps": [
+        ["attr", "trigger", "aria-expanded", "false"],
+        ["shows", "content"],
+        ["activate", "trigger"],
+        ["wait", 50],
+        ["attr", "trigger", "aria-expanded", "true"],
+        ["attr", "root", "data-open", ""],
+        ["called", "open", true],
+        ["activate", "trigger"],
+        ["wait", 50],
+        ["attr", "trigger", "aria-expanded", "false"],
+        ["shows", "content"],
+        ["called", "open", true, false],
+        ["activate", "trigger"],
+        ["wait", 50],
+        ["attr", "trigger", "aria-expanded", "true"],
+        ["key", "Escape"],
+        ["wait", 50],
+        ["attr", "trigger", "aria-expanded", "false"],
+        ["shows", "content"],
+        ["called", "open", true, false, true, false]
+      ]
+    },
+    {
+      "name": "color-picker.focus: opening focuses area thumb, Tab moves through channels, and Escape returns focus",
+      "props": { "defaultValue": "#7c5cff", "swatches": ["#e11d48", "#2563eb"] },
+      "steps": [
+        ["activate", "trigger"],
+        ["wait", 50],
+        ["focused", "areaThumb"],
+        ["key", "Tab"],
+        ["focused", "hueThumb"],
+        ["key", "Tab"],
+        ["focused", "hex"],
+        ["key", "Tab"],
+        ["focused", "swatch1"],
+        ["key", "Escape"],
+        ["wait", 50],
+        ["attr", "trigger", "aria-expanded", "false"],
+        ["focused", "trigger"]
+      ]
+    },
+    {
+      "name": "color-picker.focus: clicking outside closes the panel",
+      "props": { "defaultValue": "#7c5cff", "defaultOpen": true },
+      "steps": [
+        ["wait", 50],
+        ["focused", "areaThumb"],
+        ["press", "outside"],
+        ["release"],
+        ["wait", 50],
+        ["attr", "trigger", "aria-expanded", "false"],
+        ["shows", "content"]
+      ]
+    },
+    {
+      "name": "color-picker.plane: dragging the 2D area to opposite corners clamps coordinates within ranges",
+      "props": { "defaultValue": "#ff0000", "defaultOpen": true },
+      "steps": [
+        ["wait", 50],
+        ["press", "area"],
+        ["move", { "x": 200, "y": -200 }],
+        ["shows", "trigger", "#ff0000"],
+        ["move", { "x": -200, "y": 200 }],
+        ["shows", "trigger", "#000000"],
+        ["attr", "areaThumb", "aria-valuetext", "#000000, saturation 0%"],
+        ["move", { "x": -200, "y": -200 }],
+        ["shows", "trigger", "#ffffff"],
+        ["release"],
+        ["called", "commit", "#ffffff"]
+      ]
+    },
+    {
+      "name": "color-picker.release: dragging the 2D plane and releasing outside bounds commits and keeps the picker open",
+      "props": { "defaultValue": "#ff0000", "defaultOpen": true },
+      "steps": [
+        ["wait", 50],
+        ["press", "area"],
+        ["move", { "x": 200, "y": 200 }],
+        ["shows", "trigger", "#000000"],
+        ["called", "commit"],
+        ["leave"],
+        ["release"],
+        ["wait", 50],
+        ["attr", "trigger", "aria-expanded", "true"],
+        ["called", "commit", "#000000"],
+        ["move", { "x": -200, "y": -200 }],
+        ["shows", "trigger", "#000000"]
+      ]
+    },
+    {
+      "name": "color-picker.hue: clicking hue bar and stepping with arrows and PageUp/Down on gray (S=0) keeps edited hue",
+      "props": { "defaultValue": "#808080", "defaultOpen": true },
+      "steps": [
+        ["wait", 50],
+        ["press", "hue"],
+        ["release"],
+        ["focused", "hueThumb"],
+        ["attr", "hueThumb", "aria-valuenow", "180"],
+        ["key", "ArrowRight"],
+        ["attr", "hueThumb", "aria-valuenow", "181"],
+        ["key", "ArrowRight", { "shiftKey": true }],
+        ["attr", "hueThumb", "aria-valuenow", "191"],
+        ["key", "PageUp"],
+        ["attr", "hueThumb", "aria-valuenow", "201"],
+        ["key", "PageDown"],
+        ["attr", "hueThumb", "aria-valuenow", "191"],
+        ["key", "ArrowLeft"],
+        ["attr", "hueThumb", "aria-valuenow", "190"],
+        ["shows", "trigger", "#808080"],
+        ["focus", "areaThumb"],
+        ["key", "End"],
+        ["attr", "hueThumb", "aria-valuenow", "190"],
+        ["shows", "trigger", "#006b80"]
+      ]
+    },
+    {
+      "name": "color-picker.hue: hue survives going to black (B=0) and moving back up",
+      "props": { "defaultValue": "#0000ff", "defaultOpen": true },
+      "steps": [
+        ["wait", 50],
+        ["attr", "hueThumb", "aria-valuenow", "240"],
+        ["focus", "areaThumb"],
+        ["key", "ArrowDown", { "shiftKey": true }],
+        ["key", "ArrowDown", { "shiftKey": true }],
+        ["key", "ArrowDown", { "shiftKey": true }],
+        ["key", "ArrowDown", { "shiftKey": true }],
+        ["key", "ArrowDown", { "shiftKey": true }],
+        ["key", "ArrowDown", { "shiftKey": true }],
+        ["key", "ArrowDown", { "shiftKey": true }],
+        ["key", "ArrowDown", { "shiftKey": true }],
+        ["key", "ArrowDown", { "shiftKey": true }],
+        ["key", "ArrowDown", { "shiftKey": true }],
+        ["shows", "trigger", "#000000"],
+        ["attr", "hueThumb", "aria-valuenow", "240"],
+        ["press", "hue"],
+        ["release"],
+        ["focused", "hueThumb"],
+        ["attr", "hueThumb", "aria-valuenow", "180"],
+        ["key", "PageUp"],
+        ["attr", "hueThumb", "aria-valuenow", "190"],
+        ["focus", "areaThumb"],
+        ["key", "ArrowUp", { "shiftKey": true }],
+        ["attr", "hueThumb", "aria-valuenow", "190"],
+        ["shows", "trigger", "#00151a"]
+      ]
+    },
+    {
+      "name": "color-picker.keep-hue: edited hue on gray is kept after focusing hex without typing and reopening",
+      "props": { "defaultValue": "#808080" },
+      "steps": [
+        ["activate", "trigger"],
+        ["wait", 50],
+        ["focus", "hueThumb"],
+        ["key", "PageUp"],
+        ["attr", "hueThumb", "aria-valuenow", "10"],
+        ["focus", "hex"],
+        ["blur"],
+        ["focus", "hueThumb"],
+        ["key", "Escape"],
+        ["wait", 50],
+        ["activate", "trigger"],
+        ["wait", 50],
+        ["attr", "hueThumb", "aria-valuenow", "10"]
+      ]
+    },
+    {
+      "name": "color-picker.parse: 3-digit, unhashed, padded and equivalent hex formats normalize and preserve or replace hue",
+      "props": { "defaultValue": "#808080", "defaultOpen": true },
+      "steps": [
+        ["wait", 50],
+        ["press", "hue"],
+        ["release"],
+        ["attr", "hueThumb", "aria-valuenow", "180"],
+        ["fill", "hex", "808080"],
+        ["key", "Enter"],
+        ["shows", "hex", "#808080"],
+        ["attr", "hueThumb", "aria-valuenow", "180"],
+        ["fill", "hex", " fa0 "],
+        ["key", "Enter"],
+        ["shows", "hex", "#ffaa00"],
+        ["shows", "trigger", "#ffaa00"],
+        ["expect", "#ffaa00"],
+        ["called", "commit", "#ffaa00"],
+        ["attr", "hueThumb", "aria-valuenow", "40"],
+        ["fill", "hex", "00FF00"],
+        ["blur"],
+        ["shows", "hex", "#00ff00"],
+        ["expect", "#ffaa00", "#00ff00"]
+      ]
+    },
+    {
+      "name": "color-picker.invalid: invalid hex parse shows error and recovers via Escape, valid edit, or swatch",
+      "props": { "defaultValue": "#7c5cff", "defaultOpen": true, "hexError": "Invalid hex", "swatches": ["#e11d48", "#2563eb"] },
+      "steps": [
+        ["wait", 50],
+        ["fill", "hex", "zz"],
+        ["attr", "hex", "aria-invalid", "true"],
+        ["shows", "alert", "Invalid hex"],
+        ["refers", "hex", "aria-describedby", "Invalid hex"],
+        ["shows", "trigger", "#7c5cff"],
+        ["expect"],
+        ["key", "Enter"],
+        ["attr", "hex", "aria-invalid", "true"],
+        ["shows", "trigger", "#7c5cff"],
+        ["expect"],
+        ["key", "Escape"],
+        ["shows", "hex", "#7c5cff"],
+        ["attr", "hex", "aria-invalid", null],
+        ["shows", "alert"],
+        ["attr", "trigger", "aria-expanded", "true"],
+        ["fill", "hex", "#12"],
+        ["attr", "hex", "aria-invalid", "true"],
+        ["fill", "hex", "#0f0"],
+        ["attr", "hex", "aria-invalid", null],
+        ["shows", "alert"],
+        ["key", "Enter"],
+        ["shows", "hex", "#00ff00"],
+        ["expect", "#00ff00"],
+        ["fill", "hex", "nope"],
+        ["blur"],
+        ["attr", "hex", "aria-invalid", "true"],
+        ["activate", "swatch1"],
+        ["shows", "trigger", "#e11d48"],
+        ["shows", "hex", "#e11d48"],
+        ["attr", "hex", "aria-invalid", null],
+        ["shows", "alert"]
+      ]
+    },
+    {
+      "name": "color-picker.invalid: invalid prop marks trigger, root, and content invalid",
+      "props": { "defaultValue": "#7c5cff", "defaultOpen": true, "invalid": true },
+      "steps": [
+        ["wait", 50],
+        ["attr", "trigger", "aria-invalid", "true"],
+        ["attr", "root", "data-invalid", ""],
+        ["attr", "content", "data-invalid", ""]
+      ]
+    },
+    {
+      "name": "color-picker.swatch: choosing a preset updates trigger, hex field, and aria-pressed together",
+      "props": { "defaultValue": "#111111", "defaultOpen": true, "swatches": ["#e11d48", "#2563eb"] },
+      "steps": [
+        ["wait", 50],
+        ["activate", "swatch2"],
+        ["shows", "trigger", "#2563eb"],
+        ["shows", "hex", "#2563eb"],
+        ["attr", "swatch2", "aria-pressed", "true"],
+        ["attr", "swatch1", "aria-pressed", "false"],
+        ["expect", "#2563eb"],
+        ["called", "commit", "#2563eb"]
+      ]
+    },
+    {
+      "name": "color-picker.disabled: disabling exposes disabled state on trigger, thumbs, hex field, and swatches",
+      "props": { "defaultValue": "#7c5cff", "defaultOpen": true, "swatches": ["#e11d48"] },
+      "steps": [
+        ["wait", 50],
+        ["set", { "disabled": true }],
+        ["attr", "trigger", "disabled", ""],
+        ["attr", "content", "data-disabled", ""],
+        ["attr", "areaThumb", "aria-disabled", "true"],
+        ["attr", "areaThumb", "tabindex", null],
+        ["attr", "hueThumb", "aria-disabled", "true"],
+        ["attr", "hueThumb", "tabindex", null],
+        ["attr", "hex", "aria-disabled", "true"],
+        ["attr", "hex", "readonly", ""],
+        ["attr", "swatch1", "disabled", ""]
+      ]
+    },
+    {
+      "name": "color-picker.disabled: disabled mid-drag ends the drag and ignores further moves",
+      "props": { "defaultValue": "#ff0000", "defaultOpen": true },
+      "steps": [
+        ["wait", 50],
+        ["press", "area"],
+        ["move", { "x": -200, "y": -200 }],
+        ["shows", "trigger", "#ffffff"],
+        ["expect", "#804040", "#ffffff"],
+        ["set", { "disabled": true }],
+        ["called", "commit", "#ffffff"],
+        ["move", { "x": 200, "y": 200 }],
+        ["shows", "trigger", "#ffffff"],
+        ["expect", "#804040", "#ffffff"],
+        ["set", { "disabled": false }],
+        ["move", { "x": 200, "y": 200 }],
+        ["shows", "trigger", "#ffffff"],
+        ["release"],
+        ["expect", "#804040", "#ffffff"],
+        ["called", "commit", "#ffffff"]
+      ]
+    },
+    {
+      "name": "color-picker.callback: moving focus in onValueChange is not reclaimed by the area",
+      "props": { "defaultValue": "#ff0000", "defaultOpen": true, "focusOnChange": true },
+      "steps": [
+        ["wait", 50],
+        ["press", "area"],
+        ["move", { "x": -200, "y": -200 }],
+        ["focused", "next"],
+        ["release"],
+        ["focused", "next"]
+      ]
+    },
+    {
+      "name": "form hidden input submits the committed color and omits when disabled",
+      "props": { "defaultValue": "#ff0000", "defaultOpen": true, "name": "brand" },
+      "steps": [
+        ["wait", 50],
+        ["shows", "hidden", "#ff0000"],
+        ["press", "area"],
+        ["move", { "x": -200, "y": -200 }],
+        ["shows", "trigger", "#ffffff"],
+        ["shows", "hidden", "#ff0000"],
+        ["release"],
+        ["shows", "hidden", "#ffffff"],
+        ["set", { "disabled": true }],
+        ["attr", "hidden", "disabled", ""],
+        ["set", { "disabled": false }],
+        ["attr", "hidden", "disabled", null]
+      ]
+    },
+    {
+      "name": "color-picker.reset: resetting the enclosing form restores the initial color and hidden input",
+      "props": { "defaultValue": "#7c5cff", "name": "brand", "swatches": ["#2563eb"] },
+      "steps": [
+        ["activate", "trigger"],
+        ["wait", 50],
+        ["activate", "swatch1"],
+        ["wait", 50],
+        ["shows", "trigger", "#2563eb"],
+        ["shows", "hidden", "#2563eb"],
+        ["key", "Escape"],
+        ["wait", 50],
+        ["activate", "reset"],
+        ["wait", 50],
+        ["shows", "trigger", "#7c5cff"],
+        ["shows", "hidden", "#7c5cff"]
+      ]
+    }
+  ]
+}
