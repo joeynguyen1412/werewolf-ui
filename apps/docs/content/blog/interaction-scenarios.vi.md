@@ -91,6 +91,18 @@ Mình không phải cài thêm thư viện nào, và mỗi component chỉ nặn
 
 **Đạt hết rồi vẫn nên xem lại một lượt.** Bản sửa đầu tiên của SortableList làm trang tự cuộn về chỗ danh sách ở Vue và Svelte. Không kịch bản nào nói về chuyện cuộn trang nên không có gì báo lỗi, đến lúc review mới thấy. Danh sách chỉ kiểm tra được những gì mình đã nghĩ tới.
 
+**Danh sách viết xong thì nên giữ lại để dùng tiếp.** Một mình thì khó nghĩ ra hết các trường hợp, mà những lỗi như bấm Enter khi đang gõ tiếng Việt hay bấm Escape lúc đang kéo thì dự án nào cũng có thể gặp. Vì vậy sau khi sửa xong ba component, mình gom các kịch bản lại thành [Sphinx](https://github.com/joeynguyen1412/Sphinx), một skill mã nguồn mở cho AI agent, dùng được với mọi UI framework.
+
+Sphinx hiện có 927 kịch bản. Một phần lấy từ 327 kịch bản ở trên, phần còn lại chủ yếu dựa trên các bộ test và hướng dẫn công khai như Zag, ARIA-AT và USWDS. Ngoài ra có 36 chỗ mà mỗi sản phẩm phải tự quyết, như chuyện gõ "da" có tìm thấy "Đà Nẵng" không, và gặp những chỗ đó agent sẽ hỏi bạn. Agent vẫn là bên viết test và chạy trong dự án của bạn. Còn những gì cần trình đọc màn hình, điện thoại thật hay bộ gõ thật thì bạn vẫn phải thử bằng tay.
+
+Bạn cài bằng lệnh dưới đây, máy cần Node.js 22.20 trở lên, rồi nhắn agent "Dùng Sphinx xem lại [tên component]":
+
+```bash
+npx skills add joeynguyen1412/Sphinx
+```
+
+Chưa muốn cài gì thì bạn dùng prompt ở phần tiếp theo, cách làm vẫn như vậy.
+
 ## Làm thử với dự án của bạn
 
 Bạn chọn một component hay bị báo lỗi, rồi gửi cho AI agent prompt dưới đây. Mình rút gọn nó từ bốn bước ở trên, bạn cứ sửa lại cho hợp với dự án.
