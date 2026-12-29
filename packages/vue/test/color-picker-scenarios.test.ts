@@ -4,8 +4,21 @@ import { h } from "vue"
 import { ColorPicker } from "@/registry/werewolf/vue/ui/color-picker"
 import data from "../../../apps/docs/test/color-picker-scenarios.json"
 import { colorPickerProps, handleColorChange } from "../../../apps/docs/test/helpers/color-picker-app"
-import { scenarioTests, type ScenarioData } from "../../../apps/docs/test/helpers/scenarios"
+import { scenarioTests, type Field, type ScenarioData } from "../../../apps/docs/test/helpers/scenarios"
 import { mountVue } from "./helpers/scenarios"
+
+// The popup draws on a real timer when opening, which the runner's fake clock does not move.
+const realTimeout = window.setTimeout.bind(window)
+function mountDrawn(...args: Parameters<typeof mountVue>): Field {
+  const field = mountVue(...args)
+  return {
+    ...field,
+    flush: async run => {
+      await field.flush(run)
+      await new Promise(resolve => realTimeout(resolve, 20))
+    },
+  }
+}
 
 beforeAll(() => {
   const Observer = class {
@@ -32,7 +45,7 @@ afterEach(() => {
 })
 
 scenarioTests(data as unknown as ScenarioData, ({ props: initial = {} }) =>
-  mountVue(
+  mountDrawn(
     (held, app) =>
       h("form", { onSubmit: (event: Event) => event.preventDefault() }, [
         h("button", { type: "reset" }, "Reset"),
