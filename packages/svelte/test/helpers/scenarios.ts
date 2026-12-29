@@ -19,5 +19,5 @@ export async function mountScenarios(imports: string | string[], markup: string,
   connect((props) => Object.assign(held, props))`,
   )
   const { destroy } = await mountSvelte(source, { initial, app, connect: (next: typeof set) => { set = next } })
-  return { app, set, flush: run => { run(); flushSync() }, destroy }
+  return { app, set, flush: async run => { await run(); await new Promise<void>(queueMicrotask); flushSync() }, destroy }
 }

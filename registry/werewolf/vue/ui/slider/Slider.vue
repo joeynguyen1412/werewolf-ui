@@ -59,7 +59,7 @@ const emit = defineEmits<{ commit: [value: number[]] }>()
 const uncontrolled = ref(defaultValue ?? [min])
 const values = computed(() => model.value ?? uncontrolled.value)
 function change(next: number[] | undefined) {
-  if (!next) return
+  if (!next || priming) return
   uncontrolled.value = next
   model.value = next
 }
@@ -119,19 +119,26 @@ const pressing = ref(false)
 const dragging = ref(false)
 // The thumbs find their place after the first render, so they start to glide only once it has shown.
 const ready = ref(false)
+const readDir = ref<"ltr" | "rtl">("ltr")
+const updateDir = () => {
+  const el = elementOf(root.value)!
+  readDir.value = (el.parentElement?.closest('[dir="ltr"],[dir="rtl"]')?.getAttribute("dir") || getComputedStyle(el).direction) === "rtl" ? "rtl" : "ltr"
+}
 let readyFrame = 0
+let dirObserver: MutationObserver | undefined
 onMounted(() => {
+  updateDir()
+  dirObserver = new MutationObserver(updateDir)
+  dirObserver.observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ["dir"] })
   readyFrame = requestAnimationFrame(() => {
     readyFrame = requestAnimationFrame(() => (ready.value = true))
   })
 })
-onBeforeUnmount(() => {
-  if (readyFrame) cancelAnimationFrame(readyFrame)
-})
 const pressed = { value: false }
 provide(sliderPressKey, { pressing, pressed })
+let priming = false
 const move = () => {
-  dragging.value = true
+  if (!priming) dragging.value = true
 }
 const stop = () => {
   pressed.value = false
@@ -145,11 +152,23 @@ function listen(on: boolean) {
   document[method]("pointercancel", stop)
 }
 watch(pressing, listen)
-onBeforeUnmount(() => listen(false))
-function onPointerDown() {
+watch(() => disabled, (off) => off && stop())
+onBeforeUnmount(() => {
+  listen(false)
+  dirObserver?.disconnect()
+  cancelAnimationFrame(readyFrame)
+})
+function onPointerDown(event: PointerEvent) {
   if (disabled) return
   pressed.value = true
   pressing.value = true
+  // The Vue primitive leaves its drag offset uninitialized until the first move on a thumb press, swallowing that move.
+  const target = event.target as HTMLElement | null
+  if (target?.hasAttribute("aria-valuenow") && target.hasPointerCapture?.(event.pointerId)) {
+    priming = true
+    target.dispatchEvent(Object.assign(new MouseEvent("pointermove", { bubbles: true, clientX: event.clientX, clientY: event.clientY }), { pointerId: event.pointerId }))
+    priming = false
+  }
 }
 const root = ref()
 useAgentControl(() =>
@@ -187,7 +206,7 @@ useAgentControl(() =>
       :inverted="inverted"
       :min-steps-between-thumbs="minStepsBetweenThumbs"
       :name="name"
-      :dir="dir"
+      :dir="dir ?? readDir"
       :role="range ? 'group' : undefined"
       :aria-label="range ? ariaLabel : undefined"
       :aria-labelledby="range ? ariaLabelledby : undefined"

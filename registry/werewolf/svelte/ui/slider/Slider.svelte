@@ -78,8 +78,18 @@
   // Which way the value grows: from the start of the row in reading order, or from the bottom.
   let root = $state<HTMLSpanElement | null>(null)
   let readDir = $state<"ltr" | "rtl">("ltr")
+  const readElementDir = () => {
+    if (dir) return dir
+    const attr = root!.parentElement?.closest('[dir="ltr"],[dir="rtl"]')?.getAttribute("dir")
+    return attr === "rtl" || attr === "ltr" ? attr : getComputedStyle(root!).direction === "rtl" ? "rtl" : "ltr"
+  }
   $effect(() => {
-    if (root) readDir = dir ?? (getComputedStyle(root).direction === "rtl" ? "rtl" : "ltr")
+    if (!root) return
+    readDir = readElementDir()
+    if (dir) return
+    const observer = new MutationObserver(() => (readDir = readElementDir()))
+    observer.observe(root.ownerDocument.documentElement, { subtree: true, attributes: true, attributeFilter: ["dir"] })
+    return () => observer.disconnect()
   })
   const reversed = $derived(orientation === "vertical" ? inverted : (readDir === "rtl") !== inverted)
 
@@ -121,11 +131,14 @@
     return sorted.indexOf(next[index])
   }
 
+  let grabOffset = 0
   function valueAt(event: PointerEvent) {
     const rect = root!.getBoundingClientRect()
     // A slider with no size yet (hidden, or not laid out) keeps the value it has.
     if (!rect.width || !rect.height) return values[active] ?? min
-    const share = orientation === "vertical" ? (rect.bottom - event.clientY) / rect.height : (event.clientX - rect.left) / rect.width
+    const share = orientation === "vertical"
+      ? (rect.bottom - (event.clientY - grabOffset)) / rect.height
+      : (event.clientX - grabOffset - rect.left) / rect.width
     const along = reversed ? 1 - share : share
     return min + Math.min(1, Math.max(0, along)) * (max - min)
   }
@@ -145,18 +158,22 @@
     })
     return () => cancelAnimationFrame(frame)
   })
+  const stop = () => {
+    // A press that leaves the values as they were commits nothing.
+    if (before && values.some((v, i) => v !== before![i])) onValueCommit?.(values)
+    before = null
+    grabOffset = 0
+    pressing = false
+    dragging = false
+  }
   $effect(() => {
-    if (!pressing) return
+    if (!pressing || disabled) {
+      if (disabled && pressing) stop()
+      return
+    }
     const move = (event: PointerEvent) => {
       dragging = true
-      if (root) active = update(valueAt(event), active, false)
-    }
-    const stop = () => {
-      // A press that leaves the values as they were commits nothing.
-      if (before && values.some((v, i) => v !== before![i])) onValueCommit?.(values)
-      before = null
-      pressing = false
-      dragging = false
+      if (root && !disabled) active = update(valueAt(event), active, false)
     }
     document.addEventListener("pointermove", move)
     document.addEventListener("pointerup", stop)
@@ -172,11 +189,18 @@
     if (disabled || event.button !== 0) return
     before = [...values]
     pressing = true
-    const raw = valueAt(event)
-    // The thumb nearest the press moves to it and takes focus.
-    const distances = values.map((v) => Math.abs(v - raw))
-    const nearest = distances.indexOf(Math.min(...distances))
-    active = update(raw, nearest, false)
+    const hit = thumbs.indexOf(event.target as HTMLElement)
+    if (hit !== -1) {
+      const box = thumbs[hit]!.getBoundingClientRect()
+      grabOffset = orientation === "vertical" ? event.clientY - (box.top + box.height / 2) : event.clientX - (box.left + box.width / 2)
+      active = hit
+    } else {
+      grabOffset = 0
+      const raw = valueAt(event)
+      // The thumb nearest the press moves to it and takes focus.
+      const distances = values.map((v) => Math.abs(v - raw))
+      active = update(raw, distances.indexOf(Math.min(...distances)), false)
+    }
     event.preventDefault()
     queueMicrotask(() => thumbs[active]?.focus())
   }

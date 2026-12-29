@@ -5,6 +5,7 @@ import * as SliderPrimitive from "@radix-ui/react-slider"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { composeRefs, useAgentSlider } from "@/registry/werewolf/lib/agent-control"
+import { useInheritedDirection } from "@/registry/werewolf/lib/direction"
 import { tooltipContentClassName } from "@/registry/werewolf/ui/tooltip"
 
 // Token bindings mirror components/slider.spec.json. A flat rail: a 12px track in the soft gray fill with the accent
@@ -357,6 +358,7 @@ function Slider(sliderProps: SliderProps) {
   const values = (controlled ? value : uncontrolled) ?? [min]
   const rootRef = React.useRef<HTMLSpanElement>(null)
   const setRefs = React.useMemo(() => composeRefs(rootRef, ref), [ref])
+  const inheritedDir = useInheritedDirection(rootRef, props.dir)
   // One thumb per value, so a range is two values. Without a value, one thumb at min.
   const count = values.length
   const inline = variant === "inline"
@@ -457,6 +459,7 @@ function Slider(sliderProps: SliderProps) {
         setPressing(true)
       }}
       {...props}
+      dir={inheritedDir}
       orientation={orientation}
       role={range ? "group" : props.role}
       aria-label={range ? ariaLabel : undefined}

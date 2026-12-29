@@ -60,6 +60,14 @@ test("a move keeps the pointer on the pressed element and counts from where it w
   expect(log).toContain("click go")
 })
 
+test("a press offset starts the pointer at that offset and moves from there", async () => {
+  const seen: string[] = []
+  for (const type of ["pointerdown", "pointermove", "pointerup"])
+    q("#go").addEventListener(type, event => seen.push(`${type} ${(event as MouseEvent).clientX},${(event as MouseEvent).clientY}`))
+  await play([["press", { x: 6, y: -2 }], ["move", { x: 10 }], ["release"]])
+  expect(seen).toEqual(["pointerdown 6,-2", "pointermove 16,-2", "pointerup 16,-2"])
+})
+
 test("a release or cancel after a move happens where the pointer is", async () => {
   const at: string[] = []
   for (const type of ["pointerup", "pointercancel"]) q("#go").addEventListener(type, event => at.push(`${type} ${(event as MouseEvent).clientX},${(event as MouseEvent).clientY}`))
