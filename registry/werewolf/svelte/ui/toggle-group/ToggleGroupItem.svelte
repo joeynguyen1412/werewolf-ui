@@ -43,7 +43,7 @@
   data-icon-only={iconOnly || undefined}
   data-value={value}
   data-orientation={group.roving ? group.orientation : undefined}
-  tabindex={group.roving ? (group.isTabStop(entry) ? 0 : -1) : undefined}
+  {...(group.roving ? { tabindex: group.isTabStop(entry) ? 0 : -1 } : {})}
   class={cn(toggleVariants({ variant: itemVariant, size: itemSize, iconOnly }), toggleGroupItemClassName, toggleGroupSlidingItemClassName, className)}
   onclick={press}
   onfocus={(event) => {

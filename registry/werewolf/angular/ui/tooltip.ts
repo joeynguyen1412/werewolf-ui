@@ -96,7 +96,7 @@ export class TooltipPanel {
     inject(Layer).listen({
       escape: close,
       outside: (event) => {
-        if (event instanceof PointerEvent && !this.tooltip.element.contains(event.target as Node)) close()
+        if (typeof PointerEvent !== "undefined" && event instanceof PointerEvent && !this.tooltip.element.contains(event.target as Node)) close()
       },
     })
     useFloating({

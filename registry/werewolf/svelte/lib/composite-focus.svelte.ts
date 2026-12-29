@@ -80,7 +80,10 @@ export function useCompositeFocus(container: () => HTMLElement | null, options: 
     if (list.length === 0) return
     const current = list.find((item) => item === active) ?? list[0]
     active = current
-    for (const item of list) item.tabIndex = item === current ? 0 : -1
+    for (const item of list) {
+      const next = item === current ? 0 : -1
+      if (item.getAttribute("tabindex") !== String(next)) item.tabIndex = next
+    }
   }
 
   $effect(() => {
@@ -88,7 +91,7 @@ export function useCompositeFocus(container: () => HTMLElement | null, options: 
     sync()
     if (!root || typeof MutationObserver === "undefined") return
     const observer = new MutationObserver(sync)
-    observer.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ["disabled", "aria-disabled"] })
+    observer.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ["disabled", "aria-disabled", "tabindex"] })
     return () => observer.disconnect()
   })
 
@@ -108,7 +111,7 @@ export function useCompositeFocus(container: () => HTMLElement | null, options: 
     const index = list.findIndex((item) => item === target || item.contains(target))
     if (index === -1) return
     const root = container()
-    const dir = options.dir() ?? (root && getComputedStyle(root).direction === "rtl" ? "rtl" : "ltr")
+    const dir = options.dir() ?? (root && (getComputedStyle(root).direction || root.closest('[dir="ltr"],[dir="rtl"]')?.getAttribute("dir")) === "rtl" ? "rtl" : "ltr")
     const next = compositeStep(index, list.length, event.key, { orientation: options.orientation(), loop: options.loop(), dir })
     if (next === null) return
     event.preventDefault()
