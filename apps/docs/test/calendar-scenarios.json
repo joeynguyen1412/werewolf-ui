@@ -1,0 +1,322 @@
+{
+  "targets": {
+    "root": "[data-slot=\"calendar\"]",
+    "grid": "[data-slot=\"calendar\"] [role=\"grid\"]",
+    "grid1": "[data-slot=\"calendar\"] [role=\"grid\"]:nth-of-type(1)",
+    "status": "[data-slot=\"calendar\"] [role=\"status\"]",
+    "prevMonth": "button[aria-label=\"Go to the Previous Month\"]",
+    "nextMonth": "button[aria-label=\"Go to the Next Month\"]",
+    "monthSelect": "select[aria-label=\"Choose the Month\"]",
+    "yearSelect": "select[aria-label=\"Choose the Year\"]",
+    "selected": "td[aria-selected=\"true\"]",
+    "nov01": "td[data-day=\"2026-11-01\"]:not([data-outside]) button",
+    "nov05": "td[data-day=\"2026-11-05\"]:not([data-outside]) button",
+    "nov05Cell": "td[data-day=\"2026-11-05\"]:not([data-outside])",
+    "nov07": "td[data-day=\"2026-11-07\"]:not([data-outside]) button",
+    "nov07Cell": "td[data-day=\"2026-11-07\"]:not([data-outside])",
+    "nov08": "td[data-day=\"2026-11-08\"]:not([data-outside]) button",
+    "nov10": "td[data-day=\"2026-11-10\"]:not([data-outside]) button",
+    "nov10Cell": "td[data-day=\"2026-11-10\"]:not([data-outside])",
+    "nov11": "td[data-day=\"2026-11-11\"]:not([data-outside]) button",
+    "nov12": "td[data-day=\"2026-11-12\"]:not([data-outside]) button",
+    "nov13": "td[data-day=\"2026-11-13\"]:not([data-outside]) button",
+    "nov14": "td[data-day=\"2026-11-14\"]:not([data-outside]) button",
+    "nov14Cell": "td[data-day=\"2026-11-14\"]:not([data-outside])",
+    "nov15": "td[data-day=\"2026-11-15\"]:not([data-outside]) button",
+    "nov15Cell": "td[data-day=\"2026-11-15\"]:not([data-outside])",
+    "nov16": "td[data-day=\"2026-11-16\"]:not([data-outside]) button",
+    "nov20": "td[data-day=\"2026-11-20\"]:not([data-outside]) button",
+    "nov20Cell": "td[data-day=\"2026-11-20\"]:not([data-outside])",
+    "nov23": "td[data-day=\"2026-11-23\"]:not([data-outside]) button",
+    "nov29": "td[data-day=\"2026-11-29\"]:not([data-outside]) button",
+    "nov29Cell": "td[data-day=\"2026-11-29\"]:not([data-outside])",
+    "nov30": "td[data-day=\"2026-11-30\"]:not([data-outside]) button",
+    "oct31": "td[data-day=\"2026-10-31\"]:not([data-outside]) button",
+    "dec01": "td[data-day=\"2026-12-01\"]:not([data-outside]) button",
+    "dec02": "td[data-day=\"2026-12-02\"]:not([data-outside]) button",
+    "dec02Cell": "td[data-day=\"2026-12-02\"]:not([data-outside])",
+    "dec07": "td[data-day=\"2026-12-07\"]:not([data-outside]) button",
+    "dec14": "td[data-day=\"2026-12-14\"]:not([data-outside]) button",
+    "jan01": "td[data-day=\"2027-01-01\"]:not([data-outside]) button",
+    "nov14NextYear": "td[data-day=\"2027-11-14\"]:not([data-outside]) button",
+    "prev": "#prev",
+    "next": "#next"
+  },
+  "target": "nov10",
+  "scenarios": [
+    {
+      "name": "date-picker.pick: single mode selects and unselects via click, Space, and Enter",
+      "props": { "defaultValue": "2026-11-10" },
+      "steps": [
+        ["press", "nov14"],
+        ["release"],
+        ["expect", "2026-11-14"],
+        ["attr", "nov14Cell", "aria-selected", "true"],
+        ["focus", "nov14"],
+        ["key", " "],
+        ["expect", "2026-11-14", null],
+        ["attr", "nov14Cell", "aria-selected", null],
+        ["focus", "nov15"],
+        ["key", "Enter"],
+        ["expect", "2026-11-14", null, "2026-11-15"],
+        ["attr", "nov15Cell", "aria-selected", "true"]
+      ]
+    },
+    {
+      "name": "date-picker.grid: roving tabindex uses one tab stop and Tab exits the grid",
+      "props": { "defaultValue": "2026-11-10", "numberOfMonths": 2, "captionLayout": "label" },
+      "steps": [
+        ["focus", "nov10"],
+        ["focused", "nov10"],
+        ["attr", "nov10", "tabindex", "0"],
+        ["attr", "nov11", "tabindex", "-1"],
+        ["attr", "dec01", "tabindex", "-1"],
+        ["key", "Tab"],
+        ["focused", "next"]
+      ]
+    },
+    {
+      "name": "date-picker.days: LTR arrow keys move by day and week and cross month boundaries",
+      "props": { "defaultValue": "2026-11-30" },
+      "steps": [
+        ["focus", "nov30"],
+        ["key", "ArrowRight"],
+        ["wait", 10],
+        ["focused", "dec01"],
+        ["attr", "grid", "aria-label", "December 2026"],
+        ["key", "ArrowLeft"],
+        ["wait", 10],
+        ["focused", "nov30"],
+        ["attr", "grid", "aria-label", "November 2026"],
+        ["key", "ArrowUp"],
+        ["wait", 10],
+        ["focused", "nov23"],
+        ["key", "ArrowDown"],
+        ["wait", 10],
+        ["focused", "nov30"],
+        ["key", "ArrowDown"],
+        ["wait", 10],
+        ["focused", "dec07"],
+        ["attr", "grid", "aria-label", "December 2026"]
+      ]
+    },
+    {
+      "name": "date-picker.days: RTL ArrowLeft moves forward and ArrowRight moves backward across month boundaries",
+      "dir": "rtl",
+      "props": { "defaultValue": "2026-11-30" },
+      "steps": [
+        ["focus", "nov30"],
+        ["key", "ArrowLeft"],
+        ["wait", 10],
+        ["focused", "dec01"],
+        ["attr", "grid", "aria-label", "December 2026"],
+        ["key", "ArrowRight"],
+        ["wait", 10],
+        ["focused", "nov30"],
+        ["attr", "grid", "aria-label", "November 2026"]
+      ]
+    },
+    {
+      "name": "date-picker.ends: Home, End, PageUp, PageDown, and Shift+PageDown/Up navigate week, month, and year",
+      "props": { "defaultValue": "2026-11-11" },
+      "steps": [
+        ["focus", "nov11"],
+        ["key", "Home"],
+        ["wait", 10],
+        ["focused", "nov08"],
+        ["key", "End"],
+        ["wait", 10],
+        ["focused", "nov14"],
+        ["key", "PageDown"],
+        ["wait", 10],
+        ["focused", "dec14"],
+        ["attr", "grid", "aria-label", "December 2026"],
+        ["key", "PageUp"],
+        ["wait", 10],
+        ["focused", "nov14"],
+        ["attr", "grid", "aria-label", "November 2026"],
+        ["key", "PageDown", { "shiftKey": true }],
+        ["wait", 10],
+        ["focused", "nov14NextYear"],
+        ["attr", "grid", "aria-label", "November 2027"],
+        ["key", "PageUp", { "shiftKey": true }],
+        ["wait", 10],
+        ["focused", "nov14"],
+        ["attr", "grid", "aria-label", "November 2026"]
+      ]
+    },
+    {
+      "name": "date-picker.range: minDate, maxDate, and disabled day block out-of-bounds picks and arrow keys skip disabled days",
+      "props": { "defaultValue": "2026-11-10", "minDate": "2026-11-08", "maxDate": "2026-11-15", "disableDay": "2026-11-12" },
+      "steps": [
+        ["attr", "nov07", "disabled", ""],
+        ["attr", "nov16", "disabled", ""],
+        ["attr", "nov12", "disabled", ""],
+        ["press", "nov07"],
+        ["release"],
+        ["expect"],
+        ["focus", "nov11"],
+        ["key", "ArrowRight"],
+        ["wait", 10],
+        ["focused", "nov13"],
+        ["key", "ArrowLeft"],
+        ["wait", 10],
+        ["focused", "nov11"],
+        ["focus", "nov08"],
+        ["key", "ArrowLeft"],
+        ["wait", 10],
+        ["focused", "nov08"],
+        ["key", "Home"],
+        ["wait", 10],
+        ["focused", "nov08"]
+      ]
+    },
+    {
+      "name": "date-picker.readonly: disabled calendar blocks pointer and Enter picks",
+      "props": { "defaultValue": "2026-11-10", "disabled": true },
+      "steps": [
+        ["attr", "nov14", "disabled", ""],
+        ["press", "nov14"],
+        ["release"],
+        ["expect"],
+        ["attr", "nov10Cell", "aria-selected", "true"]
+      ]
+    },
+    {
+      "name": "date-picker.name: navigation buttons and locale update accessible grid label",
+      "props": { "defaultValue": "2026-11-10", "locale": "fr" },
+      "steps": [
+        ["attr", "grid", "aria-label", "novembre 2026"],
+        ["activate", "nextMonth"],
+        ["wait", 10],
+        ["attr", "grid", "aria-label", "décembre 2026"],
+        ["activate", "prevMonth"],
+        ["wait", 10],
+        ["attr", "grid", "aria-label", "novembre 2026"]
+      ]
+    },
+    {
+      "name": "date-range-picker.keyboard: keyboard range selection crosses month boundary in single-month calendar",
+      "props": { "mode": "range", "defaultValue": { "from": "2026-11-01", "to": "2026-11-02" } },
+      "steps": [
+        ["focus", "nov29"],
+        ["key", "Enter"],
+        ["expect", { "from": "2026-11-29" }],
+        ["key", "ArrowRight"],
+        ["wait", 10],
+        ["key", "ArrowRight"],
+        ["wait", 10],
+        ["focused", "dec01"],
+        ["attr", "grid", "aria-label", "December 2026"],
+        ["key", "ArrowRight"],
+        ["wait", 10],
+        ["focused", "dec02"],
+        ["key", " "],
+        ["expect", { "from": "2026-11-29" }, { "from": "2026-11-29", "to": "2026-12-02" }],
+        ["attr", "dec02Cell", "aria-selected", "true"],
+        ["attr", "dec02", "data-range-end", ""]
+      ]
+    },
+    {
+      "name": "date-range-picker.keyboard: keyboard range selection crosses adjacent grid and PageDown in two-month calendar",
+      "props": { "mode": "range", "numberOfMonths": 2, "defaultValue": { "from": "2026-11-01", "to": "2026-11-02" } },
+      "steps": [
+        ["focus", "nov30"],
+        ["key", "Enter"],
+        ["expect", { "from": "2026-11-30" }],
+        ["key", "ArrowRight"],
+        ["wait", 10],
+        ["focused", "dec01"],
+        ["key", "PageDown"],
+        ["wait", 10],
+        ["focused", "jan01"],
+        ["key", "Enter"],
+        ["expect", { "from": "2026-11-30" }, { "from": "2026-11-30", "to": "2027-01-01" }]
+      ]
+    },
+    {
+      "name": "date-range-picker.reverse: choosing an earlier end date orders endpoints chronologically",
+      "props": { "mode": "range", "defaultValue": { "from": "2026-11-15" } },
+      "steps": [
+        ["press", "nov10"],
+        ["release"],
+        ["expect", { "from": "2026-11-10", "to": "2026-11-15" }],
+        ["attr", "nov10Cell", "aria-selected", "true"],
+        ["attr", "nov15Cell", "aria-selected", "true"],
+        ["attr", "nov10", "data-range-end", ""],
+        ["attr", "nov15", "data-range-end", ""]
+      ]
+    },
+    {
+      "name": "date-range-picker.single-day: choosing the same date twice creates a one-day range and a third click clears it",
+      "props": { "mode": "range", "defaultValue": { "from": "2026-11-07", "to": "2026-11-07" } },
+      "steps": [
+        ["attr", "nov07Cell", "aria-selected", "true"],
+        ["press", "nov07"],
+        ["release"],
+        ["expect", null],
+        ["shows", "selected"],
+        ["press", "nov07"],
+        ["release"],
+        ["expect", null, { "from": "2026-11-07" }],
+        ["press", "nov07"],
+        ["release"],
+        ["expect", null, { "from": "2026-11-07" }, { "from": "2026-11-07", "to": "2026-11-07" }],
+        ["attr", "nov07Cell", "aria-selected", "true"],
+        ["attr", "nov07", "data-range-end", ""]
+      ]
+    },
+    {
+      "name": "date-range-picker.disabled-span: range never spans a disabled day and restarts from second click",
+      "props": { "mode": "range", "defaultValue": { "from": "2026-11-05" }, "disableDay": "2026-11-08" },
+      "steps": [
+        ["press", "nov10"],
+        ["release"],
+        ["expect", { "from": "2026-11-10" }],
+        ["attr", "nov05Cell", "aria-selected", null],
+        ["attr", "nov10Cell", "aria-selected", "true"]
+      ]
+    },
+    {
+      "name": "date-picker.restart: clicking after a completed range discards the old end and starts a new range",
+      "props": { "mode": "range", "defaultValue": { "from": "2026-11-05", "to": "2026-11-10" } },
+      "steps": [
+        ["press", "nov20"],
+        ["release"],
+        ["expect", { "from": "2026-11-20" }],
+        ["attr", "nov05Cell", "aria-selected", null],
+        ["attr", "nov10Cell", "aria-selected", null],
+        ["attr", "nov20Cell", "aria-selected", "true"]
+      ]
+    },
+    {
+      "name": "controlled rejection via hold preserves empty, single, and range values until accepted",
+      "props": { "value": null, "minDate": "2026-11-01", "maxDate": "2026-11-30" },
+      "steps": [
+        ["hold"],
+        ["press", "nov10"],
+        ["release"],
+        ["expect", "2026-11-10"],
+        ["shows", "selected"],
+        ["accept"],
+        ["attr", "nov10Cell", "aria-selected", "true"],
+        ["set", { "value": "2026-11-10" }],
+        ["press", "nov15"],
+        ["release"],
+        ["expect", "2026-11-10", "2026-11-15"],
+        ["attr", "nov10Cell", "aria-selected", "true"],
+        ["attr", "nov15Cell", "aria-selected", null],
+        ["accept"],
+        ["attr", "nov15Cell", "aria-selected", "true"],
+        ["set", { "mode": "range", "value": { "from": "2026-11-05", "to": "2026-11-10" } }],
+        ["press", "nov20"],
+        ["release"],
+        ["attr", "nov05Cell", "aria-selected", "true"],
+        ["attr", "nov10Cell", "aria-selected", "true"],
+        ["attr", "nov20Cell", "aria-selected", null],
+        ["accept"],
+        ["attr", "nov20Cell", "aria-selected", "true"]
+      ]
+    }
+  ]
+}

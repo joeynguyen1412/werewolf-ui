@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRender, booleanAttribute, computed, inject, input, linkedSignal, model, numberAttribute, signal, untracked, viewChild } from "@angular/core"
+import { ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRender, booleanAttribute, computed, effect, inject, input, linkedSignal, model, numberAttribute, signal, untracked, viewChild } from "@angular/core"
 import IconChevronDown from "@tabler/icons-angular/icons/IconChevronDown"
 import IconChevronLeft from "@tabler/icons-angular/icons/IconChevronLeft"
 import IconChevronRight from "@tabler/icons-angular/icons/IconChevronRight"
@@ -524,6 +524,14 @@ export class Calendar extends Part {
     afterNextRender(() => {
       if (this.autofocus()) this.root().nativeElement.querySelector<HTMLButtonElement>('td button[tabindex="0"]')?.focus()
     })
+    effect(() => {
+      const { startMonth, endMonth } = this.bounds()
+      const current = untracked(() => this.firstMonth())
+      const clamped = initialMonth(current, startMonth, endMonth, this.numberOfMonths())
+      if (!isSameMonth(clamped, current)) this.firstMonth.set(clamped)
+      const active = untracked(() => this.focused())
+      if (active && this.isDisabled(active)) this.focused.set(null)
+    })
   }
 
   private isDisabled(date: Date) {
@@ -634,7 +642,7 @@ export class Calendar extends Part {
     event.stopPropagation()
     const [by, after, withShift] = move
     const root = this.root().nativeElement
-    const flip = (event.key === "ArrowLeft" || event.key === "ArrowRight") && getComputedStyle(root).direction === "rtl"
+    const flip = (event.key === "ArrowLeft" || event.key === "ArrowRight") && (root.closest('[dir="ltr"],[dir="rtl"]')?.getAttribute("dir") || getComputedStyle(root).direction) === "rtl"
     const { startMonth, endMonth } = this.bounds()
     const target = nextFocus(event.shiftKey && withShift ? withShift : by, flip ? !after : after, date, startMonth, endMonth, (day) => this.isDisabled(day), this.options())
     if (!target) return

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance, nextTick, onMounted, ref, type CSSProperties } from "vue"
+import { computed, getCurrentInstance, nextTick, onMounted, ref, watch, type CSSProperties } from "vue"
 import { addMonths, differenceInCalendarDays, format, isSameDay, isSameMonth, isToday, setMonth, setYear, startOfMonth } from "date-fns"
 import { IconChevronDown, IconChevronLeft, IconChevronRight } from "@tabler/icons-vue"
 
@@ -186,6 +186,12 @@ function goToMonth(date: Date) {
   firstMonth.value = month
 }
 
+watch([() => nav.value.startMonth?.getTime(), () => nav.value.endMonth?.getTime(), () => numberOfMonths], () => {
+  const clamped = initialMonth(firstMonth.value, nav.value.startMonth, nav.value.endMonth, numberOfMonths)
+  if (!isSameMonth(clamped, firstMonth.value)) firstMonth.value = clamped
+  if (focused.value && isDisabled(focused.value)) focused.value = null
+})
+
 // Paging with the previous and next buttons: each month starts from the side it comes from (data-paging, see
 // calendarMonthClassName), then transitions to its place. From the keyboard (detail 0) the month changes at once.
 function page(direction: "next" | "previous", event: MouseEvent) {
@@ -240,7 +246,11 @@ function onDayKeyDown(event: KeyboardEvent, date: Date) {
   event.preventDefault()
   event.stopPropagation()
   const [by, after, withShift] = move
-  const rtl = Boolean(root.value && typeof getComputedStyle !== "undefined" && getComputedStyle(root.value).direction === "rtl")
+  const rtl = Boolean(
+    root.value &&
+      (root.value.closest('[dir="ltr"],[dir="rtl"]')?.getAttribute("dir") ||
+        (typeof getComputedStyle !== "undefined" && getComputedStyle(root.value).direction)) === "rtl",
+  )
   const flip = rtl && (event.key === "ArrowLeft" || event.key === "ArrowRight")
   const target = nextFocus(event.shiftKey && withShift ? withShift : by, flip ? !after : after, date, nav.value.startMonth, nav.value.endMonth, isDisabled, options.value)
   if (!target) return

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount, tick } from "svelte"
+  import { onMount, tick, untrack } from "svelte"
   import { addMonths, differenceInCalendarDays, format, isSameDay, isSameMonth, isToday, setMonth, setYear, startOfMonth } from "date-fns"
   import IconChevronDown from "@tabler/icons-svelte-runes/icons/chevron-down"
   import IconChevronLeft from "@tabler/icons-svelte-runes/icons/chevron-left"
@@ -72,16 +72,7 @@
   }: CalendarProps = $props()
 
   // svelte-ignore state_referenced_locally
-  let own = $state<Date | DateRange | undefined>(defaultValue)
-  // A parent that sets value back to undefined clears the pick, so the calendar follows each change it makes.
-  // svelte-ignore state_referenced_locally
-  let seen = value
-  $effect.pre(() => {
-    if (value !== seen) {
-      seen = value
-      own = value
-    }
-  })
+  let own = $state.raw<Date | DateRange | undefined>(defaultValue)
   const selected = $derived(value ?? own)
   const range = $derived(mode === "range" ? (selected as DateRange | undefined) : undefined)
   const single = $derived(mode === "single" ? (selected as Date | undefined) : undefined)
@@ -197,6 +188,13 @@
     firstMonth = month
   }
 
+  $effect(() => {
+    const clamped = initialMonth(untrack(() => firstMonth), nav.startMonth, nav.endMonth, numberOfMonths)
+    if (!isSameMonth(clamped, untrack(() => firstMonth))) firstMonth = clamped
+    const currentFocus = untrack(() => focused)
+    if (currentFocus && isDisabled(currentFocus)) focused = null
+  })
+
   // Paging with the previous and next buttons: each month starts from the side it comes from (data-paging, see
   // calendarMonthClassName), then transitions to its place. From the keyboard (detail 0) the month changes at once.
   function page(direction: "next" | "previous", event: MouseEvent) {
@@ -231,8 +229,8 @@
       // A range never spans a disabled day; such a second click starts a new range instead.
       if (picked?.from && picked.to && rangeHasDisabled(picked.from, picked.to)) picked = { from: date, to: undefined }
     }
-    own = picked
-    seen = picked
+    // From here on the prop holds it, so an app that sets the prop back to undefined clears it.
+    own = undefined
     value = picked
     onValueChange?.(picked)
   }
@@ -253,7 +251,11 @@
     event.preventDefault()
     event.stopPropagation()
     const [by, after, withShift] = move
-    const rtl = Boolean(root && typeof getComputedStyle !== "undefined" && getComputedStyle(root).direction === "rtl")
+    const rtl = Boolean(
+      root &&
+        (root.closest('[dir="ltr"],[dir="rtl"]')?.getAttribute("dir") ||
+          (typeof getComputedStyle !== "undefined" && getComputedStyle(root).direction)) === "rtl",
+    )
     const flip = rtl && (event.key === "ArrowLeft" || event.key === "ArrowRight")
     const target = nextFocus(event.shiftKey && withShift ? withShift : by, flip ? !after : after, date, nav.startMonth, nav.endMonth, isDisabled, options)
     if (!target) return

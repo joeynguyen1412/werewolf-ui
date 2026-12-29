@@ -152,6 +152,13 @@ function captionNavigation(minDate: Date | undefined, maxDate: Date | undefined,
   }
 }
 
+function clampMonth(target: Date, start: Date | undefined, end: Date | undefined, count: number) {
+  let m = startOfMonth(target)
+  if (end && (end.getFullYear() - m.getFullYear()) * 12 + end.getMonth() - m.getMonth() < count - 1)
+    m = new Date(end.getFullYear(), end.getMonth() - count + 1, 1)
+  return start && m < start ? start : m
+}
+
 /** One date, the default mode. */
 type CalendarSingleValueProps = {
   mode?: "single"
@@ -367,6 +374,10 @@ function Calendar(calendarProps: CalendarProps) {
     className,
     modifiers,
     modifiersClassNames,
+    dir,
+    month: monthProp,
+    defaultMonth,
+    onMonthChange,
     ...props
   } = calendarProps as CalendarAnyProps
   const [internal, setInternal] = React.useState<Date | DateRange | undefined>(defaultValue)
@@ -375,6 +386,20 @@ function Calendar(calendarProps: CalendarProps) {
   const report = onValueChange as ((next: Date | DateRange | undefined) => void) | undefined
   const labels = React.useMemo(() => ({ start: rangeStartLabel, end: rangeEndLabel }), [rangeStartLabel, rangeEndLabel])
   const { startMonth, endMonth } = captionNavigation(minDate, maxDate, captionLayout)
+  const selectedStart = mode === "range" ? (selected as DateRange | undefined)?.from : (selected as Date | undefined)
+  const [ownMonth, setOwnMonth] = React.useState(() => defaultMonth ?? selectedStart ?? new Date())
+  const activeMonth = monthProp ?? clampMonth(ownMonth, startMonth, endMonth, numberOfMonths)
+
+  const [rtl, setRtl] = React.useState(false)
+  React.useEffect(() => {
+    if (dir) return
+    const el = document.documentElement
+    const sync = () => setRtl((el.dir || getComputedStyle(el).direction) === "rtl")
+    sync()
+    const observer = new MutationObserver(sync)
+    observer.observe(el, { attributes: true, attributeFilter: ["dir"] })
+    return () => observer.disconnect()
+  }, [dir])
 
   // minDate and maxDate both fence navigation and disable the days outside them, on top of the caller's own matcher.
   const disabledMatchers = [
@@ -385,6 +410,12 @@ function Calendar(calendarProps: CalendarProps) {
 
   const shared = {
     "data-slot": "calendar",
+    dir: dir ?? (rtl ? ("rtl" as const) : undefined),
+    month: activeMonth,
+    onMonthChange: (next: Date) => {
+      if (!monthProp) setOwnMonth(next)
+      onMonthChange?.(next)
+    },
     disabled: disabledMatchers,
     locale,
     weekStartsOn,
@@ -406,7 +437,6 @@ function Calendar(calendarProps: CalendarProps) {
           // A range never spans a disabled day; such a second click starts a new range instead.
           excludeDisabled
           selected={range}
-          defaultMonth={range?.from}
           onSelect={(next) => {
             if (!controlled) setInternal(next)
             report?.(next)
@@ -429,7 +459,6 @@ function Calendar(calendarProps: CalendarProps) {
       {...shared}
       mode="single"
       selected={date}
-      defaultMonth={date}
       onSelect={(next) => {
         if (!controlled) setInternal(next)
         report?.(next)

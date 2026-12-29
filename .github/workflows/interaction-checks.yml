@@ -72,6 +72,8 @@ jobs:
               combobox-dialog
               command
               color-picker
+              calendar
+              date-picker
               indicator-direction
               inherited-direction
               resizable-panels
