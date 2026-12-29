@@ -33,11 +33,11 @@ Budget: <= 300 gzip bytes per framework. Angular is not measured by `scripts/mea
 
 ## Decisions
 
-- **combobox.accent** — Options include `Đà Nẵng`, `São Paulo`, `Zürich`, and keyword `Phở` → Search both accented and plain spellings in either direction → Resolved (`components/command.spec.json` & `docs/evidence/combobox-selection.md`): fold case via `toLocaleLowerCase()`, strip Latin combining marks via `NFD`, and map `đ` to `d`.
-- **combobox.script-marks** — Non-Latin marks (`がくせい` vs `かく`, `Йод` vs `Иод`, `Άλφα` vs `αλ`) → Resolved: accent folding strips combining marks only after `\p{sc=Latn}`, keeping Japanese, Cyrillic, and Greek marks distinct.
-- **combobox.live-ime** — IME produces intermediate text during composition → Resolved: filter live as composition text updates (`compose`), while suppressing Enter, arrow navigation, pointer activation, and `CommandDialog` Escape until composition ends (`commit`).
-- **combobox.reselect / combobox.submit** — Activating a command item → Resolved (`components/command.spec.json`): `CommandItem` emits `onSelect(value)` on every Enter or click on an enabled item and closes `CommandDialog`; there is no form submission or persistent selected value.
-- **combobox.refilter** — Highlighted option is removed, disabled, or replaced → Resolved: preserve highlight by `value` if still present and enabled (including after reordering or additions); otherwise fall back to the first enabled match, or clear `aria-activedescendant` when empty.
+- **combobox.accent**: Options include `Đà Nẵng`, `São Paulo`, `Zürich`, and keyword `Phở` -> Search both accented and plain spellings in either direction -> Resolved (`components/command.spec.json` & `docs/evidence/combobox-selection.md`): fold case via `toLocaleLowerCase()`, strip Latin combining marks via `NFD`, and map `đ` to `d`.
+- **combobox.script-marks**: Non-Latin marks (`がくせい` vs `かく`, `Йод` vs `Иод`, `Άλφα` vs `αλ`) -> Resolved: accent folding strips combining marks only after `\p{sc=Latn}`, keeping Japanese, Cyrillic, and Greek marks distinct.
+- **combobox.live-ime**: IME produces intermediate text during composition -> Resolved: filter live as composition text updates (`compose`), while suppressing Enter, arrow navigation, pointer activation, and `CommandDialog` Escape until composition ends (`commit`).
+- **combobox.reselect / combobox.submit**: Activating a command item -> Resolved (`components/command.spec.json`): `CommandItem` emits `onSelect(value)` on every Enter or click on an enabled item and closes `CommandDialog`; there is no form submission or persistent selected value.
+- **combobox.refilter**: Highlighted option is removed, disabled, or replaced -> Resolved: preserve highlight by `value` if still present and enabled (including after reordering or additions); otherwise fall back to the first enabled match, or clear `aria-activedescendant` when empty.
 
 ## Automated DOM
 
