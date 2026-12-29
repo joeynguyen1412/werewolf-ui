@@ -236,12 +236,41 @@ function FileUpload({
   const [dragging, setDragging] = React.useState(false)
   const [notice, setNotice] = React.useState<string | null>(null)
   const dragDepth = React.useRef(0)
+  const focusedRow = React.useRef<Element | null>(null)
   const inputRef = React.useRef<HTMLInputElement>(null)
   const hintId = React.useId()
   const errorId = React.useId()
   const listId = React.useId()
   // Turned-down files are announced here, since their error only shows inside the list.
   const [announcement, setAnnouncement] = React.useState("")
+
+  React.useEffect(() => {
+    if (!disabled) return
+    dragDepth.current = 0
+    setDragging(false)
+  }, [disabled])
+
+  React.useEffect(() => {
+    // Prevent browser file navigation when a drag misses the dropzone or hits a disabled one.
+    const guard = (event: DragEvent) => {
+      if (event.defaultPrevented || !event.dataTransfer?.types.includes("Files")) return
+      event.preventDefault()
+      if (event.type === "dragover") event.dataTransfer.dropEffect = "none"
+    }
+    window.addEventListener("dragover", guard)
+    window.addEventListener("drop", guard)
+    return () => {
+      window.removeEventListener("dragover", guard)
+      window.removeEventListener("drop", guard)
+    }
+  }, [])
+
+  React.useLayoutEffect(() => {
+    const row = focusedRow.current
+    if (!row || (row.isConnected && !row.closest("[inert]"))) return
+    focusedRow.current = null
+    if (!disabled) inputRef.current?.focus()
+  }, [items, disabled])
 
   const commit = (next: FileUploadItem[]) => {
     if (value === undefined) setInner(next)
@@ -281,7 +310,7 @@ function FileUpload({
   }
 
   const onDragEnter = (event: React.DragEvent) => {
-    if (disabled || !event.dataTransfer.types.includes("Files")) return
+    if (disabled || !event.dataTransfer?.types.includes("Files")) return
     event.preventDefault()
     dragDepth.current += 1
     setDragging(true)
@@ -294,7 +323,7 @@ function FileUpload({
     event.preventDefault()
     dragDepth.current = 0
     setDragging(false)
-    addFiles(Array.from(event.dataTransfer.files))
+    addFiles(Array.from(event.dataTransfer?.files ?? []))
   }
 
   const [promptBefore, promptAfter = ""] = words.prompt.includes("{browse}") ? words.prompt.split("{browse}", 2) : [words.prompt]
@@ -387,7 +416,20 @@ function FileUpload({
         </p>
       </Reveal>
       <Reveal open={items.length > 0} onClosed={() => forgetRows(() => true)} className={fileUploadRevealClassName}>
-        <ul id={listId} data-slot="file-upload-list" aria-label={words.list} className={fileUploadListClassName}>
+        <ul
+          id={listId}
+          data-slot="file-upload-list"
+          aria-label={words.list}
+          className={fileUploadListClassName}
+          onFocus={(event) => {
+            focusedRow.current = (event.target as Element).closest('[data-slot="file-upload-row"]')
+          }}
+          onBlur={(event) => {
+            const row = focusedRow.current
+            const next = event.relatedTarget as Node | null
+            if (row && (next ? !row.contains(next) : row.isConnected && !row.closest("[inert]"))) focusedRow.current = null
+          }}
+        >
           {rows.map((item) => (
             <FileUploadRow
               key={item.id}

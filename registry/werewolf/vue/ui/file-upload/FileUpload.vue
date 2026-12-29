@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Comment, Fragment, Text, computed, onMounted, ref, useId, watch, type VNode } from "vue"
+import { Comment, Fragment, Text, computed, onBeforeUnmount, onMounted, ref, useId, watch, type VNode } from "vue"
 import { IconUpload } from "@tabler/icons-vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -80,6 +80,7 @@ watch(
 const dragging = ref(false)
 const notice = ref<string | null>(null)
 let dragDepth = 0
+let focusedRow: Element | null = null
 const input = ref<HTMLInputElement | null>(null)
 const hintId = useId()
 const errorId = useId()
@@ -175,6 +176,36 @@ watch(
   },
 )
 
+// Prevent browser file navigation when a drag misses the dropzone or hits a disabled one.
+const guardOutsideDrop = (event: DragEvent) => {
+  if (event.defaultPrevented || !event.dataTransfer?.types.includes("Files")) return
+  event.preventDefault()
+  if (event.type === "dragover") event.dataTransfer.dropEffect = "none"
+}
+onMounted(() => {
+  window.addEventListener("dragover", guardOutsideDrop)
+  window.addEventListener("drop", guardOutsideDrop)
+})
+onBeforeUnmount(() => {
+  window.removeEventListener("dragover", guardOutsideDrop)
+  window.removeEventListener("drop", guardOutsideDrop)
+})
+
+watch(
+  items,
+  () => {
+    if (!focusedRow || (focusedRow.isConnected && !focusedRow.closest("[inert]"))) return
+    focusedRow = null
+    if (!disabled) input.value?.focus()
+  },
+  { flush: "post" },
+)
+
+function onListFocusout(event: FocusEvent) {
+  const next = event.relatedTarget as Node | null
+  if (focusedRow && (next ? !focusedRow.contains(next) : focusedRow.isConnected && !focusedRow.closest("[inert]"))) focusedRow = null
+}
+
 function hasNodes(nodes: unknown): boolean {
   if (!Array.isArray(nodes)) return nodes != null
   return (nodes as VNode[]).some((node) =>
@@ -254,7 +285,14 @@ const described = () =>
       </p>
     </Reveal>
     <Reveal :open="items.length > 0" :class="fileUploadRevealClassName" @closed="forgetRows(() => true)">
-      <ul :id="listId" data-slot="file-upload-list" :aria-label="words.list" :class="fileUploadListClassName">
+      <ul
+        :id="listId"
+        data-slot="file-upload-list"
+        :aria-label="words.list"
+        :class="fileUploadListClassName"
+        @focusin="focusedRow = ($event.target as Element).closest('[data-slot=file-upload-row]')"
+        @focusout="onListFocusout"
+      >
         <FileUploadRow
           v-for="item in rows"
           :key="item.id"
