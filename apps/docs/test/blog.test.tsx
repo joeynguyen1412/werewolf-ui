@@ -191,12 +191,25 @@ describe("pages", () => {
     expect(card).toContain('src="/blog/sample/cover.webp"')
     expect(card).toContain('src="data:image/webp;base64,AAAA"')
     expect(card).toContain('loading="lazy"')
-    expect(card).toContain("aspect-ratio:40 / 21")
     const page = renderToStaticMarkup(<BlogPostView post={covered} lang="vi" />)
+    expect(page).toContain("aspect-ratio:40 / 21")
     expect(page).toContain('src="/blog/sample/cover.webp"')
     expect(page).toContain('loading="eager"')
     expect(page).toMatch(/<img[^>]*data-slot="image-full"[^>]*alt=""/)
     expect(renderToStaticMarkup(<BlogIndex posts={[post]} lang="vi" />)).not.toContain('data-slot="image"')
+  })
+
+  test("a card puts its cover beside the text, with corners that follow the card's", () => {
+    const covered = { ...post, cover: "/blog/sample/cover.webp" }
+    const card = renderToStaticMarkup(<BlogIndex posts={[covered]} lang="vi" />)
+    const tag = (slot: string) => card.match(new RegExp(`<[^>]*data-slot="${slot}"[^>]*>`))?.[0] ?? ""
+    for (const name of ["@container", "rounded-container", "p-sm"]) expect(tag("blog-post-row")).toContain(name)
+    expect(card).toContain("@min-[35rem]:flex-row")
+    expect(tag("image")).toContain("aspect-ratio:4 / 3")
+    expect(card.match(/line-clamp-3/g)).toHaveLength(2)
+    expect(card).not.toContain(post.author)
+    expect(renderToStaticMarkup(<BlogPostView post={post} lang="vi" />)).toContain(post.author)
+    expect(tag("image")).toContain("rounded-[max(calc(var(--radius-container)_-_var(--spacing-sm)_-_var(--border-width)),0px)]")
   })
 
   test("the list with no post shows an empty state", () => {
