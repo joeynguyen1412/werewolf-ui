@@ -1,12 +1,12 @@
 ---
 title: "Trước khi nhờ AI sửa component, hãy viết ra các kịch bản người dùng sẽ thao tác gì với nó"
 description: "Cách mình tìm ra những lỗi mà test cũ bỏ sót ở ba component: viết ra các kịch bản mà người thật sử dụng như thế nào, kết quả đúng là gì, rồi mới sửa code."
-date: 2026-12-26
+date: 2026-12-29
 author: Joey Nguyen
 tags: testing, components, AI agents
 cover: /blog/interaction-scenarios/cover.webp
 image: /blog/interaction-scenarios/og.png
-draft: true
+draft: false
 ---
 
 <!--
