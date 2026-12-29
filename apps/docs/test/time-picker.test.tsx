@@ -77,13 +77,26 @@ describe("TimePicker", () => {
     expect(label.getAttribute("for")).toBe(trigger().id);
   });
 
-  test("shared keyboard behaviors: arrows, Home and End move focus through a column without wrapping", async () => {
-    await act(async () => root.render(<TimePicker />));
+  test("shared keyboard behaviors: arrows, Home and End move focus through each column with a roving tab stop (accessibility.keyboard, time-picker.step)", async () => {
+    await act(async () => root.render(<TimePicker defaultValue="14:30" minuteStep={15} />));
     await act(async () => trigger().click());
+    expect(options("hour").filter((button) => button.tabIndex === 0).map((button) => button.textContent)).toEqual(["14"]);
+    expect(options("minute").filter((button) => button.tabIndex === 0).map((button) => button.textContent)).toEqual(["30"]);
+    await act(async () => {
+      options("hour")[14].dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true }));
+    });
+    expect(document.activeElement).toBe(options("minute")[2]);
+    await act(async () => {
+      options("minute")[2].dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true, cancelable: true }));
+    });
+    expect(document.activeElement).toBe(options("hour")[14]);
     await expectRovingFocus(options("hour"), {
       orientation: "vertical",
       loop: false,
-      tabStop: false,
+    });
+    await expectRovingFocus(options("minute"), {
+      orientation: "vertical",
+      loop: false,
     });
   });
 

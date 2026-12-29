@@ -140,6 +140,7 @@ function onGridKeydown(event: KeyboardEvent) {
 }
 
 function onSearchKeydown(event: KeyboardEvent) {
+  if (event.isComposing || event.keyCode === 229) return
   if (event.key === "ArrowDown" && flat.value.length > 0) {
     event.preventDefault()
     focusItem(0)

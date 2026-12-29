@@ -101,6 +101,21 @@ describe("EmojiPicker", () => {
     expect(empty.textContent).toBe("No emoji found")
   })
 
+  test("search ignores Enter and ArrowDown during IME composition (text-input.enter)", async () => {
+    const picked: string[] = []
+    await act(async () => root.render(<EmojiPicker onEmojiSelect={(e) => picked.push(e)} />))
+    const search = container.querySelector<HTMLInputElement>('input[type="search"]')!
+    search.focus()
+    await act(async () => setValue(search, "party"))
+    await act(async () => {
+      search.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", isComposing: true, bubbles: true, cancelable: true }))
+      search.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", keyCode: 229, bubbles: true, cancelable: true }))
+      search.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", isComposing: true, bubbles: true, cancelable: true }))
+    })
+    expect(picked).toEqual([])
+    expect(document.activeElement).toBe(search)
+  })
+
   test("search ignores case and Vietnamese-style accents on the query", async () => {
     await act(async () => root.render(<EmojiPicker />))
     const search = container.querySelector<HTMLInputElement>('input[type="search"]')!
