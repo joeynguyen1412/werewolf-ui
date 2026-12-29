@@ -140,15 +140,16 @@ function Tokenizer({
         }
       }}
     >
-      {values.map((v, i) =>
-        disabled ? (
-          <Token key={v}>{v}</Token>
+      {values.map((v, i) => {
+        const key = values.indexOf(v) === i ? v : `${v}\0${i}`
+        return disabled ? (
+          <Token key={key}>{v}</Token>
         ) : (
-          <Token key={v} onRemove={() => remove(i)} removeLabel={removeLabel(v)}>
+          <Token key={key} onRemove={() => remove(i)} removeLabel={removeLabel(v)}>
             {v}
           </Token>
         )
-      )}
+      })}
       <input
         ref={setInputRef}
         data-slot="tokenizer-input"
@@ -174,7 +175,10 @@ function Tokenizer({
         {...props}
         aria-invalid={invalid ? true : ariaInvalid}
       />
-      {name && values.map((v) => <input key={v} type="hidden" name={name} value={v} />)}
+      {name &&
+        values.map((v, i) => (
+          <input key={values.indexOf(v) === i ? v : `${v}\0${i}`} type="hidden" name={name} value={v} disabled={disabled} />
+        ))}
     </div>
   )
 }

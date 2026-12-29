@@ -79,8 +79,13 @@
 
   function onInput(event: Event & { currentTarget: EventTarget & HTMLInputElement }) {
     const target = event.currentTarget
-    change(filterValue(target.value, pattern, length))
-    // A rejected character, or a value the parent holds back, leaves the raw text as the code says.
+    const next = filterValue(target.value, pattern, length)
+    if (next === code) {
+      if (target.value !== code) target.value = code
+      return
+    }
+    change(next)
+    // A value the parent holds back leaves the raw text as the code says after Svelte reconciles.
     queueMicrotask(() => {
       if (target.value !== code) target.value = code
     })

@@ -68,15 +68,19 @@ jobs:
               number-input
               number-input-editing
               number-input-scrubbing
+              otp-input
+              tokenizer
+              indicator-direction
+              inherited-direction
+              resizable-panels
+          - group: pickers-and-editors
+            checks: |
               combobox
               combobox-dialog
               command
               color-picker
               calendar
               date-picker
-              indicator-direction
-              inherited-direction
-              resizable-panels
               rich-text-editor
           - group: focus
             checks: |

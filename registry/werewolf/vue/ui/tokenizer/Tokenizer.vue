@@ -69,7 +69,7 @@ useAgentControl(() => tokensControl({ input: () => input.value ?? null, values: 
 
 <template>
   <div data-slot="tokenizer" :data-size="size" :class="cn(tokenizerVariants({ size }), className)" @mousedown="onMousedown">
-    <template v-for="(value, index) in values" :key="value">
+    <template v-for="(value, index) in values" :key="values.indexOf(value) === index ? value : `${value}\0${index}`">
       <Token v-if="disabled">{{ value }}</Token>
       <Token v-else :remove-label="labelFor(value)" @remove="remove(index)">{{ value }}</Token>
     </template>
@@ -87,7 +87,14 @@ useAgentControl(() => tokensControl({ input: () => input.value ?? null, values: 
       @keydown="onKeydown"
     />
     <template v-if="name">
-      <input v-for="value in values" :key="value" type="hidden" :name="name" :value="value" />
+      <input
+        v-for="(value, index) in values"
+        :key="values.indexOf(value) === index ? value : `${value}\0${index}`"
+        type="hidden"
+        :name="name"
+        :value="value"
+        :disabled="disabled"
+      />
     </template>
   </div>
 </template>
