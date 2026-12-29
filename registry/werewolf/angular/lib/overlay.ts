@@ -375,12 +375,19 @@ export function useModalPage(content: () => HTMLElement, modal: () => boolean) {
   afterNextRender(() => {
     if (!modal()) return
     const { style } = page.body
+    const htmlStyle = page.documentElement.style
     if (locks++ === 0) {
       const bar = (page.defaultView?.innerWidth ?? 0) - page.documentElement.clientWidth
       const before = { overflow: style.overflow, marginRight: style.marginRight }
+      const htmlBefore = { overflowX: htmlStyle.overflowX, overflowY: htmlStyle.overflowY }
       style.overflow = "hidden"
+      htmlStyle.overflowX = "hidden"
+      htmlStyle.overflowY = "hidden"
       if (bar > 0) style.marginRight = `calc(${before.marginRight || "0px"} + ${bar}px)`
-      restore = () => Object.assign(style, before)
+      restore = () => {
+        Object.assign(style, before)
+        Object.assign(htmlStyle, htmlBefore)
+      }
     }
 
     // Live regions stay heard, so what holds one is opened up instead of hidden.

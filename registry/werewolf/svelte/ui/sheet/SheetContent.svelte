@@ -8,7 +8,7 @@
   import { omitProps } from "@/registry/werewolf/svelte/lib/props"
   import { dialogCloseClassName, dialogModalKey, keepTakenEscape } from "@/registry/werewolf/svelte/ui/dialog"
   import { sheetContentVariants, sheetDescriptionKey, sheetHandleClassName, sheetHandleRowClassName, sheetOverlayClassName, type SheetContentProps } from "."
-  import { useKeyboardInset, useSheetSwipe } from "./swipe.svelte"
+  import { lockRootScroll, useKeyboardInset, useSheetSwipe } from "./swipe.svelte"
 
   let {
     side = "right",
@@ -36,6 +36,9 @@
   useAgentControl(() => layerControl(() => swipe.content.value, { kind: "sheet" }))
   // The panel mounts only while open, so the keyboard inset and detent sizing follow the element.
   useKeyboardInset(isBottom, swipe.content)
+  $effect(() => {
+    if (modal() && swipe.content.value) return lockRootScroll()
+  })
   const showHandle = $derived(isBottom() && (swipeToDismiss || swipe.canExpand.value))
   const panelClassName = $derived(cn(sheetContentVariants({ side, size }), showHandle && "pt-xs", className))
   const bodyClassName = $derived.by(() => {

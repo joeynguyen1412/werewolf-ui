@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, Directive, ElementRef, booleanAttribute, computed, inject, input, signal, viewChild } from "@angular/core"
+import { ChangeDetectionStrategy, Component, DestroyRef, Directive, ElementRef, afterNextRender, booleanAttribute, computed, inject, input, signal, viewChild } from "@angular/core"
 import IconX from "@tabler/icons-angular/icons/IconX"
 import { cva } from "class-variance-authority"
 
@@ -204,7 +204,7 @@ export class SheetClose extends DialogClosePart {
         </div>
       }
       <ng-content select="[wwSheetHeader]" />
-      <div *wwIfContent #body data-slot="sheet-body" [class]="bodyClasses()" (wheel)="swipe.onBodyWheel($event)" (focusin)="swipe.onBodyFocus()"><ng-content><ng-container wwNoContent /></ng-content></div>
+      <div *wwIfContent #body data-slot="sheet-body" [class]="bodyClasses()" (wheel)="swipe.onBodyWheel($event)" (focusin)="!opening && swipe.onBodyFocus()"><ng-content><ng-container wwNoContent /></ng-content></div>
       <ng-content select="[wwSheetFooter]" />
       @if (showCloseButton()) {
         <button type="button" data-slot="sheet-close-button" [class]="closeClasses()" (click)="state.setOpen(false)">
@@ -265,10 +265,14 @@ export class SheetContent extends DialogPanelPart {
   protected readonly handleClasses = sheetHandleClassName
   protected readonly handleButtonClasses = cn(sheetHandleClassName, "cursor-pointer outline-hidden transition-control duration-fast ease-standard focus-visible:focus-ring")
   protected readonly IconX = IconX
+  protected opening = true
 
   constructor() {
     super()
     this.start()
+    afterNextRender(() => {
+      this.opening = false
+    })
     useKeyboardInset(this.bottom, this.element)
     useAgentControl(() => layerControl(this.element, { kind: "sheet" }))
   }

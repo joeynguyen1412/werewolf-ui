@@ -48,6 +48,7 @@ type SheetDetent = "resting" | "expanded"
 
 type Swipe = {
   pointerId: number
+  startX: number
   startY: number
   lastY: number
   lastTime: number
@@ -195,13 +196,21 @@ export function useSheetSwipe({ content, body, overlay, close }: SheetElements, 
 
   const trackSwipe = (panel: HTMLElement, session: Swipe) => {
     stopTracking?.()
-    // Capture-phase window listeners catch pointerup/pointercancel intercepted by a portaled overlay; waiting a
-    // microtask lets panel's normal bubble handler commit the gesture first when it does run.
-    const onWindowUp = (event: PointerEvent) => {
+    // Capture-phase window listeners catch pointerup/pointercancel intercepted by a portaled overlay; bubble runs
+    // after panel when propagation is open, and a 0ms timer catches stopPropagation without racing panel in real browsers.
+    let upTimer: ReturnType<typeof setTimeout> | undefined
+    const onWindowMove = (event: PointerEvent) => {
+      if (event.pointerId === session.pointerId && swipe === session && !panel.contains(event.target as Node)) onPointerMove(event)
+    }
+    const onWindowUpCapture = (event: PointerEvent) => {
       if (event.pointerId !== session.pointerId) return
-      queueMicrotask(() => {
+      clearTimeout(upTimer)
+      upTimer = setTimeout(() => {
         if (swipe === session) cancelSwipe()
-      })
+      }, 0)
+    }
+    const onWindowUpBubble = (event: PointerEvent) => {
+      if (event.pointerId === session.pointerId && swipe === session) cancelSwipe()
     }
     const onWindowCancel = (event: PointerEvent) => {
       if (event.pointerId === session.pointerId && swipe === session) cancelSwipe()
@@ -212,17 +221,29 @@ export function useSheetSwipe({ content, body, overlay, close }: SheetElements, 
     const onBlur = () => {
       if (swipe === session) cancelSwipe()
     }
-    window.addEventListener("pointerup", onWindowUp, true)
+    window.addEventListener("pointermove", onWindowMove)
+    window.addEventListener("pointerup", onWindowUpCapture, true)
+    window.addEventListener("pointerup", onWindowUpBubble)
     window.addEventListener("pointercancel", onWindowCancel, true)
     window.addEventListener("blur", onBlur)
     panel.addEventListener("lostpointercapture", onLostCapture)
     stopTracking = () => {
-      window.removeEventListener("pointerup", onWindowUp, true)
+      clearTimeout(upTimer)
+      window.removeEventListener("pointermove", onWindowMove)
+      window.removeEventListener("pointerup", onWindowUpCapture, true)
+      window.removeEventListener("pointerup", onWindowUpBubble)
       window.removeEventListener("pointercancel", onWindowCancel, true)
       window.removeEventListener("blur", onBlur)
       panel.removeEventListener("lostpointercapture", onLostCapture)
     }
   }
+
+  watch(
+    () => [isBottom(), swipeToDismiss(), canExpand()] as const,
+    ([bottom, dismiss, expand]) => {
+      if (!bottom || (!dismiss && !expand)) cancelSwipe()
+    },
+  )
 
   const onPointerDown = (event: PointerEvent) => {
     if (event.defaultPrevented) return
@@ -239,6 +260,8 @@ export function useSheetSwipe({ content, body, overlay, close }: SheetElements, 
     const scroller = body() ?? panel
     const bodyAtTop = scroller.scrollTop <= 0 && panel.scrollTop <= 0
     if (!onChrome && ownsDrag(target, panel)) return
+    const selection = window.getSelection()
+    if (!onChrome && selection && !selection.isCollapsed && panel.contains(selection.anchorNode)) return
     if (!onChrome && !bodyAtTop && !(canExpand() && detent() === "resting")) return
     const rectHeight = panel.getBoundingClientRect().height
     const visibleHeight = window.visualViewport?.height ?? window.innerHeight
@@ -248,6 +271,7 @@ export function useSheetSwipe({ content, body, overlay, close }: SheetElements, 
     const expanded = Math.max(resting, expandedHeight || Math.min(rectHeight + overflow, visibleHeight))
     swipe = {
       pointerId: event.pointerId,
+      startX: event.clientX,
       startY: event.clientY,
       lastY: event.clientY,
       lastTime: event.timeStamp,
@@ -267,7 +291,7 @@ export function useSheetSwipe({ content, body, overlay, close }: SheetElements, 
     const s = swipe
     const panel = content()
     if (!s || !panel || event.pointerId !== s.pointerId) return
-    if (event.pointerType === "mouse" && event.buttons === 0) {
+    if (!isBottom() || (!swipeToDismiss() && !canExpand()) || (event.pointerType === "mouse" && event.buttons === 0)) {
       cancelSwipe()
       return
     }
@@ -280,6 +304,11 @@ export function useSheetSwipe({ content, body, overlay, close }: SheetElements, 
     const target = event.target as Element
     const scroller = body() ?? panel
     const bodyAtTop = scroller.scrollTop <= 0 && panel.scrollTop <= 0
+    // A horizontal gesture (such as selecting text) stays with the content instead of capturing the pointer.
+    if (!panel.dataset["swipe"] && Math.abs(event.clientX - s.startX) > Math.abs(dy)) {
+      endTracking()
+      return
+    }
     // A first move up when the sheet cannot expand (or is already expanded) is a scroll, not a swipe.
     if (!panel.dataset["swipe"] && dy < 0 && (!canExpand() || s.startDetent === "expanded")) {
       endTracking()
@@ -297,10 +326,12 @@ export function useSheetSwipe({ content, body, overlay, close }: SheetElements, 
     }
     if (dy === 0 && panel.dataset["swipe"] === undefined) return
     if (panel.dataset["swipe"] === undefined) {
-      try {
-        panel.setPointerCapture?.(event.pointerId)
-      } catch {
-        // Synthetic pointer events may have no active pointer id to capture.
+      if (event.pointerType !== "touch") {
+        try {
+          panel.setPointerCapture?.(event.pointerId)
+        } catch {
+          // Synthetic pointer events may have no active pointer id to capture.
+        }
       }
       setSwipe("dragging")
     }
@@ -364,7 +395,7 @@ export function useSheetSwipe({ content, body, overlay, close }: SheetElements, 
       isUp &&
       swipeToDismiss() &&
       s.offset > 0 &&
-      (s.offset >= s.restingHeight * sheetSwipeDismiss.fraction || s.offset >= sheetSwipeDismiss.distance || s.velocity >= sheetSwipeDismiss.velocity)
+      (s.offset >= s.restingHeight * sheetSwipeDismiss.fraction || s.offset >= sheetSwipeDismiss.distance || (s.startDetent === "resting" && s.velocity >= sheetSwipeDismiss.velocity))
 
     if (closes) {
       // The exit animations start from where the finger left the panel and the scrim. A hidden close of the primitive

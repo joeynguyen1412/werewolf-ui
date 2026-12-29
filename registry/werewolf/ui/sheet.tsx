@@ -184,6 +184,7 @@ type SheetDetent = "resting" | "expanded"
 
 type Swipe = {
   pointerId: number
+  startX: number
   startY: number
   lastY: number
   lastTime: number
@@ -319,13 +320,23 @@ function useSheetSwipe(
 
   const trackSwipe = (content: HTMLDivElement, session: Swipe) => {
     stopTrackingRef.current?.()
-    // Capture-phase window listeners catch pointerup/pointercancel intercepted by a portaled overlay; waiting a
-    // microtask lets panel's normal bubble handler commit the gesture first when it does run.
-    const onWindowUp = (event: PointerEvent) => {
+    // Capture-phase window listeners catch pointerup/pointercancel intercepted by a portaled overlay; bubble runs
+    // after panel when propagation is open, and a 0ms timer catches stopPropagation without racing panel in real browsers.
+    let upTimer: ReturnType<typeof setTimeout> | undefined
+    const onWindowMove = (event: PointerEvent) => {
+      if (event.pointerId === session.pointerId && swipe.current === session && !content.contains(event.target as Node)) {
+        handleMove(event, event.target as Element)
+      }
+    }
+    const onWindowUpCapture = (event: PointerEvent) => {
       if (event.pointerId !== session.pointerId) return
-      queueMicrotask(() => {
+      clearTimeout(upTimer)
+      upTimer = setTimeout(() => {
         if (swipe.current === session) cancelSwipe()
-      })
+      }, 0)
+    }
+    const onWindowUpBubble = (event: PointerEvent) => {
+      if (event.pointerId === session.pointerId && swipe.current === session) cancelSwipe()
     }
     const onWindowCancel = (event: PointerEvent) => {
       if (event.pointerId === session.pointerId && swipe.current === session) cancelSwipe()
@@ -336,17 +347,39 @@ function useSheetSwipe(
     const onBlur = () => {
       if (swipe.current === session) cancelSwipe()
     }
-    window.addEventListener("pointerup", onWindowUp, true)
+    window.addEventListener("pointermove", onWindowMove)
+    window.addEventListener("pointerup", onWindowUpCapture, true)
+    window.addEventListener("pointerup", onWindowUpBubble)
     window.addEventListener("pointercancel", onWindowCancel, true)
     window.addEventListener("blur", onBlur)
     content.addEventListener("lostpointercapture", onLostCapture)
     stopTrackingRef.current = () => {
-      window.removeEventListener("pointerup", onWindowUp, true)
+      clearTimeout(upTimer)
+      window.removeEventListener("pointermove", onWindowMove)
+      window.removeEventListener("pointerup", onWindowUpCapture, true)
+      window.removeEventListener("pointerup", onWindowUpBubble)
       window.removeEventListener("pointercancel", onWindowCancel, true)
       window.removeEventListener("blur", onBlur)
       content.removeEventListener("lostpointercapture", onLostCapture)
     }
   }
+
+  React.useEffect(() => {
+    if (!isBottom || (!swipeToDismiss && !canExpand)) cancelSwipe()
+  }, [isBottom, swipeToDismiss, canExpand, cancelSwipe])
+
+  React.useEffect(() => {
+    const body = bodyRef.current
+    if (!isBottom || !canExpand || detent !== "resting" || !body) return
+    const onWheel = (event: WheelEvent) => {
+      if (event.deltaY > 0) {
+        event.preventDefault()
+        setDetent("expanded")
+      }
+    }
+    body.addEventListener("wheel", onWheel, { passive: false })
+    return () => body.removeEventListener("wheel", onWheel)
+  }, [isBottom, canExpand, detent, panel])
 
   const moveDismiss = (offset: number, height: number) => {
     const content = contentRef.current
@@ -373,6 +406,8 @@ function useSheetSwipe(
     const scroller = bodyRef.current ?? content
     const bodyAtTop = scroller.scrollTop <= 0 && content.scrollTop <= 0
     if (!onChrome && ownsDrag(target, content)) return
+    const selection = window.getSelection()
+    if (!onChrome && selection && !selection.isCollapsed && content.contains(selection.anchorNode)) return
     if (!onChrome && !bodyAtTop && !(canExpand && detent === "resting")) return
     const rectHeight = content.getBoundingClientRect().height
     const visibleHeight = window.visualViewport?.height ?? window.innerHeight
@@ -382,6 +417,7 @@ function useSheetSwipe(
     const expandedHeight = Math.max(restingHeight, expandedHeightRef.current || Math.min(rectHeight + overflow, visibleHeight))
     swipe.current = {
       pointerId: event.pointerId,
+      startX: event.clientX,
       startY: event.clientY,
       lastY: event.clientY,
       lastTime: event.timeStamp,
@@ -397,11 +433,14 @@ function useSheetSwipe(
     trackSwipe(content, swipe.current)
   }
 
-  const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+  const handleMove = (
+    event: { pointerId: number; pointerType: string; buttons: number; clientX: number; clientY: number; timeStamp: number },
+    target: Element
+  ) => {
     const s = swipe.current
     const content = contentRef.current
     if (!s || !content || event.pointerId !== s.pointerId) return
-    if (event.pointerType === "mouse" && event.buttons === 0) {
+    if (!isBottom || (!swipeToDismiss && !canExpand) || (event.pointerType === "mouse" && event.buttons === 0)) {
       cancelSwipe()
       return
     }
@@ -410,9 +449,13 @@ function useSheetSwipe(
       s.moved = true
       didDragRef.current = true
     }
-    const target = event.target as Element
     const scroller = bodyRef.current ?? content
     const bodyAtTop = scroller.scrollTop <= 0 && content.scrollTop <= 0
+    // A horizontal gesture (such as selecting text) stays with the content instead of capturing the pointer.
+    if (!content.dataset.swipe && Math.abs(event.clientX - s.startX) > Math.abs(dy)) {
+      endTracking()
+      return
+    }
     // A first move up when the sheet cannot expand (or is already expanded) is a scroll, not a swipe.
     if (!content.dataset.swipe && dy < 0 && (!canExpand || s.startDetent === "expanded")) {
       endTracking()
@@ -430,7 +473,14 @@ function useSheetSwipe(
     }
     if (dy === 0 && content.dataset.swipe === undefined) return
     if (content.dataset.swipe === undefined) {
-      content.setPointerCapture?.(event.pointerId)
+      // Touch has implicit capture on its target; calling setPointerCapture on content drops it on touch-action: auto.
+      if (event.pointerType !== "touch") {
+        try {
+          content.setPointerCapture?.(event.pointerId)
+        } catch {
+          // Synthetic pointer events may have no active pointer id to capture.
+        }
+      }
       setSwipe("dragging")
     }
     const elapsed = event.timeStamp - s.lastTime
@@ -472,6 +522,8 @@ function useSheetSwipe(
     moveDismiss(s.offset, s.startHeight)
   }
 
+  const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => handleMove(event, event.target as Element)
+
   const onPointerEnd = (event: React.PointerEvent<HTMLDivElement>) => {
     const s = swipe.current
     if (!s || event.pointerId !== s.pointerId) return
@@ -495,7 +547,7 @@ function useSheetSwipe(
       s.offset > 0 &&
       (s.offset >= s.restingHeight * sheetSwipeDismiss.fraction ||
         s.offset >= sheetSwipeDismiss.distance ||
-        s.velocity >= sheetSwipeDismiss.velocity)
+        (s.startDetent === "resting" && s.velocity >= sheetSwipeDismiss.velocity))
 
     if (closes) {
       // The exit animations start from where the finger left the panel and the scrim. A hidden close of the primitive
@@ -529,14 +581,6 @@ function useSheetSwipe(
     }
     // Without a transition (reduced motion) transitionend never fires; the next drag clears the state instead.
     content.addEventListener("transitionend", done, { once: true })
-  }
-
-  const onBodyWheel = (event: React.WheelEvent<HTMLDivElement>) => {
-    if (!isBottom || !canExpand || detent !== "resting") return
-    if (event.deltaY > 0) {
-      event.preventDefault()
-      setDetent("expanded")
-    }
   }
 
   const onBodyFocusCapture = () => {
@@ -578,7 +622,6 @@ function useSheetSwipe(
     onPointerMove,
     onPointerEnd,
     cancelSwipe,
-    onBodyWheel,
     onBodyFocusCapture,
     onHandleClick,
     onHandleKeyDown,
@@ -701,7 +744,6 @@ function SheetContent({
           <div
             ref={swipe.bodyRef}
             data-slot="sheet-body"
-            onWheel={swipe.onBodyWheel}
             onFocusCapture={swipe.onBodyFocusCapture}
             className={cn(
               "flex min-h-0 flex-1 flex-col overscroll-y-contain motion-safe:scroll-smooth",

@@ -1,0 +1,272 @@
+{
+  "targets": {
+    "trigger": "#sheet-trigger",
+    "outside": "#outside-after",
+    "overlay": "[data-slot=\"sheet-overlay\"]",
+    "content": "[data-slot=\"sheet-content\"]",
+    "openContent": "[data-slot=\"sheet-content\"][data-state=\"open\"]",
+    "header": "[data-slot=\"sheet-header\"]",
+    "title": "[data-slot=\"sheet-title\"]",
+    "handleRow": "[data-slot=\"sheet-handle-row\"]",
+    "handle": "[data-slot=\"sheet-handle\"]",
+    "input": "#sheet-input",
+    "swipeIgnore": "#swipe-ignore",
+    "close": "#sheet-close",
+    "closeBtn": "[data-slot=\"sheet-close-button\"]",
+    "nestedTrigger": "#nested-trigger",
+    "nestedOpenContent": "[data-slot=\"dialog-content\"][data-state=\"open\"]",
+    "nestedTitle": "[data-slot=\"dialog-title\"]",
+    "nestedInput": "#nested-input"
+  },
+  "target": "trigger",
+  "scenarios": [
+    {
+      "name": "drawer.dismiss: opens from trigger and closes via close button, Escape, and scrim",
+      "props": { "open": false, "side": "right", "instant": true },
+      "steps": [
+        ["activate", "trigger"],
+        ["wait", 20],
+        ["shows", "title", "Edit details"],
+        ["attr", "trigger", "aria-expanded", "true"],
+        ["activate", "closeBtn"],
+        ["wait", 20],
+        ["shows", "openContent"],
+        ["attr", "trigger", "aria-expanded", "false"],
+        ["activate", "trigger"],
+        ["wait", 20],
+        ["shows", "title", "Edit details"],
+        ["key", "Escape"],
+        ["wait", 20],
+        ["shows", "openContent"],
+        ["activate", "trigger"],
+        ["wait", 20],
+        ["press", "overlay"],
+        ["release"],
+        ["wait", 20],
+        ["shows", "openContent"],
+        ["called", "open", true, false, true, false, true, false]
+      ]
+    },
+    {
+      "name": "drawer.dismiss: SheetClose footer control closes sheet once",
+      "props": { "open": false, "side": "bottom", "instant": true },
+      "steps": [
+        ["activate", "trigger"],
+        ["wait", 20],
+        ["attr", "openContent", "data-side", "bottom"],
+        ["activate", "close"],
+        ["wait", 20],
+        ["shows", "openContent"],
+        ["called", "open", true, false]
+      ]
+    },
+    {
+      "name": "drawer.threshold: drag down past 80px distance threshold dismisses bottom sheet",
+      "props": { "open": true, "side": "bottom", "instant": true },
+      "steps": [
+        ["wait", 20],
+        ["press", "handleRow"],
+        ["move", { "y": 50 }],
+        ["attr", "content", "data-swipe", "dragging"],
+        ["move", { "y": 120 }],
+        ["release"],
+        ["wait", 20],
+        ["shows", "openContent"],
+        ["called", "open", false]
+      ]
+    },
+    {
+      "name": "drawer.threshold: touch drag down past 80px dismisses bottom sheet",
+      "touch": true,
+      "props": { "open": true, "side": "bottom", "instant": true },
+      "steps": [
+        ["wait", 20],
+        ["press", "handleRow"],
+        ["move", { "y": 120 }],
+        ["release"],
+        ["wait", 20],
+        ["shows", "openContent"],
+        ["called", "open", false]
+      ]
+    },
+    {
+      "name": "drawer.threshold: dragging up on single-detent sheet never moves or dismisses it",
+      "props": { "open": true, "side": "bottom", "instant": true },
+      "steps": [
+        ["wait", 20],
+        ["press", "handleRow"],
+        ["move", { "y": -80 }],
+        ["release"],
+        ["wait", 20],
+        ["shows", "title", "Edit details"],
+        ["called", "open"]
+      ]
+    },
+    {
+      "name": "drawer.backdrop: pointer cancel mid-swipe restores settled state",
+      "props": { "open": true, "side": "bottom", "instant": true },
+      "steps": [
+        ["wait", 20],
+        ["press", "handleRow"],
+        ["move", { "y": 60 }],
+        ["attr", "content", "data-swipe", "dragging"],
+        ["cancel"],
+        ["wait", 20],
+        ["attr", "content", "data-swipe", null],
+        ["shows", "title", "Edit details"],
+        ["called", "open"]
+      ]
+    },
+    {
+      "name": "drawer.no-drag: swipeToDismiss=false hides handle and ignores downward drag",
+      "props": { "open": true, "side": "bottom", "swipeToDismiss": false, "instant": true },
+      "steps": [
+        ["wait", 20],
+        ["shows", "handle"],
+        ["press", "header"],
+        ["move", { "y": 150 }],
+        ["release"],
+        ["wait", 20],
+        ["attr", "content", "data-swipe", null],
+        ["shows", "title", "Edit details"],
+        ["called", "open"]
+      ]
+    },
+    {
+      "name": "drawer.no-drag: drags on data-sheet-swipe-ignore and input do not move sheet",
+      "props": { "open": true, "side": "bottom", "instant": true },
+      "steps": [
+        ["wait", 20],
+        ["press", "swipeIgnore"],
+        ["move", { "y": 150 }],
+        ["attr", "content", "data-swipe", null],
+        ["release"],
+        ["press", "input"],
+        ["move", { "y": 150 }],
+        ["attr", "content", "data-swipe", null],
+        ["release"],
+        ["shows", "title", "Edit details"],
+        ["called", "open"]
+      ]
+    },
+    {
+      "name": "drawer.axis: side=right ignores downward drag and dismisses on Escape",
+      "props": { "open": true, "side": "right", "instant": true },
+      "steps": [
+        ["wait", 20],
+        ["press", "header"],
+        ["move", { "y": 150 }],
+        ["attr", "content", "data-swipe", null],
+        ["release"],
+        ["shows", "title", "Edit details"],
+        ["key", "Escape"],
+        ["wait", 20],
+        ["shows", "openContent"],
+        ["called", "open", false]
+      ]
+    },
+    {
+      "name": "drawer.axis: changing side from bottom to right mid-drag clears swipe state",
+      "props": { "open": true, "side": "bottom", "instant": true },
+      "steps": [
+        ["wait", 20],
+        ["press", "handleRow"],
+        ["move", { "y": 60 }],
+        ["attr", "content", "data-swipe", "dragging"],
+        ["set", { "side": "right" }],
+        ["wait", 20],
+        ["attr", "content", "data-swipe", null],
+        ["move", { "y": 150 }],
+        ["release"],
+        ["shows", "title", "Edit details"],
+        ["called", "open"]
+      ]
+    },
+    {
+      "name": "drawer.snap: expandable bottom sheet toggles detents via handle and ArrowDown",
+      "props": { "open": true, "side": "bottom", "size": "sm", "tall": true, "instant": true },
+      "steps": [
+        ["wait", 20],
+        ["attr", "content", "data-detent", "resting"],
+        ["attr", "handle", "role", "slider"],
+        ["activate", "handle"],
+        ["wait", 20],
+        ["attr", "content", "data-detent", "expanded"],
+        ["attr", "handle", "aria-valuenow", "1"],
+        ["focus", "handle"],
+        ["key", "ArrowDown"],
+        ["wait", 20],
+        ["attr", "content", "data-detent", "resting"],
+        ["called", "open"]
+      ]
+    },
+    {
+      "name": "drawer.snap: dragging up expands resting sheet and dragging down collapses without dismissing",
+      "props": { "open": true, "side": "bottom", "size": "sm", "tall": true, "instant": true },
+      "steps": [
+        ["wait", 20],
+        ["attr", "content", "data-detent", "resting"],
+        ["press", "handleRow"],
+        ["move", { "y": -140 }],
+        ["release"],
+        ["wait", 20],
+        ["attr", "content", "data-detent", "expanded"],
+        ["press", "handleRow"],
+        ["move", { "y": 140 }],
+        ["release"],
+        ["wait", 20],
+        ["attr", "content", "data-detent", "resting"],
+        ["shows", "title", "Edit details"],
+        ["called", "open"]
+      ]
+    },
+    {
+      "name": "dialog.cycle: Tab wraps from last to first and Shift+Tab wraps from first to last inside Sheet",
+      "props": { "open": true, "side": "right", "instant": true },
+      "steps": [
+        ["wait", 20],
+        ["focus", "closeBtn"],
+        ["focused", "closeBtn"],
+        ["key", "Tab"],
+        ["focused", "input"],
+        ["key", "Tab", { "shiftKey": true }],
+        ["focused", "closeBtn"]
+      ]
+    },
+    {
+      "name": "dialog.nest: Escape closes nested Dialog first while keeping Sheet open, second Escape closes Sheet",
+      "props": { "open": false, "side": "right", "nested": true, "instant": true },
+      "steps": [
+        ["activate", "trigger"],
+        ["wait", 20],
+        ["shows", "title", "Edit details"],
+        ["activate", "nestedTrigger"],
+        ["wait", 20],
+        ["shows", "nestedTitle", "Nested dialog"],
+        ["key", "Escape"],
+        ["wait", 20],
+        ["shows", "nestedOpenContent"],
+        ["shows", "title", "Edit details"],
+        ["called", "nestedOpen", true, false],
+        ["called", "open", true],
+        ["key", "Escape"],
+        ["wait", 20],
+        ["shows", "openContent"],
+        ["called", "open", true, false]
+      ]
+    },
+    {
+      "name": "dialog.updates: controlled open state follows app updates and unmount leaves nothing open",
+      "props": { "open": false, "side": "right", "instant": true },
+      "steps": [
+        ["set", { "open": true }],
+        ["wait", 20],
+        ["shows", "title", "Edit details"],
+        ["set", { "mounted": false }],
+        ["wait", 20],
+        ["shows", "openContent"],
+        ["called", "open"]
+      ]
+    }
+  ]
+}
