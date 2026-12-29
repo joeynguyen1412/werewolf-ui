@@ -114,7 +114,29 @@ function TimeColumn({
   onSelect: (value: number) => void
 }) {
   const headingId = React.useId()
+  const [active, setActive] = React.useState<number | undefined>(undefined)
+  const tabStop =
+    active !== undefined && values.includes(active)
+      ? active
+      : selected !== undefined && values.includes(selected)
+        ? selected
+        : values[0]
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      const rtl = getComputedStyle(event.currentTarget).direction === "rtl"
+      const targetSlot = (event.key === "ArrowRight") !== rtl ? "minute" : "hour"
+      if (targetSlot !== slot) {
+        const panel = event.currentTarget.parentElement?.parentElement
+        const target =
+          panel?.querySelector<HTMLButtonElement>(`[data-slot="${targetSlot}"] [role="option"][tabindex="0"]`) ??
+          panel?.querySelector<HTMLButtonElement>(`[data-slot="${targetSlot}"] [role="option"]`)
+        if (target) {
+          event.preventDefault()
+          target.focus()
+        }
+      }
+      return
+    }
     const items = [
       ...event.currentTarget.querySelectorAll<HTMLButtonElement>(
         '[role="option"]',
@@ -125,6 +147,7 @@ function TimeColumn({
     const next = index < 0 && vertical ? 0 : moveIndex(index, items.length, event.key)
     if (next === null) return
     event.preventDefault()
+    setActive(values[next])
     items[next]?.focus()
   }
   return (
@@ -150,13 +173,11 @@ function TimeColumn({
               type="button"
               role="option"
               aria-selected={isSelected}
-              tabIndex={-1}
-              autoFocus={
-                slot === "hour" &&
-                (isSelected || (selected === undefined && value === 0))
-              }
+              tabIndex={value === tabStop ? 0 : -1}
+              autoFocus={slot === "hour" && value === tabStop}
               ref={isSelected ? (node) => node?.scrollIntoView?.({ block: "nearest" }) : undefined}
               className={optionClassName}
+              onFocus={() => setActive(value)}
               onClick={() => onSelect(value)}
             >
               {pad(value)}

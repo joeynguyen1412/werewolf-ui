@@ -88,7 +88,7 @@ const HOURS = Array.from({ length: 24 }, (_, hour) => hour)
     <span [id]="headingId" class="px-sm text-xs font-medium text-text-secondary">{{ label() }}</span>
     <div #list role="listbox" [attr.aria-labelledby]="headingId" [attr.data-slot]="part()" class="flex max-h-48 flex-col overflow-y-auto" (keydown)="keydown($event)">
       @for (value of values(); track value) {
-        <button type="button" role="option" [attr.aria-selected]="value === selected()" tabindex="-1" [class]="optionClasses" (click)="pick.emit(value)">{{ padTime(value) }}</button>
+        <button type="button" role="option" [attr.aria-selected]="value === selected()" [attr.tabindex]="value === tabStop() ? 0 : -1" [class]="optionClasses" (focus)="active.set(value)" (click)="pick.emit(value)">{{ padTime(value) }}</button>
       }
     </div>
   `,
@@ -104,6 +104,14 @@ export class TimePickerColumn {
 
   private readonly list = viewChild.required<ElementRef<HTMLElement>>("list")
   protected readonly headingId = useId("time-picker-column")
+  protected readonly active = signal<number | undefined>(undefined)
+  protected readonly tabStop = computed(() => {
+    const values = this.values()
+    const active = this.active()
+    if (active !== undefined && values.includes(active)) return active
+    const selected = this.selected()
+    return selected !== undefined && values.includes(selected) ? selected : values[0]
+  })
   protected readonly optionClasses = timePickerOptionClassName
   protected readonly padTime = padTime
 
@@ -122,12 +130,29 @@ export class TimePickerColumn {
     return Array.from(this.list().nativeElement.querySelectorAll<HTMLButtonElement>('[role="option"]'))
   }
   protected keydown(event: KeyboardEvent) {
+    const list = this.list().nativeElement
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      const rtl = getComputedStyle(list).direction === "rtl"
+      const targetPart = (event.key === "ArrowRight") !== rtl ? "minute" : "hour"
+      if (targetPart !== this.part()) {
+        const panel = list.parentElement?.parentElement
+        const target =
+          panel?.querySelector<HTMLButtonElement>(`[data-slot="${targetPart}"] [role="option"][tabindex="0"]`) ??
+          panel?.querySelector<HTMLButtonElement>(`[data-slot="${targetPart}"] [role="option"]`)
+        if (target) {
+          event.preventDefault()
+          target.focus()
+        }
+      }
+      return
+    }
     const items = this.options()
     const index = items.indexOf(event.target as HTMLButtonElement)
     const last = items.length - 1
     const next = event.key === "Home" ? 0 : event.key === "End" ? last : event.key === "ArrowDown" ? Math.min(index + 1, last) : event.key === "ArrowUp" ? Math.max(index - 1, 0) : null
     if (next === null) return
     event.preventDefault()
+    this.active.set(this.values()[next])
     items[next]?.focus()
   }
 }

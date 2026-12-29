@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, onMounted, ref, useId } from "vue"
+import { computed, nextTick, onMounted, ref, useId } from "vue"
 
 import { padTime, timePickerOptionClassName } from "."
 
@@ -12,6 +12,14 @@ const { label, values, selected, slot } = defineProps<{
 const emit = defineEmits<{ select: [value: number] }>()
 const headingId = useId()
 const list = ref<HTMLElement | null>(null)
+const active = ref<number | undefined>(undefined)
+const tabStop = computed(() =>
+  active.value !== undefined && values.includes(active.value)
+    ? active.value
+    : selected !== undefined && values.includes(selected)
+      ? selected
+      : values[0],
+)
 
 // The hour column takes the focus when the popover opens: the picked hour, or 00. The picked option scrolls into view.
 onMounted(async () => {
@@ -23,7 +31,23 @@ onMounted(async () => {
 })
 
 function onKeydown(event: KeyboardEvent) {
-  const items = [...(event.currentTarget as HTMLElement).querySelectorAll<HTMLButtonElement>('[role="option"]')]
+  const current = event.currentTarget as HTMLElement
+  if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+    const rtl = getComputedStyle(current).direction === "rtl"
+    const targetSlot = (event.key === "ArrowRight") !== rtl ? "minute" : "hour"
+    if (targetSlot !== slot) {
+      const panel = current.parentElement?.parentElement
+      const target =
+        panel?.querySelector<HTMLButtonElement>(`[data-slot="${targetSlot}"] [role="option"][tabindex="0"]`) ??
+        panel?.querySelector<HTMLButtonElement>(`[data-slot="${targetSlot}"] [role="option"]`)
+      if (target) {
+        event.preventDefault()
+        target.focus()
+      }
+    }
+    return
+  }
+  const items = [...current.querySelectorAll<HTMLButtonElement>('[role="option"]')]
   const index = items.indexOf(document.activeElement as HTMLButtonElement)
   const vertical = event.key === "ArrowDown" || event.key === "ArrowUp"
   const next =
@@ -40,6 +64,7 @@ function onKeydown(event: KeyboardEvent) {
               : null
   if (next === null) return
   event.preventDefault()
+  active.value = values[next]
   items[next]?.focus()
 }
 </script>
@@ -54,8 +79,9 @@ function onKeydown(event: KeyboardEvent) {
         type="button"
         role="option"
         :aria-selected="value === selected"
-        tabindex="-1"
+        :tabindex="value === tabStop ? 0 : -1"
         :class="timePickerOptionClassName"
+        @focus="active = value"
         @click="emit('select', value)"
       >
         {{ padTime(value) }}

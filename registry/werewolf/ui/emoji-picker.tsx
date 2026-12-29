@@ -207,6 +207,7 @@ function EmojiPicker({
   }
 
   const onSearchKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.nativeEvent.isComposing || event.keyCode === 229) return
     if (event.key === "ArrowDown" && flat.length > 0) {
       event.preventDefault()
       focusItem(0)

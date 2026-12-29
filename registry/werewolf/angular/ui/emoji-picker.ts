@@ -278,6 +278,7 @@ export class EmojiPicker extends Part {
   }
 
   protected searchKeydown(event: KeyboardEvent) {
+    if (event.isComposing || event.keyCode === 229) return
     const [first] = this.flat()
     if (!first) return
     if (event.key === "ArrowDown") {

@@ -135,6 +135,7 @@
   }
 
   function onSearchKeydown(event: KeyboardEvent) {
+    if (event.isComposing || event.keyCode === 229) return
     if (event.key === "ArrowDown" && flat.length > 0) {
       event.preventDefault()
       focusItem(0)
