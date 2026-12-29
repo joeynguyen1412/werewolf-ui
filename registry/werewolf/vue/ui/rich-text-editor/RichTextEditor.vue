@@ -20,6 +20,7 @@ import {
   isMac,
   maxLengthExtension,
   normalizeHref,
+  replaceDocument,
   richTextContentClassName,
   richTextCountClassName,
   richTextDefaultToolbar,
@@ -174,14 +175,7 @@ watch(
   (value) => {
     const current = editor.value
     if (!current || value === undefined || value === lastEmitted || value === htmlOf(current)) return
-    current
-      .chain()
-      .command(({ tr }) => {
-        tr.setMeta(SYNC, true).setMeta("addToHistory", false)
-        return true
-      })
-      .setContent(value, { emitUpdate: false })
-      .run()
+    replaceDocument(current, value)
     lastEmitted = value
     html.value = value
   },
@@ -282,8 +276,9 @@ function applyLink() {
   }
   const { empty } = current.state.selection
   const onLink = current.isActive("link")
-  const done =
-    empty && !onLink
+  const done = !current.can().setLink({ href })
+    ? false
+    : empty && !onLink
       ? current.chain().focus().insertContent({ type: "text", text: linkDraft.value.trim(), marks: [{ type: "link", attrs: { href } }] }).run()
       : current.chain().focus().extendMarkRange("link").setLink({ href }).run()
   if (!done) {
@@ -299,6 +294,7 @@ function removeLink() {
   linkOpen.value = false
 }
 function onLinkKeydown(event: KeyboardEvent) {
+  if (event.isComposing || event.keyCode === 229) return
   if (event.key === "Enter") {
     event.preventDefault()
     applyLink()
@@ -328,7 +324,7 @@ function onToolPressed(tool: RichTextTool) {
   TOOLS[tool].run?.(current)
 }
 function onToolbarKeydown(event: KeyboardEvent) {
-  if (event.key !== "Escape") return
+  if (event.isComposing || event.keyCode === 229 || event.key !== "Escape") return
   event.preventDefault()
   editor.value?.commands.focus()
 }
@@ -364,6 +360,7 @@ const tipOf = (tool: RichTextTool) => {
 
 const showToolbar = computed(() => groups.value.length > 0 && !props.readOnly)
 const focused = ref(false)
+const composing = ref(false)
 // Height in lines of text, for the editable area's min and max height.
 function boxOf(rows: number, maxRows: number | undefined): { style: CSSProperties } {
   return {
@@ -460,11 +457,11 @@ const toolClass = cn(toggleVariants({ size: "sm", iconOnly: true }), richTextToo
         </InputGroupButton>
       </InputGroup>
     </div>
-    <div class="relative min-w-0" @focusin="focused = true" @focusout="focused = false">
+    <div class="relative min-w-0" @focusin="focused = true" @focusout="focused = false; composing = false" @compositionstart="composing = true" @compositionend="composing = false">
       <EditorContent v-if="editor" :editor="editor" />
       <!-- Holds the height until the editor mounts on the client. -->
       <div v-else aria-hidden="true" :class="richTextContentClassName" />
-      <p v-if="placeholder && (state?.empty ?? !html)" aria-hidden="true" data-slot="rich-text-editor-placeholder" :class="richTextPlaceholderClassName">
+      <p v-if="placeholder && !composing && (state?.empty ?? !html)" aria-hidden="true" data-slot="rich-text-editor-placeholder" :class="richTextPlaceholderClassName">
         {{ placeholder }}
       </p>
     </div>

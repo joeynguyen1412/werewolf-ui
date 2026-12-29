@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, DOCUMENT, DestroyRef, ElementRef, Injector, afterNextRender, afterRenderEffect, booleanAttribute, computed, effect, inject, input, model, numberAttribute, signal, untracked, viewChild } from "@angular/core"
 import { Editor, Extension } from "@tiptap/core"
-import { Plugin, PluginKey } from "@tiptap/pm/state"
+import { Plugin, PluginKey, Selection } from "@tiptap/pm/state"
 import StarterKit from "@tiptap/starter-kit"
 import IconCheck from "@tabler/icons-angular/icons/IconCheck"
 import IconLinkOff from "@tabler/icons-angular/icons/IconLinkOff"
@@ -355,14 +355,14 @@ const TEXT_FORMATS = ["bold", "italic", "underline", "strike", "code", "bulletLi
           </div>
         }
       }
-      <div class="relative min-w-0" (focusin)="focused.set(true)" (focusout)="focused.set(false)">
+      <div class="relative min-w-0" (focusin)="focused.set(true)" (focusout)="focused.set(false); composing.set(false)" (compositionstart)="composing.set(true)" (compositionend)="composing.set(false)">
         @if (editor()) {
           <div #place></div>
         } @else {
           <!-- Holds the height until the editor is made in the browser. -->
           <div aria-hidden="true" [class]="contentClasses()"></div>
         }
-        @if (placeholder() && (view()?.empty ?? !value())) {<p aria-hidden="true" data-slot="rich-text-editor-placeholder" [class]="placeholderClasses">{{ placeholder() }}</p>}
+        @if (placeholder() && !composing() && (view()?.empty ?? !value())) {<p aria-hidden="true" data-slot="rich-text-editor-placeholder" [class]="placeholderClasses">{{ placeholder() }}</p>}
       </div>
       @if (showCount()) {
         <span [id]="countId" data-slot="rich-text-editor-count" [class]="countClasses">{{ maxlength() === undefined ? length() : length() + " / " + maxlength() }}</span>
@@ -429,6 +429,7 @@ export class RichTextEditor extends FormPart {
   private emitted: string | undefined
   private readonly actions: EditorActions = {}
   protected readonly focused = signal(false)
+  protected readonly composing = signal(false)
   private readonly mac = signal(false)
 
   protected readonly view = computed(() => {
@@ -607,6 +608,12 @@ export class RichTextEditor extends FormPart {
         return true
       })
       .setContent(html, { emitUpdate: false })
+      .command(({ tr, state }) => {
+        const history = state.plugins.find((plugin) => (plugin as Plugin & { key?: string }).key === "history$")
+        if (history?.spec.state) tr.setMeta("history$", { historyState: history.spec.state.init({} as never, state) })
+        tr.setSelection(Selection.atStart(tr.doc)).setStoredMarks([])
+        return true
+      })
       .run()
     this.emitted = html
   }
@@ -639,7 +646,7 @@ export class RichTextEditor extends FormPart {
     else this.openLink()
   }
   protected toolbarKeydown(event: KeyboardEvent) {
-    if (event.key !== "Escape") return
+    if (event.isComposing || event.keyCode === 229 || event.key !== "Escape") return
     event.preventDefault()
     this.editor()?.commands.focus()
   }
@@ -672,8 +679,9 @@ export class RichTextEditor extends FormPart {
     const href = normalizeHref(this.linkDraft())
     if (!href) return this.removeLink()
     const chain = editor.chain().focus()
-    const done =
-      editor.state.selection.empty && !editor.isActive("link")
+    const done = !editor.can().setLink({ href })
+      ? false
+      : editor.state.selection.empty && !editor.isActive("link")
         ? chain.insertContent({ type: "text", text: this.linkDraft().trim(), marks: [{ type: "link", attrs: { href } }] }).run()
         : chain.extendMarkRange("link").setLink({ href }).run()
     if (done) return this.linkOpen.set(false)
@@ -686,6 +694,7 @@ export class RichTextEditor extends FormPart {
     this.linkOpen.set(false)
   }
   protected linkKeydown(event: KeyboardEvent) {
+    if (event.isComposing || event.keyCode === 229) return
     if (event.key !== "Enter" && event.key !== "Escape") return
     event.preventDefault()
     if (event.key === "Enter") this.applyLink()
