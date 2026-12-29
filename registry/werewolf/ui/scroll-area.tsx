@@ -8,7 +8,7 @@ import { cn } from "@/registry/werewolf/lib/utils"
 const scrollAreaRootClassName = "relative grid min-h-0 grid-rows-[minmax(0,1fr)] overflow-hidden"
 
 const scrollAreaViewportClassName = [
-  "min-h-0 w-full outline-hidden focus-visible:focus-ring",
+  "min-h-0 w-full overscroll-contain outline-hidden focus-visible:focus-ring",
   "[scrollbar-width:thin] [scrollbar-color:var(--color-border-strong)_transparent]",
 ].join(" ")
 

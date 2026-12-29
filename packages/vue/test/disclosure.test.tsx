@@ -90,6 +90,12 @@ describe("ScrollArea", () => {
 })
 
 describe("ScrollArea focus", () => {
+  test("scroll-area.chaining: contains overscroll on the viewport by default", () => {
+    const wrapper = mount(VS.ScrollArea, { props: { label: "Log" }, slots: { default: () => "Rows" } })
+    expect(wrapper.get('[data-slot="scroll-area-viewport"]').classes()).toContain("overscroll-contain")
+    wrapper.unmount()
+  })
+
   test("takes focus itself only while it holds no control", async () => {
     const empty = mount(VS.ScrollArea, { props: { label: "Log" }, slots: { default: () => "Rows" }, attachTo: document.body })
     await nextTick()
