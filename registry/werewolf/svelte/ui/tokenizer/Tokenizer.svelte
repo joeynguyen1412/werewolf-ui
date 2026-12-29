@@ -99,7 +99,7 @@
   />
   {#if name}
     {#each keyed as { item, key } (key)}
-      <input type="hidden" {name} value={item} />
+      <input type="hidden" {name} value={item} {disabled} />
     {/each}
   {/if}
 </div>

@@ -78,6 +78,8 @@ jobs:
               inherited-direction
               resizable-panels
               rich-text-editor
+              otp-input
+              tokenizer
           - group: focus
             checks: |
               combobox-focus

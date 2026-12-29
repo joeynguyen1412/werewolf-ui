@@ -92,6 +92,8 @@ export function filterValue(raw: string, pattern: keyof typeof OTP_PATTERNS, len
 export function pasteValue(input: HTMLInputElement, text: string, pattern: keyof typeof OTP_PATTERNS, length: number) {
   const clean = filterValue(text, pattern, text.length)
   if (clean === text) return null
+  // Reject all-invalid paste so it does not delete a selection.
+  if (!clean) return input.value
   const start = input.selectionStart ?? input.value.length
   const end = input.selectionEnd ?? start
   const before = input.value.slice(0, start)
