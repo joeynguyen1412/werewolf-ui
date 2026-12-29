@@ -227,13 +227,25 @@ function Tree({
   })
   const expanded = new Set(expandedList)
   const visible = visibleValues(nodes, roots, expanded)
+  const visibleSet = new Set(visible)
   const isDisabled = (item: string) => nodes.get(item)?.props.disabled === true
-  const selection = useSelection({ mode, items: visible, value, defaultValue, onValueChange, isDisabled })
+  const resolveAnchor = (item: string) => {
+    let current: string | null = item
+    while (current !== null) {
+      if (visibleSet.has(current)) return isDisabled(current) ? null : current
+      current = nodes.get(current)?.parent ?? null
+    }
+    return null
+  }
+  const selection = useSelection({ mode, items: visible, value, defaultValue, onValueChange, isDisabled, resolveAnchor })
   const selectedSet = new Set(selection.selected)
 
   const [focused, setFocused] = React.useState<string | null>(null)
   const firstEnabled = visible.find((item) => !isDisabled(item)) ?? null
-  const active = focused !== null && visible.includes(focused) && !isDisabled(focused) ? focused : (selection.selected.find((item) => visible.includes(item)) ?? firstEnabled)
+  const active =
+    focused !== null && visibleSet.has(focused) && !isDisabled(focused)
+      ? focused
+      : (visible.find((item) => !isDisabled(item) && selectedSet.has(item)) ?? firstEnabled)
   const rows = React.useRef(new Map<string, HTMLDivElement>())
   const idOf = (item: string) => `${baseId}_${[...nodes.keys()].indexOf(item)}`
 
@@ -372,13 +384,14 @@ function Tree({
     }
     if (key === " ") {
       event.preventDefault()
-      press(item, { shiftKey: event.shiftKey })
+      if (!event.shiftKey && typeahead.active()) typeahead.onKeyDown(event, index)
+      else press(item, { shiftKey: event.shiftKey })
       return
     }
     if (key === "*") {
       event.preventDefault()
       const siblings = node.parent ? nodes.get(node.parent)!.children : roots
-      const branches = siblings.filter((entry) => nodes.get(entry)!.children.length && !expanded.has(entry))
+      const branches = siblings.filter((entry) => nodes.get(entry)!.children.length && !expanded.has(entry) && !isDisabled(entry))
       if (branches.length) setExpanded([...expandedList, ...branches])
       return
     }
@@ -392,7 +405,7 @@ function Tree({
       event.preventDefault()
       if (next === index) return
       focusItem(visible[next])
-      if (event.shiftKey && mode === "multiple" && !checkboxes) selection.extendTo(visible[next])
+      if (event.shiftKey && mode === "multiple" && !checkboxes) selection.extendTo(visible[next], item)
       return
     }
     typeahead.onKeyDown(event, index)

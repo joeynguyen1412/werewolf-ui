@@ -60,6 +60,8 @@ export type SelectionOptions = {
   /** Keeps at least one value selected. */
   required?: boolean
   isDisabled?: (value: string) => boolean
+  /** Maps a hidden anchor (such as a node inside a collapsed branch) to a visible fallback. */
+  resolveAnchor?: (value: string) => string | null
 }
 
 /**
@@ -74,6 +76,7 @@ export function useSelection({
   onValueChange,
   required = false,
   isDisabled,
+  resolveAnchor,
 }: SelectionOptions) {
   const [selected, setSelected] = useControllableState<readonly string[]>({
     value,
@@ -89,10 +92,18 @@ export function useSelection({
     if (!same) setSelected(next)
   }
 
+  const anchorFor = (target: string, fallback: string | null = null) => {
+    const raw = anchor.current ?? selected[selected.length - 1] ?? fallback
+    const resolved = raw !== null && !enabled.includes(raw) && resolveAnchor ? resolveAnchor(raw) : raw
+    anchor.current = resolved ?? target
+    return resolved
+  }
+
   const press = (target: string, modifiers: SelectionModifiers = {}) => {
     if (mode === "none" || isDisabled?.(target)) return
-    commit(nextSelection(selected, target, { mode, items: enabled, anchor: anchor.current, modifiers, required }))
-    if (!modifiers.shiftKey || anchor.current === null) anchor.current = target
+    const currentAnchor = modifiers.shiftKey ? anchorFor(target) : anchor.current
+    commit(nextSelection(selected, target, { mode, items: enabled, anchor: currentAnchor, modifiers, required }))
+    if (!modifiers.shiftKey) anchor.current = target
   }
 
   return {
@@ -110,10 +121,9 @@ export function useSelection({
       commit(selected.filter((item) => item !== target))
     },
     /** Shift with an arrow key: extends the range from the anchor to `target`. */
-    extendTo: (target: string) => {
+    extendTo: (target: string, fallback?: string) => {
       if (mode !== "multiple") return press(target)
-      if (anchor.current === null) anchor.current = selected[selected.length - 1] ?? target
-      commit(selectRange(enabled, anchor.current, target))
+      commit(selectRange(enabled, anchorFor(target, fallback), target))
     },
     selectAll: () => {
       if (mode === "multiple") commit([...enabled])

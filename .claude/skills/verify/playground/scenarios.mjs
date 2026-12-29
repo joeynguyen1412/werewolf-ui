@@ -60,10 +60,13 @@ async function play({ scene }, file, data, { name, on = data.target, touch = fal
     // Where the finger is now, which a second finger's touch has to repeat.
     let finger
     let mouseButton = "left"
+    let pressedKeys = []
     let composing = false
     const touchEvent = (type, points, modifiers = 0) => session.send("Input.dispatchTouchEvent", { type, touchPoints: points, modifiers })
-    const moveTo = async (point, { shiftKey, altKey, ctrlKey, metaKey } = {}) => {
-      const keys = [[altKey, "Alt", 1], [ctrlKey, "Control", 2], [metaKey, "Meta", 4], [shiftKey, "Shift", 8]].filter(([held]) => held)
+    const modifierKeys = ({ shiftKey, altKey, ctrlKey, metaKey } = {}) =>
+      [[altKey, "Alt", 1], [ctrlKey, "Control", 2], [metaKey, "Meta", 4], [shiftKey, "Shift", 8]].filter(([held]) => held)
+    const moveTo = async (point, options = {}) => {
+      const keys = modifierKeys(options)
       finger = point
       if (touch) return touchEvent("touchMove", [point], keys.reduce((bits, [, , bit]) => bits + bit, 0))
       for (const [, key] of keys) await page.keyboard.down(key)
@@ -93,9 +96,16 @@ async function play({ scene }, file, data, { name, on = data.target, touch = fal
         at = finger = { x: origin.x + x, y: origin.y + y }
         if (touch) return touchEvent("touchStart", [at])
         await moveTo(at, keys)
+        pressedKeys = modifierKeys(keys)
+        for (const [, key] of pressedKeys) await page.keyboard.down(key)
         await page.mouse.down({ button: mouseButton })
       },
-      release: () => (touch ? touchEvent("touchEnd", []) : page.mouse.up({ button: mouseButton })),
+      release: async () => {
+        if (touch) return touchEvent("touchEnd", [])
+        await page.mouse.up({ button: mouseButton })
+        for (const [, key] of pressedKeys) await page.keyboard.up(key)
+        pressedKeys = []
+      },
       move: async to => {
         if (typeof to === "string") return moveTo(await center(to))
         const { x = 0, y = 0, ...keys } = to

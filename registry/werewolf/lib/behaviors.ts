@@ -362,6 +362,7 @@ export function useTypeahead({
   const reset = () => {
     state.current = { buffer: "", at: 0 }
   }
+  const active = () => state.current.buffer !== "" && Date.now() - state.current.at <= timeout
 
-  return { onKeyDown, reset }
+  return { onKeyDown, reset, active }
 }

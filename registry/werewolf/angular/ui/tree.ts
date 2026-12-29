@@ -343,13 +343,14 @@ export class Tree extends Part {
   protected readonly tree = computed(() => collectTree(this.level.entries()))
   private readonly keys = computed(() => [...this.tree().nodes.keys()])
   private readonly visible = computed(() => visibleValues(this.tree().nodes, this.tree().roots, this.open()))
+  private readonly visibleSet = computed(() => new Set(this.visible()))
   private readonly enabled = computed(() => this.visible().filter((item) => !this.node(item).disabled))
   protected readonly focused = signal<string | null>(null)
   /** The one row that takes Tab. */
   protected readonly active = computed(() => {
     const [focused, enabled] = [this.focused(), this.enabled()]
     if (focused !== null && enabled.includes(focused)) return focused
-    return this.selected().find((item) => this.visible().includes(item)) ?? enabled[0] ?? null
+    return enabled.find((item) => this.selectedSet().has(item)) ?? enabled[0] ?? null
   })
   private anchor: string | null = null
   private typed = { buffer: "", at: 0 }
@@ -411,22 +412,40 @@ export class Tree extends Part {
     this.rowOf(item)?.focus()
   }
 
+  private resolveAnchor(item: string | null) {
+    const { nodes } = this.tree()
+    const visible = this.visibleSet()
+    let current = item
+    while (current !== null) {
+      const node = nodes.get(current)
+      if (!node) return null
+      if (visible.has(current)) return node.disabled ? null : current
+      current = node.parent
+    }
+    return null
+  }
+  private anchorFor(target: string, fallback: string | null = null) {
+    const resolved = this.resolveAnchor(this.anchor ?? this.selected().at(-1) ?? fallback)
+    this.anchor = resolved ?? target
+    return resolved
+  }
+
   protected press(item: string, modifiers: Modifiers = {}) {
     if (this.node(item).disabled) return
     if (this.checkboxes()) return this.setSelected(toggleChecked(this.tree().nodes, this.selected(), item))
     const mode = this.mode()
     if (mode === "none") return
-    this.setSelected(nextSelection(this.selected(), item, { mode, items: this.enabled(), anchor: this.anchor, modifiers }))
-    if (!modifiers.shiftKey || this.anchor === null) this.anchor = item
+    const currentAnchor = modifiers.shiftKey ? this.anchorFor(item) : this.anchor
+    this.setSelected(nextSelection(this.selected(), item, { mode, items: this.enabled(), anchor: currentAnchor, modifiers }))
+    if (!modifiers.shiftKey) this.anchor = item
   }
   private select(item: string) {
     if (this.mode() === "none" || this.node(item).disabled) return
     this.anchor = item
     this.setSelected(this.mode() === "single" ? [item] : this.enabled().filter((entry) => entry === item || this.selectedSet().has(entry)))
   }
-  private extendTo(item: string) {
-    this.anchor ??= this.selected().at(-1) ?? item
-    this.setSelected(selectRange(this.enabled(), this.anchor, item))
+  private extendTo(item: string, fallback?: string) {
+    this.setSelected(selectRange(this.enabled(), this.anchorFor(item, fallback), item))
   }
   protected toggle(item: string, event: Event) {
     const node = this.node(item)
@@ -468,12 +487,20 @@ export class Tree extends Part {
     }
     if (key === " ") {
       event.preventDefault()
-      return this.press(item, { shiftKey: event.shiftKey })
+      const now = Date.now()
+      if (!event.shiftKey && this.typed.buffer !== "" && now - this.typed.at <= 500) {
+        this.typed = { buffer: this.typed.buffer + " ", at: now }
+        const match = matchTypeahead(this.typed.buffer, index, visible.length, (entry) => this.textOf(visible[entry]))
+        if (match !== null) this.focusItem(visible[match])
+      } else {
+        this.press(item, { shiftKey: event.shiftKey })
+      }
+      return
     }
     if (key === "*") {
       event.preventDefault()
       const siblings = node.parent ? this.node(node.parent).children : this.tree().roots
-      const branches = siblings.filter((entry) => this.node(entry).children.length && !this.open().has(entry))
+      const branches = siblings.filter((entry) => this.node(entry).children.length && !this.open().has(entry) && !this.node(entry).disabled)
       if (branches.length) this.expanded.set([...(this.expanded() ?? []), ...branches])
       return
     }
@@ -486,12 +513,14 @@ export class Tree extends Part {
       event.preventDefault()
       if (next === index) return
       this.focusItem(visible[next])
-      if (event.shiftKey && picks) this.extendTo(visible[next])
+      if (event.shiftKey && picks) this.extendTo(visible[next], item)
       return
     }
     if (event.ctrlKey || event.metaKey || event.altKey || event.key.length !== 1) return
     const now = Date.now()
-    this.typed = { buffer: (now - this.typed.at > 500 ? "" : this.typed.buffer) + event.key, at: now }
+    if (now - this.typed.at > 500) this.typed.buffer = ""
+    if (event.key === " " && this.typed.buffer === "") return
+    this.typed = { buffer: this.typed.buffer + event.key, at: now }
     const match = matchTypeahead(this.typed.buffer, index, visible.length, (entry) => this.textOf(visible[entry]))
     if (match === null) return
     event.preventDefault()
