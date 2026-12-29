@@ -57,13 +57,10 @@
   // The line takes the focus color from data-dragging while it moves, not a focus ring.
   function pointerdown(event: PointerEvent & { currentTarget: EventTarget & HTMLDivElement }) {
     onpointerdown?.(event)
-    if (event.defaultPrevented || event.button !== 0) return
+    if (event.defaultPrevented || event.button !== 0 || stopDrag) return
     const box = group.group()?.getBoundingClientRect()
     if (!box) return
-    stopDrag?.()
     const perPixel = 100 / ((horizontal ? box.width : box.height) || 1)
-    // No text selection while the handle moves.
-    event.preventDefault()
     const handle = event.currentTarget
     const pointerId = event.pointerId
     const sign = horizontal && rtl(handle) ? -1 : 1
@@ -101,7 +98,7 @@
         group.commit()
       }
     }
-    const onLostCapture = () => end()
+    const onLostCapture = (pointer: PointerEvent) => end(pointer)
     window.addEventListener("pointermove", move)
     window.addEventListener("pointerup", end)
     window.addEventListener("pointercancel", end)

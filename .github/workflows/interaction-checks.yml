@@ -71,6 +71,7 @@ jobs:
               combobox-dialog
               indicator-direction
               inherited-direction
+              resizable-panels
           - group: focus
             checks: |
               combobox-focus

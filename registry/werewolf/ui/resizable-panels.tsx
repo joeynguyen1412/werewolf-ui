@@ -35,7 +35,7 @@ export type ResizableHandleProps = Omit<React.ComponentPropsWithoutRef<"div">, "
 // Token bindings mirror components/resizable-panels.spec.json. Panels share the group along one axis. Between two
 // panels a 1px line moves them: it darkens on hover and takes the focus color while it moves. Its hit area is
 // size-target-min wide, so the thin line is easy to grab.
-export const resizableGroupClassName = "flex size-full min-h-0 min-w-0 font-sans data-[orientation=vertical]:flex-col"
+export const resizableGroupClassName = "flex size-full min-h-0 min-w-0 font-sans data-[orientation=vertical]:flex-col has-data-dragging:select-none"
 export const resizablePanelClassName = "min-h-0 min-w-0 overflow-auto"
 export const resizableHandleClassName = [
   "relative flex shrink-0 items-center justify-center border-border outline-hidden",

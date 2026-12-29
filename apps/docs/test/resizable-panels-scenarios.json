@@ -1,0 +1,253 @@
+{
+  "targets": {
+    "before": "#before",
+    "group": "[data-slot=\"resizable-panel-group\"]",
+    "handle": "[aria-label=\"Resize list\"]",
+    "firstHandle": "[aria-label=\"Resize first\"]",
+    "secondHandle": "[aria-label=\"Resize second\"]",
+    "innerHandle": "[aria-label=\"Resize inner\"]",
+    "panel": "[data-slot=\"resizable-panel\"]"
+  },
+  "target": "handle",
+  "scenarios": [
+    {
+      "name": "splitter.resize: drag beyond minSize and maxSize respects both minima and preserves total",
+      "steps": [
+        ["press", "handle"],
+        ["attr", "handle", "data-dragging", "true"],
+        ["move", { "x": -200 }],
+        ["attr", "handle", "aria-valuenow", "20"],
+        ["move", { "x": 200 }],
+        ["attr", "handle", "aria-valuenow", "75"],
+        ["release"],
+        ["attr", "handle", "data-dragging", null],
+        ["expect", [75, 25]]
+      ]
+    },
+    {
+      "name": "splitter.resize: vertical drag beyond minSize and maxSize respects both minima",
+      "props": { "orientation": "vertical" },
+      "steps": [
+        ["press", "handle"],
+        ["move", { "y": -100 }],
+        ["attr", "handle", "aria-valuenow", "20"],
+        ["move", { "y": 100 }],
+        ["attr", "handle", "aria-valuenow", "75"],
+        ["release"],
+        ["expect", [75, 25]]
+      ]
+    },
+    {
+      "name": "splitter.resize: three panels preserve pair total and limits",
+      "props": { "three": true },
+      "steps": [
+        ["attr", "firstHandle", "aria-valuenow", "25"],
+        ["attr", "secondHandle", "aria-valuenow", "50"],
+        ["press", "firstHandle"],
+        ["move", { "x": 160 }],
+        ["attr", "firstHandle", "aria-valuenow", "55"],
+        ["release"],
+        ["expect", [55, 20, 25]],
+        ["attr", "secondHandle", "aria-valuenow", "20"]
+      ]
+    },
+    {
+      "name": "splitter.pointer: drag past boundary then cancel ends capture and ignores further moves",
+      "steps": [
+        ["press", "handle"],
+        ["move", { "x": 240 }],
+        ["attr", "handle", "aria-valuenow", "75"],
+        ["attr", "handle", "data-dragging", "true"],
+        ["cancel"],
+        ["attr", "handle", "data-dragging", null],
+        ["expect", [75, 25]],
+        ["move", { "x": -100 }],
+        ["attr", "handle", "aria-valuenow", "75"],
+        ["release"],
+        ["expect", [75, 25]]
+      ]
+    },
+    {
+      "name": "splitter.pointer: second finger on handle does not interrupt active drag",
+      "touch": true,
+      "steps": [
+        ["press", "handle"],
+        ["move", { "x": 40 }],
+        ["attr", "handle", "aria-valuenow", "50"],
+        ["tap", "handle"],
+        ["attr", "handle", "data-dragging", "true"],
+        ["move", { "x": 80 }],
+        ["attr", "handle", "aria-valuenow", "60"],
+        ["release"],
+        ["attr", "handle", "data-dragging", null],
+        ["expect", [60, 40]]
+      ]
+    },
+    {
+      "name": "splitter.pointer: right mouse button does not drag",
+      "steps": [
+        ["press", "handle", { "button": 2 }],
+        ["attr", "handle", "data-dragging", null],
+        ["move", { "x": 40 }],
+        ["release"],
+        ["attr", "handle", "aria-valuenow", "40"],
+        ["expect"]
+      ]
+    },
+    {
+      "name": "splitter.pointer: unmount mid-drag cleans up",
+      "steps": [
+        ["press", "handle"],
+        ["move", { "x": 40 }],
+        ["set", { "mounted": false }],
+        ["move", { "x": 80 }],
+        ["release"],
+        ["expect"]
+      ]
+    },
+    {
+      "name": "splitter.keyboard: Tab to handle then arrows, Home and End resize horizontal layout and keep focus",
+      "steps": [
+        ["focus", "before"],
+        ["key", "Tab"],
+        ["focused", "handle"],
+        ["key", "ArrowRight"],
+        ["attr", "handle", "aria-valuenow", "45"],
+        ["focused", "handle"],
+        ["key", "ArrowLeft"],
+        ["attr", "handle", "aria-valuenow", "40"],
+        ["key", "ArrowUp"],
+        ["attr", "handle", "aria-valuenow", "40"],
+        ["key", "Home"],
+        ["attr", "handle", "aria-valuenow", "20"],
+        ["focused", "handle"],
+        ["key", "End"],
+        ["attr", "handle", "aria-valuenow", "75"],
+        ["focused", "handle"],
+        ["expect", [45, 55], [40, 60], [20, 80], [75, 25]]
+      ]
+    },
+    {
+      "name": "splitter.keyboard: Tab to handle then Up/Down arrows and keyboardStep resize vertical layout",
+      "props": { "orientation": "vertical", "keyboardStep": 10 },
+      "steps": [
+        ["focus", "before"],
+        ["key", "Tab"],
+        ["focused", "handle"],
+        ["key", "ArrowDown"],
+        ["attr", "handle", "aria-valuenow", "50"],
+        ["focused", "handle"],
+        ["key", "ArrowRight"],
+        ["attr", "handle", "aria-valuenow", "50"],
+        ["key", "ArrowUp"],
+        ["attr", "handle", "aria-valuenow", "40"],
+        ["key", "Home"],
+        ["attr", "handle", "aria-valuenow", "20"],
+        ["key", "End"],
+        ["attr", "handle", "aria-valuenow", "75"],
+        ["focused", "handle"],
+        ["expect", [50, 50], [40, 60], [20, 80], [75, 25]]
+      ]
+    },
+    {
+      "name": "splitter.orientation: horizontal handle exposes vertical separator orientation and bounds",
+      "steps": [
+        ["attr", "group", "data-orientation", "horizontal"],
+        ["attr", "handle", "aria-orientation", "vertical"],
+        ["attr", "handle", "aria-valuemin", "20"],
+        ["attr", "handle", "aria-valuemax", "75"],
+        ["attr", "handle", "aria-valuenow", "40"]
+      ]
+    },
+    {
+      "name": "splitter.orientation: vertical handle exposes horizontal separator orientation and bounds",
+      "props": { "orientation": "vertical" },
+      "steps": [
+        ["attr", "group", "data-orientation", "vertical"],
+        ["attr", "handle", "aria-orientation", "horizontal"],
+        ["attr", "handle", "aria-valuemin", "20"],
+        ["attr", "handle", "aria-valuemax", "75"],
+        ["attr", "handle", "aria-valuenow", "40"]
+      ]
+    },
+    {
+      "name": "splitter.orientation: RTL horizontal separator keeps vertical aria-orientation",
+      "dir": "rtl",
+      "steps": [
+        ["attr", "group", "data-orientation", "horizontal"],
+        ["attr", "handle", "aria-orientation", "vertical"],
+        ["attr", "handle", "aria-valuemin", "20"],
+        ["attr", "handle", "aria-valuemax", "75"]
+      ]
+    },
+    {
+      "name": "splitter.nested: resizing outer panes preserves inner splitter proportions and measures resized inner container",
+      "props": { "nested": true },
+      "steps": [
+        ["press", "handle"],
+        ["move", { "x": 80 }],
+        ["release"],
+        ["expect", [60, 40]],
+        ["attr", "handle", "aria-valuenow", "60"],
+        ["attr", "innerHandle", "aria-valuenow", "30"],
+        ["attr", "innerHandle", "aria-valuemin", "15"],
+        ["attr", "innerHandle", "aria-valuemax", "85"],
+        ["press", "innerHandle"],
+        ["move", { "x": 40 }],
+        ["attr", "innerHandle", "aria-valuenow", "55"],
+        ["release"],
+        ["called", "inner", [55, 45]],
+        ["attr", "handle", "aria-valuenow", "60"]
+      ]
+    },
+    {
+      "name": "splitter.rtl: drag divider left then right follows pointer in RTL",
+      "dir": "rtl",
+      "steps": [
+        ["press", "handle"],
+        ["move", { "x": -40 }],
+        ["attr", "handle", "aria-valuenow", "50"],
+        ["move", { "x": 80 }],
+        ["attr", "handle", "aria-valuenow", "20"],
+        ["release"],
+        ["expect", [20, 80]]
+      ]
+    },
+    {
+      "name": "splitter.rtl: arrow keys follow reading direction in RTL",
+      "dir": "rtl",
+      "steps": [
+        ["focus", "handle"],
+        ["key", "ArrowLeft"],
+        ["attr", "handle", "aria-valuenow", "45"],
+        ["key", "ArrowRight"],
+        ["attr", "handle", "aria-valuenow", "40"],
+        ["expect", [45, 55], [40, 60]]
+      ]
+    },
+    {
+      "name": "splitter.pointer-focus: pointer drag keeps focus on handle and arrow key still resizes after release",
+      "steps": [
+        ["press", "handle"],
+        ["move", { "x": 40 }],
+        ["release"],
+        ["focused", "handle"],
+        ["key", "ArrowRight"],
+        ["attr", "handle", "aria-valuenow", "55"],
+        ["focused", "handle"],
+        ["expect", [50, 50], [55, 45]]
+      ]
+    },
+    {
+      "name": "splitter.pointer-focus: pointer click without drag focuses handle",
+      "steps": [
+        ["press", "handle"],
+        ["release"],
+        ["focused", "handle"],
+        ["key", "ArrowLeft"],
+        ["attr", "handle", "aria-valuenow", "35"],
+        ["expect", [40, 60], [35, 65]]
+      ]
+    }
+  ]
+}

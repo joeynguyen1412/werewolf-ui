@@ -13,7 +13,7 @@ type Orientation = "horizontal" | "vertical"
 // Token bindings mirror components/resizable-panels.spec.json. Panels share the group along one axis. Between two
 // panels a 1px line moves them: it darkens on hover and takes the focus color while it moves. Its hit area is
 // size-target-min wide, so the thin line is easy to grab.
-export const resizableGroupClassName = "flex size-full min-h-0 min-w-0 font-sans data-[orientation=vertical]:flex-col"
+export const resizableGroupClassName = "flex size-full min-h-0 min-w-0 font-sans data-[orientation=vertical]:flex-col has-data-dragging:select-none"
 
 export const resizablePanelClassName = "min-h-0 min-w-0 overflow-auto"
 
@@ -192,7 +192,7 @@ export class ResizableHandle extends StyledPart {
   protected readonly min = computed(() => Math.max(this.panel()?.minSize ?? 0, this.pair() - (this.next()?.maxSize ?? 100)))
   protected readonly max = computed(() => Math.min(this.panel()?.maxSize ?? 100, this.pair() - (this.next()?.minSize ?? 0)))
   protected readonly dragging = signal(false)
-  private stopDrag = () => {}
+  private stopDrag: (() => void) | null = null
 
   protected readonly gripClasses = computed(() => cn(resizableGripClassName, resizableGripSizeClassNames[this.group.orientation()]))
   protected readonly round = Math.round
@@ -207,7 +207,7 @@ export class ResizableHandle extends StyledPart {
       this.placed.set(true)
       if (!this.panel() || !this.next()) throw new Error("ResizableHandle must sit between two ResizablePanels")
     })
-    inject(DestroyRef).onDestroy(() => this.stopDrag())
+    inject(DestroyRef).onDestroy(() => this.stopDrag?.())
   }
 
   private rtl() {
@@ -230,11 +230,8 @@ export class ResizableHandle extends StyledPart {
 
   // The line takes the focus color from data-dragging while it moves, not a focus ring.
   private pointerdown(event: PointerEvent) {
-    if (event.button !== 0) return
+    if (event.defaultPrevented || event.button !== 0 || this.stopDrag) return
     const box = this.group.element.getBoundingClientRect()
-    this.stopDrag()
-    // No text selection while the handle moves.
-    event.preventDefault()
     const horizontal = this.horizontal()
     const perPixel = ((this.rtl() ? -1 : 1) * 100) / ((horizontal ? box.width : box.height) || 1)
     const { pointerId, clientX, clientY } = event
@@ -246,15 +243,23 @@ export class ResizableHandle extends StyledPart {
       // A pointer made by a script has no id to capture.
     }
     const listening = new AbortController()
-    this.stopDrag = () => listening.abort()
+    this.stopDrag = () => {
+      listening.abort()
+      this.stopDrag = null
+    }
     const move = (pointer: PointerEvent) => {
       if (pointer.pointerId !== pointerId) return
       const moved = horizontal ? pointer.clientX - clientX : pointer.clientY - clientY
       this.group.resize(this.index(), Math.min(Math.max(start + moved * perPixel, this.min()), this.max()))
     }
-    const end = (pointer: PointerEvent) => {
-      if (pointer.pointerId !== pointerId) return
-      listening.abort()
+    const end = (pointer?: PointerEvent) => {
+      if (pointer && pointer.pointerId !== pointerId) return
+      this.stopDrag?.()
+      try {
+        this.element.releasePointerCapture?.(pointerId)
+      } catch {
+        // Already released when capture was lost or synthetic.
+      }
       this.dragging.set(false)
       this.group.commit()
     }
