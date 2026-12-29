@@ -1,0 +1,258 @@
+{
+  "targets": {
+    "trigger": "[data-slot=\"date-picker-trigger\"]",
+    "popover": "[data-slot=\"popover-content\"]",
+    "calendar": "[data-slot=\"calendar\"]",
+    "grid": "[data-slot=\"calendar\"] [role=\"grid\"]",
+    "todayButton": "td[data-today=\"true\"] button",
+    "selected": "td[aria-selected=\"true\"]",
+    "dialogTrigger": "#dialog-trigger",
+    "dialog": "[data-slot=\"dialog-content\"]",
+    "nov03Cell": "td[data-day=\"2026-11-03\"]:not([data-outside])",
+    "nov05Cell": "td[data-day=\"2026-11-05\"]:not([data-outside])",
+    "nov07": "td[data-day=\"2026-11-07\"]:not([data-outside]) button",
+    "nov10": "td[data-day=\"2026-11-10\"]:not([data-outside]) button",
+    "nov10Cell": "td[data-day=\"2026-11-10\"]:not([data-outside])",
+    "nov12": "td[data-day=\"2026-11-12\"]:not([data-outside]) button",
+    "nov14": "td[data-day=\"2026-11-14\"]:not([data-outside]) button",
+    "nov14Cell": "td[data-day=\"2026-11-14\"]:not([data-outside])",
+    "nov15": "td[data-day=\"2026-11-15\"]:not([data-outside]) button",
+    "nov16": "td[data-day=\"2026-11-16\"]:not([data-outside]) button",
+    "nov18": "td[data-day=\"2026-11-18\"]:not([data-outside]) button",
+    "nov20": "td[data-day=\"2026-11-20\"]:not([data-outside]) button",
+    "nov20Cell": "td[data-day=\"2026-11-20\"]:not([data-outside])",
+    "nov25": "td[data-day=\"2026-11-25\"]:not([data-outside]) button",
+    "nov29": "td[data-day=\"2026-11-29\"]:not([data-outside]) button",
+    "dec01": "td[data-day=\"2026-12-01\"]:not([data-outside]) button",
+    "dec15": "td[data-day=\"2026-12-15\"]:not([data-outside]) button",
+    "oct15": "td[data-day=\"2026-10-15\"]:not([data-outside]) button",
+    "next": "#next",
+    "outside": "#outside"
+  },
+  "target": "trigger",
+  "scenarios": [
+    {
+      "name": "date-picker.open: opening empty picker focuses today and Escape closes without committing",
+      "steps": [
+        ["shows", "trigger", "Pick a date"],
+        ["activate", "trigger"],
+        ["wait", 50],
+        ["attr", "calendar", "data-slot", "calendar"],
+        ["focused", "todayButton"],
+        ["key", "Escape"],
+        ["wait", 50],
+        ["shows", "popover"],
+        ["focused", "trigger"],
+        ["expect"],
+        ["shows", "trigger", "Pick a date"]
+      ]
+    },
+    {
+      "name": "date-picker.pick: opening selected picker focuses selected day, picking commits, closes, and returns focus",
+      "props": { "defaultValue": "2026-11-14" },
+      "steps": [
+        ["activate", "trigger"],
+        ["wait", 50],
+        ["focused", "nov14"],
+        ["press", "nov18"],
+        ["release"],
+        ["wait", 50],
+        ["shows", "popover"],
+        ["focused", "trigger"],
+        ["expect", "2026-11-18"],
+        ["shows", "trigger", "November 18th, 2026"]
+      ]
+    },
+    {
+      "name": "date-picker.callback: consumer focus redirect on commit wins over trigger focus return",
+      "props": { "defaultValue": "2026-11-14", "focusOnChange": true },
+      "steps": [
+        ["activate", "trigger"],
+        ["wait", 50],
+        ["press", "nov18"],
+        ["release"],
+        ["wait", 50],
+        ["shows", "popover"],
+        ["focused", "next"],
+        ["expect", "2026-11-18"]
+      ]
+    },
+    {
+      "name": "date-picker.range: dynamic minDate and maxDate update disabled bounds while popover is open",
+      "props": { "defaultValue": "2026-11-15", "minDate": "2026-11-01", "maxDate": "2026-11-30" },
+      "steps": [
+        ["activate", "trigger"],
+        ["wait", 50],
+        ["attr", "nov10", "disabled", null],
+        ["set", { "minDate": "2026-11-12", "maxDate": "2026-11-20" }],
+        ["wait", 20],
+        ["attr", "nov10", "disabled", ""],
+        ["attr", "nov25", "disabled", ""],
+        ["press", "nov10"],
+        ["release"],
+        ["expect"],
+        ["press", "nov16"],
+        ["release"],
+        ["wait", 50],
+        ["shows", "popover"],
+        ["expect", "2026-11-16"],
+        ["shows", "trigger", "November 16th, 2026"]
+      ]
+    },
+    {
+      "name": "date-picker.range: dynamic minDate moving past open month shifts calendar into valid month",
+      "props": { "defaultValue": "2026-11-15", "minDate": "2026-11-01", "maxDate": "2026-12-31" },
+      "steps": [
+        ["activate", "trigger"],
+        ["wait", 50],
+        ["attr", "grid", "aria-label", "November 2026"],
+        ["set", { "minDate": "2026-12-10" }],
+        ["wait", 20],
+        ["attr", "grid", "aria-label", "December 2026"],
+        ["press", "dec15"],
+        ["release"],
+        ["wait", 50],
+        ["expect", "2026-12-15"],
+        ["shows", "trigger", "December 15th, 2026"]
+      ]
+    },
+    {
+      "name": "date-picker.range: dynamic maxDate moving before open month keeps a valid month rendered and interactive",
+      "props": { "defaultValue": "2026-11-15", "minDate": "2026-10-01", "maxDate": "2026-12-31" },
+      "steps": [
+        ["activate", "trigger"],
+        ["wait", 50],
+        ["attr", "grid", "aria-label", "November 2026"],
+        ["set", { "maxDate": "2026-10-20" }],
+        ["wait", 20],
+        ["attr", "grid", "aria-label", "October 2026"],
+        ["press", "oct15"],
+        ["release"],
+        ["wait", 50],
+        ["expect", "2026-10-15"],
+        ["shows", "trigger", "October 15th, 2026"]
+      ]
+    },
+    {
+      "name": "date-range-picker.keyboard: range stays open after start, crosses month boundary by keyboard, and closes on end",
+      "props": { "mode": "range", "defaultValue": { "from": "2026-11-01", "to": "2026-11-02" } },
+      "steps": [
+        ["activate", "trigger"],
+        ["wait", 50],
+        ["focus", "nov29"],
+        ["key", "Enter"],
+        ["wait", 20],
+        ["attr", "grid", "role", "grid"],
+        ["expect"],
+        ["key", "ArrowRight"],
+        ["wait", 10],
+        ["key", "ArrowRight"],
+        ["wait", 10],
+        ["focused", "dec01"],
+        ["attr", "grid", "aria-label", "December 2026"],
+        ["key", " "],
+        ["wait", 50],
+        ["shows", "popover"],
+        ["focused", "trigger"],
+        ["expect", { "from": "2026-11-29", "to": "2026-12-01" }],
+        ["shows", "trigger", "Nov 29, 2026 \u2013 Dec 1, 2026"]
+      ]
+    },
+    {
+      "name": "date-range-picker.escape: Escape drops uncommitted range draft and preserves committed range",
+      "props": { "mode": "range", "defaultValue": { "from": "2026-11-03", "to": "2026-11-14" } },
+      "steps": [
+        ["activate", "trigger"],
+        ["wait", 50],
+        ["press", "nov20"],
+        ["release"],
+        ["wait", 10],
+        ["attr", "grid", "role", "grid"],
+        ["key", "Escape"],
+        ["wait", 50],
+        ["shows", "popover"],
+        ["focused", "trigger"],
+        ["expect"],
+        ["shows", "trigger", "Nov 3, 2026 \u2013 Nov 14, 2026"],
+        ["activate", "trigger"],
+        ["wait", 50],
+        ["attr", "nov03Cell", "aria-selected", "true"],
+        ["attr", "nov14Cell", "aria-selected", "true"],
+        ["attr", "nov20Cell", "aria-selected", null]
+      ]
+    },
+    {
+      "name": "date-range-picker.escape: Escape inside a Dialog closes only the DatePicker popover and restores range",
+      "props": { "inDialog": true, "dialogOpen": true, "mode": "range", "defaultValue": { "from": "2026-11-03", "to": "2026-11-14" } },
+      "steps": [
+        ["wait", 50],
+        ["activate", "trigger"],
+        ["wait", 50],
+        ["press", "nov20"],
+        ["release"],
+        ["wait", 10],
+        ["key", "Escape"],
+        ["wait", 50],
+        ["shows", "popover"],
+        ["shows", "trigger", "Nov 3, 2026 \u2013 Nov 14, 2026"],
+        ["expect"],
+        ["attr", "dialog", "data-state", "open"],
+        ["key", "Escape"],
+        ["wait", 50],
+        ["called", "dialogOpen", false]
+      ]
+    },
+    {
+      "name": "date-range-picker.clear: clicking a one-day range clears value and restores placeholder",
+      "props": { "mode": "range", "defaultValue": { "from": "2026-11-07", "to": "2026-11-07" } },
+      "steps": [
+        ["activate", "trigger"],
+        ["wait", 50],
+        ["press", "nov07"],
+        ["release"],
+        ["wait", 20],
+        ["expect", null],
+        ["shows", "trigger", "Pick a date"]
+      ]
+    },
+    {
+      "name": "controlled rejection via hold preserves empty, single, and range values in DatePicker",
+      "props": { "value": null, "minDate": "2026-11-01", "maxDate": "2026-11-30" },
+      "steps": [
+        ["hold"],
+        ["activate", "trigger"],
+        ["wait", 50],
+        ["press", "nov10"],
+        ["release"],
+        ["wait", 50],
+        ["expect", "2026-11-10"],
+        ["shows", "trigger", "Pick a date"],
+        ["accept"],
+        ["shows", "trigger", "November 10th, 2026"],
+        ["set", { "value": "2026-11-10" }],
+        ["activate", "trigger"],
+        ["wait", 50],
+        ["press", "nov15"],
+        ["release"],
+        ["wait", 50],
+        ["expect", "2026-11-10", "2026-11-15"],
+        ["shows", "trigger", "November 10th, 2026"],
+        ["accept"],
+        ["shows", "trigger", "November 15th, 2026"],
+        ["set", { "mode": "range", "value": { "from": "2026-11-05", "to": "2026-11-10" } }],
+        ["activate", "trigger"],
+        ["wait", 50],
+        ["press", "nov12"],
+        ["release"],
+        ["wait", 10],
+        ["press", "nov18"],
+        ["release"],
+        ["wait", 50],
+        ["expect", "2026-11-10", "2026-11-15", { "from": "2026-11-12", "to": "2026-11-18" }],
+        ["shows", "trigger", "Nov 5, 2026 \u2013 Nov 10, 2026"],
+        ["accept"],
+        ["shows", "trigger", "Nov 12, 2026 \u2013 Nov 18, 2026"]
+      ]
+    }
+  ]
+}

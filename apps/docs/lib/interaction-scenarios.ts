@@ -30,6 +30,8 @@ export const SCENARIO_COVERAGE: readonly ScenarioCoverage[] = [
   { component: "ColorPicker", lists: ["color-picker"], evidence: ["color-picker-interactions"], web: 17, angular: 17 },
   { component: "FileUpload", lists: ["file-upload"], evidence: ["file-upload-interactions"], web: 12, angular: 11 },
   { component: "Tree", lists: ["tree"], evidence: ["tree-interactions"], web: 23, angular: 21 },
+  { component: "Calendar", lists: ["calendar"], evidence: ["calendar-date-picker-interactions"], web: 15, angular: 14 },
+  { component: "DatePicker", lists: ["date-picker"], evidence: ["calendar-date-picker-interactions"], web: 11, angular: 10 },
 ]
 
 const total = (framework: "web" | "angular") => SCENARIO_COVERAGE.reduce((sum, row) => sum + row[framework], 0)

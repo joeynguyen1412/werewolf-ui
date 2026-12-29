@@ -34,32 +34,39 @@
   }: DatePickerProps = $props()
 
   // svelte-ignore state_referenced_locally
-  let own = $state<Date | DateRange | undefined>(defaultValue)
-  // A parent that sets value back to undefined clears the pick.
-  // svelte-ignore state_referenced_locally
-  let seen = value
-  $effect.pre(() => {
-    if (value !== seen) {
-      seen = value
-      own = value
-    }
-  })
+  let own = $state.raw<Date | DateRange | undefined>(defaultValue)
   const current = $derived(value ?? own)
   let open = $state(false)
   // Range mode only: the range being picked while the popover is open. The app hears about it once it is complete.
-  let draft = $state<DateRange | undefined>(undefined)
+  let draft = $state.raw<DateRange | undefined>(undefined)
   const valueId = $props.id()
+  const contentId = `${valueId}p`
   // A label (for, aria-label or aria-labelledby) replaces the button's text as its name, so the picked date joins the
   // description, ahead of the caller's hint. Without one the text is the name already.
   const labeled = $derived(rest.id !== undefined || ariaLabel !== undefined || ariaLabelledby !== undefined)
   const describedBy = $derived([labeled ? valueId : undefined, ariaDescribedby].filter(Boolean).join(" ") || undefined)
   const empty = $derived(isEmpty(current))
+  let skipCloseFocus = false
 
   function commit(next: Date | DateRange | undefined) {
-    own = next
-    seen = next
+    // From here on the prop holds it, so an app that sets the prop back to undefined clears it.
+    own = undefined
     value = next
+    const before = document.activeElement
     onValueChange?.(next)
+    const content = document.getElementById(contentId)
+    if (document.activeElement !== before && !content?.contains(document.activeElement)) skipCloseFocus = true
+  }
+
+  function onOpenAutoFocus(event: Event) {
+    event.preventDefault()
+    document.getElementById(contentId)?.querySelector<HTMLButtonElement>('button[tabindex="0"]')?.focus()
+  }
+
+  function onCloseAutoFocus(event: Event) {
+    if (!skipCloseFocus) return
+    skipCloseFocus = false
+    event.preventDefault()
   }
 
   // Opening starts the draft from the value; closing (Escape, an outside click) drops it, so a start without an end
@@ -130,11 +137,11 @@
       </button>
     {/snippet}
   </PopoverTrigger>
-  <PopoverContent align="start" aria-label={ariaLabel ?? placeholder} class="w-auto p-0">
+  <PopoverContent id={contentId} align="start" aria-label={ariaLabel ?? placeholder} class="w-auto p-0" {onOpenAutoFocus} {onCloseAutoFocus}>
     {#if mode === "range"}
-      <Calendar autoFocus {disabled} {minDate} {maxDate} {locale} {weekStartsOn} {numberOfMonths} {captionLayout} mode="range" value={draft} {rangeStartLabel} {rangeEndLabel} onValueChange={onRangeChange} />
+      <Calendar {disabled} {minDate} {maxDate} {locale} {weekStartsOn} {numberOfMonths} {captionLayout} mode="range" value={draft} {rangeStartLabel} {rangeEndLabel} onValueChange={onRangeChange} />
     {:else}
-      <Calendar autoFocus {disabled} {minDate} {maxDate} {locale} {weekStartsOn} {numberOfMonths} {captionLayout} value={current as Date | undefined} onValueChange={onSingleChange} />
+      <Calendar {disabled} {minDate} {maxDate} {locale} {weekStartsOn} {numberOfMonths} {captionLayout} value={current as Date | undefined} onValueChange={onSingleChange} />
     {/if}
   </PopoverContent>
 </Popover>
