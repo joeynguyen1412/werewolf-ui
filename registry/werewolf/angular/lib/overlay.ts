@@ -137,7 +137,7 @@ export function useFloating(options: FloatingOptions) {
 /** An event an overlay sends before it acts. `preventDefault()` on it keeps the overlay as it is. */
 export type OverlayEvent<T extends Event = Event> = { readonly event: T; readonly defaultPrevented: boolean; preventDefault: () => void }
 
-function overlayEvent<T extends Event>(event: T): OverlayEvent<T> {
+export function overlayEvent<T extends Event>(event: T): OverlayEvent<T> {
   let prevented = false
   return {
     event,
@@ -155,6 +155,8 @@ type LayerOptions = {
   element?: () => HTMLElement
   /** A modal layer takes the pointer from the rest of the page. */
   modal?: () => boolean
+  /** While false, the layer's exit animation may still be running, so it no longer blocks presses behind it. */
+  open?: () => boolean
   escape?: (event: KeyboardEvent) => void
   outside?: (event: PointerEvent | FocusEvent) => void
 }
@@ -202,6 +204,7 @@ export class Layer {
   private readonly parent = inject(Layer, { optional: true, skipSelf: true })
   private readonly destroyRef = inject(DestroyRef)
   private readonly document = inject(DOCUMENT)
+  private detach: (() => void) | null = null
 
   /** True for a node in this layer or in an overlay opened from inside it. */
   contains(node: Node | null): boolean {
@@ -212,12 +215,21 @@ export class Layer {
     return this.parent !== null && (this.parent === other || this.parent.isInside(other))
   }
 
+  /** Drops this layer's pointer block and listeners immediately as it begins closing, without waiting for exit animations. */
+  release() {
+    this.detach?.()
+    this.detach = null
+  }
+
   /** Starts listening once the layer is on the page. Call it in a constructor. */
-  listen({ element, modal = () => false, escape, outside }: LayerOptions) {
+  listen({ element, modal = () => false, open, escape, outside }: LayerOptions) {
     const page = this.document
-    afterNextRender(() => {
+    let ready = false
+    const activate = () => {
+      if (this.detach) return
       if (element) this.element = element()
       this.modal = modal()
+      this.element.style.pointerEvents = ""
       layers.add(this)
       updatePointerEvents(page)
 
@@ -272,16 +284,31 @@ export class Layer {
       page.addEventListener("focusin", focusin)
       // The press that opened the layer is still on its way up the page.
       const timer = setTimeout(() => page.addEventListener("pointerdown", pointerdown))
-      this.destroyRef.onDestroy(() => {
+      this.detach = () => {
         clearTimeout(timer)
         dropTouch()
         page.removeEventListener("keydown", keydown, { capture: true })
         page.removeEventListener("focusin", focusin)
         page.removeEventListener("pointerdown", pointerdown)
         layers.delete(this)
+        this.element.style.pointerEvents = "none"
         updatePointerEvents(page)
-      })
+      }
+    }
+
+    afterNextRender(() => {
+      ready = true
+      if (!open || open()) activate()
     })
+    if (open) {
+      effect(() => {
+        const isOpen = open()
+        if (!ready) return
+        if (isOpen) activate()
+        else this.release()
+      })
+    }
+    this.destroyRef.onDestroy(() => this.release())
   }
 }
 
@@ -318,6 +345,7 @@ const scopes: { paused: boolean }[] = []
 export function useFocusScope(layer: Layer, content: () => HTMLElement, { trapped = () => false, onOpen, returnTo }: FocusScopeOptions = {}) {
   const page = inject(DOCUMENT)
   const destroyRef = inject(DestroyRef)
+  let releaseScope: () => void = () => {}
   afterNextRender(() => {
     const element = content()
     const scope = { paused: false }
@@ -358,27 +386,44 @@ export function useFocusScope(layer: Layer, content: () => HTMLElement, { trappe
       if (layer.contains(target) || [...branches].some((branch) => branch.contains(target))) last = target
       else (last ?? element).focus({ preventScroll: true })
     }
+    const focusout = (event: FocusEvent) => {
+      if (!trapped() || scope.paused || event.relatedTarget !== null) return
+      queueMicrotask(() => {
+        if (!trapped() || scope.paused) return
+        const active = page.activeElement
+        if (!layer.contains(active) && ![...branches].some((branch) => branch.contains(active))) (last ?? element).focus({ preventScroll: true })
+      })
+    }
     // The focused element was taken off the page: focus falls to the body, so the layer takes it.
     const observer = new MutationObserver((records) => {
       if (trapped() && !scope.paused && page.activeElement === page.body && records.some((record) => record.removedNodes.length)) element.focus({ preventScroll: true })
     })
     element.addEventListener("keydown", keydown)
+    element.addEventListener("focusout", focusout)
     page.addEventListener("focusin", focusin)
     observer.observe(element, { childList: true, subtree: true })
 
-    destroyRef.onDestroy(() => {
-      element.removeEventListener("keydown", keydown)
-      page.removeEventListener("focusin", focusin)
-      observer.disconnect()
-      scopes.splice(scopes.indexOf(scope), 1)
+    releaseScope = () => {
+      const index = scopes.indexOf(scope)
+      if (index < 0) return
+      scopes.splice(index, 1)
       const outer = scopes.at(-1)
       if (outer) outer.paused = false
+    }
+
+    destroyRef.onDestroy(() => {
+      element.removeEventListener("keydown", keydown)
+      element.removeEventListener("focusout", focusout)
+      page.removeEventListener("focusin", focusin)
+      observer.disconnect()
+      releaseScope()
       setTimeout(() => {
         const target = returnTo?.()
         if (target !== false) (target?.isConnected ? target : before?.isConnected ? before : page.body).focus({ preventScroll: true })
       })
     })
   })
+  return { release: () => releaseScope() }
 }
 
 let locks = 0

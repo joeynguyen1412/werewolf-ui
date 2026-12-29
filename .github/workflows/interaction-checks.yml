@@ -1,8 +1,8 @@
 name: Interaction checks
 
-# Plays the shared interaction scenario lists and the layer and page checks in Chromium, for React, Vue and Svelte, when
-# something they depend on changes. The unit suites in CI play the same lists in jsdom; these checks need a real browser.
-# The scripts and how to add one: .claude/skills/verify/interaction-scenarios.md. Angular has no browser run.
+# Plays the shared interaction scenario lists and the layer and page checks in Chromium, for React, Vue, Svelte and
+# Angular, when something they depend on changes. The unit suites in CI play the same lists in jsdom; these checks need
+# a real browser. The scripts and how to add one: .claude/skills/verify/interaction-scenarios.md.
 on:
   push:
     branches: [main]
@@ -14,9 +14,10 @@ on:
       - 'apps/docs/test/helpers/**'
       # The components and everything they import. The scenes read the source, not a build.
       - 'registry/werewolf/**'
-      - '!registry/werewolf/angular/**'
       - 'tokens/**'
       - 'packages/tokens/**'
+      - 'packages/angular/package.json'
+      - 'packages/angular/tsconfig.json'
       # How the browser is started.
       - 'packages/cli/src/render-check.mjs'
       - 'packages/core/src/errors.mjs'
@@ -32,9 +33,10 @@ on:
       - 'apps/docs/test/helpers/**'
       # The components and everything they import. The scenes read the source, not a build.
       - 'registry/werewolf/**'
-      - '!registry/werewolf/angular/**'
       - 'tokens/**'
       - 'packages/tokens/**'
+      - 'packages/angular/package.json'
+      - 'packages/angular/tsconfig.json'
       # How the browser is started.
       - 'packages/cli/src/render-check.mjs'
       - 'packages/core/src/errors.mjs'
@@ -107,6 +109,8 @@ jobs:
             checks: menu-dialog vue
           - group: menu-svelte
             checks: menu-dialog svelte
+          - group: menu-angular
+            checks: menu-dialog angular
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:

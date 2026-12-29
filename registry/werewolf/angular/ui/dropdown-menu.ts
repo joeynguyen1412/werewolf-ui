@@ -7,7 +7,7 @@ import IconChevronRight from "@tabler/icons-angular/icons/IconChevronRight"
 import { menuControl, useAgentControl } from "@/registry/werewolf/angular/lib/agent-control"
 import { Icon } from "@/registry/werewolf/angular/lib/icon"
 import { useId } from "@/registry/werewolf/angular/lib/id"
-import { Layer, OVERLAY_ROOT, Portal, isOnTheWay, useFloating, useFocusScope, useModalPage, usePlainButton, type Align, type Side } from "@/registry/werewolf/angular/lib/overlay"
+import { Layer, OVERLAY_ROOT, Portal, isOnTheWay, overlayEvent, useFloating, useFocusScope, useModalPage, usePlainButton, type Align, type OverlayEvent, type Side } from "@/registry/werewolf/angular/lib/overlay"
 import { Part, Rest, StyledPart, listenAfterApp, useSlot, type ClassValue } from "@/registry/werewolf/angular/lib/part"
 import { isLetter, useTypeahead } from "@/registry/werewolf/angular/lib/typeahead"
 import { Kbd } from "@/registry/werewolf/angular/ui/kbd"
@@ -118,8 +118,14 @@ export class DropdownMenu extends MenuLevel {
   readonly anchor: Signal<ReferenceElement | null> = this.trigger
   readonly returnTo: Signal<HTMLElement | null> = this.trigger
 
+  /** True when closed by Tab in a non-modal menu so focus moves on rather than returning to the trigger. */
+  tabbedOut = false
+  readonly onClose = new Set<() => void>()
+
   setOpen(open: boolean) {
+    if (open) this.tabbedOut = false
     this.open.set(open)
+    if (!open) for (const fn of this.onClose) fn()
   }
 }
 
@@ -216,8 +222,15 @@ export abstract class MenuPanelPart extends Part {
 
   protected keydown(event: KeyboardEvent) {
     if (event.defaultPrevented) return
-    // A menu is not part of the page's Tab order.
-    if (event.key === "Tab") return event.preventDefault()
+    if (event.key === "Tab") {
+      if (this.menu.root.modal()) return event.preventDefault()
+      // A non-modal menu is portaled to body; from a trigger inside a dialog, Tab continues from that trigger.
+      this.menu.root.tabbedOut = true
+      const trigger = this.menu.root.trigger()
+      this.menu.root.setOpen(false)
+      if (trigger?.closest('[role="dialog"], [role="alertdialog"]')) trigger.focus({ preventScroll: true })
+      return
+    }
     const items = this.items()
     const target = event.target as HTMLElement
     if (isLetter(event)) this.typeahead.find(event.key, items, target, (item) => item.dataset["textValue"] ?? item.textContent ?? "")?.focus()
@@ -264,6 +277,8 @@ export class DropdownMenuContent extends MenuPanelPart {
   readonly align = input<Align>("start")
   readonly sideOffset = input(undefined, { transform: (value: unknown) => (value === undefined ? undefined : numberAttribute(value)) })
   readonly alignOffset = input(0, { transform: numberAttribute })
+  /** A press, or focus, landed outside the menu. preventDefault() keeps it open. */
+  readonly interactOutside = output<OverlayEvent<PointerEvent | FocusEvent>>()
   /** The menu is closing and focus goes back to the trigger. preventDefault() leaves that to you. */
   readonly closeAutoFocus = output<Event>()
 
@@ -280,24 +295,42 @@ export class DropdownMenuContent extends MenuPanelPart {
     layer.listen({
       element,
       modal: root.modal,
+      open: root.open,
       escape: (event) => {
         event.preventDefault()
         root.setOpen(false)
+        layer.release()
       },
       outside: (event) => {
         if (root.modal() && event.type === "focusin") return
-        returns = root.modal()
+        const press = overlayEvent(event)
+        this.interactOutside.emit(press)
+        if (press.defaultPrevented) return
+        const pointer = event as PointerEvent
+        const rightClick = event.type === "pointerdown" && (pointer.button === 2 || (pointer.button === 0 && pointer.ctrlKey))
+        if (root.modal() && event.type === "pointerdown" && pointer.pointerType !== "touch") event.preventDefault()
+        returns = root.modal() && !(this.menu.root.slot === "dropdown-menu" && rightClick)
         root.setOpen(false)
+        layer.release()
       },
     })
-    useFocusScope(layer, element, {
+    const scope = useFocusScope(layer, element, {
       trapped: () => root.modal() && root.open(),
       onOpen: (event) => {
         event.preventDefault()
         this.focusPanel()
         if (root.viaKeyboard) this.focusFirst()
       },
-      returnTo: () => returns && root.returnTo(),
+      returnTo: () => !root.tabbedOut && returns && root.returnTo(),
+    })
+    const close = () => {
+      layer.release()
+      scope.release()
+    }
+    root.onClose.add(close)
+    inject(DestroyRef).onDestroy(() => root.onClose.delete(close))
+    effect(() => {
+      if (!root.open()) close()
     })
     useModalPage(element, root.modal)
     useFloating({
@@ -558,8 +591,14 @@ export class DropdownMenuSub extends MenuLevel {
     })
   }
 
+  /** True when closed by Tab in a non-modal menu so focus moves on rather than returning to the trigger. */
+  tabbedOut = false
+  readonly onClose = new Set<() => void>()
+
   setOpen(open: boolean) {
+    if (open) this.tabbedOut = false
     this.open.set(open)
+    if (!open) for (const fn of this.onClose) fn()
   }
 }
 

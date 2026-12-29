@@ -12,10 +12,13 @@ test('every playground check runs in Interaction checks', async () => {
     // Measurements and the homepage pictures assert nothing a change has to keep.
     .filter(name => !name.endsWith('-cost') && name !== 'home-combobox');
   // A line of a `checks` block, with a framework name when it runs one.
-  const listed = [...workflow.matchAll(/^(?: {14}| {12}checks: )([a-z-]+)(?: (react|vue|svelte))?$/gm)];
+  const listed = [...workflow.matchAll(/^(?: {14}| {12}checks: )([a-z-]+)(?: (react|vue|svelte|angular))?$/gm)];
   for (const name of scripts) {
     const frameworks = listed.filter(line => line[1] === name).map(line => line[2] ?? 'all').sort();
-    assert.ok(frameworks.join() === 'all' || frameworks.join() === 'react,svelte,vue', `${name}: ${frameworks.join() || 'not run'}`);
+    assert.ok(
+      frameworks.join() === 'all' || frameworks.join() === 'react,svelte,vue' || frameworks.join() === 'angular,react,svelte,vue',
+      `${name}: ${frameworks.join() || 'not run'}`,
+    );
   }
 });
 

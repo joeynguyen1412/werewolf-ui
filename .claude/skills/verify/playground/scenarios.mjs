@@ -4,6 +4,11 @@ import assert from "node:assert/strict"
 import { readFile } from "node:fs/promises"
 import { start } from "./browser.mjs"
 
+// Matches apps/docs/test/helpers/angular-scenarios.ts.
+const appRefuses = ({ props, steps }) => props?.cap !== undefined || steps.some(([action]) => action === "hold")
+const MODEL_SILENT = "picking the picked option again reports it"
+const angularPlays = scenario => !appRefuses(scenario) && scenario.name !== MODEL_SILENT
+
 /** data is the URL of the scenario list and files are the playground scenes. Sets the exit code. */
 export async function runScenarios({ data: url, files }) {
   const data = JSON.parse(await readFile(url, "utf8"))
@@ -12,14 +17,15 @@ export async function runScenarios({ data: url, files }) {
     // One at a time first: the server prepares each framework's packages on the first visit.
     for (const file of files) await (await browser.scene(file)).page.context().close()
     const results = await Promise.all(files.map(async file => {
+      const scenarios = file.endsWith(".ts") ? data.scenarios.filter(angularPlays) : data.scenarios
       let passed = 0
-      for (const scenario of data.scenarios) if (await play(browser, file, data, scenario)) passed++
-      console.log(`${file}: ${passed} of ${data.scenarios.length} passed`)
-      return passed
+      for (const scenario of scenarios) if (await play(browser, file, data, scenario)) passed++
+      console.log(`${file}: ${passed} of ${scenarios.length} passed`)
+      return passed === scenarios.length
     }))
     // Nothing to play is a failure too, such as a framework name with a typo.
     const played = files.length > 0 && data.scenarios.length > 0
-    process.exitCode = played && results.every(passed => passed === data.scenarios.length) ? 0 : 1
+    process.exitCode = played && results.every(Boolean) ? 0 : 1
   } finally {
     await browser.stop()
   }
@@ -45,6 +51,7 @@ async function play({ scene }, file, data, { name, on = data.target, touch = fal
     let busy
     do {
       busy = loading.size > 0
+      await page.evaluate(() => window.__wwTick?.())
       await new Promise(resolve => setTimeout(resolve, 60))
     } while ((busy || loading.size > 0) && Date.now() < giveUp)
   }
