@@ -170,11 +170,11 @@ class ComboboxPanel {
             <li role="presentation">
               <ul role="group" [attr.aria-label]="group.heading">
                 <li role="presentation" aria-hidden="true" data-slot="combobox-label" [class]="labelClasses">{{ group.heading }}</li>
-                @for (item of group.items; track item) {<ng-container [ngTemplateOutlet]="option" [ngTemplateOutletContext]="{ $implicit: item }" />}
+                @for (item of group.items; track item.value()) {<ng-container [ngTemplateOutlet]="option" [ngTemplateOutletContext]="{ $implicit: item }" />}
               </ul>
             </li>
           } @else {
-            @for (item of group.items; track item) {<ng-container [ngTemplateOutlet]="option" [ngTemplateOutletContext]="{ $implicit: item }" />}
+            @for (item of group.items; track item.value()) {<ng-container [ngTemplateOutlet]="option" [ngTemplateOutletContext]="{ $implicit: item }" />}
           }
         }
       </ul>

@@ -9,7 +9,9 @@ import { start, why } from "../browser.mjs"
 // WW_CONCURRENCY runs that many checks at a time, each in a browser context of its own.
 const [only, words = ""] = process.argv.slice(2)
 const concurrency = Number(process.env.WW_CONCURRENCY) || 1
-const files = ["menu-dialog.tsx", "menu-dialog.vue", "menu-dialog.svelte"].filter(file => !only || file.endsWith(only === "react" ? "tsx" : only))
+const files = ["menu-dialog.tsx", "menu-dialog.vue", "menu-dialog.svelte", "menu-dialog.ts"].filter(
+  file => !only || file.endsWith(`.${only === "react" ? "tsx" : only === "angular" ? "ts" : only}`),
+)
 const browser = await start()
 const queue = []
 let failed = 0
