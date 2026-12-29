@@ -49,7 +49,7 @@ Measured with `node scripts/measure-component.mjs color-picker` (Node v26.15.1, 
 | `color-picker.plane` | Chromium (R, V, S) + jsdom w/ layout stub (R, V, S, A) | Pass R/S, fail V (0/1: `v-on` pointer event bug), fail A (teardown timer) | Pass 3/3 Chromium, 4/4 jsdom | `color-picker.mjs` |
 | `color-picker.release` | Chromium (R, V, S) + jsdom w/ `leave`+`release` (R, V, S, A) | Pass R/S Chromium, fail V Chromium; fail 0/4 jsdom (`pointerup` on `document.body` outside bounds missed) | Pass 3/3 Chromium, 4/4 jsdom | `color-picker.mjs` |
 | `color-picker.focus` (Tab + Escape + outside click) | Chromium (R, V, S) + jsdom (R, V, S, A) | Pass 3/3 Chromium, 4/4 jsdom | Pass 3/3 Chromium, 4/4 jsdom | `color-picker.mjs` |
-| `color-picker.callback` | Chromium (R, V, S) + jsdom (R, V, S, A) | Fail R/V/S jsdom (`focus()` ran after `apply()`); fail R/V Chromium (Radix/Reka `onCloseAutoFocus` reclaimed focus to trigger) | Pass 3/3 Chromium, 4/4 jsdom | `color-picker.mjs` |
+| `color-picker.callback` | Chromium (R, V, S) + jsdom (R, V, S, A) | Fail R/V/S jsdom (`focus()` ran after `apply()`); fail R/V Chromium (popover `onCloseAutoFocus` reclaimed focus to trigger) | Pass 3/3 Chromium, 4/4 jsdom | `color-picker.mjs` |
 | `color-picker.reset` | Chromium (R, V, S) + jsdom (R, V, S, A) | Fail R/V/S jsdom & Chromium (no form `reset` handler); pass A | Pass 3/3 Chromium, 4/4 jsdom | `color-picker.mjs` |
 
 ## Unverified
