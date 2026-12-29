@@ -91,6 +91,18 @@ I didn't have to install any new library, and each component grew by less than 1
 
 **Look it over again even when everything passes.** The first fix for SortableList made the page scroll back to the list by itself in Vue and Svelte. No scenario said anything about scrolling, so nothing failed, and it was only caught in review. A list can only check what you thought of.
 
+**Once the list is written, keep it so you can use it again.** It's hard to think of every case on your own, and bugs like pressing Enter while typing with an input method, or pressing Escape in the middle of a drag, can turn up in any project. So after I fixed the three components, I gathered the scenarios into [Sphinx](https://github.com/joeynguyen1412/Sphinx), an open-source skill for AI agents that works with any UI framework.
+
+Sphinx has 927 scenarios right now. Some come from the 327 above, and most of the rest are based on public test suites and guidelines such as Zag, ARIA-AT and USWDS. It also has 36 points that each product has to decide for itself, like whether typing "da" should find "Đà Nẵng", and the agent asks you when it reaches one. The agent still writes the tests and runs them in your project. Anything that needs a screen reader, a real phone or a real input method is still yours to try by hand.
+
+Install it with the command below (you need Node.js 22.20 or later), then tell your agent "Use Sphinx to review [component name]":
+
+```bash
+npx skills add joeynguyen1412/Sphinx
+```
+
+If you don't want to install anything yet, use the prompt in the next section. The method is the same.
+
 ## Try it in your own project
 
 Pick a component that keeps getting bug reports and give your AI agent the prompt below. I condensed it from the four steps above, so change it to fit your project.
