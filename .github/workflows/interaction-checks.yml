@@ -64,6 +64,7 @@ jobs:
           - group: inputs
             checks: |
               switch
+              slider
               number-input
               number-input-editing
               number-input-scrubbing

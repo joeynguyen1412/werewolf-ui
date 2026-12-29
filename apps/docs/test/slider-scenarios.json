@@ -1,0 +1,351 @@
+{
+  "targets": {
+    "slider": "[data-slot=\"slider\"]",
+    "thumb": "[role=\"slider\"]",
+    "low": "[role=\"slider\"][aria-label=\"Lower\"]",
+    "high": "[role=\"slider\"][aria-label=\"Upper\"]",
+    "readout": "[data-slot=\"slider-readout\"]",
+    "tooltip": "[data-slot=\"slider-value\"]",
+    "prev": "#prev",
+    "next": "#next"
+  },
+  "target": "thumb",
+  "scenarios": [
+    {
+      "name": "slider.keys: horizontal LTR arrows, Home and End move and clamp to ends",
+      "props": { "value": [50], "step": 5 },
+      "steps": [
+        ["focus"],
+        ["key", "ArrowRight"],
+        ["expect", [55]],
+        ["key", "ArrowLeft"],
+        ["expect", [55], [50]],
+        ["key", "End"],
+        ["expect", [55], [50], [100]],
+        ["key", "Home"],
+        ["expect", [55], [50], [100], [0]],
+        ["attr", "thumb", "aria-valuenow", "0"]
+      ]
+    },
+    {
+      "name": "slider.min: negative limits stop at min and max on keyboard step past ends",
+      "props": { "value": [-45, -5], "min": -50, "max": 0, "step": 10, "thumbLabels": ["Lower", "Upper"] },
+      "steps": [
+        ["focus", "low"],
+        ["key", "ArrowLeft"],
+        ["key", "ArrowLeft"],
+        ["focus", "high"],
+        ["key", "ArrowRight"],
+        ["key", "ArrowRight"],
+        ["attr", "low", "aria-valuenow", "-50"],
+        ["attr", "high", "aria-valuenow", "0"],
+        ["expect", [-50, -5], [-50, 0]]
+      ]
+    },
+    {
+      "name": "slider.large: Shift+Arrow and PageUp/PageDown move by 10x step and clamp at max",
+      "props": { "value": [85], "min": 0, "max": 100, "step": 1 },
+      "steps": [
+        ["focus"],
+        ["key", "PageUp"],
+        ["expect", [95]],
+        ["key", "ArrowRight", { "shiftKey": true }],
+        ["expect", [95], [100]],
+        ["key", "PageDown"],
+        ["expect", [95], [100], [90]],
+        ["key", "ArrowLeft", { "shiftKey": true }],
+        ["expect", [95], [100], [90], [80]]
+      ]
+    },
+    {
+      "name": "slider.steps: fractional step grid with nonzero min avoids float drift",
+      "props": { "value": [0.1], "min": 0.1, "max": 0.7, "step": 0.2 },
+      "steps": [
+        ["focus"],
+        ["key", "ArrowRight"],
+        ["key", "ArrowRight"],
+        ["key", "End"],
+        ["expect", [0.3], [0.5], [0.7]],
+        ["attr", "thumb", "aria-valuenow", "0.7"]
+      ]
+    },
+    {
+      "name": "slider.rtl: inherited page dir=rtl mirrors ArrowLeft and ArrowRight",
+      "dir": "rtl",
+      "props": { "value": [50] },
+      "steps": [
+        ["focus"],
+        ["key", "ArrowLeft"],
+        ["expect", [51]],
+        ["key", "ArrowRight"],
+        ["expect", [51], [50]]
+      ]
+    },
+    {
+      "name": "slider.rtl: explicit dir=rtl prop mirrors ArrowLeft and ArrowRight",
+      "props": { "value": [50], "dir": "rtl" },
+      "steps": [
+        ["focus"],
+        ["key", "ArrowLeft"],
+        ["expect", [51]],
+        ["key", "ArrowRight"],
+        ["expect", [51], [50]]
+      ]
+    },
+    {
+      "name": "slider.rtl: inherited page dir=rtl mirrors pointer drag",
+      "dir": "rtl",
+      "props": { "value": [50], "step": 10 },
+      "steps": [
+        ["press", "thumb"],
+        ["move", { "x": -40 }],
+        ["release"],
+        ["expect", [70]],
+        ["attr", "thumb", "aria-valuenow", "70"]
+      ]
+    },
+    {
+      "name": "slider.rtl: LTR box inside RTL page keeps LTR arrow direction",
+      "dir": "rtl",
+      "props": { "value": [50], "boxDir": "ltr" },
+      "steps": [
+        ["focus"],
+        ["key", "ArrowRight"],
+        ["expect", [51]]
+      ]
+    },
+    {
+      "name": "slider.vertical: bottom-origin vertical keys and pointer drag",
+      "props": { "value": [50], "orientation": "vertical", "step": 10 },
+      "steps": [
+        ["press", "thumb"],
+        ["move", { "y": -40 }],
+        ["release"],
+        ["attr", "thumb", "aria-valuenow", "70"],
+        ["focus"],
+        ["key", "ArrowUp"],
+        ["attr", "thumb", "aria-valuenow", "80"],
+        ["key", "ArrowDown"],
+        ["attr", "thumb", "aria-valuenow", "70"],
+        ["key", "PageUp"],
+        ["attr", "thumb", "aria-valuenow", "100"],
+        ["key", "Home"],
+        ["attr", "thumb", "aria-valuenow", "0"],
+        ["key", "End"],
+        ["attr", "thumb", "aria-valuenow", "100"]
+      ]
+    },
+    {
+      "name": "slider.adjust: dependent readout reflects updated value",
+      "props": { "value": [20], "step": 10, "showValue": true },
+      "steps": [
+        ["shows", "readout", "20"],
+        ["focus"],
+        ["key", "ArrowRight"],
+        ["shows", "readout", "30"],
+        ["attr", "thumb", "aria-valuenow", "30"]
+      ]
+    },
+    {
+      "name": "slider.drag: dragging past track and off its line clamps and stops on release",
+      "props": { "value": [50], "step": 10 },
+      "steps": [
+        ["press", "thumb"],
+        ["move", { "x": 130, "y": 80 }],
+        ["attr", "thumb", "aria-valuenow", "100"],
+        ["release"],
+        ["move", { "x": 20, "y": 80 }],
+        ["attr", "thumb", "aria-valuenow", "100"],
+        ["expect", [100]]
+      ]
+    },
+    {
+      "name": "slider.drag: unmount mid-drag cleans up global listeners",
+      "props": { "value": [50] },
+      "steps": [
+        ["press", "thumb"],
+        ["move", { "x": 40 }],
+        ["set", { "mounted": false }],
+        ["move", { "x": 80 }],
+        ["release"]
+      ]
+    },
+    {
+      "name": "slider.offset: grabbing thumb off center causes no jump and reaches both limits",
+      "props": { "value": [50] },
+      "steps": [
+        ["press", "thumb", { "x": 6 }],
+        ["expect"],
+        ["attr", "thumb", "aria-valuenow", "50"],
+        ["move", { "x": -110 }],
+        ["attr", "thumb", "aria-valuenow", "0"],
+        ["move", { "x": 110 }],
+        ["attr", "thumb", "aria-valuenow", "100"],
+        ["release"]
+      ]
+    },
+    {
+      "name": "slider.press: pressing track between steps lands on nearest permitted step",
+      "props": { "value": [0], "step": 25 },
+      "steps": [
+        ["press", "slider", { "x": -50 }],
+        ["release"],
+        ["expect", [25]],
+        ["attr", "thumb", "aria-valuenow", "25"]
+      ]
+    },
+    {
+      "name": "slider.secondary: right-click on track leaves value unchanged",
+      "props": { "value": [50] },
+      "steps": [
+        ["press", "slider", { "button": 2 }],
+        ["release"],
+        ["expect"],
+        ["attr", "thumb", "aria-valuenow", "50"]
+      ]
+    },
+    {
+      "name": "slider.lock: disabled slider leaves tab order and ignores track press",
+      "props": { "value": [40], "disabled": true },
+      "steps": [
+        ["attr", "thumb", "tabindex", null],
+        ["focus", "prev"],
+        ["key", "Tab"],
+        ["focused", "next"],
+        ["press", "slider", { "x": 40 }],
+        ["release"],
+        ["expect"],
+        ["attr", "thumb", "aria-valuenow", "40"]
+      ]
+    },
+    {
+      "name": "slider.bounds: tightening max before and during drag keeps value within limits",
+      "props": { "value": [40], "max": 100, "step": 10 },
+      "steps": [
+        ["set", { "max": 60 }],
+        ["press", "slider", { "x": 95 }],
+        ["attr", "thumb", "aria-valuenow", "60"],
+        ["set", { "max": 50 }],
+        ["move", { "x": 95 }],
+        ["attr", "thumb", "aria-valuenow", "50"],
+        ["release"]
+      ]
+    },
+    {
+      "name": "slider.focus: tabbing across labeled multi-thumb slider tracks intended thumb",
+      "props": { "ariaLabelledby": "slider-label", "thumbLabels": ["Lower", "Upper"], "value": [20, 80], "step": 5 },
+      "steps": [
+        ["focus", "prev"],
+        ["key", "Tab"],
+        ["focused", "low"],
+        ["key", "ArrowRight"],
+        ["expect", [25, 80]],
+        ["key", "Tab"],
+        ["focused", "high"],
+        ["key", "ArrowLeft"],
+        ["expect", [25, 80], [25, 75]],
+        ["key", "Tab", { "shiftKey": true }],
+        ["focused", "low"]
+      ]
+    },
+    {
+      "name": "slider.nearest: press below then above coincident thumbs moves nearest thumb",
+      "props": { "value": [50, 50], "step": 10, "thumbLabels": ["Lower", "Upper"] },
+      "steps": [
+        ["press", "slider", { "x": -40 }],
+        ["release"],
+        ["attr", "low", "aria-valuenow", "30"],
+        ["attr", "high", "aria-valuenow", "50"],
+        ["set", { "value": [50, 50] }],
+        ["press", "slider", { "x": 40 }],
+        ["release"],
+        ["attr", "low", "aria-valuenow", "50"],
+        ["attr", "high", "aria-valuenow", "70"]
+      ]
+    },
+    {
+      "name": "minStepsBetweenThumbs blocks collision by keyboard and pointer",
+      "props": { "value": [40, 50], "step": 10, "minStepsBetweenThumbs": 1, "thumbLabels": ["Lower", "Upper"] },
+      "steps": [
+        ["focus", "low"],
+        ["key", "ArrowRight"],
+        ["expect"],
+        ["press", "low"],
+        ["move", { "x": 20 }],
+        ["release"],
+        ["expect"],
+        ["attr", "low", "aria-valuenow", "40"],
+        ["attr", "high", "aria-valuenow", "50"]
+      ]
+    },
+    {
+      "name": "slider.origin: both thumbs keep global min as step origin after gap change",
+      "props": { "value": [15, 35], "min": 5, "max": 55, "step": 10, "minStepsBetweenThumbs": 1, "thumbLabels": ["Lower", "Upper"] },
+      "steps": [
+        ["focus", "low"],
+        ["key", "ArrowRight"],
+        ["expect", [25, 35]],
+        ["set", { "minStepsBetweenThumbs": 2 }],
+        ["focus", "high"],
+        ["key", "ArrowRight"],
+        ["expect", [25, 35], [25, 45]],
+        ["attr", "high", "aria-valuenow", "45"]
+      ]
+    },
+    {
+      "name": "slider.swap: dragging through neighbor and back follows pointer across both crossings",
+      "props": { "value": [20, 80], "step": 25, "thumbLabels": ["Lower", "Upper"] },
+      "steps": [
+        ["press", "low"],
+        ["move", { "x": 160 }],
+        ["attr", "low", "aria-valuenow", "80"],
+        ["attr", "high", "aria-valuenow", "100"],
+        ["move", { "x": 0 }],
+        ["attr", "low", "aria-valuenow", "25"],
+        ["attr", "high", "aria-valuenow", "80"],
+        ["release"]
+      ]
+    },
+    {
+      "name": "controlled rejection via hold keeps app value on keyboard and drag",
+      "props": { "value": [50], "step": 10 },
+      "steps": [
+        ["hold"],
+        ["focus"],
+        ["key", "ArrowRight"],
+        ["expect", [60]],
+        ["attr", "thumb", "aria-valuenow", "50"],
+        ["press", "slider", { "x": 40 }],
+        ["release"],
+        ["attr", "thumb", "aria-valuenow", "50"],
+        ["accept"],
+        ["attr", "thumb", "aria-valuenow", "70"]
+      ]
+    },
+    {
+      "name": "disabling mid-drag stops further pointer updates",
+      "props": { "value": [50], "step": 10 },
+      "steps": [
+        ["press", "thumb"],
+        ["move", { "x": 20 }],
+        ["attr", "thumb", "aria-valuenow", "60"],
+        ["set", { "disabled": true }],
+        ["move", { "x": 60 }],
+        ["release"],
+        ["attr", "thumb", "aria-valuenow", "60"]
+      ]
+    },
+    {
+      "name": "touch drag updates value along track",
+      "touch": true,
+      "props": { "value": [20], "step": 10 },
+      "steps": [
+        ["press", "thumb"],
+        ["move", { "x": 60 }],
+        ["release"],
+        ["attr", "thumb", "aria-valuenow", "50"],
+        ["expect", [50]]
+      ]
+    }
+  ]
+}

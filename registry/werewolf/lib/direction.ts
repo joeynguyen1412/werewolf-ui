@@ -24,10 +24,16 @@ export function useInheritedDirection(
   React.useLayoutEffect(() => {
     const element = ref.current
     if (explicit || !element) return
-    const read = () =>
+    const read = () => {
+      const attr = element.parentElement?.closest('[dir="ltr"],[dir="rtl"]')?.getAttribute("dir")
       setInherited(
-        getComputedStyle(element).direction === "rtl" ? "rtl" : "ltr",
+        attr === "rtl" || attr === "ltr"
+          ? attr
+          : getComputedStyle(element).direction === "rtl"
+            ? "rtl"
+            : "ltr",
       )
+    }
     read()
     const observer = new MutationObserver(read)
     observer.observe(element.ownerDocument.documentElement, {

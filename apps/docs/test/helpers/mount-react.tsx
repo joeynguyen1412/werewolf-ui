@@ -21,7 +21,7 @@ export function mountReact<Props extends object>(render: (props: Props, app: Sce
   return {
     app,
     set: props => set(props),
-    flush: run => act(() => { run() }),
+    flush: run => act(async () => { await run() }),
     destroy: () => { act(() => tree.unmount()); root.remove() },
   }
 }

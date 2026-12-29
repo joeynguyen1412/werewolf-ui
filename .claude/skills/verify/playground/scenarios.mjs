@@ -87,9 +87,10 @@ async function play({ scene }, file, data, { name, on = data.target, touch = fal
     const actions = {
       press: async (...args) => {
         pressed = typeof args[0] === "string" ? args[0] : on
-        const { button = 0, ...keys } = (typeof args[0] === "string" ? args[1] : args[0]) ?? {}
+        const { button = 0, x = 0, y = 0, ...keys } = (typeof args[0] === "string" ? args[1] : args[0]) ?? {}
         mouseButton = ["left", "middle", "right"][button]
-        at = finger = await center(pressed)
+        const origin = await center(pressed)
+        at = finger = { x: origin.x + x, y: origin.y + y }
         if (touch) return touchEvent("touchStart", [at])
         await moveTo(at, keys)
         await page.mouse.down({ button: mouseButton })

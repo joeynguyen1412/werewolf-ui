@@ -184,12 +184,12 @@ export async function playScenario(scenario: Scenario, field: Field, data: Pick<
   const actions: Record<string, (args: any[], step: unknown[]) => unknown> = {
     async press(args) {
       const name: string = typeof args[0] === "string" ? args[0] : defaultTarget
-      const options: Options = (typeof args[0] === "string" ? args[1] : args[0]) ?? {}
+      const { x = 0, y = 0, ...options }: Options = (typeof args[0] === "string" ? args[1] : args[0]) ?? {}
       const element = find(name)
       const box = element.getBoundingClientRect()
       mouseButton = options.button ?? 0
       at = { x: 0, y: 0 }
-      pressed = { name, element, x: box.x + box.width / 2, y: box.y + box.height / 2 }
+      pressed = { name, element, x: box.x + box.width / 2 + x, y: box.y + box.height / 2 + y }
       over = name
       entered = true
       mouseEvents = true
@@ -290,7 +290,10 @@ export async function playScenario(scenario: Scenario, field: Field, data: Pick<
 
   const root = document.documentElement
   const before = root.getAttribute("dir")
-  if (dir) root.setAttribute("dir", dir)
+  if (dir) await field.flush(async () => {
+    root.setAttribute("dir", dir)
+    await Promise.resolve()
+  })
   try {
     for (const step of steps) {
       const [name, ...args] = step
@@ -302,7 +305,9 @@ export async function playScenario(scenario: Scenario, field: Field, data: Pick<
       if (current?.element.isConnected && isDisabled(current.element) && entered) await leave()
     }
   } finally {
-    if (before === null) root.removeAttribute("dir")
-    else root.setAttribute("dir", before)
+    await field.flush(() => {
+      if (before === null) root.removeAttribute("dir")
+      else root.setAttribute("dir", before)
+    })
   }
 }

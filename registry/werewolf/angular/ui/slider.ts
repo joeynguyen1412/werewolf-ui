@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from "@angular/common"
-import { ChangeDetectionStrategy, Component, DOCUMENT, DestroyRef, Directive, ElementRef, afterNextRender, afterRenderEffect, booleanAttribute, computed, inject, input, model, numberAttribute, output, signal, viewChild, viewChildren } from "@angular/core"
+import { ChangeDetectionStrategy, Component, DOCUMENT, DestroyRef, Directive, ElementRef, afterNextRender, afterRenderEffect, booleanAttribute, computed, effect, inject, input, model, numberAttribute, output, signal, viewChild, viewChildren } from "@angular/core"
 
 import { sliderControl, useAgentControl } from "@/registry/werewolf/angular/lib/agent-control"
 import { Part, Rest, StyledPart } from "@/registry/werewolf/angular/lib/part"
@@ -411,6 +411,7 @@ export class Slider extends Part {
   // True after a keyboard move, or a keyboard focus (focus-visible); a pointer press turns it off.
   protected readonly keyboard = signal(false)
   private active = 0
+  private grabOffset = 0
   private stopPress: AbortController | null = null
 
   protected readonly unstyled: Record<string, string>
@@ -442,11 +443,30 @@ export class Slider extends Part {
     this.styles = style ? { style } : {}
     const destroyRef = inject(DestroyRef)
     afterNextRender(() => {
-      this.pageDir.set(getComputedStyle(this.root()!.nativeElement).direction === "rtl" ? "rtl" : "ltr")
+      const root = this.root()!.nativeElement
+      const read = () => {
+        const attr = root.parentElement?.closest('[dir="ltr"],[dir="rtl"]')?.getAttribute("dir")
+        this.pageDir.set(attr === "rtl" || attr === "ltr" ? attr : getComputedStyle(root).direction === "rtl" ? "rtl" : "ltr")
+      }
+      read()
+      const observer = new MutationObserver(read)
+      observer.observe(root.ownerDocument.documentElement, { subtree: true, attributes: true, attributeFilter: ["dir"] })
       let frame = requestAnimationFrame(() => {
         frame = requestAnimationFrame(() => this.ready.set(true))
       })
-      destroyRef.onDestroy(() => cancelAnimationFrame(frame))
+      destroyRef.onDestroy(() => {
+        observer.disconnect()
+        cancelAnimationFrame(frame)
+      })
+    })
+    effect(() => {
+      if (this.disabled() && this.pressing()) {
+        this.stopPress?.abort()
+        this.stopPress = null
+        this.grabOffset = 0
+        this.pressing.set(false)
+        this.dragging.set(false)
+      }
     })
     afterRenderEffect((onCleanup) => {
       const thumbs = this.thumbElements().map((thumb) => thumb.nativeElement)
@@ -514,7 +534,9 @@ export class Slider extends Part {
     const min = this.min()
     // A slider with no size yet (hidden, or not laid out) keeps the value it has.
     if (!rect.width || !rect.height) return this.values()[this.active] ?? min
-    const share = this.axis() === "vertical" ? (rect.bottom - event.clientY) / rect.height : (event.clientX - rect.left) / rect.width
+    const share = this.axis() === "vertical"
+      ? (rect.bottom - (event.clientY - this.grabOffset)) / rect.height
+      : (event.clientX - this.grabOffset - rect.left) / rect.width
     const along = this.reversed() ? 1 - share : share
     return min + Math.min(1, Math.max(0, along)) * (this.max() - min)
   }
@@ -529,6 +551,7 @@ export class Slider extends Part {
     this.page.addEventListener(
       "pointermove",
       (move) => {
+        if (this.disabled()) return
         this.dragging.set(true)
         this.active = this.move(this.valueAt(move), this.active, false)
       },
@@ -537,6 +560,7 @@ export class Slider extends Part {
     const stop = () => {
       stopPress.abort()
       this.stopPress = null
+      this.grabOffset = 0
       this.pressing.set(false)
       this.dragging.set(false)
       // A press that leaves the values as they were commits nothing.
@@ -546,10 +570,19 @@ export class Slider extends Part {
     this.page.addEventListener("pointerup", stop, { signal })
     this.page.addEventListener("pointercancel", stop, { signal })
 
-    // The thumb nearest the press moves to it and takes focus.
-    const raw = this.valueAt(event)
-    const distances = before.map((value) => Math.abs(value - raw))
-    this.active = this.move(raw, distances.indexOf(Math.min(...distances)), false)
+    const thumbs = this.thumbElements()
+    const hit = thumbs.findIndex((thumb) => thumb.nativeElement === event.target)
+    if (hit !== -1) {
+      const box = thumbs[hit]!.nativeElement.getBoundingClientRect()
+      this.grabOffset = this.axis() === "vertical" ? event.clientY - (box.top + box.height / 2) : event.clientX - (box.left + box.width / 2)
+      this.active = hit
+    } else {
+      this.grabOffset = 0
+      // The thumb nearest the press moves to it and takes focus.
+      const raw = this.valueAt(event)
+      const distances = before.map((value) => Math.abs(value - raw))
+      this.active = this.move(raw, distances.indexOf(Math.min(...distances)), false)
+    }
     event.preventDefault()
     this.thumbElements()[this.active]?.nativeElement.focus()
   }
