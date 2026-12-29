@@ -1,0 +1,652 @@
+{
+  "targets": {
+    "input": "[data-slot=\"command-input\"]",
+    "list": "[data-slot=\"command-list\"]",
+    "options": "[data-slot=\"command-item\"]",
+    "highlighted": "[data-slot=\"command-item\"][data-highlighted]",
+    "empty": "[data-slot=\"command-empty\"]",
+    "heading": "[data-slot=\"command-label\"]",
+    "separator": "[data-slot=\"command-separator\"]",
+    "groups": "[role=\"group\"]",
+    "dialog": "[role=\"dialog\"]",
+    "opener": "#opener",
+    "close": "[data-slot=\"dialog-close-button\"]",
+    "create": "[aria-label=\"Workspace\"] > li:nth-child(2)",
+    "archive": "[aria-label=\"Workspace\"] > li:nth-child(3)",
+    "profile": "[aria-label=\"Account\"] > li:nth-child(2)",
+    "theme": "[aria-label=\"Account\"] > li:nth-child(3)",
+    "outside": "#outside",
+    "next": "#next"
+  },
+  "target": "input",
+  "items": [
+    { "value": "create", "label": "Create project", "keywords": ["new", "add"], "group": "Workspace" },
+    { "value": "archive", "label": "Archive project", "disabled": true, "group": "Workspace" },
+    { "value": "profile", "label": "Edit profile", "group": "Account" },
+    { "value": "theme", "label": "Change theme", "group": "Account" }
+  ],
+  "scenarios": [
+    {
+      "name": "[listbox.arrows] arrows skip a disabled option and wrap around",
+      "steps": [
+        ["focus", "input"],
+        ["shows", "highlighted", "Create project"],
+        ["refers", "input", "aria-activedescendant", "Create project"],
+        ["key", "ArrowDown"],
+        ["wait", 50],
+        ["shows", "highlighted", "Edit profile"],
+        ["refers", "input", "aria-activedescendant", "Edit profile"],
+        ["key", "ArrowDown"],
+        ["wait", 50],
+        ["shows", "highlighted", "Change theme"],
+        ["key", "ArrowDown"],
+        ["wait", 50],
+        ["shows", "highlighted", "Create project"],
+        ["key", "ArrowUp"],
+        ["wait", 50],
+        ["shows", "highlighted", "Change theme"],
+        ["key", "Home"],
+        ["wait", 50],
+        ["shows", "highlighted", "Create project"],
+        ["key", "End"],
+        ["wait", 50],
+        ["shows", "highlighted", "Change theme"]
+      ]
+    },
+    {
+      "name": "[combobox.edges] arrows skip disabled options and clamp at both ends when loop is false",
+      "props": { "loop": false },
+      "steps": [
+        ["focus", "input"],
+        ["key", "ArrowUp"],
+        ["wait", 50],
+        ["shows", "highlighted", "Create project"],
+        ["key", "End"],
+        ["wait", 50],
+        ["shows", "highlighted", "Change theme"],
+        ["key", "ArrowDown"],
+        ["wait", 50],
+        ["shows", "highlighted", "Change theme"],
+        ["key", "ArrowUp"],
+        ["wait", 50],
+        ["key", "ArrowUp"],
+        ["wait", 50],
+        ["shows", "highlighted", "Create project"]
+      ]
+    },
+    {
+      "name": "[listbox.disabled] all-disabled list clears active descendant and cannot activate",
+      "props": {
+        "items": [
+          { "value": "locked", "label": "Locked", "disabled": true },
+          { "value": "frozen", "label": "Frozen", "disabled": true }
+        ]
+      },
+      "steps": [
+        ["focus", "input"],
+        ["shows", "highlighted"],
+        ["attr", "input", "aria-activedescendant", null],
+        ["key", "Enter"],
+        ["wait", 50],
+        ["press", "options"],
+        ["release"],
+        ["wait", 50],
+        ["expect"]
+      ]
+    },
+    {
+      "name": "[combobox.disabled-option] hovering or clicking a disabled option does not highlight or activate it",
+      "steps": [
+        ["focus", "input"],
+        ["shows", "highlighted", "Create project"],
+        ["move", "archive"],
+        ["wait", 50],
+        ["shows", "highlighted", "Create project"],
+        ["press", "archive"],
+        ["release"],
+        ["wait", 50],
+        ["expect"],
+        ["focused", "input"]
+      ]
+    },
+    {
+      "name": "[combobox.pointer-key] pointer hover highlights an enabled option and ArrowDown advances from it",
+      "steps": [
+        ["focus", "input"],
+        ["move", "profile"],
+        ["wait", 50],
+        ["shows", "highlighted", "Edit profile"],
+        ["refers", "input", "aria-activedescendant", "Edit profile"],
+        ["key", "ArrowDown"],
+        ["wait", 50],
+        ["shows", "highlighted", "Change theme"]
+      ]
+    },
+    {
+      "name": "[combobox.inert] pressing a group heading keeps focus in the search field",
+      "steps": [
+        ["focus", "input"],
+        ["press", "heading"],
+        ["release"],
+        ["wait", 50],
+        ["focused", "input"],
+        ["expect"]
+      ]
+    },
+    {
+      "name": "[combobox.pick] Enter or clicking an enabled option activates it once",
+      "steps": [
+        ["focus", "input"],
+        ["key", "ArrowDown"],
+        ["wait", 50],
+        ["key", "Enter"],
+        ["wait", 50],
+        ["expect", "profile"],
+        ["press", "create"],
+        ["release"],
+        ["wait", 50],
+        ["expect", "profile", "create"],
+        ["focused", "input"]
+      ]
+    },
+    {
+      "name": "[search.live] typing filters options live and hides empty groups and separators",
+      "steps": [
+        ["type", "input", "new"],
+        ["wait", 50],
+        ["shows", "options", "Create project"],
+        ["shows", "heading", "Workspace"],
+        ["shows", "separator"],
+        ["shows", "highlighted", "Create project"],
+        ["called", "search", "n", "ne", "new"]
+      ]
+    },
+    {
+      "name": "[search.clear] clearing the search restores all options and highlights the first enabled one",
+      "steps": [
+        ["fill", "input", "pro"],
+        ["wait", 50],
+        ["shows", "options", "Create project", "Archive project", "Edit profile"],
+        ["fill", "input", ""],
+        ["wait", 50],
+        ["shows", "options", "Create project", "Archive project", "Edit profile", "Change theme"],
+        ["shows", "highlighted", "Create project"],
+        ["refers", "input", "aria-activedescendant", "Create project"]
+      ]
+    },
+    {
+      "name": "[search.none] no matching options clears aria-activedescendant, shows emptyText, and recovers when edited",
+      "steps": [
+        ["fill", "input", "zzz"],
+        ["wait", 50],
+        ["shows", "options"],
+        ["shows", "empty", "No results found."],
+        ["shows", "highlighted"],
+        ["attr", "input", "aria-activedescendant", null],
+        ["fill", "input", "theme"],
+        ["wait", 50],
+        ["shows", "options", "Change theme"],
+        ["shows", "empty"],
+        ["shows", "highlighted", "Change theme"]
+      ]
+    },
+    {
+      "name": "[combobox.case] search is case-insensitive and matches trimmed query",
+      "steps": [
+        ["fill", "input", "  PROF  "],
+        ["wait", 50],
+        ["shows", "options", "Edit profile"]
+      ]
+    },
+    {
+      "name": "[combobox.label-text] textValue is matched while shortcut hints are excluded from search",
+      "props": {
+        "items": [
+          { "value": "profile", "label": "Profile", "text": "Account settings", "shortcut": "P" }
+        ]
+      },
+      "steps": [
+        ["type", "input", "settings"],
+        ["wait", 50],
+        ["shows", "options", "ProfileP"],
+        ["fill", "input", "profile"],
+        ["wait", 50],
+        ["shows", "options"],
+        ["fill", "input", "P"],
+        ["wait", 50],
+        ["shows", "options"]
+      ]
+    },
+    {
+      "name": "[combobox.accent] plain and accented text match each other including đ and d",
+      "props": {
+        "items": [
+          { "value": "dn", "label": "Đà Nẵng" },
+          { "value": "data", "label": "Data export" },
+          { "value": "sp", "label": "São Paulo" },
+          { "value": "zr", "label": "Zürich" },
+          { "value": "food", "label": "Noodles", "keywords": ["Phở"] }
+        ]
+      },
+      "steps": [
+        ["fill", "input", "da"],
+        ["wait", 50],
+        ["shows", "options", "Đà Nẵng", "Data export"],
+        ["fill", "input", "Đà"],
+        ["wait", 50],
+        ["shows", "options", "Đà Nẵng", "Data export"],
+        ["fill", "input", "sao pau"],
+        ["wait", 50],
+        ["shows", "options", "São Paulo"],
+        ["fill", "input", "ZUR"],
+        ["wait", 50],
+        ["shows", "options", "Zürich"],
+        ["fill", "input", "pho"],
+        ["wait", 50],
+        ["shows", "options", "Noodles"],
+        ["key", "Enter"],
+        ["wait", 50],
+        ["expect", "food"]
+      ]
+    },
+    {
+      "name": "[combobox.script-marks] non-Latin script marks still distinguish results",
+      "props": {
+        "items": [
+          { "value": "jp", "label": "がくせい" },
+          { "value": "iy", "label": "Йод" },
+          { "value": "i", "label": "Иод" },
+          { "value": "gr", "label": "Άλφα" },
+          { "value": "vi", "label": "Việt" }
+        ]
+      },
+      "steps": [
+        ["fill", "input", "がく"],
+        ["wait", 50],
+        ["shows", "options", "がくせい"],
+        ["fill", "input", "かく"],
+        ["wait", 50],
+        ["shows", "options"],
+        ["fill", "input", "ио"],
+        ["wait", 50],
+        ["shows", "options", "Иод"],
+        ["fill", "input", "йо"],
+        ["wait", 50],
+        ["shows", "options", "Йод"],
+        ["fill", "input", "αλ"],
+        ["wait", 50],
+        ["shows", "options"],
+        ["fill", "input", "άλ"],
+        ["wait", 50],
+        ["shows", "options", "Άλφα"],
+        ["fill", "input", "viet"],
+        ["wait", 50],
+        ["shows", "options", "Việt"]
+      ]
+    },
+    {
+      "name": "[combobox.live-ime] composed text filters live as composition updates and commits",
+      "steps": [
+        ["compose", "input", "p"],
+        ["wait", 50],
+        ["shows", "options", "Create project", "Archive project", "Edit profile"],
+        ["compose", "input", "pro"],
+        ["wait", 50],
+        ["shows", "options", "Create project", "Archive project", "Edit profile"],
+        ["compose", "input", "prof"],
+        ["wait", 50],
+        ["shows", "options", "Edit profile"],
+        ["commit", "input", "prof"],
+        ["wait", 50],
+        ["shows", "input", "prof"],
+        ["shows", "highlighted", "Edit profile"],
+        ["key", "Enter"],
+        ["wait", 50],
+        ["expect", "profile"]
+      ]
+    },
+    {
+      "name": "[combobox.ime] Enter during composition does not activate the highlighted option",
+      "steps": [
+        ["compose", "input", "pro"],
+        ["wait", 50],
+        ["key", "Enter"],
+        ["wait", 50],
+        ["expect"],
+        ["commit", "input", "pro"],
+        ["wait", 50],
+        ["key", "Enter"],
+        ["wait", 50],
+        ["expect", "create"]
+      ]
+    },
+    {
+      "name": "[combobox.ime] arrows during composition do not move the highlight",
+      "steps": [
+        ["compose", "input", "pro"],
+        ["wait", 50],
+        ["shows", "highlighted", "Create project"],
+        ["key", "ArrowDown"],
+        ["wait", 50],
+        ["shows", "highlighted", "Create project"],
+        ["key", "ArrowUp"],
+        ["wait", 50],
+        ["shows", "highlighted", "Create project"],
+        ["commit", "input", "pro"],
+        ["wait", 50],
+        ["key", "ArrowDown"],
+        ["wait", 50],
+        ["shows", "highlighted", "Edit profile"]
+      ]
+    },
+    {
+      "name": "[combobox.ime] pointer click during composition does not activate an option",
+      "steps": [
+        ["compose", "input", "pro"],
+        ["wait", 50],
+        ["press", "create"],
+        ["release"],
+        ["wait", 50],
+        ["expect"],
+        ["commit", "input", "pro"],
+        ["wait", 50],
+        ["press", "create"],
+        ["release"],
+        ["wait", 50],
+        ["expect", "create"]
+      ]
+    },
+    {
+      "name": "[combobox.refilter] adding an option keeps the current highlight",
+      "steps": [
+        ["focus", "input"],
+        ["key", "ArrowDown"],
+        ["wait", 50],
+        ["shows", "highlighted", "Edit profile"],
+        ["set", {
+          "items": [
+            { "value": "create", "label": "Create project", "group": "Workspace" },
+            { "value": "archive", "label": "Archive project", "disabled": true, "group": "Workspace" },
+            { "value": "deploy", "label": "Deploy app", "group": "Workspace" },
+            { "value": "profile", "label": "Edit profile", "group": "Account" },
+            { "value": "theme", "label": "Change theme", "group": "Account" }
+          ]
+        }],
+        ["wait", 50],
+        ["shows", "options", "Create project", "Archive project", "Deploy app", "Edit profile", "Change theme"],
+        ["shows", "highlighted", "Edit profile"],
+        ["refers", "input", "aria-activedescendant", "Edit profile"]
+      ]
+    },
+    {
+      "name": "[combobox.refilter] removing the highlighted option highlights the first enabled match",
+      "steps": [
+        ["focus", "input"],
+        ["key", "ArrowDown"],
+        ["wait", 50],
+        ["shows", "highlighted", "Edit profile"],
+        ["set", {
+          "items": [
+            { "value": "create", "label": "Create project", "group": "Workspace" },
+            { "value": "archive", "label": "Archive project", "disabled": true, "group": "Workspace" },
+            { "value": "theme", "label": "Change theme", "group": "Account" }
+          ]
+        }],
+        ["wait", 50],
+        ["shows", "highlighted", "Create project"],
+        ["refers", "input", "aria-activedescendant", "Create project"],
+        ["key", "Enter"],
+        ["wait", 50],
+        ["expect", "create"]
+      ]
+    },
+    {
+      "name": "[combobox.refilter] disabling the highlighted option moves the highlight to the first enabled match",
+      "steps": [
+        ["focus", "input"],
+        ["key", "ArrowDown"],
+        ["wait", 50],
+        ["shows", "highlighted", "Edit profile"],
+        ["set", {
+          "items": [
+            { "value": "create", "label": "Create project", "group": "Workspace" },
+            { "value": "archive", "label": "Archive project", "disabled": true, "group": "Workspace" },
+            { "value": "profile", "label": "Edit profile", "disabled": true, "group": "Account" },
+            { "value": "theme", "label": "Change theme", "group": "Account" }
+          ]
+        }],
+        ["wait", 50],
+        ["shows", "highlighted", "Create project"],
+        ["refers", "input", "aria-activedescendant", "Create project"],
+        ["key", "Enter"],
+        ["wait", 50],
+        ["expect", "create"]
+      ]
+    },
+    {
+      "name": "[combobox.refilter] replacing all options updates the list and highlights the first enabled match",
+      "steps": [
+        ["focus", "input"],
+        ["key", "ArrowDown"],
+        ["wait", 50],
+        ["set", {
+          "items": [
+            { "value": "kiwi", "label": "Kiwi" },
+            { "value": "kumquat", "label": "Kumquat" }
+          ]
+        }],
+        ["wait", 50],
+        ["shows", "options", "Kiwi", "Kumquat"],
+        ["shows", "highlighted", "Kiwi"],
+        ["refers", "input", "aria-activedescendant", "Kiwi"],
+        ["key", "Enter"],
+        ["wait", 50],
+        ["expect", "kiwi"]
+      ]
+    },
+    {
+      "name": "[combobox.refilter] reordering options keeps the highlight on its option and arrows move from its new place",
+      "steps": [
+        ["focus", "input"],
+        ["key", "ArrowDown"],
+        ["wait", 50],
+        ["shows", "highlighted", "Edit profile"],
+        ["set", {
+          "items": [
+            { "value": "profile", "label": "Edit profile" },
+            { "value": "create", "label": "Create project" },
+            { "value": "theme", "label": "Change theme" }
+          ]
+        }],
+        ["wait", 50],
+        ["shows", "options", "Edit profile", "Create project", "Change theme"],
+        ["shows", "highlighted", "Edit profile"],
+        ["key", "ArrowDown"],
+        ["wait", 50],
+        ["shows", "highlighted", "Create project"]
+      ]
+    },
+    {
+      "name": "[combobox.refilter] emptying the options clears highlight and shows emptyText, then new options highlight the first match",
+      "steps": [
+        ["focus", "input"],
+        ["set", { "items": [] }],
+        ["wait", 50],
+        ["shows", "options"],
+        ["shows", "empty", "No results found."],
+        ["shows", "highlighted"],
+        ["attr", "input", "aria-activedescendant", null],
+        ["key", "Enter"],
+        ["wait", 50],
+        ["expect"],
+        ["set", {
+          "items": [
+            { "value": "first", "label": "First action" },
+            { "value": "second", "label": "Second action" }
+          ]
+        }],
+        ["wait", 50],
+        ["shows", "options", "First action", "Second action"],
+        ["shows", "highlighted", "First action"],
+        ["refers", "input", "aria-activedescendant", "First action"]
+      ]
+    },
+    {
+      "name": "[listbox.controlled] controlled search held by the app keeps its text and options",
+      "props": { "search": "cr" },
+      "steps": [
+        ["hold"],
+        ["type", "input", "e"],
+        ["wait", 50],
+        ["called", "search", "cre"],
+        ["shows", "input", "cr"],
+        ["shows", "options", "Create project"],
+        ["accept"],
+        ["wait", 50],
+        ["shows", "input", "cre"],
+        ["shows", "options", "Create project"]
+      ]
+    },
+    {
+      "name": "[listbox.controlled] controlled search rejected after navigating keeps the moved highlight",
+      "props": { "search": "" },
+      "steps": [
+        ["focus", "input"],
+        ["key", "ArrowDown"],
+        ["wait", 50],
+        ["shows", "highlighted", "Edit profile"],
+        ["hold"],
+        ["fill", "input", "e"],
+        ["wait", 50],
+        ["shows", "input", ""],
+        ["shows", "options", "Create project", "Archive project", "Edit profile", "Change theme"],
+        ["shows", "highlighted", "Edit profile"],
+        ["refers", "input", "aria-activedescendant", "Edit profile"],
+        ["accept"],
+        ["wait", 50],
+        ["shows", "input", "e"],
+        ["shows", "options", "Create project", "Archive project", "Edit profile", "Change theme"],
+        ["shows", "highlighted", "Create project"]
+      ]
+    },
+    {
+      "name": "[dialog.initial] opening CommandDialog focuses the search input",
+      "props": { "dialog": true, "open": false },
+      "steps": [
+        ["shows", "dialog"],
+        ["press", "opener"],
+        ["release"],
+        ["wait", 50],
+        ["focused", "input"],
+        ["shows", "options", "Create project", "Archive project", "Edit profile", "Change theme"],
+        ["key", "Escape"],
+        ["wait", 50]
+      ]
+    },
+    {
+      "name": "[dialog.dismiss] Escape closes CommandDialog and restores focus to the opener",
+      "props": { "dialog": true, "open": false },
+      "steps": [
+        ["focus", "opener"],
+        ["press", "opener"],
+        ["release"],
+        ["wait", 50],
+        ["focused", "input"],
+        ["key", "Escape"],
+        ["wait", 50],
+        ["called", "open", false],
+        ["shows", "dialog"],
+        ["focused", "opener"]
+      ]
+    },
+    {
+      "name": "[dialog.dismiss] activating an option closes CommandDialog, restores focus, and reopening resets uncontrolled search",
+      "props": { "dialog": true, "open": false },
+      "steps": [
+        ["press", "opener"],
+        ["release"],
+        ["wait", 50],
+        ["type", "input", "pro"],
+        ["wait", 50],
+        ["key", "ArrowDown"],
+        ["wait", 50],
+        ["key", "Enter"],
+        ["wait", 50],
+        ["expect", "profile"],
+        ["called", "open", false],
+        ["shows", "dialog"],
+        ["focused", "opener"],
+        ["press", "opener"],
+        ["release"],
+        ["wait", 50],
+        ["shows", "input", ""],
+        ["shows", "options", "Create project", "Archive project", "Edit profile", "Change theme"],
+        ["key", "Escape"],
+        ["wait", 50]
+      ]
+    },
+    {
+      "name": "[combobox.escape] Escape during IME composition inside CommandDialog leaves the dialog open, then closes after commit",
+      "props": { "dialog": true, "open": true },
+      "steps": [
+        ["wait", 50],
+        ["compose", "input", "cr"],
+        ["wait", 50],
+        ["key", "Escape"],
+        ["wait", 50],
+        ["attr", "dialog", "role", "dialog"],
+        ["called", "open"],
+        ["commit", "input", "cr"],
+        ["wait", 50],
+        ["key", "Escape"],
+        ["wait", 50],
+        ["called", "open", false],
+        ["shows", "dialog"]
+      ]
+    },
+    {
+      "name": "[dialog.updates] CommandDialog controlled open rejected on Escape stays open and closes when accepted",
+      "props": { "dialog": true, "open": true },
+      "steps": [
+        ["wait", 50],
+        ["hold"],
+        ["key", "Escape"],
+        ["wait", 50],
+        ["called", "open", false],
+        ["attr", "dialog", "role", "dialog"],
+        ["accept"],
+        ["wait", 50],
+        ["shows", "dialog"]
+      ]
+    },
+    {
+      "name": "[dialog.updates] CommandDialog controlled open rejected on item activation fires onSelect and stays open",
+      "props": { "dialog": true, "open": true },
+      "steps": [
+        ["wait", 50],
+        ["hold"],
+        ["key", "Enter"],
+        ["wait", 50],
+        ["expect", "create"],
+        ["called", "open", false],
+        ["attr", "dialog", "role", "dialog"],
+        ["accept"],
+        ["wait", 50],
+        ["shows", "dialog"]
+      ]
+    },
+    {
+      "name": "[combobox.handlers-pass] consumer keydown handler can prevent ArrowDown without blocking other keys, and inline Escape is left to the owner",
+      "props": { "keep": ["ArrowDown"] },
+      "steps": [
+        ["focus", "input"],
+        ["key", "ArrowDown"],
+        ["wait", 50],
+        ["shows", "highlighted", "Create project"],
+        ["key", "Escape"],
+        ["wait", 50],
+        ["called", "Escape", "left"]
+      ]
+    }
+  ]
+}

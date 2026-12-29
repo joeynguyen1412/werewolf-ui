@@ -142,6 +142,9 @@ export default defineComponent({
     )
     const query = computed(() => props.search ?? innerSearch.value)
     const highlighted = ref<string>()
+    watch(query, () => {
+      highlighted.value = undefined
+    }, { flush: "sync" })
     const input = ref<HTMLInputElement>()
     const list = ref<HTMLUListElement>()
     let composing = false
@@ -233,9 +236,9 @@ export default defineComponent({
       scrollActiveIntoView(currentActiveId)
 
       const changeSearch = (value: string) => {
-        highlighted.value = undefined
         if (props.search === undefined) innerSearch.value = value
         emit("update:search", value)
+        if (input.value && input.value.value !== query.value) input.value.value = query.value
       }
       const activate = (option: Option) => {
         if (option.disabled || composing) return
@@ -316,7 +319,6 @@ export default defineComponent({
             style: place ? { top: place.start + "px" } : undefined,
             "aria-posinset": place?.posinset,
             "aria-setsize": place?.setsize,
-            onMousedown: (event: MouseEvent) => event.preventDefault(),
             onPointermove: () => {
               if (!option.disabled) highlighted.value = option.value
             },
@@ -335,7 +337,7 @@ export default defineComponent({
       const plainList = () =>
         h(
           "ul",
-          { ref: list, id: listId, role: "listbox", "aria-label": props.label, "data-slot": "command-list", class: comboboxListClassName },
+          { ref: list, id: listId, role: "listbox", "aria-label": props.label, "data-slot": "command-list", class: comboboxListClassName, onMousedown: (event: MouseEvent) => event.preventDefault() },
           entries.map((entry, index) => {
             if (entry.kind === "item") return optionRow(entry.option)
             if (entry.kind === "separator")
@@ -398,7 +400,7 @@ export default defineComponent({
 
         return h(
           "ul",
-          { ref: list, id: listId, role: "listbox", "aria-label": props.label, "data-slot": "command-list", "data-virtual": "", class: cn(comboboxListClassName, "relative") },
+          { ref: list, id: listId, role: "listbox", "aria-label": props.label, "data-slot": "command-list", "data-virtual": "", class: cn(comboboxListClassName, "relative"), onMousedown: (event: MouseEvent) => event.preventDefault() },
           [
             h("li", { role: "presentation", "aria-hidden": "true", "data-slot": "command-spacer", style: { height: layout.total + "px" } }),
             ...runs.flatMap(({ group, places }) => {

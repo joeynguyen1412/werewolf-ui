@@ -69,6 +69,7 @@ jobs:
               number-input-scrubbing
               combobox
               combobox-dialog
+              command
               indicator-direction
               inherited-direction
               resizable-panels

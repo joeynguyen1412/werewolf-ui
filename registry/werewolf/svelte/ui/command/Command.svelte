@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { getContext, onDestroy, setContext, tick } from "svelte"
+  import { getContext, onDestroy, setContext, tick, untrack } from "svelte"
 
   import { cn } from "@/registry/werewolf/lib/utils"
   import { setFieldValue, useAgentControl } from "@/registry/werewolf/svelte/lib/agent-control"
@@ -58,6 +58,15 @@
   let ownSearch = $state(defaultSearch)
   const query = $derived(search ?? ownSearch)
   let highlighted = $state<string>()
+  let prevQuery = untrack(() => query)
+  $effect.pre(() => {
+    // Once the app holds the value, the own copy lets go of it, so setting it back to undefined clears the control.
+    if (search !== undefined) ownSearch = ""
+    if (query !== prevQuery) {
+      prevQuery = query
+      highlighted = undefined
+    }
+  })
   let input = $state<HTMLInputElement>()
   let list = $state<HTMLUListElement>()
   let composing = false
@@ -162,11 +171,10 @@
   const optionAt = (index: number) => rows[index] as Extract<Row, { kind: "option" }>
 
   function changeSearch(next: string) {
-    highlighted = undefined
-    // From here on the prop holds it, so an app that sets the prop back to undefined clears it.
-    ownSearch = ""
+    ownSearch = next
     search = next
     onSearchChange?.(next)
+    if (input && input.value !== query) input.value = query
   }
   function activate(option: Option) {
     if (option.disabled || composing) return
@@ -240,7 +248,6 @@
     style={place ? `top: ${place.start}px` : undefined}
     aria-posinset={place?.posinset}
     aria-setsize={place ? setsize : undefined}
-    onmousedown={(event) => event.preventDefault()}
     onpointermove={() => {
       if (!option.disabled) highlighted = option.value
     }}
@@ -248,8 +255,7 @@
     {@attach place && measure}
   >
     {#if option.leadingIcon}<span aria-hidden="true">{@render option.leadingIcon()}</span>{/if}
-    <span class="min-w-0 truncate">{#if option.label}{@render option.label()}{:else}{option.text}{/if}</span>
-    {#if option.shortcut}
+    <span class="min-w-0 truncate">{#if option.label}{@render option.label()}{:else}{option.text}{/if}</span>{#if option.shortcut}
       <span data-slot="command-shortcut-container" class={cn(commandShortcutClassName, "inline-flex items-center")}>
         {#if typeof option.shortcut === "string"}<CommandShortcut>{option.shortcut}</CommandShortcut>{:else}{@render option.shortcut()}{/if}
       </span>
@@ -297,7 +303,7 @@
     oninput={(event) => changeSearch(event.currentTarget.value)}
   />
   {#if virtual}
-    <ul bind:this={list} id={listId} role="listbox" aria-label={label} data-slot="command-list" data-virtual="" class={cn(comboboxListClassName, "relative")}>
+    <ul bind:this={list} id={listId} role="listbox" aria-label={label} data-slot="command-list" data-virtual="" class={cn(comboboxListClassName, "relative")} onmousedown={(event) => event.preventDefault()}>
       <li role="presentation" aria-hidden="true" data-slot="command-spacer" style={`height: ${layout.total}px`}></li>
       {#each runs as run (run.group ? `group ${run.group.entry}` : `rows ${run.places[0]}`)}
         {#if !run.group}
@@ -323,7 +329,7 @@
       {/each}
     </ul>
   {:else}
-    <ul bind:this={list} id={listId} role="listbox" aria-label={label} data-slot="command-list" class={comboboxListClassName}>
+    <ul bind:this={list} id={listId} role="listbox" aria-label={label} data-slot="command-list" class={comboboxListClassName} onmousedown={(event) => event.preventDefault()}>
       {#each entries as entry, index (entry.kind === "item" ? `item ${entry.option.value}` : `${entry.kind} ${index}`)}
         {#if entry.kind === "item"}
           {@render optionRow(entry.option)}
