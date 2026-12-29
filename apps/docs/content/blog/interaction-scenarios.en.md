@@ -4,6 +4,8 @@ description: "How I found bugs my old tests had missed in three components: writ
 date: 2026-12-26
 author: Joey Nguyen
 tags: testing, components, AI agents
+cover: /blog/interaction-scenarios/cover.webp
+image: /blog/interaction-scenarios/og.png
 draft: true
 ---
 

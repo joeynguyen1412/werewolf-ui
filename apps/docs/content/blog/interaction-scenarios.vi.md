@@ -4,6 +4,8 @@ description: "Cách mình tìm ra những lỗi mà test cũ bỏ sót ở ba co
 date: 2026-12-26
 author: Joey Nguyen
 tags: testing, components, AI agents
+cover: /blog/interaction-scenarios/cover.webp
+image: /blog/interaction-scenarios/og.png
 draft: true
 ---
 
