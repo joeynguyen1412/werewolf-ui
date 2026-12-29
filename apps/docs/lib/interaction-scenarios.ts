@@ -32,6 +32,7 @@ export const SCENARIO_COVERAGE: readonly ScenarioCoverage[] = [
   { component: "Tree", lists: ["tree"], evidence: ["tree-interactions"], web: 23, angular: 21 },
   { component: "Calendar", lists: ["calendar"], evidence: ["calendar-date-picker-interactions"], web: 15, angular: 14 },
   { component: "DatePicker", lists: ["date-picker"], evidence: ["calendar-date-picker-interactions"], web: 11, angular: 10 },
+  { component: "Carousel", lists: ["carousel"], evidence: ["carousel-interactions"], web: 19, angular: 18 },
 ]
 
 const total = (framework: "web" | "angular") => SCENARIO_COVERAGE.reduce((sum, row) => sum + row[framework], 0)

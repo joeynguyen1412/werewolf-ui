@@ -1,5 +1,4 @@
 <script lang="ts" generics="T">
-  import { onMount } from "svelte"
   import IconChevronLeft from "@tabler/icons-svelte-runes/icons/chevron-left"
   import IconChevronRight from "@tabler/icons-svelte-runes/icons/chevron-right"
 
@@ -38,6 +37,14 @@
     ...rest
   }: CarouselProps<T> = $props()
 
+  const EDITABLE = "input, textarea, select, [contenteditable='true'], [contenteditable='']"
+  const isEditable = (target: EventTarget | null) =>
+    target instanceof Element && (Boolean(target.closest(EDITABLE)) || (target as HTMLElement).isContentEditable)
+  const isRtl = (el: Element) => {
+    const attr = el.closest('[dir="ltr"],[dir="rtl"]')?.getAttribute("dir")
+    return attr ? attr === "rtl" : getComputedStyle(el).direction === "rtl"
+  }
+
   // svelte-ignore state_referenced_locally
   let own = $state(defaultIndex)
   const count = $derived(slides?.length ?? items?.length ?? 0)
@@ -56,16 +63,32 @@
   let viewport = $state<HTMLDivElement | null>(null)
   let track = $state<HTMLDivElement | null>(null)
   let direction = $state(1)
-  onMount(() => {
-    if (root) direction = getComputedStyle(root).direction === "rtl" ? -1 : 1
+  let focusDot = -1
+  $effect(() => {
+    if (!root) return
+    const sync = () => {
+      direction = isRtl(root!) ? -1 : 1
+    }
+    sync()
+    const observer = new MutationObserver(sync)
+    observer.observe(root.ownerDocument.documentElement, { subtree: true, attributes: true, attributeFilter: ["dir"] })
+    return () => observer.disconnect()
+  })
+  $effect(() => {
+    const value = shown
+    if (focusDot !== value) return
+    focusDot = -1
+    root?.querySelectorAll<HTMLElement>('[data-slot="carousel-indicator"]')[value]?.focus()
   })
 
   function commit(next: number) {
+    focusDot = -1
     const value = clampCarouselIndex(next, count, loop)
     if (value === shown) return
     own = value
     index = value
     onIndexChange?.(value)
+    return value
   }
 
   const baseTransform = $derived(`translate3d(${shown * direction * -100}%, 0, 0)`)
@@ -88,7 +111,8 @@
 
   function onPointerdown(event: PointerEvent) {
     suppressClick = false
-    if (event.button !== 0 || count < 2) return
+    if (drag || event.isPrimary === false || event.button !== 0 || count < 2) return
+    if (isEditable(event.target)) return
     drag = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp, locked: false }
   }
 
@@ -146,12 +170,14 @@
     onkeydown?.(event)
     if (event.defaultPrevented) return
     const target = event.target
-    if (target instanceof HTMLElement && target.closest("input, textarea, select, [contenteditable='true']")) return
-    const rtl = getComputedStyle(event.currentTarget).direction === "rtl"
-    const next = carouselKeyTarget(shown, count, event.key, loop, rtl)
+    if (isEditable(target)) return
+    const next = carouselKeyTarget(shown, count, event.key, loop, isRtl(event.currentTarget))
     if (next === null) return
     event.preventDefault()
-    commit(next)
+    const committed = commit(next)
+    if (committed !== undefined && target instanceof Element && target.closest('[data-slot="carousel-indicator"]')) {
+      focusDot = committed
+    }
   }
 </script>
 
