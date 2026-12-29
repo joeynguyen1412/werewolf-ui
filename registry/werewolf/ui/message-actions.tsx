@@ -12,6 +12,7 @@ import {
 } from "@tabler/icons-react"
 
 import { EMOJI_CATEGORIES, QUICK_REACTIONS } from "@/registry/werewolf/lib/emoji-data"
+import { readDirection } from "@/registry/werewolf/lib/behaviors-state"
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Button } from "@/registry/werewolf/ui/button"
 import { EmojiPicker, type EmojiPickerLabels } from "@/registry/werewolf/ui/emoji-picker"
@@ -143,6 +144,7 @@ function MessageActions({
       <div
         ref={rootRef}
         data-slot="message-actions"
+        data-state={open ? "open" : undefined}
         role="toolbar"
         aria-label={words.toolbar}
         className={cn(messageActionsRootClassName, className)}
@@ -155,7 +157,7 @@ function MessageActions({
           const all = buttons()
           const index = all.indexOf(event.target as HTMLButtonElement)
           if (index < 0) return
-          const rtl = getComputedStyle(event.currentTarget).direction === "rtl"
+          const rtl = readDirection(event.currentTarget) === "rtl"
           const step = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1 }[event.key]
           const next = step !== undefined ? (index + step + all.length) % all.length : event.key === "Home" ? 0 : event.key === "End" ? all.length - 1 : -1
           if (next < 0) return

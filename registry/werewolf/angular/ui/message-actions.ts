@@ -206,7 +206,8 @@ export class MessageActions extends Part {
     const all = this.buttons()
     const index = all.indexOf(event.target as HTMLButtonElement)
     if (index < 0) return
-    const rtl = getComputedStyle(this.root().nativeElement).direction === "rtl"
+    const root = this.root().nativeElement
+    const rtl = (getComputedStyle(root).direction || root.closest('[dir="ltr"],[dir="rtl"]')?.getAttribute("dir")) === "rtl"
     const step = ({ ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1 } as Record<string, number>)[event.key]
     const next = step !== undefined ? (index + step + all.length) % all.length : event.key === "Home" ? 0 : event.key === "End" ? all.length - 1 : -1
     if (next < 0) return

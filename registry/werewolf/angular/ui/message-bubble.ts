@@ -404,6 +404,14 @@ export class MessageBubble extends Part implements AfterViewInit {
 
   constructor() {
     super()
+    // Stop Checkbox from toggling locally before MessageList updates selection.
+    inject<ElementRef<HTMLElement>>(ElementRef).nativeElement.addEventListener(
+      "click",
+      (event) => {
+        if (event.target instanceof Element && event.target.closest('[data-slot="message-bubble-select"] [role="checkbox"]')) event.preventDefault()
+      },
+      { capture: true },
+    )
     const own = (event: Event) => (event.target as Element).closest(MESSAGE_BUBBLE_OWN_PRESS)
     // The row toggles in selection mode as a larger target for its checkbox, which keeps the keyboard.
     listenAfterApp("click", (event) => {

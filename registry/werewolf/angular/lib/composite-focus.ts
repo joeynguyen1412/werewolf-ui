@@ -100,7 +100,7 @@ export function useCompositeFocus(root: HTMLElement, options: CompositeFocusOpti
     const list = items()
     const index = list.findIndex((item) => item === target || item.contains(target))
     if (index === -1) return
-    const dir = options.dir() ?? (getComputedStyle(root).direction === "rtl" ? "rtl" : "ltr")
+    const dir = options.dir() ?? ((getComputedStyle(root).direction || root.closest('[dir="ltr"],[dir="rtl"]')?.getAttribute("dir")) === "rtl" ? "rtl" : "ltr")
     const next = compositeStep(index, list.length, event.key, { orientation: options.orientation(), loop: options.loop(), dir })
     if (next === null) return
     event.preventDefault()

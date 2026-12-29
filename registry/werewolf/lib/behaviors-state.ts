@@ -38,5 +38,5 @@ export function useControllableState<T>({
 /** Reads the writing direction an element renders in, so arrow keys and drags follow it. */
 export function readDirection(element: Element | null | undefined): "ltr" | "rtl" {
   if (!element || typeof getComputedStyle === "undefined") return "ltr"
-  return getComputedStyle(element).direction === "rtl" ? "rtl" : "ltr"
+  return (getComputedStyle(element).direction || element.closest('[dir="ltr"],[dir="rtl"]')?.getAttribute("dir")) === "rtl" ? "rtl" : "ltr"
 }
