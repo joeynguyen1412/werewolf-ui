@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, provide, ref, useId } from "vue"
+import { computed, onBeforeUnmount, onMounted, provide, ref, useId } from "vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Popover, PopoverContent, PopoverTrigger } from "@/registry/werewolf/vue/ui/popover"
@@ -17,6 +17,7 @@ import {
   colorPickerTriggerClassName,
   colorPickerTriggerSizeClassName,
   colorPickerTriggerVariantClassName,
+  hexToHsv,
   useColorState,
   useIsDesktop,
   type ColorPickerProps,
@@ -67,8 +68,22 @@ const state = useColorState(
 )
 const isDesktop = useIsDesktop()
 const areaThumb = ref<HTMLElement | null>(null)
+const root = ref<HTMLSpanElement | null>(null)
+const initialHex = state.hex.value
 const revertHex = { value: null as (() => boolean) | null }
 const hexId = useId()
+let page: Node | undefined
+const onReset = (event: Event) => {
+  const form = root.value?.closest("form")
+  if (event.defaultPrevented || !form || event.target !== form) return
+  state.apply(hexToHsv(initialHex))
+  state.commit()
+}
+onMounted(() => {
+  page = root.value?.getRootNode()
+  page?.addEventListener("reset", onReset)
+})
+onBeforeUnmount(() => page?.removeEventListener("reset", onReset))
 
 provide(colorPickerKey, {
   state,
@@ -95,6 +110,10 @@ function onOpenAutoFocus(e: Event) {
   e.preventDefault()
   areaThumb.value?.focus()
 }
+function onCloseAutoFocus(e: Event) {
+  const active = document.activeElement
+  if (active && active !== document.body && !active.closest('[data-slot="color-picker-content"]')) e.preventDefault()
+}
 // The first Escape reverts text in the hex field; the next one closes the panel.
 function onEscapeKeyDown(e: KeyboardEvent) {
   if (revertHex.value?.()) e.preventDefault()
@@ -102,7 +121,7 @@ function onEscapeKeyDown(e: KeyboardEvent) {
 </script>
 
 <template>
-  <span data-slot="color-picker" class="contents" :data-open="open ? '' : undefined" :data-disabled="disabled ? '' : undefined" :data-invalid="invalid ? '' : undefined">
+  <span ref="root" data-slot="color-picker" class="contents" :data-open="open ? '' : undefined" :data-disabled="disabled ? '' : undefined" :data-invalid="invalid ? '' : undefined">
     <!-- inline has no trigger and no layer of its own: the host surface owns opening, closing and Escape. The name
          names the group; the hex field stays the main way for screen reader users to pick a color. -->
     <div
@@ -152,6 +171,7 @@ function onEscapeKeyDown(e: KeyboardEvent) {
         :align="align"
         :class="colorPickerContentClassName"
         @open-auto-focus="onOpenAutoFocus"
+        @close-auto-focus="onCloseAutoFocus"
         @escape-key-down="onEscapeKeyDown"
       >
         <p v-if="title" :class="colorPickerTitleClassName">{{ title }}</p>
@@ -170,6 +190,7 @@ function onEscapeKeyDown(e: KeyboardEvent) {
         size="lg"
         class="gap-md data-disabled:opacity-disabled"
         @open-auto-focus="onOpenAutoFocus"
+        @close-auto-focus="onCloseAutoFocus"
         @escape-key-down="onEscapeKeyDown"
       >
         <SheetTitle :class="title ? undefined : 'sr-only'">{{ title ?? ariaLabel ?? ariaLabelledby }}</SheetTitle>
@@ -180,6 +201,6 @@ function onEscapeKeyDown(e: KeyboardEvent) {
         <slot />
       </SheetContent>
     </component>
-    <input v-if="name" type="hidden" :name="name" :value="state.committed.value" />
+    <input v-if="name" type="hidden" :name="name" :value="state.committed.value" :disabled="disabled" />
   </span>
 </template>

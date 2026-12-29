@@ -8,6 +8,7 @@
   if (!picker) throw new Error("ColorPicker parts must be used inside ColorPicker")
   const canonical = (preset: string) => normalizeHex(preset) ?? preset
   function pick(preset: string) {
+    picker!.revertHex.value?.()
     picker!.state.apply(hexToHsv(canonical(preset), picker!.state.hsv.h))
     picker!.state.commit()
   }

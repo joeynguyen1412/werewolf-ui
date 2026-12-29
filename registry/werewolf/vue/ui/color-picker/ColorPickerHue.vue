@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, inject, type HTMLAttributes } from "vue"
+import { computed, inject, ref, type HTMLAttributes } from "vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { STEP_KEYS, clamp, colorPickerHueClassName, colorPickerHueGripClassName, colorPickerHueThumbClassName, colorPickerKey, hueBackground, useDrag } from "."
@@ -9,7 +9,16 @@ const { class: className } = defineProps<{ class?: HTMLAttributes["class"] }>()
 const picker = inject(colorPickerKey)
 if (!picker) throw new Error("ColorPicker parts must be used inside ColorPicker")
 const { hsv, hex, apply, commit } = picker.state
-const drag = useDrag(({ x }) => apply({ ...hsv.value, h: x * 359 }), commit)
+const thumb = ref<HTMLElement | null>(null)
+const drag = useDrag(
+  () => {
+    picker.revertHex.value?.()
+    thumb.value?.focus()
+  },
+  ({ x }) => apply({ ...hsv.value, h: x * 359 }),
+  commit,
+  () => picker.disabled.value,
+)
 
 function onKeyDown(e: KeyboardEvent) {
   if (picker!.disabled.value || !STEP_KEYS.has(e.key)) return
@@ -29,8 +38,9 @@ const now = computed(() => Math.round(hsv.value.h))
 
 <!-- Dragging here moves the thumb; a bottom Sheet around it must not take the drag as a swipe. -->
 <template>
-  <div data-slot="color-picker-hue" data-sheet-swipe-ignore="" :class="cn(colorPickerHueClassName, className)" :style="{ background: hueBackground }" v-on="picker.disabled.value ? {} : drag">
+  <div data-slot="color-picker-hue" data-sheet-swipe-ignore="" :class="cn(colorPickerHueClassName, className)" :style="{ background: hueBackground }" v-on="drag">
     <div
+      ref="thumb"
       data-slot="color-picker-hue-thumb"
       role="slider"
       :tabindex="picker.disabled.value ? undefined : 0"

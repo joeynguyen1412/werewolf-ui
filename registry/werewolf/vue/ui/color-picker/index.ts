@@ -246,33 +246,44 @@ export function useIsDesktop() {
 export type Position = { x: number; y: number }
 
 // Pointer drag over a box. Reports the position as 0..1 of the box, and commits on release.
-export function useDrag(onMove: (p: Position) => void, onEnd: () => void) {
+export function useDrag(onDown: () => void, onMove: (p: Position) => void, onEnd: () => void, disabled: () => boolean) {
   let dragging = false
   const at = (e: PointerEvent): Position | null => {
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect()
     if (!r.width || !r.height) return null
     return { x: clamp((e.clientX - r.left) / r.width, 0, 1), y: clamp((e.clientY - r.top) / r.height, 0, 1) }
   }
-  const end = () => {
+  const detach = () => {
+    document.removeEventListener("pointerup", stop)
+    document.removeEventListener("pointercancel", stop)
+  }
+  function stop() {
     if (!dragging) return
     dragging = false
+    detach()
     onEnd()
   }
+  watch(disabled, (off) => {
+    if (off) stop()
+  })
+  onBeforeUnmount(detach)
   return {
-    onPointerdown: (e: PointerEvent) => {
-      if (e.button !== 0) return
+    pointerdown: (e: PointerEvent) => {
+      if (disabled() || e.button !== 0) return
+      e.preventDefault()
       dragging = true
       ;(e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId)
+      onDown()
+      document.addEventListener("pointerup", stop)
+      document.addEventListener("pointercancel", stop)
       const p = at(e)
       if (p) onMove(p)
     },
-    onPointermove: (e: PointerEvent) => {
-      if (!dragging) return
+    pointermove: (e: PointerEvent) => {
+      if (disabled() || !dragging) return
       const p = at(e)
       if (p) onMove(p)
     },
-    onPointerup: end,
-    onPointercancel: end,
   }
 }
 

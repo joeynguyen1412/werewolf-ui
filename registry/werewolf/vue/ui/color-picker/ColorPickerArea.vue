@@ -9,10 +9,15 @@ const { class: className } = defineProps<{ class?: HTMLAttributes["class"] }>()
 const picker = inject(colorPickerKey)
 if (!picker) throw new Error("ColorPicker parts must be used inside ColorPicker")
 const { hsv, hex, axis, apply, commit } = picker.state
-const drag = useDrag(({ x, y }) => {
-  apply({ h: hsv.value.h, s: x * 100, v: (1 - y) * 100 })
-  picker.areaThumb.value?.focus()
-}, commit)
+const drag = useDrag(
+  () => {
+    picker.revertHex.value?.()
+    picker.areaThumb.value?.focus()
+  },
+  ({ x, y }) => apply({ h: hsv.value.h, s: x * 100, v: (1 - y) * 100 }),
+  commit,
+  () => picker.disabled.value,
+)
 
 function onKeyDown(e: KeyboardEvent) {
   if (picker!.disabled.value || !STEP_KEYS.has(e.key)) return
@@ -58,7 +63,7 @@ const valueText = computed(() => `${hex.value}, ${axis.value === "saturation" ? 
     data-sheet-swipe-ignore=""
     :class="cn(colorPickerAreaClassName, className)"
     :style="{ background: areaBackground(hsv.h) }"
-    v-on="picker.disabled.value ? {} : drag"
+    v-on="drag"
   >
     <div
       :ref="(el) => (picker.areaThumb.value = el as HTMLElement | null)"

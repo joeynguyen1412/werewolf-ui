@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, inject, onBeforeUnmount, ref, useId, watchEffect } from "vue"
+import { computed, inject, onBeforeUnmount, ref, useId, watch, watchEffect } from "vue"
 
 import { Input } from "@/registry/werewolf/vue/ui/input"
 import { Label } from "@/registry/werewolf/vue/ui/label"
@@ -15,6 +15,8 @@ const errorId = useId()
 const draft = ref<string | null>(null)
 const text = computed(() => draft.value ?? hex.value)
 const invalid = computed(() => draft.value !== null && normalizeHex(draft.value) === null)
+
+watch(hex, () => (draft.value = null))
 
 watchEffect(() => {
   picker.revertHex.value = () => {

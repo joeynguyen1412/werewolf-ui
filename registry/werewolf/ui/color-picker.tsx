@@ -295,8 +295,10 @@ function Swatch({ color, size, className }: { color: string; size: ColorPickerSi
 type Position = { x: number; y: number }
 
 // Pointer drag over a box. Reports the position as 0..1 of the box, and commits on release.
-function useDrag(onMove: (p: Position) => void, onEnd: () => void) {
+function useDrag(onDown: () => void, onMove: (p: Position) => void, onEnd: () => void, disabled: boolean) {
   const dragging = React.useRef(false)
+  const endRef = React.useRef(onEnd)
+  endRef.current = onEnd
   const at = (e: React.PointerEvent<HTMLElement>): Position | null => {
     const r = e.currentTarget.getBoundingClientRect()
     if (!r.width || !r.height) return null
@@ -305,28 +307,39 @@ function useDrag(onMove: (p: Position) => void, onEnd: () => void) {
       y: clamp((e.clientY - r.top) / r.height, 0, 1),
     }
   }
+  const stop = React.useCallback(() => {
+    if (!dragging.current) return
+    dragging.current = false
+    document.removeEventListener("pointerup", stop)
+    document.removeEventListener("pointercancel", stop)
+    endRef.current()
+  }, [])
+  React.useEffect(() => {
+    if (disabled) stop()
+  }, [disabled, stop])
+  React.useEffect(
+    () => () => {
+      document.removeEventListener("pointerup", stop)
+      document.removeEventListener("pointercancel", stop)
+    },
+    [stop]
+  )
   return {
     onPointerDown: (e: React.PointerEvent<HTMLElement>) => {
-      if (e.button !== 0) return
+      if (disabled || e.button !== 0) return
+      e.preventDefault()
       dragging.current = true
       e.currentTarget.setPointerCapture?.(e.pointerId)
+      onDown()
+      document.addEventListener("pointerup", stop)
+      document.addEventListener("pointercancel", stop)
       const p = at(e)
       if (p) onMove(p)
     },
     onPointerMove: (e: React.PointerEvent<HTMLElement>) => {
-      if (!dragging.current) return
+      if (disabled || !dragging.current) return
       const p = at(e)
       if (p) onMove(p)
-    },
-    onPointerUp: () => {
-      if (!dragging.current) return
-      dragging.current = false
-      onEnd()
-    },
-    onPointerCancel: () => {
-      if (!dragging.current) return
-      dragging.current = false
-      onEnd()
     },
   }
 }
@@ -334,12 +347,17 @@ function useDrag(onMove: (p: Position) => void, onEnd: () => void) {
 const STEP_KEYS = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"])
 
 function ColorPickerArea({ className, ...props }: React.ComponentProps<"div">) {
-  const { state, areaLabel, saturationLabel, brightnessLabel, areaThumbRef, disabled } = useColorPicker()
+  const { state, areaLabel, saturationLabel, brightnessLabel, areaThumbRef, revertHexRef, disabled } = useColorPicker()
   const { hsv, hex, axis, setAxis, apply, commit, current } = state
-  const drag = useDrag(({ x, y }) => {
-    apply({ h: current.current.h, s: x * 100, v: (1 - y) * 100 })
-    areaThumbRef.current?.focus()
-  }, commit)
+  const drag = useDrag(
+    () => {
+      revertHexRef.current?.()
+      areaThumbRef.current?.focus()
+    },
+    ({ x, y }) => apply({ h: current.current.h, s: x * 100, v: (1 - y) * 100 }),
+    commit,
+    disabled
+  )
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (!STEP_KEYS.has(e.key)) return
@@ -390,7 +408,7 @@ function ColorPickerArea({ className, ...props }: React.ComponentProps<"div">) {
       data-sheet-swipe-ignore=""
       className={cn(colorPickerAreaClassName, className)}
       style={{ background: areaBackground(hsv.h) }}
-      {...(disabled ? undefined : drag)}
+      {...drag}
       {...props}
     >
       <div
@@ -413,9 +431,18 @@ function ColorPickerArea({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 function ColorPickerHue({ className, ...props }: React.ComponentProps<"div">) {
-  const { state, hueLabel, disabled } = useColorPicker()
+  const { state, hueLabel, revertHexRef, disabled } = useColorPicker()
   const { hsv, hex, apply, commit, current } = state
-  const drag = useDrag(({ x }) => apply({ ...current.current, h: x * 359 }), commit)
+  const thumbRef = React.useRef<HTMLDivElement | null>(null)
+  const drag = useDrag(
+    () => {
+      revertHexRef.current?.()
+      thumbRef.current?.focus()
+    },
+    ({ x }) => apply({ ...current.current, h: x * 359 }),
+    commit,
+    disabled
+  )
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (!STEP_KEYS.has(e.key)) return
@@ -443,10 +470,11 @@ function ColorPickerHue({ className, ...props }: React.ComponentProps<"div">) {
       data-sheet-swipe-ignore=""
       className={cn(colorPickerHueClassName, className)}
       style={{ background: hueBackground }}
-      {...(disabled ? undefined : drag)}
+      {...drag}
       {...props}
     >
       <div
+        ref={thumbRef}
         data-slot="color-picker-hue-thumb"
         role="slider"
         tabIndex={disabled ? undefined : 0}
@@ -474,6 +502,10 @@ function ColorPickerInput() {
   const [draft, setDraft] = React.useState<string | null>(null)
   const text = draft ?? hex
   const invalid = draft !== null && normalizeHex(draft) === null
+
+  React.useEffect(() => {
+    setDraft(null)
+  }, [hex])
 
   React.useEffect(() => {
     revertHexRef.current = () => {
@@ -533,7 +565,7 @@ function ColorPickerInput() {
 }
 
 function ColorPickerSwatches() {
-  const { state, swatches, disabled } = useColorPicker()
+  const { state, swatches, revertHexRef, disabled } = useColorPicker()
   const { hex, hsv, apply, commit } = state
   if (!swatches.length) return null
   return (
@@ -548,6 +580,7 @@ function ColorPickerSwatches() {
           className={colorPickerPresetClassName}
           style={{ backgroundColor: preset }}
           onClick={() => {
+            revertHexRef.current?.()
             apply(hexToHsv(preset, hsv.h))
             commit()
           }}
@@ -654,7 +687,21 @@ function ColorPicker({
   const open = openProp ?? openState
   const areaThumbRef = React.useRef<HTMLDivElement | null>(null)
   const revertHexRef = React.useRef<(() => boolean) | null>(null)
+  const rootRef = React.useRef<HTMLSpanElement | null>(null)
+  const initialHex = React.useRef(state.hex)
   const hexId = React.useId()
+
+  React.useEffect(() => {
+    const node = rootRef.current
+    const page = node?.getRootNode()
+    const onReset = (event: Event) => {
+      if (event.defaultPrevented || value !== undefined || event.target !== node?.closest("form")) return
+      state.apply(hexToHsv(initialHex.current))
+      state.commit()
+    }
+    page?.addEventListener("reset", onReset)
+    return () => page?.removeEventListener("reset", onReset)
+  }, [value !== undefined, state.apply, state.commit])
 
   const setOpen = (next: boolean) => {
     if (openProp === undefined) setOpenState(next)
@@ -722,11 +769,17 @@ function ColorPicker({
     </>
   )
 
+  const onCloseAutoFocus = (e: Event) => {
+    const active = document.activeElement
+    if (active && active !== document.body && !active.closest('[data-slot="color-picker-content"]')) e.preventDefault()
+  }
+
   const panelInvalid = invalid ? "" : undefined
 
   return (
     <ColorPickerContext.Provider value={ctx}>
       <span
+        ref={rootRef}
         data-slot="color-picker"
         className="contents"
         data-open={open ? "" : undefined}
@@ -761,6 +814,7 @@ function ColorPicker({
                 e.preventDefault()
                 areaThumbRef.current?.focus()
               }}
+              onCloseAutoFocus={onCloseAutoFocus}
               onEscapeKeyDown={(e) => {
                 // The first Escape reverts text in the hex field; the next one closes the panel.
                 if (revertHexRef.current?.()) e.preventDefault()
@@ -784,6 +838,7 @@ function ColorPicker({
                 e.preventDefault()
                 areaThumbRef.current?.focus()
               }}
+              onCloseAutoFocus={onCloseAutoFocus}
               onEscapeKeyDown={(e) => {
                 // The first Escape reverts text in the hex field; the next one closes the panel.
                 if (revertHexRef.current?.()) e.preventDefault()
@@ -794,7 +849,7 @@ function ColorPicker({
             </SheetContent>
           </Sheet>
         )}
-        {name && <input type="hidden" name={name} value={state.committed} />}
+        {name && <input type="hidden" name={name} value={state.committed} disabled={disabled} />}
       </span>
     </ColorPickerContext.Provider>
   )

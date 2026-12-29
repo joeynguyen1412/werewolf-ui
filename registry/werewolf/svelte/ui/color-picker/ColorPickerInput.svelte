@@ -18,6 +18,11 @@
   const invalid = $derived(draft !== null && normalizeHex(draft) === null)
 
   $effect(() => {
+    color.hex
+    draft = null
+  })
+
+  $effect(() => {
     picker!.revertHex.value = () => {
       if (draft === null) return false
       draft = null
