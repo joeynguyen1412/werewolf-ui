@@ -33,14 +33,24 @@ const COVER_RATIO = "40 / 21"
  * The post's cover. Decorative: the title next to it already says what the post is. The page shows it at once; list
  * cards load it as they come near the screen.
  */
-function Cover({ post, eager, className }: { post: BlogPost; eager?: boolean; className?: string }) {
+function Cover({
+  post,
+  eager,
+  ratio = COVER_RATIO,
+  className,
+}: {
+  post: BlogPost
+  eager?: boolean
+  ratio?: string
+  className?: string
+}) {
   if (!post.cover) return null
   return (
     <Image
       src={post.cover}
       placeholderSrc={post.coverPlaceholder}
       alt=""
-      ratio={COVER_RATIO}
+      ratio={ratio}
       loading={eager ? "eager" : "lazy"}
       decoding="async"
       className={cn("w-full border border-border", className)}
@@ -66,20 +76,32 @@ function Tags({ tags }: { tags: readonly string[] }) {
   )
 }
 
-function Meta({ post, lang }: { post: BlogPost; lang: Lang }) {
+/** Date and reading time. The post page adds the author; a card leaves it out, since every post here has the same one. */
+function Meta({ post, lang, author }: { post: BlogPost; lang: Lang; author?: boolean }) {
   const dict = getDictionary(lang).blog
   return (
     <p className="flex flex-wrap items-center gap-x-sm gap-y-2xs font-mono text-xs text-text-tertiary">
       <time dateTime={post.date}>{formatPostDate(post.date, lang)}</time>
-      <span aria-hidden>·</span>
-      <span>{post.author}</span>
+      {author ? (
+        <>
+          <span aria-hidden>·</span>
+          <span>{post.author}</span>
+        </>
+      ) : null}
       <span aria-hidden>·</span>
       <span>{dict.readingTime.replace("{minutes}", String(post.readingMinutes))}</span>
     </p>
   )
 }
 
-/** One post in a list: the blog page's rows and the homepage's latest posts. */
+/** The card pads its cover by spacing-sm, so the cover's corners are the card's less that gap: concentric in every preset. */
+const COVER_RADIUS = "rounded-[max(calc(var(--radius-container)_-_var(--spacing-sm)_-_var(--border-width)),0px)]"
+
+/**
+ * One post in a list: the blog page's rows and the homepage's latest posts. The cover is 4:3 in every card and sits
+ * beside the text. The title and description stop at three lines, so the text never outgrows the cover and the cover
+ * reaches all three edges it sits by. A card under 35rem (phones) stacks them.
+ */
 export function BlogPostRow({ post, lang, className }: { post: BlogPost; lang: Lang; className?: string }) {
   const dict = getDictionary(lang).blog
   const href = localePath(lang, blogPostPath(post.slug))
@@ -88,19 +110,26 @@ export function BlogPostRow({ post, lang, className }: { post: BlogPost; lang: L
       href={href}
       data-slot="blog-post-row"
       className={cn(
-        "relative flex flex-col gap-sm rounded-container border border-border bg-background-surface p-lg outline-hidden transition-control duration-fast ease-standard hover:overlay-hover focus-visible:focus-ring",
+        "@container relative block rounded-container border border-border bg-background-surface p-sm outline-hidden transition-control duration-fast ease-standard hover:overlay-hover focus-visible:focus-ring",
         className,
       )}
     >
-      {/* The card pads its content by spacing-lg, more than 8px, so the cover takes the next radius step down. */}
-      <Cover post={post} className="mb-xs rounded-element" />
-      <span className="flex flex-wrap items-center gap-sm">
-        <Meta post={post} lang={lang} />
-        {post.draft ? <Badge variant="warning">{dict.draft}</Badge> : null}
-      </span>
-      <span className="text-heading-3 text-text-primary">{post.title}</span>
-      <span className="text-body text-text-secondary">{post.description}</span>
-      <Tags tags={post.tags} />
+      <div className="flex flex-col gap-sm @min-[35rem]:flex-row">
+        <Cover
+          post={post}
+          ratio="4:3"
+          className={cn("@min-[35rem]:w-[max(45%,17.75rem)] @min-[35rem]:shrink-0 @min-[35rem]:self-start", COVER_RADIUS)}
+        />
+        <div className="flex min-w-0 flex-1 flex-col justify-center gap-sm p-sm">
+          <span className="flex flex-wrap items-center gap-sm">
+            <Meta post={post} lang={lang} />
+            {post.draft ? <Badge variant="warning">{dict.draft}</Badge> : null}
+          </span>
+          <span className="line-clamp-3 text-heading-3 text-balance text-text-primary">{post.title}</span>
+          <span className="line-clamp-3 text-body text-text-secondary">{post.description}</span>
+          <Tags tags={post.tags} />
+        </div>
+      </div>
       <LinkPending href={href} />
     </Link>
   )
@@ -163,7 +192,7 @@ export function BlogPostView({ post, lang }: { post: BlogPost; lang: Lang }) {
             <LinkPending href={localePath(lang, BLOG_PATH)} />
           </Link>
           <div className="flex flex-wrap items-center gap-sm">
-            <Meta post={post} lang={lang} />
+            <Meta post={post} lang={lang} author />
             {post.draft ? <Badge variant="warning">{dict.blog.draft}</Badge> : null}
           </div>
           <h1 className="font-display text-display-2 text-balance">{post.title}</h1>
