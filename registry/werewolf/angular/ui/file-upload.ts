@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from "@angular/common"
-import { ChangeDetectionStrategy, Component, ElementRef, TemplateRef, afterRenderEffect, booleanAttribute, computed, contentChild, effect, input, linkedSignal, model, numberAttribute, output, signal, viewChild } from "@angular/core"
+import { ChangeDetectionStrategy, Component, DOCUMENT, DestroyRef, ElementRef, TemplateRef, afterNextRender, afterRenderEffect, booleanAttribute, computed, contentChild, effect, inject, input, linkedSignal, model, numberAttribute, output, signal, viewChild } from "@angular/core"
 import { outputFromObservable } from "@angular/core/rxjs-interop"
 import IconCircleCheck from "@tabler/icons-angular/icons/IconCircleCheck"
 import IconRefresh from "@tabler/icons-angular/icons/IconRefresh"
@@ -323,7 +323,7 @@ export class FileUploadRow {
         <p [id]="errorId" data-slot="file-upload-error" [attr.role]="notice() && !problem ? 'alert' : null" [class]="errorClasses">@if (isTemplate(problem)) {<ng-container [ngTemplateOutlet]="problem" />} @else {{{ problem || notice() }}}</p>
       </ww-reveal>
       <ww-reveal [open]="items().length > 0" [class]="revealClasses" (closed)="rows.set([])">
-        <ul [id]="listId" data-slot="file-upload-list" [attr.aria-label]="words().list" [class]="listClasses">
+        <ul [id]="listId" data-slot="file-upload-list" [attr.aria-label]="words().list" [class]="listClasses" (focusin)="onListFocusin($event)" (focusout)="onListFocusout($event)">
           @for (item of rows(); track item.id) {
             <ww-file-upload-row [item]="item" [open]="isLive(item.id)" [arrives]="wasOpen" [first]="$first" [words]="words()" [disabled]="disabled()" [formatSize]="formatSize()" [retries]="retries.observed && !item.rejected" (retry)="retries.next(item)" (remove)="removeItem(item)" (closed)="forget(item.id)" />
           }
@@ -377,6 +377,7 @@ export class FileUpload extends FormPart {
   protected wasOpen = false
   protected readonly dragging = signal(false)
   private dragDepth = 0
+  private focusedRow: Element | null = null
   protected readonly notice = signal<string | null>(null)
   // Turned-down files are announced here, since their error only shows inside the list.
   protected readonly announcement = signal("")
@@ -414,12 +415,42 @@ export class FileUpload extends FormPart {
 
   constructor() {
     super()
+    const { defaultView } = inject(DOCUMENT)
+    const destroyRef = inject(DestroyRef)
+    afterNextRender(() => {
+      if (!defaultView) return
+      // Prevent browser file navigation when a drag misses the dropzone or hits a disabled one.
+      const guard = (event: DragEvent) => {
+        if (event.defaultPrevented || !event.dataTransfer?.types.includes("Files")) return
+        event.preventDefault()
+        if (event.type === "dragover") event.dataTransfer.dropEffect = "none"
+      }
+      defaultView.addEventListener("dragover", guard)
+      defaultView.addEventListener("drop", guard)
+      destroyRef.onDestroy(() => {
+        defaultView.removeEventListener("dragover", guard)
+        defaultView.removeEventListener("drop", guard)
+      })
+    })
     afterRenderEffect(() => {
       this.wasOpen = this.items().length > 0
+      if (!this.focusedRow || (this.focusedRow.isConnected && !this.focusedRow.closest("[inert]"))) return
+      this.focusedRow = null
+      if (!this.disabled()) this.focus()
     })
     effect(() => {
       if (this.disabled()) this.stopDragging()
     })
+  }
+
+  protected onListFocusin(event: FocusEvent) {
+    this.focusedRow = (event.target as Element).closest('[data-slot="file-upload-row"]')
+  }
+  protected onListFocusout(event: FocusEvent) {
+    const next = event.relatedTarget as Node | null
+    if (this.focusedRow && (next ? !this.focusedRow.contains(next) : this.focusedRow.isConnected && !this.focusedRow.closest("[inert]"))) {
+      this.focusedRow = null
+    }
   }
 
   /** Moves focus to the file input. */

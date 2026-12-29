@@ -79,6 +79,7 @@ jobs:
             checks: |
               combobox-focus
               sheet
+              file-upload
               phone-input-dialog react
               phone-input-dialog vue
               phone-input-dialog svelte

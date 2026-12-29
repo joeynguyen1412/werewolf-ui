@@ -1,0 +1,243 @@
+{
+  "targets": {
+    "root": "[data-slot=\"file-upload\"]",
+    "dropzone": "[data-slot=\"file-upload-dropzone\"]",
+    "label": "[data-slot=\"file-upload-label\"]",
+    "input": "[data-slot=\"file-upload-input\"]",
+    "browse": "[data-slot=\"file-upload-browse\"]",
+    "hint": "[data-slot=\"file-upload-hint\"]",
+    "error": "[data-slot=\"file-upload-error\"]",
+    "list": "[data-slot=\"file-upload-list\"]",
+    "rows": "[data-slot=\"file-upload-row\"]",
+    "items": "[data-slot=\"file-upload-item\"]",
+    "names": "[data-slot=\"reveal\"][data-state=\"open\"] [data-slot=\"file-upload-row\"][data-state=\"open\"] [data-slot=\"file-upload-name\"]",
+    "status": "[data-slot=\"file-upload-status\"]",
+    "removeButtons": "[data-slot=\"file-upload-remove\"]",
+    "removeFirst": "[data-slot=\"reveal\"][data-state=\"open\"] [data-slot=\"file-upload-row\"][data-state=\"open\"] [data-slot=\"file-upload-remove\"]",
+    "removeSecond": "[data-slot=\"file-upload-list\"] > :nth-child(2) [data-slot=\"file-upload-remove\"]",
+    "retryButtons": "[data-slot=\"file-upload-retry\"]",
+    "retryFirst": "[data-slot=\"file-upload-retry\"]",
+    "next": "#next"
+  },
+  "target": "input",
+  "scenarios": [
+    {
+      "name": "[file-upload.locked] disabled upload exposes disabled semantics and blocks remove and retry buttons",
+      "props": {
+        "disabled": true,
+        "onRetry": true,
+        "hint": "PDF only",
+        "defaultValue": [
+          { "id": "a", "name": "brief.pdf", "type": "application/pdf", "size": 482000, "status": "done" },
+          { "id": "c", "name": "clip.mov", "type": "video/quicktime", "size": 18000000, "status": "error", "error": "Connection dropped" }
+        ]
+      },
+      "steps": [
+        ["attr", "root", "data-disabled", "true"],
+        ["attr", "dropzone", "data-disabled", "true"],
+        ["attr", "browse", "data-disabled", "true"],
+        ["attr", "input", "disabled", ""],
+        ["attr", "removeFirst", "disabled", ""],
+        ["attr", "retryFirst", "disabled", ""],
+        ["activate", "removeFirst"],
+        ["activate", "retryFirst"],
+        ["called", "remove"],
+        ["called", "retry"],
+        ["expect"]
+      ]
+    },
+    {
+      "name": "[file-upload.locked] enabling an initially disabled upload unlocks input and row controls",
+      "props": {
+        "disabled": true,
+        "onRetry": true,
+        "defaultValue": [
+          { "id": "c", "name": "clip.mov", "type": "video/quicktime", "size": 18000000, "status": "error", "error": "Connection dropped" }
+        ]
+      },
+      "steps": [
+        ["attr", "input", "disabled", ""],
+        ["set", { "disabled": false }],
+        ["attr", "root", "data-disabled", null],
+        ["attr", "dropzone", "data-disabled", null],
+        ["attr", "browse", "data-disabled", null],
+        ["attr", "input", "disabled", null],
+        ["activate", "retryFirst"],
+        ["called", "retry", "c"]
+      ]
+    },
+    {
+      "name": "[file-upload.remove] clicking remove in uncontrolled mode deletes the file and focuses the input",
+      "props": {
+        "multiple": true,
+        "defaultValue": [
+          { "id": "a", "name": "a.png", "type": "image/png", "size": 120000, "status": "done" },
+          { "id": "b", "name": "b.pdf", "type": "application/pdf", "size": 240000, "status": "done" }
+        ]
+      },
+      "steps": [
+        ["shows", "names", "a.png", "b.pdf"],
+        ["activate", "removeFirst"],
+        ["wait", 250],
+        ["shows", "names", "b.pdf"],
+        ["called", "remove", "a"],
+        ["called", "ids", ["b"]],
+        ["focused", "input"]
+      ]
+    },
+    {
+      "name": "[file-upload.remove] Enter on a focused remove button removes that file and restores focus to the input",
+      "props": {
+        "multiple": true,
+        "defaultValue": [
+          { "id": "a", "name": "a.png", "type": "image/png", "size": 120000, "status": "done" },
+          { "id": "b", "name": "b.pdf", "type": "application/pdf", "size": 240000, "status": "done" }
+        ]
+      },
+      "steps": [
+        ["focus", "removeFirst"],
+        ["focused", "removeFirst"],
+        ["key", "Enter"],
+        ["wait", 250],
+        ["shows", "names", "b.pdf"],
+        ["called", "remove", "a"],
+        ["focused", "input"]
+      ]
+    },
+    {
+      "name": "[file-upload.remove] Space on a focused remove button removes that file and restores focus to the input",
+      "props": {
+        "multiple": true,
+        "defaultValue": [
+          { "id": "a", "name": "a.png", "type": "image/png", "size": 120000, "status": "done" },
+          { "id": "b", "name": "b.pdf", "type": "application/pdf", "size": 240000, "status": "done" }
+        ]
+      },
+      "steps": [
+        ["focus", "removeSecond"],
+        ["focused", "removeSecond"],
+        ["key", " "],
+        ["wait", 250],
+        ["shows", "names", "a.png"],
+        ["called", "remove", "b"],
+        ["focused", "input"]
+      ]
+    },
+    {
+      "name": "[file-upload.remove] controlled removal refuses change while holding and applies after accept",
+      "props": {
+        "multiple": true,
+        "value": [
+          { "id": "a", "name": "a.png", "type": "image/png", "size": 120000, "status": "done" },
+          { "id": "b", "name": "b.pdf", "type": "application/pdf", "size": 240000, "status": "done" }
+        ]
+      },
+      "steps": [
+        ["hold"],
+        ["activate", "removeFirst"],
+        ["called", "remove", "a"],
+        ["called", "ids", ["b"]],
+        ["shows", "names", "a.png", "b.pdf"],
+        ["focused", "input"],
+        ["accept"],
+        ["wait", 250],
+        ["shows", "names", "b.pdf"]
+      ]
+    },
+    {
+      "name": "[file-upload.remove] removing the last file closes the list and updates aria-describedby",
+      "props": {
+        "hint": "Up to 5 MB",
+        "defaultValue": [
+          { "id": "a", "name": "a.png", "type": "image/png", "size": 120000, "status": "done" }
+        ]
+      },
+      "steps": [
+        ["activate", "removeFirst"],
+        ["wait", 250],
+        ["shows", "names"],
+        ["refers", "input", "aria-describedby", "Up to 5 MB"],
+        ["focused", "input"]
+      ]
+    },
+    {
+      "name": "[file-upload.remove] external deletion of the focused file row recovers focus to the file input",
+      "props": {
+        "multiple": true,
+        "value": [
+          { "id": "a", "name": "a.png", "type": "image/png", "size": 120000, "status": "done" },
+          { "id": "b", "name": "b.pdf", "type": "application/pdf", "size": 240000, "status": "done" }
+        ]
+      },
+      "steps": [
+        ["focus", "removeFirst"],
+        ["focused", "removeFirst"],
+        ["set", { "value": [{ "id": "b", "name": "b.pdf", "type": "application/pdf", "size": 240000, "status": "done" }] }],
+        ["wait", 250],
+        ["shows", "names", "b.pdf"],
+        ["focused", "input"]
+      ]
+    },
+    {
+      "name": "[file-upload.remove] external deletion of a non-focused row preserves focus elsewhere on the page",
+      "props": {
+        "multiple": true,
+        "value": [
+          { "id": "a", "name": "a.png", "type": "image/png", "size": 120000, "status": "done" },
+          { "id": "b", "name": "b.pdf", "type": "application/pdf", "size": 240000, "status": "done" }
+        ]
+      },
+      "steps": [
+        ["focus", "next"],
+        ["focused", "next"],
+        ["set", { "value": [{ "id": "b", "name": "b.pdf", "type": "application/pdf", "size": 240000, "status": "done" }] }],
+        ["wait", 250],
+        ["shows", "names", "b.pdf"],
+        ["focused", "next"]
+      ]
+    },
+    {
+      "name": "[file-upload.feedback] invalid and error props mark input aria-invalid and describe it with hint and error",
+      "props": {
+        "invalid": true,
+        "error": "Add at least one receipt",
+        "hint": "PDF or image"
+      },
+      "steps": [
+        ["attr", "root", "data-invalid", "true"],
+        ["attr", "dropzone", "data-invalid", "true"],
+        ["attr", "input", "aria-invalid", "true"],
+        ["shows", "error", "Add at least one receipt"],
+        ["refers", "input", "aria-describedby", "PDF or image Add at least one receipt"]
+      ]
+    },
+    {
+      "name": "[file-upload.feedback] retry button renders only for non-rejected failed items and triggers onRetry",
+      "props": {
+        "onRetry": true,
+        "defaultValue": [
+          { "id": "c", "name": "clip.mov", "type": "video/quicktime", "size": 18000000, "status": "error", "error": "Connection dropped" },
+          { "id": "d", "name": "bad.exe", "status": "error", "error": "Not an accepted file type", "rejected": true }
+        ]
+      },
+      "steps": [
+        ["shows", "names", "clip.mov", "bad.exe"],
+        ["refers", "retryFirst", "aria-describedby", "Connection dropped"],
+        ["activate", "retryFirst"],
+        ["called", "retry", "c"]
+      ]
+    },
+    {
+      "name": "[file-upload.name] inputId associates with Label and hint sits outside dropzone label",
+      "props": {
+        "inputId": "resume-upload",
+        "hint": "PDF up to 10 MB"
+      },
+      "steps": [
+        ["attr", "input", "id", "resume-upload"],
+        ["shows", "label", "Drop files here or Browse files"],
+        ["refers", "input", "aria-describedby", "PDF up to 10 MB"]
+      ]
+    }
+  ]
+}

@@ -79,6 +79,7 @@
   let dragging = $state(false)
   let notice = $state<string | null>(null)
   let dragDepth = 0
+  let focusedRow: Element | null = null
   let input = $state<HTMLInputElement | null>(null)
   const uid = $props.id()
   const hintId = `${uid}-hint`
@@ -174,6 +175,28 @@
     dragging = false
   })
 
+  $effect(() => {
+    // Prevent browser file navigation when a drag misses the dropzone or hits a disabled one.
+    const guard = (event: DragEvent) => {
+      if (event.defaultPrevented || !event.dataTransfer?.types.includes("Files")) return
+      event.preventDefault()
+      if (event.type === "dragover") event.dataTransfer.dropEffect = "none"
+    }
+    window.addEventListener("dragover", guard)
+    window.addEventListener("drop", guard)
+    return () => {
+      window.removeEventListener("dragover", guard)
+      window.removeEventListener("drop", guard)
+    }
+  })
+
+  $effect(() => {
+    items
+    if (!focusedRow || (focusedRow.isConnected && !focusedRow.closest("[inert]"))) return
+    focusedRow = null
+    if (!disabled) input?.focus()
+  })
+
   const prompt = $derived.by(() => {
     const [before, after = ""] = words.prompt.includes("{browse}") ? words.prompt.split("{browse}", 2) : [words.prompt]
     return { before, after }
@@ -227,15 +250,13 @@
       />
       <span data-slot="file-upload-icon" aria-hidden="true" class={fileUploadIconVariants({ size })}><IconUpload size={16} /></span>
       <span data-slot="file-upload-prompt" class="flex flex-wrap items-center justify-center gap-xs">
-        {#if prompt.before}<span>{prompt.before}</span>{/if}
         <!-- Styled as a Button, but a span: the whole label opens the picker and holds the input's name. It is not a
              control, so it carries data-disabled (not aria-disabled) and takes Button's disabled look. -->
-        <span
+        {#if prompt.before}<span>{prompt.before}</span>{/if}<span
           data-slot="file-upload-browse"
           data-disabled={disabled || undefined}
           class={cn(buttonVariants({ variant: "secondary", size: FILE_UPLOAD_BUTTON_SIZES[size] }), disabled && fileUploadBrowseDisabledClassName)}>{words.browse}</span
-        >
-        {#if prompt.after}<span>{prompt.after}</span>{/if}
+        >{#if prompt.after}<span>{prompt.after}</span>{/if}
       </span>
     </label>
     {#if hint}<span id={hintId} data-slot="file-upload-hint" class={fileUploadHintClassName}>{@render text(hint)}</span>{/if}
@@ -246,7 +267,19 @@
     </p>
   </Reveal>
   <Reveal open={items.length > 0} class={fileUploadRevealClassName} onClosed={() => forgetRows(() => true)}>
-    <ul id={listId} data-slot="file-upload-list" aria-label={words.list} class={fileUploadListClassName}>
+    <ul
+      id={listId}
+      data-slot="file-upload-list"
+      aria-label={words.list}
+      class={fileUploadListClassName}
+      onfocusin={(event) => {
+        focusedRow = (event.target as Element).closest('[data-slot="file-upload-row"]')
+      }}
+      onfocusout={(event) => {
+        const next = event.relatedTarget as Node | null
+        if (focusedRow && (next ? !focusedRow.contains(next) : focusedRow.isConnected && !focusedRow.closest("[inert]"))) focusedRow = null
+      }}
+    >
       {#each rows as item (item.id)}
         <FileUploadRow
           {item}
