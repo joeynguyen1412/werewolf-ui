@@ -25,12 +25,31 @@ const popoverContentClassName = [
 const POPOVER_SIDE_OFFSET = 4
 const POPOVER_COLLISION_PADDING = 8
 
-function Popover({ ...props }: React.ComponentProps<typeof PopoverPrimitive.Root>) {
-  return <PopoverPrimitive.Root data-slot="popover" {...props} />
+const PopoverContext = React.createContext<{ modal: boolean; trigger: HTMLElement | null } | null>(null)
+
+function Popover({ modal = false, ...props }: React.ComponentProps<typeof PopoverPrimitive.Root>) {
+  const ctx = React.useRef({ modal, trigger: null as HTMLElement | null }).current
+  ctx.modal = modal
+  return (
+    <PopoverContext.Provider value={ctx}>
+      <PopoverPrimitive.Root data-slot="popover" modal={modal} {...props} />
+    </PopoverContext.Provider>
+  )
 }
 
-function PopoverTrigger({ ...props }: React.ComponentProps<typeof PopoverPrimitive.Trigger>) {
-  return <PopoverPrimitive.Trigger data-slot="popover-trigger" {...props} />
+function PopoverTrigger({ ref, ...props }: React.ComponentProps<typeof PopoverPrimitive.Trigger>) {
+  const ctx = React.useContext(PopoverContext)
+  return (
+    <PopoverPrimitive.Trigger
+      ref={(node) => {
+        if (ctx) ctx.trigger = node
+        if (typeof ref === "function") ref(node)
+        else if (ref) ref.current = node
+      }}
+      data-slot="popover-trigger"
+      {...props}
+    />
+  )
 }
 
 // Positions the panel against another element than the trigger, such as a whole input group.
@@ -49,11 +68,24 @@ function PopoverContent({
   align = "center",
   sideOffset = POPOVER_SIDE_OFFSET,
   collisionPadding = POPOVER_COLLISION_PADDING,
+  onPointerDownOutside,
+  onInteractOutside,
+  ref,
   ...props
 }: React.ComponentProps<typeof PopoverPrimitive.Content>) {
+  const ctx = React.useContext(PopoverContext)
+  const setRef = (node: HTMLDivElement | null) => {
+    if (typeof ref === "function") ref(node)
+    else if (ref) ref.current = node
+    // Modal sets pointer-events: none on body, so keep the trigger clickable to toggle the panel directly.
+    if (ctx?.modal && ctx.trigger) ctx.trigger.style.pointerEvents = node ? "auto" : ""
+  }
+  const isTrigger = (e: { target: EventTarget | null }) => Boolean(ctx?.modal && ctx.trigger?.contains(e.target as Node))
+
   return (
     <PopoverPrimitive.Portal>
       <PopoverPrimitive.Content
+        ref={setRef}
         data-slot="popover-content"
         side={side}
         align={align}
@@ -61,6 +93,8 @@ function PopoverContent({
         collisionPadding={collisionPadding}
         className={cn(popoverContentClassName, className)}
         {...props}
+        onPointerDownOutside={(e) => (isTrigger(e) ? e.preventDefault() : onPointerDownOutside?.(e))}
+        onInteractOutside={(e) => (isTrigger(e) ? e.preventDefault() : onInteractOutside?.(e))}
       />
     </PopoverPrimitive.Portal>
   )

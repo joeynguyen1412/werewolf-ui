@@ -83,6 +83,7 @@ jobs:
               combobox-focus
               sheet
               file-upload
+              overlay-defects
               phone-input-dialog react
               phone-input-dialog vue
               phone-input-dialog svelte

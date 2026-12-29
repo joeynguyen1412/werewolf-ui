@@ -86,7 +86,26 @@ const selectScrollButtonClassName = "flex cursor-default items-center justify-ce
 const SelectAgentContext = React.createContext<{
   agent: AgentSelectBridge
   triggerRef: React.RefObject<HTMLButtonElement | null>
+  close: () => void
 } | null>(null)
+
+// A finger's click comes after it lifts, so keep the page blocked until click, pointercancel or 400ms after pointerup.
+function closeAfterTouch(close: () => void) {
+  const types = ["click", "pointerup", "pointercancel", "pointerdown", "keydown"]
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const cancel = () => {
+    clearTimeout(timer)
+    for (const type of types) window.removeEventListener(type, done, true)
+  }
+  const done = (event?: Event) => {
+    if (event?.type === "pointerup") return void (timer = setTimeout(done, 400))
+    if (event?.type === "pointerdown" && (event as PointerEvent).isPrimary === false) return
+    cancel()
+    if (event?.type !== "pointerdown" && event?.type !== "keydown") close()
+  }
+  for (const type of types) window.addEventListener(type, done, true)
+  return cancel
+}
 
 function Select(selectProps: React.ComponentProps<typeof SelectPrimitive.Root>) {
   const {
@@ -132,7 +151,7 @@ function Select(selectProps: React.ComponentProps<typeof SelectPrimitive.Root>) 
     },
   })
 
-  const context = React.useMemo(() => ({ agent, triggerRef }), [agent])
+  const context = React.useMemo(() => ({ agent, triggerRef, close: () => handleOpenChange(false) }), [agent])
 
   return (
     <SelectAgentContext.Provider value={context}>
@@ -230,10 +249,32 @@ function SelectTrigger({
 }
 
 // The list opens over the trigger with the current option aligned to it, at least as wide as the trigger.
-function SelectContent({ className, children, ...props }: React.ComponentProps<typeof SelectPrimitive.Content>) {
+function SelectContent({
+  className,
+  children,
+  onPointerDownOutside,
+  ...props
+}: React.ComponentProps<typeof SelectPrimitive.Content>) {
+  const agentContext = React.useContext(SelectAgentContext)
+  const cancelTouchRef = React.useRef<(() => void) | null>(null)
+
+  React.useEffect(() => () => cancelTouchRef.current?.(), [])
+
   return (
     <SelectPrimitive.Portal>
-      <SelectPrimitive.Content data-slot="select-content" className={cn(selectContentClassName, className)} {...props}>
+      <SelectPrimitive.Content
+        data-slot="select-content"
+        className={cn(selectContentClassName, className)}
+        {...props}
+        onPointerDownOutside={(event) => {
+          onPointerDownOutside?.(event)
+          if (event.defaultPrevented || (event.detail.originalEvent as PointerEvent).pointerType !== "touch") return
+          // Modal blocks body pointers, so defer closing until touch ends; otherwise long-press clicks leak through.
+          event.preventDefault()
+          cancelTouchRef.current?.()
+          cancelTouchRef.current = closeAfterTouch(() => agentContext?.close())
+        }}
+      >
         <SelectPrimitive.ScrollUpButton data-slot="select-scroll-up" className={selectScrollButtonClassName}>
           <IconChevronUp size={16} />
         </SelectPrimitive.ScrollUpButton>

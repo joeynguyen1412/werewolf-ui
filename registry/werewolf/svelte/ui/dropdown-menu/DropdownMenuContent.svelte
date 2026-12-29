@@ -71,10 +71,20 @@
       if (!layer && rightPress) document.body.style.pointerEvents = ""
       // Each press has listeners of its own, so the last one's timer cannot take a newer one's away.
       const types = ["click", "auxclick", "contextmenu", "pointerdown", "pointerup", "pointercancel"]
-      const end = () => types.map((each) => removeEventListener(each, after, true))
+      let timer: ReturnType<typeof setTimeout> | undefined
+      const end = () => {
+        clearTimeout(timer)
+        types.map((each) => removeEventListener(each, after, true))
+      }
+      const closeIfOpen = () => {
+        if (!kept && menu.isConnected && !menu.matches("[data-state=closed]")) kept = modal(true)
+      }
       function after(event: Event, type = event.type) {
-        // After a long press the click is still to come, if there is one. By a moment after the finger lifts it has.
-        if (type === "pointerup") return setTimeout(end, 400)
+        // After a long press or swipe the click may not come; close 400ms after pointerup if none arrived.
+        if (type === "pointerup") return void (timer = setTimeout(() => {
+          end()
+          closeIfOpen()
+        }, 400))
         // A second finger is no next press.
         if (type === "pointerdown" && (event as PointerEvent).isPrimary === false) return
         // "click", "auxclick" and "contextmenu"
@@ -83,6 +93,7 @@
           event.stopPropagation()
           kept ||= modal(true)
         }
+        if (type === "pointercancel") closeIfOpen()
         if (type === "click" || type[0] === "p" || (closed && type === "auxclick")) end()
       }
       types.map((each) => addEventListener(each, after, true))

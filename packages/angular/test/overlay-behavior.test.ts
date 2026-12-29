@@ -190,6 +190,29 @@ describe("Popover", () => {
     key(document.body, "Escape")
     expect(state.dialog).toBe(false)
   })
+
+  test("modal Popover keeps trigger pointer-events auto and closes on trigger tap even when interactOutside prevents default", async () => {
+    const { state, draw } = show(
+      imports,
+      `<ng-container wwPopover [(open)]="open" [modal]="true"><button wwButton wwPopoverTrigger>Filter</button><ww-popover-content *wwPortal (interactOutside)="outside($event)">Body</ww-popover-content></ng-container>`,
+      { open: false, heard: 0, outside(event: Event) {
+        this.heard++
+        event.preventDefault()
+      } },
+    )
+    slot("popover-trigger").click()
+    draw()
+    await wait(10)
+    expect(slot("popover-trigger").style.pointerEvents).toBe("auto")
+    slot("popover-trigger").dispatchEvent(pointer("pointerdown", {}, { pointerType: "touch" }))
+    slot("popover-trigger").dispatchEvent(pointer("pointerup", {}, { pointerType: "touch" }))
+    slot("popover-trigger").click()
+    draw()
+    await wait(10)
+    expect(state.open).toBe(false)
+    expect(state.heard).toBe(0)
+    expect(slot("popover-trigger").style.pointerEvents).toBe("")
+  })
 })
 
 test("Sheet: a drag down past the release rule closes a bottom sheet", async () => {

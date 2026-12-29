@@ -39,7 +39,7 @@ export type PopoverProps = {
 }
 
 /** What PopoverContent reads from the root: whether it is modal, and the element it is placed against. */
-export type PopoverContext = { readonly modal: boolean; anchor: HTMLElement | null }
+export type PopoverContext = { readonly modal: boolean; readonly open: boolean; anchor: HTMLElement | null; trigger: HTMLElement | null }
 
 /** Context key for PopoverContext. */
 export const popoverKey = Symbol("popover")

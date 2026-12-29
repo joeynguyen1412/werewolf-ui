@@ -76,13 +76,23 @@ describe.each(["DropdownMenu", "ContextMenu"] as const)("%s in a layer", (kind) 
     expect([heard, isOpen()]).toEqual([[], false])
   })
 
-  test("a swipe leaves it open and swallows nothing later", async () => {
+  test("a swipe (pointercancel) closes it and swallows nothing later", async () => {
     const { behind, heard } = await openMenu("Dialog", kind)
     await send(behind, "pointerdown")
     await send(behind, "pointercancel")
-    expect(isOpen()).toBe(true)
+    expect(isOpen()).toBe(false)
     await send(behind, "click")
     expect(heard).toEqual(["click"])
+  })
+
+  test("a swipe with pointerup and no click closes it after 400ms", async () => {
+    const { behind } = await openMenu("Dialog", kind)
+    await send(behind, "pointerdown")
+    await send(behind, "pointerup")
+    expect(isOpen()).toBe(true)
+    await new Promise((resolve) => setTimeout(resolve, 450))
+    flushSync()
+    expect(isOpen()).toBe(false)
   })
 
   test("an app that keeps the menu open keeps the press from the control too", async () => {

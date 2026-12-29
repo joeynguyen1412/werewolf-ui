@@ -223,8 +223,6 @@ try {
             // A touch that ends in no click closes a React menu a moment after the finger lifts.
             await app.page.waitForTimeout(500)
             assert.equal(await app.clicks(), before, `${gesture}: the button behind the menu was pressed`)
-            // In Vue and Svelte a swipe leaves the menu open, so only React is asked to have closed it.
-            if (how.swipe && !file.endsWith(".tsx")) return
             await app.expect(gesture, { menus: 0, dialogs: inLayer ? 1 : 0, ...(gesture === "a tap" && { focus: kind }) })
             await app.touch(behind)
             assert.equal(await app.clicks(), before + 1, `${gesture}: the next tap did not press the button`)
