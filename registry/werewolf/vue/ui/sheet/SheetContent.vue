@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Comment, Fragment, Text, provide, ref, type FunctionalComponent, type VNode } from "vue"
+import { Comment, Fragment, Text, provide, ref, watch, type FunctionalComponent, type VNode } from "vue"
 import { DialogClose, DialogContent, DialogOverlay, DialogPortal, injectDialogRootContext } from "reka-ui"
 import { IconX } from "@tabler/icons-vue"
 
@@ -9,6 +9,7 @@ import { dialogCloseClassName } from "@/registry/werewolf/vue/ui/dialog"
 import {
   SheetFooter,
   SheetHeader,
+  lockRootScroll,
   sheetContentVariants,
   sheetDescriptionKey,
   sheetHandleClassName,
@@ -54,6 +55,13 @@ const bodyClassName = () => {
   )
 }
 const root = injectDialogRootContext()
+watch(
+  () => root.open.value && root.modal.value,
+  (locked, _, onCleanup) => {
+    if (locked) onCleanup(lockRootScroll())
+  },
+  { immediate: true },
+)
 const descriptions = ref(0)
 provide(sheetDescriptionKey, () => {
   descriptions.value += 1

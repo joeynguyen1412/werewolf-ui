@@ -102,3 +102,19 @@ export function followKeyboard(content: HTMLElement): () => void {
     clear()
   }
 }
+
+let rootLocks = 0
+let prevRootOverflow = ""
+
+/** Locks `<html>` scrolling when the root element scrolls independently of `<body>`, preserving any external lock. */
+export function lockRootScroll(): () => void {
+  if (typeof document === "undefined") return () => {}
+  const { style } = document.documentElement
+  if (rootLocks++ === 0) {
+    prevRootOverflow = style.overflowY
+    style.overflowY = "hidden"
+  }
+  return () => {
+    if (--rootLocks === 0) style.overflowY = prevRootOverflow
+  }
+}

@@ -77,6 +77,7 @@ jobs:
           - group: focus
             checks: |
               combobox-focus
+              sheet
               phone-input-dialog react
               phone-input-dialog vue
               phone-input-dialog svelte
