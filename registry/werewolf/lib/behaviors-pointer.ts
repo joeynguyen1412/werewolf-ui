@@ -23,26 +23,38 @@ export function startPointerDrag(
   const startX = event.clientX
   const startY = event.clientY
   const { pointerId } = event
-  target.setPointerCapture?.(pointerId)
+  try {
+    target.setPointerCapture?.(pointerId)
+  } catch {
+    // Synthetic pointer events in tests may have no active pointer id to capture.
+  }
   const delta = (pointer: PointerEvent) => ({ x: pointer.clientX - startX, y: pointer.clientY - startY })
   const move = (pointer: PointerEvent) => {
     if (pointer.pointerId === pointerId) onMove?.(delta(pointer), pointer)
   }
   const up = (pointer: PointerEvent) => finish(pointer, false)
   const cancel = (pointer: PointerEvent) => finish(pointer, true)
+  const lost = (pointer: PointerEvent) => finish(pointer, true)
   const stop = () => {
     target.removeEventListener("pointermove", move)
     target.removeEventListener("pointerup", up)
     target.removeEventListener("pointercancel", cancel)
+    target.removeEventListener("lostpointercapture", lost)
   }
   function finish(pointer: PointerEvent, canceled: boolean) {
     if (pointer.pointerId !== pointerId) return
     stop()
+    try {
+      target.releasePointerCapture?.(pointerId)
+    } catch {
+      // Already released when capture was lost or synthetic.
+    }
     onEnd?.(delta(pointer), pointer, canceled)
   }
   target.addEventListener("pointermove", move)
   target.addEventListener("pointerup", up)
   target.addEventListener("pointercancel", cancel)
+  target.addEventListener("lostpointercapture", lost)
   return stop
 }
 
@@ -196,6 +208,8 @@ export function useResize({
   onCommit,
 }: ResizeOptions) {
   const [dragging, setDragging] = React.useState(false)
+  const stop = React.useRef<(() => void) | null>(null)
+  React.useEffect(() => () => stop.current?.(), [])
   const horizontal = orientation === "horizontal"
   const clamp = (next: number) => Math.min(Math.max(next, min), max)
 
@@ -216,17 +230,16 @@ export function useResize({
   }
 
   const onPointerDown = (event: React.PointerEvent<HTMLElement>) => {
-    if (event.defaultPrevented || event.button !== 0) return
+    if (event.defaultPrevented || event.button !== 0 || stop.current) return
     const perPixel = getUnitsPerPixel()
     if (!perPixel) return
-    // No text selection while the handle moves.
-    event.preventDefault()
     const sign = horizontal && readDirection(event.currentTarget) === "rtl" ? -1 : 1
     const start = value
     setDragging(true)
-    startPointerDrag(event, {
+    stop.current = startPointerDrag(event, {
       onMove: (delta) => onChange(clamp(start + (horizontal ? delta.x : delta.y) * sign * perPixel)),
       onEnd: () => {
+        stop.current = null
         setDragging(false)
         onCommit?.()
       },

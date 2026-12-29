@@ -23,6 +23,7 @@ export const SCENARIO_COVERAGE: readonly ScenarioCoverage[] = [
   },
   { component: "SortableList", lists: ["sortable-list"], evidence: ["sortable-list-reordering"], web: 92, angular: 83 },
   { component: "Combobox", lists: ["combobox"], evidence: ["combobox-selection"], web: 104, angular: 95 },
+  { component: "ResizablePanels", lists: ["resizable-panels"], evidence: ["resizable-panels-interactions"], web: 17, angular: 17 },
 ]
 
 const total = (framework: "web" | "angular") => SCENARIO_COVERAGE.reduce((sum, row) => sum + row[framework], 0)
