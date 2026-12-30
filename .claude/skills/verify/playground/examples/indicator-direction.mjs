@@ -22,7 +22,22 @@ const measure = page =>
         const [a, b] = [mark.getBoundingClientRect(), item.getBoundingClientRect()]
         // A bar beside a vertical list follows the item up and down only, and any other mark follows it across.
         const vertical = a.width < b.width / 2
-        const off = vertical ? [a.top - b.top, a.height - b.height] : [a.left - b.left, a.width - b.width]
+        let left = b.left
+        let width = b.width
+        if (!vertical && indicator === "bottom-nav-indicator") {
+          const list = mark.parentElement
+          const listBox = list.getBoundingClientRect()
+          const style = getComputedStyle(list)
+          const inset = parseFloat(style.paddingTop) || 0
+          const overhang = Math.max(0, (parseFloat(style.paddingLeft) || 0) - inset)
+          if (overhang > 0) {
+            const start = Math.max(listBox.left + inset, b.left - overhang)
+            const end = Math.min(listBox.right - inset, b.right + overhang)
+            left = start
+            width = end - start
+          }
+        }
+        const off = vertical ? [a.top - b.top, a.height - b.height] : [a.left - left, a.width - width]
         return { name: `${indicator} ${at + 1}`, off: Math.round(Math.max(...off.map(Math.abs))), at: Math.round(b.left) }
       }),
     )
