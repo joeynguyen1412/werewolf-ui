@@ -1,4 +1,4 @@
-// Generated file, must not be edited by hand. Source: components/context-menu.spec.json (werewolf-ui 0.2.4).
+// Generated file, must not be edited by hand. Source: components/context-menu.spec.json (werewolf-ui 0.2.5).
 package dev.werewolfui
 
 import androidx.compose.runtime.Composable
