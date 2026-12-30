@@ -10,6 +10,7 @@ import { proHref } from "@/lib/site-zone"
 import { NPM_URL, mitLicensePath } from "@/lib/site-links"
 import { footerFloor } from "@/site-kit/chrome"
 import { CookieSettingsButton } from "./cookie-settings-button"
+import { GithubButton } from "./github-button"
 import { LanguageSwitch } from "./language-switch"
 import { LogoMark } from "./logo-mark"
 import { PauseOffscreen } from "./home/pause-offscreen"
@@ -116,7 +117,10 @@ export function SiteFooter({ lang, effects = false }: { lang: Lang; effects?: bo
                 {dict.site.name}
               </Link>
               <p className="max-w-xs text-balance text-sm text-text-secondary">{f.tagline}</p>
-              <LanguageSwitch lang={lang} dict={dict.header} />
+              <div className="flex items-center gap-sm">
+                <LanguageSwitch lang={lang} dict={dict.header} />
+                <GithubButton variant="secondary" />
+              </div>
               <p className="flex flex-wrap items-center gap-x-lg text-sm text-text-tertiary">
                 <span>
                   © {COPYRIGHT_YEAR} {dict.site.name}

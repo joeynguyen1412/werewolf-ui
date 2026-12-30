@@ -10,6 +10,7 @@ import { HeaderSearch } from "./header-search"
 import { LogoMark } from "./logo-mark"
 import { MobileMenu } from "./mobile-menu"
 import { BreakpointSlot } from "./breakpoint-slot"
+import { GithubButton } from "./github-button"
 import type { SearchPaletteGroup } from "./search-palette"
 import { SiteHeaderFrame } from "./site-header-frame"
 import { MegaNav } from "./mega-nav"
@@ -33,6 +34,7 @@ export function SiteHeader({ lang, searchGroups, proAccounts = false, proMenu = 
   const actions = (
     <>
       <HeaderSearch groups={searchGroups} labels={{ ...dict.search, placeholder: proMenu ? dict.search.placeholderPro : dict.search.placeholder }} />
+      <GithubButton variant="ghost" />
       {account === undefined ? <AccountSlot lang={lang} enabled={proAccounts} dict={dict.account} /> : account}
       {cta === undefined ? (
         <Button asChild size="md" variant="glossy" className="hidden sm:inline-flex">
