@@ -121,7 +121,7 @@
       aria-controls={id}
       tabindex="-1"
       disabled={disabled || (direction < 0 ? atMin : atMax)}
-      class={cn(counterStepButtonClassName, direction < 0 ? "rounded-s-inner" : "rounded-e-inner", size === "xl" && "[&_svg]:size-icon-lg")}
+      class={cn(counterStepButtonClassName, size === "xl" && "[&_svg]:size-icon-lg")}
       onpointerdown={(event) => {
         event.preventDefault()
         input?.focus()

@@ -105,7 +105,6 @@ const steps = computed(() =>
     label: direction < 0 ? decrementLabel : incrementLabel,
     icon: direction < 0 ? IconMinus : IconPlus,
     disabled: disabled || (direction < 0 ? atMin.value : atMax.value),
-    edge: direction < 0 ? "rounded-s-inner" : "rounded-e-inner",
   })),
 )
 useAgentControl(() =>
@@ -170,7 +169,7 @@ useAgentControl(() =>
         :aria-controls="id"
         tabindex="-1"
         :disabled="item.disabled"
-        :class="cn(counterStepButtonClassName, item.edge, size === 'xl' && '[&_svg]:size-icon-lg')"
+        :class="cn(counterStepButtonClassName, size === 'xl' && '[&_svg]:size-icon-lg')"
         @pointerdown.prevent="input?.focus()"
         @click="stepBy(item.direction)"
       >

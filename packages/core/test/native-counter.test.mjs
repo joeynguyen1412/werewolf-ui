@@ -96,5 +96,5 @@ test('the value is the element a screen reader reads and adjusts', () => {
   assert.doesNotMatch(swift, /Text\(formattedValue\)\n(?:\s+\..*\n)*?\s+\.accessibilityHidden\(true\)/);
   assert.doesNotMatch(swift, /\.accessibilityElement\(children: \.contain\)\n\s+\.accessibilityValue/);
   const code = kotlin.content;
-  assert.match(code, /text = formattedValue,\n\s+modifier = Modifier\.clearAndSetSemantics \{\n\s+stateDescription = formattedValue\n\s+if \(enabled && !readOnly\) \{\n\s+progressBarRangeInfo = ProgressBarRangeInfo\(value, min\.\.maxOf\(min, max \?: Float\.MAX_VALUE\)\)\n\s+setProgress \{ target -> if \(target > value && !atMax\) onStep\(1f\) else if \(target < value && !atMin\) onStep\(-1f\); true \}/);
+  assert.match(code, /text = formattedValue,\n\s+modifier = Modifier\.widthIn\(min = inputMinWidth\)\.clearAndSetSemantics \{\n\s+stateDescription = formattedValue\n\s+if \(enabled && !readOnly\) \{\n\s+progressBarRangeInfo = ProgressBarRangeInfo\(value, min\.\.maxOf\(min, max \?: Float\.MAX_VALUE\)\)\n\s+setProgress \{ target -> if \(target > value && !atMax\) onStep\(1f\) else if \(target < value && !atMin\) onStep\(-1f\); true \}/);
 });

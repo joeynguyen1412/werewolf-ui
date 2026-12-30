@@ -113,7 +113,7 @@ private struct WerewolfCounterRendering: View {
     let onStep: (Double) -> Void
 
     var body: some View {
-        HStack(alignment: .center) {
+        HStack(alignment: .center, spacing: rootGap ?? 0) {
             if !readOnly {
                 WerewolfCounterDecrement(size: size, action: { onStep(-1) })
                     .disabled(atMin)
@@ -122,6 +122,7 @@ private struct WerewolfCounterRendering: View {
             Text(formattedValue)
                 .applying(inputFontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular) }
                 .applying(inputColor) { $0.foregroundStyle($1) }
+                .applying(inputMinWidth) { $0.frame(minWidth: $1) }
                 .monospacedDigit()
                 .accessibilityAdjustableAction { stepFromAccessibility($0) }
             if !readOnly {
@@ -132,6 +133,7 @@ private struct WerewolfCounterRendering: View {
         }
         .applying(rootFontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular) }
         .applying(rootColor) { $0.foregroundStyle($1) }
+        .applying(rootPadding) { $0.padding($1) }
         .applying(rootHeight) { $0.frame(minHeight: $1) }
         .werewolfInsetShadow(rootBoxShadow ?? [], in: rootShape, edge: rootBorderWidth ?? 0)
         .background(rootShape.fill(rootBackgroundColor ?? .clear))
@@ -154,10 +156,6 @@ private struct WerewolfCounterRendering: View {
         // werewolf:state=disabled
         if !isEnabled {
             return nil
-        }
-        // werewolf:state=focus-visible
-        if isFocused {
-            return t.colorBackgroundRaised
         }
         // werewolf:state=read-only
         if readOnly {
@@ -225,6 +223,11 @@ private struct WerewolfCounterRendering: View {
         return t.fontSizeInput
     }
 
+    private var rootGap: CGFloat? {
+        // werewolf:property=root.gap
+        return t.spacing2xs
+    }
+
     private var rootHeight: CGFloat? {
         // werewolf:property=root.height
         switch size {
@@ -241,6 +244,11 @@ private struct WerewolfCounterRendering: View {
         case .xl:
             return t.sizeElementXl
         }
+    }
+
+    private var rootPadding: CGFloat? {
+        // werewolf:property=root.padding
+        return t.spacing2xs + t.borderWidth
     }
 
     private var rootRingColor: Color? {
@@ -295,6 +303,11 @@ private struct WerewolfCounterRendering: View {
     private var inputFontSize: CGFloat? {
         // werewolf:property=input.font-size
         return t.fontSizeInput
+    }
+
+    private var inputMinWidth: CGFloat? {
+        // werewolf:property=input.min-width
+        return t.spacing3xl
     }
 
     private var formattedValue: String {
@@ -369,6 +382,7 @@ private struct WerewolfCounterDecrementRendering: View {
         .applying(decrementColor) { $0.foregroundStyle($1) }
         .applying(decrementWidth) { $0.frame(width: $1) }
         .applying(decrementHeight) { $0.frame(height: $1) }
+        .background(decrementShape.fill(decrementBackgroundColor ?? .clear))
         .werewolfOverlay(decrementOverlay ?? .clear, in: decrementShape, active: decrementOverlay != nil)
         .werewolfPressScale(decrementScale != nil)
         .werewolfFocusRing(decrementOutlineColor != nil, in: decrementShape)
@@ -381,6 +395,21 @@ private struct WerewolfCounterDecrementRendering: View {
         [isPressed, isHovered, isFocused, isEnabled]
     }
 
+    private var decrementBackgroundColor: Color? {
+        // werewolf:property=decrement.background-color
+        // werewolf:state=disabled
+        if !isEnabled {
+            return t.colorBackgroundDisabled
+        }
+        // werewolf:state=default
+        return t.colorAccentMuted
+    }
+
+    private var decrementBorderRadius: CGFloat? {
+        // werewolf:property=decrement.border-radius
+        return t.radiusElement - t.spacing2xs - t.borderWidth
+    }
+
     private var decrementColor: Color? {
         // werewolf:property=decrement.color
         // werewolf:state=disabled
@@ -388,7 +417,7 @@ private struct WerewolfCounterDecrementRendering: View {
             return t.colorIconDisabled
         }
         // werewolf:state=default
-        return t.colorIconPrimary
+        return t.colorTextOnMuted
     }
 
     private var decrementHeight: CGFloat? {
@@ -396,16 +425,16 @@ private struct WerewolfCounterDecrementRendering: View {
         switch size {
         // werewolf:size=sm
         case .sm:
-            return t.sizeElementSm
+            return t.sizeElementSm - t.spacing2xs * 2 - t.borderWidth * 2
         // werewolf:size=md
         case .md:
-            return t.sizeElementMd
+            return t.sizeElementMd - t.spacing2xs * 2 - t.borderWidth * 2
         // werewolf:size=lg
         case .lg:
-            return t.sizeElementLg
+            return t.sizeElementLg - t.spacing2xs * 2 - t.borderWidth * 2
         // werewolf:size=xl
         case .xl:
-            return t.sizeElementXl
+            return t.sizeElementXl - t.spacing2xs * 2 - t.borderWidth * 2
         }
     }
 
@@ -478,16 +507,16 @@ private struct WerewolfCounterDecrementRendering: View {
         switch size {
         // werewolf:size=sm
         case .sm:
-            return t.sizeElementSm
+            return t.sizeElementSm - t.spacing2xs * 2 - t.borderWidth * 2
         // werewolf:size=md
         case .md:
-            return t.sizeElementMd
+            return t.sizeElementMd - t.spacing2xs * 2 - t.borderWidth * 2
         // werewolf:size=lg
         case .lg:
-            return t.sizeElementLg
+            return t.sizeElementLg - t.spacing2xs * 2 - t.borderWidth * 2
         // werewolf:size=xl
         case .xl:
-            return t.sizeElementXl
+            return t.sizeElementXl - t.spacing2xs * 2 - t.borderWidth * 2
         }
     }
 
@@ -498,7 +527,7 @@ private struct WerewolfCounterDecrementRendering: View {
             return t.colorIconDisabled
         }
         // werewolf:state=default
-        return t.colorIconPrimary
+        return t.colorTextOnMuted
     }
 
     private var decrementIconHeight: CGFloat? {
@@ -538,7 +567,7 @@ private struct WerewolfCounterDecrementRendering: View {
     }
 
     private var decrementShape: some InsettableShape {
-        RoundedRectangle(cornerRadius: 0)
+        WerewolfRoundedRectangle(cornerRadius: decrementBorderRadius ?? 0, theme: t)
     }
 }
 
@@ -596,6 +625,7 @@ private struct WerewolfCounterIncrementRendering: View {
         .applying(incrementColor) { $0.foregroundStyle($1) }
         .applying(incrementWidth) { $0.frame(width: $1) }
         .applying(incrementHeight) { $0.frame(height: $1) }
+        .background(incrementShape.fill(incrementBackgroundColor ?? .clear))
         .werewolfOverlay(incrementOverlay ?? .clear, in: incrementShape, active: incrementOverlay != nil)
         .werewolfPressScale(incrementScale != nil)
         .werewolfFocusRing(incrementOutlineColor != nil, in: incrementShape)
@@ -608,6 +638,21 @@ private struct WerewolfCounterIncrementRendering: View {
         [isPressed, isHovered, isFocused, isEnabled]
     }
 
+    private var incrementBackgroundColor: Color? {
+        // werewolf:property=increment.background-color
+        // werewolf:state=disabled
+        if !isEnabled {
+            return t.colorBackgroundDisabled
+        }
+        // werewolf:state=default
+        return t.colorAccentMuted
+    }
+
+    private var incrementBorderRadius: CGFloat? {
+        // werewolf:property=increment.border-radius
+        return t.radiusElement - t.spacing2xs - t.borderWidth
+    }
+
     private var incrementColor: Color? {
         // werewolf:property=increment.color
         // werewolf:state=disabled
@@ -615,7 +660,7 @@ private struct WerewolfCounterIncrementRendering: View {
             return t.colorIconDisabled
         }
         // werewolf:state=default
-        return t.colorIconPrimary
+        return t.colorTextOnMuted
     }
 
     private var incrementHeight: CGFloat? {
@@ -623,16 +668,16 @@ private struct WerewolfCounterIncrementRendering: View {
         switch size {
         // werewolf:size=sm
         case .sm:
-            return t.sizeElementSm
+            return t.sizeElementSm - t.spacing2xs * 2 - t.borderWidth * 2
         // werewolf:size=md
         case .md:
-            return t.sizeElementMd
+            return t.sizeElementMd - t.spacing2xs * 2 - t.borderWidth * 2
         // werewolf:size=lg
         case .lg:
-            return t.sizeElementLg
+            return t.sizeElementLg - t.spacing2xs * 2 - t.borderWidth * 2
         // werewolf:size=xl
         case .xl:
-            return t.sizeElementXl
+            return t.sizeElementXl - t.spacing2xs * 2 - t.borderWidth * 2
         }
     }
 
@@ -705,16 +750,16 @@ private struct WerewolfCounterIncrementRendering: View {
         switch size {
         // werewolf:size=sm
         case .sm:
-            return t.sizeElementSm
+            return t.sizeElementSm - t.spacing2xs * 2 - t.borderWidth * 2
         // werewolf:size=md
         case .md:
-            return t.sizeElementMd
+            return t.sizeElementMd - t.spacing2xs * 2 - t.borderWidth * 2
         // werewolf:size=lg
         case .lg:
-            return t.sizeElementLg
+            return t.sizeElementLg - t.spacing2xs * 2 - t.borderWidth * 2
         // werewolf:size=xl
         case .xl:
-            return t.sizeElementXl
+            return t.sizeElementXl - t.spacing2xs * 2 - t.borderWidth * 2
         }
     }
 
@@ -725,7 +770,7 @@ private struct WerewolfCounterIncrementRendering: View {
             return t.colorIconDisabled
         }
         // werewolf:state=default
-        return t.colorIconPrimary
+        return t.colorTextOnMuted
     }
 
     private var incrementIconHeight: CGFloat? {
@@ -765,7 +810,7 @@ private struct WerewolfCounterIncrementRendering: View {
     }
 
     private var incrementShape: some InsettableShape {
-        RoundedRectangle(cornerRadius: 0)
+        WerewolfRoundedRectangle(cornerRadius: incrementBorderRadius ?? 0, theme: t)
     }
 }
 

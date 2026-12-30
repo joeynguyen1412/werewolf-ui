@@ -414,7 +414,7 @@ describe("props panel: readable labels, unit selects, no-op controls hidden", ()
     select: ["name", "required"],
     slider: ["name"],
     list: ["leading", "title", "supporting", "trailing", "href", "onPress", "selected", "onSelectedChange", "disabled", "chevron", "leadingActions", "trailingActions"],
-    counter: ["name", "required", "decrementLabel", "incrementLabel", "value", "onValueChange"],
+    counter: ["name", "required", "readOnly", "decrementLabel", "incrementLabel", "value", "onValueChange"],
     field: ["name", "id"],
     tokenizer: ["name"],
     button: ["type", "asChild"],
@@ -470,6 +470,19 @@ describe("props panel: readable labels, unit selects, no-op controls hidden", ()
     expect(controlsFor(spec("label")).map((c) => c.name)).toContain("required")
     expect(controlsFor(spec("input")).map((c) => c.name)).toContain("type")
     expect(controlsFor(spec("breadcrumb"))).toEqual([])
+  })
+
+  test("counter: label and supporting text switch off, and the count keeps its name", () => {
+    const names = controlsFor(spec("counter")).map((c) => c.name)
+    expect(names).toEqual(expect.arrayContaining(["showLabel", "showSupportingText"]))
+    expect(names).not.toContain("readOnly")
+    expect(names).not.toContain("defaultValue")
+    expect(code("counter")).toContain("<FieldLabel>Guests</FieldLabel>")
+    expect(code("counter")).toContain("<FieldDescription>")
+    const bare = code("counter", { showLabel: false, showSupportingText: false })
+    expect(bare).not.toContain("<FieldLabel")
+    expect(bare).not.toContain("<FieldDescription")
+    expect(bare).toContain('aria-label="Guests"')
   })
 
   test("avatar code always names the avatar with alt={user.name}; the photo switch sets the sample image", () => {

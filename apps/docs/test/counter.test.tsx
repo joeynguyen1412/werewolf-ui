@@ -176,6 +176,25 @@ describe("Counter", () => {
     ).toBe(true)
   })
 
+  test("the step buttons are soft icon buttons inset from the field edge", () => {
+    const { container } = mount(<Counter defaultValue={2} />)
+    const root = classesOn(container.querySelector('[data-slot="counter"]'))
+    expect(root).toContain("p-2xs")
+    expect(root).toContain("has-focus-visible:bg-background-well")
+    expect(root).not.toContain("has-focus-visible:bg-background-raised")
+    for (const name of ["Decrease", "Increase"]) {
+      const button = classesOn(
+        container.querySelector(`button[aria-label="${name}"]`),
+      )
+      expect(button).toContain("bg-accent-muted")
+      expect(button).toContain("text-text-on-muted")
+      expect(button).toContain("disabled:bg-background-disabled")
+      expect(button).toContain(
+        "rounded-[calc(var(--radius-element)-var(--spacing-2xs)-var(--border-width))]",
+      )
+    }
+  })
+
   test("a label inside Field points at the spinbutton", () => {
     const out = html(
       <Field>

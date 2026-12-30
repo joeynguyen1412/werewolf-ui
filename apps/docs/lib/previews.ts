@@ -875,7 +875,7 @@ const TEMPLATES: Record<string, Template> = {
     },
   },
   counter: {
-    content: [text("label", "Guests"), text("defaultValue", "2")],
+    content: [toggle("showLabel", true), text("label", "Guests"), toggle("showSupportingText", true)],
     replaces: ["defaultValue", "value", "onValueChange"],
     propDefaults: { max: "8" },
     build: (spec, v, lang) => {
@@ -884,21 +884,24 @@ const TEMPLATES: Record<string, Template> = {
         const number = Number(value)
         return Number.isNaN(number) ? undefined : number
       }
+      const label = String(v.label) || (lang === "vi" ? "Khách" : "Guests")
+      const showLabel = v.showLabel !== false
       return [
         el(
           "Field",
           { className: "w-full max-w-sm", disabled: v.disabled === true || undefined, invalid: v.invalid === true || undefined },
-          el("FieldLabel", {}, String(v.label) || (lang === "vi" ? "Khách" : "Guests")),
+          showLabel && el("FieldLabel", {}, label),
           el("FieldControl", {}, el("Counter", {
             ...propAttrs(spec, v, ["defaultValue", "value", "onValueChange", "invalid", "disabled", "name", "min", "max", "step"]),
             min: count(v.min),
             max: count(v.max),
             step: count(v.step),
-            defaultValue: count(v.defaultValue) ?? 0,
+            defaultValue: 2,
             invalid: v.invalid === true || undefined,
             disabled: v.disabled === true || undefined,
+            "aria-label": showLabel ? undefined : label,
           })),
-          el("FieldDescription", {}, "How many people are staying."),
+          v.showSupportingText !== false && el("FieldDescription", {}, "How many people are staying."),
           v.invalid === true && el("FieldError", {}, "Enter a number from 1 to 8.")
         ),
       ]
@@ -2159,7 +2162,7 @@ export const PANEL_HIDDEN: Record<string, Set<string>> = {
   dialog: new Set(["modal"]),
   "dropdown-menu": new Set(["modal", "loop", "asChild"]),
   list: new Set(["leading", "title", "supporting", "trailing", "href", "onPress", "selected", "onSelectedChange", "disabled", "chevron", "leadingActions", "trailingActions"]),
-  counter: new Set(["name", "required", "decrementLabel", "incrementLabel", "value", "onValueChange"]),
+  counter: new Set(["name", "required", "readOnly", "decrementLabel", "incrementLabel", "value", "onValueChange"]),
   field: new Set(["id", "name"]),
   input: new Set(["readOnly"]),
   "phone-input": new Set(["value", "defaultValue", "country", "countries", "name", "readOnly", "required", "labels"]),
