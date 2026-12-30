@@ -117,6 +117,7 @@ Run from your app directory (Node 20+):
 | --- | --- |
 | `npx werewolf-ui init` | Initialize config, seed, tokens and agent rules (`--platform web\|ios\|android`) |
 | `npx werewolf-ui add <components...>` | Install components from the offline catalog, a URL, or `@<namespace>/<item>` |
+| `npx werewolf-ui@latest update` | Preview newer versions of installed web components, `--apply` writes them (next release) |
 | `npx werewolf-ui theme --accent "<hex>"` | Regenerate tokens from a new accent, gray tint or radius preset |
 | `npx werewolf-ui lint src --fix --yes --json` | Lint UI source files and apply proven fixes |
 | `npx werewolf-ui check <url...>` | Run headless browser render checks at desktop and phone sizes in both themes |

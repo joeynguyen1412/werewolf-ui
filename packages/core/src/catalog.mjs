@@ -91,9 +91,15 @@ export function createCatalog(manifest) {
     siteUrl: manifest.siteUrl,
     /** True when the bundled catalog has an item of any type with this name. */
     hasItem: (name, framework = 'react') => Boolean(byFramework[framework]?.has(name) || (framework === 'react' && byName.has(name))),
-    /** `dependencies` are catalog items a remote registry item needs ({ name, requiredBy }); any item type may be named. */
     /** The web frameworks with their own items, besides React. */
     frameworks: Object.keys(manifest.frameworks ?? {}),
+    /** Every item of one framework with its files, for a caller that starts from installed files instead of names. */
+    listItems({ framework = 'react' } = {}) {
+      const items = byFramework[framework];
+      if (!items) throw new WerewolfError('WW_ARGUMENT', `Unknown framework: ${framework}.`, { exitCode: 2 });
+      return structuredClone([...items.values()].map(({ name, type, files, dependencies, registryDependencies }) => ({ name, type, files, dependencies, registryDependencies })));
+    },
+    /** `dependencies` are catalog items a remote registry item needs ({ name, requiredBy }); any item type may be named. */
     resolveComponents({ names, dependencies = [], framework = 'react' }) {
       const byName = byFramework[framework];
       if (!byName) throw new WerewolfError('WW_ARGUMENT', `Unknown framework: ${framework}.`, { exitCode: 2 });
