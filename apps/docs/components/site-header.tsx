@@ -34,7 +34,7 @@ export function SiteHeader({ lang, searchGroups, proAccounts = false, proMenu = 
   const actions = (
     <>
       <HeaderSearch groups={searchGroups} labels={{ ...dict.search, placeholder: proMenu ? dict.search.placeholderPro : dict.search.placeholder }} />
-      <GithubButton variant="ghost" />
+      <GithubButton />
       {account === undefined ? <AccountSlot lang={lang} enabled={proAccounts} dict={dict.account} /> : account}
       {cta === undefined ? (
         <Button asChild size="md" variant="glossy" className="hidden sm:inline-flex">

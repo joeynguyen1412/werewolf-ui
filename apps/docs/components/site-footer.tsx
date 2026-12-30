@@ -7,10 +7,9 @@ import { BLOG_PATH } from "@/lib/blog-path"
 import { getDictionary } from "@/lib/dictionaries"
 import { localePath, proPath, type Lang } from "@/lib/i18n"
 import { proHref } from "@/lib/site-zone"
-import { NPM_URL, mitLicensePath } from "@/lib/site-links"
+import { GITHUB_URL, NPM_URL, mitLicensePath } from "@/lib/site-links"
 import { footerFloor } from "@/site-kit/chrome"
 import { CookieSettingsButton } from "./cookie-settings-button"
-import { GithubButton } from "./github-button"
 import { LanguageSwitch } from "./language-switch"
 import { LogoMark } from "./logo-mark"
 import { PauseOffscreen } from "./home/pause-offscreen"
@@ -73,6 +72,7 @@ export function SiteFooter({ lang, effects = false }: { lang: Lang; effects?: bo
         },
         { label: dict.header.blog, href: localePath(lang, BLOG_PATH), internal: true },
         { label: "llms.txt", href: "/llms.txt" },
+        { label: "GitHub", href: GITHUB_URL },
         { label: "npm", href: NPM_URL },
       ],
     },
@@ -117,10 +117,7 @@ export function SiteFooter({ lang, effects = false }: { lang: Lang; effects?: bo
                 {dict.site.name}
               </Link>
               <p className="max-w-xs text-balance text-sm text-text-secondary">{f.tagline}</p>
-              <div className="flex items-center gap-sm">
-                <LanguageSwitch lang={lang} dict={dict.header} />
-                <GithubButton variant="secondary" />
-              </div>
+              <LanguageSwitch lang={lang} dict={dict.header} />
               <p className="flex flex-wrap items-center gap-x-lg text-sm text-text-tertiary">
                 <span>
                   © {COPYRIGHT_YEAR} {dict.site.name}

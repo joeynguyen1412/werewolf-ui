@@ -31,9 +31,9 @@ describe("site footer", () => {
       expect(out, href).toContain(`href="${href}"`)
     expect(out).not.toContain('href="/features"')
     expect(out).toContain('aria-label="Language"')
-    // A GitHub button beside the language switch (Joey, 2026-12-30). The MIT license link stays on this site.
-    expect(out.match(/<a[^>]*aria-label="GitHub"[^>]*>/g)).toHaveLength(1)
-    expect(out).toMatch(/<a[^>]*href="https:\/\/github\.com\/joeynguyen1412\/werewolf-ui"[^>]*aria-label="GitHub"|<a[^>]*aria-label="GitHub"[^>]*href="https:\/\/github\.com\/joeynguyen1412\/werewolf-ui"/)
+    // GitHub is a text link in Resources, not a button (Joey, 2026-12-30). The MIT license link stays on this site.
+    expect(out.match(/href="https:\/\/github\.com\/joeynguyen1412\/werewolf-ui"/g)).toHaveLength(1)
+    expect(out).not.toContain('aria-label="GitHub"')
     const mark = out.match(/<svg[^>]*data-slot="logo-mark"[^>]*>/)?.[0] ?? ""
     expect(mark).not.toContain("rounded-element")
     expect(out).toContain('rx="22"')

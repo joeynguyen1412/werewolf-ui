@@ -1,14 +1,14 @@
-import { IconBrandGithub } from "@tabler/icons-react"
+import { IconBrandGithubFilled } from "@tabler/icons-react"
 
 import { Button } from "@/registry/werewolf/ui/button"
 import { GITHUB_URL } from "@/lib/site-links"
 
-/** The link to the public repository, as an icon button for the header and the footer. */
-export function GithubButton({ variant }: { variant: "ghost" | "secondary" }) {
+/** The link to the public repository, as an icon button for the header. */
+export function GithubButton() {
   return (
-    <Button asChild variant={variant} iconOnly aria-label="GitHub">
+    <Button asChild variant="ghost" iconOnly aria-label="GitHub">
       <a href={GITHUB_URL}>
-        <IconBrandGithub size={16} />
+        <IconBrandGithubFilled size={16} />
       </a>
     </Button>
   )
