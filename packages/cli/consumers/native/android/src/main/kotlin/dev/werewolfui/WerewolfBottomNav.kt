@@ -109,8 +109,10 @@ fun WerewolfBottomNav(
     val listGap = t.spacingXs
     // werewolf:property=list.margin-bottom
     val listMarginBottom = t.spacingSm
-    // werewolf:property=list.padding
-    val listPadding = t.spacingXs
+    // werewolf:property=list.padding-block
+    val listPaddingBlock = t.spacingXs
+    // werewolf:property=list.padding-inline
+    val listPaddingInline = t.spacingMd
     // werewolf:property=indicator.border-radius
     val indicatorBorderRadius = t.radiusFull
     // werewolf:property=indicator.overlay
@@ -151,11 +153,12 @@ fun WerewolfBottomNav(
                     .werewolfGlass(listShape, listBackgroundColor)
                     .selectableGroup()
                     .semantics { contentDescription = label }
-                    .padding(listPadding)
+                    .padding(horizontal = listPaddingInline, vertical = listPaddingBlock)
                     .drawBehind {
                         if (indicatorBounds != null) {
-                            val outline = indicatorShape.createOutline(Size(indicatorWidth, indicatorBounds.height.toFloat()), layoutDirection, this)
-                            translate(left = indicatorX, top = indicatorBounds.top.toFloat()) {
+                            val overhangPx = (listPaddingInline.toPx() - listPaddingBlock.toPx()).coerceAtLeast(0f)
+                            val outline = indicatorShape.createOutline(Size(indicatorWidth + overhangPx + overhangPx, indicatorBounds.height.toFloat()), layoutDirection, this)
+                            translate(left = indicatorX - overhangPx, top = indicatorBounds.top.toFloat()) {
                                 drawOutline(outline, indicatorOverlay)
                             }
                         }

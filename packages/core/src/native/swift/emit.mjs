@@ -1632,10 +1632,18 @@ function emitBarRendering(writer, model, select) {
       : model.groups.some((group) => group.part === 'indicator' && group.property === 'overlay')
         ? 'indicatorOverlay'
         : null;
+    const hasListPadding = model.groups.some((group) => group.part === 'list' && group.property === 'padding');
+    const hasListPaddingInline = model.groups.some((group) => group.part === 'list' && group.property === 'padding-inline');
+    const hasListPaddingBlock = model.groups.some((group) => group.part === 'list' && group.property === 'padding-block');
+    const indicatorArgs = hasListPaddingInline && hasListPaddingBlock
+      ? ', overhang: max(0, (listPaddingInline ?? 0) - (listPaddingBlock ?? 0)), inset: listPaddingBlock ?? 0'
+      : '';
     writer.block('var body: some View {', () => {
       writer.block(`HStack(alignment: .center, spacing: listGap ?? 0) {`, () => writer.line(slot));
-      writer.line('.applying(listPadding) { $0.padding($1) }');
-      writer.line(`.werewolfSelectionIndicator(selected: ${select.prop}, fill: ${indicatorFill ? `${indicatorFill} ?? .clear` : '.clear'}, in: indicatorShape, animation: indicatorAnimation)`);
+      if (hasListPadding) writer.line('.applying(listPadding) { $0.padding($1) }');
+      if (hasListPaddingInline) writer.line('.applying(listPaddingInline) { $0.padding(.horizontal, $1) }');
+      if (hasListPaddingBlock) writer.line('.applying(listPaddingBlock) { $0.padding(.vertical, $1) }');
+      writer.line(`.werewolfSelectionIndicator(selected: ${select.prop}, fill: ${indicatorFill ? `${indicatorFill} ?? .clear` : '.clear'}, in: indicatorShape, animation: indicatorAnimation${indicatorArgs})`);
       writer.line('.werewolfRequireBarItems()');
       if (hasListShadow) writer.line('.werewolfInsetShadow(listBoxShadow ?? [], in: listShape)');
       writer.line('.werewolfGlass(in: listShape, fill: listBackgroundColor ?? .clear)');

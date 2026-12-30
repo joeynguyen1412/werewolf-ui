@@ -71,7 +71,6 @@ export const PREVIEW_LABELS: Record<string, Record<string, Record<string, string
   chart: { height: { "160": "160 px", "256": "256 px", "360": "360 px" }, dataset: { standard: "Standard", missing: "Missing values", signed: "Signed values", eight: "Eight series" }, weekStartsOn: WEEK_START },
   "context-menu": { items: { actions: "Actions", checkbox: "Checkbox items", radio: "Radio items" } },
   "hover-card": { sideOffset: SIDE_OFFSET, openDelay: { "0": "0 ms", "200": "200 ms", "600": "600 ms" }, closeDelay: { "100": "100 ms", "300": "300 ms", "600": "600 ms" } },
-  "bottom-nav": { destinations: { "3": "3 destinations", "4": "4 destinations", "5": "5 destinations" } },
   rating: { display: { false: "Input", true: "Display" } },
   sidebar: { variant: { default: "Default", panel: "Panel with logo" } },
   "toggle-group": {

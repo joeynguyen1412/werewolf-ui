@@ -346,16 +346,19 @@ extension View {
         anchorPreference(key: WerewolfIndicatorBoundsKey.self, value: .bounds) { [destination: $0] }
     }
 
-    public func werewolfSelectionIndicator<S: Shape>(selected: String?, fill: Color, in shape: S, animation: Animation?) -> some View {
+    public func werewolfSelectionIndicator<S: Shape>(selected: String?, fill: Color, in shape: S, animation: Animation?, overhang: CGFloat = 0, inset: CGFloat = 0) -> some View {
         backgroundPreferenceValue(WerewolfIndicatorBoundsKey.self) { bounds in
             GeometryReader { proxy in
                 if let selected, let anchor = bounds[selected] {
                     let frame = proxy[anchor]
+                    let left = overhang > 0 ? max(inset, frame.minX - overhang) : frame.minX
+                    let right = overhang > 0 ? min(proxy.size.width - inset, frame.maxX + overhang) : frame.maxX
+                    let pill = CGRect(x: left, y: frame.minY, width: max(0, right - left), height: frame.height)
                     shape
                         .fill(fill)
-                        .frame(width: frame.width, height: frame.height)
-                        .offset(x: frame.minX, y: frame.minY)
-                        .animation(animation, value: frame)
+                        .frame(width: pill.width, height: pill.height)
+                        .offset(x: pill.minX, y: pill.minY)
+                        .animation(animation, value: pill)
                 }
             }
             // The bounds are read from the left, and right to left SwiftUI would mirror the offset on top of them.

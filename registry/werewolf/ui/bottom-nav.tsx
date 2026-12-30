@@ -4,7 +4,7 @@ import * as React from "react"
 import { Slot } from "@radix-ui/react-slot"
 
 import { Badge } from "@/registry/werewolf/ui/badge"
-import { indicatorStyle, useIndicatorBox } from "@/registry/werewolf/lib/indicator"
+import { indicatorStyle, useIndicatorBox, type IndicatorBox } from "@/registry/werewolf/lib/indicator"
 import { enableMaterialRefraction, refractMaterial } from "@/registry/werewolf/lib/material"
 import { cn } from "@/registry/werewolf/lib/utils"
 
@@ -23,7 +23,7 @@ const bottomNavItemClassName = [
 const bottomNavIconClassName = "relative inline-flex [&_svg]:shrink-0 [&_svg]:text-icon-secondary [&_svg]:transition-[color] [&_svg]:duration-fast [&_svg]:ease-standard pointer-fine:not-in-data-active:group-hover/navitem:[&_svg]:text-icon-primary data-active:[&_svg]:text-icon-primary"
 const bottomNavIconsClassName = "grid *:col-start-1 *:row-start-1 *:transition-opacity *:duration-fast *:ease-standard"
 const bottomNavLabelClassName = "max-w-full truncate font-sans text-xs font-medium text-text-secondary transition-[color] duration-fast ease-standard pointer-fine:not-in-data-active:group-hover/navitem:text-text-primary in-data-active:text-text-primary"
-const bottomNavListClassName = "relative isolate pointer-events-auto mx-auto mb-sm flex w-full max-w-panel-lg items-stretch gap-xs rounded-full p-xs"
+const bottomNavListClassName = "relative isolate pointer-events-auto mx-auto mb-sm flex w-full max-w-panel-lg items-stretch gap-xs rounded-full px-md py-xs"
 // chrome keeps text contrast only over the system's own surfaces. thin is solved for 4.5:1 over any backdrop, so it is
 // the one to use over photos, video or a feed of user content.
 const bottomNavMaterialClassNames = {
@@ -32,6 +32,20 @@ const bottomNavMaterialClassNames = {
 } as const
 type BottomNavMaterial = keyof typeof bottomNavMaterialClassNames
 const bottomNavIndicatorClassName = "pointer-events-none absolute left-0 top-xs bottom-xs rounded-full overlay-pressed transition-none motion-safe:transition-[translate,width] duration-seat ease-seat"
+
+function pillBox(box: IndicatorBox, container: HTMLElement | null): IndicatorBox {
+  if (!container || container.clientWidth <= 0) return box
+  const style = getComputedStyle(container)
+  const inset = parseFloat(style.paddingTop) || 0
+  const overhang = Math.max(0, (parseFloat(style.paddingLeft) || 0) - inset)
+  if (overhang <= 0) return box
+  const minX = inset
+  const maxRight = container.clientWidth - inset
+  const left = Math.max(minX, box.x - overhang)
+  const right = Math.min(maxRight, box.x + box.width + overhang)
+  if (right <= left) return box
+  return { ...box, x: left, width: right - left }
+}
 const bottomNavBadgeClassName = "absolute start-md -top-sm h-inline-xs min-h-inline-xs min-w-inline-xs rounded-full bg-danger px-xs text-text-on-danger leading-none"
 const bottomNavDotClassName = "absolute -end-2xs -top-2xs"
 
@@ -103,7 +117,7 @@ function BottomNav({
               data-slot="bottom-nav-indicator"
               aria-hidden="true"
               className={bottomNavIndicatorClassName}
-              style={indicatorStyle(box, slide, "x")}
+              style={indicatorStyle(pillBox(box, listRef.current), slide, "x")}
             />
           )}
           {children}

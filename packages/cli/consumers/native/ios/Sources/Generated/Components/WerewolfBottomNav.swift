@@ -69,8 +69,9 @@ private struct WerewolfBottomNavRendering<ChildrenContent: View>: View {
         HStack(alignment: .center, spacing: listGap ?? 0) {
             children
         }
-        .applying(listPadding) { $0.padding($1) }
-        .werewolfSelectionIndicator(selected: selectedValue, fill: indicatorOverlay ?? .clear, in: indicatorShape, animation: indicatorAnimation)
+        .applying(listPaddingInline) { $0.padding(.horizontal, $1) }
+        .applying(listPaddingBlock) { $0.padding(.vertical, $1) }
+        .werewolfSelectionIndicator(selected: selectedValue, fill: indicatorOverlay ?? .clear, in: indicatorShape, animation: indicatorAnimation, overhang: max(0, (listPaddingInline ?? 0) - (listPaddingBlock ?? 0)), inset: listPaddingBlock ?? 0)
         .werewolfRequireBarItems()
         .werewolfGlass(in: listShape, fill: listBackgroundColor ?? .clear)
         .werewolfBarWidth()
@@ -104,9 +105,14 @@ private struct WerewolfBottomNavRendering<ChildrenContent: View>: View {
         return t.spacingSm
     }
 
-    private var listPadding: CGFloat? {
-        // werewolf:property=list.padding
+    private var listPaddingBlock: CGFloat? {
+        // werewolf:property=list.padding-block
         return t.spacingXs
+    }
+
+    private var listPaddingInline: CGFloat? {
+        // werewolf:property=list.padding-inline
+        return t.spacingMd
     }
 
     private var indicatorBorderRadius: CGFloat? {

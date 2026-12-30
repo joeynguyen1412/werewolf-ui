@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, provide, ref, watch } from "vue"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { enableMaterialRefraction, refractMaterial } from "@/registry/werewolf/lib/material"
-import { indicatorStyle, useIndicatorBox } from "@/registry/werewolf/vue/lib/indicator"
+import { indicatorStyle, useIndicatorBox, type IndicatorBox } from "@/registry/werewolf/vue/lib/indicator"
 import {
   bottomNavClassName,
   bottomNavIndicatorClassName,
@@ -31,6 +31,20 @@ const indicator = useIndicatorBox(list, {
   items: '[data-slot="bottom-nav-item"]',
 })
 
+function pillBox(box: IndicatorBox, container: HTMLElement | undefined): IndicatorBox {
+  if (!container || container.clientWidth <= 0) return box
+  const style = getComputedStyle(container)
+  const inset = parseFloat(style.paddingTop) || 0
+  const overhang = Math.max(0, (parseFloat(style.paddingLeft) || 0) - inset)
+  if (overhang <= 0) return box
+  const minX = inset
+  const maxRight = container.clientWidth - inset
+  const left = Math.max(minX, box.x - overhang)
+  const right = Math.min(maxRight, box.x + box.width + overhang)
+  if (right <= left) return box
+  return { ...box, x: left, width: right - left }
+}
+
 let release: (() => void) | undefined
 watch(
   [list, () => material],
@@ -55,7 +69,7 @@ onBeforeUnmount(() => release?.())
       :data-indicator="indicator.box ? '' : undefined"
       :class="cn(bottomNavListClassName, bottomNavMaterialClassNames[material])"
     >
-      <li v-if="indicator.box" data-slot="bottom-nav-indicator" aria-hidden="true" :class="bottomNavIndicatorClassName" :style="indicatorStyle(indicator.box, indicator.slide, 'x')" />
+      <li v-if="indicator.box" data-slot="bottom-nav-indicator" aria-hidden="true" :class="bottomNavIndicatorClassName" :style="indicatorStyle(pillBox(indicator.box, list), indicator.slide, 'x')" />
       <slot />
     </ul>
   </nav>
