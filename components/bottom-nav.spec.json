@@ -227,7 +227,8 @@
       "list": {
         "background-color": "color-background-material-chrome",
         "border-radius": "radius-full",
-        "padding": "spacing-xs",
+        "padding-inline": "spacing-md",
+        "padding-block": "spacing-xs",
         "gap": "spacing-xs",
         "margin-bottom": "spacing-sm"
       },

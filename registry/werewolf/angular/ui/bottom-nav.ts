@@ -1,7 +1,7 @@
 import { NgTemplateOutlet } from "@angular/common"
 import { ChangeDetectionStrategy, Component, ElementRef, TemplateRef, afterRenderEffect, booleanAttribute, computed, contentChild, inject, input, numberAttribute, viewChild } from "@angular/core"
 
-import { indicatorStyle, useIndicatorBox } from "@/registry/werewolf/angular/lib/indicator"
+import { indicatorStyle, useIndicatorBox, type IndicatorBox } from "@/registry/werewolf/angular/lib/indicator"
 import { Part, Rest } from "@/registry/werewolf/angular/lib/part"
 import { Badge } from "@/registry/werewolf/angular/ui/badge"
 import { enableMaterialRefraction, refractMaterial } from "@/registry/werewolf/lib/material"
@@ -25,7 +25,7 @@ export const bottomNavIconsClassName = "grid *:col-start-1 *:row-start-1 *:trans
 
 export const bottomNavLabelClassName = "max-w-full truncate font-sans text-xs font-medium text-text-secondary transition-[color] duration-fast ease-standard pointer-fine:not-in-data-active:group-hover/navitem:text-text-primary in-data-active:text-text-primary"
 
-export const bottomNavListClassName = "relative isolate pointer-events-auto mx-auto mb-sm flex w-full max-w-panel-lg items-stretch gap-xs rounded-full p-xs"
+export const bottomNavListClassName = "relative isolate pointer-events-auto mx-auto mb-sm flex w-full max-w-panel-lg items-stretch gap-xs rounded-full px-md py-xs"
 
 // chrome keeps text contrast only over the system's own surfaces. thin is solved for 4.5:1 over any backdrop, so it is
 // the one to use over photos, video or a feed of user content.
@@ -52,7 +52,7 @@ export const bottomNavDotClassName = "absolute -end-2xs -top-2xs"
   template: `
     <nav data-slot="bottom-nav" [attr.aria-label]="label()" [class]="classes()" [wwRest]="rest">
       <ul #list data-slot="bottom-nav-list" [attr.data-material]="material()" [attr.data-indicator]="indicator.box() ? '' : null" [class]="listClasses()">
-        @if (indicator.box(); as box) {<li data-slot="bottom-nav-indicator" aria-hidden="true" [class]="indicatorClasses" [style]="indicatorStyle(box, indicator.slide(), 'x')"></li>}
+        @if (indicator.box(); as box) {<li data-slot="bottom-nav-indicator" aria-hidden="true" [class]="indicatorClasses" [style]="indicatorStyle(pillBox(box), indicator.slide(), 'x')"></li>}
         <ng-content />
       </ul>
     </nav>
@@ -82,6 +82,21 @@ export class BottomNav extends Part {
   protected readonly classes = computed(() => cn(bottomNavClassName, this.class()))
   protected readonly listClasses = computed(() => cn(bottomNavListClassName, bottomNavMaterialClassNames[this.material()]))
   protected readonly indicatorClasses = bottomNavIndicatorClassName
+
+  protected pillBox(box: IndicatorBox): IndicatorBox {
+    const container = this.list().nativeElement
+    if (container.clientWidth <= 0) return box
+    const style = getComputedStyle(container)
+    const inset = parseFloat(style.paddingTop) || 0
+    const overhang = Math.max(0, (parseFloat(style.paddingLeft) || 0) - inset)
+    if (overhang <= 0) return box
+    const minX = inset
+    const maxRight = container.clientWidth - inset
+    const left = Math.max(minX, box.x - overhang)
+    const right = Math.min(maxRight, box.x + box.width + overhang)
+    if (right <= left) return box
+    return { ...box, x: left, width: right - left }
+  }
 
   constructor() {
     super()

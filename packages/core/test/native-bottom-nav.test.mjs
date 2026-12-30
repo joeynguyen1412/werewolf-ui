@@ -185,7 +185,7 @@ test('android: the capsule is the solid surface fill for now, and neither the bl
 
 test('the indicator slides over durationSeat and is dropped under reduce motion', () => {
   const { swift, kotlin } = emitted();
-  assert.match(swift, /\.werewolfSelectionIndicator\(selected: selectedValue, fill: indicatorOverlay \?\? \.clear, in: indicatorShape, animation: indicatorAnimation\)/);
+  assert.match(swift, /\.werewolfSelectionIndicator\(selected: selectedValue, fill: indicatorOverlay \?\? \.clear, in: indicatorShape, animation: indicatorAnimation, overhang: max\(0, \(listPaddingInline \?\? 0\) - \(listPaddingBlock \?\? 0\)\), inset: listPaddingBlock \?\? 0\)/);
   assert.match(swift, /indicatorTransitionDuration\.flatMap \{ motion\.animation\(easing, duration: \$0\) \}/);
   assert.match(swift, /return t\.durationSeat/);
   assert.match(swiftModifiers, /reduced \? nil : \.timingCurve/);

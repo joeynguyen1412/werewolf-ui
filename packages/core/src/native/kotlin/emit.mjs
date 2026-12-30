@@ -972,6 +972,21 @@ function barGroupLines(model, select, use, dot) {
   const body = ['val t = LocalWerewolf.current', 'val reduced = rememberReduceMotion()', 'val bounds = remember { mutableStateMapOf<String, IntRect>() }', 'val destinations = remember { mutableSetOf<String>() }'];
   for (const entry of model.groups) body.push(...propertyLines(model, entry, use));
   body.push(...shapeLines(model, use));
+  const hasListPaddingInline = model.groups.some((entry) => entry.part === 'list' && entry.property === 'padding-inline');
+  const hasListPaddingBlock = model.groups.some((entry) => entry.part === 'list' && entry.property === 'padding-block');
+  const listPaddingLine = hasListPaddingInline && hasListPaddingBlock
+    ? `${indent(4)}.padding(horizontal = listPaddingInline, vertical = listPaddingBlock)`
+    : `${indent(4)}.padding(listPadding)`;
+  const drawIndicator = hasListPaddingInline && hasListPaddingBlock
+    ? [
+        `${indent(6)}val overhangPx = (listPaddingInline.toPx() - listPaddingBlock.toPx()).coerceAtLeast(0f)`,
+        `${indent(6)}val outline = indicatorShape.createOutline(Size(indicatorWidth + overhangPx + overhangPx, indicatorBounds.height.toFloat()), layoutDirection, this)`,
+        `${indent(6)}translate(left = indicatorX - overhangPx, top = indicatorBounds.top.toFloat()) {`,
+      ]
+    : [
+        `${indent(6)}val outline = indicatorShape.createOutline(Size(indicatorWidth, indicatorBounds.height.toFloat()), layoutDirection, this)`,
+        `${indent(6)}translate(left = indicatorX, top = indicatorBounds.top.toFloat()) {`,
+      ];
   const spec = 'if (reduced || !placed) snap() else tween(durationMillis = indicatorTransitionDuration, easing = indicatorTransitionTimingFunction.toCubicBezierEasing())';
   body.push(
     `val indicatorBounds = ${select.prop}?.let { bounds[it] }`,
@@ -1006,11 +1021,10 @@ function barGroupLines(model, select, use, dot) {
     ...(hasListShadow ? [`${indent(4)}.werewolfInsetShadow(listBoxShadow, listShape)`] : []),
     `${indent(4)}.selectableGroup()`,
     `${indent(4)}.semantics { contentDescription = label }`,
-    `${indent(4)}.padding(listPadding)`,
+    listPaddingLine,
     `${indent(4)}.drawBehind {`,
     `${indent(5)}if (indicatorBounds != null) {`,
-    `${indent(6)}val outline = indicatorShape.createOutline(Size(indicatorWidth, indicatorBounds.height.toFloat()), layoutDirection, this)`,
-    `${indent(6)}translate(left = indicatorX, top = indicatorBounds.top.toFloat()) {`,
+    ...drawIndicator,
     `${indent(7)}drawOutline(outline, ${indicatorFill})`,
     `${indent(6)}}`,
     `${indent(5)}}`,

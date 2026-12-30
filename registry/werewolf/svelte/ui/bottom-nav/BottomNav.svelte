@@ -3,7 +3,7 @@
 
   import { cn } from "@/registry/werewolf/lib/utils"
   import { enableMaterialRefraction, refractMaterial } from "@/registry/werewolf/lib/material"
-  import { indicatorStyle, useIndicatorBox } from "@/registry/werewolf/svelte/lib/indicator.svelte"
+  import { indicatorStyle, useIndicatorBox, type IndicatorBox } from "@/registry/werewolf/svelte/lib/indicator.svelte"
   import {
     bottomNavClassName,
     bottomNavIndicatorClassName,
@@ -37,6 +37,20 @@
     items: '[data-slot="bottom-nav-item"]',
   })
 
+  function pillBox(box: IndicatorBox, container: HTMLElement | null): IndicatorBox {
+    if (!container || container.clientWidth <= 0) return box
+    const style = getComputedStyle(container)
+    const inset = parseFloat(style.paddingTop) || 0
+    const overhang = Math.max(0, (parseFloat(style.paddingLeft) || 0) - inset)
+    if (overhang <= 0) return box
+    const minX = inset
+    const maxRight = container.clientWidth - inset
+    const left = Math.max(minX, box.x - overhang)
+    const right = Math.min(maxRight, box.x + box.width + overhang)
+    if (right <= left) return box
+    return { ...box, x: left, width: right - left }
+  }
+
   $effect(() => {
     if (!list || material !== "chrome") return
     enableMaterialRefraction()
@@ -53,7 +67,7 @@
     class={cn(bottomNavListClassName, bottomNavMaterialClassNames[material])}
   >
     {#if indicator.box}
-      <li data-slot="bottom-nav-indicator" aria-hidden="true" class={bottomNavIndicatorClassName} style={indicatorStyle(indicator.box, indicator.slide, "x")}></li>
+      <li data-slot="bottom-nav-indicator" aria-hidden="true" class={bottomNavIndicatorClassName} style={indicatorStyle(pillBox(indicator.box, list), indicator.slide, "x")}></li>
     {/if}
     {@render children?.()}
   </ul>

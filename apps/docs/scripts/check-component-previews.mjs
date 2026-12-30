@@ -76,7 +76,7 @@ try {
   await open('bottom-nav')
   await preview().getByRole('link', { name: 'Inbox, 3 new' }).click()
   assert.equal(await preview().getByRole('link', { name: 'Inbox, 3 new' }).getAttribute('aria-current'), 'page')
-  await choose('destinations', '5 destinations')
+  await choose('destinations', '5')
   assert.equal(await preview().locator('[data-slot="bottom-nav-item"]').count(), 5)
   await page.screenshot({ path: `${output}/bottom-nav.png` })
   await open('scroll-area')
