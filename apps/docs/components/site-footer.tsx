@@ -7,7 +7,7 @@ import { BLOG_PATH } from "@/lib/blog-path"
 import { getDictionary } from "@/lib/dictionaries"
 import { localePath, proPath, type Lang } from "@/lib/i18n"
 import { proHref } from "@/lib/site-zone"
-import { NPM_URL, mitLicensePath } from "@/lib/site-links"
+import { GITHUB_URL, NPM_URL, mitLicensePath } from "@/lib/site-links"
 import { footerFloor } from "@/site-kit/chrome"
 import { CookieSettingsButton } from "./cookie-settings-button"
 import { LanguageSwitch } from "./language-switch"
@@ -72,6 +72,7 @@ export function SiteFooter({ lang, effects = false }: { lang: Lang; effects?: bo
         },
         { label: dict.header.blog, href: localePath(lang, BLOG_PATH), internal: true },
         { label: "llms.txt", href: "/llms.txt" },
+        { label: "GitHub", href: GITHUB_URL },
         { label: "npm", href: NPM_URL },
       ],
     },

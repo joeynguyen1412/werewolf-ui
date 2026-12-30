@@ -31,8 +31,9 @@ describe("site footer", () => {
       expect(out, href).toContain(`href="${href}"`)
     expect(out).not.toContain('href="/features"')
     expect(out).toContain('aria-label="Language"')
-    // The MIT license link stays on this site, so the footer has no GitHub link.
-    expect(out).not.toContain("github.com")
+    // GitHub is a text link in Resources, not a button (Joey, 2026-12-30). The MIT license link stays on this site.
+    expect(out.match(/href="https:\/\/github\.com\/joeynguyen1412\/werewolf-ui"/g)).toHaveLength(1)
+    expect(out).not.toContain('aria-label="GitHub"')
     const mark = out.match(/<svg[^>]*data-slot="logo-mark"[^>]*>/)?.[0] ?? ""
     expect(mark).not.toContain("rounded-element")
     expect(out).toContain('rx="22"')
@@ -61,9 +62,8 @@ describe("site footer", () => {
     expect(out).toContain('aria-hidden="true"')
     expect(out).toMatch(/data-slot="site-footer-mark"[^>]*class="[^"]*text-footer-mark/)
     expect(out).toMatch(/<a[^>]*href="\/"[^>]*>.*werewolf-ui<\/a>/s)
-    // The logo sits above the tagline, and the footer has no GitHub link (Joey, 2026-10-31).
+    // The logo sits above the tagline.
     expect(out.indexOf('href="/"')).toBeLessThan(out.indexOf("The agent-ready design system built for Agent Experience."))
-    expect(out).not.toContain('href="https://github.com/joeynguyen1412/werewolf-ui"')
   })
 
   test("the aurora floor only with the Pro zone, and no text on it", () => {

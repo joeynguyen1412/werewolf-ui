@@ -93,6 +93,13 @@ describe("SiteHeader markup", () => {
   const header = (lang: "en" | "vi" = "en", extra: { proAccounts?: boolean } = {}) =>
     renderToStaticMarkup(<SiteHeader lang={lang} searchGroups={searchGroups(lang, getDictionary(lang))} {...extra} />)
 
+  test("a GitHub button to the public repository sits in the header actions", () => {
+    const links = header().match(/<a[^>]*aria-label="GitHub"[^>]*>/g) ?? []
+    // Once for the bar from md, once for the row below it.
+    expect(links.length).toBeGreaterThan(0)
+    for (const link of links) expect(link).toContain('href="https://github.com/joeynguyen1412/werewolf-ui"')
+  })
+
   test("wordmark below md; from md the mega menu holds the logo, Docs, Components and Pro; Features has left the header", () => {
     const out = header()
     const row = out.slice(out.indexOf('data-slot="site-header-row"'))
@@ -125,10 +132,9 @@ describe("SiteHeader markup", () => {
     expect(shell).not.toContain("rounded-full")
   })
 
-  test("search and Get started follow, with no GitHub link; mode, theme and language are not in the header row", () => {
+  test("search, the GitHub button and Get started follow; mode, theme and language are not in the header row", () => {
     const out = header()
-    expect(out).not.toContain('href="https://github.com')
-    const order = ['data-slot="header-search"', ">Get started<"].map((s) =>
+    const order = ['data-slot="header-search"', 'aria-label="GitHub"', ">Get started<"].map((s) =>
       out.indexOf(s),
     )
     expect(order.every((i) => i > -1)).toBe(true)
