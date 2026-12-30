@@ -5,7 +5,7 @@ import { readPlanFile } from './write-plan.mjs';
 
 const DEPENDENCY_FILES = ['package.json', 'package-lock.json', 'npm-shrinkwrap.json', 'pnpm-lock.yaml', 'yarn.lock', 'bun.lock', 'bun.lockb'];
 
-export function missingDependencies(manifest, specs) {
+export function missingDependencies(manifest, specs, command = 'add') {
   return normalizeDependencySpecs(specs).filter(spec => {
     const split = spec.lastIndexOf('@');
     const versioned = split > 0;
@@ -15,7 +15,7 @@ export function missingDependencies(manifest, specs) {
     if (!declarations.length) return true;
     const compatible = declarations.every(existing => typeof existing === 'string' && (!requested || existing === requested
       || (!semver.valid(requested) && semver.validRange(existing) && semver.validRange(requested) && semver.subset(existing, requested))));
-    if (!compatible) throw new WerewolfError('WW_DEPENDENCY_CONFLICT', `${name} requires ${requested || 'a package declaration'}, but the app declares ${declarations.join(', ')}. Review package.json explicitly before running npx werewolf-ui add again.`, { exitCode: 2 });
+    if (!compatible) throw new WerewolfError('WW_DEPENDENCY_CONFLICT', `${name} requires ${requested || 'a package declaration'}, but the app declares ${declarations.join(', ')}. Review package.json explicitly before running npx werewolf-ui ${command} again.`, { exitCode: 2 });
     return false;
   });
 }

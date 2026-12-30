@@ -6,6 +6,7 @@ The CLI is published on npm as `werewolf-ui@0.2.4` (dist tag `latest`; `0.1.0-al
 | --- | --- | --- | --- |
 | `init` | Seed, generated token CSS, theme import and agent rules. `--platform ios` or `android` writes native tokens and the runtime | Yes | Yes, staged with rollback |
 | `add <name...>` | Component source and its dependencies, from the bundled catalog or a remote registry | Yes, initialized | Yes, staged with rollback; runs the package manager |
+| `update` | Compare installed web components and the token CSS with this CLI version, and write the new ones with `--apply` | Yes, initialized | Only with `--apply`, staged with rollback; runs the package manager |
 | `login [registry]` | Sign in to a remote registry in the browser and save its key | Reads `werewolf.json` if present | The key file in the user config folder; adds the registry to `werewolf.json` |
 | `logout [namespace]` | Remove a saved key and revoke it at the registry | No | The key file only |
 | `theme` | Change seed choices and regenerate token CSS | Yes, initialized | Seed and generated CSS together |
@@ -157,6 +158,27 @@ A full URL to a registry item JSON installs that item, with no `registries` entr
 - The request sends no headers and no saved `login` key, and a redirect is refused (`WW_REGISTRY_RESPONSE`).
 - `registryDependencies` may be names (as above) or URLs, under the same https rule. A URL on the Werewolf site (`https://www.werewolf-ui.dev/r/<name>.json`) of an item the CLI bundles installs the bundled item, so `tokens` never replaces the theme init wrote. A site URL of an item the CLI does not bundle yet is fetched like any other URL.
 - Files, imports, conflicts, limits and npm dependencies follow the remote registry rules above: the same allowed directories, the same refused paths, and installs without package scripts.
+
+### update
+
+Not in 0.2.4: it ships with the next release.
+
+```bash
+npx werewolf-ui@latest update
+npx werewolf-ui@latest update --apply
+npx werewolf-ui@latest update --json
+```
+
+Options: `--apply`, `--cwd`, `--package-manager`. Requires `init`. Without `--apply` it previews, writes nothing and needs no lockfile. It takes no component names: it finds the installed components from the files recorded in `.werewolf/managed.json` that still exist. Use `@latest`, because the record holds no version and an older CLI would offer its older files.
+
+- **Updated**: a file that still matches its recorded hash. CRLF line endings are not an edit and are kept.
+- **Added**: a file, or a missing npm package, that an updated component now needs. A component you deleted is not installed again.
+- **Kept**: a file you edited, or created at a path a component needs, when this version has different content for it. It is never written. To take the new version, pass its path to `add <name> --overwrite <path>`. A file a formatter rewrote counts as edited. An edited file with no newer version is not listed.
+- The token CSS follows the same rules and is generated from the app's own seed and color mode.
+- A component that left the catalog, and recorded files from a remote registry, are listed and left alone. A remote item installed at the path of a bundled component is treated as that component.
+- Native files are not updated: run `add <name> --platform ios` or `android` again. Agent rules and the design skill are refreshed by `init`.
+
+`data` holds `version`, `applied`, `updated`, `added`, `kept` (`{ path, usedBy }`), `removed` (`{ path, name, replacement }`), `notInCatalog`, `dependencies` and `changedFiles`; with `--apply` also `skippedFiles`, `installedDependencies`, `dependencyChanges` and `dependencyInspectionFailures`. The exit code is 0 when files are kept.
 
 ### login
 

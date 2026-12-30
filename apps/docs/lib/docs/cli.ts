@@ -36,6 +36,7 @@ const en = {
     rows: [
       ["`init`", "Web setup, or tokens and the runtime for an iOS or Android app", "Yes"],
       ["`add <name...>`", "Component source and its dependencies", "Yes. Web also runs the package manager"],
+      ["`update`", "Shows newer versions of your web components and token CSS, and writes them with `--apply`", "Only with `--apply`"],
       ["`login [registry]`", "Signs in to a remote registry in the browser and saves its key", "The key file outside the app; adds the registry to `werewolf.json`"],
       ["`logout [namespace]`", "Removes a saved key and revokes it at the registry", "The key file only"],
       ["`theme`", "Changes seed choices and regenerates the stylesheet", "Seed and stylesheet"],
@@ -79,6 +80,12 @@ const en = {
       name: "add",
       text: "Requires init. Resolves registry dependencies, installs missing npm packages first, maps imports to your aliases, then writes the files. Identical files are skipped; a differing file conflicts until you pass its path to `--overwrite`. A name `@<namespace>/<item>` installs from a remote registry listed under `registries` in `werewolf.json`, or saved by `login`; bare names and `@werewolf/<item>` use the catalog packed into the CLI. An https URL to a registry item JSON installs that item: it is sent no keys, and redirects are refused.",
       code: "npx werewolf-ui add button input dialog\nnpx werewolf-ui add button --overwrite src/components/ui/button.tsx\nnpx werewolf-ui add @acme/settings-page\nnpx werewolf-ui add button --platform ios\nnpx werewolf-ui add button --platform android",
+    },
+    {
+      id: "update",
+      name: "update",
+      text: "Not in 0.2.4: it ships with the next release. Requires init. Finds the web components in your app, compares them and the token stylesheet with this version, and writes nothing until you add `--apply`. Files you have not edited are replaced, and new files or packages they need are added. A file you edited is listed and never written: to take its new version, pass its path to `add <name> --overwrite <path>`. Components from a remote registry and native files are left alone.",
+      code: "npx werewolf-ui@latest update\nnpx werewolf-ui@latest update --apply",
     },
     {
       id: "login",
@@ -181,6 +188,7 @@ const vi: typeof en = {
     rows: [
       ["`init`", "Thiết lập web, hoặc token và runtime cho app iOS và Android", "Có"],
       ["`add <name...>`", "Mã nguồn component và dependency", "Có. Bản web còn chạy package manager"],
+      ["`update`", "Cho xem bản mới hơn của component web và CSS token, và ghi chúng khi có `--apply`", "Chỉ khi có `--apply`"],
       ["`login [registry]`", "Đăng nhập registry riêng trên trình duyệt và lưu khóa", "File khóa ngoài app; thêm registry vào `werewolf.json`"],
       ["`logout [namespace]`", "Xóa khóa đã lưu và thu hồi nó ở registry", "Chỉ file khóa"],
       ["`theme`", "Đổi lựa chọn trong seed và tạo lại stylesheet", "Seed và stylesheet"],
@@ -224,6 +232,12 @@ const vi: typeof en = {
       name: "add",
       text: "Cần init trước. Giải quyết dependency trong registry, cài package npm còn thiếu trước, ánh xạ import theo alias, rồi mới ghi file. File giống hệt được bỏ qua; file khác nội dung báo xung đột cho tới khi bạn truyền đường dẫn của nó vào `--overwrite`. Tên dạng `@<namespace>/<item>` cài từ registry riêng khai báo trong `registries` của `werewolf.json`, hoặc đã lưu qua `login`; tên không có namespace và `@werewolf/<item>` dùng catalog đóng gói trong CLI. Một URL https tới file JSON của registry item sẽ cài item đó: CLI không gửi key nào, và từ chối chuyển hướng.",
       code: "npx werewolf-ui add button input dialog\nnpx werewolf-ui add button --overwrite src/components/ui/button.tsx\nnpx werewolf-ui add @acme/settings-page\nnpx werewolf-ui add button --platform ios\nnpx werewolf-ui add button --platform android",
+    },
+    {
+      id: "update",
+      name: "update",
+      text: "Chưa có trong 0.2.4: lệnh đi cùng bản phát hành tiếp theo. Cần init trước. Tìm các component web trong app, so chúng và stylesheet token với phiên bản này, và không ghi gì cho tới khi bạn thêm `--apply`. File bạn chưa sửa được thay bằng bản mới, kèm file hoặc package mới mà chúng cần. File bạn đã sửa chỉ được liệt kê, không bao giờ bị ghi đè: muốn lấy bản mới, truyền đường dẫn của nó vào `add <name> --overwrite <path>`. Component từ registry riêng và file native được giữ nguyên.",
+      code: "npx werewolf-ui@latest update\nnpx werewolf-ui@latest update --apply",
     },
     {
       id: "login",

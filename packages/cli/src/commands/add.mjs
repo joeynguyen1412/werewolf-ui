@@ -18,7 +18,7 @@ import { webFramework } from '../project.mjs';
 const uninitialized = () => new WerewolfError('WW_NOT_INITIALIZED', 'Initialize the selected app first: npx werewolf-ui init --yes.');
 const guard = (file, bytes) => ({ path: file, before: bytes, after: bytes, ownership: 'user-managed-block' });
 
-async function initializationFiles(project, core) {
+export async function initializationFiles(project, core) {
   const { root, config } = project;
   const configBefore = await readPlanFile(root, 'werewolf.json');
   const seedBefore = await readPlanFile(root, config.seed);
@@ -35,7 +35,7 @@ async function initializationFiles(project, core) {
   return { ledger, output, guards: [guard('werewolf.json', configBefore), guard(config.seed, seedBefore), guard(config.css, cssBefore)] };
 }
 
-function destination(file, config) {
+export function destination(file, config) {
   const kind = file.type.replace(/^registry:/, '');
   // Vue, Svelte and Angular files sit under a folder of their own (registry/werewolf/vue/) and install into the same folders as the React ones.
   const framework = /^registry\/werewolf\/(vue|svelte|angular)\//.exec(file.path)?.[1];
@@ -50,7 +50,7 @@ function destination(file, config) {
  * SvelteKit 3 maps #lib in package.json, where a specifier names its file: neither TypeScript nor SvelteKit adds an
  * extension or index to it. A TypeScript file goes by its .js name, as SvelteKit writes it.
  */
-function fileSpecifiers({ aliases, directories }, targets) {
+export function fileSpecifiers({ aliases, directories }, targets) {
   const mapped = ['ui', 'lib', 'hooks'].filter(kind => aliases[kind]?.startsWith('#'))
     .map(kind => [`${aliases[kind].replace(/\/$/, '')}/`, `${directories[kind].replaceAll('\\', '/')}/`])
     .sort(([a], [b]) => b.length - a.length);
@@ -68,7 +68,7 @@ const SCRIPT = /\.[cm]?[jt]sx?$/;
 const PROTECTED = /(^|\/)(\.[^/]*|node_modules)(\/|$)|^(package\.json|package-lock\.json|npm-shrinkwrap\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb?|tsconfig\.json|jsconfig\.json|components\.json)$/;
 
 // Registries often list a package without a version; it then takes the version another item asks for.
-function mergeSpecs(specs) {
+export function mergeSpecs(specs) {
   const name = spec => spec.lastIndexOf('@') > 0 ? spec.slice(0, spec.lastIndexOf('@')) : spec;
   const versioned = new Set(specs.filter(spec => spec.lastIndexOf('@') > 0).map(name));
   return specs.filter(spec => spec.lastIndexOf('@') > 0 || !versioned.has(spec));
@@ -95,9 +95,19 @@ async function remoteItems(project, core, requested, io, framework = 'react') {
     builtinName: name => bundledName(core, name, framework) });
 }
 
+/** Configured paths with forward slashes, as write plans and the ownership record store them. */
+export const posixProject = project => ({ ...project, config: { ...project.config,
+  ...Object.fromEntries(['css', 'seed', 'output'].map(key => [key, project.config[key].replaceAll('\\', '/')])) } });
+
+/** The bytes a catalog file has in this app: its imports use the app's aliases. */
+export function installedContent({ file, target, config, remote = false, complete }) {
+  const fileName = remote ? target : file.path;
+  if (target.endsWith('.vue') || target.endsWith('.svelte')) return remapComponentImports({ source: file.content, aliases: config.aliases, fileName, remote, complete });
+  return !remote || SCRIPT.test(target) ? remapImports({ source: file.content, aliases: config.aliases, fileName, remote, complete }) : file.content;
+}
+
 export async function planAdd({ project, core, names }, io = {}) {
-  project = { ...project, config: { ...project.config,
-    ...Object.fromEntries(['css', 'seed', 'output'].map(key => [key, project.config[key].replaceAll('\\', '/')])) } };
+  project = posixProject(project);
   const framework = webFramework(project.config.framework);
   const parsed = names.map(parseItemName).map(name => bundledName(core, name, framework) ? { namespace: null, item: name.item } : name);
   const localNames = parsed.filter(name => name.namespace === null).map(name => name.item);
@@ -116,10 +126,7 @@ export async function planAdd({ project, core, names }, io = {}) {
   for (const { file, target, remote: fromRegistry, item } of sources) {
     if (reserved.includes(target)) throw new WerewolfError('WW_PROJECT_CONFIG', `Component target ${target} overlaps project configuration. Select separate install directories.`, { exitCode: 2 });
     if (fromRegistry && (PROTECTED.test(target) || !remoteWritable(target, project.config.directories))) throw new WerewolfError('WW_REGISTRY_RESPONSE', `${item.url ?? `${item.namespace}/${item.name}`} may not write ${target}.`);
-    const content = target.endsWith('.vue') || target.endsWith('.svelte')
-      ? remapComponentImports({ source: file.content, aliases: project.config.aliases, fileName: fromRegistry ? target : file.path, remote: fromRegistry, complete })
-      : !fromRegistry || SCRIPT.test(target) ? remapImports({ source: file.content, aliases: project.config.aliases, fileName: fromRegistry ? target : file.path, remote: fromRegistry, complete }) : file.content;
-    const after = Buffer.from(content);
+    const after = Buffer.from(installedContent({ file, target, config: project.config, remote: fromRegistry, complete }));
     if (files.has(target)) {
       if (!files.get(target).after.equals(after)) throw new WerewolfError('WW_CONFLICT', `Catalog sources disagree on ${target}.`);
       continue;
@@ -217,7 +224,6 @@ export async function planNativeAdd({ cwd, core, names, platform }, io = {}) {
     writes: { files: [...guards, ...components, managedLedger(ledger, components)], conflicts } };
 }
 
-/** Dependencies are external side effects; file rollback never undoes their installation. */
 export async function add({ project, core, names, overwrite = [], platform, cwd } = {}, io = {}) {
   if (platform === 'ios' || platform === 'android') {
     const plan = await planNativeAdd({ cwd: cwd ?? project?.root, core, names, platform }, io);
@@ -225,6 +231,15 @@ export async function add({ project, core, names, overwrite = [], platform, cwd 
     return { ...result, componentNames: plan.componentNames, registryItems: plan.registryItems, installedDependencies: [], platform };
   }
   const { writes, dependencySpecs, componentNames, registryItems } = await planAdd({ project, core, names }, io);
+  const { installedDependencies, dependencyChanges: changed, dependencyInspectionFailures, ...result } = await installAndWrite({ project, writes, dependencySpecs, overwrite }, io);
+  return { ...result, componentNames, registryItems, installedDependencies, dependencyChanges: changed, dependencyInspectionFailures };
+}
+
+/**
+ * Installs missing packages, then commits the files; a failed install commits no file. Dependencies are external side
+ * effects; file rollback never undoes their installation.
+ */
+export async function installAndWrite({ project, writes, dependencySpecs, overwrite = [] }, io = {}) {
   const initialTargets = await preflightWritePlan({ project, plan: writes, overwrite }, io);
   const snapshot = await dependencySnapshot(project.root);
   let installed = [];
@@ -239,7 +254,7 @@ export async function add({ project, core, names, overwrite = [], platform, cwd 
   try {
     const targets = await preflightWritePlan({ project, plan: writes, overwrite }, io);
     if (targets.some((target, index) => target !== initialTargets[index])) throw new WerewolfError('WW_PATH', 'Install target changed through a symbolic link during dependency installation. Review the configured directories before retrying.', { exitCode: 2 });
-    return { ...await applyWritePlan({ project, plan: writes, overwrite }, io), componentNames, registryItems, installedDependencies: installed, ...changes };
+    return { ...await applyWritePlan({ project, plan: writes, overwrite }, io), installedDependencies: installed, ...changes };
   } catch (cause) {
     throw new WerewolfError(cause.code?.startsWith('WW_') ? cause.code : 'WW_WRITE', `${cause.message} File rollback does not undo dependency installation. Review the reported manifest and lockfile changes.`, {
       cause, exitCode: cause.exitCode ?? 1, details: { ...cause.details, ...changes, installedDependencies: installed },

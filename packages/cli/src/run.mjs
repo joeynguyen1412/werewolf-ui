@@ -4,6 +4,7 @@ import { WerewolfError } from '../../core/src/errors.mjs';
 import { detectProject } from './project.mjs';
 import { init } from './commands/init.mjs';
 import { add } from './commands/add.mjs';
+import { update } from './commands/update.mjs';
 import { theme } from './commands/theme.mjs';
 import { tokensBuild } from './commands/tokens-build.mjs';
 import { lint } from './commands/lint.mjs';
@@ -38,6 +39,11 @@ const COMMAND_HELP = {
     'An https URL to a registry item JSON installs that item. It is sent no keys, and redirects are refused.',
     '--platform ios or android writes the generated component into the configured folder. It does not run a package manager.',
     '--platform does not install a remote registry item yet.',
+  ],
+  update: [
+    'npx werewolf-ui update [--apply] [--cwd <path>] [--package-manager npm|pnpm|yarn|bun] [--yes] [--json]',
+    'Update compares the installed web components and the token CSS with this CLI version. It previews and writes nothing without --apply.',
+    'Files you edited are listed and never written. Native files and remote registry items are left alone.',
   ],
   login: [
     'npx werewolf-ui login [<registry-url>|<namespace>] [--cwd <path>] [--yes] [--json]',
@@ -180,6 +186,11 @@ function parseArguments(argv) {
       options.cwd = value;
       continue;
     }
+    if (command === 'update') {
+      if (!flag.startsWith('-')) throw argumentError(`Update checks every installed component and takes no names. ${help}`);
+      if (!['--apply', '--cwd', '--package-manager'].includes(flag) || seen.has(flag)) throw argumentError(`Unknown or repeated update option: ${flag}. ${help}`);
+      if (flag === '--apply') { seen.add(flag); options.apply = true; continue; }
+    }
     if (command === 'add' && !flag.startsWith('-')) { options.names.push(flag); continue; }
     if (command === 'add' && !['--cwd', '--package-manager', '--overwrite', '--platform'].includes(flag)) throw argumentError(`Unknown add option: ${flag}. ${help}`);
     if (command === 'theme' && !['--cwd', '--overwrite', '--color-mode', ...Object.keys(THEME_OPTIONS)].includes(flag)) throw argumentError(`Unknown theme option: ${flag}. ${help}`);
@@ -265,11 +276,12 @@ async function dispatch(options, io) {
   // Lint installs nothing, so it does not need a lockfile or package-manager choice.
   const allowStandalone = (options.command === 'init' && options.platform !== 'web') || ['theme', 'tokens build', 'lint'].includes(options.command);
   const project = await detectProject({ cwd: path.resolve(io.cwd ?? process.cwd(), options.cwd ?? '.'), overrides: options.overrides,
-    requirePackageManager: options.command !== 'lint', requireThemeImport: options.command === 'init', allowStandalone });
+    requirePackageManager: options.command !== 'lint' && (options.command !== 'update' || options.apply === true), requireThemeImport: options.command === 'init', allowStandalone });
   const core = await loadCore();
   if (options.command === 'tokens build') return tokensBuild({ project, core, platform: options.platform, out: options.out, overwrite: options.overwrite }, io);
   if (options.command === 'lint') return lint({ project, core, paths: options.paths, fix: options.fix, reportUnusedIgnores: options.reportUnusedIgnores }, io);
   if (options.command === 'add') return add({ project, core, names: options.names, overwrite: options.overwrite }, io);
+  if (options.command === 'update') return update({ project, core, apply: options.apply }, io);
   if (options.command === 'theme') return theme({ project, core, choices: options.choices, colorMode: options.colorMode, overwrite: options.overwrite }, io);
   return init({ project, core, overwrite: options.overwrite, agent: options.agent, hook: options.hook, env: io.env ?? process.env });
 }

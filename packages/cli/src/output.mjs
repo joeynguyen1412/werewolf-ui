@@ -97,6 +97,29 @@ export function formatGithubAnnotations(result) {
   }).join('\n') + '\n';
 }
 
+const plural = count => `${count} file${count === 1 ? '' : 's'}`;
+
+function usedBy(names) {
+  const rest = names.length > 3 ? ` and ${names.length - 3} more` : '';
+  return names.length ? ` (used by ${names.slice(0, 3).join(', ')}${rest})` : '';
+}
+
+export function updateText({ version, applied, updated, added, kept, removed, notInCatalog, dependencies }) {
+  const changes = updated.length + added.length;
+  const section = (title, lines) => lines.length ? [title, ...lines.map(line => `  ${line}`)] : [];
+  return [
+    `Werewolf ${version}: ${changes ? applied ? 'updated' : 'preview, nothing was written' : kept.length ? 'only files you edited are behind' : 'installed components are up to date'}.`,
+    ...section(`${applied ? 'Updated' : 'Update'} ${plural(updated.length)} you have not edited:`, updated),
+    ...section(`${applied ? 'Added' : 'Add'} ${plural(added.length)} they need:`, added),
+    ...section(`${applied ? 'Installed' : 'Install'} packages they need:`, dependencies),
+    ...section(`${applied ? 'Kept' : 'Keep'} ${plural(kept.length)} you edited or created. This version has different content for them:`, kept.map(file => file.path + usedBy(file.usedBy))),
+    ...section('No longer in the catalog, left in place:', removed.map(file => `${file.path}: ${file.replacement}`)),
+    ...section('Not from this catalog, left alone:', notInCatalog),
+    ...(changes && !applied ? ['Commit your work, then write these changes with: npx werewolf-ui update --apply'] : []),
+    ...(changes && applied ? ['Run your type check and look at the changed screens before you commit.'] : []),
+  ].join('\n') + '\n';
+}
+
 export function writeOutput(result, { json, format = json ? 'json' : 'text', version, stdout, stderr }) {
   if (json) {
     stdout.write(JSON.stringify(result) + '\n');
@@ -118,6 +141,8 @@ export function writeOutput(result, { json, format = json ? 'json' : 'text', ver
     stdout.write(`Checked ${pages.length} view(s). Screenshots: ${screenshotsDir}\n`);
     for (const page of pages) stdout.write(`${page.url} ${page.view} ${page.theme}: ${page.findings || 'no'} finding(s)\n`);
     for (const diagnostic of result.diagnostics) stderr.write(`${diagnostic.severity} ${diagnostic.code}: ${diagnostic.message}\n`);
+  } else if (result.command === 'update' && result.ok) {
+    stdout.write(updateText(result.data));
   } else if (result.command === 'docs' && result.ok) {
     stdout.write(result.data.url + '\n');
     for (const diagnostic of result.diagnostics) stderr.write(`${diagnostic.code}: ${diagnostic.message}\n`);

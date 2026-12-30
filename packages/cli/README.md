@@ -60,6 +60,7 @@ To connect a client and see each tool, read [AI agents and MCP](https://www.were
 npx werewolf-ui --help
 npx werewolf-ui <command> --help
 npx werewolf-ui add https://www.werewolf-ui.dev/r/button.json
+npx werewolf-ui@latest update
 npx werewolf-ui theme --accent "<hex>"
 npx werewolf-ui lint src --fix
 npx werewolf-ui tokens build --platform ios --out exported-tokens
