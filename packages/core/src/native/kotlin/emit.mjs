@@ -6535,7 +6535,9 @@ function textLines(node, model, use, animated, provided, centered = false) {
     use('androidx.compose.ui.semantics.progressBarRangeInfo');
     use('androidx.compose.ui.semantics.setProgress');
     use('androidx.compose.ui.semantics.stateDescription');
-    lines.push(`${indent(1)}modifier = Modifier.clearAndSetSemantics {`);
+    const minWidth = has(model, part, 'min-width') ? `.widthIn(min = ${value(part, 'min-width')})` : '';
+    if (minWidth) use('androidx.compose.foundation.layout.widthIn');
+    lines.push(`${indent(1)}modifier = Modifier${minWidth}.clearAndSetSemantics {`);
     lines.push(`${indent(2)}stateDescription = formattedValue`);
     lines.push(`${indent(2)}if (enabled && !readOnly) {`);
     lines.push(`${indent(3)}progressBarRangeInfo = ProgressBarRangeInfo(${current}, ${min}..maxOf(${min}, ${max} ?: Float.MAX_VALUE))`);
@@ -6545,6 +6547,10 @@ function textLines(node, model, use, animated, provided, centered = false) {
   }
   lines.push(`${indent(1)}style = LocalWerewolfTextStyle.current.copy(`);
   if (node.percent || stepDisplay || stackMore || clusterMore || node.tabular) lines.push(`${indent(2)}fontFeatureSettings = "tnum",`);
+  if (stepDisplay && has(model, part, 'min-width')) {
+    use('androidx.compose.ui.text.style.TextAlign');
+    lines.push(`${indent(2)}textAlign = TextAlign.Center,`);
+  }
   // The picker's value text takes its type from the trigger it sits in, as the text of a field takes it from the field.
   const rootPart = nodePart(model, model.ir.structure?.root) ?? 'trigger';
   const fontPart = model.ir.pickerRole === 'trigger' && !has(model, part, 'font-size') ? rootPart : part;

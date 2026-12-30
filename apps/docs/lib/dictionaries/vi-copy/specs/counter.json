@@ -19,12 +19,12 @@
     "incrementLabel": "Tên của nút cộng."
   },
   "anatomy": {
-    "root": "Group vẽ hộp field, chỉ rộng bằng số đếm. Nút trừ, giá trị và nút cộng nằm trên một hàng.",
-    "decrement": "Nút trừ ở đầu (Tabler minus, 16px, 20px ở xl).",
+    "root": "Group vẽ hộp field, chỉ rộng bằng số đếm. Nút trừ, giá trị và nút cộng nằm trên một hàng, thụt vào spacing-2xs so với viền.",
+    "decrement": "Nút trừ ở đầu: một icon button soft hình vuông nằm trong hộp, góc bo đồng tâm với hộp (Tabler minus, 16px, 20px ở xl).",
     "input": "Spinbutton chữ ở giữa, căn giữa, với số tabular.",
-    "increment": "Nút cộng ở cuối (Tabler plus, 16px, 20px ở xl).",
-    "decrementIcon": "Dấu trừ trong nút trừ, theo màu icon, 16px (20px ở xl).",
-    "incrementIcon": "Dấu cộng trong nút cộng, theo màu icon, 16px (20px ở xl)."
+    "increment": "Nút cộng ở cuối: một icon button soft hình vuông nằm trong hộp, góc bo đồng tâm với hộp (Tabler plus, 16px, 20px ở xl).",
+    "decrementIcon": "Dấu trừ trong nút trừ, theo màu on-muted, 16px (20px ở xl).",
+    "incrementIcon": "Dấu cộng trong nút cộng, theo màu on-muted, 16px (20px ở xl)."
   },
   "guidelines": {
     "do": [

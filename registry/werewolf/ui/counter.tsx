@@ -16,13 +16,14 @@ import {
 // Token bindings mirror components/counter.spec.json. Minus, the value, then plus, only as wide as the count.
 const counterVariants = cva(
   [
-    "inline-flex w-fit items-center gap-0",
+    "inline-flex w-fit items-center gap-2xs p-2xs",
     "rounded-element",
     fieldSurfaceClassName,
     "font-sans text-input text-text-primary",
     "transition-[color,background-color,border-color,box-shadow] duration-fast ease-standard",
     fieldHoverClassName,
     fieldHasFocusClassName,
+    "has-focus-visible:bg-background-well",
     fieldDataDisabledClassName,
     "data-read-only:bg-background-surface",
     "has-aria-invalid:border-border-danger",
@@ -47,10 +48,11 @@ const valueClassName = [
 
 const stepButtonClassName = [
   "relative inline-flex h-full aspect-square shrink-0 items-center justify-center",
-  "text-icon-primary [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  "rounded-[calc(var(--radius-element)-var(--spacing-2xs)-var(--border-width))]",
+  "bg-accent-muted text-text-on-muted [&_svg]:pointer-events-none [&_svg]:shrink-0",
   "transition-control duration-fast ease-standard motion-safe:active:scale-pressed",
   "hover:overlay-hover active:overlay-pressed outline-hidden focus-visible:focus-ring",
-  "disabled:text-icon-disabled disabled:[&_svg]:text-icon-disabled",
+  "disabled:pointer-events-none disabled:bg-background-disabled disabled:text-icon-disabled disabled:[&_svg]:text-icon-disabled",
   "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
 ].join(" ")
 
@@ -211,7 +213,6 @@ function Counter({
         disabled={disabled || (direction < 0 ? atMin : atMax)}
         className={cn(
           stepButtonClassName,
-          direction < 0 ? "rounded-s-inner" : "rounded-e-inner",
           size === "xl" && "[&_svg]:size-icon-lg",
         )}
         onPointerDown={(event) => {

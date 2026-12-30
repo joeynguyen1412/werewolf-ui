@@ -15,11 +15,14 @@ import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -32,7 +35,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
@@ -43,6 +45,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import dev.werewolfui.runtime.LocalWerewolf
@@ -108,10 +111,6 @@ fun WerewolfCounter(
         if (!enabled) {
             return@run null
         }
-        // werewolf:state=focus-visible
-        if (focusVisible) {
-            return@run t.colorBackgroundRaised
-        }
         // werewolf:state=read-only
         if (readOnly) {
             return@run t.colorBackgroundSurface
@@ -162,6 +161,8 @@ fun WerewolfCounter(
     val rootFontFamily = t.fontFamilySans
     // werewolf:property=root.font-size
     val rootFontSize = t.fontSizeInput
+    // werewolf:property=root.gap
+    val rootGap = t.spacing2xs
     // werewolf:property=root.height
     val rootHeight: Dp = when (size) {
         // werewolf:size=sm
@@ -173,6 +174,8 @@ fun WerewolfCounter(
         // werewolf:size=xl
         WerewolfCounterSize.Xl -> t.sizeElementXl
     }
+    // werewolf:property=root.padding
+    val rootPadding = t.spacing2xs + t.borderWidth
     // werewolf:property=root.ring-color
     val rootRingColor: Color? = run {
         // werewolf:state=focus-visible
@@ -212,6 +215,8 @@ fun WerewolfCounter(
     val inputFontFamily = t.fontFamilySans
     // werewolf:property=input.font-size
     val inputFontSize = t.fontSizeInput
+    // werewolf:property=input.min-width
+    val inputMinWidth = t.spacing3xl
     val rootShape = werewolfCornerShape(rootBorderRadius)
     val animatedRootBackgroundColor by animateColorAsState(
         targetValue = rootBackgroundColor ?: Color.Transparent,
@@ -250,8 +255,9 @@ fun WerewolfCounter(
                 .background(animatedRootBackgroundColor, rootShape)
                 .werewolfInsetShadow(rootBoxShadow, rootShape, rootBorderWidth)
                 .clip(rootShape)
-                .werewolfBorder(rootBorderWidth, rootBorderColor, rootShape, dashed = !enabled),
-            horizontalArrangement = Arrangement.Start,
+                .werewolfBorder(rootBorderWidth, rootBorderColor, rootShape, dashed = !enabled)
+                .padding(rootPadding),
+            horizontalArrangement = Arrangement.spacedBy(rootGap, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (!readOnly) {
@@ -262,27 +268,33 @@ fun WerewolfCounter(
                     modifier = Modifier.semantics { contentDescription = decrementLabel },
                 )
             }
-            BasicText(
-                text = formattedValue,
-                modifier = Modifier.clearAndSetSemantics {
-                    stateDescription = formattedValue
-                    if (enabled && !readOnly) {
-                        progressBarRangeInfo = ProgressBarRangeInfo(value, min..maxOf(min, max ?: Float.MAX_VALUE))
-                        setProgress { target -> if (target > value && !atMax) onStep(1f) else if (target < value && !atMin) onStep(-1f); true }
-                    }
-                },
-                style = LocalWerewolfTextStyle.current.copy(
-                    fontFeatureSettings = "tnum",
-                    color = animatedInputColor,
-                    fontFamily = LocalWerewolfFonts.current.resolve(
-                        when (inputFontFamily) {
-                            t.fontFamilySans -> WerewolfFontRole.Sans
-                            else -> WerewolfFontRole.Mono
-                        },
+            Box(
+                modifier = Modifier
+                    .widthIn(min = inputMinWidth),
+            ) {
+                BasicText(
+                    text = formattedValue,
+                    modifier = Modifier.widthIn(min = inputMinWidth).clearAndSetSemantics {
+                        stateDescription = formattedValue
+                        if (enabled && !readOnly) {
+                            progressBarRangeInfo = ProgressBarRangeInfo(value, min..maxOf(min, max ?: Float.MAX_VALUE))
+                            setProgress { target -> if (target > value && !atMax) onStep(1f) else if (target < value && !atMin) onStep(-1f); true }
+                        }
+                    },
+                    style = LocalWerewolfTextStyle.current.copy(
+                        fontFeatureSettings = "tnum",
+                        textAlign = TextAlign.Center,
+                        color = animatedInputColor,
+                        fontFamily = LocalWerewolfFonts.current.resolve(
+                            when (inputFontFamily) {
+                                t.fontFamilySans -> WerewolfFontRole.Sans
+                                else -> WerewolfFontRole.Mono
+                            },
+                        ),
+                        fontSize = inputFontSize,
                     ),
-                    fontSize = inputFontSize,
-                ),
-            )
+                )
+            }
             if (!readOnly) {
                 WerewolfCounterIncrement(
                     onClick = { onStep(1f) },
@@ -340,6 +352,17 @@ private fun WerewolfCounterDecrement(
     val pressed by interactionSource.collectIsPressedAsState()
     val hovered by interactionSource.collectIsHoveredAsState()
     val focusVisible by interactionSource.collectIsFocusedAsState()
+    // werewolf:property=decrement.background-color
+    val decrementBackgroundColor: Color = run {
+        // werewolf:state=disabled
+        if (!enabled) {
+            return@run t.colorBackgroundDisabled
+        }
+        // werewolf:state=default
+        t.colorAccentMuted
+    }
+    // werewolf:property=decrement.border-radius
+    val decrementBorderRadius = t.radiusElement - t.spacing2xs - t.borderWidth
     // werewolf:property=decrement.color
     val decrementColor: Color = run {
         // werewolf:state=disabled
@@ -347,18 +370,18 @@ private fun WerewolfCounterDecrement(
             return@run t.colorIconDisabled
         }
         // werewolf:state=default
-        t.colorIconPrimary
+        t.colorTextOnMuted
     }
     // werewolf:property=decrement.height
     val decrementHeight: Dp = when (size) {
         // werewolf:size=sm
-        WerewolfCounterSize.Sm -> t.sizeElementSm
+        WerewolfCounterSize.Sm -> t.sizeElementSm - t.spacing2xs * 2 - t.borderWidth * 2
         // werewolf:size=md
-        WerewolfCounterSize.Md -> t.sizeElementMd
+        WerewolfCounterSize.Md -> t.sizeElementMd - t.spacing2xs * 2 - t.borderWidth * 2
         // werewolf:size=lg
-        WerewolfCounterSize.Lg -> t.sizeElementLg
+        WerewolfCounterSize.Lg -> t.sizeElementLg - t.spacing2xs * 2 - t.borderWidth * 2
         // werewolf:size=xl
-        WerewolfCounterSize.Xl -> t.sizeElementXl
+        WerewolfCounterSize.Xl -> t.sizeElementXl - t.spacing2xs * 2 - t.borderWidth * 2
     }
     // werewolf:property=decrement.outline-color
     val decrementOutlineColor: Color? = run {
@@ -416,13 +439,13 @@ private fun WerewolfCounterDecrement(
     // werewolf:property=decrement.width
     val decrementWidth: Dp = when (size) {
         // werewolf:size=sm
-        WerewolfCounterSize.Sm -> t.sizeElementSm
+        WerewolfCounterSize.Sm -> t.sizeElementSm - t.spacing2xs * 2 - t.borderWidth * 2
         // werewolf:size=md
-        WerewolfCounterSize.Md -> t.sizeElementMd
+        WerewolfCounterSize.Md -> t.sizeElementMd - t.spacing2xs * 2 - t.borderWidth * 2
         // werewolf:size=lg
-        WerewolfCounterSize.Lg -> t.sizeElementLg
+        WerewolfCounterSize.Lg -> t.sizeElementLg - t.spacing2xs * 2 - t.borderWidth * 2
         // werewolf:size=xl
-        WerewolfCounterSize.Xl -> t.sizeElementXl
+        WerewolfCounterSize.Xl -> t.sizeElementXl - t.spacing2xs * 2 - t.borderWidth * 2
     }
     // werewolf:property=decrementIcon.color
     val decrementIconColor: Color = run {
@@ -431,7 +454,7 @@ private fun WerewolfCounterDecrement(
             return@run t.colorIconDisabled
         }
         // werewolf:state=default
-        t.colorIconPrimary
+        t.colorTextOnMuted
     }
     // werewolf:property=decrementIcon.height
     val decrementIconHeight: Dp = when (size) {
@@ -455,7 +478,12 @@ private fun WerewolfCounterDecrement(
         // werewolf:size=xl
         WerewolfCounterSize.Xl -> t.sizeIconLg
     }
-    val decrementShape = RectangleShape
+    val decrementShape = werewolfCornerShape(decrementBorderRadius)
+    val animatedDecrementBackgroundColor by animateColorAsState(
+        targetValue = decrementBackgroundColor,
+        animationSpec = if (reduced) snap() else tween(durationMillis = decrementTransitionDuration, easing = decrementTransitionTimingFunction.toCubicBezierEasing()),
+        label = "decrementBackgroundColor",
+    )
     val animatedDecrementColor by animateColorAsState(
         targetValue = decrementColor,
         animationSpec = if (reduced) snap() else tween(durationMillis = decrementTransitionDuration, easing = decrementTransitionTimingFunction.toCubicBezierEasing()),
@@ -489,6 +517,7 @@ private fun WerewolfCounterDecrement(
                 }
                 .width(decrementWidth)
                 .height(decrementHeight)
+                .background(animatedDecrementBackgroundColor, decrementShape)
                 .werewolfOverlay(decrementOverlay ?: Color.Transparent, decrementShape, decrementOverlay != null)
                 .werewolfFocusRing(
                     decrementOutlineColor != null,
@@ -520,6 +549,17 @@ private fun WerewolfCounterIncrement(
     val pressed by interactionSource.collectIsPressedAsState()
     val hovered by interactionSource.collectIsHoveredAsState()
     val focusVisible by interactionSource.collectIsFocusedAsState()
+    // werewolf:property=increment.background-color
+    val incrementBackgroundColor: Color = run {
+        // werewolf:state=disabled
+        if (!enabled) {
+            return@run t.colorBackgroundDisabled
+        }
+        // werewolf:state=default
+        t.colorAccentMuted
+    }
+    // werewolf:property=increment.border-radius
+    val incrementBorderRadius = t.radiusElement - t.spacing2xs - t.borderWidth
     // werewolf:property=increment.color
     val incrementColor: Color = run {
         // werewolf:state=disabled
@@ -527,18 +567,18 @@ private fun WerewolfCounterIncrement(
             return@run t.colorIconDisabled
         }
         // werewolf:state=default
-        t.colorIconPrimary
+        t.colorTextOnMuted
     }
     // werewolf:property=increment.height
     val incrementHeight: Dp = when (size) {
         // werewolf:size=sm
-        WerewolfCounterSize.Sm -> t.sizeElementSm
+        WerewolfCounterSize.Sm -> t.sizeElementSm - t.spacing2xs * 2 - t.borderWidth * 2
         // werewolf:size=md
-        WerewolfCounterSize.Md -> t.sizeElementMd
+        WerewolfCounterSize.Md -> t.sizeElementMd - t.spacing2xs * 2 - t.borderWidth * 2
         // werewolf:size=lg
-        WerewolfCounterSize.Lg -> t.sizeElementLg
+        WerewolfCounterSize.Lg -> t.sizeElementLg - t.spacing2xs * 2 - t.borderWidth * 2
         // werewolf:size=xl
-        WerewolfCounterSize.Xl -> t.sizeElementXl
+        WerewolfCounterSize.Xl -> t.sizeElementXl - t.spacing2xs * 2 - t.borderWidth * 2
     }
     // werewolf:property=increment.outline-color
     val incrementOutlineColor: Color? = run {
@@ -596,13 +636,13 @@ private fun WerewolfCounterIncrement(
     // werewolf:property=increment.width
     val incrementWidth: Dp = when (size) {
         // werewolf:size=sm
-        WerewolfCounterSize.Sm -> t.sizeElementSm
+        WerewolfCounterSize.Sm -> t.sizeElementSm - t.spacing2xs * 2 - t.borderWidth * 2
         // werewolf:size=md
-        WerewolfCounterSize.Md -> t.sizeElementMd
+        WerewolfCounterSize.Md -> t.sizeElementMd - t.spacing2xs * 2 - t.borderWidth * 2
         // werewolf:size=lg
-        WerewolfCounterSize.Lg -> t.sizeElementLg
+        WerewolfCounterSize.Lg -> t.sizeElementLg - t.spacing2xs * 2 - t.borderWidth * 2
         // werewolf:size=xl
-        WerewolfCounterSize.Xl -> t.sizeElementXl
+        WerewolfCounterSize.Xl -> t.sizeElementXl - t.spacing2xs * 2 - t.borderWidth * 2
     }
     // werewolf:property=incrementIcon.color
     val incrementIconColor: Color = run {
@@ -611,7 +651,7 @@ private fun WerewolfCounterIncrement(
             return@run t.colorIconDisabled
         }
         // werewolf:state=default
-        t.colorIconPrimary
+        t.colorTextOnMuted
     }
     // werewolf:property=incrementIcon.height
     val incrementIconHeight: Dp = when (size) {
@@ -635,7 +675,12 @@ private fun WerewolfCounterIncrement(
         // werewolf:size=xl
         WerewolfCounterSize.Xl -> t.sizeIconLg
     }
-    val incrementShape = RectangleShape
+    val incrementShape = werewolfCornerShape(incrementBorderRadius)
+    val animatedIncrementBackgroundColor by animateColorAsState(
+        targetValue = incrementBackgroundColor,
+        animationSpec = if (reduced) snap() else tween(durationMillis = incrementTransitionDuration, easing = incrementTransitionTimingFunction.toCubicBezierEasing()),
+        label = "incrementBackgroundColor",
+    )
     val animatedIncrementColor by animateColorAsState(
         targetValue = incrementColor,
         animationSpec = if (reduced) snap() else tween(durationMillis = incrementTransitionDuration, easing = incrementTransitionTimingFunction.toCubicBezierEasing()),
@@ -669,6 +714,7 @@ private fun WerewolfCounterIncrement(
                 }
                 .width(incrementWidth)
                 .height(incrementHeight)
+                .background(animatedIncrementBackgroundColor, incrementShape)
                 .werewolfOverlay(incrementOverlay ?: Color.Transparent, incrementShape, incrementOverlay != null)
                 .werewolfFocusRing(
                     incrementOutlineColor != null,
