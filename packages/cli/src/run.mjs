@@ -255,7 +255,7 @@ function parseTokenArguments(args) {
 
 async function dispatch(options, io) {
   if (options.command === 'help') return { help: options.topic ? commandHelp(options.topic) : HELP };
-  if (options.command === 'version') return { version: io.version ?? '0.2.4' };
+  if (options.command === 'version') return { version: io.version ?? '0.2.5' };
   if (options.command === 'lint') checkCancellation(io.signal);
   const loadCore = () => io.core ?? createCore({ dataUrl: io.dataUrl ?? new URL('../data/manifest.json', import.meta.url) });
   if (options.command === 'docs') return docs({ core: await loadCore(), name: options.name, json: options.json }, io);
@@ -325,7 +325,7 @@ export async function runCli(argv, io = {}) {
     writeOutput(result, {
       json: command !== 'mcp' && (argv.includes('--json') || format === 'json'),
       format,
-      version: io.version ?? '0.2.4',
+      version: io.version ?? '0.2.5',
       stdout: io.stdout,
       stderr: io.stderr,
     });

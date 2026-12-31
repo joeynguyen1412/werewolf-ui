@@ -86,7 +86,7 @@ const copy: Translated<Copy> = {
     },
     recipes: {
       title: "Three patterns to copy",
-      text: "The helpers come with every component, in the `utils` item, for React and Vue. They are on the registry now and arrive in the CLI with the next version.",
+      text: "The helpers come with every component, in the `utils` item, for React and Vue.",
       icon: "Swap an icon",
       iconText:
         "Name the state in `mark`. Marks shown so far stay mounted in one cell, so nothing around the icon shifts. Say the state in words outside it.",
@@ -111,7 +111,6 @@ const copy: Translated<Copy> = {
       items: [
         "`npx werewolf-ui lint` warns with `WW_MOTION` about raw durations, bouncing loops, a hover that scales and movement without `motion-safe:`.",
         "`npx werewolf-ui check <url>` loads the page once more with reduced motion on and reports `reduced-motion` for anything that still moves.",
-        "Both arrive with the next CLI version.",
       ],
     },
   },
@@ -168,7 +167,7 @@ const copy: Translated<Copy> = {
     },
     recipes: {
       title: "Ba mẫu để chép",
-      text: "Các hàm hỗ trợ đi kèm mọi component, trong mục `utils`, cho React và Vue. Registry đã có, còn CLI sẽ có ở phiên bản tới.",
+      text: "Các hàm hỗ trợ đi kèm mọi component, trong mục `utils`, cho React và Vue.",
       icon: "Đổi icon",
       iconText:
         "Đặt tên trạng thái trong `mark`. Những icon đã hiện vẫn nằm trong cùng một ô, nên xung quanh không xê dịch. Nói trạng thái bằng chữ ở bên ngoài.",
@@ -193,7 +192,6 @@ const copy: Translated<Copy> = {
       items: [
         "`npx werewolf-ui lint` cảnh báo `WW_MOTION` khi gặp duration viết tay, vòng lặp nảy, hover phóng to và dịch chuyển thiếu `motion-safe:`.",
         "`npx werewolf-ui check <url>` tải trang thêm một lần ở chế độ giảm chuyển động và báo `reduced-motion` nếu còn thứ di chuyển.",
-        "Cả hai có trong phiên bản CLI tới.",
       ],
     },
   },

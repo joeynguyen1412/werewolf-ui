@@ -1,4 +1,4 @@
-// Generated file, must not be edited by hand. Source: components/table.spec.json (werewolf-ui 0.2.4).
+// Generated file, must not be edited by hand. Source: components/table.spec.json (werewolf-ui 0.2.5).
 import SwiftUI
 
 public struct WerewolfTable<Content: View, EmptyContent: View, SelectionBarContent: View>: View {

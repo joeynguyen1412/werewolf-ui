@@ -84,7 +84,7 @@ const en = {
     {
       id: "update",
       name: "update",
-      text: "Not in 0.2.4: it ships with the next release. Requires init. Finds the web components in your app, compares them and the token stylesheet with this version, and writes nothing until you add `--apply`. Files you have not edited are replaced, and new files or packages they need are added. A file you edited is listed and never written: to take its new version, pass its path to `add <name> --overwrite <path>`. Components from a remote registry and native files are left alone.",
+      text: "Since 0.2.5. Requires init. Finds the web components in your app, compares them and the token stylesheet with this version, and writes nothing until you add `--apply`. Files you have not edited are replaced, and new files or packages they need are added. A file you edited is listed and never written: to take its new version, pass its path to `add <name> --overwrite <path>`. Components from a remote registry and native files are left alone.",
       code: "npx werewolf-ui@latest update\nnpx werewolf-ui@latest update --apply",
     },
     {
@@ -236,7 +236,7 @@ const vi: typeof en = {
     {
       id: "update",
       name: "update",
-      text: "Chưa có trong 0.2.4: lệnh đi cùng bản phát hành tiếp theo. Cần init trước. Tìm các component web trong app, so chúng và stylesheet token với phiên bản này, và không ghi gì cho tới khi bạn thêm `--apply`. File bạn chưa sửa được thay bằng bản mới, kèm file hoặc package mới mà chúng cần. File bạn đã sửa chỉ được liệt kê, không bao giờ bị ghi đè: muốn lấy bản mới, truyền đường dẫn của nó vào `add <name> --overwrite <path>`. Component từ registry riêng và file native được giữ nguyên.",
+      text: "Có từ 0.2.5. Cần init trước. Tìm các component web trong app, so chúng và stylesheet token với phiên bản này, và không ghi gì cho tới khi bạn thêm `--apply`. File bạn chưa sửa được thay bằng bản mới, kèm file hoặc package mới mà chúng cần. File bạn đã sửa chỉ được liệt kê, không bao giờ bị ghi đè: muốn lấy bản mới, truyền đường dẫn của nó vào `add <name> --overwrite <path>`. Component từ registry riêng và file native được giữ nguyên.",
       code: "npx werewolf-ui@latest update\nnpx werewolf-ui@latest update --apply",
     },
     {

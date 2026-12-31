@@ -111,7 +111,7 @@ const en = {
     {
       id: "faq-update",
       title: "How do I update a component?",
-      text: "Run `add` again with a newer CLI. Identical files are skipped and any file that differs reports a conflict, so you can review the change before passing its path to `--overwrite`. From the release after 0.2.4, [`update`](/docs/cli) does this for the whole app: it replaces the files you have not edited and lists the ones you have.",
+      text: "Run `add` again with a newer CLI. Identical files are skipped and any file that differs reports a conflict, so you can review the change before passing its path to `--overwrite`. From 0.2.5, [`update`](/docs/cli) does this for the whole app: it replaces the files you have not edited and lists the ones you have.",
     },
     {
       id: "faq-pro",
@@ -231,7 +231,7 @@ const vi: typeof en = {
     {
       id: "faq-update",
       title: "Cập nhật component thế nào?",
-      text: "Chạy lại `add` với CLI mới hơn. File giống hệt được bỏ qua, file nào khác sẽ báo xung đột, để bạn xem thay đổi trước khi truyền đường dẫn của nó vào `--overwrite`. Từ bản sau 0.2.4, lệnh [`update`](/docs/cli) làm việc này cho cả app: thay các file bạn chưa sửa và liệt kê các file bạn đã sửa.",
+      text: "Chạy lại `add` với CLI mới hơn. File giống hệt được bỏ qua, file nào khác sẽ báo xung đột, để bạn xem thay đổi trước khi truyền đường dẫn của nó vào `--overwrite`. Từ bản 0.2.5, lệnh [`update`](/docs/cli) làm việc này cho cả app: thay các file bạn chưa sửa và liệt kê các file bạn đã sửa.",
     },
     {
       id: "faq-pro",
