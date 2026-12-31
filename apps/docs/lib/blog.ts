@@ -3,6 +3,7 @@
 // description, date, author and tags, and the body is the Markdown that lib/docs/markdown.ts reads. This module turns
 // a file into a post and a post into a Doc, so the page, its .md version and the RSS feed come from one source.
 // How to add a post: content/blog/README.md.
+import { createHash } from "node:crypto"
 import fs from "node:fs"
 import path from "node:path"
 
@@ -33,7 +34,10 @@ export type BlogPost = {
   updated?: string
   author: string
   tags: string[]
-  /** Share image, a path under public/ (e.g. /blog/axis-benchmark/og.png). The site's own image when absent. */
+  /**
+   * Share image, a path under public/ (e.g. /blog/axis-benchmark/og.png). The site's own image when absent. A post read
+   * from content/blog adds the file's version (og.png?v=95470c13), see versioned().
+   */
   image?: string
   /** Cover picture at the top of the post and on its list cards, a path under public/ (e.g. /blog/axis-benchmark/cover.webp). */
   cover?: string
@@ -172,14 +176,27 @@ export function parsePost(source: string, slug: string, lang: Lang, file = ""): 
 /** Drafts show only in `next dev`, so Joey can read one at localhost before it goes out. */
 export const showDrafts = () => process.env.NODE_ENV === "development"
 
-/** Fails the build when a cover or share image is missing from public/, and inlines the cover's blurred stand-in. */
-function withPictures(post: BlogPost, dir: string, name: string): BlogPost {
+/**
+ * The path with a short hash of the file's content. Chat apps and social sites keep a share image by its URL, so a new
+ * picture under the old file name would go on showing the old one in link previews.
+ */
+function versioned(file: string, publicDir: string): string {
+  const hash = createHash("sha256").update(fs.readFileSync(path.join(publicDir, file))).digest("hex")
+  return `${file}?v=${hash.slice(0, 8)}`
+}
+
+/**
+ * Fails the build when a cover or share image is missing from public/, versions the share image's URL, and inlines the
+ * cover's blurred stand-in.
+ */
+function withPictures(source: BlogPost, dir: string, name: string): BlogPost {
   const publicDir = path.join(dir, "../../public")
   for (const key of ["cover", "image"] as const) {
-    const file = post[key]
+    const file = source[key]
     if (file && !fs.existsSync(path.join(publicDir, file)))
       throw new Error(`${DIRECTORY}/${name}: ${key} ${file} is not a file under apps/docs/public`)
   }
+  const post = source.image ? { ...source, image: versioned(source.image, publicDir) } : source
   if (!post.cover) return post
   const blur = path.join(publicDir, post.cover.replace(/(\.[a-z]+)$/, ".blur$1"))
   if (!fs.existsSync(blur)) return post

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto"
 import fs from "node:fs"
 import path from "node:path"
 
@@ -148,13 +149,25 @@ describe("posts in content/blog", () => {
     for (const slug of blogSlugs({ drafts: true }))
       for (const lang of locales) {
         const post = blogPost(slug, lang, { drafts: true })!
-        for (const file of [post.cover, post.image]) if (file) expect(fs.existsSync(path.join(pub, file)), file).toBe(true)
+        for (const file of [post.cover, post.image?.split("?")[0]]) if (file) expect(fs.existsSync(path.join(pub, file)), file).toBe(true)
         if (post.cover && fs.existsSync(path.join(pub, post.cover.replace(/(\.[a-z]+)$/, ".blur$1"))))
           expect(post.coverPlaceholder).toMatch(/^data:image\/webp;base64,/)
       }
     const axis = blogPost("axis-benchmark", "en", { drafts: false })!
     expect(axis.cover).toBe("/blog/axis-benchmark/cover.webp")
-    expect(axis.image).toBe("/blog/axis-benchmark/og.png")
+    expect(axis.image).toMatch(/^\/blog\/axis-benchmark\/og\.png\?v=/)
+  })
+
+  test("a share image's URL changes with the picture, so link previews don't keep an old one", () => {
+    const pub = path.join(process.cwd(), "public")
+    for (const slug of blogSlugs({ drafts: true }))
+      for (const lang of locales) {
+        const { image } = blogPost(slug, lang, { drafts: true })!
+        if (!image) continue
+        const [file, version] = image.split("?v=")
+        const hash = createHash("sha256").update(fs.readFileSync(path.join(pub, file))).digest("hex")
+        expect(version, `${slug}.${lang}`).toBe(hash.slice(0, 8))
+      }
   })
 
   test("a post written in both languages goes out in both at once", () => {

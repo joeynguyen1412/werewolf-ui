@@ -27,6 +27,8 @@ draft: true
 - `updated` is optional: the day of the last real change.
 - `tags` is a comma list. They show as badges, and in the feed and page metadata.
 - `image` is optional: a 1200 by 630 share image under `apps/docs/public/`. Without it the site's own image is used.
+  The page adds a version taken from the file's content (`og.png?v=95470c13`), so a new picture under the same name also
+  replaces the old one in link previews.
 - `cover` is optional: the picture at the top of the post and on its cards in the blog list and on the homepage. Same
   shape as the share image (40:21, for example 1600 by 840), under `apps/docs/public/blog/<slug>/`. It is decorative,
   so it has no alt text. Covers are monochrome halftone art in the site's style. Next to it, put a tiny blurred copy
