@@ -20,6 +20,7 @@ const en = {
     text: `Changes to the site and registry, newest first. Every component below ships in ${CLI_VERSION}.`,
     head: ["Date", "Change"],
     rows: [
+      ["2026-12-31", "[Interaction testing](/docs/interaction-testing): the page now covers 13 components and says which lists Angular plays in Chromium. A new section introduces [Sphinx](https://github.com/joeynguyen1412/Sphinx), an open-source skill for testing your own components this way."],
       ["2026-12-30", "New `update` command: `npx werewolf-ui@latest update` shows which web components in your app are behind and writes nothing. With `--apply` it replaces the files you have not edited, adds what they need and lists the ones you have edited. See the [CLI](/docs/cli) page."],
       ["2026-12-30", "Counter: the minus and plus buttons are square soft buttons inside the field, with corners that follow the field. They filled it edge to edge, and their hover fill showed outside the rounded corner. React, Vue, Svelte, Angular, iOS and Android."],
       ["2026-12-30", "BottomNav: the pill behind the current item is wider and stays inside the bar. React, Vue, Svelte, Angular, iOS and Android."],
@@ -191,6 +192,7 @@ const vi: typeof en = {
     text: `Các thay đổi trên site và registry, mới nhất trước. Mọi component bên dưới đều có trong ${CLI_VERSION}.`,
     head: ["Ngày", "Thay đổi"],
     rows: [
+      ["2026-12-31", "[Kiểm thử tương tác](/docs/interaction-testing): trang nay nói về 13 component và ghi rõ Angular chạy danh sách nào trong Chromium. Thêm phần giới thiệu [Sphinx](https://github.com/joeynguyen1412/Sphinx), skill mã nguồn mở giúp bạn kiểm thử component của mình theo cách này."],
       ["2026-12-30", "Lệnh mới `update`: `npx werewolf-ui@latest update` cho biết component web nào trong app đã cũ và không ghi gì. Thêm `--apply` thì lệnh thay những file bạn chưa sửa, thêm phần chúng cần và liệt kê những file bạn đã sửa. Xem trang [CLI](/docs/cli)."],
       ["2026-12-30", "Counter: nút trừ và cộng là hai nút vuông nền nhạt nằm gọn trong ô, góc bo theo ô. Trước đây nút lấp kín ô, nên nền khi rê chuột lộ ra ngoài góc bo. React, Vue, Svelte, Angular, iOS và Android."],
       ["2026-12-30", "BottomNav: nền của mục đang chọn rộng hơn và luôn nằm trong thanh. React, Vue, Svelte, Angular, iOS và Android."],

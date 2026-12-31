@@ -39,6 +39,9 @@ const total = (framework: "web" | "angular") => SCENARIO_COVERAGE.reduce((sum, r
 export const WEB_SCENARIOS = total("web")
 export const ANGULAR_SCENARIOS = total("angular")
 
+/** The lists the Angular versions also play in Chromium, and how many scenarios that is. */
+export const ANGULAR_CHROMIUM = { lists: ["number-input", "sortable-list", "combobox"], scenarios: 198 } as const
+
 /** The scenario the page shows as code, copied from `number-input-editing-scenarios.json`. */
 export const SAMPLE_SCENARIO = {
   list: "number-input-editing",
@@ -58,4 +61,7 @@ export const SAMPLE_SOURCES: readonly (readonly [string, string])[] = [
   ["sortable-list", "a new order from the app ends the drag"],
   ["number-input-editing", "a rejecting app is asked for the same step during a hold"],
   ["combobox", "Tab into the field selects the picked text, so typing replaces it"],
+  ["sheet", "dialog.nest: Escape closes nested Dialog first while keeping Sheet open, second Escape closes Sheet"],
+  ["calendar", "date-picker.days: RTL ArrowLeft moves forward and ArrowRight moves backward across month boundaries"],
+  ["resizable-panels", "splitter.pointer: second finger on handle does not interrupt active drag"],
 ]
