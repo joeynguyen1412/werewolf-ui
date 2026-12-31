@@ -5,7 +5,7 @@ import { describe, expect, test } from "vitest"
 import { loadDoc } from "@/lib/docs"
 import { docToMarkdown } from "@/lib/docs/markdown"
 import { locales } from "@/lib/i18n"
-import { ANGULAR_SCENARIOS, SAMPLE_SCENARIO, SAMPLE_SOURCES, SCENARIO_COVERAGE, WEB_SCENARIOS } from "@/lib/interaction-scenarios"
+import { ANGULAR_CHROMIUM, ANGULAR_SCENARIOS, SAMPLE_SCENARIO, SAMPLE_SOURCES, SCENARIO_COVERAGE, WEB_SCENARIOS } from "@/lib/interaction-scenarios"
 import { angularPlays } from "./helpers/angular-scenarios"
 import type { Scenario } from "./helpers/scenarios"
 
@@ -22,6 +22,18 @@ describe("Interaction testing page", () => {
   test.each(SCENARIO_COVERAGE)("counts the $component scenarios", (row) => {
     const scenarios = row.lists.flatMap(list)
     expect({ web: scenarios.length, angular: scenarios.filter(angularPlays).length }).toEqual({ web: row.web, angular: row.angular })
+  })
+
+  test("names the lists Angular plays in Chromium, and counts them", () => {
+    const examples = resolve(root, ".claude/skills/verify/playground/examples")
+    const played = readdirSync(examples)
+      .filter((file) => file.endsWith(".mjs"))
+      .flatMap((file) => {
+        const source = readFileSync(resolve(examples, file), "utf8")
+        return /files: \[[^\]]*\.ts"/.test(source) ? [/\/([a-z-]+)-scenarios\.json/.exec(source)![1]!] : []
+      })
+    expect([...ANGULAR_CHROMIUM.lists].sort()).toEqual(played.sort())
+    expect(ANGULAR_CHROMIUM.lists.flatMap(list).filter(angularPlays)).toHaveLength(ANGULAR_CHROMIUM.scenarios)
   })
 
   test("shows a scenario as it is written and describes scenarios that exist", () => {

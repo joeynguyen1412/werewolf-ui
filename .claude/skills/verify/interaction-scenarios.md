@@ -24,7 +24,7 @@ A scenario is a short script a person could follow (press, wait, type, change a 
 
 ## In CI
 
-The **Interaction checks** workflow runs the scenario lists and the layer and page checks in `playground/examples/` in Chromium, for React, Vue and Svelte, when something they depend on changes (its `paths`), and by hand. The `*-cost.mjs` measurements and `home-combobox.mjs` (pictures) are not part of it.
+The **Interaction checks** workflow runs the scenario lists and the layer and page checks in `playground/examples/` in Chromium, for React, Vue and Svelte, when something they depend on changes (its `paths`), and by hand. Angular plays `number-input`, `sortable-list`, `combobox` and `menu-dialog` there, the scripts with a `.ts` scene. The `*-cost.mjs` measurements and `home-combobox.mjs` (pictures) are not part of it.
 
 - A script there exits with a failure when a check fails, and its log names the framework, the check, and the expected and actual values. No check is run a second time.
 - Put a new script in one group of the workflow; `packages/cli/test/interaction-workflow.test.mjs` fails until you do. Keep a job around five minutes.

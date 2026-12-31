@@ -106,7 +106,7 @@ Supported `--agent` values: `claude`, `copilot`, `windsurf`, `gemini`, `cline`, 
 | **Agent rules and skill** | `init` writes `.agents/skills/werewolf-design/SKILL.md`, a managed block in `AGENTS.md`, and per-agent rule files so the agent reads the rules before writing UI. |
 | **Offline MCP server** | Ships eight tools: seven read-only (`list_components`, `search`, `get_component`, `get_skill_file`, `generate_theme`, `lint`, `check_page`) plus `operate_page` for apps that mount `AgentBridge`. |
 | **Deterministic checks** | Static source lint (`npx werewolf-ui lint`) catches hardcoded colors, invalid tokens and styling violations; render check (`npx werewolf-ui check`) inspects live desktop and mobile views in both themes. |
-| **Same behavior, tested** | NumberInput, SortableList and Combobox are tested with over 300 scenarios of presses, keys and drags, shared by React, Vue, Svelte and, in part, Angular ([what is covered and what is not](https://www.werewolf-ui.dev/docs/interaction-testing)). |
+| **Same behavior, tested** | NumberInput, SortableList, Combobox and ten more components are tested with over 500 scenarios of presses, keys and drags, shared by React, Vue, Svelte and, in part, Angular ([what is covered and what is not](https://www.werewolf-ui.dev/docs/interaction-testing)). |
 | **Remote registries & `llms.txt`** | `add @<namespace>/<item>` installs from configured registries in `werewolf.json` (`login` authenticates in the browser). The docs site serves `/llms.txt`, `/llms-full.txt`, and Markdown via content negotiation. |
 
 ## CLI and MCP
@@ -225,7 +225,7 @@ All checks run automatically on GitHub Actions for pull requests and pushes to `
 | --- | --- | --- |
 | **CI** ([ci.yml](.github/workflows/ci.yml)) | Every PR & push to `main` | Narrative comment check (`deslop-comments.mjs`), CLI build, docs, packages (including CLI) and framework tests on Node 20 and 24, docs typecheck & build, token build |
 | **Pro guard** ([pro-guard.yml](.github/workflows/pro-guard.yml)) | Every PR & push to `main` | Ensures no Pro files, license markers or namespaces enter this MIT repository |
-| **Interaction checks** ([interaction-checks.yml](.github/workflows/interaction-checks.yml)) | PR & `main` on component, token or browser check changes | Runs Chromium scenarios for React, Vue and Svelte |
+| **Interaction checks** ([interaction-checks.yml](.github/workflows/interaction-checks.yml)) | PR & `main` on component, token or browser check changes | Runs Chromium scenarios for React, Vue, Svelte and, in part, Angular |
 | **Native fixtures** ([native-fixtures.yml](.github/workflows/native-fixtures.yml)) | Every PR & push to `main` | Verifies committed iOS and Android fixtures match fresh codegen output |
 | **Gitleaks** ([gitleaks.yml](.github/workflows/gitleaks.yml)) | Every PR & push to `main` | Scans commit history and working tree for leaked secrets |
 | **Native** ([native.yml](.github/workflows/native.yml)) | PR & `main` on native/spec/token changes | Typechecks iOS (`macos-latest`, `swiftc`) and compiles Android (`ubuntu-latest`, Gradle) |
