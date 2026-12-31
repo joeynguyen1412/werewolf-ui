@@ -180,6 +180,14 @@ Vibe test commands are in [packages/vibe-test/README.md](packages/vibe-test/READ
 - Present tense only for what exists on `main`. Mark everything else as planned or pending. This applies strictly to public site pages and landing copy. Public pages in this repository must not list prices or sale dates.
 - Never invent metrics, user counts, quotes or dates.
 
+## Working principles
+
+- **Fix the root cause.** Reproduce the bug before you change code. Don't silence it with a guard. Then search for the same pattern and fix every instance, or list the ones you leave in the PR body.
+- **Turn a repeated lesson into a check.** When the same mistake or correction comes up a second time, add a test, a lint rule or a script. Add a sentence to this file only when the rule needs judgment.
+- **Remove before you add.** Delete dead code and needless complexity in the part you are changing before you build on it. Larger cleanups get their own PR.
+- **Don't keep two internal APIs.** When a new one replaces an old one, move every caller and delete the old one in the same PR. This does not cover what users depend on (CLI, MCP server, registry, tokens, component props): changing those needs Joey's approval first.
+- **Check the artifact, not the report.** Verify work from a subagent or another session by its diff, files and running behavior, never by its summary.
+
 ## Workflow
 
 1. Never commit on `main` or push to it. If your checkout is shared with other agents, do not switch its branch or edit files in it.
