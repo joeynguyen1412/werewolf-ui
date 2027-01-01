@@ -222,12 +222,76 @@
     },
     "variants": {
       "size": {
-        "sm": {},
-        "md": {},
-        "lg": {},
-        "xl": {}
+        "sm": {
+          "root": {
+            "width": "size-icon-md"
+          }
+        },
+        "md": {
+          "root": {
+            "width": "size-icon-lg"
+          }
+        },
+        "lg": {
+          "root": {
+            "width": "size-inline-md"
+          }
+        },
+        "xl": {
+          "root": {
+            "width": {
+              "expr": "size-icon-md * 2"
+            }
+          }
+        }
       }
     }
+  },
+  "structure": {
+    "root": {
+      "part": "root",
+      "kind": "box",
+      "axis": "overlay"
+    }
+  },
+  "native": {
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
+    "deferred": {},
+    "examples": [
+      {
+        "title": "Werewolf",
+        "description": "With no name, Logo shows the Werewolf mark in its own colors.",
+        "swift": "HStack(spacing: t.spacingLg) {\n    WerewolfLogo(size: .lg, label: \"Werewolf\")\n    WerewolfLogo(name: .werewolf, size: .xl, label: \"Werewolf\")\n}",
+        "kotlin": "Row(horizontalArrangement = Arrangement.spacedBy(t.spacingLg)) {\n    WerewolfLogo(size = WerewolfLogoSize.Lg, label = \"Werewolf\")\n    WerewolfLogo(name = WerewolfLogoBrand.Werewolf, size = WerewolfLogoSize.Xl, label = \"Werewolf\")\n}"
+      },
+      {
+        "title": "In brand colors",
+        "description": "Each brand shows its own color. Black brands stay in the icon color.",
+        "swift": "HStack(spacing: t.spacingLg) {\n    WerewolfLogo(name: .google, size: .lg, label: \"Google\")\n    WerewolfLogo(name: .discord, size: .lg, label: \"Discord\")\n    WerewolfLogo(name: .figma, size: .lg, label: \"Figma\")\n    WerewolfLogo(name: .stripe, size: .lg, label: \"Stripe\")\n    WerewolfLogo(name: .github, size: .lg, label: \"GitHub\")\n}",
+        "kotlin": "Row(horizontalArrangement = Arrangement.spacedBy(t.spacingLg)) {\n    WerewolfLogo(name = WerewolfLogoBrand.Google, size = WerewolfLogoSize.Lg, label = \"Google\")\n    WerewolfLogo(name = WerewolfLogoBrand.Discord, size = WerewolfLogoSize.Lg, label = \"Discord\")\n    WerewolfLogo(name = WerewolfLogoBrand.Figma, size = WerewolfLogoSize.Lg, label = \"Figma\")\n    WerewolfLogo(name = WerewolfLogoBrand.Stripe, size = WerewolfLogoSize.Lg, label = \"Stripe\")\n    WerewolfLogo(name = WerewolfLogoBrand.Github, size = WerewolfLogoSize.Lg, label = \"GitHub\")\n}"
+      },
+      {
+        "title": "In the icon color",
+        "description": "colored = false draws every mark in the icon color, one tone for a quiet list.",
+        "swift": "HStack(spacing: t.spacingLg) {\n    WerewolfLogo(name: .anthropic, size: .lg, colored: false, label: \"Anthropic\")\n    WerewolfLogo(name: .claude, size: .lg, colored: false, label: \"Claude\")\n    WerewolfLogo(name: .gemini, size: .lg, colored: false, label: \"Gemini\")\n    WerewolfLogo(name: .mistral, size: .lg, colored: false, label: \"Mistral\")\n    WerewolfLogo(name: .deepseek, size: .lg, colored: false, label: \"DeepSeek\")\n}",
+        "kotlin": "Row(horizontalArrangement = Arrangement.spacedBy(t.spacingLg)) {\n    WerewolfLogo(name = WerewolfLogoBrand.Anthropic, size = WerewolfLogoSize.Lg, colored = false, label = \"Anthropic\")\n    WerewolfLogo(name = WerewolfLogoBrand.Claude, size = WerewolfLogoSize.Lg, colored = false, label = \"Claude\")\n    WerewolfLogo(name = WerewolfLogoBrand.Gemini, size = WerewolfLogoSize.Lg, colored = false, label = \"Gemini\")\n    WerewolfLogo(name = WerewolfLogoBrand.Mistral, size = WerewolfLogoSize.Lg, colored = false, label = \"Mistral\")\n    WerewolfLogo(name = WerewolfLogoBrand.Deepseek, size = WerewolfLogoSize.Lg, colored = false, label = \"DeepSeek\")\n}"
+      },
+      {
+        "title": "Flags",
+        "description": "A flag keeps its own colors. Every flag is the same 4:3 rectangle with the same border and corner.",
+        "swift": "HStack(spacing: t.spacingLg) {\n    WerewolfLogo(country: .vn, size: .lg, label: \"Vietnam\")\n    WerewolfLogo(country: .us, size: .lg, label: \"United States\")\n    WerewolfLogo(country: .jp, size: .lg, label: \"Japan\")\n    WerewolfLogo(country: .fr, size: .lg, label: \"France\")\n}",
+        "kotlin": "Row(horizontalArrangement = Arrangement.spacedBy(t.spacingLg)) {\n    WerewolfLogo(country = WerewolfLogoCountry.Vn, size = WerewolfLogoSize.Lg, label = \"Vietnam\")\n    WerewolfLogo(country = WerewolfLogoCountry.Us, size = WerewolfLogoSize.Lg, label = \"United States\")\n    WerewolfLogo(country = WerewolfLogoCountry.Jp, size = WerewolfLogoSize.Lg, label = \"Japan\")\n    WerewolfLogo(country = WerewolfLogoCountry.Fr, size = WerewolfLogoSize.Lg, label = \"France\")\n}"
+      },
+      {
+        "title": "Sign-in options",
+        "description": "Each Logo is hidden from screen readers; the button text names it.",
+        "swift": "VStack(spacing: t.spacingSm) {\n    WerewolfButton(variant: .secondary, size: .lg, leadingIcon: WerewolfLogo(name: .google)) { Text(\"Continue with Google\") }\n    WerewolfButton(variant: .secondary, size: .lg, leadingIcon: WerewolfLogo(name: .github)) { Text(\"Continue with GitHub\") }\n}",
+        "kotlin": "Column(verticalArrangement = Arrangement.spacedBy(t.spacingSm)) {\n    WerewolfButton(variant = WerewolfButtonVariant.Secondary, size = WerewolfButtonSize.Lg, leadingIcon = { WerewolfLogo(name = WerewolfLogoBrand.Google) }, onClick = {}) { WerewolfText(\"Continue with Google\") }\n    WerewolfButton(variant = WerewolfButtonVariant.Secondary, size = WerewolfButtonSize.Lg, leadingIcon = { WerewolfLogo(name = WerewolfLogoBrand.Github) }, onClick = {}) { WerewolfText(\"Continue with GitHub\") }\n}"
+      }
+    ]
   },
   "guidelines": {
     "do": [
