@@ -12,13 +12,15 @@ const Z_STEPS = ['sticky', 'overlay', 'popover'];
 const SPACING_CLASS = /^(-?)(p[xysetrbl]?|m[xysetrbl]?|gap(?:-[xy])?|space-[xy])-(.+)$/;
 const SPACING_PROPERTY = /^(?:padding|margin)(?:-(?:top|right|bottom|left|block|inline)(?:-(?:start|end))?)?$|^(?:column-|row-)?gap$/;
 const COLOR_PROPERTY = /^(?:color|background(?:-color|-image)?|border(?:-(?:top|right|bottom|left|block|inline))?(?:-color)?|outline(?:-color)?|box-shadow|text-shadow|fill|stroke|caret-color|accent-color|text-decoration(?:-color)?)$/;
+const BORDER_COLOR_PROPERTY = /^border(?:-(?:top|right|bottom|left|(?:block|inline)(?:-(?:start|end))?))?(?:-color)?$/;
 const COLOR_UTILITY = /^(bg|text|border(?:-[xysetrbl])?|ring(?:-offset)?|inset-ring|outline|fill|stroke|divide|placeholder|decoration|shadow|inset-shadow|text-shadow|from|via|to|caret|accent)-(.+)$/;
 const RESET = new Set(['inherit', 'initial', 'unset', 'revert', 'revert-layer']);
 
 function family(property) {
   if (property === 'color' || property === 'text-decoration-color' || property === 'caret-color') return 'text-color';
-  if (/^background/.test(property)) return 'background-color';
-  if (/^border|^outline/.test(property)) return property.startsWith('outline') ? 'outline-color' : 'border-color';
+  if (/^background(?:-color)?$/.test(property)) return 'background-color';
+  if (BORDER_COLOR_PROPERTY.test(property)) return 'border-color';
+  if (/^outline(?:-color)?$/.test(property)) return 'outline-color';
   if (property === 'fill' || property === 'stroke') return property;
   return null;
 }
@@ -28,12 +30,18 @@ export function compatibleTokens(property, utilities) {
   const colors = colorNamespaces(names);
   const colorFamily = family(property);
   if (property === 'background-image') return names.filter(name => /^(?:color-background-|color-overlay-|color-accent)/.test(name));
-  if (colorFamily) return (colors[colorFamily] ?? []).map(name => `color-${name}`);
-  if (SPACING_PROPERTY.test(property) || /^(?:top|left|right|bottom|inset)(?:-|$)/.test(property)) return names.filter(name => name.startsWith('spacing-'));
+  if (colorFamily) {
+    const colorNames = (colors[colorFamily] ?? []).map(name => `color-${name}`);
+    if (/^border(?!.*-color$)/.test(property)) return [...colorNames, 'border-width'];
+    if (property === 'outline') return [...colorNames, ...names.filter(name => name.startsWith('outline-width-'))];
+    return colorNames;
+  }
+  if (SPACING_PROPERTY.test(property) || property === 'border-spacing' || /^(?:top|left|right|bottom|inset)(?:-|$)/.test(property)) return names.filter(name => name.startsWith('spacing-'));
   if (/^(?:min-|max-)?(?:width|height)$/.test(property)) return names.filter(name => name.startsWith('size-'));
   const prefixes = { 'font-size': 'font-size-', 'font-weight': 'font-weight-', 'font-family': 'font-family-', 'line-height': 'line-height-', 'letter-spacing': 'letter-spacing-', opacity: 'opacity-', 'border-radius': 'radius-', 'transition-duration': 'duration-', 'animation-duration': 'duration-', 'transition-timing-function': 'ease-', scale: 'scale-', 'outline-width': 'outline-width-', 'outline-offset': 'outline-offset-' };
   if (Object.hasOwn(prefixes, property)) return names.filter(name => name.startsWith(prefixes[property]) ||
     (/^(?:font-size|font-weight|line-height)$/.test(property) && name.endsWith(property === 'font-size' ? '-size' : property === 'font-weight' ? '-weight' : '-leading')));
+  if (/^border-.+-radius$/.test(property)) return names.filter(name => name.startsWith('radius-'));
   if (/^border.*width$/.test(property)) return names.filter(name => name === 'border-width');
   if (property === 'box-shadow' || property === 'text-shadow') return names.filter(name => /^(?:shadow-|color-)/.test(name));
   if (property === 'filter' || property === 'backdrop-filter') return names.filter(name => /^(?:blur-|saturate-)/.test(name));
