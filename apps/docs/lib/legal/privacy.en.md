@@ -1,6 +1,6 @@
 # Privacy
 
-Updated December 6, 2026
+Updated January 1, 2027
 
 ## 1. Who is responsible for your data
 
@@ -60,7 +60,7 @@ Clearing site data for this site removes the cookies and the localStorage entrie
 
 - **Consent first.** The analytics tool below does not load until you accept analytics. If you reject, or your browser sends Do Not Track or Global Privacy Control, it does not load and the notice does not ask. You can still turn analytics on in Cookie settings if no such signal is sent. Withdrawing consent stops it at once.
 - **PostHog, hosted in the EU**, counts the sales and install funnel. It is loaded without cookies: it keeps its state in memory only and does not write a cookie or localStorage. Session replay is off.
-- **Events**: page views, `pro_cta_clicked`, `pricing_viewed`, `plan_selected`, `login_started`, `login_succeeded`, `checkout_started`, `thanks_viewed`, `pro_item_opened`, `pro_code_copied`, `order_paid`, `order_refunded`, `license_first_use` and `pro_item_installed_cli`.
+- **Events**: page views, `prompt_copied` (with the coding agent you picked), `pro_cta_clicked`, `pricing_viewed`, `plan_selected`, `login_started`, `login_succeeded`, `checkout_started`, `thanks_viewed`, `pro_item_opened`, `pro_code_copied`, `order_paid`, `order_refunded`, `license_first_use` and `pro_item_installed_cli`.
 - **Account identifier.** After sign-in, events about your account use an HMAC-SHA256 of your lowercased email, not the email. This is a pseudonym. It is not anonymous data, because it can still link events to the same account. I treat it as personal data.
 - **Retention.** PostHog event data is kept for 12 months.
 - **Objecting.** Reject analytics in the cookie notice, withdraw in Cookie settings, switch on Do Not Track or Global Privacy Control in your browser, block the analytics requests, or email me to be left out of server-side events. The server-side events about orders and licenses (`order_paid`, `order_refunded`, `license_first_use`, `pro_item_installed_cli`) are part of running your purchase and are not controlled by the cookie notice.

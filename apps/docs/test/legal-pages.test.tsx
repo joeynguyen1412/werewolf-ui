@@ -47,9 +47,9 @@ describe("legal pages", () => {
 
   test("each page carries Legal's date", () => {
     expect(legalContent("terms", "en").updated).toBe("Updated December 27, 2026")
-    expect(legalContent("privacy", "en").updated).toBe("Updated December 6, 2026")
+    expect(legalContent("privacy", "en").updated).toBe("Updated January 1, 2027")
     expect(legalContent("terms", "vi").updated).toBe("Cập nhật 27/12/2026")
-    expect(legalContent("privacy", "vi").updated).toBe("Cập nhật 06/12/2026")
+    expect(legalContent("privacy", "vi").updated).toBe("Cập nhật 01/01/2027")
     expect(legalContent("license", "en").updated).toBe("Version: 1.1")
     expect(textOf(legalContent("license", "en").lead)).toContain("Effective date: December 27, 2026")
   })

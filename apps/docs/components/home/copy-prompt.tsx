@@ -10,6 +10,7 @@ import { Logo } from "@/registry/werewolf/ui/logo"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/werewolf/ui/tabs"
 import { ToggleGroup, ToggleGroupItem } from "@/registry/werewolf/ui/toggle-group"
 import { AGENTS, promptFor, type AgentId, type HomeCopy } from "@/lib/docs/home"
+import { recordEvent } from "@/lib/analytics-client"
 import { toastCopied, toastCopyFailed } from "@/lib/action-toasts"
 import { localePath, type Lang } from "@/lib/i18n"
 
@@ -55,6 +56,7 @@ export function CopyPrompt({
       return
     }
     toastCopied("promptCopied")
+    recordEvent("prompt_copied", { agent })
     setStatus("idle")
     frame.current = requestAnimationFrame(() => {
       setStatus("copied")

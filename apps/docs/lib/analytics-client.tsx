@@ -42,6 +42,14 @@ function load(): Promise<PostHog | null> {
   return client;
 }
 
+/** Records one event for a visitor who opted in. For everyone else it does nothing and fetches nothing. */
+export function recordEvent(name: "prompt_copied", properties: Record<string, string>) {
+  if (readConsent() !== "granted") return;
+  void load().then((posthog) => {
+    if (posthog && readConsent() === "granted") posthog.capture(name, properties);
+  });
+}
+
 /** The visitor's analytics choice. The server and the first client render say "pending", so nothing loads before it is read. */
 export function useConsentStatus(): ConsentStatus {
   return useSyncExternalStore(subscribeConsent, readConsent, () => "pending");
