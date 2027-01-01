@@ -91,6 +91,72 @@
     "pressed",
     "focus-visible"
   ],
+  "structure": {
+    "root": {
+      "part": "root",
+      "kind": "box",
+      "axis": "horizontal",
+      "align": "center",
+      "children": [
+        {
+          "part": "content",
+          "kind": "box",
+          "axis": "vertical",
+          "align": "start",
+          "children": [
+            {
+              "part": "domain",
+              "kind": "text"
+            },
+            {
+              "part": "link",
+              "kind": "text"
+            },
+            {
+              "part": "snippet",
+              "kind": "text"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "native": {
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
+    "requires": [
+      "popover"
+    ],
+    "deferred": {
+      "keyboard": [
+        "Enter, Space",
+        "Tab",
+        "Escape"
+      ]
+    },
+    "examples": [
+      {
+        "title": "Inline citations",
+        "description": "Compact numbered pills inside an assistant answer that open a source preview popover on press.",
+        "swift": "VStack(alignment: .leading, spacing: 8) {\n    HStack {\n        Text(\"Every public role token points to a derived value.\")\n        WerewolfCitation(\n            title: \"Design tokens reference\",\n            href: \"https://www.werewolf-ui.dev/docs/tokens\",\n            index: \"1\",\n            snippet: \"Two DTCG layers hold user choices and public role tokens.\"\n        )\n    }\n    HStack {\n        Text(\"Compact controls extend their hit area on touch.\")\n        WerewolfCitation(\n            title: \"Accessibility guide\",\n            href: \"https://www.werewolf-ui.dev/docs/accessibility\",\n            index: \"2\",\n            snippet: \"Compact controls extend their hit area to 44px on touch.\"\n        )\n    }\n}",
+        "kotlin": "Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {\n    Row(verticalAlignment = Alignment.CenterVertically) {\n        WerewolfText(\"Every public role token points to a derived value.\")\n        WerewolfCitation(\n            title = \"Design tokens reference\",\n            href = \"https://www.werewolf-ui.dev/docs/tokens\",\n            index = \"1\",\n            snippet = \"Two DTCG layers hold user choices and public role tokens.\",\n        )\n    }\n    Row(verticalAlignment = Alignment.CenterVertically) {\n        WerewolfText(\"Compact controls extend their hit area on touch.\")\n        WerewolfCitation(\n            title = \"Accessibility guide\",\n            href = \"https://www.werewolf-ui.dev/docs/accessibility\",\n            index = \"2\",\n            snippet = \"Compact controls extend their hit area to 44px on touch.\",\n        )\n    }\n}"
+      },
+      {
+        "title": "With domain in the pill",
+        "description": "showDomain displays the host beside the reference index inside the inline pill.",
+        "swift": "WerewolfCitation(\n    title: \"Color system\",\n    href: \"https://www.werewolf-ui.dev/docs/foundations/colors\",\n    index: \"1\",\n    snippet: \"Neutral and accent pairs are checked for WCAG and APCA contrast.\",\n    showDomain: true\n)",
+        "kotlin": "WerewolfCitation(\n    title = \"Color system\",\n    href = \"https://www.werewolf-ui.dev/docs/foundations/colors\",\n    index = \"1\",\n    snippet = \"Neutral and accent pairs are checked for WCAG and APCA contrast.\",\n    showDomain = true,\n)"
+      },
+      {
+        "title": "Without an index",
+        "description": "When index is omitted, the pill falls back to displaying the source domain.",
+        "swift": "WerewolfCitation(\n    title: \"CLI reference\",\n    href: \"https://www.werewolf-ui.dev/docs/cli\"\n)",
+        "kotlin": "WerewolfCitation(\n    title = \"CLI reference\",\n    href = \"https://www.werewolf-ui.dev/docs/cli\",\n)"
+      }
+    ]
+  },
   "tokens": {
     "base": {
       "root": {

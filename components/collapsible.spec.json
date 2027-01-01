@@ -75,6 +75,83 @@
     "focus-visible",
     "disabled"
   ],
+  "structure": {
+    "root": {
+      "part": "root",
+      "kind": "box",
+      "axis": "vertical",
+      "align": "stretch",
+      "children": [
+        {
+          "part": "trigger",
+          "kind": "box",
+          "axis": "horizontal",
+          "align": "center",
+          "children": [
+            {
+              "kind": "slot",
+              "slot": "trigger"
+            },
+            {
+              "part": "icon",
+              "kind": "icon",
+              "glyph": "chevron-down"
+            }
+          ]
+        },
+        {
+          "part": "content",
+          "kind": "box",
+          "axis": "vertical",
+          "align": "stretch",
+          "children": [
+            {
+              "part": "body",
+              "kind": "box",
+              "axis": "vertical",
+              "align": "stretch",
+              "children": [
+                {
+                  "kind": "slot",
+                  "slot": "content"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "native": {
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
+    "deferred": {
+      "components": [
+        "CollapsibleTrigger",
+        "CollapsibleContent"
+      ],
+      "keyboard": [
+        "Tab",
+        "Space, Enter"
+      ]
+    },
+    "examples": [
+      {
+        "title": "Advanced options",
+        "description": "A compact disclosure inside a form without adding a heading.",
+        "swift": "WerewolfCollapsible(\n    trigger: { open in\n        Text(\"Show advanced options\")\n        Image(systemName: \"chevron.down\")\n            .rotationEffect(.degrees(open ? 180 : 0))\n    },\n    content: {\n        Text(\"Webhook retries run three times with exponential backoff.\")\n    }\n)",
+        "kotlin": "WerewolfCollapsible(\n    trigger = { _ ->\n        WerewolfText(\"Show advanced options\")\n    },\n    content = {\n        WerewolfText(\"Webhook retries run three times with exponential backoff.\")\n    },\n)"
+      },
+      {
+        "title": "Reasoning trace",
+        "description": "Starts open with defaultOpen for an assistant step summary.",
+        "swift": "WerewolfCollapsible(\n    defaultOpen: true,\n    trigger: { open in\n        Text(\"Thought for 4s\")\n        Image(systemName: \"chevron.down\")\n            .rotationEffect(.degrees(open ? 180 : 0))\n    },\n    content: {\n        Text(\"Checked token contrast pairs across both light and dark themes.\")\n    }\n)",
+        "kotlin": "WerewolfCollapsible(\n    defaultOpen = true,\n    trigger = { _ ->\n        WerewolfText(\"Thought for 4s\")\n    },\n    content = {\n        WerewolfText(\"Checked token contrast pairs across both light and dark themes.\")\n    },\n)"
+      }
+    ]
+  },
   "tokens": {
     "base": {
       "trigger": {

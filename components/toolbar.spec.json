@@ -76,6 +76,57 @@
   "states": [
     "default"
   ],
+  "structure": {
+    "root": {
+      "part": "root",
+      "kind": "box",
+      "axis": "horizontal",
+      "align": "center",
+      "children": [
+        {
+          "kind": "slot",
+          "slot": "controls"
+        }
+      ]
+    }
+  },
+  "native": {
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
+    "parts": [
+      "group",
+      "separator"
+    ],
+    "deferred": {
+      "props": [
+        "loop",
+        "dir"
+      ],
+      "keyboard": [
+        "Tab",
+        "ArrowLeft, ArrowRight",
+        "ArrowUp, ArrowDown",
+        "Home, End",
+        "Space, Enter"
+      ]
+    },
+    "examples": [
+      {
+        "title": "Text formatting",
+        "description": "A ToggleGroup for the marks, separate buttons for undo and redo.",
+        "swift": "WerewolfToolbar(accessibilityLabel: \"Text formatting\") {\n    WerewolfToolbarGroup(accessibilityLabel: \"Marks\") {\n        WerewolfToggleGroup(defaultValue: \"bold\", size: .sm) {\n            WerewolfToggleGroupItem(value: \"bold\", label: Text(\"B\"))\n            WerewolfToggleGroupItem(value: \"italic\", label: Text(\"I\"))\n            WerewolfToggleGroupItem(value: \"underline\", label: Text(\"U\"))\n        }\n    }\n    WerewolfToolbarSeparator()\n    WerewolfButton(size: .sm, variant: .ghost, action: {}) { Text(\"Undo\") }\n    WerewolfButton(size: .sm, variant: .ghost, action: {}) { Text(\"Redo\") }\n}",
+        "kotlin": "WerewolfToolbar(accessibilityLabel = \"Text formatting\") {\n    WerewolfToolbarGroup(accessibilityLabel = \"Marks\") {\n        WerewolfToggleGroup(defaultValue = \"bold\", size = WerewolfToggleGroupSize.Sm) {\n            WerewolfToggleGroupItem(value = \"bold\", label = { WerewolfText(\"B\") })\n            WerewolfToggleGroupItem(value = \"italic\", label = { WerewolfText(\"I\") })\n            WerewolfToggleGroupItem(value = \"underline\", label = { WerewolfText(\"U\") })\n        }\n    }\n    WerewolfToolbarSeparator()\n    WerewolfButton(size = WerewolfButtonSize.Sm, variant = WerewolfButtonVariant.Ghost, onClick = {}) { WerewolfText(\"Undo\") }\n    WerewolfButton(size = WerewolfButtonSize.Sm, variant = WerewolfButtonVariant.Ghost, onClick = {}) { WerewolfText(\"Redo\") }\n}"
+      },
+      {
+        "title": "Vertical",
+        "description": "A column of tools beside a canvas.",
+        "swift": "WerewolfToolbar(orientation: .vertical, accessibilityLabel: \"Drawing tools\") {\n    WerewolfToggleGroup(defaultValue: \"select\", orientation: .vertical, size: .sm) {\n        WerewolfToggleGroupItem(value: \"select\", label: Text(\"Select\"))\n        WerewolfToggleGroupItem(value: \"pen\", label: Text(\"Pen\"))\n        WerewolfToggleGroupItem(value: \"shape\", label: Text(\"Shape\"))\n    }\n    WerewolfToolbarSeparator()\n    WerewolfButton(size: .sm, variant: .ghost, action: {}) { Text(\"Delete\") }\n}",
+        "kotlin": "WerewolfToolbar(orientation = WerewolfToolbarOrientation.Vertical, accessibilityLabel = \"Drawing tools\") {\n    WerewolfToggleGroup(defaultValue = \"select\", orientation = WerewolfToggleGroupOrientation.Vertical, size = WerewolfToggleGroupSize.Sm) {\n        WerewolfToggleGroupItem(value = \"select\", label = { WerewolfText(\"Select\") })\n        WerewolfToggleGroupItem(value = \"pen\", label = { WerewolfText(\"Pen\") })\n        WerewolfToggleGroupItem(value = \"shape\", label = { WerewolfText(\"Shape\") })\n    }\n    WerewolfToolbarSeparator()\n    WerewolfButton(size = WerewolfButtonSize.Sm, variant = WerewolfButtonVariant.Ghost, onClick = {}) { WerewolfText(\"Delete\") }\n}"
+      }
+    ]
+  },
   "tokens": {
     "base": {
       "root": {
