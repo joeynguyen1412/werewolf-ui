@@ -290,7 +290,7 @@ export function derivedTokens(seed, mode) {
     // ease-spring is a CSS linear() string, which no DTCG type describes, so it gets its own type and stays web only.
     if (path[0] === 'ease') return Array.isArray(v) ? 'cubicBezier' : 'easing';
     if (path[0] === 'duration') return 'duration';
-    if (path[0] === 'scale' || path[0] === 'opacity' || path[0] === 'z-index' || path[0] === 'saturate') return 'number';
+    if (['scale', 'opacity', 'z-index', 'saturate', 'corner'].includes(path[0])) return 'number';
     if (typeof v === 'string' && v.startsWith('#')) return 'color';
     return 'dimension';
   };

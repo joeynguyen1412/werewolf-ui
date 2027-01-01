@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { wcagContrast, parse, formatHex } from 'culori';
 import { build, readSeed as readSeedFile } from '../src/build.mjs';
+import { derivedTokens } from '../src/derive.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '../../..');
 const alias = JSON.parse(fs.readFileSync(path.join(ROOT, 'tokens/alias.json'), 'utf8'));
@@ -29,6 +30,19 @@ function walk(obj, fn, p = []) {
 
 test('alias.json holds references only, no raw values', () => {
   walk(alias, (t, p) => assert.match(String(t.$value), /^\{[^}]+\}$/, `${p.join('.')} is not a reference`));
+});
+
+// A tool that reads the two files together takes the type from either end of a reference, so both ends must agree.
+test('every alias.json token declares the same $type as the _derived token it references', () => {
+  for (const mode of ['light', 'dark']) {
+    const derived = derivedTokens({ accent: '#111111', 'gray-tint': 0, 'radius-base': 'default' }, mode);
+    walk(alias, (t, p) => {
+      // A few alias tokens reference another alias token instead of _derived.
+      const keys = t.$value.slice(1, -1).split('.');
+      const target = keys.reduce((node, key) => node?.[key], keys[0] === '_derived' ? derived : alias);
+      assert.equal(t.$type, target?.$type, `${mode} ${p.join('.')} -> ${t.$value}`);
+    });
+  }
 });
 
 test('on-status tokens mirror on-accent: text and icon reference the same _derived value', () => {
