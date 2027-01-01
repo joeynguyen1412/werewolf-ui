@@ -21,6 +21,7 @@ import { ComponentWall } from "./home/component-wall"
 import { CopyPrompt } from "./home/copy-prompt"
 import { Platforms } from "./home/platforms"
 import { SeedPlayground } from "./home/seed-playground"
+import { Proof } from "./home/proof"
 import { ProEffects } from "./home/zone-effects"
 import { ProScreens } from "./home/zone-screens"
 import { Reveal } from "./home/reveal"
@@ -111,6 +112,10 @@ export function HomePage({
       <ProEffects enabled={proZone} stylesheet={false} motion />
       <SmoothScroll />
       <HomeScene lang={lang} copy={c} />
+
+      <Section id="proof" title={c.proof.title} text={c.proof.text} split belowFold>
+        <Proof lang={lang} copy={c.proof} />
+      </Section>
 
       <Bridge copy={c.bridge} />
 
