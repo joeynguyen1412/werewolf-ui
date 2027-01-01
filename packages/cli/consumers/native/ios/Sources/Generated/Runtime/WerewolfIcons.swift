@@ -68,6 +68,8 @@ public struct WerewolfIcons: Equatable {
     public var pin: Image
     public var send: Image
     public var stop: Image
+    public var externalLink: Image
+    public var search: Image
 
     public init(
         clear: Image = Image(systemName: "xmark.circle.fill"),
@@ -112,7 +114,9 @@ public struct WerewolfIcons: Equatable {
             [CGPoint(x: 14.5, y: 4), CGPoint(x: 20, y: 9.5)],
         ]),
         send: Image = Image(systemName: "paperplane"),
-        stop: Image = Image(systemName: "stop")
+        stop: Image = Image(systemName: "stop"),
+        externalLink: Image = Image(systemName: "arrow.up.right.square"),
+        search: Image = Image(systemName: "magnifyingglass")
     ) {
         self.clear = clear
         self.eye = eye
@@ -153,6 +157,8 @@ public struct WerewolfIcons: Equatable {
         self.pin = pin
         self.send = send
         self.stop = stop
+        self.externalLink = externalLink
+        self.search = search
     }
 }
 

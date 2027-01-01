@@ -31,6 +31,23 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import dev.werewolfui.WerewolfCitation
+import dev.werewolfui.WerewolfCollapsible
+import dev.werewolfui.WerewolfCopyButton
+import dev.werewolfui.WerewolfCopyButtonSize
+import dev.werewolfui.WerewolfCopyButtonVariant
+import dev.werewolfui.WerewolfLogo
+import dev.werewolfui.WerewolfLogoBrand
+import dev.werewolfui.WerewolfLogoCountry
+import dev.werewolfui.WerewolfLogoSize
+import dev.werewolfui.WerewolfPhoneInput
+import dev.werewolfui.WerewolfPhoneInputSize
+import dev.werewolfui.WerewolfToolCall
+import dev.werewolfui.WerewolfToolCallStatus
+import dev.werewolfui.WerewolfToolbar
+import dev.werewolfui.WerewolfToolbarGroup
+import dev.werewolfui.WerewolfToolbarOrientation
+import dev.werewolfui.WerewolfToolbarSeparator
 import dev.werewolfui.WerewolfComposer
 import dev.werewolfui.WerewolfComposerReply
 import dev.werewolfui.runtime.LocalWerewolfContentColor
@@ -299,6 +316,13 @@ private fun GalleryPage(title: String) {
         ConversationListGallery()
         EmojiPickerGallery()
         MessageActionsGallery()
+        CollapsibleGallery()
+        CopyButtonGallery()
+        ToolCallGallery()
+        CitationGallery()
+        ToolbarGallery()
+        LogoGallery()
+        PhoneInputGallery()
     }
 }
 
@@ -2245,6 +2269,248 @@ private fun MessageActionsGallery() {
                 color = theme.colorTextSecondary,
                 fontSize = theme.fontSizeSm,
             ),
+        )
+    }
+}
+
+// werewolf:gallery=collapsible
+@Composable
+private fun CollapsibleGallery() {
+    val theme = LocalWerewolf.current
+    val icons = LocalWerewolfIcons.current
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingMd)) {
+        GalleryHeading("Collapsible")
+        WerewolfCollapsible(
+            defaultOpen = true,
+            trigger = {
+                WerewolfText("Thought for 4s")
+                Image(
+                    imageVector = icons.chevronDown,
+                    contentDescription = null,
+                    colorFilter = ColorFilter.tint(LocalWerewolfContentColor.current),
+                    modifier = Modifier.size(theme.sizeIconMd),
+                )
+            },
+        ) {
+            WerewolfText("Checked token contrast pairs across both light and dark themes.")
+        }
+        WerewolfCollapsible(
+            enabled = false,
+            trigger = { WerewolfText("Disabled section") },
+        ) {
+            WerewolfText("Hidden body")
+        }
+    }
+}
+
+// werewolf:gallery=copy-button
+@Composable
+private fun CopyButtonGallery() {
+    val theme = LocalWerewolf.current
+    val variants = listOf(
+        WerewolfCopyButtonVariant.Ghost,
+        WerewolfCopyButtonVariant.Secondary,
+        WerewolfCopyButtonVariant.Soft,
+    )
+    val sizes = listOf(
+        WerewolfCopyButtonSize.Sm,
+        WerewolfCopyButtonSize.Md,
+        WerewolfCopyButtonSize.Lg,
+        WerewolfCopyButtonSize.Xl,
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("CopyButton")
+        for (variant in variants) {
+            Row(horizontalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+                for (size in sizes) {
+                    WerewolfCopyButton(
+                        value = "npx werewolf-ui add copy-button",
+                        label = "Copy",
+                        variant = variant,
+                        size = size,
+                    )
+                }
+            }
+        }
+        WerewolfCopyButton(
+            value = "https://www.werewolf-ui.dev",
+            label = "Copy link",
+            copiedLabel = "Link copied",
+            variant = WerewolfCopyButtonVariant.Secondary,
+            size = WerewolfCopyButtonSize.Md,
+            iconOnly = false,
+        )
+        WerewolfCopyButton(
+            value = "disabled",
+            variant = WerewolfCopyButtonVariant.Secondary,
+            size = WerewolfCopyButtonSize.Md,
+            iconOnly = false,
+            enabled = false,
+        )
+    }
+}
+
+// werewolf:gallery=tool-call
+@Composable
+private fun ToolCallGallery() {
+    val theme = LocalWerewolf.current
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("ToolCall")
+        WerewolfToolCall(
+            title = "Search documentation",
+            tool = "search_docs",
+            status = WerewolfToolCallStatus.Success,
+            duration = "420ms",
+            input = "query: color-accent",
+            output = "Found 4 matching pages.",
+            defaultOpen = true,
+        )
+        WerewolfToolCall(
+            title = "Indexing files",
+            tool = "index_workspace",
+            status = WerewolfToolCallStatus.Running,
+        )
+        WerewolfToolCall(
+            title = "Fetch release notes",
+            tool = "fetch_url",
+            status = WerewolfToolCallStatus.Error,
+            duration = "1.8s",
+            input = "https://werewolf-ui.dev/releases",
+            output = "Request timed out after 1800ms",
+            defaultOpen = true,
+        )
+    }
+}
+
+// werewolf:gallery=citation
+@Composable
+private fun CitationGallery() {
+    val theme = LocalWerewolf.current
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("Citation")
+        Row(horizontalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+            WerewolfCitation(
+                title = "Design tokens reference",
+                href = "https://www.werewolf-ui.dev/docs/tokens",
+                index = "1",
+                snippet = "Two DTCG layers hold user choices and public role tokens.",
+            )
+            WerewolfCitation(
+                title = "Color system",
+                href = "https://www.werewolf-ui.dev/docs/foundations/colors",
+                index = "2",
+                showDomain = true,
+            )
+            WerewolfCitation(
+                title = "CLI reference",
+                href = "https://www.werewolf-ui.dev/docs/cli",
+            )
+        }
+    }
+}
+
+// werewolf:gallery=toolbar
+@Composable
+private fun ToolbarGallery() {
+    val theme = LocalWerewolf.current
+    val icons = LocalWerewolfIcons.current
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("Toolbar")
+        WerewolfToolbar(orientation = WerewolfToolbarOrientation.Horizontal, accessibilityLabel = "Text formatting") {
+            WerewolfToolbarGroup(accessibilityLabel = "Marks") {
+                WerewolfButton(size = WerewolfButtonSize.Sm, variant = WerewolfButtonVariant.Ghost, onClick = {}) { WerewolfText("B") }
+                WerewolfButton(size = WerewolfButtonSize.Sm, variant = WerewolfButtonVariant.Ghost, onClick = {}) { WerewolfText("I") }
+                WerewolfButton(size = WerewolfButtonSize.Sm, variant = WerewolfButtonVariant.Ghost, onClick = {}) { WerewolfText("U") }
+            }
+            WerewolfToolbarSeparator()
+            WerewolfButton(iconOnly = true, accessibilityLabel = "Undo", size = WerewolfButtonSize.Sm, variant = WerewolfButtonVariant.Ghost, onClick = {}) {
+                Image(imageVector = icons.arrowBackUp, contentDescription = null, colorFilter = ColorFilter.tint(LocalWerewolfContentColor.current), modifier = Modifier.size(theme.sizeIconMd))
+            }
+            WerewolfButton(iconOnly = true, accessibilityLabel = "Redo", size = WerewolfButtonSize.Sm, variant = WerewolfButtonVariant.Ghost, onClick = {}) {
+                Image(imageVector = icons.arrowForwardUp, contentDescription = null, colorFilter = ColorFilter.tint(LocalWerewolfContentColor.current), modifier = Modifier.size(theme.sizeIconMd))
+            }
+        }
+        WerewolfToolbar(orientation = WerewolfToolbarOrientation.Vertical, accessibilityLabel = "Tools") {
+            WerewolfButton(size = WerewolfButtonSize.Sm, variant = WerewolfButtonVariant.Ghost, onClick = {}) { WerewolfText("Select") }
+            WerewolfToolbarSeparator()
+            WerewolfButton(size = WerewolfButtonSize.Sm, variant = WerewolfButtonVariant.Ghost, onClick = {}) { WerewolfText("Pen") }
+        }
+    }
+}
+
+// werewolf:gallery=logo
+@Composable
+private fun LogoGallery() {
+    val theme = LocalWerewolf.current
+    val sizes = listOf(
+        WerewolfLogoSize.Sm,
+        WerewolfLogoSize.Md,
+        WerewolfLogoSize.Lg,
+        WerewolfLogoSize.Xl,
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("Logo")
+        Row(horizontalArrangement = Arrangement.spacedBy(theme.spacingMd), verticalAlignment = Alignment.CenterVertically) {
+            for (size in sizes) {
+                WerewolfLogo(name = WerewolfLogoBrand.Werewolf, size = size, label = "Werewolf")
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(theme.spacingMd), verticalAlignment = Alignment.CenterVertically) {
+            WerewolfLogo(name = WerewolfLogoBrand.Google, size = WerewolfLogoSize.Lg, label = "Google")
+            WerewolfLogo(name = WerewolfLogoBrand.Gemini, size = WerewolfLogoSize.Lg, label = "Gemini")
+            WerewolfLogo(name = WerewolfLogoBrand.Instagram, size = WerewolfLogoSize.Lg, label = "Instagram")
+            WerewolfLogo(name = WerewolfLogoBrand.Chrome, size = WerewolfLogoSize.Lg, label = "Chrome")
+            WerewolfLogo(name = WerewolfLogoBrand.Github, size = WerewolfLogoSize.Lg, label = "GitHub")
+            WerewolfLogo(name = WerewolfLogoBrand.Claude, size = WerewolfLogoSize.Lg, colored = false, label = "Claude")
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(theme.spacingMd), verticalAlignment = Alignment.CenterVertically) {
+            WerewolfLogo(country = WerewolfLogoCountry.Vn, size = WerewolfLogoSize.Lg, label = "Vietnam")
+            WerewolfLogo(country = WerewolfLogoCountry.Us, size = WerewolfLogoSize.Lg, label = "United States")
+            WerewolfLogo(country = WerewolfLogoCountry.Jp, size = WerewolfLogoSize.Lg, label = "Japan")
+            WerewolfLogo(country = WerewolfLogoCountry.De, size = WerewolfLogoSize.Lg, label = "Germany")
+            WerewolfLogo(country = WerewolfLogoCountry.Ch, size = WerewolfLogoSize.Lg, label = "Switzerland")
+        }
+    }
+}
+
+// werewolf:gallery=phone-input
+@Composable
+private fun PhoneInputGallery() {
+    val theme = LocalWerewolf.current
+    val sizes = listOf(
+        WerewolfPhoneInputSize.Sm,
+        WerewolfPhoneInputSize.Md,
+        WerewolfPhoneInputSize.Lg,
+        WerewolfPhoneInputSize.Xl,
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("PhoneInput")
+        for (size in sizes) {
+            WerewolfPhoneInput(
+                defaultCountry = "US",
+                size = size,
+                placeholder = "(415) 555-0192",
+                accessibilityLabel = "Phone number",
+            )
+        }
+        WerewolfPhoneInput(
+            defaultValue = "901 234 567",
+            defaultCountry = "VN",
+            countries = listOf("VN", "SG", "TH", "JP", "US"),
+            size = WerewolfPhoneInputSize.Md,
+            accessibilityLabel = "Delivery phone",
+        )
+        WerewolfPhoneInput(
+            defaultValue = "123",
+            defaultCountry = "US",
+            invalid = true,
+            accessibilityLabel = "Invalid phone",
+        )
+        WerewolfPhoneInput(
+            defaultValue = "555-0100",
+            defaultCountry = "US",
+            enabled = false,
+            accessibilityLabel = "Disabled phone",
         )
     }
 }

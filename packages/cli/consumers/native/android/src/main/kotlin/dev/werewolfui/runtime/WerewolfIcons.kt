@@ -612,6 +612,32 @@ object WerewolfIconDefaults {
             lineTo(13f, 16f)
         }
     }
+
+    val externalLink: ImageVector by lazy {
+        glyph("WerewolfExternalLink", autoMirror = true) {
+            moveTo(12f, 6f)
+            horizontalLineTo(6f)
+            arcTo(2f, 2f, 0f, false, false, 4f, 8f)
+            verticalLineTo(18f)
+            arcTo(2f, 2f, 0f, false, false, 6f, 20f)
+            horizontalLineTo(16f)
+            arcTo(2f, 2f, 0f, false, false, 18f, 18f)
+            verticalLineTo(12f)
+            moveTo(11f, 13f)
+            lineTo(20f, 4f)
+            moveTo(15f, 4f)
+            horizontalLineTo(20f)
+            verticalLineTo(9f)
+        }
+    }
+
+    val search: ImageVector by lazy {
+        glyph("WerewolfSearch") {
+            circle(10f, 10f, 7f)
+            moveTo(21f, 21f)
+            lineTo(15f, 15f)
+        }
+    }
 }
 
 @Immutable
@@ -655,6 +681,8 @@ data class WerewolfIcons(
     val pin: ImageVector = WerewolfIconDefaults.pin,
     val send: ImageVector = WerewolfIconDefaults.send,
     val stop: ImageVector = WerewolfIconDefaults.stop,
+    val externalLink: ImageVector = WerewolfIconDefaults.externalLink,
+    val search: ImageVector = WerewolfIconDefaults.search,
 ) {
     companion object {
         val Default = WerewolfIcons()

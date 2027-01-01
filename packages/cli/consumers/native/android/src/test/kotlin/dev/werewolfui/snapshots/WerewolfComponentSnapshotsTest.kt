@@ -66,6 +66,23 @@ import dev.werewolfui.WerewolfColorPickerVariant
 import dev.werewolfui.WerewolfCombobox
 import dev.werewolfui.WerewolfComboboxOption
 import dev.werewolfui.WerewolfComboboxSize
+import dev.werewolfui.WerewolfCitation
+import dev.werewolfui.WerewolfCollapsible
+import dev.werewolfui.WerewolfCopyButton
+import dev.werewolfui.WerewolfCopyButtonSize
+import dev.werewolfui.WerewolfCopyButtonVariant
+import dev.werewolfui.WerewolfLogo
+import dev.werewolfui.WerewolfLogoBrand
+import dev.werewolfui.WerewolfLogoCountry
+import dev.werewolfui.WerewolfLogoSize
+import dev.werewolfui.WerewolfPhoneInput
+import dev.werewolfui.WerewolfPhoneInputSize
+import dev.werewolfui.WerewolfToolCall
+import dev.werewolfui.WerewolfToolCallStatus
+import dev.werewolfui.WerewolfToolbar
+import dev.werewolfui.WerewolfToolbarGroup
+import dev.werewolfui.WerewolfToolbarOrientation
+import dev.werewolfui.WerewolfToolbarSeparator
 import dev.werewolfui.WerewolfComposer
 import dev.werewolfui.WerewolfComposerReply
 import dev.werewolfui.WerewolfContextMenu
@@ -1601,6 +1618,242 @@ class WerewolfComponentSnapshotsTest {
             ) {
                 WerewolfText("Copy")
             }
+        }
+    }
+
+    @Test
+    fun collapsible() = paparazzi.snapshotDarkScales {
+        val theme = LocalWerewolf.current
+        val icons = LocalWerewolfIcons.current
+        Column(verticalArrangement = Arrangement.spacedBy(theme.spacingMd)) {
+            WerewolfCollapsible(
+                defaultOpen = true,
+                trigger = {
+                    WerewolfText("Thought for 4s")
+                    Image(
+                        imageVector = icons.chevronDown,
+                        contentDescription = null,
+                        colorFilter = ColorFilter.tint(LocalWerewolfContentColor.current),
+                        modifier = Modifier.size(theme.sizeIconMd),
+                    )
+                },
+            ) {
+                WerewolfText("Checked token contrast pairs across both light and dark themes.")
+            }
+            WerewolfCollapsible(
+                defaultOpen = false,
+                trigger = {
+                    WerewolfText("Show advanced options")
+                    Image(
+                        imageVector = icons.chevronDown,
+                        contentDescription = null,
+                        colorFilter = ColorFilter.tint(LocalWerewolfContentColor.current),
+                        modifier = Modifier.size(theme.sizeIconMd),
+                    )
+                },
+            ) {
+                WerewolfText("Webhook retries run three times with exponential backoff.")
+            }
+            WerewolfCollapsible(
+                enabled = false,
+                trigger = { WerewolfText("Disabled section") },
+            ) {
+                WerewolfText("Hidden body")
+            }
+        }
+    }
+
+    @Test
+    fun copyButton() = paparazzi.snapshotDarkScales {
+        val theme = LocalWerewolf.current
+        Column(verticalArrangement = Arrangement.spacedBy(theme.spacingMd)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+                WerewolfCopyButton(value = "a", variant = WerewolfCopyButtonVariant.Ghost, size = WerewolfCopyButtonSize.Sm)
+                WerewolfCopyButton(value = "a", variant = WerewolfCopyButtonVariant.Ghost, size = WerewolfCopyButtonSize.Md)
+                WerewolfCopyButton(value = "a", variant = WerewolfCopyButtonVariant.Ghost, size = WerewolfCopyButtonSize.Lg)
+                WerewolfCopyButton(value = "a", variant = WerewolfCopyButtonVariant.Ghost, size = WerewolfCopyButtonSize.Xl)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+                WerewolfCopyButton(value = "a", variant = WerewolfCopyButtonVariant.Secondary, size = WerewolfCopyButtonSize.Md)
+                WerewolfCopyButton(value = "a", variant = WerewolfCopyButtonVariant.Soft, size = WerewolfCopyButtonSize.Md)
+                WerewolfCopyButton(value = "a", variant = WerewolfCopyButtonVariant.Secondary, size = WerewolfCopyButtonSize.Md, enabled = false)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+                WerewolfCopyButton(
+                    value = "https://werewolf-ui.dev",
+                    label = "Copy link",
+                    copiedLabel = "Copied",
+                    variant = WerewolfCopyButtonVariant.Secondary,
+                    size = WerewolfCopyButtonSize.Md,
+                    iconOnly = false,
+                )
+                WerewolfCopyButton(
+                    value = "token",
+                    label = "Copy key",
+                    variant = WerewolfCopyButtonVariant.Soft,
+                    size = WerewolfCopyButtonSize.Md,
+                    iconOnly = false,
+                )
+            }
+        }
+    }
+
+    @Test
+    fun toolCall() = paparazzi.snapshotDarkScales {
+        val theme = LocalWerewolf.current
+        Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+            WerewolfToolCall(
+                title = "Search documentation",
+                tool = "search_docs",
+                status = WerewolfToolCallStatus.Success,
+                duration = "420ms",
+                input = "query: color-accent",
+                output = "Found 4 matching pages.",
+                defaultOpen = true,
+            )
+            WerewolfToolCall(
+                title = "Indexing files",
+                tool = "index_workspace",
+                status = WerewolfToolCallStatus.Running,
+            )
+            WerewolfToolCall(
+                title = "Fetch release notes",
+                tool = "fetch_url",
+                status = WerewolfToolCallStatus.Error,
+                duration = "1.8s",
+                input = "https://werewolf-ui.dev/releases",
+                output = "Request timed out after 1800ms",
+                defaultOpen = true,
+            )
+            WerewolfToolCall(
+                title = "Read tokens.css",
+                tool = "read_file",
+                status = WerewolfToolCallStatus.Success,
+                duration = "18ms",
+            )
+        }
+    }
+
+    @Test
+    fun citation() = paparazzi.snapshotDarkScales(renderLayersSettled = true) {
+        val theme = LocalWerewolf.current
+        Column(verticalArrangement = Arrangement.spacedBy(theme.spacingMd)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+                WerewolfCitation(
+                    title = "Design tokens reference",
+                    href = "https://www.werewolf-ui.dev/docs/tokens",
+                    index = "1",
+                    snippet = "Two DTCG layers hold user choices and public role tokens.",
+                    open = true,
+                )
+                WerewolfCitation(
+                    title = "Color system",
+                    href = "https://www.werewolf-ui.dev/docs/foundations/colors",
+                    index = "2",
+                    showDomain = true,
+                )
+                WerewolfCitation(
+                    title = "CLI reference",
+                    href = "https://www.werewolf-ui.dev/docs/cli",
+                )
+            }
+        }
+    }
+
+    @Test
+    fun toolbar() = paparazzi.snapshotDarkScales {
+        val theme = LocalWerewolf.current
+        Column(verticalArrangement = Arrangement.spacedBy(theme.spacingMd)) {
+            WerewolfToolbar(orientation = WerewolfToolbarOrientation.Horizontal, accessibilityLabel = "Text formatting") {
+                WerewolfToolbarGroup(accessibilityLabel = "Marks") {
+                    WerewolfButton(size = WerewolfButtonSize.Sm, variant = WerewolfButtonVariant.Secondary, onClick = {}) { WerewolfText("B") }
+                    WerewolfButton(size = WerewolfButtonSize.Sm, variant = WerewolfButtonVariant.Ghost, onClick = {}) { WerewolfText("I") }
+                    WerewolfButton(size = WerewolfButtonSize.Sm, variant = WerewolfButtonVariant.Ghost, onClick = {}) { WerewolfText("U") }
+                }
+                WerewolfToolbarSeparator()
+                WerewolfButton(size = WerewolfButtonSize.Sm, variant = WerewolfButtonVariant.Ghost, onClick = {}) { WerewolfText("Undo") }
+                WerewolfButton(size = WerewolfButtonSize.Sm, variant = WerewolfButtonVariant.Ghost, onClick = {}) { WerewolfText("Redo") }
+            }
+            WerewolfToolbar(orientation = WerewolfToolbarOrientation.Vertical, accessibilityLabel = "Tools") {
+                WerewolfButton(size = WerewolfButtonSize.Sm, variant = WerewolfButtonVariant.Secondary, onClick = {}) { WerewolfText("Select") }
+                WerewolfToolbarSeparator()
+                WerewolfButton(size = WerewolfButtonSize.Sm, variant = WerewolfButtonVariant.Ghost, onClick = {}) { WerewolfText("Pen") }
+            }
+        }
+    }
+
+    @Test
+    fun logo() = paparazzi.snapshotDarkScales {
+        val theme = LocalWerewolf.current
+        Column(verticalArrangement = Arrangement.spacedBy(theme.spacingMd)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(theme.spacingMd), verticalAlignment = Alignment.CenterVertically) {
+                WerewolfLogo(name = WerewolfLogoBrand.Werewolf, size = WerewolfLogoSize.Sm, label = "Werewolf")
+                WerewolfLogo(name = WerewolfLogoBrand.Werewolf, size = WerewolfLogoSize.Md, label = "Werewolf")
+                WerewolfLogo(name = WerewolfLogoBrand.Werewolf, size = WerewolfLogoSize.Lg, label = "Werewolf")
+                WerewolfLogo(name = WerewolfLogoBrand.Werewolf, size = WerewolfLogoSize.Xl, label = "Werewolf")
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(theme.spacingMd), verticalAlignment = Alignment.CenterVertically) {
+                WerewolfLogo(name = WerewolfLogoBrand.Google, size = WerewolfLogoSize.Lg, label = "Google")
+                WerewolfLogo(name = WerewolfLogoBrand.Gemini, size = WerewolfLogoSize.Lg, label = "Gemini")
+                WerewolfLogo(name = WerewolfLogoBrand.Chrome, size = WerewolfLogoSize.Lg, label = "Chrome")
+                WerewolfLogo(name = WerewolfLogoBrand.Instagram, size = WerewolfLogoSize.Lg, label = "Instagram")
+                WerewolfLogo(name = WerewolfLogoBrand.Discord, size = WerewolfLogoSize.Lg, label = "Discord")
+                WerewolfLogo(name = WerewolfLogoBrand.Figma, size = WerewolfLogoSize.Lg, label = "Figma")
+                WerewolfLogo(name = WerewolfLogoBrand.Github, size = WerewolfLogoSize.Lg, label = "GitHub")
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(theme.spacingMd), verticalAlignment = Alignment.CenterVertically) {
+                WerewolfLogo(name = WerewolfLogoBrand.Anthropic, size = WerewolfLogoSize.Lg, colored = false, label = "Anthropic")
+                WerewolfLogo(name = WerewolfLogoBrand.Claude, size = WerewolfLogoSize.Lg, colored = false, label = "Claude")
+                WerewolfLogo(name = WerewolfLogoBrand.Gemini, size = WerewolfLogoSize.Lg, colored = false, label = "Gemini")
+                WerewolfLogo(name = WerewolfLogoBrand.Stripe, size = WerewolfLogoSize.Lg, colored = false, label = "Stripe")
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(theme.spacingMd), verticalAlignment = Alignment.CenterVertically) {
+                WerewolfLogo(country = WerewolfLogoCountry.Vn, size = WerewolfLogoSize.Lg, label = "Vietnam")
+                WerewolfLogo(country = WerewolfLogoCountry.Us, size = WerewolfLogoSize.Lg, label = "United States")
+                WerewolfLogo(country = WerewolfLogoCountry.Jp, size = WerewolfLogoSize.Lg, label = "Japan")
+                WerewolfLogo(country = WerewolfLogoCountry.De, size = WerewolfLogoSize.Lg, label = "Germany")
+                WerewolfLogo(country = WerewolfLogoCountry.Ch, size = WerewolfLogoSize.Lg, label = "Switzerland")
+                WerewolfLogo(country = WerewolfLogoCountry.Gb, size = WerewolfLogoSize.Lg, label = "United Kingdom")
+            }
+        }
+    }
+
+    @Test
+    fun phoneInput() = paparazzi.snapshotDarkScales {
+        val theme = LocalWerewolf.current
+        Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+            WerewolfPhoneInput(
+                defaultCountry = "US",
+                size = WerewolfPhoneInputSize.Sm,
+                placeholder = "(415) 555-0192",
+                accessibilityLabel = "Phone sm",
+            )
+            WerewolfPhoneInput(
+                defaultValue = "901 234 567",
+                defaultCountry = "VN",
+                size = WerewolfPhoneInputSize.Md,
+                accessibilityLabel = "Phone md",
+            )
+            WerewolfPhoneInput(
+                defaultCountry = "JP",
+                size = WerewolfPhoneInputSize.Lg,
+                placeholder = "090-1234-5678",
+                accessibilityLabel = "Phone lg",
+            )
+            WerewolfPhoneInput(
+                defaultValue = "123",
+                defaultCountry = "US",
+                size = WerewolfPhoneInputSize.Md,
+                invalid = true,
+                accessibilityLabel = "Phone invalid",
+            )
+            WerewolfPhoneInput(
+                defaultValue = "555-0100",
+                defaultCountry = "GB",
+                size = WerewolfPhoneInputSize.Md,
+                enabled = false,
+                accessibilityLabel = "Phone disabled",
+            )
         }
     }
 }

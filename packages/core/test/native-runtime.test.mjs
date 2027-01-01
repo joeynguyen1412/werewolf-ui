@@ -9,9 +9,13 @@ const tokensRoot = new URL('../../../tokens/', import.meta.url);
 const readJson = async (url) => JSON.parse(await fs.readFile(url, 'utf8'));
 
 const PLATFORMS = {
-  ios: { dir: 'ios', ext: '.swift', files: ['WerewolfBreadcrumbRuntime', 'WerewolfCalendarGrid', 'WerewolfCalendarMath', 'WerewolfChatRuntime', 'WerewolfColorPickerRuntime', 'WerewolfEmojiData', 'WerewolfEmojiPickerRuntime', 'WerewolfMessageActionsRuntime', 'WerewolfStrings', 'WerewolfTheme', 'WerewolfModifiers', 'WerewolfFonts', 'WerewolfIcons', 'WerewolfSpinnerArc', 'WerewolfMeter', 'WerewolfLayers', 'WerewolfToaster', 'WerewolfListRuntime', 'WerewolfChartModel', 'WerewolfChartGeometry', 'WerewolfChartPalette', 'WerewolfChartFormat', 'WerewolfChartInteraction', 'WerewolfChartAccessibility', 'WerewolfPlot', 'WerewolfRangeMath', 'WerewolfRatingRuntime', 'WerewolfSliderRuntime', 'WerewolfSortableListRuntime', 'WerewolfTableRuntime', 'WerewolfTimeColumns', 'WerewolfTokenizerRuntime', 'WerewolfPageRuntime', 'WerewolfPaginationRuntime'] },
-  android: { dir: 'android', ext: '.kt', files: ['WerewolfBreadcrumbRuntime', 'WerewolfCalendarGrid', 'WerewolfCalendarMath', 'WerewolfChatRuntime', 'WerewolfColorPickerRuntime', 'WerewolfEmojiData', 'WerewolfEmojiPickerRuntime', 'WerewolfMessageActionsRuntime', 'WerewolfStrings', 'WerewolfTheme', 'WerewolfModifiers', 'WerewolfFonts', 'WerewolfIcons', 'WerewolfSpinnerArc', 'WerewolfMeter', 'WerewolfLayers', 'WerewolfToaster', 'WerewolfBackdropBlur', 'WerewolfContextMenuRuntime', 'WerewolfListRuntime', 'WerewolfChartModel', 'WerewolfChartGeometry', 'WerewolfChartPalette', 'WerewolfChartFormat', 'WerewolfChartInteraction', 'WerewolfChartAccessibility', 'WerewolfPlot', 'WerewolfRangeMath', 'WerewolfRatingRuntime', 'WerewolfSliderRuntime', 'WerewolfSortableListRuntime', 'WerewolfTableRuntime', 'WerewolfTimeColumns', 'WerewolfTokenizerRuntime', 'WerewolfPageRuntime', 'WerewolfPaginationRuntime'] },
+  ios: { dir: 'ios', ext: '.swift', files: ['WerewolfBreadcrumbRuntime', 'WerewolfCalendarGrid', 'WerewolfCalendarMath', 'WerewolfChatRuntime', 'WerewolfCitationRuntime', 'WerewolfCollapsibleRuntime', 'WerewolfColorPickerRuntime', 'WerewolfCopyButtonRuntime', 'WerewolfEmojiData', 'WerewolfEmojiPickerRuntime', 'WerewolfLogoData', 'WerewolfLogoRuntime', 'WerewolfMessageActionsRuntime', 'WerewolfPhoneInputRuntime', 'WerewolfStrings', 'WerewolfTheme', 'WerewolfModifiers', 'WerewolfFonts', 'WerewolfIcons', 'WerewolfSpinnerArc', 'WerewolfMeter', 'WerewolfLayers', 'WerewolfToaster', 'WerewolfListRuntime', 'WerewolfChartModel', 'WerewolfChartGeometry', 'WerewolfChartPalette', 'WerewolfChartFormat', 'WerewolfChartInteraction', 'WerewolfChartAccessibility', 'WerewolfPlot', 'WerewolfRangeMath', 'WerewolfRatingRuntime', 'WerewolfSliderRuntime', 'WerewolfSortableListRuntime', 'WerewolfTableRuntime', 'WerewolfTimeColumns', 'WerewolfTokenizerRuntime', 'WerewolfToolCallRuntime', 'WerewolfPageRuntime', 'WerewolfPaginationRuntime'] },
+  android: { dir: 'android', ext: '.kt', files: ['WerewolfBreadcrumbRuntime', 'WerewolfCalendarGrid', 'WerewolfCalendarMath', 'WerewolfChatRuntime', 'WerewolfCitationRuntime', 'WerewolfCollapsibleRuntime', 'WerewolfColorPickerRuntime', 'WerewolfCopyButtonRuntime', 'WerewolfEmojiData', 'WerewolfEmojiPickerRuntime', 'WerewolfLogoData', 'WerewolfLogoRuntime', 'WerewolfMessageActionsRuntime', 'WerewolfPhoneInputRuntime', 'WerewolfStrings', 'WerewolfTheme', 'WerewolfModifiers', 'WerewolfFonts', 'WerewolfIcons', 'WerewolfSpinnerArc', 'WerewolfMeter', 'WerewolfLayers', 'WerewolfToaster', 'WerewolfBackdropBlur', 'WerewolfContextMenuRuntime', 'WerewolfListRuntime', 'WerewolfChartModel', 'WerewolfChartGeometry', 'WerewolfChartPalette', 'WerewolfChartFormat', 'WerewolfChartInteraction', 'WerewolfChartAccessibility', 'WerewolfPlot', 'WerewolfRangeMath', 'WerewolfRatingRuntime', 'WerewolfSliderRuntime', 'WerewolfSortableListRuntime', 'WerewolfTableRuntime', 'WerewolfTimeColumns', 'WerewolfTokenizerRuntime', 'WerewolfToolCallRuntime', 'WerewolfPageRuntime', 'WerewolfPaginationRuntime'] },
 };
+
+// Official brand and country-flag vector data and its ARGB color decoder carry
+// third-party mark colors (never UI chrome colors), matching web logo-data.ts / flag-data.ts.
+const BRAND_VECTOR_FILES = new Set(['WerewolfLogoData', 'WerewolfLogoRuntime']);
 
 const sources = {};
 for (const [platform, spec] of Object.entries(PLATFORMS)) {
@@ -57,7 +61,9 @@ for (const [platform, spec] of Object.entries(PLATFORMS)) {
       assert.ok(balanced(code), 'unbalanced braces or parentheses');
       assert.ok(!/\bTODO\b|\bFIXME\b/.test(code), 'TODO left in');
       assert.ok(!code.includes('\u2014'), 'em dash');
-      assert.ok(!/Color\(\s*\.sRGB|Color\(red:|Color\(0x|0xFF[0-9A-Fa-f]{6}/.test(code), 'hardcoded color');
+      if (!BRAND_VECTOR_FILES.has(name)) {
+        assert.ok(!/Color\(\s*\.sRGB|Color\(red:|Color\(0x|0xFF[0-9A-Fa-f]{6}/.test(code), 'hardcoded color');
+      }
     });
   }
 

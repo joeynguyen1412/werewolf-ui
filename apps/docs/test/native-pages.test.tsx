@@ -702,6 +702,23 @@ describe("props table", () => {
     expect(rowOf("labels")).toContain("|Yes|No|No|")
     expect(row(html, "onTypingChange")).toContain("Not generated for iOS and Android.")
   })
+
+  test("wave-7 native components have support sections and accurate deferred rows", () => {
+    for (const name of ["collapsible", "copy-button", "tool-call", "citation", "toolbar", "logo", "phone-input"]) {
+      const html = markup(name)
+      expect(html, name).toContain('id="support"')
+    }
+    expect(markup("collapsible")).toContain("Not generated: CollapsibleTrigger, CollapsibleContent.")
+    expect(row(markup("toolbar"), "loop")).toContain("Not generated for iOS and Android.")
+    expect(row(markup("toolbar"), "dir")).toContain("Not generated for iOS and Android.")
+    expect(row(markup("phone-input"), "name")).toContain("Not generated for iOS and Android.")
+    expect(row(markup("phone-input"), "required")).toContain("Not generated for iOS and Android.")
+    expect(row(markup("logo"), "name")).not.toContain("Not generated")
+    expect(row(markup("logo"), "country")).not.toContain("Not generated")
+    expect(row(markup("copy-button"), "timeout")).not.toContain("Not generated")
+    expect(row(markup("tool-call"), "status")).not.toContain("Not generated")
+    expect(row(markup("citation"), "showDomain")).not.toContain("Not generated")
+  })
 })
 
 describe("components sidebar", () => {

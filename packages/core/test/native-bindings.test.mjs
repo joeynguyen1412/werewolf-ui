@@ -146,8 +146,8 @@ for (const platform of PLATFORMS) {
 
     test(`${platform.id} ${label}: every expected token reference is in the branch of its variant and state`, () => {
       if (!unset) throw new Error(`No source rules for platform ${platform.id}.`);
-      // Calendar, Chart, MessageBubble, ConversationList, MessageList, MessageActions, EmojiPicker, and Composer use custom emitters; the token reference test below checks every binding.
-      if (ir.name === 'calendar' || ir.name === 'chart' || ir.name === 'message-bubble' || ir.name === 'conversation-list' || ir.name === 'message-list' || ir.name === 'message-actions' || ir.name === 'emoji-picker' || ir.name === 'composer') return;
+      // Calendar, Chart, MessageBubble, ConversationList, MessageList, MessageActions, EmojiPicker, Composer, and Wave-7 components use custom emitters; the token reference test below checks every binding.
+      if (ir.name === 'calendar' || ir.name === 'chart' || ir.name === 'message-bubble' || ir.name === 'conversation-list' || ir.name === 'message-list' || ir.name === 'message-actions' || ir.name === 'emoji-picker' || ir.name === 'composer' || ir.name === 'collapsible' || ir.name === 'copy-button' || ir.name === 'tool-call' || ir.name === 'citation' || ir.name === 'toolbar' || ir.name === 'logo' || ir.name === 'phone-input') return;
       const blocks = propertyBlocks(source, platform.id);
       const seen = new Set();
       for (const combination of ir.combinations) {
@@ -194,6 +194,21 @@ for (const platform of PLATFORMS) {
       }
       if (ir.name === 'sheet' && platform.id === 'kotlin') {
         bound.add('t.spacing2xs');
+      }
+      if (ir.name === 'copy-button') {
+        bound.add('t.colorTextSuccess');
+      }
+      if (ir.name === 'toolbar') {
+        bound.add('t.borderWidth');
+        bound.add('t.spacing2xs');
+      }
+      if (ir.name === 'phone-input') {
+        bound.add('t.sizeIconMd');
+        bound.add('t.sizeIconLg');
+        bound.add('t.colorIconSecondary');
+        bound.add('t.colorIconDisabled');
+        bound.add('t.opacityDisabled');
+        bound.add('t.radiusInner');
       }
       const referenced = tokenReferences(source, platform.id);
       if (bound.size > 0) assert.ok(referenced.size > 0);

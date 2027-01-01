@@ -167,7 +167,7 @@ test('all 6 new runtime files satisfy Werewolf native runtime hygiene, import, a
       assert.match(code, /^package dev\.werewolfui\.runtime$/m, `${name} package`);
       const imports = [...code.matchAll(/^import ([\w.]+)/gm)].map((m) => m[1]);
       assert.deepEqual(imports.filter((i) => !androidAllowed.test(i)), [], `${name} Kotlin imports`);
-      assert.ok(!imports.some((i) => /material/.test(i)), `${name} no Material`);
+      assert.ok(!imports.some((i) => /material/.test(i)), `${name} imports a component library`);
     }
   }
 

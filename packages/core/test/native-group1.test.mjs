@@ -128,7 +128,7 @@ for (const name of GROUP1_RUNTIMES) {
     assert.ok(!/\bTODO\b|\bFIXME\b/.test(code), 'no TODO/FIXME');
     assert.ok(!code.includes('\u2014'), 'no em dash');
     assert.ok(!/Color\(\s*\.sRGB|Color\(red:|Color\(0x|0xFF[0-9A-Fa-f]{6}/.test(code), 'no hardcoded colors');
-    assert.doesNotMatch(code, /androidx\.compose\.material/, 'no Compose Material');
+    assert.doesNotMatch(code, /androidx\.compose\.material/, 'no component library');
     assert.doesNotMatch(code, /@OptIn|Experimental/, 'no experimental Compose APIs');
     assert.doesNotMatch(code, /RoundedCornerShape/, 'uses werewolfCornerShape');
     assert.doesNotMatch(code, /java\.net\.URI/, 'must use android.net.Uri instead of java.net.URI');
