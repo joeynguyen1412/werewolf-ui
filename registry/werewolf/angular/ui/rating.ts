@@ -56,10 +56,10 @@ export function defaultValueText(value: number, max: number, locale: string) {
   imports: [Icon],
   template: `
     @if (fraction() > 0 && fraction() < 1) {
-      <svg [wwIcon]="IconStar" [size]="size()" [class]="glyphClasses" [style.color]="disabled() ? 'var(--color-icon-disabled)' : 'var(--color-warning)'" [style.fill]="'url(#' + fillId + ')'">
+      <svg [wwIcon]="IconStar" [size]="size()" [class]="glyphClasses" [style.fill]="'url(#' + fillId + ')'">
         <defs>
           <linearGradient [attr.id]="fillId" [attr.x1]="rtl() ? 1 : 0" [attr.x2]="rtl() ? 0 : 1" y1="0" y2="0">
-            <stop [attr.offset]="fraction() * 100 + '%'" stop-color="currentColor" />
+            <stop [attr.offset]="fraction() * 100 + '%'" [style.stop-color]="disabled() ? 'var(--color-icon-disabled)' : 'var(--color-warning)'" />
             <stop [attr.offset]="fraction() * 100 + '%'" stop-color="transparent" />
           </linearGradient>
         </defs>
