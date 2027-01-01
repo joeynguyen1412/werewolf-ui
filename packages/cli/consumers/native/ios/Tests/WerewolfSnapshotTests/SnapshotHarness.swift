@@ -49,6 +49,7 @@ enum SnapshotAppearance: String, CaseIterable {
             UITraitCollection(userInterfaceStyle: interfaceStyle),
             UITraitCollection(preferredContentSizeCategory: contentSizeCategory),
             UITraitCollection(displayScale: 2.0),
+            UITraitCollection(displayGamut: .SRGB),
             UITraitCollection(layoutDirection: .leftToRight),
         ])
     }
@@ -228,6 +229,7 @@ func assertWerewolfSnapshot<V: View>(
             let rendererFormat = UIGraphicsImageRendererFormat(for: appearance.traits)
             rendererFormat.scale = 2.0
             rendererFormat.opaque = true
+            rendererFormat.preferredRange = .standard
             let renderer = UIGraphicsImageRenderer(bounds: bounds, format: rendererFormat)
             let image = settledImage(of: hosting.view, renderer: renderer)
             window.isHidden = true

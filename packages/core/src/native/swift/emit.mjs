@@ -223,6 +223,13 @@ function emitSwiftFile(ir, { version } = {}) {
   if (ir.name === 'button-group') return emitButtonGroup(ir, version);
   if (ir.name === 'conversation-list') return emitConversationList(ir, version);
   if (ir.name === 'message-list') return emitMessageList(ir, version);
+  if (ir.name === 'collapsible') return emitCollapsible(ir, version);
+  if (ir.name === 'copy-button') return emitCopyButton(ir, version);
+  if (ir.name === 'tool-call') return emitToolCall(ir, version);
+  if (ir.name === 'citation') return emitCitation(ir, version);
+  if (ir.name === 'toolbar') return emitToolbar(ir, version);
+  if (ir.name === 'logo') return emitLogo(ir, version);
+  if (ir.name === 'phone-input') return emitPhoneInput(ir, version);
   const items = itemsOf(ir);
   if (items) {
     if (items.kind === 'checklist') return emitChecklist(ir, version);
@@ -8343,4 +8350,1022 @@ function emitComposer(ir, version) {
   writer.blank();
   emitHelpers(writer, writer.toString());
   return { path: 'WerewolfComposer.swift', content: writer.toString() };
+}
+
+function wave7Token(source, match, part, property, fallback) {
+  const combination = source.combinations.find((entry) =>
+    Object.entries(match).every(([key, value]) => entry[key] === value),
+  );
+  const bindings = (combination?.bindings ?? []).filter((entry) => entry.part === part && entry.property === property);
+  const binding = bindings[bindings.length - 1];
+  if (!binding?.token) return fallback;
+  return tokenReference(binding.token, { platform: 'swift', type: binding.type });
+}
+
+function emitCollapsible(source, version) {
+  const typeName = publicType(source.name);
+  const writer = new SwiftWriter();
+  writer.line(`// Generated file, must not be edited by hand. Source: components/${source.name}.spec.json (werewolf-ui ${version}).`);
+  writer.line('import SwiftUI');
+  writer.blank();
+  writer.block(`public struct ${typeName}<TriggerContent: View, ContentContent: View>: View {`, () => {
+    writer.line('@Environment(\\.werewolfTheme) private var t');
+    writer.blank();
+    writer.line('private let open: Bool?');
+    writer.line('private let defaultOpen: Bool');
+    writer.line('private let onOpenChange: ((Bool) -> Void)?');
+    writer.line('private let disabled: Bool');
+    writer.line('private let trigger: (Bool) -> TriggerContent');
+    writer.line('private let content: ContentContent');
+    writer.blank();
+    writer.block('public init(', () => {
+      writer.line('open: Bool,');
+      writer.line('onOpenChange: @escaping (Bool) -> Void,');
+      writer.line('disabled: Bool = false,');
+      writer.line('@ViewBuilder trigger: @escaping (Bool) -> TriggerContent,');
+      writer.line('@ViewBuilder content: () -> ContentContent');
+    }, ') {');
+    writer.indent(() => {
+      writer.line('self.open = open');
+      writer.line('self.defaultOpen = open');
+      writer.line('self.onOpenChange = onOpenChange');
+      writer.line('self.disabled = disabled');
+      writer.line('self.trigger = trigger');
+      writer.line('self.content = content()');
+    });
+    writer.line('}');
+    writer.blank();
+    writer.block('public init(', () => {
+      writer.line('defaultOpen: Bool = false,');
+      writer.line('disabled: Bool = false,');
+      writer.line('onOpenChange: ((Bool) -> Void)? = nil,');
+      writer.line('@ViewBuilder trigger: @escaping (Bool) -> TriggerContent,');
+      writer.line('@ViewBuilder content: () -> ContentContent');
+    }, ') {');
+    writer.indent(() => {
+      writer.line('self.open = nil');
+      writer.line('self.defaultOpen = defaultOpen');
+      writer.line('self.onOpenChange = onOpenChange');
+      writer.line('self.disabled = disabled');
+      writer.line('self.trigger = trigger');
+      writer.line('self.content = content()');
+    });
+    writer.line('}');
+    writer.blank();
+    writer.block('public var body: some View {', () => {
+      writer.line('WerewolfCollapsibleView(');
+      writer.indent(() => {
+        writer.line('open: open,');
+        writer.line('defaultOpen: defaultOpen,');
+        writer.line('onOpenChange: onOpenChange,');
+        writer.line('disabled: disabled,');
+        writer.line('style: style,');
+        writer.line('trigger: trigger,');
+        writer.line('content: { content }');
+      });
+      writer.line(')');
+      writer.line('.werewolfPressScale(false)');
+    });
+    writer.blank();
+    writer.block('private var style: WerewolfCollapsibleStyle {', () => {
+      writer.line(`_ = ${wave7Token(source, { state: 'default' }, 'trigger', 'font-family', 't.fontFamilySans')}`);
+      writer.line('return WerewolfCollapsibleStyle(');
+      writer.indent(() => {
+        writer.line(`triggerMinHeight: ${wave7Token(source, { state: 'default' }, 'trigger', 'min-height', 't.sizeElementSm')},`);
+        writer.line(`triggerPaddingInline: ${wave7Token(source, { state: 'default' }, 'trigger', 'padding-inline', 't.spacingSm')},`);
+        writer.line(`triggerPaddingBlock: ${wave7Token(source, { state: 'default' }, 'trigger', 'padding-block', 't.spacingXs')},`);
+        writer.line(`triggerGap: ${wave7Token(source, { state: 'default' }, 'trigger', 'gap', 't.spacingXs')},`);
+        writer.line(`triggerRadius: ${wave7Token(source, { state: 'default' }, 'trigger', 'border-radius', 't.radiusElement')},`);
+        writer.line(`triggerFontSize: ${wave7Token(source, { state: 'default' }, 'trigger', 'font-size', 't.fontSizeSm')},`);
+        writer.line(`triggerFontWeight: ${wave7Token(source, { state: 'default' }, 'trigger', 'font-weight', 't.fontWeightMedium')},`);
+        writer.line(`triggerColor: ${wave7Token(source, { state: 'default' }, 'trigger', 'color', 't.colorTextPrimary')},`);
+        writer.line(`triggerDisabledColor: ${wave7Token(source, { state: 'disabled' }, 'trigger', 'color', 't.colorTextDisabled')},`);
+        writer.line(`triggerHoverOverlay: ${wave7Token(source, { state: 'hover' }, 'trigger', 'overlay', 't.colorOverlayHover')},`);
+        writer.line(`triggerPressedOverlay: ${wave7Token(source, { state: 'pressed' }, 'trigger', 'overlay', 't.colorOverlayPressed')},`);
+        writer.line(`triggerScalePressed: ${wave7Token(source, { state: 'pressed' }, 'trigger', 'scale', 't.scalePressed')},`);
+        writer.line(`triggerTransitionDuration: ${wave7Token(source, { state: 'default' }, 'trigger', 'transition-duration', 't.durationFast')},`);
+        writer.line(`triggerTransitionEasing: ${wave7Token(source, { state: 'default' }, 'trigger', 'transition-timing-function', 't.easeStandard')},`);
+        writer.line(`iconColor: ${wave7Token(source, { state: 'default' }, 'icon', 'color', 't.colorIconSecondary')},`);
+        writer.line(`iconDisabledColor: ${wave7Token(source, { state: 'disabled' }, 'icon', 'color', 't.colorIconDisabled')},`);
+        writer.line(`focusRingColor: ${wave7Token(source, { state: 'focus-visible' }, 'trigger', 'outline-color', 't.colorFocusRing')},`);
+        writer.line(`focusRingWidth: ${wave7Token(source, { state: 'focus-visible' }, 'trigger', 'outline-width', 't.outlineWidthFocusRing')},`);
+        writer.line(`focusRingOffset: ${wave7Token(source, { state: 'focus-visible' }, 'trigger', 'outline-offset', 't.outlineOffsetFocusRing')},`);
+        writer.line(`contentFontSize: ${wave7Token(source, { state: 'default' }, 'content', 'font-size', 't.fontSizeSm')},`);
+        writer.line(`contentColor: ${wave7Token(source, { state: 'default' }, 'content', 'color', 't.colorTextSecondary')},`);
+        writer.line(`contentTransitionDuration: ${wave7Token(source, { state: 'default' }, 'content', 'transition-duration', 't.durationMedium')},`);
+        writer.line(`contentTransitionEasing: ${wave7Token(source, { state: 'default' }, 'content', 'transition-timing-function', 't.easeEnter')},`);
+        writer.line(`bodyPaddingBlock: ${wave7Token(source, { state: 'default' }, 'body', 'padding-block', 't.spacingSm')}`);
+      });
+      writer.line(')');
+    });
+  });
+  return { path: `${typeName}.swift`, content: writer.toString() };
+}
+
+function emitCopyButton(source, version) {
+  const typeName = publicType(source.name);
+  const timeoutDefault = Number(source.props?.timeout?.default ?? 2000);
+  const iconOnlyDefault = source.props?.iconOnly?.default !== false;
+  const variants = source.props?.variant?.values ?? ['ghost', 'secondary', 'soft'];
+  const sizes = source.props?.size?.values ?? ['sm', 'md', 'lg', 'xl'];
+  const writer = new SwiftWriter();
+  writer.line(`// Generated file, must not be edited by hand. Source: components/${source.name}.spec.json (werewolf-ui ${version}).`);
+  writer.line('import SwiftUI');
+  writer.blank();
+  writer.block('public enum WerewolfCopyButtonVariant {', () => {
+    for (const v of variants) writer.line(`case ${swiftEnumCase(v)}`);
+  });
+  writer.blank();
+  writer.block('public enum WerewolfCopyButtonSize {', () => {
+    for (const s of sizes) writer.line(`case ${swiftEnumCase(s)}`);
+  });
+  writer.blank();
+  writer.block(`public struct ${typeName}: View {`, () => {
+    writer.line('@Environment(\\.werewolfTheme) private var t');
+    writer.blank();
+    writer.line('private let value: String');
+    writer.line('private let label: String?');
+    writer.line('private let copiedLabel: String?');
+    writer.line('private let variant: WerewolfCopyButtonVariant');
+    writer.line('private let size: WerewolfCopyButtonSize');
+    writer.line('private let iconOnly: Bool');
+    writer.line('private let timeout: Int');
+    writer.line('private let disabled: Bool');
+    writer.line('private let onCopy: ((String) -> Void)?');
+    writer.blank();
+    writer.block('public init(', () => {
+      writer.line('value: String,');
+      writer.line('label: String? = nil,');
+      writer.line('copiedLabel: String? = nil,');
+      writer.line('variant: WerewolfCopyButtonVariant = .ghost,');
+      writer.line('size: WerewolfCopyButtonSize = .md,');
+      writer.line(`iconOnly: Bool = ${iconOnlyDefault},`);
+      writer.line(`timeout: Int = ${timeoutDefault},`);
+      writer.line('disabled: Bool = false,');
+      writer.line('onCopy: ((String) -> Void)? = nil');
+    }, ') {');
+    writer.indent(() => {
+      writer.line('self.value = value');
+      writer.line('self.label = label');
+      writer.line('self.copiedLabel = copiedLabel');
+      writer.line('self.variant = variant');
+      writer.line('self.size = size');
+      writer.line('self.iconOnly = iconOnly');
+      writer.line('self.timeout = timeout');
+      writer.line('self.disabled = disabled');
+      writer.line('self.onCopy = onCopy');
+    });
+    writer.line('}');
+    writer.blank();
+    writer.block('public var body: some View {', () => {
+      writer.line('WerewolfCopyButtonView(');
+      writer.indent(() => {
+        writer.line('value: value,');
+        writer.line('label: label,');
+        writer.line('copiedLabel: copiedLabel,');
+        writer.line('iconOnly: iconOnly,');
+        writer.line('timeout: timeout,');
+        writer.line('disabled: disabled,');
+        writer.line('onCopy: onCopy,');
+        writer.line('style: style');
+      });
+      writer.line(')');
+      writer.line('.werewolfPressScale(false)');
+    });
+    writer.blank();
+    writer.block('private var style: WerewolfCopyButtonStyle {', () => {
+      writer.line(`_ = ${wave7Token(source, { state: 'default', variant: 'ghost', size: 'md' }, 'root', 'font-family', 't.fontFamilySans')}`);
+      writer.line('let height: CGFloat');
+      writer.line('let paddingInline: CGFloat');
+      writer.line('let gap: CGFloat');
+      writer.line('let fontSize: CGFloat');
+      writer.line('let iconWidth: CGFloat');
+      writer.line('let iconHeight: CGFloat');
+      writer.line('switch size {');
+      for (const s of sizes) {
+        writer.line(`// werewolf:size=${s}`);
+        writer.line(`case .${swiftEnumCase(s)}:`);
+        writer.indent(() => {
+          writer.line(`height = ${wave7Token(source, { state: 'default', variant: 'ghost', size: s }, 'root', 'height', 't.sizeElementMd')}`);
+          writer.line(`paddingInline = ${wave7Token(source, { state: 'default', variant: 'ghost', size: s }, 'root', 'padding-inline', 't.spacingMd')}`);
+          writer.line(`gap = ${wave7Token(source, { state: 'default', variant: 'ghost', size: s }, 'root', 'gap', 't.spacingSm')}`);
+          writer.line(`fontSize = ${wave7Token(source, { state: 'default', variant: 'ghost', size: s }, 'root', 'font-size', 't.fontSizeSm')}`);
+          writer.line(`iconWidth = ${wave7Token(source, { state: 'default', variant: 'ghost', size: s }, 'icon', 'width', 't.sizeIconMd')}`);
+          writer.line(`iconHeight = ${wave7Token(source, { state: 'default', variant: 'ghost', size: s }, 'icon', 'height', 't.sizeIconMd')}`);
+        });
+      }
+      writer.line('}');
+      writer.line('let backgroundColor: Color');
+      writer.line('let isSeated: Bool');
+      writer.line('let shadow: [WerewolfShadowLayer]?');
+      writer.line('let textColor: Color');
+      writer.line('let hoverTextColor: Color');
+      writer.line('let iconColor: Color');
+      writer.line('let hoverIconColor: Color');
+      writer.line('let hoverOverlay: Color');
+      writer.line('let pressedOverlay: Color');
+      writer.line('switch variant {');
+      for (const v of variants) {
+        const bg = wave7Token(source, { state: 'default', variant: v, size: 'md' }, 'root', 'background-color', '.clear');
+        const sh = wave7Token(source, { state: 'default', variant: v, size: 'md' }, 'root', 'box-shadow', 'nil');
+        const tc = wave7Token(source, { state: 'default', variant: v, size: 'md' }, 'root', 'color', 't.colorTextPrimary');
+        const htc = wave7Token(source, { state: 'hover', variant: v, size: 'md' }, 'root', 'color', tc);
+        const ic = wave7Token(source, { state: 'default', variant: v, size: 'md' }, 'icon', 'color', 't.colorIconSecondary');
+        const hic = wave7Token(source, { state: 'hover', variant: v, size: 'md' }, 'icon', 'color', ic);
+        const ho = wave7Token(source, { state: 'hover', variant: v, size: 'md' }, 'root', 'overlay', 't.colorOverlayHover');
+        const po = wave7Token(source, { state: 'pressed', variant: v, size: 'md' }, 'root', 'overlay', 't.colorOverlayPressed');
+        writer.line(`// werewolf:variant=${v}`);
+        writer.line(`case .${swiftEnumCase(v)}:`);
+        writer.indent(() => {
+          writer.line(`backgroundColor = ${bg}`);
+          writer.line(`isSeated = ${v === 'secondary' ? 'true' : 'false'}`);
+          writer.line(`shadow = ${sh}`);
+          writer.line(`textColor = ${tc}`);
+          writer.line(`hoverTextColor = ${htc}`);
+          writer.line(`iconColor = ${ic}`);
+          writer.line(`hoverIconColor = ${hic}`);
+          writer.line(`hoverOverlay = ${ho}`);
+          writer.line(`pressedOverlay = ${po}`);
+        });
+      }
+      writer.line('}');
+      writer.line('return WerewolfCopyButtonStyle(');
+      writer.indent(() => {
+        writer.line(`borderRadius: ${wave7Token(source, { state: 'default', variant: 'ghost', size: 'md' }, 'root', 'border-radius', 't.radiusElement')},`);
+        writer.line(`borderWidth: ${wave7Token(source, { state: 'default', variant: 'ghost', size: 'md' }, 'root', 'border-width', 't.borderWidth')},`);
+        writer.line('fontSize: fontSize,');
+        writer.line(`fontWeight: ${wave7Token(source, { state: 'default', variant: 'ghost', size: 'md' }, 'root', 'font-weight', 't.fontWeightMedium')},`);
+        writer.line('height: height,');
+        writer.line('paddingInline: paddingInline,');
+        writer.line('gap: gap,');
+        writer.line('iconWidth: iconWidth,');
+        writer.line('iconHeight: iconHeight,');
+        writer.line('backgroundColor: backgroundColor,');
+        writer.line('isSeated: isSeated,');
+        writer.line('shadow: shadow,');
+        writer.line('textColor: textColor,');
+        writer.line('hoverTextColor: hoverTextColor,');
+        writer.line('iconColor: iconColor,');
+        writer.line('hoverIconColor: hoverIconColor,');
+        writer.line('successColor: t.colorTextSuccess,');
+        writer.line(`disabledBackgroundColor: ${wave7Token(source, { state: 'disabled', variant: 'ghost', size: 'md' }, 'root', 'background-color', 't.colorBackgroundDisabled')},`);
+        writer.line(`disabledTextColor: ${wave7Token(source, { state: 'disabled', variant: 'ghost', size: 'md' }, 'root', 'color', 't.colorTextDisabled')},`);
+        writer.line(`disabledIconColor: ${wave7Token(source, { state: 'disabled', variant: 'ghost', size: 'md' }, 'icon', 'color', 't.colorIconDisabled')},`);
+        writer.line('hoverOverlay: hoverOverlay,');
+        writer.line('pressedOverlay: pressedOverlay,');
+        writer.line(`scalePressed: ${wave7Token(source, { state: 'pressed', variant: 'ghost', size: 'md' }, 'root', 'scale', 't.scalePressed')},`);
+        writer.line(`transitionDuration: ${wave7Token(source, { state: 'default', variant: 'ghost', size: 'md' }, 'root', 'transition-duration', 't.durationFast')},`);
+        writer.line(`transitionEasing: ${wave7Token(source, { state: 'default', variant: 'ghost', size: 'md' }, 'root', 'transition-timing-function', 't.easeStandard')},`);
+        writer.line(`focusRingColor: ${wave7Token(source, { state: 'focus-visible', variant: 'ghost', size: 'md' }, 'root', 'outline-color', 't.colorFocusRing')},`);
+        writer.line(`focusRingWidth: ${wave7Token(source, { state: 'focus-visible', variant: 'ghost', size: 'md' }, 'root', 'outline-width', 't.outlineWidthFocusRing')},`);
+        writer.line(`focusRingOffset: ${wave7Token(source, { state: 'focus-visible', variant: 'ghost', size: 'md' }, 'root', 'outline-offset', 't.outlineOffsetFocusRing')}`);
+      });
+      writer.line(')');
+    });
+  });
+  return { path: `${typeName}.swift`, content: writer.toString() };
+}
+
+function emitToolCall(source, version) {
+  const typeName = publicType(source.name);
+  const statuses = source.props?.status?.values ?? ['running', 'success', 'error'];
+  const writer = new SwiftWriter();
+  writer.line(`// Generated file, must not be edited by hand. Source: components/${source.name}.spec.json (werewolf-ui ${version}).`);
+  writer.line('import SwiftUI');
+  writer.blank();
+  writer.block('public enum WerewolfToolCallStatus {', () => {
+    for (const s of statuses) writer.line(`case ${swiftEnumCase(s)}`);
+  });
+  writer.blank();
+  writer.block(`public struct ${typeName}<Content: View>: View {`, () => {
+    writer.line('@Environment(\\.werewolfTheme) private var t');
+    writer.line('@Environment(\\.werewolfStrings) private var strings');
+    writer.blank();
+    writer.line('private let title: String');
+    writer.line('private let tool: String?');
+    writer.line('private let status: WerewolfToolCallStatus');
+    writer.line('private let duration: String?');
+    writer.line('private let input: String?');
+    writer.line('private let output: String?');
+    writer.line('private let open: Bool?');
+    writer.line('private let defaultOpen: Bool');
+    writer.line('private let onOpenChange: ((Bool) -> Void)?');
+    writer.line('private let labels: WerewolfToolCallLabels?');
+    writer.line('private let content: Content');
+    writer.blank();
+    writer.block('public init(', () => {
+      writer.line('title: String,');
+      writer.line('tool: String? = nil,');
+      writer.line('status: WerewolfToolCallStatus = .success,');
+      writer.line('duration: String? = nil,');
+      writer.line('input: String? = nil,');
+      writer.line('output: String? = nil,');
+      writer.line('open: Bool? = nil,');
+      writer.line('defaultOpen: Bool = false,');
+      writer.line('onOpenChange: ((Bool) -> Void)? = nil,');
+      writer.line('labels: WerewolfToolCallLabels? = nil,');
+      writer.line('@ViewBuilder content: () -> Content');
+    }, ') {');
+    writer.indent(() => {
+      writer.line('self.title = title');
+      writer.line('self.tool = tool');
+      writer.line('self.status = status');
+      writer.line('self.duration = duration');
+      writer.line('self.input = input');
+      writer.line('self.output = output');
+      writer.line('self.open = open');
+      writer.line('self.defaultOpen = defaultOpen');
+      writer.line('self.onOpenChange = onOpenChange');
+      writer.line('self.labels = labels');
+      writer.line('self.content = content()');
+    });
+    writer.line('}');
+    writer.blank();
+    writer.block('public var body: some View {', () => {
+      writer.line('WerewolfToolCallView(');
+      writer.indent(() => {
+        writer.line('title: title,');
+        writer.line('tool: tool,');
+        writer.line('kind: kind,');
+        writer.line('duration: duration,');
+        writer.line('input: input,');
+        writer.line('output: output,');
+        writer.line('hasContent: Content.self != EmptyView.self,');
+        writer.line('open: open,');
+        writer.line('defaultOpen: defaultOpen,');
+        writer.line('onOpenChange: onOpenChange,');
+        writer.line('labels: labels ?? WerewolfToolCallLabels(strings: strings),');
+        writer.line('style: style,');
+        writer.line('content: { content }');
+      });
+      writer.line(')');
+    });
+    writer.blank();
+    writer.block('private var kind: WerewolfToolCallKind {', () => {
+      writer.line('switch status {');
+      for (const s of statuses) {
+        const c = swiftEnumCase(s);
+        writer.line(`// werewolf:status=${s}`);
+        writer.line(`case .${c}:`);
+        writer.indent(() => writer.line(`return .${c}`));
+      }
+      writer.line('}');
+    });
+    writer.blank();
+    writer.block('private var style: WerewolfToolCallStyle {', () => {
+      writer.line(`_ = ${wave7Token(source, { state: 'default', status: 'success' }, 'root', 'font-family', 't.fontFamilySans')}`);
+      writer.line(`_ = ${wave7Token(source, { state: 'default', status: 'success' }, 'tool', 'font-family', 't.fontFamilyMono')}`);
+      writer.line('let statusColor: Color');
+      writer.line('let outputPayloadBorderColor: Color');
+      writer.line('let outputPayloadBackgroundColor: Color');
+      writer.line('let outputPayloadTextColor: Color');
+      writer.line('switch status {');
+      for (const s of statuses) {
+        writer.line(`// werewolf:status=${s}`);
+        writer.line(`case .${swiftEnumCase(s)}:`);
+        writer.indent(() => {
+          writer.line(`statusColor = ${wave7Token(source, { state: 'default', status: s }, 'status', 'color', 't.colorIconSecondary')}`);
+          writer.line(`outputPayloadBorderColor = ${wave7Token(source, { state: 'default', status: s }, 'payload', 'border-color', 't.colorBorder')}`);
+          writer.line(`outputPayloadBackgroundColor = ${wave7Token(source, { state: 'default', status: s }, 'payload', 'background-color', 't.colorBackgroundPage')}`);
+          writer.line(`outputPayloadTextColor = ${wave7Token(source, { state: 'default', status: s }, 'payload', 'color', 't.colorTextSecondary')}`);
+        });
+      }
+      writer.line('}');
+      writer.line('return WerewolfToolCallStyle(');
+      writer.indent(() => {
+        writer.line(`rootBackgroundColor: ${wave7Token(source, { state: 'default', status: 'success' }, 'root', 'background-color', 't.colorBackgroundSunken')},`);
+        writer.line(`rootBorderColor: ${wave7Token(source, { state: 'default', status: 'success' }, 'root', 'border-color', 't.colorBorder')},`);
+        writer.line(`rootBorderWidth: ${wave7Token(source, { state: 'default', status: 'success' }, 'root', 'border-width', 't.borderWidth')},`);
+        writer.line(`rootRadius: ${wave7Token(source, { state: 'default', status: 'success' }, 'root', 'border-radius', 't.radiusContainer')},`);
+        writer.line(`rootTextColor: ${wave7Token(source, { state: 'default', status: 'success' }, 'root', 'color', 't.colorTextPrimary')},`);
+        writer.line(`headerMinHeight: ${wave7Token(source, { state: 'default', status: 'success' }, 'header', 'min-height', 't.sizeElementMd')},`);
+        writer.line(`headerPaddingInline: ${wave7Token(source, { state: 'default', status: 'success' }, 'header', 'padding-inline', 't.spacingMd')},`);
+        writer.line(`headerPaddingBlock: ${wave7Token(source, { state: 'default', status: 'success' }, 'header', 'padding-block', 't.spacingSm')},`);
+        writer.line(`headerGap: ${wave7Token(source, { state: 'default', status: 'success' }, 'header', 'gap', 't.spacingSm')},`);
+        writer.line(`headerRadius: ${wave7Token(source, { state: 'default', status: 'success' }, 'header', 'border-radius', 't.radiusContainer')},`);
+        writer.line(`headerHoverOverlay: ${wave7Token(source, { state: 'hover', status: 'success' }, 'header', 'overlay', 't.colorOverlayHover')},`);
+        writer.line(`headerPressedOverlay: ${wave7Token(source, { state: 'pressed', status: 'success' }, 'header', 'overlay', 't.colorOverlayPressed')},`);
+        writer.line(`headerTransitionDuration: ${wave7Token(source, { state: 'default', status: 'success' }, 'header', 'transition-duration', 't.durationFast')},`);
+        writer.line(`headerTransitionEasing: ${wave7Token(source, { state: 'default', status: 'success' }, 'header', 'transition-timing-function', 't.easeStandard')},`);
+        writer.line('statusColor: statusColor,');
+        writer.line(`titleFontSize: ${wave7Token(source, { state: 'default', status: 'success' }, 'title', 'font-size', 't.fontSizeSm')},`);
+        writer.line(`titleFontWeight: ${wave7Token(source, { state: 'default', status: 'success' }, 'title', 'font-weight', 't.fontWeightMedium')},`);
+        writer.line(`titleColor: ${wave7Token(source, { state: 'default', status: 'success' }, 'title', 'color', 't.colorTextPrimary')},`);
+        writer.line(`toolFontSize: ${wave7Token(source, { state: 'default', status: 'success' }, 'tool', 'font-size', 't.fontSizeXs')},`);
+        writer.line(`toolColor: ${wave7Token(source, { state: 'default', status: 'success' }, 'tool', 'color', 't.colorTextTertiary')},`);
+        writer.line(`durationFontSize: ${wave7Token(source, { state: 'default', status: 'success' }, 'duration', 'font-size', 't.fontSizeXs')},`);
+        writer.line(`durationColor: ${wave7Token(source, { state: 'default', status: 'success' }, 'duration', 'color', 't.colorTextTertiary')},`);
+        writer.line(`chevronColor: ${wave7Token(source, { state: 'default', status: 'success' }, 'chevron', 'color', 't.colorIconSecondary')},`);
+        writer.line(`chevronTransitionDuration: ${wave7Token(source, { state: 'default', status: 'success' }, 'chevron', 'transition-duration', 't.durationMedium')},`);
+        writer.line(`chevronTransitionEasing: ${wave7Token(source, { state: 'default', status: 'success' }, 'chevron', 'transition-timing-function', 't.easeStandard')},`);
+        writer.line(`contentFontSize: ${wave7Token(source, { state: 'default', status: 'success' }, 'content', 'font-size', 't.fontSizeSm')},`);
+        writer.line(`contentColor: ${wave7Token(source, { state: 'default', status: 'success' }, 'content', 'color', 't.colorTextSecondary')},`);
+        writer.line(`contentTransitionDuration: ${wave7Token(source, { state: 'default', status: 'success' }, 'content', 'transition-duration', 't.durationMedium')},`);
+        writer.line(`contentTransitionEasing: ${wave7Token(source, { state: 'default', status: 'success' }, 'content', 'transition-timing-function', 't.easeEnter')},`);
+        writer.line(`bodyPadding: ${wave7Token(source, { state: 'default', status: 'success' }, 'body', 'padding', 't.spacingMd')},`);
+        writer.line(`bodyGap: ${wave7Token(source, { state: 'default', status: 'success' }, 'body', 'gap', 't.spacingSm')},`);
+        writer.line(`bodyBorderTopWidth: ${wave7Token(source, { state: 'default', status: 'success' }, 'body', 'border-top-width', 't.borderWidth')},`);
+        writer.line(`bodyBorderColor: ${wave7Token(source, { state: 'default', status: 'success' }, 'body', 'border-color', 't.colorBorder')},`);
+        writer.line(`labelFontSize: ${wave7Token(source, { state: 'default', status: 'success' }, 'label', 'font-size', 't.fontSizeXs')},`);
+        writer.line(`labelFontWeight: ${wave7Token(source, { state: 'default', status: 'success' }, 'label', 'font-weight', 't.fontWeightMedium')},`);
+        writer.line(`labelColor: ${wave7Token(source, { state: 'default', status: 'success' }, 'label', 'color', 't.colorTextSecondary')},`);
+        writer.line(`payloadRadius: ${wave7Token(source, { state: 'default', status: 'success' }, 'payload', 'border-radius', 't.radiusInner')},`);
+        writer.line(`payloadBorderWidth: ${wave7Token(source, { state: 'default', status: 'success' }, 'payload', 'border-width', 't.borderWidth')},`);
+        writer.line(`payloadBorderColor: ${wave7Token(source, { state: 'default', status: 'success' }, 'payload', 'border-color', 't.colorBorder')},`);
+        writer.line(`payloadBackgroundColor: ${wave7Token(source, { state: 'default', status: 'success' }, 'payload', 'background-color', 't.colorBackgroundPage')},`);
+        writer.line(`payloadPaddingInline: ${wave7Token(source, { state: 'default', status: 'success' }, 'payload', 'padding-inline', 't.spacingSm')},`);
+        writer.line(`payloadPaddingBlock: ${wave7Token(source, { state: 'default', status: 'success' }, 'payload', 'padding-block', 't.spacingXs')},`);
+        writer.line(`payloadFontSize: ${wave7Token(source, { state: 'default', status: 'success' }, 'payload', 'font-size', 't.fontSizeXs')},`);
+        writer.line(`payloadTextColor: ${wave7Token(source, { state: 'default', status: 'success' }, 'payload', 'color', 't.colorTextSecondary')},`);
+        writer.line('outputPayloadBorderColor: outputPayloadBorderColor,');
+        writer.line('outputPayloadBackgroundColor: outputPayloadBackgroundColor,');
+        writer.line('outputPayloadTextColor: outputPayloadTextColor,');
+        writer.line(`focusRingColor: ${wave7Token(source, { state: 'focus-visible', status: 'success' }, 'header', 'outline-color', 't.colorFocusRing')},`);
+        writer.line(`focusRingWidth: ${wave7Token(source, { state: 'focus-visible', status: 'success' }, 'header', 'outline-width', 't.outlineWidthFocusRing')},`);
+        writer.line(`focusRingOffset: ${wave7Token(source, { state: 'focus-visible', status: 'success' }, 'header', 'outline-offset', 't.outlineOffsetFocusRing')}`);
+      });
+      writer.line(')');
+    });
+  });
+  writer.blank();
+  writer.block(`public extension ${typeName} where Content == EmptyView {`, () => {
+    writer.block('init(', () => {
+      writer.line('title: String,');
+      writer.line('tool: String? = nil,');
+      writer.line('status: WerewolfToolCallStatus = .success,');
+      writer.line('duration: String? = nil,');
+      writer.line('input: String? = nil,');
+      writer.line('output: String? = nil,');
+      writer.line('open: Bool? = nil,');
+      writer.line('defaultOpen: Bool = false,');
+      writer.line('onOpenChange: ((Bool) -> Void)? = nil,');
+      writer.line('labels: WerewolfToolCallLabels? = nil');
+    }, ') {');
+    writer.indent(() => {
+      writer.line('self.init(');
+      writer.indent(() => {
+        writer.line('title: title,');
+        writer.line('tool: tool,');
+        writer.line('status: status,');
+        writer.line('duration: duration,');
+        writer.line('input: input,');
+        writer.line('output: output,');
+        writer.line('open: open,');
+        writer.line('defaultOpen: defaultOpen,');
+        writer.line('onOpenChange: onOpenChange,');
+        writer.line('labels: labels,');
+        writer.line('content: { EmptyView() }');
+      });
+      writer.line(')');
+    });
+    writer.line('}');
+  });
+  return { path: `${typeName}.swift`, content: writer.toString() };
+}
+
+function emitCitation(source, version) {
+  const typeName = publicType(source.name);
+  const writer = new SwiftWriter();
+  writer.line(`// Generated file, must not be edited by hand. Source: components/${source.name}.spec.json (werewolf-ui ${version}).`);
+  writer.line('import SwiftUI');
+  writer.blank();
+  writer.block(`public struct ${typeName}: View {`, () => {
+    writer.line('@Environment(\\.werewolfTheme) private var t');
+    writer.line('@State private var storedOpen: Bool');
+    writer.blank();
+    writer.line('private let title: String');
+    writer.line('private let href: String');
+    writer.line('private let index: String?');
+    writer.line('private let domain: String?');
+    writer.line('private let snippet: String?');
+    writer.line('private let showDomain: Bool');
+    writer.line('private let open: Bool?');
+    writer.line('private let onOpenChange: ((Bool) -> Void)?');
+    writer.line('private let accessibilityLabel: String?');
+    writer.blank();
+    writer.block('public init(', () => {
+      writer.line('title: String,');
+      writer.line('href: String,');
+      writer.line('index: String? = nil,');
+      writer.line('domain: String? = nil,');
+      writer.line('snippet: String? = nil,');
+      writer.line('showDomain: Bool = false,');
+      writer.line('open: Bool? = nil,');
+      writer.line('defaultOpen: Bool = false,');
+      writer.line('onOpenChange: ((Bool) -> Void)? = nil,');
+      writer.line('accessibilityLabel: String? = nil');
+    }, ') {');
+    writer.indent(() => {
+      writer.line('self.title = title');
+      writer.line('self.href = href');
+      writer.line('self.index = index');
+      writer.line('self.domain = domain');
+      writer.line('self.snippet = snippet');
+      writer.line('self.showDomain = showDomain');
+      writer.line('self.open = open');
+      writer.line('self._storedOpen = State(initialValue: defaultOpen)');
+      writer.line('self.onOpenChange = onOpenChange');
+      writer.line('self.accessibilityLabel = accessibilityLabel');
+    });
+    writer.line('}');
+    writer.blank();
+    writer.block('private var isOpenBinding: Binding<Bool> {', () => {
+      writer.line('Binding(');
+      writer.indent(() => {
+        writer.line('get: { open ?? storedOpen },');
+        writer.block('set: { next in', () => {
+          writer.line('if open == nil { storedOpen = next }');
+          writer.line('onOpenChange?(next)');
+        });
+      });
+      writer.line(')');
+    });
+    writer.blank();
+    writer.block('public var body: some View {', () => {
+      writer.line('let resolvedDomain = domain.flatMap { $0.isEmpty ? nil : $0 } ?? werewolfCitationDeriveDomain(href)');
+      writer.line('let resolvedStyle = style');
+      writer.block('WerewolfPopover(isPresented: isOpenBinding, side: .bottom) {', () => {
+        writer.line('WerewolfCitationTriggerView(');
+        writer.indent(() => {
+          writer.line('index: index,');
+          writer.line('title: title,');
+          writer.line('resolvedDomain: resolvedDomain,');
+          writer.line('showDomain: showDomain,');
+          writer.line('accessibilityLabel: accessibilityLabel,');
+          writer.line('style: resolvedStyle,');
+          writer.line('onPress: { isOpenBinding.wrappedValue.toggle() }');
+        });
+        writer.line(')');
+      }, '} content: {');
+      writer.indent(() => {
+        writer.line('WerewolfCitationContentView(');
+        writer.indent(() => {
+          writer.line('title: title,');
+          writer.line('href: href,');
+          writer.line('resolvedDomain: resolvedDomain,');
+          writer.line('snippet: snippet,');
+          writer.line('style: resolvedStyle');
+        });
+        writer.line(')');
+      });
+      writer.line('}');
+    });
+    writer.blank();
+    writer.block('private var style: WerewolfCitationStyle {', () => {
+      writer.line(`_ = ${wave7Token(source, { state: 'default' }, 'root', 'font-family', 't.fontFamilyMono')}`);
+      writer.line(`_ = ${wave7Token(source, { state: 'default' }, 'link', 'font-family', 't.fontFamilySans')}`);
+      writer.line('return WerewolfCitationStyle(');
+      writer.indent(() => {
+        writer.line(`rootMinHeight: ${wave7Token(source, { state: 'default' }, 'root', 'height', 't.sizeInlineSm')},`);
+        writer.line(`rootRadius: ${wave7Token(source, { state: 'default' }, 'root', 'border-radius', 't.radiusFull')},`);
+        writer.line(`rootBackgroundColor: ${wave7Token(source, { state: 'default' }, 'root', 'background-color', 't.colorBackgroundGray')},`);
+        writer.line(`rootTextColor: ${wave7Token(source, { state: 'default' }, 'root', 'color', 't.colorTextSecondary')},`);
+        writer.line(`rootFontSize: ${wave7Token(source, { state: 'default' }, 'root', 'font-size', 't.fontSizeXs')},`);
+        writer.line(`rootFontWeight: ${wave7Token(source, { state: 'default' }, 'root', 'font-weight', 't.fontWeightMedium')},`);
+        writer.line(`rootPaddingInline: ${wave7Token(source, { state: 'default' }, 'root', 'padding-inline', 't.spacingXs')},`);
+        writer.line(`rootGap: ${wave7Token(source, { state: 'default' }, 'root', 'gap', 't.spacing2xs')},`);
+        writer.line(`rootHoverOverlay: ${wave7Token(source, { state: 'hover' }, 'root', 'overlay', 't.colorOverlayHover')},`);
+        writer.line(`rootPressedOverlay: ${wave7Token(source, { state: 'pressed' }, 'root', 'overlay', 't.colorOverlayPressed')},`);
+        writer.line(`rootTransitionDuration: ${wave7Token(source, { state: 'default' }, 'root', 'transition-duration', 't.durationFast')},`);
+        writer.line(`rootTransitionEasing: ${wave7Token(source, { state: 'default' }, 'root', 'transition-timing-function', 't.easeStandard')},`);
+        writer.line(`contentGap: ${wave7Token(source, { state: 'default' }, 'content', 'gap', 't.spacingXs')},`);
+        writer.line(`domainFontSize: ${wave7Token(source, { state: 'default' }, 'domain', 'font-size', 't.fontSizeXs')},`);
+        writer.line(`domainColor: ${wave7Token(source, { state: 'default' }, 'domain', 'color', 't.colorTextTertiary')},`);
+        writer.line(`domainGap: ${wave7Token(source, { state: 'default' }, 'domain', 'gap', 't.spacingSm')},`);
+        writer.line(`linkRadius: ${wave7Token(source, { state: 'default' }, 'link', 'border-radius', 't.radiusInner')},`);
+        writer.line(`linkFontSize: ${wave7Token(source, { state: 'default' }, 'link', 'font-size', 't.fontSizeSm')},`);
+        writer.line(`linkFontWeight: ${wave7Token(source, { state: 'default' }, 'link', 'font-weight', 't.fontWeightMedium')},`);
+        writer.line(`linkColor: ${wave7Token(source, { state: 'default' }, 'link', 'color', 't.colorTextPrimary')},`);
+        writer.line(`linkTransitionDuration: ${wave7Token(source, { state: 'default' }, 'link', 'transition-duration', 't.durationFast')},`);
+        writer.line(`linkTransitionEasing: ${wave7Token(source, { state: 'default' }, 'link', 'transition-timing-function', 't.easeStandard')},`);
+        writer.line(`snippetFontSize: ${wave7Token(source, { state: 'default' }, 'snippet', 'font-size', 't.fontSizeXs')},`);
+        writer.line(`snippetColor: ${wave7Token(source, { state: 'default' }, 'snippet', 'color', 't.colorTextSecondary')},`);
+        writer.line(`focusRingColor: ${wave7Token(source, { state: 'focus-visible' }, 'root', 'outline-color', 't.colorFocusRing')},`);
+        writer.line(`focusRingWidth: ${wave7Token(source, { state: 'focus-visible' }, 'root', 'outline-width', 't.outlineWidthFocusRing')},`);
+        writer.line(`focusRingOffset: ${wave7Token(source, { state: 'focus-visible' }, 'root', 'outline-offset', 't.outlineOffsetFocusRing')}`);
+      });
+      writer.line(')');
+    });
+  });
+  return { path: `${typeName}.swift`, content: writer.toString() };
+}
+
+function emitToolbar(source, version) {
+  const typeName = publicType(source.name);
+  const rootGap = calendarToken(source, 'default', 'root', 'gap', 't.spacingXs');
+  const rootFontFamily = calendarToken(source, 'default', 'root', 'font-family', 't.fontFamilySans');
+  const groupGap = calendarToken(source, 'default', 'group', 'gap', 't.spacingXs');
+  const separatorColor = calendarToken(source, 'default', 'separator', 'border-color', 't.colorBorder');
+  const writer = new SwiftWriter();
+  writer.line(`// Generated file, must not be edited by hand. Source: components/${source.name}.spec.json (werewolf-ui ${version}).`);
+  writer.line('import SwiftUI');
+  writer.blank();
+  writer.block('public enum WerewolfToolbarOrientation {', () => {
+    writer.line('case horizontal');
+    writer.line('case vertical');
+  });
+  writer.blank();
+  writer.block('private struct WerewolfToolbarOrientationKey: EnvironmentKey {', () => {
+    writer.line('static let defaultValue: WerewolfToolbarOrientation = .horizontal');
+  });
+  writer.blank();
+  writer.block('private extension EnvironmentValues {', () => {
+    writer.block('var werewolfToolbarOrientation: WerewolfToolbarOrientation {', () => {
+      writer.line('get { self[WerewolfToolbarOrientationKey.self] }');
+      writer.line('set { self[WerewolfToolbarOrientationKey.self] = newValue }');
+    });
+  });
+  writer.blank();
+  writer.block(`public struct ${typeName}<ControlsContent: View>: View {`, () => {
+    writer.line('@Environment(\\.werewolfTheme) private var t');
+    writer.line('private let orientation: WerewolfToolbarOrientation');
+    writer.line('private let accessibilityLabel: String?');
+    writer.line('private let controls: ControlsContent');
+    writer.blank();
+    writer.block('public init(', () => {
+      writer.line('orientation: WerewolfToolbarOrientation = .horizontal,');
+      writer.line('accessibilityLabel: String? = nil,');
+      writer.line('@ViewBuilder controls: () -> ControlsContent');
+    }, ') {');
+    writer.indent(() => {
+      writer.line('self.orientation = orientation');
+      writer.line('self.accessibilityLabel = accessibilityLabel');
+      writer.line('self.controls = controls()');
+    });
+    writer.line('}');
+    writer.blank();
+    writer.block('public var body: some View {', () => {
+      writer.line('let label = accessibilityLabel.flatMap { $0.isEmpty ? nil : $0 }');
+      writer.block('Group {', () => {
+        writer.block('if orientation == .vertical {', () => {
+          writer.block(`VStack(alignment: .center, spacing: ${rootGap}) {`, () => {
+            writer.line('controls');
+          });
+          writer.line('.fixedSize(horizontal: true, vertical: false)');
+        }, '} else {');
+        writer.indent(() => {
+          writer.block(`HStack(alignment: .center, spacing: ${rootGap}) {`, () => {
+            writer.line('controls');
+          });
+          writer.line('.fixedSize(horizontal: false, vertical: true)');
+        });
+        writer.line('}');
+      });
+      writer.line('.environment(\\.werewolfToolbarOrientation, orientation)');
+      writer.line('.applying(label) { $0.accessibilityElement(children: .contain).accessibilityLabel($1) }');
+    });
+    writer.blank();
+    writer.line(`private var rootFontFamily: String { ${rootFontFamily} }`);
+  });
+  writer.blank();
+  writer.block('public struct WerewolfToolbarGroup<ControlsContent: View>: View {', () => {
+    writer.line('@Environment(\\.werewolfTheme) private var t');
+    writer.line('@Environment(\\.werewolfToolbarOrientation) private var orientation');
+    writer.line('private let accessibilityLabel: String?');
+    writer.line('private let controls: ControlsContent');
+    writer.blank();
+    writer.block('public init(', () => {
+      writer.line('accessibilityLabel: String? = nil,');
+      writer.line('@ViewBuilder controls: () -> ControlsContent');
+    }, ') {');
+    writer.indent(() => {
+      writer.line('self.accessibilityLabel = accessibilityLabel');
+      writer.line('self.controls = controls()');
+    });
+    writer.line('}');
+    writer.blank();
+    writer.block('public var body: some View {', () => {
+      writer.line('let label = accessibilityLabel.flatMap { $0.isEmpty ? nil : $0 }');
+      writer.block('Group {', () => {
+        writer.block('if orientation == .vertical {', () => {
+          writer.block(`VStack(alignment: .center, spacing: ${groupGap}) {`, () => {
+            writer.line('controls');
+          });
+        }, '} else {');
+        writer.indent(() => {
+          writer.block(`HStack(alignment: .center, spacing: ${groupGap}) {`, () => {
+            writer.line('controls');
+          });
+        });
+        writer.line('}');
+      });
+      writer.line('.applying(label) { $0.accessibilityElement(children: .contain).accessibilityLabel($1) }');
+    });
+  });
+  writer.blank();
+  writer.block('public struct WerewolfToolbarSeparator: View {', () => {
+    writer.line('@Environment(\\.werewolfTheme) private var t');
+    writer.line('@Environment(\\.werewolfToolbarOrientation) private var orientation');
+    writer.blank();
+    writer.line('public init() {}');
+    writer.blank();
+    writer.block('public var body: some View {', () => {
+      writer.line('let isVertical = orientation == .vertical');
+      writer.line('Rectangle()');
+      writer.indent(() => {
+        writer.line(`.fill(${separatorColor})`);
+        writer.line('.frame(width: isVertical ? nil : t.borderWidth, height: isVertical ? t.borderWidth : nil)');
+        writer.line('.frame(maxWidth: isVertical ? .infinity : nil, maxHeight: isVertical ? nil : .infinity)');
+        writer.line('.padding(isVertical ? .vertical : .horizontal, t.spacing2xs)');
+        writer.line('.accessibilityHidden(true)');
+      });
+    });
+  });
+  emitHelpers(writer, writer.toString());
+  return { path: `${typeName}.swift`, content: writer.toString() };
+}
+
+function emitLogo(source, version) {
+  const typeName = publicType(source.name);
+  const sizes = source.props?.size?.values ?? ['sm', 'md', 'lg', 'xl'];
+  const writer = new SwiftWriter();
+  writer.line(`// Generated file, must not be edited by hand. Source: components/${source.name}.spec.json (werewolf-ui ${version}).`);
+  writer.line('import SwiftUI');
+  writer.blank();
+  writer.block('public enum WerewolfLogoSize {', () => {
+    for (const s of sizes) writer.line(`case ${swiftEnumCase(s)}`);
+  });
+  writer.blank();
+  writer.block(`public struct ${typeName}: View {`, () => {
+    writer.line('@Environment(\\.werewolfTheme) private var t');
+    writer.blank();
+    writer.line('private let brand: WerewolfLogoBrand?');
+    writer.line('private let country: WerewolfLogoCountry?');
+    writer.line('private let size: WerewolfLogoSize');
+    writer.line('private let colored: Bool');
+    writer.line('private let label: String?');
+    writer.blank();
+    writer.block('public init(', () => {
+      writer.line('name: WerewolfLogoBrand = .werewolf,');
+      writer.line('size: WerewolfLogoSize = .md,');
+      writer.line('colored: Bool = true,');
+      writer.line('label: String? = nil');
+    }, ') {');
+    writer.indent(() => {
+      writer.line('self.brand = name');
+      writer.line('self.country = nil');
+      writer.line('self.size = size');
+      writer.line('self.colored = colored');
+      writer.line('self.label = label');
+    });
+    writer.line('}');
+    writer.blank();
+    writer.block('public init(', () => {
+      writer.line('country: WerewolfLogoCountry,');
+      writer.line('size: WerewolfLogoSize = .md,');
+      writer.line('label: String? = nil');
+    }, ') {');
+    writer.indent(() => {
+      writer.line('self.brand = nil');
+      writer.line('self.country = country');
+      writer.line('self.size = size');
+      writer.line('self.colored = true');
+      writer.line('self.label = label');
+    });
+    writer.line('}');
+    writer.blank();
+    writer.block('public var body: some View {', () => {
+      writer.block('if let country {', () => {
+        writer.line('WerewolfLogoFlagView(country: country, label: label, style: style)');
+      }, '} else {');
+      writer.indent(() => {
+        writer.line('WerewolfLogoBrandView(brand: brand ?? .werewolf, colored: colored, label: label, style: style)');
+      });
+      writer.line('}');
+    });
+    writer.blank();
+    writer.block('private var width: CGFloat {', () => {
+      writer.line('switch size {');
+      for (const s of sizes) {
+        const expr = s === 'sm' ? 't.sizeIconMd' : s === 'md' ? 't.sizeIconLg' : s === 'lg' ? 't.sizeInlineMd' : 't.sizeIconMd * 2';
+        writer.line(`// werewolf:size=${s}`);
+        writer.line(`case .${swiftEnumCase(s)}:`);
+        writer.indent(() => writer.line(`return ${expr}`));
+      }
+      writer.line('}');
+    });
+    writer.blank();
+    writer.block('private var style: WerewolfLogoStyle {', () => {
+      writer.line('WerewolfLogoStyle(');
+      writer.indent(() => {
+        writer.line('width: width,');
+        writer.line(`iconColor: ${wave7Token(source, { state: 'default', size: 'md' }, 'root', 'color', 't.colorIconPrimary')},`);
+        writer.line(`borderColor: ${wave7Token(source, { state: 'default', size: 'md' }, 'root', 'border-color', 't.colorBorder')},`);
+        writer.line(`borderWidth: ${wave7Token(source, { state: 'default', size: 'md' }, 'root', 'border-width', 't.borderWidth')},`);
+        writer.line(`flagCornerRadius: ${wave7Token(source, { state: 'default', size: 'md' }, 'root', 'border-radius', 't.radiusInner')}`);
+      });
+      writer.line(')');
+    });
+  });
+  return { path: `${typeName}.swift`, content: writer.toString() };
+}
+
+function emitPhoneInput(source, version) {
+  const typeName = publicType(source.name);
+  const sizes = source.props?.size?.values ?? ['sm', 'md', 'lg', 'xl'];
+  const writer = new SwiftWriter();
+  writer.line(`// Generated file, must not be edited by hand. Source: components/${source.name}.spec.json (werewolf-ui ${version}).`);
+  writer.line('import SwiftUI');
+  writer.blank();
+  writer.block('public enum WerewolfPhoneInputSize {', () => {
+    for (const s of sizes) writer.line(`case ${swiftEnumCase(s)}`);
+  });
+  writer.blank();
+  writer.block(`public struct ${typeName}: View {`, () => {
+    writer.line('@Environment(\\.werewolfTheme) private var t');
+    writer.line('@Environment(\\.werewolfIcons) private var icons');
+    writer.line('@Environment(\\.werewolfStrings) private var strings');
+    writer.line('@State private var storedValue: String');
+    writer.line('@State private var storedCountry: String');
+    writer.line('@State private var isSheetOpen = false');
+    writer.line('@State private var searchQuery = ""');
+    writer.blank();
+    writer.line('private let value: String?');
+    writer.line('private let onValueChange: ((String) -> Void)?');
+    writer.line('private let country: String?');
+    writer.line('private let onCountryChange: ((String) -> Void)?');
+    writer.line('private let countries: [String]?');
+    writer.line('private let size: WerewolfPhoneInputSize');
+    writer.line('private let placeholder: String');
+    writer.line('private let disabled: Bool');
+    writer.line('private let readOnly: Bool');
+    writer.line('private let invalid: Bool');
+    writer.line('private let labels: WerewolfPhoneInputLabels?');
+    writer.line('private let accessibilityLabel: String?');
+    writer.blank();
+    writer.block('public init(', () => {
+      writer.line('value: String? = nil,');
+      writer.line('defaultValue: String = "",');
+      writer.line('onValueChange: ((String) -> Void)? = nil,');
+      writer.line('country: String? = nil,');
+      writer.line('defaultCountry: String = "US",');
+      writer.line('onCountryChange: ((String) -> Void)? = nil,');
+      writer.line('countries: [String]? = nil,');
+      writer.line('size: WerewolfPhoneInputSize = .md,');
+      writer.line('placeholder: String = "",');
+      writer.line('disabled: Bool = false,');
+      writer.line('readOnly: Bool = false,');
+      writer.line('invalid: Bool = false,');
+      writer.line('labels: WerewolfPhoneInputLabels? = nil,');
+      writer.line('accessibilityLabel: String? = nil');
+    }, ') {');
+    writer.indent(() => {
+      writer.line('self.value = value');
+      writer.line('self._storedValue = State(initialValue: defaultValue)');
+      writer.line('self.onValueChange = onValueChange');
+      writer.line('self.country = country');
+      writer.line('self._storedCountry = State(initialValue: defaultCountry)');
+      writer.line('self.onCountryChange = onCountryChange');
+      writer.line('self.countries = countries');
+      writer.line('self.size = size');
+      writer.line('self.placeholder = placeholder');
+      writer.line('self.disabled = disabled');
+      writer.line('self.readOnly = readOnly');
+      writer.line('self.invalid = invalid');
+      writer.line('self.labels = labels');
+      writer.line('self.accessibilityLabel = accessibilityLabel');
+    });
+    writer.line('}');
+    writer.blank();
+    writer.block('public var body: some View {', () => {
+      writer.line('let available = WerewolfPhoneCountries.normalize(allowlist: countries)');
+      writer.line('let currentCountry = WerewolfPhoneCountries.resolve(country ?? storedCountry, in: available)');
+      writer.line('let currentValue = value ?? storedValue');
+      writer.line('let resolvedLabels = labels ?? WerewolfPhoneInputLabels(strings: strings)');
+      writer.line('let resolvedStyle = style');
+      writer.line('WerewolfPhoneInputFieldView(');
+      writer.indent(() => {
+        writer.line('value: currentValue,');
+        writer.block('onValueChange: { next in', () => {
+          writer.line('if value == nil { storedValue = next }');
+          writer.line('onValueChange?(next)');
+        }, '},');
+        writer.line('country: currentCountry,');
+        writer.line('placeholder: placeholder,');
+        writer.line('disabled: disabled,');
+        writer.line('readOnly: readOnly,');
+        writer.line('invalid: invalid,');
+        writer.line('labels: resolvedLabels,');
+        writer.line('accessibilityLabel: accessibilityLabel,');
+        writer.line('style: resolvedStyle,');
+        writer.block('onOpenPicker: {', () => {
+          writer.line('searchQuery = ""');
+          writer.line('isSheetOpen = true');
+        });
+      });
+      writer.line(')');
+      writer.line('.werewolfHitArea()');
+      writer.block('.background {', () => {
+        writer.block('WerewolfSheet(isPresented: $isSheetOpen, title: resolvedLabels.countrySelect, size: .lg) {', () => {
+          writer.block('VStack(alignment: .leading, spacing: t.spacingSm) {', () => {
+            writer.line('WerewolfInput(');
+            writer.indent(() => {
+              writer.line('value: searchQuery,');
+              writer.line('onValueChange: { searchQuery = $0 },');
+              writer.line('placeholder: resolvedLabels.searchPlaceholder,');
+              writer.line('leadingIcon: icons.search.resizable().scaledToFit().frame(width: t.sizeIconMd, height: t.sizeIconMd),');
+              writer.line('clearable: true,');
+              writer.line('onClear: { searchQuery = "" },');
+              writer.line('size: .md');
+            });
+            writer.line(')');
+            writer.line('WerewolfPhoneCountryListView(');
+            writer.indent(() => {
+              writer.line('countries: available,');
+              writer.line('selectedCode: currentCountry.code,');
+              writer.line('query: searchQuery,');
+              writer.line('labels: resolvedLabels,');
+              writer.line('style: resolvedStyle,');
+              writer.block('onSelect: { code in', () => {
+                writer.line('if country == nil { storedCountry = code }');
+                writer.line('onCountryChange?(code)');
+                writer.line('isSheetOpen = false');
+              });
+            });
+            writer.line(')');
+          });
+        });
+      });
+    });
+    writer.blank();
+    writer.block('private var style: WerewolfPhoneInputStyle {', () => {
+      writer.line('let groupHeight: CGFloat');
+      writer.line('let triggerPaddingInline: CGFloat');
+      writer.line('let triggerGap: CGFloat');
+      writer.line('let inputPaddingInline: CGFloat');
+      writer.line('let flagWidth: CGFloat');
+      writer.line('let chevronSize: CGFloat');
+      writer.line('switch size {');
+      for (const s of sizes) {
+        writer.line(`// werewolf:size=${s}`);
+        writer.line(`case .${swiftEnumCase(s)}:`);
+        writer.indent(() => {
+          writer.line(`groupHeight = ${wave7Token(source, { state: 'default', size: s }, 'group', 'height', 't.sizeElementMd')}`);
+          writer.line(`triggerPaddingInline = ${wave7Token(source, { state: 'default', size: s }, 'trigger', 'padding-inline', 't.spacingSm')}`);
+          writer.line(`triggerGap = ${wave7Token(source, { state: 'default', size: s }, 'trigger', 'gap', 't.spacingXs')}`);
+          writer.line(`inputPaddingInline = ${wave7Token(source, { state: 'default', size: s }, 'input', 'padding-inline', 't.spacingMd')}`);
+          writer.line(`flagWidth = ${s === 'xl' ? 't.sizeIconLg' : 't.sizeIconMd'}`);
+          writer.line(`chevronSize = ${s === 'xl' ? 't.sizeIconLg' : 't.sizeIconMd'}`);
+        });
+      }
+      writer.line('}');
+      writer.line(`_ = ${wave7Token(source, { state: 'focus-visible', size: 'md' }, 'trigger', 'outline-color', 't.colorFocusRing')}`);
+      writer.line('return WerewolfPhoneInputStyle(');
+      writer.indent(() => {
+        writer.line(`groupBackgroundColor: ${wave7Token(source, { state: 'default', size: 'md' }, 'group', 'background-color', 't.colorBackgroundWell')},`);
+        writer.line(`groupFocusedBackgroundColor: ${wave7Token(source, { state: 'focus-visible', size: 'md' }, 'group', 'background-color', 't.colorBackgroundRaised')},`);
+        writer.line(`groupBorderColor: ${wave7Token(source, { state: 'default', size: 'md' }, 'group', 'border-color', 't.colorBorderStrong')},`);
+        writer.line(`groupHoverBorderColor: ${wave7Token(source, { state: 'hover', size: 'md' }, 'group', 'border-color', 't.colorBorderControl')},`);
+        writer.line(`groupFocusedBorderColor: ${wave7Token(source, { state: 'focus-visible', size: 'md' }, 'group', 'border-color', 't.colorFocusRing')},`);
+        writer.line(`groupInvalidBorderColor: ${wave7Token(source, { state: 'invalid', size: 'md' }, 'group', 'border-color', 't.colorBorderDanger')},`);
+        writer.line(`groupDisabledBorderColor: ${wave7Token(source, { state: 'disabled', size: 'md' }, 'group', 'border-color', 't.colorBorderStrong')},`);
+        writer.line(`groupBorderWidth: ${wave7Token(source, { state: 'default', size: 'md' }, 'group', 'border-width', 't.borderWidth')},`);
+        writer.line(`groupCornerRadius: ${wave7Token(source, { state: 'default', size: 'md' }, 'group', 'border-radius', 't.radiusElement')},`);
+        writer.line('groupHeight: groupHeight,');
+        writer.line(`groupFocusRingColor: ${wave7Token(source, { state: 'focus-visible', size: 'md' }, 'group', 'ring-color', 't.colorBorder')},`);
+        writer.line('groupFocusRingWidth: t.outlineOffsetFocusRing + t.outlineWidthFocusRing,');
+        writer.line(`groupFocusShadow: ${wave7Token(source, { state: 'focus-visible', size: 'md' }, 'group', 'box-shadow', 't.shadowGlowAccent')},`);
+        writer.line(`groupFontFamily: ${wave7Token(source, { state: 'default', size: 'md' }, 'group', 'font-family', 't.fontFamilySans')},`);
+        writer.line(`groupFontSize: ${wave7Token(source, { state: 'default', size: 'md' }, 'group', 'font-size', 't.fontSizeInput')},`);
+        writer.line(`groupTextColor: ${wave7Token(source, { state: 'default', size: 'md' }, 'group', 'color', 't.colorTextPrimary')},`);
+        writer.line(`groupDisabledTextColor: ${wave7Token(source, { state: 'disabled', size: 'md' }, 'group', 'color', 't.colorTextDisabled')},`);
+        writer.line(`transitionDuration: ${wave7Token(source, { state: 'default', size: 'md' }, 'group', 'transition-duration', 't.durationFast')},`);
+        writer.line(`transitionEasing: ${wave7Token(source, { state: 'default', size: 'md' }, 'group', 'transition-timing-function', 't.easeStandard')},`);
+        writer.line('triggerPaddingInline: triggerPaddingInline,');
+        writer.line('triggerGap: triggerGap,');
+        writer.line(`triggerDividerColor: ${wave7Token(source, { state: 'default', size: 'md' }, 'trigger', 'border-color', 't.colorBorder')},`);
+        writer.line(`triggerHoverOverlay: ${wave7Token(source, { state: 'hover', size: 'md' }, 'trigger', 'overlay', 't.colorOverlayHover')},`);
+        writer.line(`triggerPressedOverlay: ${wave7Token(source, { state: 'pressed', size: 'md' }, 'trigger', 'overlay', 't.colorOverlayPressed')},`);
+        writer.line('flagWidth: flagWidth,');
+        writer.line('chevronSize: chevronSize,');
+        writer.line('chevronColor: t.colorIconSecondary,');
+        writer.line('disabledChevronColor: t.colorIconDisabled,');
+        writer.line('disabledFlagOpacity: t.opacityDisabled,');
+        writer.line('inputPaddingInline: inputPaddingInline,');
+        writer.line(`placeholderColor: ${wave7Token(source, { state: 'default', size: 'md' }, 'placeholder', 'color', 't.colorTextSecondary')},`);
+        writer.line(`itemMinHeight: ${wave7Token(source, { state: 'default', size: 'md' }, 'item', 'height', 't.sizeElementMd')},`);
+        writer.line(`itemCornerRadius: ${wave7Token(source, { state: 'default', size: 'md' }, 'item', 'border-radius', 't.radiusItem')},`);
+        writer.line(`itemPaddingInline: ${wave7Token(source, { state: 'default', size: 'md' }, 'item', 'padding-inline', 't.spacingSm')},`);
+        writer.line(`itemGap: ${wave7Token(source, { state: 'default', size: 'md' }, 'item', 'gap', 't.spacingSm')},`);
+        writer.line(`itemFontSize: ${wave7Token(source, { state: 'default', size: 'md' }, 'item', 'font-size', 't.fontSizeSm')},`);
+        writer.line(`itemTextColor: ${wave7Token(source, { state: 'default', size: 'md' }, 'item', 'color', 't.colorTextPrimary')},`);
+        writer.line('itemDialCodeColor: t.colorTextSecondary,');
+        writer.line('itemHoverOverlay: t.colorOverlayHover,');
+        writer.line('itemPressedOverlay: t.colorOverlayPressed,');
+        writer.line(`indicatorColor: ${wave7Token(source, { state: 'default', size: 'md' }, 'indicator', 'color', 't.colorIconPrimary')},`);
+        writer.line('indicatorSize: t.sizeIconMd,');
+        writer.line(`emptyPaddingInline: ${wave7Token(source, { state: 'default', size: 'md' }, 'empty', 'padding-inline', 't.spacingSm')},`);
+        writer.line(`emptyPaddingBlock: ${wave7Token(source, { state: 'default', size: 'md' }, 'empty', 'padding-block', 't.spacingSm')},`);
+        writer.line(`emptyFontSize: ${wave7Token(source, { state: 'default', size: 'md' }, 'empty', 'font-size', 't.fontSizeSm')},`);
+        writer.line(`emptyColor: ${wave7Token(source, { state: 'default', size: 'md' }, 'empty', 'color', 't.colorTextSecondary')},`);
+        writer.line('listFlagWidth: t.sizeIconLg,');
+        writer.line('flagBorderColor: t.colorBorder,');
+        writer.line('flagBorderWidth: t.borderWidth,');
+        writer.line('flagCornerRadius: t.radiusInner,');
+        writer.line('iconColor: t.colorIconPrimary');
+      });
+      writer.line(')');
+    });
+  });
+  return { path: `${typeName}.swift`, content: writer.toString() };
 }

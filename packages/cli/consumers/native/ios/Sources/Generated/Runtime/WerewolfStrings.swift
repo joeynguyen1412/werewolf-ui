@@ -45,6 +45,16 @@ public struct WerewolfStrings: Equatable, Sendable {
     public var slideOf: String
     public var showPassword: String
     public var copyCode: String
+    public var copy: String
+    public var copied: String
+    public var toolCallInput: String
+    public var toolCallOutput: String
+    public var toolCallRunning: String
+    public var toolCallSuccess: String
+    public var toolCallError: String
+    public var phoneCountrySelect: String
+    public var phoneSearchPlaceholder: String
+    public var phoneEmpty: String
     public var verificationCode: String
     public var removeItem: String
     public var removeAttachment: String
@@ -184,6 +194,16 @@ public struct WerewolfStrings: Equatable, Sendable {
         slideOf: String = "Slide {current} of {total}",
         showPassword: String = "Show password",
         copyCode: String = "Copy code",
+        copy: String = "Copy",
+        copied: String = "Copied",
+        toolCallInput: String = "Input",
+        toolCallOutput: String = "Output",
+        toolCallRunning: String = "Running",
+        toolCallSuccess: String = "Completed",
+        toolCallError: String = "Failed",
+        phoneCountrySelect: String = "Country code",
+        phoneSearchPlaceholder: String = "Search countries",
+        phoneEmpty: String = "No country found.",
         verificationCode: String = "Verification code",
         removeItem: String = "Remove {label}",
         removeAttachment: String = "Remove {name}",
@@ -318,6 +338,16 @@ public struct WerewolfStrings: Equatable, Sendable {
         self.slideOf = slideOf
         self.showPassword = showPassword
         self.copyCode = copyCode
+        self.copy = copy
+        self.copied = copied
+        self.toolCallInput = toolCallInput
+        self.toolCallOutput = toolCallOutput
+        self.toolCallRunning = toolCallRunning
+        self.toolCallSuccess = toolCallSuccess
+        self.toolCallError = toolCallError
+        self.phoneCountrySelect = phoneCountrySelect
+        self.phoneSearchPlaceholder = phoneSearchPlaceholder
+        self.phoneEmpty = phoneEmpty
         self.verificationCode = verificationCode
         self.removeItem = removeItem
         self.removeAttachment = removeAttachment

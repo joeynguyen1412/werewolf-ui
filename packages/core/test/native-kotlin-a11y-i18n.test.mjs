@@ -57,6 +57,16 @@ const EXPECTED_STRINGS = {
   slideOf: 'Slide {current} of {total}',
   showPassword: 'Show password',
   copyCode: 'Copy code',
+  copy: 'Copy',
+  copied: 'Copied',
+  toolCallInput: 'Input',
+  toolCallOutput: 'Output',
+  toolCallRunning: 'Running',
+  toolCallSuccess: 'Completed',
+  toolCallError: 'Failed',
+  phoneCountrySelect: 'Country code',
+  phoneSearchPlaceholder: 'Search countries',
+  phoneEmpty: 'No country found.',
   verificationCode: 'Verification code',
   removeItem: 'Remove {label}',
   removeAttachment: 'Remove {name}',
@@ -245,6 +255,7 @@ test('generated Kotlin components contain zero hardcoded English UI or accessibi
       if (/^\s*(import |package |\/\/)/.test(line)) continue;
       if (/^\s*label = "[a-zA-Z0-9_-]+",?$/.test(line)) continue;
       if (/fontFeatureSettings = "tnum"/.test(line)) continue;
+      if (/defaultCountry: String = "[A-Z]{2}"/.test(line)) continue;
       // A compiler warning name, not text a person reads.
       if (/@Suppress\("[A-Z_]+"\)/.test(line)) continue;
       if (/\.replace\("\{[^}]+\}"/.test(line)) continue;

@@ -84,6 +84,48 @@
     }
   },
   "states": ["default", "hover", "pressed", "focus-visible", "disabled"],
+  "structure": {
+    "root": {
+      "part": "root",
+      "kind": "box",
+      "axis": "horizontal",
+      "align": "center",
+      "justify": "center",
+      "children": [
+        {
+          "part": "icon",
+          "kind": "icon",
+          "glyph": "copy"
+        }
+      ]
+    }
+  },
+  "native": {
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
+    "deferred": {
+      "keyboard": [
+        "Tab",
+        "Enter, Space"
+      ]
+    },
+    "examples": [
+      {
+        "title": "Icon only",
+        "description": "Compact square copy button for inline tokens, commands, or table rows.",
+        "swift": "HStack {\n    Text(\"npx werewolf-ui add copy-button\")\n    WerewolfCopyButton(value: \"npx werewolf-ui add copy-button\", label: \"Copy command\")\n}",
+        "kotlin": "Row(verticalAlignment = Alignment.CenterVertically) {\n    WerewolfText(\"npx werewolf-ui add copy-button\")\n    WerewolfCopyButton(value = \"npx werewolf-ui add copy-button\", label = \"Copy command\")\n}"
+      },
+      {
+        "title": "With label",
+        "description": "Set iconOnly to false to show the label beside the icon. Both labels share one cell and cross-fade.",
+        "swift": "WerewolfCopyButton(\n    value: \"https://www.werewolf-ui.dev\",\n    label: \"Copy link\",\n    copiedLabel: \"Link copied\",\n    variant: .secondary,\n    iconOnly: false\n)",
+        "kotlin": "WerewolfCopyButton(\n    value = \"https://www.werewolf-ui.dev\",\n    label = \"Copy link\",\n    copiedLabel = \"Link copied\",\n    variant = WerewolfCopyButtonVariant.Secondary,\n    iconOnly = false,\n)"
+      }
+    ]
+  },
   "tokens": {
     "base": {
       "root": {

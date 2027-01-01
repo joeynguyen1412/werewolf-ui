@@ -119,6 +119,109 @@
     "pressed",
     "focus-visible"
   ],
+  "structure": {
+    "root": {
+      "part": "root",
+      "kind": "box",
+      "axis": "vertical",
+      "align": "stretch",
+      "children": [
+        {
+          "part": "header",
+          "kind": "box",
+          "axis": "horizontal",
+          "align": "center",
+          "children": [
+            {
+              "part": "status",
+              "kind": "box",
+              "axis": "horizontal",
+              "align": "center"
+            },
+            {
+              "part": "title",
+              "kind": "text",
+              "slot": "title"
+            },
+            {
+              "part": "tool",
+              "kind": "text"
+            },
+            {
+              "part": "duration",
+              "kind": "text",
+              "tabular": true
+            },
+            {
+              "part": "chevron",
+              "kind": "icon",
+              "glyph": "chevron-end"
+            }
+          ]
+        },
+        {
+          "part": "content",
+          "kind": "box",
+          "axis": "vertical",
+          "align": "stretch",
+          "children": [
+            {
+              "part": "body",
+              "kind": "box",
+              "axis": "vertical",
+              "align": "stretch",
+              "children": [
+                {
+                  "part": "label",
+                  "kind": "text"
+                },
+                {
+                  "part": "payload",
+                  "kind": "text"
+                },
+                {
+                  "kind": "slot",
+                  "slot": "children"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "native": {
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
+    "deferred": {
+      "keyboard": [
+        "Tab",
+        "Enter, Space"
+      ]
+    },
+    "examples": [
+      {
+        "title": "Expanded tool call",
+        "description": "Completed step opened by default to inspect its input query and output summary.",
+        "swift": "WerewolfToolCall(\n    title: \"Search documentation\",\n    tool: \"search_docs\",\n    status: .success,\n    duration: \"420ms\",\n    input: \"query: color-accent\",\n    output: \"Found 4 matching pages.\",\n    defaultOpen: true\n)",
+        "kotlin": "WerewolfToolCall(\n    title = \"Search documentation\",\n    tool = \"search_docs\",\n    status = WerewolfToolCallStatus.Success,\n    duration = \"420ms\",\n    input = \"query: color-accent\",\n    output = \"Found 4 matching pages.\",\n    defaultOpen = true,\n)"
+      },
+      {
+        "title": "Running and failed steps",
+        "description": "Active invocation without details stays static while a failed step expands to show the error output.",
+        "swift": "VStack(spacing: 8) {\n    WerewolfToolCall(title: \"Indexing files\", tool: \"index_workspace\", status: .running)\n    WerewolfToolCall(\n        title: \"Fetch release notes\",\n        tool: \"fetch_url\",\n        status: .error,\n        duration: \"1.8s\",\n        input: \"https://werewolf-ui.dev/releases\",\n        output: \"Request timed out after 1800ms\",\n        defaultOpen: true\n    )\n}",
+        "kotlin": "Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {\n    WerewolfToolCall(title = \"Indexing files\", tool = \"index_workspace\", status = WerewolfToolCallStatus.Running)\n    WerewolfToolCall(\n        title = \"Fetch release notes\",\n        tool = \"fetch_url\",\n        status = WerewolfToolCallStatus.Error,\n        duration = \"1.8s\",\n        input = \"https://werewolf-ui.dev/releases\",\n        output = \"Request timed out after 1800ms\",\n        defaultOpen = true,\n    )\n}"
+      },
+      {
+        "title": "Static step",
+        "description": "Without input, output or children, no chevron or disclosure button is rendered.",
+        "swift": "WerewolfToolCall(\n    title: \"Read tokens.css\",\n    tool: \"read_file\",\n    status: .success,\n    duration: \"18ms\"\n)",
+        "kotlin": "WerewolfToolCall(\n    title = \"Read tokens.css\",\n    tool = \"read_file\",\n    status = WerewolfToolCallStatus.Success,\n    duration = \"18ms\",\n)"
+      }
+    ]
+  },
   "tokens": {
     "base": {
       "root": {

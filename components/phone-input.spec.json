@@ -318,6 +318,114 @@
       }
     }
   },
+  "structure": {
+    "root": {
+      "part": "group",
+      "kind": "box",
+      "axis": "horizontal",
+      "align": "center",
+      "children": [
+        {
+          "part": "trigger",
+          "kind": "box",
+          "axis": "horizontal",
+          "align": "center"
+        },
+        {
+          "part": "input",
+          "kind": "field",
+          "children": [
+            {
+              "part": "placeholder",
+              "kind": "text",
+              "slot": "placeholder",
+              "when": "placeholder"
+            }
+          ]
+        }
+      ]
+    },
+    "item": {
+      "part": "item",
+      "kind": "box",
+      "axis": "horizontal",
+      "align": "center",
+      "children": [
+        {
+          "part": "indicator",
+          "kind": "icon",
+          "glyph": "check"
+        },
+        {
+          "part": "empty",
+          "kind": "text"
+        }
+      ]
+    }
+  },
+  "native": {
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
+    "disabledDashed": [
+      "group"
+    ],
+    "disabledDrops": [
+      {
+        "when": {},
+        "part": "group",
+        "properties": [
+          "background-color"
+        ]
+      }
+    ],
+    "requires": [
+      "logo",
+      "sheet",
+      "input"
+    ],
+    "deferred": {
+      "props": [
+        "name",
+        "required"
+      ],
+      "parts": [
+        "content"
+      ],
+      "states": [
+        "highlighted"
+      ],
+      "bindings": [
+        "z-index"
+      ],
+      "keyboard": [
+        "Tab",
+        "Enter, Space, ArrowDown",
+        "ArrowDown, ArrowUp",
+        "Enter",
+        "Escape"
+      ]
+    },
+    "examples": [
+      {
+        "title": "Checkout contact",
+        "swift": "WerewolfPhoneInput(value: phone, onValueChange: { phone = $0 }, country: country, onCountryChange: { country = $0 }, placeholder: \"(415) 555-0192\", accessibilityLabel: \"Phone number\")",
+        "kotlin": "WerewolfPhoneInput(value = phone, onValueChange = { phone = it }, country = country, onCountryChange = { country = it }, placeholder = \"(415) 555-0192\", accessibilityLabel = \"Phone number\")"
+      },
+      {
+        "title": "Restricted regions",
+        "description": "Limit the country selector to supported shipping regions with countries.",
+        "swift": "WerewolfPhoneInput(value: phone, onValueChange: { phone = $0 }, defaultCountry: \"VN\", countries: [\"VN\", \"SG\", \"TH\", \"JP\", \"US\"], placeholder: \"901 234 567\", accessibilityLabel: \"Delivery phone\")",
+        "kotlin": "WerewolfPhoneInput(value = phone, onValueChange = { phone = it }, defaultCountry = \"VN\", countries = listOf(\"VN\", \"SG\", \"TH\", \"JP\", \"US\"), placeholder = \"901 234 567\", accessibilityLabel = \"Delivery phone\")"
+      },
+      {
+        "title": "Invalid",
+        "swift": "WerewolfPhoneInput(defaultValue: \"123\", defaultCountry: \"US\", invalid: true, accessibilityLabel: \"Phone number\")",
+        "kotlin": "WerewolfPhoneInput(defaultValue = \"123\", defaultCountry = \"US\", invalid = true, accessibilityLabel = \"Phone number\")"
+      }
+    ]
+  },
   "guidelines": {
     "do": [
       "Pair PhoneInput with a visible FieldLabel inside Field so the telephone input has an accessible name and linked error text.",
