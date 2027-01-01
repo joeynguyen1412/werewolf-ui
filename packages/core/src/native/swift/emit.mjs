@@ -248,6 +248,7 @@ function emitSwiftFile(ir, { version } = {}) {
   if (ir.name === 'message-actions') return emitMessageActions(ir, version);
   if (ir.name === 'emoji-picker') return emitEmojiPicker(ir, version);
   if (ir.name === 'composer') return emitComposer(ir, version);
+  if (ir.name === 'toolbar') return emitToolbar(ir, version);
   const model = buildModel(withoutPressStates(ir));
   const writer = new SwiftWriter();
   writer.line(`// Generated file, must not be edited by hand. Source: components/${ir.name}.spec.json (werewolf-ui ${version}).`);
@@ -8343,4 +8344,128 @@ function emitComposer(ir, version) {
   writer.blank();
   emitHelpers(writer, writer.toString());
   return { path: 'WerewolfComposer.swift', content: writer.toString() };
+}
+
+function emitToolbar(source, version) {
+  const typeName = publicType(source.name);
+  const rootGap = calendarToken(source, 'default', 'root', 'gap', 't.spacingXs');
+  const rootFontFamily = calendarToken(source, 'default', 'root', 'font-family', 't.fontFamilySans');
+  const groupGap = calendarToken(source, 'default', 'group', 'gap', 't.spacingXs');
+  const separatorColor = calendarToken(source, 'default', 'separator', 'border-color', 't.colorBorder');
+  const writer = new SwiftWriter();
+  writer.line(`// Generated file, must not be edited by hand. Source: components/${source.name}.spec.json (werewolf-ui ${version}).`);
+  writer.line('import SwiftUI');
+  writer.blank();
+  writer.block('public enum WerewolfToolbarOrientation {', () => {
+    writer.line('case horizontal');
+    writer.line('case vertical');
+  });
+  writer.blank();
+  writer.block('private struct WerewolfToolbarOrientationKey: EnvironmentKey {', () => {
+    writer.line('static let defaultValue: WerewolfToolbarOrientation = .horizontal');
+  });
+  writer.blank();
+  writer.block('private extension EnvironmentValues {', () => {
+    writer.block('var werewolfToolbarOrientation: WerewolfToolbarOrientation {', () => {
+      writer.line('get { self[WerewolfToolbarOrientationKey.self] }');
+      writer.line('set { self[WerewolfToolbarOrientationKey.self] = newValue }');
+    });
+  });
+  writer.blank();
+  writer.block(`public struct ${typeName}<ControlsContent: View>: View {`, () => {
+    writer.line('@Environment(\\.werewolfTheme) private var t');
+    writer.line('private let orientation: WerewolfToolbarOrientation');
+    writer.line('private let accessibilityLabel: String?');
+    writer.line('private let controls: ControlsContent');
+    writer.blank();
+    writer.block('public init(', () => {
+      writer.line('orientation: WerewolfToolbarOrientation = .horizontal,');
+      writer.line('accessibilityLabel: String? = nil,');
+      writer.line('@ViewBuilder controls: () -> ControlsContent');
+    }, ') {');
+    writer.indent(() => {
+      writer.line('self.orientation = orientation');
+      writer.line('self.accessibilityLabel = accessibilityLabel');
+      writer.line('self.controls = controls()');
+    });
+    writer.line('}');
+    writer.blank();
+    writer.block('public var body: some View {', () => {
+      writer.line(`_ = ${rootFontFamily}`);
+      writer.line('let label = accessibilityLabel.flatMap { $0.isEmpty ? nil : $0 }');
+      writer.block('Group {', () => {
+        writer.block('if orientation == .vertical {', () => {
+          writer.block(`VStack(alignment: .center, spacing: ${rootGap}) {`, () => {
+            writer.line('controls');
+          });
+          writer.line('.fixedSize(horizontal: true, vertical: false)');
+        }, '} else {');
+        writer.indent(() => {
+          writer.block(`HStack(alignment: .center, spacing: ${rootGap}) {`, () => {
+            writer.line('controls');
+          });
+          writer.line('.fixedSize(horizontal: false, vertical: true)');
+        });
+        writer.line('}');
+      });
+      writer.line('.environment(\\.werewolfToolbarOrientation, orientation)');
+      writer.line('.applying(label) { $0.accessibilityElement(children: .contain).accessibilityLabel($1) }');
+    });
+  });
+  writer.blank();
+  writer.block('public struct WerewolfToolbarGroup<ControlsContent: View>: View {', () => {
+    writer.line('@Environment(\\.werewolfTheme) private var t');
+    writer.line('@Environment(\\.werewolfToolbarOrientation) private var orientation');
+    writer.line('private let accessibilityLabel: String?');
+    writer.line('private let controls: ControlsContent');
+    writer.blank();
+    writer.block('public init(', () => {
+      writer.line('accessibilityLabel: String? = nil,');
+      writer.line('@ViewBuilder controls: () -> ControlsContent');
+    }, ') {');
+    writer.indent(() => {
+      writer.line('self.accessibilityLabel = accessibilityLabel');
+      writer.line('self.controls = controls()');
+    });
+    writer.line('}');
+    writer.blank();
+    writer.block('public var body: some View {', () => {
+      writer.line('let label = accessibilityLabel.flatMap { $0.isEmpty ? nil : $0 }');
+      writer.block('Group {', () => {
+        writer.block('if orientation == .vertical {', () => {
+          writer.block(`VStack(alignment: .center, spacing: ${groupGap}) {`, () => {
+            writer.line('controls');
+          });
+        }, '} else {');
+        writer.indent(() => {
+          writer.block(`HStack(alignment: .center, spacing: ${groupGap}) {`, () => {
+            writer.line('controls');
+          });
+        });
+        writer.line('}');
+      });
+      writer.line('.applying(label) { $0.accessibilityElement(children: .contain).accessibilityLabel($1) }');
+    });
+  });
+  writer.blank();
+  writer.block('public struct WerewolfToolbarSeparator: View {', () => {
+    writer.line('@Environment(\\.werewolfTheme) private var t');
+    writer.line('@Environment(\\.werewolfToolbarOrientation) private var orientation');
+    writer.blank();
+    writer.line('public init() {}');
+    writer.blank();
+    writer.block('public var body: some View {', () => {
+      writer.line('let isVertical = orientation == .vertical');
+      writer.line('Rectangle()');
+      writer.indent(() => {
+        writer.line(`.fill(${separatorColor})`);
+        writer.line('.frame(width: isVertical ? nil : t.borderWidth, height: isVertical ? t.borderWidth : nil)');
+        writer.line('.frame(maxWidth: isVertical ? .infinity : nil, maxHeight: isVertical ? nil : .infinity)');
+        writer.line('.padding(isVertical ? .vertical : .horizontal, t.spacing2xs)');
+        writer.line('.accessibilityHidden(true)');
+      });
+    });
+  });
+  emitHelpers(writer, writer.toString());
+  return { path: `${typeName}.swift`, content: writer.toString() };
 }
