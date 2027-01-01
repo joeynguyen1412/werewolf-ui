@@ -11,7 +11,7 @@ import { getDictionary } from "@/lib/dictionaries"
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/", useSearchParams: () => new URLSearchParams() }))
 // The analytics tool is not under test here; it must only be mounted by DocsAnalytics after consent.
-vi.mock("posthog-js", () => ({ default: { init() {}, capture() {}, opt_out_capturing() {}, opt_in_capturing() {}, has_opted_out_capturing: () => false } }))
+vi.mock("posthog-js", () => ({ default: { init() {}, capture() {} } }))
 
 let root: Root
 let host: HTMLDivElement
