@@ -1,6 +1,6 @@
 # Quyền riêng tư
 
-Cập nhật 06/12/2026
+Cập nhật 01/01/2027
 
 ## 1. Ai chịu trách nhiệm về dữ liệu của bạn
 
@@ -60,7 +60,7 @@ Xóa dữ liệu trang web của site này sẽ xóa các cookie và các mục 
 
 - **Đồng ý trước.** Công cụ phân tích dưới đây chỉ tải sau khi bạn chấp nhận phân tích. Nếu bạn từ chối, hoặc trình duyệt gửi Do Not Track hay Global Privacy Control, nó không tải và thông báo không hỏi. Khi không có tín hiệu đó, bạn vẫn có thể bật phân tích trong Cài đặt cookie. Rút lại sự đồng ý sẽ dừng nó ngay.
 - **PostHog, đặt tại EU**, đếm phễu bán hàng và cài đặt. PostHog được tải không dùng cookie: chỉ giữ trạng thái trong bộ nhớ, không ghi cookie hay localStorage. Tính năng phát lại phiên tắt.
-- **Sự kiện**: lượt xem trang, `pro_cta_clicked`, `pricing_viewed`, `plan_selected`, `login_started`, `login_succeeded`, `checkout_started`, `thanks_viewed`, `pro_item_opened`, `pro_code_copied`, `order_paid`, `order_refunded`, `license_first_use` và `pro_item_installed_cli`.
+- **Sự kiện**: lượt xem trang, `prompt_copied` (kèm coding agent bạn chọn), `pro_cta_clicked`, `pricing_viewed`, `plan_selected`, `login_started`, `login_succeeded`, `checkout_started`, `thanks_viewed`, `pro_item_opened`, `pro_code_copied`, `order_paid`, `order_refunded`, `license_first_use` và `pro_item_installed_cli`.
 - **Mã định danh tài khoản.** Sau khi đăng nhập, các sự kiện về tài khoản của bạn dùng HMAC-SHA256 của email đã chuyển chữ thường, không dùng email. Đây là bút danh (pseudonym). Nó không phải dữ liệu ẩn danh, vì vẫn có thể liên kết các sự kiện với cùng một tài khoản. Tôi coi nó là dữ liệu cá nhân.
 - **Thời gian lưu.** Dữ liệu sự kiện PostHog được giữ trong 12 tháng.
 - **Phản đối.** Từ chối phân tích trong thông báo cookie, rút lại trong Cài đặt cookie, bật Do Not Track hoặc Global Privacy Control trong trình duyệt, chặn các yêu cầu phân tích, hoặc gửi email để được loại khỏi các sự kiện phía máy chủ. Các sự kiện phía máy chủ về đơn hàng và giấy phép (`order_paid`, `order_refunded`, `license_first_use`, `pro_item_installed_cli`) là một phần của việc thực hiện giao dịch của bạn và không do thông báo cookie điều khiển.

@@ -93,3 +93,23 @@ test("consent withdrawn while the script is on its way starts nothing", async ()
   expect(posthog.init).not.toHaveBeenCalled()
   expect(posthog.capture).not.toHaveBeenCalled()
 })
+
+test("copying the setup prompt is recorded with the agent, only for a visitor who opted in", async () => {
+  Object.defineProperty(navigator, "clipboard", { value: { writeText: vi.fn().mockResolvedValue(undefined) }, configurable: true })
+  const { CopyPrompt } = await import("@/components/home/copy-prompt")
+  const { homeCopy } = await import("@/lib/docs/home")
+  const copy = homeCopy("en").prompt
+  await act(async () => root.render(<CopyPrompt copy={copy} />))
+  const press = async () => {
+    await act(async () => [...host.querySelectorAll("button")].at(-1)!.click())
+    await settle()
+  }
+  await press()
+  await act(async () => writeConsent(false))
+  await press()
+  expect(navigator.clipboard.writeText).toHaveBeenCalledTimes(2)
+  expect(posthog.loaded).toBe(0)
+  await act(async () => writeConsent(true))
+  await press()
+  expect(posthog.capture).toHaveBeenCalledExactlyOnceWith("prompt_copied", { agent: "claude" })
+})
