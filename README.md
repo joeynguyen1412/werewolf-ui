@@ -202,7 +202,7 @@ Werewolf UI Templates adds whole apps, page blocks, effects and motion built on 
 
 ## Contributing
 
-Read [AGENTS.md](AGENTS.md) and [DESIGN.md](DESIGN.md) before opening a pull request.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. The rules behind it are in [AGENTS.md](AGENTS.md) and [DESIGN.md](DESIGN.md). Report security problems as [SECURITY.md](SECURITY.md) describes, never in a public issue.
 
 ### Local development
 
