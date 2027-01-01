@@ -17,7 +17,8 @@ import { DOC_SLUGS, loadDoc, tokenNames } from "@/lib/docs"
 import { promptFor } from "@/lib/docs/home"
 import { CLI_CATALOG, CLI_VERSION, RELEASES, componentsNewerThanCli } from "@/lib/docs/release"
 import { troubleshootingDoc } from "@/lib/docs/troubleshooting"
-import { h1Text, homeCopy } from "@/lib/docs/home"
+import { AXIS_RESULT, h1Text, homeCopy } from "@/lib/docs/home"
+import { SCENARIO_COVERAGE } from "@/lib/interaction-scenarios"
 import { iconographyDoc } from "@/lib/docs/iconography"
 import { motionDoc } from "@/lib/docs/motion"
 import { MOTION_PAIRS } from "@/lib/motion-pairs"
@@ -572,7 +573,7 @@ describe("home page", () => {
       .replace(/&#x27;/g, "'")
       .replace(/&quot;/g, '"')
 
-  test("sections follow the plan: hero, setup, compare, bridge, loop, agent-bridge, seed, wall, platforms, Pro, FAQ, banner", () => {
+  test("sections follow the plan: hero, setup, compare, proof, bridge, loop, agent-bridge, seed, wall, platforms, Pro, FAQ, banner", () => {
     const c = homeCopy("en")
     const t = text(page("en"))
     expect(t).not.toContain(c.guides.title)
@@ -580,6 +581,7 @@ describe("home page", () => {
       h1Text(c),
       c.setup.title,
       c.intro.title,
+      c.proof.title,
       c.bridge.title,
       c.loop.title,
       c.agentBridge.title,
@@ -592,6 +594,30 @@ describe("home page", () => {
     expect(order.every((i) => i > -1)).toBe(true)
     expect(order).toEqual([...order].sort((a, b) => a - b))
     expect(t.lastIndexOf(h1Text(c))).toBeGreaterThan(t.indexOf(c.faq.title))
+  })
+
+  test("the measured numbers are the ones in the AXIS record and the post it links to", () => {
+    const record = fs.readFileSync(path.join(repoRoot, "docs/axis/2026-12-12-baseline-beta9.md"), "utf8")
+    const post = fs.readFileSync(path.join(repoRoot, "apps/docs/content/blog/axis-benchmark.en.md"), "utf8")
+    const n = (value: number) => value.toLocaleString("en")
+    const { plain, werewolf } = AXIS_RESULT
+    expect(record).toContain(`\`config-a\` (${plain.runs} runs): \`${n(plain.lint)}\` lint errors, \`${n(plain.colors)}\` hardcoded colors`)
+    expect(record).toContain(`\`config-c\` (${werewolf.runs} completed runs): \`${n(werewolf.lint)}\` lint errors, \`${n(werewolf.colors)}\` hardcoded colors`)
+    expect(post).toMatch(new RegExp(`\\| A\\. Plain Tailwind \\| 96 \\| ${n(plain.colors)} \\|.*\\| ${n(plain.lint)} \\| ${plain.runs} \\|`))
+    for (const lang of locales) {
+      const html = page(lang)
+      const section = html.slice(html.indexOf('aria-labelledby="proof"'), html.indexOf('aria-labelledby="bridge"'))
+      expect(section).toContain(`>${plain.lint.toLocaleString(lang)}<`)
+      expect(section).toContain(`href="${lang === "en" ? "" : `/${lang}`}/blog/axis-benchmark"`)
+      expect(section).toContain("96")
+    }
+  })
+
+  test("the scenario sentence names three components and counts the rest", () => {
+    expect(SCENARIO_COVERAGE.map((row) => row.component)).toEqual(expect.arrayContaining(["NumberInput", "SortableList", "Combobox"]))
+    expect(SCENARIO_COVERAGE).toHaveLength(3 + 10)
+    expect(homeCopy("en").behavior.text).toContain("and ten more components")
+    expect(homeCopy("vi").behavior.text).toContain("và mười component khác")
   })
 
   test("the latest posts sit above the questions, and the section is left out while none is published", () => {
@@ -615,7 +641,7 @@ describe("home page", () => {
 
   test("each section after the hero opens with its labelled h2: no eyebrow, no rule between sections", () => {
     const html = page("en")
-    for (const id of ["setup", "compare", "bridge", "loop", "agent-bridge", "seed", "wall", "platforms", "pro", "faq", "final"]) {
+    for (const id of ["setup", "compare", "proof", "bridge", "loop", "agent-bridge", "seed", "wall", "platforms", "pro", "faq", "final"]) {
       const open = html.match(new RegExp(`<section[^>]*aria-labelledby="${id}"[^>]*>`))?.[0]
       expect(open, id).toBeDefined()
       expect(open, id).not.toMatch(/border-t/)

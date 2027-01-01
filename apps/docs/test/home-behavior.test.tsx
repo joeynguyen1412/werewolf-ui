@@ -7,7 +7,7 @@ import { HomePage } from "@/components/home-page"
 import { SameBehavior } from "@/components/home/same-behavior"
 import story from "@/components/home/interaction-shots/story.json"
 import { homeCopy } from "@/lib/docs/home"
-import { WEB_SCENARIOS } from "@/lib/interaction-scenarios"
+import { ANGULAR_CHROMIUM, ANGULAR_SCENARIOS, WEB_SCENARIOS } from "@/lib/interaction-scenarios"
 
 const render = (lang: "en" | "vi") => renderToStaticMarkup(<SameBehavior lang={lang} copy={homeCopy(lang).behavior} />)
 const section = (lang: "en" | "vi") => {
@@ -23,8 +23,11 @@ describe("same behavior block", () => {
     const html = section(lang)
     for (const word of ["NumberInput", "SortableList", "Combobox", "React", "Vue", "Svelte", String(WEB_SCENARIOS)])
       expect(text(html), word).toContain(word)
-    // Angular's part runs in unit tests only, so the block, which speaks of Chromium, does not name it.
-    expect(text(html)).not.toContain("Angular")
+    // Angular plays part of the lists, in unit tests and in Chromium, so the block never names it without saying so.
+    expect(ANGULAR_SCENARIOS).toBeLessThan(WEB_SCENARIOS)
+    expect(ANGULAR_CHROMIUM.scenarios).toBeGreaterThan(0)
+    expect(text(html).match(/Angular/g)).toHaveLength(1)
+    expect(text(html)).toContain(lang === "en" ? "in part, Angular" : "một phần Angular")
     expect(html).toContain(`href="${lang === "vi" ? "/vi" : ""}/docs/interaction-testing"`)
   })
 

@@ -44,6 +44,15 @@ export const PRO_EFFECTS = ["aurora", "shimmer", "glow", "spotlight", "magnetic"
 export type ProEffect = (typeof PRO_EFFECTS)[number]
 export type ProScreen = (typeof PRO_SCREENS)[number]
 
+/**
+ * What the AXIS runs of December 12, 2026 left in the code, from docs/axis/2026-12-12-baseline-beta9.md: the plain
+ * Tailwind setup and the one with the skill, the MCP server and a final `lint --fix`. `runs` is finished runs.
+ */
+export const AXIS_RESULT = {
+  plain: { runs: 36, colors: 718, lint: 5690 },
+  werewolf: { runs: 35, colors: 0, lint: 0 },
+} as const
+
 export type HomeCopy = {
   h1: { before: string; shimmer: string; after: string }
   subhead: string
@@ -76,6 +85,20 @@ export type HomeCopy = {
     sliderValue: string
     beforeNotes: string[]
     afterNotes: string[]
+  }
+  /** The measured result under the illustrated comparison. The numbers are AXIS_RESULT. */
+  proof: {
+    title: string
+    text: string
+    /** Names the table for screen readers. */
+    caption: string
+    plain: string
+    werewolf: string
+    /** "{n}" is the number of finished runs. */
+    runs: string
+    rows: Record<"colors" | "lint", string>
+    note: string
+    link: string
   }
   inside: {
     rules: string[]
@@ -322,6 +345,17 @@ const copy: Translated<HomeCopy> = {
         "One primary action, and the numbers start right under the title.",
       ],
     },
+    proof: {
+      title: "Measured over 108 agent runs.",
+      text: "Three coding agents built four React screens, three times each, in three setups: plain Tailwind, Werewolf, and Werewolf with its skill and MCP server. This is what the first and the last left in the code.",
+      caption: "Hardcoded colors and lint errors left in the code, by setup",
+      plain: "Plain Tailwind",
+      werewolf: "Werewolf, skill and MCP",
+      runs: "{n} finished runs",
+      rows: { colors: "Hardcoded colors", lint: "Lint errors" },
+      note: "Counted with Werewolf's own linter, which the agents in the last setup were told to run before finishing. The AXIS score was 96 out of 100 in every setup, and runs with Werewolf took longer.",
+      link: "Read the benchmark",
+    },
     inside: {
       rules: [
         "Use alias tokens. Never hardcode a color.",
@@ -545,7 +579,7 @@ const copy: Translated<HomeCopy> = {
     },
     behavior: {
       title: "Same keys. Same result.",
-      text: "{n} shared scenarios test NumberInput, SortableList and Combobox in React, Vue and Svelte, in unit tests and in Chromium.",
+      text: "{n} shared scenarios test NumberInput, SortableList, Combobox and ten more components in React, Vue, Svelte and, in part, Angular, in unit tests and in Chromium.",
       type: "Type",
       press: "Press",
       alt: {
@@ -700,6 +734,17 @@ const copy: Translated<HomeCopy> = {
         "Biểu đồ dùng màu token; trong bảng chỉ loại và trạng thái có màu.",
         "Một hành động chính, và số liệu bắt đầu ngay dưới tiêu đề.",
       ],
+    },
+    proof: {
+      title: "Đo qua 108 lần chạy agent.",
+      text: "Ba coding agent dựng bốn màn hình React, mỗi màn ba lần, với ba cấu hình: Tailwind thuần, Werewolf, và Werewolf kèm skill và MCP server. Đây là những gì cấu hình đầu và cấu hình cuối để lại trong code.",
+      caption: "Số màu viết cứng và lỗi lint còn lại trong code, theo cấu hình",
+      plain: "Tailwind thuần",
+      werewolf: "Werewolf, skill và MCP",
+      runs: "{n} lần chạy xong",
+      rows: { colors: "Màu viết cứng", lint: "Lỗi lint" },
+      note: "Đếm bằng chính linter của Werewolf, và agent ở cấu hình cuối được dặn chạy linter trước khi kết thúc. Điểm AXIS là 96 trên 100 ở cả ba cấu hình, và các lần chạy có Werewolf tốn nhiều thời gian hơn.",
+      link: "Đọc bài đo",
     },
     inside: {
       rules: ["Dùng alias token. Không hardcode màu.", "Mỗi vùng chọn một size.", "Hover và pressed là lớp phủ."],
@@ -920,7 +965,7 @@ const copy: Translated<HomeCopy> = {
     },
     behavior: {
       title: "Cùng thao tác, cùng kết quả.",
-      text: "{n} kịch bản dùng chung kiểm thử NumberInput, SortableList và Combobox trên React, Vue và Svelte, bằng unit test và trên Chromium.",
+      text: "{n} kịch bản dùng chung kiểm thử NumberInput, SortableList, Combobox và mười component khác trên React, Vue, Svelte và một phần Angular, bằng unit test và trên Chromium.",
       type: "Gõ",
       press: "Bấm",
       alt: {
