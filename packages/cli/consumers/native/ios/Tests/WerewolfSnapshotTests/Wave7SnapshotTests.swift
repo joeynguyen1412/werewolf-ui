@@ -88,25 +88,23 @@ extension WerewolfComponentSnapshotTests {
 
     func testCitation() {
         assertWerewolfSnapshot {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 8) {
-                    WerewolfCitation(
-                        title: "Design tokens reference",
-                        href: "https://www.werewolf-ui.dev/docs/tokens",
-                        index: "1",
-                        snippet: "Two DTCG layers hold user choices and public role tokens."
-                    )
-                    WerewolfCitation(
-                        title: "Color system",
-                        href: "https://www.werewolf-ui.dev/docs/foundations/colors",
-                        index: "2",
-                        showDomain: true
-                    )
-                    WerewolfCitation(
-                        title: "CLI reference",
-                        href: "https://www.werewolf-ui.dev/docs/cli"
-                    )
-                }
+            VStack(alignment: .leading, spacing: 10) {
+                WerewolfCitation(
+                    title: "Design tokens reference",
+                    href: "https://www.werewolf-ui.dev/docs/tokens",
+                    index: "1",
+                    snippet: "Two DTCG layers hold user choices and public role tokens."
+                )
+                WerewolfCitation(
+                    title: "Color system",
+                    href: "https://www.werewolf-ui.dev/docs/foundations/colors",
+                    index: "2",
+                    showDomain: true
+                )
+                WerewolfCitation(
+                    title: "CLI reference",
+                    href: "https://www.werewolf-ui.dev/docs/cli"
+                )
             }
         }
     }
@@ -116,13 +114,23 @@ extension WerewolfComponentSnapshotTests {
             VStack(alignment: .leading, spacing: 14) {
                 WerewolfToolbar(orientation: .horizontal, accessibilityLabel: "Text formatting") {
                     WerewolfToolbarGroup(accessibilityLabel: "Marks") {
-                        WerewolfButton(size: .sm, variant: .secondary, action: {}) { Text("B") }
-                        WerewolfButton(size: .sm, variant: .ghost, action: {}) { Text("I") }
-                        WerewolfButton(size: .sm, variant: .ghost, action: {}) { Text("U") }
+                        WerewolfButton(iconOnly: true, accessibilityLabel: "Bold", size: .sm, variant: .secondary, action: {}) {
+                            Image(systemName: "bold")
+                        }
+                        WerewolfButton(iconOnly: true, accessibilityLabel: "Italic", size: .sm, variant: .ghost, action: {}) {
+                            Image(systemName: "italic")
+                        }
+                        WerewolfButton(iconOnly: true, accessibilityLabel: "Underline", size: .sm, variant: .ghost, action: {}) {
+                            Image(systemName: "underline")
+                        }
                     }
                     WerewolfToolbarSeparator()
-                    WerewolfButton(size: .sm, variant: .ghost, action: {}) { Text("Undo") }
-                    WerewolfButton(size: .sm, variant: .ghost, action: {}) { Text("Redo") }
+                    WerewolfButton(iconOnly: true, accessibilityLabel: "Undo", size: .sm, variant: .ghost, action: {}) {
+                        Image(systemName: "arrow.uturn.backward")
+                    }
+                    WerewolfButton(iconOnly: true, accessibilityLabel: "Redo", size: .sm, variant: .ghost, action: {}) {
+                        Image(systemName: "arrow.uturn.forward")
+                    }
                 }
                 WerewolfToolbar(orientation: .vertical, accessibilityLabel: "Tools") {
                     WerewolfButton(size: .sm, variant: .secondary, action: {}) { Text("Select") }

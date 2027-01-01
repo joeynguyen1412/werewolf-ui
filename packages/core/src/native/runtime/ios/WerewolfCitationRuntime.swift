@@ -131,7 +131,8 @@ struct WerewolfCitationTriggerView: View {
             }
             .werewolfFont(.mono, size: style.rootFontSize, weight: WerewolfFonts.weight(forToken: style.rootFontWeight))
             .foregroundStyle(style.rootTextColor)
-            .fixedSize(horizontal: true, vertical: false)
+            .lineLimit(1)
+            .truncationMode(.tail)
         }
         .buttonStyle(
             WerewolfCitationTriggerButtonStyle(

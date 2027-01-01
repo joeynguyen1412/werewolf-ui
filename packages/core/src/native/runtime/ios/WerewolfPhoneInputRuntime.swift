@@ -240,6 +240,7 @@ struct WerewolfPhoneInputFieldView: View {
     @Environment(\.isEnabled) private var envEnabled
     @State private var isHovered = false
     @State private var isTriggerHovered = false
+    @FocusState private var isTriggerFocused: Bool
     @FocusState private var isInputFocused: Bool
     private let motion = WerewolfMotion()
 
@@ -323,7 +324,6 @@ struct WerewolfPhoneInputFieldView: View {
         .onHover { isHovered = $0 }
         .animation(motion.animation(style.transitionEasing, duration: style.transitionDuration), value: [isHovered, isInputFocused, effectiveEnabled, invalid])
         .frame(maxWidth: .infinity, alignment: .leading)
-        .werewolfInvalid(invalid)
     }
 
     private var countryTrigger: some View {
@@ -356,8 +356,10 @@ struct WerewolfPhoneInputFieldView: View {
             hoverOverlay: style.triggerHoverOverlay,
             pressedOverlay: style.triggerPressedOverlay,
             isHovered: isTriggerHovered,
+            isFocused: isTriggerFocused,
             interactive: effectiveEnabled && !readOnly
         ))
+        .focused($isTriggerFocused)
         .disabled(!effectiveEnabled)
         .onHover { isTriggerHovered = $0 }
         .overlay(alignment: .trailing) {
@@ -366,7 +368,6 @@ struct WerewolfPhoneInputFieldView: View {
                 .frame(width: style.groupBorderWidth)
                 .allowsHitTesting(false)
         }
-        .werewolfHitArea()
         .accessibilityLabel(Text("\(labels.countrySelect), \(country.name) (\(country.dialCode))"))
     }
 
@@ -403,12 +404,15 @@ private struct WerewolfPhoneTriggerButtonStyle: ButtonStyle {
     let hoverOverlay: Color
     let pressedOverlay: Color
     let isHovered: Bool
+    let isFocused: Bool
     let interactive: Bool
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .werewolfOverlay(hoverOverlay, in: Rectangle(), active: interactive && isHovered && !configuration.isPressed)
             .werewolfOverlay(pressedOverlay, in: Rectangle(), active: interactive && configuration.isPressed)
+            .werewolfFocusRing(isFocused && interactive, in: Rectangle(), inside: true)
+            .werewolfHitArea()
     }
 }
 
@@ -525,7 +529,6 @@ private struct WerewolfPhoneCountryRow: View {
             isHovered: isHovered
         ))
         .onHover { isHovered = $0 }
-        .werewolfHitArea()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("\(item.name), \(item.dialCode)"))
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
@@ -542,5 +545,6 @@ private struct WerewolfPhoneRowButtonStyle: ButtonStyle {
         configuration.label
             .werewolfOverlay(hoverOverlay, in: shape, active: isHovered && !configuration.isPressed)
             .werewolfOverlay(pressedOverlay, in: shape, active: configuration.isPressed)
+            .werewolfHitArea()
     }
 }

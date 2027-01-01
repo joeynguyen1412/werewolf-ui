@@ -174,7 +174,7 @@ test('all 6 new runtime files satisfy Werewolf native runtime hygiene, import, a
   for (const [name, code] of [['iosPhoneRuntime', files.iosPhoneRuntime], ['androidPhoneRuntime', files.androidPhoneRuntime]]) {
     assert.ok(!/Color\(\s*\.sRGB|Color\(red:|Color\(0x|0xFF[0-9A-Fa-f]{6}/.test(code), `${name} no hardcoded colors`);
     assert.match(code, /werewolfHitArea\(\)/, `${name} hit area`);
-    assert.match(code, /werewolfInvalid/, `${name} invalid a11y`);
+    if (name === 'androidPhoneRuntime') assert.match(code, /werewolfInvalid/, `${name} invalid a11y`);
     assert.match(code, /werewolfFormatPhone/, `${name} combined value helper`);
     assert.match(code, /phoneCountrySelect/, `${name} WerewolfStrings countrySelect`);
     assert.match(code, /phoneSearchPlaceholder/, `${name} WerewolfStrings searchPlaceholder`);

@@ -306,6 +306,7 @@ internal fun WerewolfPhoneInputFieldView(
     val inputFocused by groupInteraction.collectIsFocusedAsState()
     val triggerHovered by triggerInteraction.collectIsHoveredAsState()
     val triggerPressed by triggerInteraction.collectIsPressedAsState()
+    val triggerFocused by triggerInteraction.collectIsFocusedAsState()
 
     val animSpec = remember(reduced, style.transitionDurationMs, style.transitionEasing) {
         if (reduced) snap() else tween<Color>(durationMillis = style.transitionDurationMs, easing = style.transitionEasing.toCubicBezierEasing())
@@ -363,6 +364,8 @@ internal fun WerewolfPhoneInputFieldView(
             modifier = Modifier
                 .fillMaxHeight()
                 .werewolfHitArea()
+                .hoverable(interactionSource = triggerInteraction, enabled = triggerInteractive)
+                .werewolfFocusRing(visible = triggerFocused && triggerInteractive, shape = RectangleShape, inside = true)
                 .werewolfOverlay(style.triggerHoverOverlay, RectangleShape, active = triggerInteractive && triggerHovered && !triggerPressed)
                 .werewolfOverlay(style.triggerPressedOverlay, RectangleShape, active = triggerInteractive && triggerPressed)
                 .drawBehind {
@@ -379,9 +382,9 @@ internal fun WerewolfPhoneInputFieldView(
                 .clickable(
                     interactionSource = triggerInteraction,
                     indication = null,
-                    enabled = enabled,
+                    enabled = enabled && !readOnly,
                     role = Role.Button,
-                    onClick = { if (!readOnly) onOpenPicker() },
+                    onClick = onOpenPicker,
                 )
                 .padding(horizontal = style.triggerPaddingInline)
                 .werewolfVerticalControlPadding()
@@ -527,6 +530,7 @@ internal fun WerewolfPhoneCountryListView(
                             .clip(itemShape)
                             .werewolfOverlay(style.itemHoverOverlay, itemShape, active = rowHovered && !rowPressed)
                             .werewolfOverlay(style.itemPressedOverlay, itemShape, active = rowPressed)
+                            .hoverable(interactionSource = rowInteraction)
                             .werewolfHitArea()
                             .clickable(
                                 interactionSource = rowInteraction,

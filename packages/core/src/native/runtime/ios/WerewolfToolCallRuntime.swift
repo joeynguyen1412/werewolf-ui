@@ -122,6 +122,7 @@ struct WerewolfToolCallView<Content: View>: View {
     @Environment(\.werewolfIcons) private var icons
     @Environment(\.werewolfStrings) private var strings
     @Environment(\.layoutDirection) private var layoutDirection
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @FocusState private var isFocused: Bool
     @State private var storedOpen: Bool
     @State private var isHovered = false
@@ -240,17 +241,36 @@ struct WerewolfToolCallView<Content: View>: View {
         let chevronAnim = motion.animation(style.chevronTransitionEasing, duration: style.chevronTransitionDuration)
         HStack(alignment: .center, spacing: style.headerGap) {
             statusMark
-            HStack(alignment: .firstTextBaseline, spacing: style.headerGap) {
-                Text(title)
-                    .werewolfFont(.sans, size: style.titleFontSize, weight: WerewolfFonts.weight(forToken: style.titleFontWeight))
-                    .foregroundStyle(style.titleColor)
-                    .fixedSize(horizontal: false, vertical: true)
-                if let tool, !tool.isEmpty {
-                    Text(tool)
-                        .werewolfFont(.mono, size: style.toolFontSize, weight: .regular)
-                        .foregroundStyle(style.toolColor)
-                        .lineLimit(1)
-                        .truncationMode(.tail)
+            Group {
+                if dynamicTypeSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: t.spacing2xs) {
+                        Text(title)
+                            .werewolfFont(.sans, size: style.titleFontSize, weight: WerewolfFonts.weight(forToken: style.titleFontWeight))
+                            .foregroundStyle(style.titleColor)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if let tool, !tool.isEmpty {
+                            Text(tool)
+                                .werewolfFont(.mono, size: style.toolFontSize, weight: .regular)
+                                .foregroundStyle(style.toolColor)
+                                .lineLimit(1)
+                                .truncationMode(.tail)
+                        }
+                    }
+                } else {
+                    HStack(alignment: .firstTextBaseline, spacing: style.headerGap) {
+                        Text(title)
+                            .werewolfFont(.sans, size: style.titleFontSize, weight: WerewolfFonts.weight(forToken: style.titleFontWeight))
+                            .foregroundStyle(style.titleColor)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .layoutPriority(1)
+                        if let tool, !tool.isEmpty {
+                            Text(tool)
+                                .werewolfFont(.mono, size: style.toolFontSize, weight: .regular)
+                                .foregroundStyle(style.toolColor)
+                                .lineLimit(1)
+                                .truncationMode(.tail)
+                        }
+                    }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

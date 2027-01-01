@@ -163,6 +163,9 @@ internal fun WerewolfCitationTrigger(
             BasicText(
                 text = "[$index]",
                 style = textStyle,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.clearAndSetSemantics {},
             )
         }
@@ -170,6 +173,9 @@ internal fun WerewolfCitationTrigger(
             BasicText(
                 text = resolvedDomain,
                 style = textStyle,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.clearAndSetSemantics {},
             )
         }

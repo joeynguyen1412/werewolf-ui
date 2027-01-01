@@ -42,6 +42,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -156,6 +157,7 @@ internal fun WerewolfToolCallHost(
     val strings = LocalWerewolfStrings.current
     val reduced = rememberReduceMotion()
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val stackedHeader = LocalDensity.current.fontScale >= 1.5f
 
     val expandable = input != null || output != null || content != null
     var storedOpen by remember { mutableStateOf(defaultOpen) }
@@ -280,25 +282,47 @@ internal fun WerewolfToolCallHost(
                 }
             }
 
-            Row(
-                modifier = Modifier
-                    .weight(1f)
-                    .clearAndSetSemantics {},
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(style.headerGap),
-            ) {
-                BasicText(
-                    text = title,
-                    style = titleStyle,
-                    modifier = Modifier.weight(1f, fill = false),
-                )
-                if (!tool.isNullOrEmpty()) {
+            if (stackedHeader) {
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clearAndSetSemantics {},
+                    verticalArrangement = Arrangement.spacedBy(t.spacing2xs),
+                ) {
                     BasicText(
-                        text = tool,
-                        style = toolStyle,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+                        text = title,
+                        style = titleStyle,
                     )
+                    if (!tool.isNullOrEmpty()) {
+                        BasicText(
+                            text = tool,
+                            style = toolStyle,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            } else {
+                Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clearAndSetSemantics {},
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(style.headerGap),
+                ) {
+                    BasicText(
+                        text = title,
+                        style = titleStyle,
+                    )
+                    if (!tool.isNullOrEmpty()) {
+                        BasicText(
+                            text = tool,
+                            style = toolStyle,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false),
+                        )
+                    }
                 }
             }
 

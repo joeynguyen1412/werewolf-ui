@@ -1628,10 +1628,10 @@ class WerewolfComponentSnapshotsTest {
         Column(verticalArrangement = Arrangement.spacedBy(theme.spacingMd)) {
             WerewolfCollapsible(
                 defaultOpen = true,
-                trigger = {
+                trigger = { isOpen ->
                     WerewolfText("Thought for 4s")
                     Image(
-                        imageVector = icons.chevronDown,
+                        imageVector = if (isOpen) icons.chevronUp else icons.chevronDown,
                         contentDescription = null,
                         colorFilter = ColorFilter.tint(LocalWerewolfContentColor.current),
                         modifier = Modifier.size(theme.sizeIconMd),
@@ -1667,7 +1667,10 @@ class WerewolfComponentSnapshotsTest {
     fun copyButton() = paparazzi.snapshotDarkScales {
         val theme = LocalWerewolf.current
         Column(verticalArrangement = Arrangement.spacedBy(theme.spacingMd)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(theme.spacingSm),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 WerewolfCopyButton(value = "a", variant = WerewolfCopyButtonVariant.Ghost, size = WerewolfCopyButtonSize.Sm)
                 WerewolfCopyButton(value = "a", variant = WerewolfCopyButtonVariant.Ghost, size = WerewolfCopyButtonSize.Md)
                 WerewolfCopyButton(value = "a", variant = WerewolfCopyButtonVariant.Ghost, size = WerewolfCopyButtonSize.Lg)
@@ -1737,7 +1740,7 @@ class WerewolfComponentSnapshotsTest {
     @Test
     fun citation() = paparazzi.snapshotDarkScales(renderLayersSettled = true) {
         val theme = LocalWerewolf.current
-        Column(verticalArrangement = Arrangement.spacedBy(theme.spacingMd)) {
+        Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
             Row(horizontalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
                 WerewolfCitation(
                     title = "Design tokens reference",
@@ -1752,11 +1755,11 @@ class WerewolfComponentSnapshotsTest {
                     index = "2",
                     showDomain = true,
                 )
-                WerewolfCitation(
-                    title = "CLI reference",
-                    href = "https://www.werewolf-ui.dev/docs/cli",
-                )
             }
+            WerewolfCitation(
+                title = "CLI reference",
+                href = "https://www.werewolf-ui.dev/docs/cli",
+            )
         }
     }
 
