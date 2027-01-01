@@ -1,0 +1,73 @@
+name: Bug report
+description: A component, the CLI, the MCP server or the docs site does something wrong.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please try the newest version first: `npx werewolf-ui@latest update` shows which web components in your app are behind.
+        For a security problem, use [private reporting](https://github.com/joeynguyen1412/werewolf-ui/security/advisories/new) instead.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where is the problem?
+      options:
+        - Component
+        - CLI
+        - MCP server or design skill
+        - Tokens or theme
+        - Docs site
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Framework or platform
+      multiple: true
+      options:
+        - React
+        - Vue
+        - Svelte
+        - Angular
+        - SwiftUI
+        - Jetpack Compose
+        - Not specific to one
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happens, and what did you expect?
+      description: Name the component or command. A screenshot or the full error text helps.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The shortest code or list of commands that shows it, or a link to a small repository.
+      placeholder: |
+        1. npx werewolf-ui add dialog
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Werewolf UI version
+      description: From `npx werewolf-ui --version`, or the version you installed.
+      placeholder: 0.2.5
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Framework version, browser or device, Node version and operating system, as far as they matter.
+      placeholder: Next.js 16, Safari on iOS 27, Node 24, macOS
+  - type: input
+    id: agent
+    attributes:
+      label: Coding agent
+      description: If an agent wrote the code or ran the command, which one?
+      placeholder: Claude Code, Cursor, Codex

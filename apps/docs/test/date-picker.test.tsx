@@ -98,9 +98,11 @@ describe("DatePicker in the browser", () => {
     expect(trigger().textContent).toBe("When does it start?")
     await act(async () => trigger().click())
     const day = [...document.querySelectorAll("td[data-day]:not([data-outside]) button")] as HTMLButtonElement[]
+    const year = day[0].closest("td")!.dataset.day!.slice(0, 4)
     await act(async () => day[0].click())
     expect(trigger().textContent).not.toBe("When does it start?")
-    expect(trigger().textContent).toMatch(/2026/)
+    expect(year).toMatch(/^\d{4}$/)
+    expect(trigger().textContent).toContain(year)
   })
 
   test("opening the trigger opens a dialog; picking a day closes it", async () => {

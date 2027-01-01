@@ -1,0 +1,54 @@
+name: Component request
+description: Propose a new component, or a prop or variant for an existing one.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please check the [component list](https://www.werewolf-ui.dev/components) and the [backlog](https://github.com/joeynguyen1412/werewolf-ui/blob/main/docs/component-backlog.md) first. It may already exist or be planned.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What are you proposing?
+      options:
+        - A new component
+        - A prop or variant for an existing component
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: Component
+      placeholder: Textarea
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you building, and what is missing?
+      description: Describe the screen and the problem. What do you or your agent write today instead?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: How could it work?
+      description: Props, states, keyboard behavior or a short code example. A rough idea is fine. Please describe the behavior instead of linking another design system.
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Where do you need it?
+      multiple: true
+      options:
+        - React
+        - Vue
+        - Svelte
+        - Angular
+        - SwiftUI
+        - Jetpack Compose
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Contributing
+      options:
+        - label: I would like to work on this myself.

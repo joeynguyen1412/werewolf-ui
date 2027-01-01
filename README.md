@@ -177,9 +177,19 @@ npx werewolf-ui tokens build --platform ios --out exported-tokens
 npx werewolf-ui tokens build --platform android --out exported-tokens
 ```
 
-## Werewolf UI Templates
+## Free vs Templates
 
-Werewolf UI Templates adds whole apps, page blocks, effects and motion built on this MIT core. See the library at [werewolf-ui.dev/pro](https://www.werewolf-ui.dev/pro).
+Everything in this repository is free under the MIT license, for commercial projects too. Werewolf UI Templates is a separate paid library of finished apps built on it.
+
+| | Free | Templates |
+| --- | --- | --- |
+| **What you get** | Tokens, specs, 85 web components, 69 native components, agent rules and skill, CLI, MCP server, lint and render check | 17 apps with 54 screens, 45 page blocks and 23 effects, with recipes and prompts for your agent |
+| **Platforms** | React, Vue, Svelte, Angular, SwiftUI, Jetpack Compose | The same six for every screen |
+| **License** | MIT | Commercial: one developer, unlimited projects, client work included |
+| **Payment** | None | Once, no subscription |
+| **Source** | This repository | A separate registry, installed with the same CLI |
+
+The free core is complete without Templates. See the library and the current price at [werewolf-ui.dev/pro](https://www.werewolf-ui.dev/pro).
 
 ## Repository structure
 
@@ -202,7 +212,7 @@ Werewolf UI Templates adds whole apps, page blocks, effects and motion built on 
 
 ## Contributing
 
-Read [AGENTS.md](AGENTS.md) and [DESIGN.md](DESIGN.md) before opening a pull request.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. The rules behind it are in [AGENTS.md](AGENTS.md) and [DESIGN.md](DESIGN.md). Report security problems as [SECURITY.md](SECURITY.md) describes, never in a public issue.
 
 ### Local development
 
