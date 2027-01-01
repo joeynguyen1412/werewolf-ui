@@ -29,7 +29,7 @@ describe("Rating", () => {
 
   test("a partial star fills with a gradient up to its share", async () => {
     const html = await vueHtml(Rating, { readOnly: true, value: 3.5, dir: "ltr" })
-    expect(html).toContain('<stop offset="50%" stop-color="currentColor"')
+    expect(html).toContain('<stop offset="50%" style="stop-color:var(--color-warning);"')
     expect(html).toMatch(/fill="url\(#rf[^"]+i3\)"/)
   })
 

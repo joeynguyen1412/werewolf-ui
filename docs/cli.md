@@ -442,9 +442,9 @@ Messages are English and may change; codes are stable. Exit codes apply to CLI f
 | `WW_RENDER` | 1 (check) | A render finding from `check`, or from the MCP `check_page` tool: `details.name` says which. A warning; `check` exits 1 when any fires. |
 | `WW_SEED` | 2 | The seed is malformed or a choice is out of range. |
 | `WW_SHADOW_BORDER` | lint warning | A visible all-sides `border` paired with an elevation shadow (`shadow-low`, `shadow-med`, `shadow-high`) on the same layer. Use `ring-1 ring-border` with the shadow instead. |
-| `WW_SIZE` | lint error | A control height outside the element size tokens, or a per-breakpoint size. |
+| `WW_SIZE` | lint error | A control height outside the element size tokens, or a per-breakpoint size. A breakpoint may set `w-element-*` to the step the control already has. |
 | `WW_SOLID_PAIR` | lint error | An on-solid text or icon token paired with a different fill. |
-| `WW_SPACING` | lint error | Numeric or arbitrary spacing where a spacing token is required. |
+| `WW_SPACING` | lint error | Numeric or arbitrary spacing where a spacing token is required. The one arbitrary padding allowed adds the safe area of its own edge: `pb-[calc(var(--spacing-xl)+var(--spacing-safe-bottom))]`. |
 | `WW_SURFACE` | lint warning | A v1 surface pattern where v2 uses tactile utilities: `border` + `bg-background-surface` instead of `surface-panel`, extra border/ring/shadow on `<Card>` or `surface-panel`, paused `bevel-raised`, `shadow-inset` on cards/fields/floating layers, or `ring-accent`/`glow-accent` on a `<Card>` or field focus. |
 | `WW_SYMLINK` | lint warning | A symbolic link was skipped during traversal. |
 | `WW_TOKEN_PROPERTY` | lint error | A real token used for a property it does not supply. |

@@ -10,6 +10,9 @@ const OUTLINE_TRANSITION = /\b(?:all|colors|outline-color)\b/i;
 const Z_CLASS = /^(-?)z-(.+)$/;
 const Z_STEPS = ['sticky', 'overlay', 'popover'];
 const SPACING_CLASS = /^(-?)(p[xysetrbl]?|m[xysetrbl]?|gap(?:-[xy])?|space-[xy])-(.+)$/;
+const SAFE_AREA_PADDING = /^calc\(\s*var\(--(spacing-(?!safe-)[\w-]+)\)\s*\+\s*var\(--spacing-safe-(top|right|bottom|left)\)\s*\)$/;
+const ELEMENT_SIZE = /^(h|w|size)-element-(.+)$/;
+const RESPONSIVE_VARIANT = /^(?:sm|md|lg|xl|2xl|min-|max-)/;
 const SPACING_PROPERTY = /^(?:padding|margin)(?:-(?:top|right|bottom|left|block|inline)(?:-(?:start|end))?)?$|^(?:column-|row-)?gap$/;
 const COLOR_PROPERTY = /^(?:color|background(?:-color|-image)?|border(?:-(?:top|right|bottom|left|block|inline))?(?:-color)?|outline(?:-color)?|box-shadow|text-shadow|fill|stroke|caret-color|accent-color|text-decoration(?:-color)?)$/;
 const COLOR_UTILITY = /^(bg|text|border(?:-[xysetrbl])?|ring(?:-offset)?|inset-ring|outline|fill|stroke|divide|placeholder|decoration|shadow|inset-shadow|text-shadow|from|via|to|caret|accent)-(.+)$/;
@@ -25,6 +28,7 @@ function family(property) {
 
 export function compatibleTokens(property, utilities) {
   const names = [...utilities.names];
+  if (property === 'border-spacing') return names.filter(name => name.startsWith('spacing-'));
   const colors = colorNamespaces(names);
   const colorFamily = family(property);
   if (property === 'background-image') return names.filter(name => /^(?:color-background-|color-overlay-|color-accent)/.test(name));
@@ -128,6 +132,7 @@ function declarationRules(site, file, utilities) {
   if (/^(?:min-|max-)?(?:width|height)$/.test(property) && /(?:calc|min|max|clamp)\(/.test(value)) compatible = [...compatible, ...utilities.names].filter(name => /^(?:size-|spacing-|border-width$)/.test(name));
   if (property === 'border-radius' && /(?:calc|min|max|clamp)\(/.test(value)) compatible = [...compatible, ...utilities.names].filter(name => /^(?:radius-|spacing-|border-width$)/.test(name));
   if (/^background/.test(property) && /::-webkit-scrollbar-thumb(?:\b|:)/.test(site.context.selector ?? '')) compatible = [...compatible, ...utilities.names].filter(name => /^(?:color-background-|color-border)/.test(name));
+  if (property === 'stroke') compatible = [...compatible, 'color-background-raised', 'color-background-track'];
   const variables = variableNames(value);
   for (const name of variables) {
     if (!PUBLIC_PREFIX.test(name)) continue;
@@ -225,7 +230,24 @@ function arbitraryProperty(root, value, type) {
   return { text: 'font-size', opacity: 'opacity', rounded: 'border-radius', h: 'height', w: 'width', size: 'width' }[root];
 }
 
-function classRules(site, file, utilities) {
+function safeAreaPadding(base, utilities) {
+  const candidate = arbitraryValue(base, utilities);
+  const padding = /^p([trbl])$/.exec(candidate?.root ?? '');
+  const match = padding && SAFE_AREA_PADDING.exec(candidate.value);
+  return Boolean(match) && utilities.names.has(match[1]) && match[2].startsWith(padding[1]);
+}
+
+const isResponsive = variants => variants.some(variant => RESPONSIVE_VARIANT.test(variant));
+
+function keepsElementStep(site, size, sites) {
+  if (size[1] !== 'w') return false;
+  const steps = sites.filter(other => other !== site && other.kind === 'class' && compatibleContext(other, site))
+    .map(other => splitCandidate(other.value)).filter(({ variants }) => !isResponsive(variants))
+    .map(({ base }) => ELEMENT_SIZE.exec(base)?.[2]).filter(Boolean);
+  return steps.length > 0 && steps.every(step => step === size[2]);
+}
+
+function classRules(site, file, utilities, sites) {
   const diagnostics = [];
   const parsed = splitCandidate(site.value);
   const { base, variants } = parsed;
@@ -234,17 +256,17 @@ function classRules(site, file, utilities) {
   if (variants.includes('dark')) diagnostics.push(report(site, file, 'WW_DARK_VARIANT', 'Tokens switch with data-theme. Inspect this dark variant manually.'));
   const spacing = SPACING_CLASS.exec(base);
   const zeroSpacing = spacing && /^(?:0(?:\.0+)?|\[0(?:px|rem|em|%)?\])$/.test(spacing[3]);
-  if (spacing && !zeroSpacing && /^(?:\d+(?:\.\d+)?$|px$|\[|\()/.test(spacing[3])) {
+  if (spacing && !zeroSpacing && !safeAreaPadding(base, utilities) && /^(?:\d+(?:\.\d+)?$|px$|\[|\()/.test(spacing[3])) {
     const pixels = /^\[([\d.]+px)\]$/.exec(spacing[3])?.[1];
     const exact = choices.filter(name => utilities.metadata.get(name).tokens.some(token => utilities.theme.modes.dark[token] === pixels));
     const replacement = exact.length === 1 ? replacementClass(site.value, `${spacing[1]}${exact[0]}`) : null;
     diagnostics.push(report(site, file, 'WW_SPACING', 'Use spacing tokens for padding, margin, gap and space.', suggest(), replacement));
   }
-  const size = /^(?:h|w|size)-element-(.+)$/.exec(base);
-  const responsive = variants.some(v => /^(?:sm|md|lg|xl|2xl|min-|max-)/.test(v));
+  const size = ELEMENT_SIZE.exec(base);
+  const responsive = isResponsive(variants);
   const control = /^(?:button|input|select|textarea)$/.test(site.context.element ?? '');
   if (/^(?:h|w|size)-(?:xs|sm|md|lg|xl)$/.test(base) || (control && responsive && /^h-(?:\d|\[|\()/.test(base))) diagnostics.push(report(site, file, 'WW_SIZE', 'Control heights use element tokens without breakpoint overrides.'));
-  if (size && (!utilities.available(base) || variants.some(v => /^(?:sm|md|lg|xl|2xl|min-|max-)/.test(v)))) diagnostics.push(report(site, file, 'WW_SIZE', 'Control sizes are sm, md, lg or xl and do not change at layout breakpoints.', suggest()));
+  if (size && (!utilities.available(base) || (responsive && !keepsElementStep(site, size, sites)))) diagnostics.push(report(site, file, 'WW_SIZE', 'Control sizes are sm, md, lg or xl and do not change at layout breakpoints.', suggest()));
   const meta = utilities.metadata.get(base.split('/')[0]);
   const fontSize = meta?.tokens.some(name => /^font-size-|(?:heading-\d+|body)-size$/.test(name)) ||
     (base.startsWith('text-') && utilities.declarations(base).some(declaration => declaration.property === 'font-size'));
@@ -613,7 +635,7 @@ function motionRules(sites, file, utilities, unresolved) {
 
 export function evaluateRules({ sites, file, utilities, unresolved = [] }) {
   const resolved = sites.filter(site => !site.context.unresolved);
-  const diagnostics = [...resolved.flatMap(site => site.kind === 'class' ? classRules(site, file, utilities) : declarationRules(site, file, utilities)),
+  const diagnostics = [...resolved.flatMap(site => site.kind === 'class' ? classRules(site, file, utilities, resolved) : declarationRules(site, file, utilities)),
     ...pairingRules(resolved, file, utilities, unresolved),
     ...v2Rules(resolved, file, utilities, unresolved),
     ...motionRules(resolved, file, utilities, unresolved)];

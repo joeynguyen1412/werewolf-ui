@@ -256,6 +256,60 @@ test('utility designs cache normalized seeds within their selected manifest only
   assert.equal(other.theme.dataVersion, assets.dataVersion);
 });
 
+const classCodes = async classes => (await run(jsx(classes))).diagnostics.map(d => d.code);
+
+test('padding may add the safe area of its own edge to a spacing token, and nothing else', async () => {
+  for (const classes of [
+    'pt-[calc(var(--spacing-xl)+var(--spacing-safe-top))]',
+    'pr-[calc(var(--spacing-lg)+var(--spacing-safe-right))]',
+    'pb-[calc(var(--spacing-md)_+_var(--spacing-safe-bottom))]',
+    'md:pl-[calc(var(--spacing-xl)+var(--spacing-safe-left))]',
+  ]) assert.deepEqual(await classCodes(classes), [], classes);
+  for (const classes of [
+    'pt-[calc(var(--spacing-xl)+var(--spacing-safe-bottom))]',
+    'p-[calc(var(--spacing-xl)+var(--spacing-safe-top))]',
+    'mt-[calc(var(--spacing-xl)+var(--spacing-safe-top))]',
+    'gap-[calc(var(--spacing-xl)+var(--spacing-safe-top))]',
+    'pt-[calc(16px+var(--spacing-safe-top))]',
+    'pt-[calc(var(--spacing-xl)-var(--spacing-safe-top))]',
+    'pt-[calc(var(--spacing-xl)+var(--spacing-safe-top)+4px)]',
+    'pt-[calc(var(--spacing-xl)+var(--spacing-lg))]',
+    'pt-[calc(var(--spacing-safe-top)+var(--spacing-safe-top))]',
+    'pt-[calc(var(--spacing-huge)+var(--spacing-safe-top))]',
+    'pt-[calc(var(--size-element-md)+var(--spacing-safe-top))]',
+    'pt-[var(--spacing-safe-top)]',
+    'pt-[13px]',
+  ]) assert.deepEqual(await classCodes(classes), ['WW_SPACING'], classes);
+});
+
+test('a breakpoint may set the width to the element step the control already has, never to another step', async () => {
+  for (const classes of ['h-element-md w-full max-md:w-element-md', 'max-md:in-data-compact:w-element-md size-element-md']) {
+    assert.deepEqual(await classCodes(classes), [], classes);
+  }
+  const branch = 'import { cn } from "@/lib/utils"; export const App = ({ rail }) => <button className={cn("max-md:w-element-md", rail && "w-element-md")} />;';
+  assert.deepEqual((await run(branch)).diagnostics.filter(d => d.code === 'WW_SIZE'), []);
+  for (const classes of [
+    'h-element-md md:w-element-lg',
+    'h-element-md w-element-lg md:w-element-lg',
+    'md:w-element-lg',
+    'h-element-md md:h-element-md',
+    'w-element-md md:size-element-md',
+  ]) assert.deepEqual(await classCodes(classes), ['WW_SIZE'], classes);
+  assert.deepEqual(await classCodes('h-element-md md:h-element-lg md:w-element-lg'), ['WW_SIZE', 'WW_SIZE']);
+});
+
+test('an SVG stroke can paint the raised base or the track of a ring, and no other background', async () => {
+  const inline = token => `export const App = () => <circle style={{ stroke: "var(--${token})" }} />;`;
+  for (const token of ['color-background-raised', 'color-background-track', 'color-border', 'color-accent']) {
+    assert.deepEqual((await run(inline(token))).diagnostics, [], token);
+    assert.deepEqual((await run(`.x { stroke: var(--${token}); }`, 'x.css')).diagnostics, [], token);
+  }
+  for (const token of ['color-background-red', 'color-background-chart-1', 'color-background-page', 'color-text-primary', 'spacing-md']) {
+    assert.deepEqual((await run(inline(token))).diagnostics.map(d => d.code), ['WW_TOKEN_PROPERTY'], token);
+  }
+  assert.deepEqual(await classCodes('stroke-background-raised'), ['WW_TOKEN_PROPERTY']);
+});
+
 test('absolute spacing alone establishes safe numeric fixes; rem-based utility spacing does not', async () => {
   const numeric = (await run(jsx('p-4'))).diagnostics[0];
   assert.equal(numeric.fix, null);

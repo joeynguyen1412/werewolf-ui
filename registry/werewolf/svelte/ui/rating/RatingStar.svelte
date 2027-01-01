@@ -8,9 +8,9 @@
   const uid = $props.id()
   const fillId = $derived(`rf${uid.replace(/[^a-zA-Z0-9_-]/g, "")}i${index}`)
   const partial = $derived(fraction > 0 && fraction < 1)
-  // The icon draws an <svg>, so its inline style is a string: the warning color, and the gradient as the fill.
+  // The icon draws an <svg>, so its inline style is a string.
   const glyphColor = $derived(disabled ? "var(--color-icon-disabled)" : "var(--color-warning)")
-  const glyphStyle = $derived(`color: ${glyphColor}; fill: url(#${fillId})`)
+  const glyphStyle = $derived(`fill: url(#${fillId})`)
 </script>
 
 <span data-slot="rating-icon" aria-hidden="true">
@@ -23,7 +23,7 @@
     >
       <defs>
         <linearGradient id={fillId} x1={rtl ? "1" : "0"} x2={rtl ? "0" : "1"} y1="0" y2="0">
-          <stop offset={`${fraction * 100}%`} stop-color="currentColor" />
+          <stop offset={`${fraction * 100}%`} style:stop-color={glyphColor} />
           <stop offset={`${fraction * 100}%`} stop-color="transparent" />
         </linearGradient>
       </defs>

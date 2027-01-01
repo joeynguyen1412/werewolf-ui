@@ -33,7 +33,7 @@ describe("Rating", () => {
 
   test("a partial star fills with a gradient up to its share", async () => {
     const html = await svelteHtml(rating, { readOnly: true, value: 3.5, dir: "ltr" })
-    expect(html).toMatch(/<stop (?:offset="50%" stop-color="currentColor"|stop-color="currentColor" offset="50%")/)
+    expect(html).toMatch(/<stop (?:offset="50%" style="stop-color: ?var\(--color-warning\);"|style="stop-color: ?var\(--color-warning\);" offset="50%")/)
     expect(html).toMatch(/fill="url\(#rf[^"]+i3\)"/)
   })
 

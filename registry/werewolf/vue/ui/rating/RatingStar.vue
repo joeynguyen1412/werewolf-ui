@@ -16,11 +16,11 @@ const partial = computed(() => fraction > 0 && fraction < 1)
       :size="size"
       :class="ratingGlyphClassName"
       :fill="`url(#${fillId})`"
-      :style="{ color: disabled ? 'var(--color-icon-disabled)' : 'var(--color-warning)', fill: `url(#${fillId})` }"
+      :style="{ fill: `url(#${fillId})` }"
     >
       <defs>
         <linearGradient :id="fillId" :x1="rtl ? '1' : '0'" :x2="rtl ? '0' : '1'" y1="0" y2="0">
-          <stop :offset="`${fraction * 100}%`" stop-color="currentColor" />
+          <stop :offset="`${fraction * 100}%`" :style="{ stopColor: disabled ? 'var(--color-icon-disabled)' : 'var(--color-warning)' }" />
           <stop :offset="`${fraction * 100}%`" stop-color="transparent" />
         </linearGradient>
       </defs>
