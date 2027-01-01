@@ -9,11 +9,8 @@ import { CONSENT_COOKIE, writeConsent } from "@/lib/consent"
 
 const posthog = vi.hoisted(() => ({
   loaded: 0,
-  optedOut: false,
   init: vi.fn(),
   capture: vi.fn(),
-  opt_out_capturing: vi.fn(),
-  opt_in_capturing: vi.fn(),
 }))
 
 let root: Root
@@ -34,10 +31,10 @@ beforeEach(() => {
   vi.doMock("posthog-js", async () => {
     posthog.loaded += 1
     await hold
-    return { default: { ...posthog, has_opted_out_capturing: () => posthog.optedOut } }
+    return { default: posthog }
   })
   vi.stubEnv("NEXT_PUBLIC_POSTHOG_KEY", "phc_test")
-  Object.assign(posthog, { loaded: 0, optedOut: false })
+  posthog.loaded = 0
   hold = null
   vi.clearAllMocks()
   Object.defineProperty(navigator, "doNotTrack", { value: null, configurable: true })
@@ -68,17 +65,17 @@ test("opting in fetches it once and records the page the visitor is on", async (
   expect(posthog.capture).toHaveBeenCalledExactlyOnceWith("$pageview", { $current_url: window.location.href })
 })
 
-test("withdrawing consent stops it, and opting in again resumes without a second start", async () => {
+// What withdrawing stops is tested on the real library, in analytics-withdrawal.test.tsx.
+test("opting in again after withdrawing resumes without a second start", async () => {
   await mount()
   await act(async () => writeConsent(true))
   await settle()
   await act(async () => writeConsent(false))
   await settle()
-  expect(posthog.opt_out_capturing).toHaveBeenCalled()
-  posthog.optedOut = true
+  expect(posthog.capture).toHaveBeenCalledTimes(1)
   await act(async () => writeConsent(true))
   await settle()
-  expect(posthog.opt_in_capturing).toHaveBeenCalledTimes(1)
+  expect(posthog.capture).toHaveBeenCalledTimes(2)
   expect(posthog.init).toHaveBeenCalledTimes(1)
 })
 

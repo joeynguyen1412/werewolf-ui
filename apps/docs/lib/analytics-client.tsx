@@ -24,6 +24,8 @@ function load(): Promise<PostHog | null> {
         ui_host: "https://eu.posthog.com",
         persistence: "memory",
         cookieless_mode: "always",
+        // This mode ignores opt_out_capturing(), so every event, page leave included, is checked here as it is captured.
+        before_send: (event) => (readConsent() === "granted" ? event : null),
         disable_session_recording: true,
         autocapture: false,
         capture_pageview: false,
@@ -46,7 +48,7 @@ function load(): Promise<PostHog | null> {
 export function recordEvent(name: "prompt_copied", properties: Record<string, string>) {
   if (readConsent() !== "granted") return;
   void load().then((posthog) => {
-    if (posthog && readConsent() === "granted") posthog.capture(name, properties);
+    posthog?.capture(name, properties);
   });
 }
 
@@ -63,7 +65,6 @@ function PageViews() {
     const url = window.location.href;
     void load().then((posthog) => {
       if (!posthog || readConsent() !== "granted") return;
-      if (posthog.has_opted_out_capturing()) posthog.opt_in_capturing();
       posthog.capture("$pageview", { $current_url: url });
     });
   }, [pathname, search]);
@@ -71,14 +72,11 @@ function PageViews() {
 }
 
 /**
- * Analytics runs only after the visitor opted in. Withdrawing consent unmounts it and stops PostHog, which keeps
- * nothing in the browser, so there is nothing to clear.
+ * Analytics runs only after the visitor opted in. Once consent is withdrawn, before_send drops every event. PostHog
+ * keeps nothing in the browser, so there is nothing to clear.
  */
 export function DocsAnalytics() {
   const status = useConsentStatus();
-  useEffect(() => {
-    if (status !== "granted") void client?.then((posthog) => posthog?.opt_out_capturing());
-  }, [status]);
   if (status !== "granted") return null;
   return (
     <Suspense fallback={null}>
