@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readdir, readFile } from 'node:fs/promises';
 import { createCore } from '../src/index.mjs';
 
 const dataUrl = new URL('../data/manifest.json', import.meta.url);
@@ -490,4 +491,50 @@ test('WW_MOTION warns about motion outside the system and leaves token motion al
     const result = await run(content, content.startsWith('.') ? 'x.css' : undefined);
     assert.deepEqual(result.diagnostics.filter(d => d.code === 'WW_MOTION'), [], content);
   }
+});
+
+test('border, outline and background properties that are not colors take their own tokens', async () => {
+  const codes = async (property, value) => (await run(`.x { ${property}: ${value}; }`, 'x.css')).diagnostics.map(d => d.code);
+  const valid = [
+    ['border-spacing', 'var(--spacing-xs)'],
+    ['border-radius', 'var(--radius-element)'],
+    ['border-top-left-radius', 'var(--radius-element)'],
+    ['border-start-end-radius', 'var(--radius-element)'],
+    ['border-radius', 'calc(var(--radius-element) - var(--spacing-2xs))'],
+    ['border-width', 'var(--border-width)'],
+    ['border-inline-start-width', 'var(--border-width)'],
+    ['border-inline-start-color', 'var(--color-border)'],
+    ['border', 'var(--border-width) solid var(--color-border)'],
+    ['outline-width', 'var(--outline-width-focus-ring)'],
+    ['outline-offset', 'var(--outline-offset-focus-ring)'],
+    ['outline', 'var(--outline-width-focus-ring) solid var(--color-focus-ring)'],
+    ['background-position', 'var(--spacing-md) center'],
+  ];
+  for (const [property, value] of valid) assert.deepEqual(await codes(property, value), [], `${property}: ${value}`);
+  const wrong = [
+    ['border-spacing', 'var(--color-accent)'],
+    ['border-radius', 'var(--color-border)'],
+    ['border-width', 'var(--color-border)'],
+    ['border-color', 'var(--radius-element)'],
+    ['border-inline-start-color', 'var(--spacing-xs)'],
+    ['outline-color', 'var(--outline-width-focus-ring)'],
+    ['border', 'var(--radius-element) solid var(--color-border)'],
+  ];
+  for (const [property, value] of wrong) assert.deepEqual(await codes(property, value), ['WW_TOKEN_PROPERTY'], `${property}: ${value}`);
+});
+
+test('the chart files that add installs carry no lint errors', async () => {
+  const root = new URL('../../../registry/werewolf/', import.meta.url);
+  const errors = [];
+  let count = 0;
+  for (const folder of ['lib/chart/', 'vue/lib/chart/', 'svelte/lib/chart/', 'angular/lib/chart/']) {
+    for (const name of await readdir(new URL(folder, root))) {
+      if (!/\.tsx?$/.test(name)) continue;
+      count++;
+      const result = await run(await readFile(new URL(folder + name, root), 'utf8'), folder + name);
+      errors.push(...result.diagnostics.filter(d => d.severity === 'error').map(d => `${d.file}:${d.range.start.line} ${d.message}`));
+    }
+  }
+  assert.ok(count > 4);
+  assert.deepEqual(errors, []);
 });
