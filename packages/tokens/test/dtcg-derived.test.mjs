@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { readSeed } from '../src/build.mjs';
-import { derivedTokens, deriveColors, deriveScales, deriveShadows, toCssDerived } from '../src/derive.mjs';
+import { derivedTokens, deriveColors, deriveScales, deriveShadows, radiusScale, toCssDerived } from '../src/derive.mjs';
+import { resolveTheme } from '../src/resolve.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '../../..');
 const alias = JSON.parse(fs.readFileSync(path.join(ROOT, 'tokens/alias.json'), 'utf8'));
@@ -120,7 +121,7 @@ function resolveRef(tree, token, seen = []) {
   for (const k of m[1].split('.')) node = node?.[k];
   assert.ok(node && typeof node === 'object' && '$value' in node, `missing ref ${m[1]}`);
   const target = resolveRef(tree, node, [...seen, m[1]]);
-  return { $type: token.$type ?? target.$type, $value: target.$value };
+  return { $type: target.$type, $value: target.$value };
 }
 
 for (const [seedName, seedPath] of SEEDS) {
@@ -235,5 +236,67 @@ test('toCssDerived round-trips all 0..255 sRGB channel values and 0..254 alpha v
       });
       assert.equal(translucent._derived.c.$value, `${rgbHex}${hexByte(i)}`);
     }
+  }
+});
+
+test('ease.spring cubicBezier fallback stays within 6% of the linear() spring curve', () => {
+  const derived = derivedTokens(readSeed(SEEDS[0][1]), 'dark');
+  const spring = derived._derived.ease.spring;
+  const [x1, y1, x2, y2] = spring.$value;
+  const inner = spring.$extensions['dev.werewolf-ui'].css.match(/^linear\((.*)\)$/)[1];
+  const stops = inner.split(',').map((part, idx, arr) => {
+    const tokens = part.trim().split(/\s+/);
+    const y = Number(tokens[0]);
+    const t = tokens[1] ? parseFloat(tokens[1]) / 100 : (idx === arr.length - 1 ? 1 : 0);
+    return { t, y };
+  });
+  const evalLinear = (t) => {
+    if (t <= 0) return stops[0].y;
+    if (t >= 1) return stops.at(-1).y;
+    for (let i = 1; i < stops.length; i++) {
+      const a = stops[i - 1], b = stops[i];
+      if (t <= b.t) {
+        if (b.t === a.t) return b.y;
+        return a.y + ((t - a.t) / (b.t - a.t)) * (b.y - a.y);
+      }
+    }
+    return stops.at(-1).y;
+  };
+  const bezier = (u, p1, p2) => 3 * (1 - u) ** 2 * u * p1 + 3 * (1 - u) * u ** 2 * p2 + u ** 3;
+  const evalBezier = (t) => {
+    let lo = 0, hi = 1;
+    for (let i = 0; i < 60; i++) {
+      const mid = (lo + hi) / 2;
+      if (bezier(mid, x1, x2) < t) lo = mid;
+      else hi = mid;
+    }
+    return bezier((lo + hi) / 2, y1, y2);
+  };
+  const sampleTs = [...stops.map((s) => s.t), ...Array.from({ length: 101 }, (_, i) => i / 100)];
+  let maxDiff = 0;
+  for (const t of sampleTs) {
+    maxDiff = Math.max(maxDiff, Math.abs(evalBezier(t) - evalLinear(t)));
+  }
+  console.log(`# spring max diff: ${(maxDiff * 100).toFixed(2)}%`);
+  assert.ok(maxDiff <= 0.06, `spring max diff ${(maxDiff * 100).toFixed(2)}% exceeds 6%`);
+});
+
+test('scientific notation measures round-trip through derivedTokens, toCssDerived, and resolveTheme', () => {
+  const baseSeed = readSeed(SEEDS[0][1]);
+  for (const [radiusBase, expectedValue] of [
+    ['0.0000001px', 1e-7],
+    ['1000000000000000000000px', 1e21],
+  ]) {
+    const seed = { ...baseSeed, 'radius-base': radiusBase };
+    const derived = derivedTokens(seed, 'dark');
+    assert.deepEqual(derived._derived.radius.element.$value, { value: expectedValue, unit: 'px' });
+    const cssDerived = toCssDerived(derived);
+    const expectedScale = radiusScale(radiusBase);
+    assert.equal(cssDerived._derived.radius.element.$value, expectedScale.element);
+    for (const [step, val] of Object.entries(expectedScale)) {
+      assert.equal(cssDerived._derived.radius[step].$value, val, `${radiusBase} ${step}`);
+    }
+    const theme = resolveTheme(seed, alias);
+    assert.equal(theme.dark['radius-element'], expectedScale.element);
   }
 });

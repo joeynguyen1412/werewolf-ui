@@ -314,9 +314,9 @@ function colorToHex(color) {
 }
 
 function parseMeasure(str) {
-  const match = /^(-?(?:\d+\.?\d*|\.\d+))(px|rem|ms|s|em)$/.exec(str);
+  const match = /^(-?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)(px|rem|ms|s|em)$/i.exec(str);
   if (!match) throw new Error(`Invalid measure: ${str}`);
-  return { value: Number(match[1]), unit: match[2] };
+  return { value: Number(match[1]), unit: match[2].toLowerCase() };
 }
 
 function shadowLayerToDtcg(layer) {
@@ -385,7 +385,7 @@ export function derivedTokens(seed, mode) {
       if (path[0] === 'ease' && path[1] === 'spring') {
         return {
           $type: 'cubicBezier',
-          $value: [0.2, 0.9, 0.25, 1],
+          $value: [0.36, 0.83, 0.32, 0.88],
           $extensions: { 'dev.werewolf-ui': { css: obj } },
         };
       }
