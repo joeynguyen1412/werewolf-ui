@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { readBuiltTokens } from '@werewolf-ui/tokens/build';
+import { readBuiltTokens } from '@werewolf-ui/tokens/read';
 import { createCore } from '../src/index.mjs';
 import { pathToFileURL } from 'node:url';
 

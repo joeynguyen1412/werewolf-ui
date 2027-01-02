@@ -3,7 +3,7 @@ import os from "node:os"
 import path from "node:path"
 import { beforeAll, expect, test } from "vitest"
 import { renderToStaticMarkup } from "react-dom/server"
-import { readBuiltTokens } from "@werewolf-ui/tokens/build"
+import { readBuiltTokens } from "@werewolf-ui/tokens/read"
 
 import { groupTokens, TOKEN_SECTIONS, tokenSection } from "@/lib/token-groups"
 import TokensPage from "@/app/[lang]/(docs)/docs/tokens/page"
@@ -85,4 +85,12 @@ test("the Size section shows each icon token with an icon of its size and explai
   expect(size).toContain("size-icon-md 16px")
   const vi = renderToStaticMarkup(await TokensPage({ params: Promise.resolve({ lang: "vi" }) }))
   expect(vi).toContain("Cỡ icon")
+})
+
+test("token-values reads via @werewolf-ui/tokens/read without pulling build, write, or style-dictionary", () => {
+  const source = fs.readFileSync(path.join(repoRoot, "apps/docs/lib/token-values.ts"), "utf8")
+  expect(source).toContain("@werewolf-ui/tokens/read")
+  expect(source).not.toContain("@werewolf-ui/tokens/build")
+  expect(source).not.toContain("@werewolf-ui/tokens/write")
+  expect(source).not.toContain("style-dictionary")
 })

@@ -9,7 +9,8 @@ import {
   wcagContrast, oklch, differenceCiede2000, filterDeficiencyProt, filterDeficiencyDeuter, filterDeficiencyTrit, parse, formatHex,
 } from 'culori';
 import Color from 'colorjs.io';
-import { build, readBuiltTokens } from '../src/build.mjs';
+import { build } from '../src/build.mjs';
+import { readBuiltTokens } from '../src/read.mjs';
 import { chartOrderFromAlias } from '../src/resolve.mjs';
 import { generateTheme, HUES as HUE_SEEDS, make, wcag as wcagOf } from '../src/theme.mjs';
 

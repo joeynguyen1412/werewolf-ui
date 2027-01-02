@@ -4,7 +4,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { wcagContrast, parse, formatHex } from 'culori';
-import { build, readBuiltTokens } from '../src/build.mjs';
+import { build } from '../src/build.mjs';
+import { readBuiltTokens } from '../src/read.mjs';
 import { resolveTheme } from '../src/resolve.mjs';
 
 // Opacity by role (DECISIONS 2026-10-09): exactly three tokens, no free scale, the same in every theme.

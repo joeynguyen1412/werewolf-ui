@@ -83,7 +83,6 @@ export function chartOrderFromAlias(alias) {
   });
 }
 
-/** Same shape as the json/*.tokens.json and werewolf.resolver.json files. */
 function resolveDtcgToken(tree, token, seen = []) {
   const v = token.$value;
   const m = typeof v === 'string' ? /^\{([^}]+)\}$/.exec(v) : null;

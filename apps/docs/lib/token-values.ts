@@ -1,6 +1,6 @@
 import fs from "node:fs"
 import path from "node:path"
-import { readBuiltTokens } from "@werewolf-ui/tokens/build"
+import { readBuiltTokens } from "@werewolf-ui/tokens/read"
 
 /** Built token JSON. Next runs with cwd apps/docs; vitest often runs from the monorepo root. */
 function findJsonDir(): string {

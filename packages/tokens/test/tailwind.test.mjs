@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { build, readBuiltTokens, readSeed } from '../src/build.mjs';
+import { build, readSeed } from '../src/build.mjs';
+import { readBuiltTokens } from '../src/read.mjs';
 import { deriveTouchOverrides } from '../src/derive.mjs';
 import { colorNamespaces, bridges, tailwindCss, splitShadow, GLASS_DROP } from '../src/tailwind.mjs';
 

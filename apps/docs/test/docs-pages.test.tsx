@@ -8,7 +8,8 @@ vi.mock("next/navigation", async (actual) => ({
   ...(await actual<typeof import("next/navigation")>()),
   useRouter: () => ({ push() {}, replace() {}, prefetch() {}, back() {}, forward() {}, refresh() {} }),
 }))
-import { build, readBuiltTokens } from "@werewolf-ui/tokens/build"
+import { build } from "@werewolf-ui/tokens/build"
+import { readBuiltTokens } from "@werewolf-ui/tokens/read"
 
 import { DocView, Inline } from "@/components/doc-view"
 import { HomePage } from "@/components/home-page"

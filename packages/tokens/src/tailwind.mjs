@@ -217,7 +217,7 @@ function cornerSmoothingCss(names, tokens) {
 }
 
 /**
- * @param {{ dark: Record<string, string>, light: Record<string, string> }} modes flat token maps (json/<mode>.json `tokens`)
+ * @param {{ dark: Record<string, string>, light: Record<string, string> }} modes flat token maps (from `resolveTheme` or `readBuiltTokens`)
  * @returns {string} tailwind.css
  */
 export function tailwindCss({ dark, light, touch = {}, colorMode = 'dark' }) {

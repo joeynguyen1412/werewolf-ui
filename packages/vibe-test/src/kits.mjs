@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { build, readBuiltTokens } from '../../tokens/src/build.mjs';
+import { build } from '../../tokens/src/build.mjs';
+import { readBuiltTokens } from '../../tokens/src/read.mjs';
 import { VARIANTS } from './variants.mjs';
 import { classDoc } from './classes.mjs';
 

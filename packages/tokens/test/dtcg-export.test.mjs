@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { readBuiltTokens, readSeed } from '../src/build.mjs';
+import { readSeed } from '../src/build.mjs';
+import { readBuiltTokens } from '../src/read.mjs';
 import { deriveTouchOverrides } from '../src/derive.mjs';
 import {
   chartOrderFromAlias,
@@ -218,4 +219,14 @@ test('resolver default follows colorMode and invalid modifier inputs throw', () 
   for (const bad of [null, [], 'dark', { unknown: 'dark' }, { theme: 'sepia' }, { theme: 123 }, { input: null }]) {
     assert.throws(() => resolveDtcgExport(resolver, files, bad), TypeError);
   }
+});
+
+test('src/read.mjs exports readBuiltTokens without importing write, build, style-dictionary, or culori', async () => {
+  const readPath = path.join(ROOT, 'packages/tokens/src/read.mjs');
+  const src = await fs.readFile(readPath, 'utf8');
+  for (const forbidden of ['./write.mjs', './build.mjs', 'style-dictionary', 'culori']) {
+    assert.ok(!src.includes(forbidden), `src/read.mjs must not import ${forbidden}`);
+  }
+  const mod = await import('../src/read.mjs');
+  assert.equal(typeof mod.readBuiltTokens, 'function');
 });

@@ -4,7 +4,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { wcagContrast, parse, formatHex } from 'culori';
-import { build, readBuiltTokens, readSeed as readSeedFile } from '../src/build.mjs';
+import { build, readSeed as readSeedFile } from '../src/build.mjs';
+import { readBuiltTokens } from '../src/read.mjs';
 import { derivedTokens } from '../src/derive.mjs';
 import { chartOrderFromAlias } from '../src/resolve.mjs';
 

@@ -3,7 +3,7 @@ import path from 'node:path';
 import net from 'node:net';
 import { once } from 'node:events';
 import { chromium } from 'playwright';
-import { readBuiltTokens } from '@werewolf-ui/tokens/build';
+import { readBuiltTokens } from '@werewolf-ui/tokens/read';
 import { startProcess, stopProcess, waitForClose } from './process.mjs';
 import { operatePage } from '../src/page-bridge.mjs';
 

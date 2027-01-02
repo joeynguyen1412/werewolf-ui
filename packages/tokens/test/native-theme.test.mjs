@@ -4,7 +4,8 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { readBuiltTokens, readSeed } from '../src/build.mjs';
+import { readSeed } from '../src/build.mjs';
+import { readBuiltTokens } from '../src/read.mjs';
 import { writeTokens } from '../src/write.mjs';
 import { legacyOutputBytes } from './helpers/legacy-native.mjs';
 

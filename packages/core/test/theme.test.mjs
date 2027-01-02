@@ -8,7 +8,8 @@ import http from 'node:http';
 import https from 'node:https';
 import { createCore } from '../src/index.mjs';
 import { WerewolfError } from '../src/errors.mjs';
-import { build, readBuiltTokens, readSeed } from '../../tokens/src/build.mjs';
+import { build, readSeed } from '../../tokens/src/build.mjs';
+import { readBuiltTokens } from '../../tokens/src/read.mjs';
 import { generateTheme as engineTheme } from '../../tokens/src/theme.mjs';
 import { themeFor } from '../../tokens/src/derive.mjs';
 

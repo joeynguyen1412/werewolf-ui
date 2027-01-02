@@ -1,7 +1,8 @@
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
-import { build, readBuiltTokens } from "@werewolf-ui/tokens/build"
+import { build } from "@werewolf-ui/tokens/build"
+import { readBuiltTokens } from "@werewolf-ui/tokens/read"
 
 export const repoRoot = path.resolve(import.meta.dirname, "../../../..")
 

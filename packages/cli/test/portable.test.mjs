@@ -9,7 +9,7 @@ import { pathToFileURL, fileURLToPath } from 'node:url';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { resolveTheme } from '../../tokens/src/resolve.mjs';
-import { readBuiltTokens } from '../../tokens/src/build.mjs';
+import { readBuiltTokens } from '../../tokens/src/read.mjs';
 import { createHash } from 'node:crypto';
 import { legacyOutputBytes } from '../../tokens/test/helpers/legacy-native.mjs';
 
