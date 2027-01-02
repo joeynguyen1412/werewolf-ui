@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { chartOrderFromAlias } from '@werewolf-ui/tokens/resolve';
 
 const read = (path) => fs.readFileSync(new URL(path, import.meta.url), 'utf8');
 const runtime = (platform, name) => read(`../src/native/runtime/${platform}/${name}.${platform === 'ios' ? 'swift' : 'kt'}`);
@@ -23,9 +24,10 @@ test('every chart runtime file exists for both platforms, hand-written and seed 
   }
 });
 
-test('the palette lists color-chart-1 to color-chart-8 in the order of tokens/chart-palette.json', () => {
-  const order = JSON.parse(read('../../../tokens/chart-palette.json')).order;
-  const alias = JSON.parse(read('../../../tokens/alias.json')).color;
+test('the palette lists color-chart-1 to color-chart-8 in the order of alias.json', () => {
+  const fullAlias = JSON.parse(read('../../../tokens/alias.json'));
+  const order = chartOrderFromAlias(fullAlias);
+  const alias = fullAlias.color;
   assert.equal(order.length, 8);
   order.forEach((hue, index) => {
     const role = alias.chart[index + 1];

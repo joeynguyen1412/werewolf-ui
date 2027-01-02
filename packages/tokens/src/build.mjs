@@ -25,7 +25,6 @@ export async function build({ seedPath = path.join(ROOT, 'tokens/seed.json'), ou
   await writeTokens({
     seed: readSeed(seedPath),
     alias: read(path.join(ROOT, 'tokens/alias.json')),
-    chart: read(path.join(ROOT, 'tokens/chart-palette.json')).order,
     out,
     platforms: ['web', 'ios', 'android'],
     colorMode,

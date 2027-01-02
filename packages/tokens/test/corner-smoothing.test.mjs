@@ -1,12 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { resolveTheme } from '../src/resolve.mjs';
+import { chartOrderFromAlias, resolveTheme } from '../src/resolve.mjs';
 import { renderTokens } from '../src/write.mjs';
 
 // Corner smoothing (DECISIONS 2026-11-21): one number token, the same for every seed and theme.
 const alias = JSON.parse(fs.readFileSync(new URL('../../../tokens/alias.json', import.meta.url), 'utf8'));
-const chart = JSON.parse(fs.readFileSync(new URL('../../../tokens/chart-palette.json', import.meta.url), 'utf8')).order;
+const chart = chartOrderFromAlias(alias);
 const seed = (radius) => ({ accent: '#111111', 'gray-tint': 0, 'radius-base': radius });
 
 test('alias.json has corner-smoothing as a number token that references the derived value', () => {

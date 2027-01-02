@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import { createCore } from '../src/index.mjs';
+import { createCatalog } from '../src/catalog.mjs';
 import { packageName } from '../src/dependency-count.mjs';
 
 const dataUrl = new URL('../data/manifest.json', import.meta.url);
@@ -161,4 +162,16 @@ test('remote index entries follow the bundled components in list and search, and
   // A cursor goes stale when the remote set changes between pages.
   const first = core.search({ query: 'a', limit: 1, remote });
   assert.throws(() => core.search({ query: 'a', limit: 1, remote: remote.slice(1), cursor: first.nextCursor }), { code: 'WW_CURSOR' });
+});
+
+test('catalog token search resolves $root tokens as group names and rejects legacy DEFAULT', async () => {
+  const core = await createCore({ dataUrl });
+  for (const name of ['color-border', 'color-accent']) {
+    const items = core.search({ query: name, kind: 'token', limit: 20 }).items;
+    assert.ok(items.some(item => item.name === name), `expected ${name} in token search`);
+    assert.ok(!items.some(item => item.name === `${name}-$root`), `must not expose ${name}-$root`);
+  }
+  const manifest = JSON.parse(await fs.readFile(dataUrl, 'utf8'));
+  manifest.tokens.alias.color.border = { DEFAULT: { $type: 'color', $value: '{_derived.neutral.border}' } };
+  assert.throws(() => createCatalog(manifest), /\$root/);
 });

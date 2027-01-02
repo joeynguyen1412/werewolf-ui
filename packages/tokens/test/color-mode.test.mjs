@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { renderTokens } from '../src/write.mjs';
+import { chartOrderFromAlias } from '../src/resolve.mjs';
 import { tailwindCss } from '../src/tailwind.mjs';
 import { COLOR_MODES, modeSelector } from '../src/color-mode.mjs';
 
@@ -10,7 +11,7 @@ const ROOT = path.resolve(import.meta.dirname, '../../..');
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, 'tokens', file), 'utf8'));
 const seed = Object.fromEntries(Object.entries(read('seed.json').seed).map(([field, token]) => [field, token.$value]));
 const alias = read('alias.json');
-const chart = read('chart-palette.json').order;
+const chart = chartOrderFromAlias(alias);
 const render = (colorMode) => renderTokens({ seed, alias, chart, platforms: ['web'], colorMode });
 const file = (artifacts, name) => artifacts.find((artifact) => artifact.path === name).content;
 const blockAt = (css, selector) => {

@@ -1,5 +1,5 @@
 {
-  "$description": "Public role tokens. Every value is a reference; nothing here is a raw value. Names flatten to kebab-case, DEFAULT is dropped (color.border.DEFAULT -> color-border).",
+  "$description": "Public role tokens. Every value is a reference; nothing here is a raw value. Names flatten to kebab-case, $root is dropped (color.border.$root -> color-border).",
   "color": {
     "background": {
       "page": {
@@ -482,7 +482,7 @@
         "$value": "{_derived.chart.marker-border}",
         "$description": "White border of inspected chart points in both modes, requested by Joey on 2026-10-16."
       },
-      "DEFAULT": {
+      "$root": {
         "$type": "color",
         "$value": "{_derived.neutral.border}"
       },
@@ -560,7 +560,7 @@
       "$value": "{_derived.focus-ring}"
     },
     "accent": {
-      "DEFAULT": {
+      "$root": {
         "$type": "color",
         "$value": "{_derived.accent.solid}",
         "$description": "The chosen accent signal for active states, pilot lights and brand highlights."
@@ -734,45 +734,46 @@
       "$description": "Solid fill for chart series, status dots, avatars. Text on it only with color-text-on-pink."
     },
     "chart": {
+      "$description": "Chart series order (color.chart.1 through color.chart.8), CVD-optimised by the theme generator (packages/tokens/src/theme.mjs). color-chart-1 through color-chart-8 are role aliases for the hue at each position; chartPalette returns these role names. Gray is excluded (reserved for \"other\" / no data). Red is reserved for series 8, after the greedy order. Pink participates in the greedy pool. Series 1 must reach WCAG 3:1 on background-page and background-surface in both modes; teal, green and orange take a lower light-mode lightness (HUES_LIGHT_L) so they reach 3:1 on the light surface, and orange leads. Red and green are never adjacent. Order = greedy max-min of the worst-case CIEDE2000 between color-<hue> solids under normal, protan, deutan and tritan vision (Machado 2009, severity 1) in both modes, with red held last. Achieved floor for the first 4 series: dE00 10.52 on the OKLCH values and on the shipped hex; tested >= 10. Series 5-8 drop to 8.92 / 4.42 / 1.45 / 6.35, so use more than 4 series only with labels or patterns.",
       "1": {
         "$type": "color",
         "$value": "{color.orange}",
-        "$description": "Chart series 1. Follows the first hue in chart-palette.json; use chartPalette to keep this order."
+        "$description": "Chart series 1. Follows the first hue in the CVD-ordered chart palette; use chartPalette to keep this order."
       },
       "2": {
         "$type": "color",
         "$value": "{color.blue}",
-        "$description": "Chart series 2. Follows the second hue in chart-palette.json; use chartPalette to keep this order."
+        "$description": "Chart series 2. Follows the second hue in the CVD-ordered chart palette; use chartPalette to keep this order."
       },
       "3": {
         "$type": "color",
         "$value": "{color.green}",
-        "$description": "Chart series 3. Follows the third hue in chart-palette.json; use chartPalette to keep this order."
+        "$description": "Chart series 3. Follows the third hue in the CVD-ordered chart palette; use chartPalette to keep this order."
       },
       "4": {
         "$type": "color",
         "$value": "{color.pink}",
-        "$description": "Chart series 4. Follows the fourth hue in chart-palette.json; use chartPalette to keep this order."
+        "$description": "Chart series 4. Follows the fourth hue in the CVD-ordered chart palette; use chartPalette to keep this order."
       },
       "5": {
         "$type": "color",
         "$value": "{color.yellow}",
-        "$description": "Chart series 5. Follows the fifth hue in chart-palette.json; use chartPalette to keep this order."
+        "$description": "Chart series 5. Follows the fifth hue in the CVD-ordered chart palette; use chartPalette to keep this order."
       },
       "6": {
         "$type": "color",
         "$value": "{color.teal}",
-        "$description": "Chart series 6. Follows the sixth hue in chart-palette.json; use chartPalette to keep this order."
+        "$description": "Chart series 6. Follows the sixth hue in the CVD-ordered chart palette; use chartPalette to keep this order."
       },
       "7": {
         "$type": "color",
         "$value": "{color.purple}",
-        "$description": "Chart series 7. Follows the seventh hue in chart-palette.json; use chartPalette to keep this order."
+        "$description": "Chart series 7. Follows the seventh hue in the CVD-ordered chart palette; use chartPalette to keep this order."
       },
       "8": {
         "$type": "color",
         "$value": "{color.red}",
-        "$description": "Chart series 8. Follows the eighth hue in chart-palette.json; use chartPalette to keep this order."
+        "$description": "Chart series 8. Follows the eighth hue in the CVD-ordered chart palette; use chartPalette to keep this order."
       },
       "band": {
         "1": {

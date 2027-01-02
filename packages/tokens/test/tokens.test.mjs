@@ -6,11 +6,12 @@ import path from 'node:path';
 import { wcagContrast, parse, formatHex } from 'culori';
 import { build, readSeed as readSeedFile } from '../src/build.mjs';
 import { derivedTokens } from '../src/derive.mjs';
+import { chartOrderFromAlias } from '../src/resolve.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '../../..');
 const alias = JSON.parse(fs.readFileSync(path.join(ROOT, 'tokens/alias.json'), 'utf8'));
 const HUES = ['gray', 'red', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple', 'pink'];
-const CHART = JSON.parse(fs.readFileSync(path.join(ROOT, 'tokens/chart-palette.json'), 'utf8')).order;
+const CHART = chartOrderFromAlias(alias);
 const STATUS = ['danger', 'success', 'warning', 'info'];
 // Status solids that take white text and icons (DECISIONS 2026-10-09).
 const WHITE_ON = ['danger', 'info'];
@@ -25,8 +26,15 @@ function blend(over, under) {
 
 function walk(obj, fn, p = []) {
   if (obj && typeof obj === 'object' && '$value' in obj) return fn(obj, p);
-  for (const [k, v] of Object.entries(obj ?? {})) if (!k.startsWith('$')) walk(v, fn, [...p, k]);
+  for (const [k, v] of Object.entries(obj ?? {})) if (!k.startsWith('$') || k === '$root') walk(v, fn, [...p, k]);
 }
+
+test('alias.json uses $root for root tokens and has no legacy DEFAULT keys', () => {
+  assert.ok('$value' in alias.color.border.$root);
+  assert.ok('$value' in alias.color.accent.$root);
+  assert.equal(alias.color.border.DEFAULT, undefined);
+  assert.equal(alias.color.accent.DEFAULT, undefined);
+});
 
 test('alias.json holds references only, no raw values', () => {
   walk(alias, (t, p) => assert.match(String(t.$value), /^\{[^}]+\}$/, `${p.join('.')} is not a reference`));

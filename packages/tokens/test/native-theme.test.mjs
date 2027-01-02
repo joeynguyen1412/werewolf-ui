@@ -5,12 +5,13 @@ import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { readSeed } from '../src/build.mjs';
+import { chartOrderFromAlias } from '../src/resolve.mjs';
 import { writeTokens } from '../src/write.mjs';
 import { legacyOutputBytes } from './helpers/legacy-native.mjs';
 
 const read = async (relative) => JSON.parse(await fs.readFile(new URL(relative, import.meta.url), 'utf8'));
 const alias = await read('../../../tokens/alias.json');
-const chart = (await read('../../../tokens/chart-palette.json')).order;
+const chart = chartOrderFromAlias(alias);
 const hashes = await read('./fixtures/build-sha256.json');
 const camel = (s) => s.replace(/-(\w)/g, (_, c) => c.toUpperCase());
 // The bottom Sheet's iOS-like scrim and spring are web only too (2026-11-18).

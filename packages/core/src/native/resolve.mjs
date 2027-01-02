@@ -160,11 +160,12 @@ function tokenTypes(alias) {
   const types = new Map();
   const visit = (node, path) => {
     if (node && typeof node === 'object' && Object.hasOwn(node, '$value')) {
-      if (typeof node.$type === 'string') types.set(path.filter(part => part !== 'DEFAULT').join('-'), node.$type);
+      if (typeof node.$type === 'string') types.set(path.filter(part => part !== '$root').join('-'), node.$type);
       return;
     }
     for (const [key, child] of Object.entries(node ?? {})) {
-      if (!key.startsWith('$')) visit(child, [...path, key]);
+      if (key === 'DEFAULT') throw new Error('Root token must be named "$root", not "DEFAULT".');
+      if (!key.startsWith('$') || key === '$root') visit(child, [...path, key]);
     }
   };
   visit(alias, []);

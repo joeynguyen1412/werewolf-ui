@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { build, readSeed } from '../src/build.mjs';
-import { resolveTheme, resolveTokens, tokensCss } from '../src/resolve.mjs';
+import { chartOrderFromAlias, resolveTheme, resolveTokens, tokensCss } from '../src/resolve.mjs';
 import { themeFor } from '../src/derive.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '../../..');
@@ -41,7 +41,8 @@ test('values use the CSS forms the Style Dictionary build produced', () => {
   assert.equal(dark['font-family-mono'], "'JetBrains Mono', ui-monospace, monospace");
   assert.equal(dark['font-family-sans'], 'Geist, ui-sans-serif, system-ui, sans-serif');
   assert.equal(dark['scale-pressed'], 0.96);
-  assert.ok('color-border' in dark && !('color-border-DEFAULT' in dark), 'DEFAULT is dropped from names');
+  assert.ok('color-border' in dark && !('color-border-$root' in dark), '$root is dropped from border name');
+  assert.ok('color-accent' in dark && !('color-accent-$root' in dark), '$root is dropped from accent name');
 });
 
 test('no _derived name or reference leaks into the result', () => {
@@ -63,4 +64,48 @@ test('resolveTheme exposes the engine checks without sharing its cached records'
   assert.ok(result.checks.length > 0);
   result.checks[0].pass = false;
   assert.ok(resolveTheme(seed, alias).checks.every(check => check.pass));
+});
+
+test('$root resolves to the parent token name and legacy DEFAULT throws', () => {
+  const resolved = resolveTokens({
+    color: {
+      border: { $root: { $type: 'color', $value: '{_derived.x}' } },
+      accent: { $root: { $type: 'color', $value: '{_derived.y}' } },
+    },
+  }, {
+    _derived: {
+      x: { $type: 'color', $value: '#111111' },
+      y: { $type: 'color', $value: '#222222' },
+    },
+  });
+  assert.deepEqual(resolved, { 'color-border': '#111111', 'color-accent': '#222222' });
+  assert.ok(!('color-border-$root' in resolved));
+  assert.ok(!('color-accent-$root' in resolved));
+  assert.throws(
+    () => resolveTokens({ color: { border: { DEFAULT: { $type: 'color', $value: '#111111' } } } }, {}),
+    /\$root/,
+  );
+});
+
+test('chartOrderFromAlias reads the 8 ordered hues and rejects invalid color.chart entries', () => {
+  assert.deepEqual(
+    chartOrderFromAlias(alias),
+    ['orange', 'blue', 'green', 'pink', 'yellow', 'teal', 'purple', 'red'],
+  );
+  assert.throws(() => chartOrderFromAlias({}), TypeError);
+  assert.throws(() => chartOrderFromAlias({ color: { chart: {} } }), TypeError);
+  assert.throws(() => chartOrderFromAlias({
+    color: { chart: { 1: { $value: '{color.orange}' }, 3: { $value: '{color.blue}' } } },
+  }), TypeError);
+  assert.throws(() => chartOrderFromAlias({
+    color: {
+      chart: Object.fromEntries(
+        ['orange', 'blue', 'green', 'pink', 'yellow', 'teal', 'purple', 'red', 'gray']
+          .map((hue, i) => [String(i + 1), { $value: `{color.${hue}}` }]),
+      ),
+    },
+  }), TypeError);
+  assert.throws(() => chartOrderFromAlias({
+    color: { chart: { 1: { $value: '{_derived.hue.orange.solid}' } } },
+  }), TypeError);
 });

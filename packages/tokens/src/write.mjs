@@ -3,7 +3,7 @@ import path from 'node:path';
 import StyleDictionary from 'style-dictionary';
 import { parse } from 'culori';
 import { derivedTokens } from './derive.mjs';
-import { aliasForChart, resolveTheme, tokensJson } from './resolve.mjs';
+import { aliasForChart, chartOrderFromAlias, resolveTheme, tokensJson } from './resolve.mjs';
 import { captureNativeTokens, kotlinTheme, swiftTheme } from './native-theme.mjs';
 import { assertColorMode, modeBlocks, modeSelector, systemDarkBlock } from './color-mode.mjs';
 
@@ -30,7 +30,8 @@ function validateAlias(alias) {
   let count = 0;
   function visit(group) {
     for (const [name, token] of Object.entries(group)) {
-      if (name.startsWith('$')) continue;
+      if (name === 'DEFAULT') throw new TypeError('Root token must be named "$root", not "DEFAULT".');
+      if (name.startsWith('$') && name !== '$root') continue;
       if (!token || typeof token !== 'object' || Array.isArray(token)) throw new TypeError(`Invalid alias group ${name}.`);
       if (Object.hasOwn(token, '$value')) {
         if (typeof token.$value !== 'string' || !/^\{[^{}]+\}$/.test(token.$value)) {
@@ -55,8 +56,8 @@ function validateChart(chart, theme) {
 StyleDictionary.registerTransform({
   name: 'name/werewolf',
   type: 'name',
-  // color.border.DEFAULT -> color-border, color.text.on-accent -> color-text-on-accent
-  transform: (t) => t.path.filter((p) => p !== 'DEFAULT').join('-'),
+  // color.border.$root -> color-border, color.text.on-accent -> color-text-on-accent
+  transform: (t) => t.path.filter((p) => p !== '$root').join('-'),
 });
 
 const value = (t) => t.$value ?? t.value;
@@ -145,13 +146,15 @@ export async function renderTokens({ seed, alias, chart, platforms, colorMode = 
   validatePlatforms(platforms);
   assertColorMode(colorMode);
   validateAlias(alias);
-  validateChart(chart, resolveTheme(seed, alias));
-  const theme = resolveTheme(seed, aliasForChart(alias, chart), { colorMode });
+  const chartOrder = chart === undefined ? chartOrderFromAlias(alias) : chart;
+  validateChart(chartOrder, resolveTheme(seed, alias));
+  const effectiveAlias = aliasForChart(alias, chartOrder);
+  const theme = resolveTheme(seed, effectiveAlias, { colorMode });
   const artifacts = new Map();
   const publicOnly = (t) => t.path[0] !== '_derived';
   for (const mode of MODES) {
     const config = {
-      tokens: { ...alias, ...derivedTokens(seed, mode) },
+      tokens: { ...effectiveAlias, ...derivedTokens(seed, mode) },
       usesDtcg: true,
       log: { verbosity: 'silent', warnings: 'disabled' },
       platforms: {
@@ -168,12 +171,12 @@ export async function renderTokens({ seed, alias, chart, platforms, colorMode = 
         ios: {
           transforms: ['attribute/cti', 'name/werewolf', 'fontFamily/css'],
           buildPath: 'ios/',
-          files: [{ destination: `Werewolf${pascal(mode)}.swift`, format: 'werewolf/swift', filter: publicOnly, options: { typeName: `Werewolf${pascal(mode)}`, chart, touch: theme.touch } }],
+          files: [{ destination: `Werewolf${pascal(mode)}.swift`, format: 'werewolf/swift', filter: publicOnly, options: { typeName: `Werewolf${pascal(mode)}`, chart: chartOrder, touch: theme.touch } }],
         },
         android: {
           transforms: ['attribute/cti', 'name/werewolf', 'fontFamily/css'],
           buildPath: 'android/',
-          files: [{ destination: `Werewolf${pascal(mode)}.kt`, format: 'werewolf/kotlin', filter: publicOnly, options: { typeName: `Werewolf${pascal(mode)}`, chart, touch: theme.touch } }],
+          files: [{ destination: `Werewolf${pascal(mode)}.kt`, format: 'werewolf/kotlin', filter: publicOnly, options: { typeName: `Werewolf${pascal(mode)}`, chart: chartOrder, touch: theme.touch } }],
         },
       },
     };
@@ -191,13 +194,13 @@ export async function renderTokens({ seed, alias, chart, platforms, colorMode = 
   }
   if (platforms.includes('ios') || platforms.includes('android')) {
     const captured = {
-      dark: await captureNativeTokens({ ...alias, ...derivedTokens(seed, 'dark') }),
-      light: await captureNativeTokens({ ...alias, ...derivedTokens(seed, 'light') }),
+      dark: await captureNativeTokens({ ...effectiveAlias, ...derivedTokens(seed, 'dark') }),
+      light: await captureNativeTokens({ ...effectiveAlias, ...derivedTokens(seed, 'light') }),
     };
     if (platforms.includes('ios')) artifacts.set('ios/WerewolfTokens.swift', swiftTheme(captured));
     if (platforms.includes('android')) artifacts.set('android/WerewolfTokens.kt', kotlinTheme(captured));
   }
-  for (const mode of MODES) artifacts.set(`json/${mode}.json`, tokensJson(theme[mode], chart));
+  for (const mode of MODES) artifacts.set(`json/${mode}.json`, tokensJson(theme[mode], chartOrder));
   return [...artifacts.keys()].sort().map(file => ({ path: file, content: artifacts.get(file) }));
 }
 

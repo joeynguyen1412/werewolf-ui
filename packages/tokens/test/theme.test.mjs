@@ -10,6 +10,7 @@ import {
 } from 'culori';
 import Color from 'colorjs.io';
 import { build } from '../src/build.mjs';
+import { chartOrderFromAlias } from '../src/resolve.mjs';
 import { generateTheme, HUES as HUE_SEEDS, make, wcag as wcagOf } from '../src/theme.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '../../..');
@@ -185,10 +186,11 @@ test('#0091ce keeps its exact accent in both modes', async () => {
 // Chart palette: CVD + CIEDE2000.
 const VISION = { normal: (c) => c, protan: filterDeficiencyProt(1), deutan: filterDeficiencyDeuter(1), tritan: filterDeficiencyTrit(1) };
 const de00 = differenceCiede2000();
-const CHART = JSON.parse(fs.readFileSync(path.join(ROOT, 'tokens/chart-palette.json'), 'utf8')).order;
+const ALIAS = JSON.parse(fs.readFileSync(path.join(ROOT, 'tokens/alias.json'), 'utf8'));
+const CHART = chartOrderFromAlias(ALIAS);
 const FIRST4_FLOOR = 10; // required; achieved 10.52 on OKLCH and shipped hex with red last
 
-test('chart-palette.json matches the generator order (8 hues, no gray, red last, red/green apart)', () => {
+test('alias.json color.chart matches the generator order (8 hues, no gray, red last, red/green apart)', () => {
   for (const accent of SAMPLES) assert.deepEqual(generateTheme({ accent }).chart.order, CHART, accent);
   assert.equal(CHART.length, 8);
   assert.ok(!CHART.includes('gray'));
@@ -241,8 +243,8 @@ test('chart series 1 reaches 3:1 on page and surface and is never yellow, for ev
   }
 });
 
-test('chart-palette.json $description states the generator floor for series 5-8, red included', () => {
-  const desc = JSON.parse(fs.readFileSync(path.join(ROOT, 'tokens/chart-palette.json'), 'utf8')).$description;
+test('alias.json color.chart.$description states the generator floor for series 5-8, red included', () => {
+  const desc = ALIAS.color.chart.$description;
   const steps = generateTheme({ accent: SAMPLES[0] }).chart.orderingSteps.filter((s) => s.series >= 5);
   assert.deepEqual(steps.map((s) => s.series), [5, 6, 7, 8]);
   assert.equal(steps.at(-1).hue, 'red');

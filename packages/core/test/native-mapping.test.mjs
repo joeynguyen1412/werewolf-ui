@@ -179,7 +179,7 @@ test('names follow the native casing rules and token references round-trip', () 
   assert.ok(names.includes('color-accent'));
   assert.ok(names.includes('color-border'));
   assert.ok(names.includes('spacing-2xs'));
-  assert.equal(names.some(name => name.includes('DEFAULT')), false);
+  assert.equal(names.some(name => name.includes('DEFAULT') || name.includes('$root')), false);
   for (const name of names) assert.equal(tokenName(tokenReference(name)), name, name);
 });
 
@@ -238,10 +238,10 @@ function tokenCatalog(tree) {
   const tokens = new Map();
   const visit = (node, path) => {
     for (const [key, value] of Object.entries(node)) {
-      if (key.startsWith('$')) continue;
+      if (key.startsWith('$') && key !== '$root') continue;
       const next = [...path, key];
       if (value && typeof value === 'object' && Object.hasOwn(value, '$value')) {
-        const parts = next.filter(part => part !== 'DEFAULT');
+        const parts = next.filter(part => part !== '$root');
         tokens.set(parts.join('-'), {
           type: value.$type,
           // The bottom Sheet's iOS-like scrim and spring are web only too (2026-11-18).

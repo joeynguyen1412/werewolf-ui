@@ -4,7 +4,7 @@ package dev.werewolfui.runtime
 import androidx.compose.ui.graphics.Color
 import dev.werewolfui.tokens.WerewolfTokens
 
-/** The ordered series roles, color-chart-1 to color-chart-8, pinned to tokens/chart-palette.json by a test. */
+/** The ordered series roles, color-chart-1 to color-chart-8, pinned to tokens/alias.json by a test. */
 object WerewolfChartPalette {
     const val COUNT = 8
 

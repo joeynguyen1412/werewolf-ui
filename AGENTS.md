@@ -23,8 +23,7 @@ Shipped, pending and planned state lives in [docs/STATUS.md](docs/STATUS.md). If
 | Path | What is there |
 | --- | --- |
 | `tokens/seed.json` | User choices: `accent`, `gray-tint`, `radius-base` (`density` was removed on 2026-10-10; the build throws if a seed still sets it) |
-| `tokens/alias.json` | Public role tokens. Every value is a reference, never a raw value |
-| `tokens/chart-palette.json` | Chart series order |
+| `tokens/alias.json` | Public role tokens (including chart series order `color.chart.1` through `color.chart.8`). Every value is a reference, never a raw value |
 | `tokens/fixtures/seed.violet.json` | Test seed: `#7c5cff`, gray-tint 0.25, radius 8px |
 | `packages/tokens/src/theme.mjs` | Theme generator: OKLCH color math, WCAG 2 and APCA checks, chart CVD analysis |
 | `packages/tokens/src/derive.mjs` | Seed to internal `_derived` tokens (colors from `theme.mjs`, radius, size, type, motion, shadow) |

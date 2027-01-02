@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import { renderTokens } from '@werewolf-ui/tokens/write';
 import { readSeed } from '@werewolf-ui/tokens/build';
+import { chartOrderFromAlias } from '@werewolf-ui/tokens/resolve';
 
 const root = new URL('../src/native/runtime/', import.meta.url);
 const tokensRoot = new URL('../../../tokens/', import.meta.url);
@@ -29,7 +30,7 @@ let tokensKotlin = '';
 const tokenNames = {};
 {
   const alias = await readJson(new URL('alias.json', tokensRoot));
-  const chart = (await readJson(new URL('chart-palette.json', tokensRoot))).order;
+  const chart = chartOrderFromAlias(alias);
   const seed = readSeed(new URL('seed.json', tokensRoot));
   const files = await renderTokens({ seed, alias, chart, platforms: ['ios', 'android'] });
   const text = (file) => files.find((f) => f.path === file).content;

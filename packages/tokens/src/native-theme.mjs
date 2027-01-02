@@ -16,7 +16,7 @@ StyleDictionary.registerFormat({
   name: 'werewolf/native-capture',
   format: ({ dictionary }) => JSON.stringify(dictionary.allTokens
     .filter((t) => !isWebOnly(t) && KINDS.has(t.$type))
-    .map((t) => ({ name: camel(t.path.filter((p) => p !== 'DEFAULT').join('-')), type: t.$type, fontSize: isFontSize(t), value: t.$value }))),
+    .map((t) => ({ name: camel(t.path.filter((p) => p !== '$root').join('-')), type: t.$type, fontSize: isFontSize(t), value: t.$value }))),
 });
 
 export async function captureNativeTokens(tokens) {

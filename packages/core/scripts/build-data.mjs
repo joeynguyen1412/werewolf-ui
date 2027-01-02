@@ -48,7 +48,6 @@ export async function buildData({ root = ROOT, joinSkill: oneFile = false } = {}
   const usage = await loadUsage(root);
   const alias = await readJson(path.join(root, 'tokens/alias.json'));
   const seed = await readJson(path.join(root, 'tokens/seed.json'));
-  const chart = await readJson(path.join(root, 'tokens/chart-palette.json'));
   const bindingProperties = await readJson(path.join(root, 'components/binding-properties.json'));
   const choices = Object.fromEntries(Object.entries(seed.seed).map(([field, token]) => [field, token.$value]));
   const { dark, light, touch } = resolveTheme(validateSeed(choices, choices), alias);
@@ -86,7 +85,7 @@ export async function buildData({ root = ROOT, joinSkill: oneFile = false } = {}
     dataVersion: version,
     siteUrl: SITE_URL,
     items: records,
-    tokens: { seed, alias, chart, utilityTheme: await fs.readFile(fileURLToPath(import.meta.resolve('tailwindcss/theme.css')), 'utf8'), defaults: { dark, light, touch } },
+    tokens: { seed, alias, utilityTheme: await fs.readFile(fileURLToPath(import.meta.resolve('tailwindcss/theme.css')), 'utf8'), defaults: { dark, light, touch } },
     skill,
     bindingProperties,
     frameworks: { vue: { items: frameworkItems('vue') }, svelte: { items: frameworkItems('svelte') }, angular: { items: frameworkItems('angular') } },

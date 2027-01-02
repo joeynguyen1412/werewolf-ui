@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { aliasForChart } from '@werewolf-ui/tokens/resolve';
 import { createCore } from '../src/index.mjs';
 import { pathToFileURL } from 'node:url';
 
@@ -43,7 +44,9 @@ test('writer inherits defaults and chart order from the selected manifest', asyn
   const manifest = JSON.parse(await fs.readFile(dataUrl, 'utf8'));
   const seed = { accent: '#7c5cff', 'gray-tint': 0.25, 'radius-base': '8px' };
   for (const [field, value] of Object.entries(seed)) manifest.tokens.seed.seed[field].$value = value;
-  manifest.tokens.chart.order = ['green', 'blue'];
+  delete manifest.tokens.chart;
+  manifest.tokens.alias = aliasForChart(manifest.tokens.alias, ['green', 'blue']);
+  for (let i = 3; i <= 8; i++) delete manifest.tokens.alias.color.chart[String(i)];
   const customUrl = pathToFileURL(path.join(root, 'manifest.json'));
   await fs.writeFile(customUrl, JSON.stringify(manifest));
   const core = await createCore({ dataUrl: customUrl });

@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { readSeed } from '@werewolf-ui/tokens/build';
+import { chartOrderFromAlias } from '@werewolf-ui/tokens/resolve';
 import { renderTokens } from '@werewolf-ui/tokens/write';
 import { resolveSpec } from '../src/native/resolve.mjs';
 import { emitSwift } from '../src/native/swift/emit.mjs';
@@ -14,7 +15,7 @@ const REPO = new URL('../../../', import.meta.url);
 const RUNTIME_DIR = new URL('../src/native/runtime/ios/', import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL('../data/manifest.json', import.meta.url), 'utf8'));
 const alias = JSON.parse(readFileSync(new URL('tokens/alias.json', REPO), 'utf8'));
-const chart = JSON.parse(readFileSync(new URL('tokens/chart-palette.json', REPO), 'utf8')).order;
+const chart = chartOrderFromAlias(alias);
 const bindingProperties = manifest.bindingProperties;
 const tokens = manifest.tokens;
 

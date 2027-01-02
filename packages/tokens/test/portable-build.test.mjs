@@ -5,15 +5,16 @@ import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { build, readSeed } from '../src/build.mjs';
+import { chartOrderFromAlias } from '../src/resolve.mjs';
 import { writeTokens } from '../src/write.mjs';
 import { themeFor } from '../src/derive.mjs';
 import { legacyOutputBytes } from './helpers/legacy-native.mjs';
 
 const read = async relative => JSON.parse(await fs.readFile(new URL(relative, import.meta.url), 'utf8'));
 const alias = await read('../../../tokens/alias.json');
-const chart = (await read('../../../tokens/chart-palette.json')).order;
+const chart = chartOrderFromAlias(alias);
 const seed = readSeed(new URL('../../../tokens/seed.json', import.meta.url));
-// Approved output snapshots: 2026-10-15 foundations, 2026-10-16 chart order, soft backgrounds, white marker border and SVG shadow utilities, 2026-10-20 ring-accent, 2026-10-26 material-clear and higher glass saturation, 2026-10-30 glass gloss on glossy Button, 2026-11-08 inline sizes, 2026-11-15 shadow-inset and the raised bevel, 2026-11-18 the bottom Sheet scrim and spring (web only), 2026-11-21 the corner-smoothing token and its web rule, reworked after review to smooth only radius-scale corners, 2026-11-29 the shortest rgba alpha that keeps the same 8-bit value (web only), 2026-12-01 icon-check-draw and icon-leave-scale (web only), 2026-12-13 material-even-edge and the material top edge variable (web only), 2026-12-18 the glass drop kept in dark only for a glass control (web only), 2026-12-19 size-panel-xl (640px) for wide bottom sheets, 2026-12-22 the near-white light seat and surface-picked.
+// Approved output snapshots: 2026-10-15 foundations, 2026-10-16 chart order, soft backgrounds, white marker border and SVG shadow utilities, 2026-10-20 ring-accent, 2026-10-26 material-clear and higher glass saturation, 2026-10-30 glass gloss on glossy Button, 2026-11-08 inline sizes, 2026-11-15 shadow-inset and the raised bevel, 2026-11-18 the bottom Sheet scrim and spring (web only), 2026-11-21 the corner-smoothing token and its web rule, reworked after review to smooth only radius-scale corners, 2026-11-29 the shortest rgba alpha that keeps the same 8-bit value (web only), 2026-12-01 icon-check-draw and icon-leave-scale (web only), 2026-12-13 material-even-edge and the material top edge variable (web only), 2026-12-18 the glass drop kept in dark only for a glass control (web only), 2026-12-19 size-panel-xl (640px) for wide bottom sheets, 2026-12-22 the near-white light seat and surface-picked, 2027-01-02 chart series descriptions without chart-palette.json (web/dark.css and web/light.css comments only).
 const hashes = await read('./fixtures/build-sha256.json');
 const allPlatforms = ['web', 'ios', 'android'];
 async function output(t) {
@@ -67,9 +68,17 @@ test('malformed aliases and chart data fail before creating output', async t => 
   cycle.color.accent.$value = '{color.accent}';
   const literal = structuredClone(alias);
   literal.color.accent.$value = '#111111';
+  const legacyDefault = structuredClone(alias);
+  legacyDefault.color.border.DEFAULT = legacyDefault.color.border.$root ?? legacyDefault.color.border.DEFAULT;
+  delete legacyDefault.color.border.$root;
   for (const badAlias of [null, {}, [], missing, cycle, literal]) {
     const out = await output(t);
     await assert.rejects(writeTokens({ seed, alias: badAlias, chart, out, platforms: allPlatforms }));
+    await assert.rejects(fs.access(out), { code: 'ENOENT' });
+  }
+  {
+    const out = await output(t);
+    await assert.rejects(writeTokens({ seed, alias: legacyDefault, chart, out, platforms: allPlatforms }), /\$root/);
     await assert.rejects(fs.access(out), { code: 'ENOENT' });
   }
   for (const badChart of [null, [], 'blue', ['blue', 'blue'], ['unknown'], ['blue', '../red'], [12],
@@ -169,5 +178,15 @@ test('web-only tokens (safe area insets, z-index, the bottom Sheet scrim and spr
     assert.match(text, /spacing-safe-bottom/, file);
     assert.match(text, /color-overlay-scrim-sheet/, file);
     assert.match(text, /ease-spring/, file);
+  }
+});
+
+test('writeTokens derives chart order from alias when chart is omitted', async t => {
+  const out = await output(t);
+  const result = await writeTokens({ seed, alias, out, platforms: allPlatforms });
+  assert.deepEqual(result, { out, files: Object.keys(hashes.default) });
+  for (const file of result.files) {
+    const contents = await fs.readFile(path.join(out, file));
+    assert.equal(createHash('sha256').update(legacyOutputBytes(file, contents)).digest('hex'), hashes.default[file], file);
   }
 });

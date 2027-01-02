@@ -7,14 +7,15 @@ const isToken = (n) => n !== null && typeof n === 'object' && '$value' in n;
 
 function* leaves(tree, path = []) {
   for (const [k, v] of Object.entries(tree)) {
-    if (k.startsWith('$')) continue;
+    if (k === 'DEFAULT') throw new Error('Root token must be named "$root", not "DEFAULT".');
+    if (k.startsWith('$') && k !== '$root') continue;
     if (isToken(v)) yield { path: [...path, k], token: v };
     else if (v && typeof v === 'object') yield* leaves(v, [...path, k]);
   }
 }
 
-// color.border.DEFAULT -> color-border
-const nameOf = (path) => path.filter((p) => p !== 'DEFAULT').join('-');
+// color.border.$root -> color-border
+const nameOf = (path) => path.filter((p) => p !== '$root').join('-');
 
 const lookup = (tree, ref) => {
   let node = tree;
@@ -56,6 +57,29 @@ export function resolveTokens(alias, derived) {
   return Object.fromEntries([...leaves(tree)]
     .filter(({ path }) => path[0] !== '_derived')
     .map(({ path, token }) => [nameOf(path), toCss(resolveValue(tree, token))]));
+}
+
+/** Read ordered chart hues from alias.color.chart.1..N. */
+export function chartOrderFromAlias(alias) {
+  const series = alias?.color?.chart;
+  if (!series || typeof series !== 'object' || Array.isArray(series)) {
+    throw new TypeError('alias must define color.chart.1 through color.chart.8.');
+  }
+  const keys = Object.keys(series).filter((k) => /^\d+$/.test(k)).sort((a, b) => Number(a) - Number(b));
+  if (keys.length === 0 || keys.length > 8) {
+    throw new TypeError('alias must define 1 to 8 numeric color.chart entries.');
+  }
+  return keys.map((key, i) => {
+    if (key !== String(i + 1)) {
+      throw new TypeError(`alias color.chart keys must be contiguous 1..${keys.length}; missing ${i + 1}.`);
+    }
+    const value = series[key]?.$value;
+    const match = typeof value === 'string' ? /^\{color\.([a-z]+)\}$/.exec(value) : null;
+    if (!match) {
+      throw new TypeError(`alias color.chart.${key}.$value must reference {color.<hue>}.`);
+    }
+    return match[1];
+  });
 }
 
 /** Bind chart role aliases to the supplied series order without mutating the packaged alias data. */

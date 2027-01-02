@@ -24,6 +24,7 @@ const tokens = {
       'border-width': '1px',
       'color-background-surface': '#111113',
       'color-accent': '#f5f5f5',
+      'color-border': '#27272a',
       'color-danger': '#cc3344',
       'color-danger-solid': '#991122',
       'color-text-primary': '#111111',
@@ -257,4 +258,41 @@ test('values named under native.deferred for any enum prop leave its values and 
   const ir = probe.resolve({ name: 'probe' });
   assert.deepEqual(ir.props.shape.values, ['text']);
   assert.deepEqual(ir.combinations.map(row => row.shape), ['text']);
+});
+
+test('tokenTypes resolves color-border and color-accent from $root and rejects legacy DEFAULT', () => {
+  const rootSpec = {
+    name: 'probe',
+    props: {},
+    states: ['default'],
+    tokens: { base: { root: { color: 'color-accent', 'border-color': 'color-border' } } },
+    structure: { root: { kind: 'box' } },
+    native: { status: { ios: 'pilot' } },
+  };
+  const validAlias = {
+    color: {
+      border: { $root: { $type: 'color', $value: '{_derived.neutral.border}' } },
+      accent: { $root: { $type: 'color', $value: '{_derived.accent.solid}' } },
+    },
+  };
+  const ok = createNativeGenerator({
+    items: [{ name: 'probe', spec: rootSpec }],
+    bindingProperties,
+    tokens: { ...tokens, alias: validAlias },
+  });
+  const bindings = ok.resolve({ name: 'probe' }).combinations[0].bindings;
+  assert.equal(bindings.find(b => b.token === 'color-accent').type, 'color');
+  assert.equal(bindings.find(b => b.token === 'color-border').type, 'color');
+
+  const legacyAlias = {
+    color: {
+      border: { DEFAULT: { $type: 'color', $value: '{_derived.neutral.border}' } },
+    },
+  };
+  const bad = createNativeGenerator({
+    items: [{ name: 'probe', spec: rootSpec }],
+    bindingProperties,
+    tokens: { ...tokens, alias: legacyAlias },
+  });
+  assert.throws(() => bad.resolve({ name: 'probe' }), /\$root/);
 });
