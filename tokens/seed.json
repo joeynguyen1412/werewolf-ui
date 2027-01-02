@@ -1,5 +1,5 @@
 {
-  "$description": "User choices. `npx werewolf-ui theme` (planned CLI) writes only this file.",
+  "$description": "User choices. `npx werewolf-ui theme` changes only this file.",
   "seed": {
     "accent": {
       "$type": "color",
@@ -23,7 +23,7 @@
         "value": 14,
         "unit": "px"
       },
-      "$description": "sharp | default | round | pill, or a px value like \"6px\"",
+      "$description": "Use { \"value\": 6, \"unit\": \"px\" } without a preset for a custom radius, or set $extensions[\"dev.werewolf-ui\"].preset to sharp | default | round | pill with its matching element px value (4, 14, 24, 24), or run `npx werewolf-ui theme --radius-base`.",
       "$extensions": {
         "dev.werewolf-ui": {
           "preset": "default"

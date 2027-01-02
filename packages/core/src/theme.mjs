@@ -21,7 +21,10 @@ const plainObject = value => value !== null && typeof value === 'object' &&
   [Object.prototype, null].includes(Object.getPrototypeOf(value));
 const validRadius = value => typeof value === 'string' &&
   (RADIUS_PRESET_NAMES.includes(value) ||
-    /^(?:\d+(?:\.\d+)?|\.\d+)px$/.test(value) && Number.isFinite(Number(value.slice(0, -2))));
+    /^(?:\d+(?:\.\d+)?|\.\d+)px$/.test(value) && (() => {
+      const n = Number(value.slice(0, -2));
+      return Number.isFinite(n) && !/[eE]/.test(String(n));
+    })());
 const validators = {
   accent: value => typeof value === 'string' && /^#(?:[\da-f]{3}|[\da-f]{6})$/i.test(value),
   'gray-tint': value => typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 1,

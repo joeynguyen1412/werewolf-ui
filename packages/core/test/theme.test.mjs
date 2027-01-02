@@ -63,7 +63,7 @@ test('strict validation rejects malformed choices with field and allowed shape',
     ...['red', '#12', '#abcd', '#12345678', ' #123', '#abc\n', '#123456\n', '#xyz', 123, null, undefined].map(accent => ['accent', { accent }]),
     ...[-0.01, 1.01, NaN, Infinity, -Infinity, '0.25', null, undefined, true].map(value => ['gray-tint', { 'gray-tint': value }]),
     ...['8', '8em', '8pxjunk', '-1px', 'Infinitypx', 'NaNpx', '', 'Default', 'toString', 8, null, undefined,
-      `${'9'.repeat(400)}px`].map(value => ['radius-base', { 'radius-base': value }]),
+      '0.0000001px', '1000000000000000000000px', `${'9'.repeat(400)}px`].map(value => ['radius-base', { 'radius-base': value }]),
     ['density', { density: 'compact' }], ['density', { density: undefined }],
     ['grayTint', { grayTint: 0.25 }], ['extra', { extra: true }],
   ];

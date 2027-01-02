@@ -12,7 +12,7 @@ function updatedSeed(before, choices, defaults, parsedBefore) {
   for (const [field, value] of Object.entries(choices)) {
     const nextToken = formatSeedToken(field, value, document.seed[field] ?? defaults.seed[field]);
     const nextChoice = parseSeedDocument({ seed: { [field]: nextToken } })[field];
-    if (Object.hasOwn(document.seed, field) && parsedBefore[field] === nextChoice) continue;
+    if (Object.hasOwn(parsedBefore, field) && parsedBefore[field] === nextChoice) continue;
     document.seed[field] = nextToken;
     changed = true;
   }
@@ -30,7 +30,7 @@ export async function planTheme({ project, core, choices = {}, colorMode }) {
   const seedBefore = await readPlanFile(root, config.seed);
   const ledger = await readManagedFiles(root);
   if (configBefore === null || seedBefore === null || ledger.before === null) throw new WerewolfError('WW_NOT_INITIALIZED', 'Initialize the selected app first: npx werewolf-ui init --yes.');
-  const parsedBefore = seedChoices(seedBefore);
+  const parsedBefore = seedChoices(seedBefore, { ignoreFields: Object.keys(choices) });
   const generated = core.generateTheme({ seed: { ...parsedBefore, ...choices }, colorMode: colorMode ?? project.config.colorMode });
   const storedConfig = JSON.parse(configBefore.toString('utf8').replace(/^\uFEFF/, ''));
   const configAfter = colorMode !== undefined && storedConfig.colorMode !== colorMode ? withColorMode(configBefore, colorMode) : configBefore;

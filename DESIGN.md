@@ -39,9 +39,9 @@ Minimal and modern.
 
 | Seed | Type | Allowed values | What it changes | Value on `main` |
 | --- | --- | --- | --- | --- |
-| `accent` | color | A 3 or 6 digit hex | All 7 accent tokens, `color-focus-ring`, and the hue of the greys when `gray-tint` > 0 | `#111111` |
+| `accent` | color | DTCG sRGB color object (`components`, `hex` matching `components`); CLI and MCP take a 3 or 6 digit hex | All 7 accent tokens, `color-focus-ring`, and the hue of the greys when `gray-tint` > 0 | `#111111` |
 | `gray-tint` | number | 0 to 1. Grey chroma = `gray-tint` x 0.02 | Chroma of every neutral background, text, icon and border, and of the gray hue | `0` |
-| `radius-base` | string | `sharp`, `default`, `round`, `pill`, or a px value like `"6px"` | The radius scale (section 8) | `default` |
+| `radius-base` | dimension | `{ value, unit: "px" }` with preset in `$extensions["dev.werewolf-ui"].preset`; CLI and MCP take `sharp`, `default`, `round`, `pill`, or a plain decimal px string like `"6px"` | The radius scale (section 8) | `default` (`14px`) |
 
 `density` was removed from the seed on 2026-10-10: control height comes from each component's `size` prop (9). The build throws on a seed that still sets `density`.
 

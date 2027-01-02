@@ -252,16 +252,19 @@ test('theme --radius-base round writes the round preset and its stylesheet', asy
 
 test('theme rejects legacy string seeds and hex/components mismatches, drops preset on px, and distinguishes pill vs round', async t => {
   const { app, io } = await initialized(t);
-  for (const mutate of [
-    doc => { doc.seed.accent.$value = '#7c5cff'; },
-    doc => { doc.seed.accent.$value.hex = '#000000'; },
-    doc => { doc.seed['radius-base'] = { $type: 'string', $value: 'default' }; },
+  for (const [mutate, args] of [
+    [doc => { doc.seed.accent.$value = '#7c5cff'; }, ['--radius-base', 'round']],
+    [doc => { doc.seed.accent.$value.hex = '#000000'; }, ['--radius-base', 'round']],
+    [doc => { doc.seed['radius-base'] = { $type: 'string', $value: 'default' }; }, ['--accent', '#7c5cff']],
+    [doc => {
+      doc.seed['radius-base'] = { $type: 'dimension', $value: { value: 6, unit: 'px' }, $extensions: { 'dev.werewolf-ui': { preset: 'default' } } };
+    }, ['--accent', '#7c5cff']],
   ]) {
     const broken = JSON.parse(await app.read('tokens/seed.json'));
     mutate(broken);
     const badApp = await initialized(t);
     await badApp.app.write('tokens/seed.json', broken);
-    const res = await runCli(['theme', '--accent', '#7c5cff', '--yes', '--json'], badApp.io);
+    const res = await runCli(['theme', ...args, '--yes', '--json'], badApp.io);
     assert.equal(res.exitCode, 2);
     assert.equal(res.result.diagnostics[0].code, 'WW_SEED');
   }
@@ -290,4 +293,52 @@ test('theme rejects legacy string seeds and hex/components mismatches, drops pre
   assert.equal(pxDoc.seed['radius-base'].$extensions?.['dev.werewolf-ui'], undefined);
   assert.deepEqual(pxDoc.seed['radius-base'].$extensions?.consumer, { note: 'keep' });
   assert.equal(parseSeedDocument(pxDoc)['radius-base'], '6px');
+});
+
+test('theme repairs broken requested field while keeping valid fields and metadata', async t => {
+  const brokenRadius = await initialized(t);
+  const docRadius = JSON.parse(await brokenRadius.app.read('tokens/seed.json'));
+  docRadius.seed['radius-base'] = {
+    $type: 'dimension',
+    $value: { value: 6, unit: 'px' },
+    $extensions: { 'dev.werewolf-ui': { preset: 'default' } },
+  };
+  await brokenRadius.app.write('tokens/seed.json', docRadius);
+  const repairedRadius = await runCli(['theme', '--radius-base', '6px', '--yes', '--json'], brokenRadius.io);
+  assert.equal(repairedRadius.exitCode, 0, JSON.stringify(repairedRadius.result));
+  assert.equal((await runCli(['init', '--yes'], brokenRadius.io)).exitCode, 0);
+  assert.equal((await runCli(['theme', '--accent', '#7c5cff', '--yes'], brokenRadius.io)).exitCode, 0);
+
+  for (const mutate of [
+    doc => { doc.seed.accent.$value = '#7c5cff'; },
+    doc => { doc.seed.accent.$value.hex = '#000000'; },
+  ]) {
+    const brokenAccent = await initialized(t);
+    const docAccent = JSON.parse(await brokenAccent.app.read('tokens/seed.json'));
+    mutate(docAccent);
+    await brokenAccent.app.write('tokens/seed.json', docAccent);
+    const repaired = await runCli(['theme', '--accent', '#7c5cff', '--yes', '--json'], brokenAccent.io);
+    assert.equal(repaired.exitCode, 0, JSON.stringify(repaired.result));
+    assert.equal(parseSeedDocument(JSON.parse(await brokenAccent.app.read('tokens/seed.json'))).accent, '#7c5cff');
+  }
+});
+
+test('theme rejects exponential px radius values without touching files and preserves $deprecated', async t => {
+  const { app, io } = await initialized(t);
+  const seedBefore = await app.read('tokens/seed.json');
+  const snapBefore = await snapshot(app);
+  for (const bad of ['0.0000001px', '1000000000000000000000px']) {
+    const res = await runCli(['theme', '--radius-base', bad, '--yes', '--json'], io);
+    assert.equal(res.exitCode, 2);
+    assert.equal(res.result.diagnostics[0].code, 'WW_SEED');
+    assert.equal(await app.read('tokens/seed.json'), seedBefore);
+    assert.deepEqual(await snapshot(app), snapBefore);
+  }
+
+  const doc = JSON.parse(seedBefore);
+  doc.seed.accent.$deprecated = false;
+  await app.write('tokens/seed.json', doc);
+  assert.equal((await runCli(['theme', '--accent', '#7c5cff', '--yes', '--json'], io)).exitCode, 0);
+  const after = JSON.parse(await app.read('tokens/seed.json'));
+  assert.equal(after.seed.accent.$deprecated, false);
 });

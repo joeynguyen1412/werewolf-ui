@@ -143,3 +143,69 @@ test('formatSeedToken and formatSeedDocument round-trip presets, px values, 3- a
   assert.equal(fullHex.$value.hex, '#7c5cff');
   assert.deepEqual(fullHex.$value.components, [0.4863, 0.3608, 1]);
 });
+
+test('parseSeedDocument supports ignoreFields for targeted seed repair and gives actionable error messages', async () => {
+  const valid = await readJson('tokens/seed.json');
+  const brokenRadius = structuredClone(valid);
+  brokenRadius.seed['radius-base'].$value.value = 6;
+
+  assert.throws(
+    () => parseSeedDocument(brokenRadius),
+    /preset|remove/i,
+  );
+  assert.deepEqual(
+    parseSeedDocument(brokenRadius, { ignoreFields: ['radius-base'] }),
+    { accent: '#111111', 'gray-tint': 0 },
+  );
+
+  // Still rejects other broken fields even when radius-base is ignored
+  const brokenAccentToo = structuredClone(brokenRadius);
+  brokenAccentToo.seed.accent.$value = '#111111';
+  assert.throws(
+    () => parseSeedDocument(brokenAccentToo, { ignoreFields: ['radius-base'] }),
+    /npx werewolf-ui theme|colorSpace/i,
+  );
+
+  const brokenTintToo = structuredClone(brokenRadius);
+  brokenTintToo.seed['gray-tint'].$value = 2;
+  assert.throws(
+    () => parseSeedDocument(brokenTintToo, { ignoreFields: ['radius-base'] }),
+    /gray-tint/,
+  );
+});
+
+test('scientific notation px values are rejected by both formatSeedToken and parseSeedDocument', async () => {
+  const valid = await readJson('tokens/seed.json');
+  for (const px of ['0.0000001px', '1000000000000000000000px']) {
+    assert.throws(
+      () => formatSeedToken('radius-base', px),
+      /scientific|exponential|decimal/i,
+    );
+  }
+  for (const num of [1e-7, 1e21]) {
+    const doc = structuredClone(valid);
+    doc.seed['radius-base'] = { $type: 'dimension', $value: { value: num, unit: 'px' } };
+    assert.throws(
+      () => parseSeedDocument(doc),
+      /scientific|exponential|decimal/i,
+    );
+  }
+});
+
+test('formatSeedToken preserves $deprecated and unrelated token metadata while dropping preset when switching to px', async () => {
+  const template = await readJson('tokens/seed.json');
+  const accentFormatted = formatSeedToken('accent', '#7c5cff', {
+    ...template.seed.accent,
+    $deprecated: false,
+  });
+  assert.equal(accentFormatted.$deprecated, false);
+  assert.equal(accentFormatted.$value.hex, '#7c5cff');
+
+  const radiusFormatted = formatSeedToken('radius-base', '6px', {
+    ...template.seed['radius-base'],
+    $deprecated: false,
+  });
+  assert.equal(radiusFormatted.$deprecated, false);
+  assert.deepEqual(radiusFormatted.$value, { value: 6, unit: 'px' });
+  assert.equal(radiusFormatted.$extensions, undefined);
+});
