@@ -61,6 +61,16 @@ test('on-status tokens mirror on-accent: text and icon reference the same _deriv
   }
 });
 
+test('chart background, strong and on-chart tokens follow the hue order in alias.color.chart', () => {
+  CHART.forEach((hue, i) => {
+    const n = String(i + 1);
+    assert.equal(alias.color.chart[n].$value, `{color.${hue}}`);
+    assert.equal(alias.color.background.chart[n].$value, `{color.background.${hue}}`);
+    assert.equal(alias.color.background['chart-strong'][n].$value, `{_derived.hue.${hue}.strong}`);
+    assert.equal(alias.color.text['on-chart'][n].$value, `{_derived.hue.${hue}.on-solid}`);
+  });
+});
+
 for (const [name, accent] of Object.entries(SEEDS)) {
   test(`build + contrast for accent ${name} (${accent})`, async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ww-'));

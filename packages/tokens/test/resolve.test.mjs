@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { build, readSeed } from '../src/build.mjs';
+import * as resolveModule from '../src/resolve.mjs';
 import { chartOrderFromAlias, resolveTheme, resolveTokens, tokensCss } from '../src/resolve.mjs';
 import { themeFor } from '../src/derive.mjs';
 
@@ -108,4 +109,8 @@ test('chartOrderFromAlias reads the 8 ordered hues and rejects invalid color.cha
   assert.throws(() => chartOrderFromAlias({
     color: { chart: { 1: { $value: '{_derived.hue.orange.solid}' } } },
   }), TypeError);
+});
+
+test('aliasForChart is not exported from resolve.mjs', () => {
+  assert.equal('aliasForChart' in resolveModule, false);
 });

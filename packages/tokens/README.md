@@ -27,10 +27,10 @@ Naming: path segments joined with `-`, `$root` dropped (`color.border.$root` -> 
 
 ## Portable writer (A3, shipped in PR #119)
 
-`writeTokens({seed,alias,chart,out,platforms})` is exported through the private
-workspace's `./write` entry point. It consumes a validated plain seed, parsed
-alias data and an optional chart hue array supplied by the caller (derived from
-`alias.color.chart` when omitted). It has no default paths
+`writeTokens({seed,alias,out,platforms})` is exported through the private
+workspace's `./write` entry point. It consumes a validated plain seed and
+parsed alias data supplied by the caller; chart order comes from
+`alias.color.chart`. It has no default paths
 into the repository. `platforms` must be a non-empty unique subset of `web`,
 `ios`, `android`; `out` is an explicit directory path. The result is
 `{out,files}`, with sorted relative artifact paths. Both JSON mode files are
@@ -44,7 +44,7 @@ wrapper retains its defaults, all-platform output and return value. Output
 hashes for the default and violet seeds are captured from main at `388d6b1` and
 checked for all ten files, restoring only the five approved E1 native touch
 constants before comparing native snapshots. All other bytes remain identical.
-E1 renderTokens({seed,alias,chart,platforms}) (shipped in #134) returns sorted
+E1 renderTokens({seed,alias,platforms}) (shipped in #134) returns sorted
 {path,content} artifacts without writing. Core renderTokens validates seed
 choices against the selected manifest. The CLI stages these artifacts through
 its existing root-confined transaction.
@@ -83,5 +83,5 @@ its existing root-confined transaction.
   Native components are generated from the specs and installed with
   `init --platform` and `add --platform`. See the CLI README for platform
   export, seed preservation and conflict/rollback behavior.
-- `color.chart` order (`color.chart.1` through `color.chart.8`) comes from the CVD / CIEDE2000 analysis in `theme.mjs`: orange, blue, green, pink, yellow, teal, purple, then red reserved for series 8 (Joey, 2026-10-16). Pink participates in the greedy pool. `color-chart-1` through `color-chart-8` are public aliases for those ordered hue solids; `chartPalette` returns the role names in the same order. The portable writer maps a caller's chart order onto those role aliases without mutating its inputs. Series 1 is never red (`CHART_NOT_FIRST`) and must reach WCAG 3:1 on the page and surface backgrounds in both modes (`CHART_FIRST_MIN_CONTRAST`), so teal, green and orange take a lower light-mode lightness (`HUES_LIGHT_L`) and yellow is never series 1. The first 4 series reach dE00 >= 10.1 under protan, deutan and tritan simulation in both modes (tested >= 10). Series 5-8 fall to 4.57 / 4.42 / 1.45 / 4.72, so charts with more than 4 series need labels or patterns.
+- `color.chart` order (`color.chart.1` through `color.chart.8`) comes from the CVD / CIEDE2000 analysis in `theme.mjs`: orange, blue, green, pink, yellow, teal, purple, then red reserved for series 8 (Joey, 2026-10-16). Pink participates in the greedy pool. `color-chart-1` through `color-chart-8` are public aliases for those ordered hue solids; `chartPalette` returns the role names in the same order. Series 1 is never red (`CHART_NOT_FIRST`) and must reach WCAG 3:1 on the page and surface backgrounds in both modes (`CHART_FIRST_MIN_CONTRAST`), so teal, green and orange take a lower light-mode lightness (`HUES_LIGHT_L`) and yellow is never series 1. The first 4 series reach dE00 >= 10.1 under protan, deutan and tritan simulation in both modes (tested >= 10). Series 5-8 fall to 4.57 / 4.42 / 1.45 / 4.72, so charts with more than 4 series need labels or patterns.
 - Native token files carry shadow layers and easing curves. Colors are sRGB; Display P3 output is not done yet.

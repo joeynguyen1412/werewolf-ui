@@ -3,7 +3,7 @@ import path from 'node:path';
 import StyleDictionary from 'style-dictionary';
 import { parse } from 'culori';
 import { derivedTokens } from './derive.mjs';
-import { aliasForChart, chartOrderFromAlias, resolveTheme, tokensJson } from './resolve.mjs';
+import { chartOrderFromAlias, resolveTheme, tokensJson } from './resolve.mjs';
 import { captureNativeTokens, kotlinTheme, swiftTheme } from './native-theme.mjs';
 import { assertColorMode, modeBlocks, modeSelector, systemDarkBlock } from './color-mode.mjs';
 
@@ -142,19 +142,18 @@ StyleDictionary.registerFormat({
   ].join('\n'),
 });
 
-export async function renderTokens({ seed, alias, chart, platforms, colorMode = 'dark' }) {
+export async function renderTokens({ seed, alias, platforms, colorMode = 'dark' }) {
   validatePlatforms(platforms);
   assertColorMode(colorMode);
   validateAlias(alias);
-  const chartOrder = chart === undefined ? chartOrderFromAlias(alias) : chart;
-  validateChart(chartOrder, resolveTheme(seed, alias));
-  const effectiveAlias = aliasForChart(alias, chartOrder);
-  const theme = resolveTheme(seed, effectiveAlias, { colorMode });
+  const chart = chartOrderFromAlias(alias);
+  const theme = resolveTheme(seed, alias, { colorMode });
+  validateChart(chart, theme);
   const artifacts = new Map();
   const publicOnly = (t) => t.path[0] !== '_derived';
   for (const mode of MODES) {
     const config = {
-      tokens: { ...effectiveAlias, ...derivedTokens(seed, mode) },
+      tokens: { ...alias, ...derivedTokens(seed, mode) },
       usesDtcg: true,
       log: { verbosity: 'silent', warnings: 'disabled' },
       platforms: {
@@ -171,12 +170,12 @@ export async function renderTokens({ seed, alias, chart, platforms, colorMode = 
         ios: {
           transforms: ['attribute/cti', 'name/werewolf', 'fontFamily/css'],
           buildPath: 'ios/',
-          files: [{ destination: `Werewolf${pascal(mode)}.swift`, format: 'werewolf/swift', filter: publicOnly, options: { typeName: `Werewolf${pascal(mode)}`, chart: chartOrder, touch: theme.touch } }],
+          files: [{ destination: `Werewolf${pascal(mode)}.swift`, format: 'werewolf/swift', filter: publicOnly, options: { typeName: `Werewolf${pascal(mode)}`, chart, touch: theme.touch } }],
         },
         android: {
           transforms: ['attribute/cti', 'name/werewolf', 'fontFamily/css'],
           buildPath: 'android/',
-          files: [{ destination: `Werewolf${pascal(mode)}.kt`, format: 'werewolf/kotlin', filter: publicOnly, options: { typeName: `Werewolf${pascal(mode)}`, chart: chartOrder, touch: theme.touch } }],
+          files: [{ destination: `Werewolf${pascal(mode)}.kt`, format: 'werewolf/kotlin', filter: publicOnly, options: { typeName: `Werewolf${pascal(mode)}`, chart, touch: theme.touch } }],
         },
       },
     };
@@ -194,19 +193,19 @@ export async function renderTokens({ seed, alias, chart, platforms, colorMode = 
   }
   if (platforms.includes('ios') || platforms.includes('android')) {
     const captured = {
-      dark: await captureNativeTokens({ ...effectiveAlias, ...derivedTokens(seed, 'dark') }),
-      light: await captureNativeTokens({ ...effectiveAlias, ...derivedTokens(seed, 'light') }),
+      dark: await captureNativeTokens({ ...alias, ...derivedTokens(seed, 'dark') }),
+      light: await captureNativeTokens({ ...alias, ...derivedTokens(seed, 'light') }),
     };
     if (platforms.includes('ios')) artifacts.set('ios/WerewolfTokens.swift', swiftTheme(captured));
     if (platforms.includes('android')) artifacts.set('android/WerewolfTokens.kt', kotlinTheme(captured));
   }
-  for (const mode of MODES) artifacts.set(`json/${mode}.json`, tokensJson(theme[mode], chartOrder));
+  for (const mode of MODES) artifacts.set(`json/${mode}.json`, tokensJson(theme[mode], chart));
   return [...artifacts.keys()].sort().map(file => ({ path: file, content: artifacts.get(file) }));
 }
 
-export async function writeTokens({ seed, alias, chart, out, platforms, colorMode = 'dark' }) {
+export async function writeTokens({ seed, alias, out, platforms, colorMode = 'dark' }) {
   validateOutputOptions({ out, platforms });
-  const artifacts = await renderTokens({ seed, alias, chart, platforms, colorMode });
+  const artifacts = await renderTokens({ seed, alias, platforms, colorMode });
   for (const file of artifacts) {
     const destination = path.join(out, file.path);
     await fs.mkdir(path.dirname(destination), { recursive: true });

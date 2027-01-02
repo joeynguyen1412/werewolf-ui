@@ -6,7 +6,6 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { readSeed } from '@werewolf-ui/tokens/build';
-import { chartOrderFromAlias } from '@werewolf-ui/tokens/resolve';
 import { renderTokens } from '@werewolf-ui/tokens/write';
 import { resolveSpec } from '../src/native/resolve.mjs';
 import { emitSwift } from '../src/native/swift/emit.mjs';
@@ -15,7 +14,6 @@ const REPO = new URL('../../../', import.meta.url);
 const RUNTIME_DIR = new URL('../src/native/runtime/ios/', import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL('../data/manifest.json', import.meta.url), 'utf8'));
 const alias = JSON.parse(readFileSync(new URL('tokens/alias.json', REPO), 'utf8'));
-const chart = chartOrderFromAlias(alias);
 const bindingProperties = manifest.bindingProperties;
 const tokens = manifest.tokens;
 
@@ -386,7 +384,7 @@ test('swiftc type-checks Vietnamese WerewolfStrings override with generated comp
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'werewolf-swift-i18n-'));
   t.after(() => fs.rm(dir, { recursive: true, force: true }));
 
-  const tokenFiles = await renderTokens({ seed: readSeed(new URL('tokens/seed.json', REPO)), alias, chart, platforms: ['ios'] });
+  const tokenFiles = await renderTokens({ seed: readSeed(new URL('tokens/seed.json', REPO)), alias, platforms: ['ios'] });
   const sources = [];
   for (const file of tokenFiles.filter((f) => f.path.startsWith('ios/'))) {
     const target = path.join(dir, path.basename(file.path));

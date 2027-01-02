@@ -1,12 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { chartOrderFromAlias, resolveTheme } from '../src/resolve.mjs';
+import { resolveTheme } from '../src/resolve.mjs';
 import { renderTokens } from '../src/write.mjs';
 
 // Corner smoothing (DECISIONS 2026-11-21): one number token, the same for every seed and theme.
 const alias = JSON.parse(fs.readFileSync(new URL('../../../tokens/alias.json', import.meta.url), 'utf8'));
-const chart = chartOrderFromAlias(alias);
 const seed = (radius) => ({ accent: '#111111', 'gray-tint': 0, 'radius-base': radius });
 
 test('alias.json has corner-smoothing as a number token that references the derived value', () => {
@@ -32,14 +31,14 @@ test('round and pill have the same radii and differ only in corner smoothing', (
 });
 
 test('the token is a CSS variable, a Swift Double and a Kotlin Float, and never a Tailwind radius utility', async () => {
-  const files = Object.fromEntries((await renderTokens({ seed: seed('default'), alias, chart, platforms: ['web', 'ios', 'android'] })).map((f) => [f.path, f.content]));
+  const files = Object.fromEntries((await renderTokens({ seed: seed('default'), alias, platforms: ['web', 'ios', 'android'] })).map((f) => [f.path, f.content]));
   assert.match(files['web/werewolf.css'], /--corner-smoothing: 0\.6;/);
   assert.match(files['ios/WerewolfTokens.swift'], /public (?:let|var) cornerSmoothing: Double/);
   assert.match(files['android/WerewolfTokens.kt'], /val cornerSmoothing: Float/);
   assert.doesNotMatch(files['web/tailwind.css'], /--radius-smoothing|--radius-corner/);
 });
 
-const tailwind = async (radius) => (await renderTokens({ seed: seed(radius), alias, chart, platforms: ['web'] })).find((f) => f.path === 'web/tailwind.css').content;
+const tailwind = async (radius) => (await renderTokens({ seed: seed(radius), alias, platforms: ['web'] })).find((f) => f.path === 'web/tailwind.css').content;
 const smoothingBlock = (css) => css.slice(css.indexOf('@supports (corner-shape'), css.indexOf('/* Hover and pressed'));
 
 test('tailwind.css smooths only corners from the radius scale, and never the whole page', async () => {

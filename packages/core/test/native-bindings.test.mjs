@@ -4,7 +4,6 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { renderTokens } from '@werewolf-ui/tokens/write';
 import { readSeed } from '@werewolf-ui/tokens/build';
-import { chartOrderFromAlias } from '@werewolf-ui/tokens/resolve';
 import { createCore } from '../src/index.mjs';
 import { resolveSpec } from '../src/native/resolve.mjs';
 import { emitKotlin } from '../src/native/kotlin/emit.mjs';
@@ -32,11 +31,9 @@ const RUNTIME_TOKENS = new Set(['size-target-min', 'scale-pressed']);
 const options = { bindingProperties: manifest.bindingProperties, tokens: manifest.tokens };
 
 const repo = new URL('../../../', import.meta.url);
-const alias = readJson('../../../tokens/alias.json');
 const generated = await renderTokens({
   seed: readSeed(new URL('tokens/seed.json', repo)),
-  alias,
-  chart: chartOrderFromAlias(alias),
+  alias: readJson('../../../tokens/alias.json'),
   platforms: ['ios', 'android'],
 });
 

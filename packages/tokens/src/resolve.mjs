@@ -82,26 +82,6 @@ export function chartOrderFromAlias(alias) {
   });
 }
 
-/** Bind chart role aliases to the supplied series order without mutating the packaged alias data. */
-export function aliasForChart(alias, chart) {
-  const mapped = structuredClone(alias);
-  const series = mapped.color?.chart;
-  if (!series || typeof series !== 'object') throw new TypeError('alias must define color.chart.1 through color.chart.8.');
-  chart.forEach((hue, i) => {
-    const token = series[String(i + 1)];
-    if (!token || typeof token !== 'object' || !('$value' in token)) throw new TypeError(`alias is missing color.chart.${i + 1}.`);
-    token.$value = `{color.${hue}}`;
-    const background = mapped.color?.background?.chart?.[String(i + 1)];
-    if (!background) throw new TypeError(`alias is missing color.background.chart.${i + 1}.`);
-    background.$value = `{color.background.${hue}}`;
-    const strong = mapped.color?.background?.['chart-strong']?.[String(i + 1)];
-    const onChart = mapped.color?.text?.['on-chart']?.[String(i + 1)];
-    if (onChart) onChart.$value = `{_derived.hue.${hue}.on-solid}`;
-    if (strong) strong.$value = `{_derived.hue.${hue}.strong}`;
-  });
-  return mapped;
-}
-
 /** Same shape as the json/<mode>.json file. */
 export function tokensJson(tokens, chart) {
   return JSON.stringify({ tokens, chartPalette: chart.map((_, i) => `color-chart-${i + 1}`) }, null, 2) + '\n';

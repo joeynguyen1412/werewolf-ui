@@ -9,7 +9,6 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { renderTokens } from '@werewolf-ui/tokens/write';
 import { readSeed } from '@werewolf-ui/tokens/build';
-import { chartOrderFromAlias } from '@werewolf-ui/tokens/resolve';
 import { resolveSpec } from '../src/native/resolve.mjs';
 import { emitSwift } from '../src/native/swift/emit.mjs';
 import { runtimeOwned } from '../src/native/mapping/behaviors.mjs';
@@ -378,8 +377,7 @@ const canTypecheck = process.platform === 'darwin' && swiftc.status === 0 && sdk
 async function baseSources(dir) {
   const repo = new URL('../../../', import.meta.url);
   const alias = JSON.parse(readFileSync(new URL('tokens/alias.json', repo), 'utf8'));
-  const chart = chartOrderFromAlias(alias);
-  const files = await renderTokens({ seed: readSeed(new URL('tokens/seed.json', repo)), alias, chart, platforms: ['ios'] });
+  const files = await renderTokens({ seed: readSeed(new URL('tokens/seed.json', repo)), alias, platforms: ['ios'] });
   const sources = [];
   for (const file of files.filter((f) => f.path.startsWith('ios/'))) {
     const target = path.join(dir, path.basename(file.path));

@@ -5,13 +5,11 @@ import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { readSeed } from '../src/build.mjs';
-import { chartOrderFromAlias } from '../src/resolve.mjs';
 import { writeTokens } from '../src/write.mjs';
 import { legacyOutputBytes } from './helpers/legacy-native.mjs';
 
 const read = async (relative) => JSON.parse(await fs.readFile(new URL(relative, import.meta.url), 'utf8'));
 const alias = await read('../../../tokens/alias.json');
-const chart = chartOrderFromAlias(alias);
 const hashes = await read('./fixtures/build-sha256.json');
 const camel = (s) => s.replace(/-(\w)/g, (_, c) => c.toUpperCase());
 // The bottom Sheet's iOS-like scrim and spring are web only too (2026-11-18).
@@ -23,7 +21,7 @@ async function render(t, seedPath) {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'werewolf-theme-'));
   t.after(() => fs.rm(root, { recursive: true, force: true }));
   const out = path.join(root, 'out');
-  await writeTokens({ seed: readSeed(new URL(seedPath, import.meta.url)), alias, chart, out, platforms: ['web', 'ios', 'android'] });
+  await writeTokens({ seed: readSeed(new URL(seedPath, import.meta.url)), alias, out, platforms: ['web', 'ios', 'android'] });
   const text = (file) => fs.readFile(path.join(out, file), 'utf8');
   return { out, text, json: async (mode) => JSON.parse(await text(`json/${mode}.json`)) };
 }
@@ -144,7 +142,7 @@ test('only the selected native platforms get a WerewolfTokens file', async (t) =
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'werewolf-theme-only-'));
   t.after(() => fs.rm(root, { recursive: true, force: true }));
   const seed = readSeed(new URL('../../../tokens/seed.json', import.meta.url));
-  const files = async (platforms) => (await writeTokens({ seed, alias, chart, out: path.join(root, platforms.join('-')), platforms })).files;
+  const files = async (platforms) => (await writeTokens({ seed, alias, out: path.join(root, platforms.join('-')), platforms })).files;
   assert.ok((await files(['ios'])).includes('ios/WerewolfTokens.swift'));
   assert.ok(!(await files(['ios'])).includes('android/WerewolfTokens.kt'));
   assert.ok((await files(['android'])).includes('android/WerewolfTokens.kt'));

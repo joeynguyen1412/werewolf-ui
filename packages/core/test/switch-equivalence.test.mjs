@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import { renderTokens } from '@werewolf-ui/tokens/write';
 import { readSeed } from '@werewolf-ui/tokens/build';
-import { chartOrderFromAlias } from '@werewolf-ui/tokens/resolve';
 import { evaluate } from '../src/native/expr.mjs';
 
 const repo = new URL('../../../', import.meta.url);
@@ -12,8 +11,7 @@ const spec = JSON.parse(await readText('components/switch.spec.json'));
 const source = await readText('registry/werewolf/ui/switch.tsx');
 
 const alias = JSON.parse(await readText('tokens/alias.json'));
-const chart = chartOrderFromAlias(alias);
-const files = await renderTokens({ seed: readSeed(new URL('tokens/seed.json', repo)), alias, chart, platforms: ['ios', 'web'] });
+const files = await renderTokens({ seed: readSeed(new URL('tokens/seed.json', repo)), alias, platforms: ['ios', 'web'] });
 const file = (name) => files.find((f) => f.path === name).content;
 const mouseJson = JSON.parse(file('json/dark.json')).tokens;
 const swiftDark = file('ios/WerewolfDark.swift');
