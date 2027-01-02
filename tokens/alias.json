@@ -1132,7 +1132,7 @@
       "$description": "Weighted deceleration for sliding metallic seats and active capsules."
     },
     "spring": {
-      "$type": "easing",
+      "$type": "cubicBezier",
       "$value": "{_derived.ease.spring}",
       "$description": "An iOS-like critically damped spring as CSS linear(), for a bottom Sheet and its scrim. Web only. Always pair it with duration-spring; under prefers-reduced-motion fade instead."
     }
@@ -1328,23 +1328,23 @@
   },
   "letter-spacing": {
     "display": {
-      "$type": "dimension",
+      "$type": "number",
       "$value": "{_derived.letter-spacing.display}"
     },
     "heading": {
-      "$type": "dimension",
+      "$type": "number",
       "$value": "{_derived.letter-spacing.heading}"
     },
     "body": {
-      "$type": "dimension",
+      "$type": "number",
       "$value": "{_derived.letter-spacing.body}"
     },
     "normal": {
-      "$type": "dimension",
+      "$type": "number",
       "$value": "{_derived.letter-spacing.normal}"
     },
     "wide": {
-      "$type": "dimension",
+      "$type": "number",
       "$value": "{_derived.letter-spacing.wide}"
     }
   },

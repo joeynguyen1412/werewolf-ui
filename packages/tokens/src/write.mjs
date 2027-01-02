@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import StyleDictionary from 'style-dictionary';
 import { parse } from 'culori';
-import { derivedTokens } from './derive.mjs';
+import { derivedTokens, toCssDerived } from './derive.mjs';
 import { chartOrderFromAlias, resolveTheme, tokensJson } from './resolve.mjs';
 import { captureNativeTokens, kotlinTheme, swiftTheme } from './native-theme.mjs';
 import { assertColorMode, modeBlocks, modeSelector, systemDarkBlock } from './color-mode.mjs';
@@ -153,7 +153,7 @@ export async function renderTokens({ seed, alias, platforms, colorMode = 'dark' 
   const publicOnly = (t) => t.path[0] !== '_derived';
   for (const mode of MODES) {
     const config = {
-      tokens: { ...alias, ...derivedTokens(seed, mode) },
+      tokens: { ...alias, ...toCssDerived(derivedTokens(seed, mode)) },
       usesDtcg: true,
       log: { verbosity: 'silent', warnings: 'disabled' },
       platforms: {
@@ -193,8 +193,8 @@ export async function renderTokens({ seed, alias, platforms, colorMode = 'dark' 
   }
   if (platforms.includes('ios') || platforms.includes('android')) {
     const captured = {
-      dark: await captureNativeTokens({ ...alias, ...derivedTokens(seed, 'dark') }),
-      light: await captureNativeTokens({ ...alias, ...derivedTokens(seed, 'light') }),
+      dark: await captureNativeTokens({ ...alias, ...toCssDerived(derivedTokens(seed, 'dark')) }),
+      light: await captureNativeTokens({ ...alias, ...toCssDerived(derivedTokens(seed, 'light')) }),
     };
     if (platforms.includes('ios')) artifacts.set('ios/WerewolfTokens.swift', swiftTheme(captured));
     if (platforms.includes('android')) artifacts.set('android/WerewolfTokens.kt', kotlinTheme(captured));

@@ -1,6 +1,6 @@
 // Seed + alias.json -> flat token maps and tailwind.css. Plain JS with no Node imports, so the build and the
 // browser (the docs Theme panel) run the same code and produce the same bytes. Alias JSON is passed in.
-import { derivedTokens, deriveTouchOverrides, themeFor } from './derive.mjs';
+import { derivedTokens, deriveTouchOverrides, themeFor, toCssDerived } from './derive.mjs';
 import { tailwindCss } from './tailwind.mjs';
 
 const isToken = (n) => n !== null && typeof n === 'object' && '$value' in n;
@@ -39,7 +39,7 @@ const family = (f) => (/\s/.test(f) ? `'${f}'` : f);
 export function toCss({ $type, $value: v }) {
   switch ($type) {
     case 'fontFamily': return Array.isArray(v) ? v.map(family).join(', ') : v;
-    case 'cubicBezier': return `cubic-bezier(${v.join(', ')})`;
+    case 'cubicBezier': return Array.isArray(v) ? `cubic-bezier(${v.join(', ')})` : v;
     // Same string as Style Dictionary's shadow/css/shorthand: layers joined with ", ", inset layers prefixed.
     case 'shadow': return (Array.isArray(v) ? v : [v])
       .map((s) => `${s.inset ? 'inset ' : ''}${s.offsetX} ${s.offsetY} ${s.blur} ${s.spread} ${s.color}`).join(', ');
@@ -53,7 +53,7 @@ export function toCss({ $type, $value: v }) {
  * @param {object} derived result of derivedTokens(seed, mode)
  */
 export function resolveTokens(alias, derived) {
-  const tree = { ...alias, ...derived };
+  const tree = { ...alias, ...toCssDerived(derived) };
   return Object.fromEntries([...leaves(tree)]
     .filter(({ path }) => path[0] !== '_derived')
     .map(({ path, token }) => [nameOf(path), toCss(resolveValue(tree, token))]));
