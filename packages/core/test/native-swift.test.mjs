@@ -377,8 +377,7 @@ const canTypecheck = process.platform === 'darwin' && swiftc.status === 0 && sdk
 async function baseSources(dir) {
   const repo = new URL('../../../', import.meta.url);
   const alias = JSON.parse(readFileSync(new URL('tokens/alias.json', repo), 'utf8'));
-  const chart = JSON.parse(readFileSync(new URL('tokens/chart-palette.json', repo), 'utf8')).order;
-  const files = await renderTokens({ seed: readSeed(new URL('tokens/seed.json', repo)), alias, chart, platforms: ['ios'] });
+  const files = await renderTokens({ seed: readSeed(new URL('tokens/seed.json', repo)), alias, platforms: ['ios'] });
   const sources = [];
   for (const file of files.filter((f) => f.path.startsWith('ios/'))) {
     const target = path.join(dir, path.basename(file.path));

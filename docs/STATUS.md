@@ -9,8 +9,7 @@ The original status snapshot below was checked against `main` at `66bd488` (2026
 | Path | What is there | State on `main` |
 | --- | --- | --- |
 | `tokens/seed.json` | User choices: `accent`, `gray-tint`, `radius-base` (`density` was removed on 2026-10-10; the build throws if a seed still sets it) | `accent` is `#111111` (Joey, 2026-10-04); the default build passes |
-| `tokens/alias.json` | Public role tokens. Every value is a reference, never a raw value | Shipped |
-| `tokens/chart-palette.json` | Chart series order | Shipped |
+| `tokens/alias.json` | Public role tokens (including chart series order `color.chart.1` through `color.chart.8`). Every value is a reference, never a raw value | Shipped |
 | `tokens/fixtures/seed.violet.json` | Test seed: `#7c5cff`, gray-tint 0.25, radius 8px | Shipped |
 | `packages/tokens/src/theme.mjs` | Theme generator: OKLCH color math, WCAG 2 and APCA checks, chart CVD analysis | Shipped |
 | `packages/tokens/src/derive.mjs` | Seed to internal `_derived` tokens (colors from `theme.mjs`, radius, size, type, motion, shadow) | Shipped |
@@ -87,7 +86,7 @@ Legend: **Shipped** = on `main`. **Pending** = decided or proposed but waiting o
 | `radius-base` presets (sharp, default, round, pill) or px; `radius-inner` capped at 6px | Shipped (sharp, default, pill); `round`, new `pill` values and the cap pending review | `packages/tokens/src/radius.mjs`, [#3](https://github.com/joeynguyen1412/werewolf-ui/pull/3) |
 | `corner-smoothing` token (0.6, the iOS continuous corner): SwiftUI continuous style, Compose `WerewolfCornerShape`, web `corner-shape` approximation | Built 2026-11-21, pending review; `swiftc` and `compileDebugKotlin` not run yet, web is Chromium only (decision log) | `tokens/alias.json`, `packages/tokens/src/tailwind.mjs`, `packages/core/src/native/` |
 | Theme generator (OKLCH, WCAG 2 + APCA, accent rule, gray-tint 0..1) | Shipped | `packages/tokens/src/theme.mjs`, [#2](https://github.com/joeynguyen1412/werewolf-ui/pull/2) |
-| Chart palette order with CVD check | Shipped | `tokens/chart-palette.json`, [#2](https://github.com/joeynguyen1412/werewolf-ui/pull/2) |
+| Chart palette order with CVD check | Shipped | `tokens/alias.json` (`color.chart.1` through `color.chart.8`), [#2](https://github.com/joeynguyen1412/werewolf-ui/pull/2) |
 | Chart series role aliases `color-chart-1..8` | Shipped in [#160](https://github.com/joeynguyen1412/werewolf-ui/pull/160) | `tokens/alias.json`, `packages/tokens/src/write.mjs`, decision log |
 | Color foundations doc | Shipped | [docs/foundations/color.md](foundations/color.md), [#4](https://github.com/joeynguyen1412/werewolf-ui/pull/4) |
 | Vibe test harness | Shipped; round 1 ran 2026-10-04 (2 judges, no clear winner); round 2 2026-10-08 complete on GLM agent + a second-vendor judge (no variant beat noise, `class-current` kept); pairing-rules variant next | `packages/vibe-test/`, [#1](https://github.com/joeynguyen1412/werewolf-ui/pull/1) |

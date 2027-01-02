@@ -8,8 +8,8 @@
     "ios/WerewolfTokens.swift": "f9871be44034aca8c4407327966301bb01dc2b13fbf3c7b515aebbc7fc5f296b",
     "json/dark.json": "93128d315d63078d9a189d64ed58ed2ad9d4f8dae90693325bbe3423ffa4dd3d",
     "json/light.json": "762e414554d9b30377939b0f7b7debe506b1c66dd12031e7c70eae42b809ca72",
-    "web/dark.css": "4f83520b7917e9ccdf1a469eaf9954f35f7934fc366ab498e4611030a510dc98",
-    "web/light.css": "59ccbae9acc14d7e54d8f2e06e7ebbbac03a64026fac48eefd2619aa8b1a6204",
+    "web/dark.css": "1c99945fa86b14c43fb043c79a29ba886e4abb1ed2f3c01c74db2a5a20ebbe23",
+    "web/light.css": "c3fbf0d5ecca2aa72478ef680a51094d499f44da6aa05615a6a8c46d36d63303",
     "web/tailwind.css": "eeeb6461a16ad7c5f5eab92e540ef453ae3b17b54ecb1fe43e8a66d7e9c3db39",
     "web/werewolf.css": "b96c75f777f9ba41310a0e6eaa3e706106d5850bafca977962e7da93ae844998"
   },
@@ -22,8 +22,8 @@
     "ios/WerewolfTokens.swift": "23bc6567998c833b32be1ee54072612636d9fd214599f3793f67978ac5d86c09",
     "json/dark.json": "ff01d18b41eddc5ca1f6e811df9ea1c7d7309a9fd4884dc44faf15c79580ab74",
     "json/light.json": "4dc0fb95a828d6c293f2632fc433e477e609b0cbb355602ba8ca2ca092f5329a",
-    "web/dark.css": "66656639b567c40a94520a0b165b29644a5e31fff72d30595e955cc536ab68b1",
-    "web/light.css": "5ab6b92b6449fff7a9915fbc888f647b15b63553c60f9dd39e85e803d7706a7e",
+    "web/dark.css": "b5bf61d665ad0e901a8e364d1263ec4a4fb5982c2e1e3dfbc4eee20b00046b40",
+    "web/light.css": "5fbc6f3be56d87f5591655456a89ad04f1a62429d0265f6506b8be65fb3ca4ab",
     "web/tailwind.css": "8cfd7d6d5d44f7d2a2e4fab4b9a06594b0a7ab68098508651a61cff9132ac319",
     "web/werewolf.css": "88a9b7b82ba10d2228bd66c1e95a6c9b9c5483c1cdac03339430b65c10bea04a"
   }

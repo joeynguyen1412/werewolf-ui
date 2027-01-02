@@ -38,6 +38,7 @@ test('data build derives the component inventory and public version from reposit
   const button = manifest.items.find(item => item.name === 'button');
   assert.deepEqual(button.registryDependencies, ['utils', 'tokens']);
   assert.ok(manifest.tokens.defaults.dark['color-accent']);
+  assert.equal(manifest.tokens.chart, undefined);
   assert.ok(!JSON.stringify(manifest.tokens.defaults).includes('_derived'));
   assert.match(manifest.skill.files['references/size-loading.md'], /### 17\. Element sizes/);
   assert.match(manifest.skill.files['references/refine.md'], /#### bolder/);

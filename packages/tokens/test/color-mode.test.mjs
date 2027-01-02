@@ -10,8 +10,7 @@ const ROOT = path.resolve(import.meta.dirname, '../../..');
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, 'tokens', file), 'utf8'));
 const seed = Object.fromEntries(Object.entries(read('seed.json').seed).map(([field, token]) => [field, token.$value]));
 const alias = read('alias.json');
-const chart = read('chart-palette.json').order;
-const render = (colorMode) => renderTokens({ seed, alias, chart, platforms: ['web'], colorMode });
+const render = (colorMode) => renderTokens({ seed, alias, platforms: ['web'], colorMode });
 const file = (artifacts, name) => artifacts.find((artifact) => artifact.path === name).content;
 const blockAt = (css, selector) => {
   const start = css.indexOf(`${selector} {`);

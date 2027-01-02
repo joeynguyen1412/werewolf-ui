@@ -1,3 +1,4 @@
+import { chartOrderFromAlias } from '@werewolf-ui/tokens/resolve';
 import { WerewolfError } from './errors.mjs';
 import { parse } from './native/expr.mjs';
 
@@ -97,8 +98,13 @@ export function validateAssets(manifest) {
   requireAsset(skillNames.includes('SKILL.md') && skillNames.every(name => name === 'SKILL.md' || /^references\/[a-z0-9-]+\.md$/.test(name))
     && skillNames.every(name => typeof manifest.skill.files[name] === 'string' && manifest.skill.files[name].length > 0),
   'Skill files must be SKILL.md or references/*.md, and each must be non-empty text.');
-  requireAsset(object(manifest.tokens) && object(manifest.tokens.seed) && object(manifest.tokens.alias) &&
-    object(manifest.tokens.chart) && strings(manifest.tokens.chart.order), 'Missing packaged token data.');
+  requireAsset(object(manifest.tokens) && object(manifest.tokens.seed) && object(manifest.tokens.alias),
+    'Missing packaged token data.');
+  try {
+    chartOrderFromAlias(manifest.tokens.alias);
+  } catch (cause) {
+    throw new WerewolfError('WW_ASSETS', 'Invalid chart order in alias.', { cause });
+  }
   requireAsset(typeof manifest.tokens.utilityTheme === 'string' && manifest.tokens.utilityTheme.includes('@theme'), 'Missing packaged utility theme.');
   const defaults = manifest.tokens.defaults;
   requireAsset(object(defaults) && object(defaults.dark) && object(defaults.light) && object(defaults.touch),

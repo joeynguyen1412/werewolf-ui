@@ -29,9 +29,8 @@ let tokensKotlin = '';
 const tokenNames = {};
 {
   const alias = await readJson(new URL('alias.json', tokensRoot));
-  const chart = (await readJson(new URL('chart-palette.json', tokensRoot))).order;
   const seed = readSeed(new URL('seed.json', tokensRoot));
-  const files = await renderTokens({ seed, alias, chart, platforms: ['ios', 'android'] });
+  const files = await renderTokens({ seed, alias, platforms: ['ios', 'android'] });
   const text = (file) => files.find((f) => f.path === file).content;
   const swiftBody = text('ios/WerewolfTokens.swift');
   const kotlinBody = text('android/WerewolfTokens.kt');

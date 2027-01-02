@@ -43,7 +43,21 @@ test('writer inherits defaults and chart order from the selected manifest', asyn
   const manifest = JSON.parse(await fs.readFile(dataUrl, 'utf8'));
   const seed = { accent: '#7c5cff', 'gray-tint': 0.25, 'radius-base': '8px' };
   for (const [field, value] of Object.entries(seed)) manifest.tokens.seed.seed[field].$value = value;
-  manifest.tokens.chart.order = ['green', 'blue'];
+  delete manifest.tokens.chart;
+  for (const [index, hue] of ['green', 'blue'].entries()) {
+    const key = String(index + 1);
+    manifest.tokens.alias.color.chart[key].$value = `{color.${hue}}`;
+    manifest.tokens.alias.color.background.chart[key].$value = `{color.background.${hue}}`;
+    manifest.tokens.alias.color.background['chart-strong'][key].$value = `{_derived.hue.${hue}.strong}`;
+    manifest.tokens.alias.color.text['on-chart'][key].$value = `{_derived.hue.${hue}.on-solid}`;
+  }
+  for (let i = 3; i <= 8; i++) {
+    const key = String(i);
+    delete manifest.tokens.alias.color.chart[key];
+    delete manifest.tokens.alias.color.background.chart[key];
+    delete manifest.tokens.alias.color.background['chart-strong'][key];
+    delete manifest.tokens.alias.color.text['on-chart'][key];
+  }
   const customUrl = pathToFileURL(path.join(root, 'manifest.json'));
   await fs.writeFile(customUrl, JSON.stringify(manifest));
   const core = await createCore({ dataUrl: customUrl });

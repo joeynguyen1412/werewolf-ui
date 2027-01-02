@@ -3,7 +3,7 @@ import path from 'node:path';
 import StyleDictionary from 'style-dictionary';
 import { parse } from 'culori';
 import { derivedTokens } from './derive.mjs';
-import { aliasForChart, resolveTheme, tokensJson } from './resolve.mjs';
+import { chartOrderFromAlias, resolveTheme, tokensJson } from './resolve.mjs';
 import { captureNativeTokens, kotlinTheme, swiftTheme } from './native-theme.mjs';
 import { assertColorMode, modeBlocks, modeSelector, systemDarkBlock } from './color-mode.mjs';
 
@@ -30,7 +30,8 @@ function validateAlias(alias) {
   let count = 0;
   function visit(group) {
     for (const [name, token] of Object.entries(group)) {
-      if (name.startsWith('$')) continue;
+      if (name === 'DEFAULT') throw new TypeError('Root token must be named "$root", not "DEFAULT".');
+      if (name.startsWith('$') && name !== '$root') continue;
       if (!token || typeof token !== 'object' || Array.isArray(token)) throw new TypeError(`Invalid alias group ${name}.`);
       if (Object.hasOwn(token, '$value')) {
         if (typeof token.$value !== 'string' || !/^\{[^{}]+\}$/.test(token.$value)) {
@@ -55,8 +56,8 @@ function validateChart(chart, theme) {
 StyleDictionary.registerTransform({
   name: 'name/werewolf',
   type: 'name',
-  // color.border.DEFAULT -> color-border, color.text.on-accent -> color-text-on-accent
-  transform: (t) => t.path.filter((p) => p !== 'DEFAULT').join('-'),
+  // color.border.$root -> color-border, color.text.on-accent -> color-text-on-accent
+  transform: (t) => t.path.filter((p) => p !== '$root').join('-'),
 });
 
 const value = (t) => t.$value ?? t.value;
@@ -141,12 +142,13 @@ StyleDictionary.registerFormat({
   ].join('\n'),
 });
 
-export async function renderTokens({ seed, alias, chart, platforms, colorMode = 'dark' }) {
+export async function renderTokens({ seed, alias, platforms, colorMode = 'dark' }) {
   validatePlatforms(platforms);
   assertColorMode(colorMode);
   validateAlias(alias);
-  validateChart(chart, resolveTheme(seed, alias));
-  const theme = resolveTheme(seed, aliasForChart(alias, chart), { colorMode });
+  const chart = chartOrderFromAlias(alias);
+  const theme = resolveTheme(seed, alias, { colorMode });
+  validateChart(chart, theme);
   const artifacts = new Map();
   const publicOnly = (t) => t.path[0] !== '_derived';
   for (const mode of MODES) {
@@ -201,9 +203,9 @@ export async function renderTokens({ seed, alias, chart, platforms, colorMode = 
   return [...artifacts.keys()].sort().map(file => ({ path: file, content: artifacts.get(file) }));
 }
 
-export async function writeTokens({ seed, alias, chart, out, platforms, colorMode = 'dark' }) {
+export async function writeTokens({ seed, alias, out, platforms, colorMode = 'dark' }) {
   validateOutputOptions({ out, platforms });
-  const artifacts = await renderTokens({ seed, alias, chart, platforms, colorMode });
+  const artifacts = await renderTokens({ seed, alias, platforms, colorMode });
   for (const file of artifacts) {
     const destination = path.join(out, file.path);
     await fs.mkdir(path.dirname(destination), { recursive: true });

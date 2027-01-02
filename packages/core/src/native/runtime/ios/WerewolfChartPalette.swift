@@ -1,7 +1,7 @@
 // Werewolf native runtime. Hand-written, independent of the seed.
 import SwiftUI
 
-/// The ordered series roles, color-chart-1 to color-chart-8, pinned to tokens/chart-palette.json by a test.
+/// The ordered series roles, color-chart-1 to color-chart-8, pinned to tokens/alias.json by a test.
 public enum WerewolfChartPalette {
     public static let count = 8
 

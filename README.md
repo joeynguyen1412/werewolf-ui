@@ -162,7 +162,7 @@ Full rules and token tables live in [DESIGN.md](DESIGN.md).
 
 | Area | Details |
 | --- | --- |
-| **Color** | Role tokens for text, surfaces, borders, accent, hues, status, overlays and a separate chart palette (`tokens/chart-palette.json`). Generated in OKLCH and verified with WCAG 2 and APCA. |
+| **Color** | Role tokens for text, surfaces, borders, accent, hues, status, overlays and an ordered chart palette (`color.chart.1` to `color.chart.8` in `tokens/alias.json`). Generated in OKLCH and verified with WCAG 2 and APCA. |
 | **Radius** | Four presets (`sharp`, `default`, `round`, `pill`) mapped to roles (`radius-inner`, `radius-item`, `radius-element`, `radius-container`, `radius-shell`, `radius-page`, plus `radius-none` and `radius-full`). |
 | **Typography** | Geist for UI and JetBrains Mono for code. Sizes `xs` to `xl` (12 to 20px), weights 300 to 600, and roles `display`, `heading-1` to `heading-3` and `body`. |
 | **Spacing & sizing** | 4px spacing grid (`spacing-2xs` and up) and unified pointer-aware control sizes (`size-element-sm` to `xl`). |

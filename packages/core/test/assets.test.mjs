@@ -28,6 +28,7 @@ for (const [label, mutate] of [
   ['an expression outside the grammar', manifest => { manifest.items.find(item => item.name === 'button').spec.tokens.base.root.height = { expr: 'size-element-md ** 2' }; }],
   ['an expression that is not a string', manifest => { manifest.items.find(item => item.name === 'button').spec.tokens.base.root.height = { expr: 12 }; }],
   ['wrong schema version', manifest => { manifest.schemaVersion = 2; }],
+  ['invalid chart order in alias', manifest => { manifest.tokens.alias.color.chart = {}; }],
 ]) {
   test(`asset loading rejects ${label}`, async t => {
     const filename = await mutatedAssets(t, mutate);
@@ -39,6 +40,14 @@ test('asset loading accepts an expression over public tokens, with a prop placeh
   const filename = await mutatedAssets(t, manifest => {
     const root = manifest.items.find(item => item.name === 'button').spec.tokens.base.root;
     root.height = { expr: 'size-element-${size} / 2 + 2 * border-width' };
+  });
+  const assets = await loadAssets(filename);
+  assert.ok(assets);
+});
+
+test('asset loading does not require manifest.tokens.chart', async t => {
+  const filename = await mutatedAssets(t, manifest => {
+    delete manifest.tokens.chart;
   });
   const assets = await loadAssets(filename);
   assert.ok(assets);

@@ -34,7 +34,6 @@ const repo = new URL('../../../', import.meta.url);
 const generated = await renderTokens({
   seed: readSeed(new URL('tokens/seed.json', repo)),
   alias: readJson('../../../tokens/alias.json'),
-  chart: readJson('../../../tokens/chart-palette.json').order,
   platforms: ['ios', 'android'],
 });
 

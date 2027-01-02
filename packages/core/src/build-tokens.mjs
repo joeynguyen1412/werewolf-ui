@@ -12,7 +12,7 @@ export function createTokenBuilder({ tokens }) {
     } catch (cause) {
       throw new WerewolfError('WW_ARGUMENT', cause.message, { exitCode: 2, cause });
     }
-    return writeTokens({ seed: validated, alias: tokens.alias, chart: tokens.chart.order, out, platforms, colorMode });
+    return writeTokens({ seed: validated, alias: tokens.alias, out, platforms, colorMode });
   };
 }
 
@@ -23,6 +23,6 @@ export function createTokenRenderer({ tokens }) {
     validateColorMode(colorMode);
     try { validatePlatforms(platforms); }
     catch (cause) { throw new WerewolfError('WW_ARGUMENT', cause.message, { exitCode: 2, cause }); }
-    return renderTokens({ seed: validated, alias: tokens.alias, chart: tokens.chart.order, platforms, colorMode });
+    return renderTokens({ seed: validated, alias: tokens.alias, platforms, colorMode });
   };
 }

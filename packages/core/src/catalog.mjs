@@ -39,10 +39,11 @@ function dependencyClosure(name, byName, visited = new Set()) {
 
 function tokenDocuments(tree, prefix = []) {
   return Object.entries(tree).flatMap(([key, value]) => {
-    if (key.startsWith('$')) return [];
-    const parts = [...prefix, key];
+    if (key === 'DEFAULT') throw new Error('Root token must be named "$root", not "DEFAULT".');
+    if (key.startsWith('$') && key !== '$root') return [];
+    const parts = key === '$root' ? prefix : [...prefix, key];
     if (value && typeof value === 'object' && '$value' in value) {
-      return [{ kind: 'token', name: parts.filter(part => part !== 'DEFAULT').join('-'), description: value.$description ?? '' }];
+      return [{ kind: 'token', name: parts.join('-'), description: value.$description ?? '' }];
     }
     return value && typeof value === 'object' ? tokenDocuments(value, parts) : [];
   });

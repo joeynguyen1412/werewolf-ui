@@ -11,8 +11,7 @@ const spec = JSON.parse(await readText('components/switch.spec.json'));
 const source = await readText('registry/werewolf/ui/switch.tsx');
 
 const alias = JSON.parse(await readText('tokens/alias.json'));
-const chart = JSON.parse(await readText('tokens/chart-palette.json')).order;
-const files = await renderTokens({ seed: readSeed(new URL('tokens/seed.json', repo)), alias, chart, platforms: ['ios', 'web'] });
+const files = await renderTokens({ seed: readSeed(new URL('tokens/seed.json', repo)), alias, platforms: ['ios', 'web'] });
 const file = (name) => files.find((f) => f.path === name).content;
 const mouseJson = JSON.parse(file('json/dark.json')).tokens;
 const swiftDark = file('ios/WerewolfDark.swift');
