@@ -232,12 +232,12 @@ Với preset bán kính `default`, các bậc của Werewolf nhảy đồng tâm
 - `radius-container` trong `radius-page` với khe 8px (`p-sm`).
 - `radius-page` trong `radius-shell` với khe 8px (`p-sm`, như khung nhóm RadioGroup quanh hàng đang chọn).
 - Một panel trong Dialog hay Sheet: `radius-shell` của dialog trừ khe (luật 27). Không bao giờ dùng `radius-page` trong khung `rounded-shell`.
-- `radius-item` trong `radius-container` với khe 6px (`p-xs` + viền 1px trên menu và select).
+- `radius-item` trong `radius-container` trên menu và select (`p-xs` cộng viền 1px, xem bên dưới).
 - Segmented Tabs, Progress và Slider: rãnh lõm dùng `p-2xs` cộng viền 1px, và phần trượt bên trong tính từ `radius-element` trừ đi phần thụt đó để góc luôn đồng tâm ở mọi preset.
 
 `radius-inner` không bao giờ vượt 6px. Nên với bán kính `round` hoặc `pill`, hoặc bán kính px trên 10px, `radius-inner` trong `radius-element` không đồng tâm. Đó là ngoại lệ đã biết, và được chấp nhận. Chỗ các góc phải thẳng hàng đúng, hãy tính bán kính trong: `max(outer - gap, 0)`.
 
-Danh sách menu, select hoặc combobox có `p-xs` cộng viền 1px, nên các hàng nằm cách cạnh ngoài 5px. Dùng `rounded-item` (`radius-item`, bán kính container trừ 5px) cho các hàng đó, không dùng `rounded-inner`.
+Danh sách menu, select hoặc combobox có `p-xs` cộng viền 1px, nên các hàng nằm cách cạnh ngoài 5px. Dùng `rounded-item` (`radius-item`, bán kính container trừ 6px: khe 5px cộng 1px căn chỉnh thị giác, không nhỏ hơn `radius-inner`) cho các hàng đó, không dùng `rounded-inner`.
 
 Với mọi khe khác tới 8px, tính bán kính trong từ bán kính ngoài. Với khe trên 8px, các góc đã đủ xa nên chỉ cần dùng bậc thấp hơn kế tiếp. Nếu hình ngoài là `rounded-full`, hình trong cũng là `rounded-full`.
 

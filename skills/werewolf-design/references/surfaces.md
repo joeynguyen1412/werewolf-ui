@@ -42,12 +42,12 @@ With the `default` radius preset, Werewolf's steps follow proportional concentri
 - `radius-container` inside `radius-page` with an 8px gap (`p-sm`).
 - `radius-page` inside `radius-shell` with an 8px gap (`p-sm`, such as a grouped RadioGroup shell around its picked row).
 - A panel inside a Dialog or a Sheet: the dialog's `radius-shell` less the gap (rule 27). Never `radius-page` against a `rounded-shell` frame.
-- `radius-item` inside `radius-container` with a 6px inset (`p-xs` + 1px border on menus and selects).
+- `radius-item` inside `radius-container` on menus and selects (`p-xs` plus a 1px border, see below).
 - Segmented Tabs, Progress and Slider: the recessed track uses `p-2xs` plus a 1px border, and the inner segment computes `radius-element` less that inset so corners stay concentric at every preset.
 
 `radius-inner` never goes above 6px. So with the `default`, `round` or `pill` radius, or a px radius above 10px, `radius-inner` inside `radius-element` is not concentric. That is a known exception, and it's accepted. Where the corners must line up exactly, compute the inner radius: `max(outer - gap, 0)`.
 
-A menu, select or combobox list has `p-xs` plus a 1px border, so its rows sit 5px in from the outer edge. Use `rounded-item` (`radius-item`, the container radius minus 5px) on those rows, not `rounded-inner`.
+A menu, select or combobox list has `p-xs` plus a 1px border, so its rows sit 5px in from the outer edge. Use `rounded-item` (`radius-item`, the container radius minus 6px: the 5px inset plus 1px for optical alignment, never below `radius-inner`) on those rows, not `rounded-inner`.
 
 For any other gap up to 8px, compute the inner radius from the outer one. For gaps over 8px the corners are far enough apart that you just use the next step down. If the outer shape is `rounded-full`, the inner one is `rounded-full` too.
 
