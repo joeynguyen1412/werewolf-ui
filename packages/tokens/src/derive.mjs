@@ -282,24 +282,145 @@ export function deriveShadows(mode, colors) {
   };
 }
 
+const round4 = (n) => Number(n.toFixed(4));
+
+function hexToColor(hex) {
+  const clean = hex.slice(1).toLowerCase();
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  const color = {
+    colorSpace: 'srgb',
+    components: [round4(r / 255), round4(g / 255), round4(b / 255)],
+    hex: `#${clean.slice(0, 6)}`,
+  };
+  if (clean.length === 8) {
+    const a = parseInt(clean.slice(6, 8), 16);
+    if (a < 255) color.alpha = round4(a / 255);
+  }
+  return color;
+}
+
+function colorToHex(color) {
+  if (typeof color === 'string') return color;
+  const rgb = color.components
+    .slice(0, 3)
+    .map((c) => Math.round(c * 255).toString(16).padStart(2, '0'))
+    .join('');
+  const a = color.alpha !== undefined && color.alpha < 1
+    ? Math.round(color.alpha * 255).toString(16).padStart(2, '0')
+    : '';
+  return `#${rgb}${a}`;
+}
+
+function parseMeasure(str) {
+  const match = /^(-?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)(px|rem|ms|s|em)$/i.exec(str);
+  if (!match) throw new Error(`Invalid measure: ${str}`);
+  return { value: Number(match[1]), unit: match[2].toLowerCase() };
+}
+
+function shadowLayerToDtcg(layer) {
+  const out = {
+    color: hexToColor(layer.color),
+    offsetX: parseMeasure(layer.offsetX),
+    offsetY: parseMeasure(layer.offsetY),
+    blur: parseMeasure(layer.blur),
+    spread: parseMeasure(layer.spread),
+  };
+  if (layer.inset) out.inset = true;
+  return out;
+}
+
+function shadowLayerToCss(layer) {
+  const fmt = (m) => (typeof m === 'string' ? m : `${m.value}${m.unit}`);
+  const out = {
+    color: colorToHex(layer.color),
+    offsetX: fmt(layer.offsetX),
+    offsetY: fmt(layer.offsetY),
+    blur: fmt(layer.blur),
+    spread: fmt(layer.spread),
+  };
+  if (layer.inset) out.inset = true;
+  return out;
+}
+
 export function derivedTokens(seed, mode) {
   const typeOf = (path, v) => {
     if (path[0] === 'shadow') return 'shadow';
     if (String(path.at(-1)).startsWith('weight') || path.at(-1) === 'weight') return 'fontWeight';
     if (String(path.at(-1)).startsWith('family')) return 'fontFamily';
-    // ease-spring is a CSS linear() string, which no DTCG type describes, so it gets its own type and stays web only.
-    if (path[0] === 'ease') return Array.isArray(v) ? 'cubicBezier' : 'easing';
+    if (path[0] === 'ease') return 'cubicBezier';
     if (path[0] === 'duration') return 'duration';
-    if (['scale', 'opacity', 'z-index', 'saturate', 'corner'].includes(path[0])) return 'number';
+    if (['scale', 'opacity', 'z-index', 'saturate', 'corner', 'letter-spacing'].includes(path[0])) return 'number';
     if (typeof v === 'string' && v.startsWith('#')) return 'color';
     return 'dimension';
   };
   const wrap = (obj, path = []) => {
-    if (Array.isArray(obj) || typeof obj !== 'object' || obj === null || path[0] === 'shadow' && path.length === 2) {
-      return { $type: typeOf(path, obj), $value: obj };
+    if (Array.isArray(obj) || typeof obj !== 'object' || obj === null || (path[0] === 'shadow' && path.length === 2)) {
+      const $type = typeOf(path, obj);
+      if ($type === 'shadow') {
+        return { $type, $value: Array.isArray(obj) ? obj.map(shadowLayerToDtcg) : shadowLayerToDtcg(obj) };
+      }
+      if ($type === 'color') {
+        return { $type, $value: hexToColor(obj) };
+      }
+      if ($type === 'duration') {
+        return { $type, $value: parseMeasure(obj) };
+      }
+      if (path[0] === 'spacing' && String(path.at(-1)).startsWith('safe-')) {
+        return {
+          $type: 'dimension',
+          $value: { value: 0, unit: 'px' },
+          $extensions: { 'dev.werewolf-ui': { css: obj } },
+        };
+      }
+      if (path[0] === 'letter-spacing') {
+        const { value, unit } = parseMeasure(obj);
+        return {
+          $type: 'number',
+          $value: value,
+          $extensions: { 'dev.werewolf-ui': { unit, css: obj } },
+        };
+      }
+      if (path[0] === 'ease' && path[1] === 'spring') {
+        return {
+          $type: 'cubicBezier',
+          $value: [0.36, 0.83, 0.32, 0.88],
+          $extensions: { 'dev.werewolf-ui': { css: obj } },
+        };
+      }
+      if ($type === 'dimension') {
+        return { $type, $value: parseMeasure(obj) };
+      }
+      return { $type, $value: obj };
     }
     return Object.fromEntries(Object.entries(obj).map(([k, v]) => [k, wrap(v, [...path, k])]));
   };
   const colors = deriveColors(seed, mode);
   return { _derived: { ...wrap(colors), ...wrap(deriveScales(seed)), ...wrap({ shadow: deriveShadows(mode, themeFor(seed).tokens[mode]) }) } };
+}
+
+/** Convert DTCG 2025.10 derived token objects back to CSS strings and legacy shadow layers without mutating input. */
+export function toCssDerived(derived) {
+  const convert = (node) => {
+    if (!node || typeof node !== 'object') return node;
+    if (Object.hasOwn(node, '$value')) {
+      const extCss = node.$extensions?.['dev.werewolf-ui']?.css;
+      if (extCss !== undefined) return { $type: node.$type, $value: extCss };
+      const v = node.$value;
+      switch (node.$type) {
+        case 'color':
+          return { $type: 'color', $value: colorToHex(v) };
+        case 'dimension':
+        case 'duration':
+          return { $type: node.$type, $value: typeof v === 'string' ? v : `${v.value}${v.unit}` };
+        case 'shadow':
+          return { $type: 'shadow', $value: Array.isArray(v) ? v.map(shadowLayerToCss) : shadowLayerToCss(v) };
+        default:
+          return { $type: node.$type, $value: Array.isArray(v) ? [...v] : v };
+      }
+    }
+    return Object.fromEntries(Object.entries(node).map(([k, v]) => [k, convert(v)]));
+  };
+  return convert(derived);
 }
