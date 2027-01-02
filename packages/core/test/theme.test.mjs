@@ -8,7 +8,7 @@ import http from 'node:http';
 import https from 'node:https';
 import { createCore } from '../src/index.mjs';
 import { WerewolfError } from '../src/errors.mjs';
-import { build, readSeed } from '../../tokens/src/build.mjs';
+import { build, readBuiltTokens, readSeed } from '../../tokens/src/build.mjs';
 import { generateTheme as engineTheme } from '../../tokens/src/theme.mjs';
 import { themeFor } from '../../tokens/src/derive.mjs';
 
@@ -115,7 +115,7 @@ for (const [name, seedPath] of [['default', defaultPath], ['violet', violetPath]
       const result = core.generateTheme({ seed: readSeed(seedPath), colorMode });
       assert.deepEqual(result.artifacts, [{ path: 'web/tailwind.css', content: await fs.readFile(path.join(out, 'web/tailwind.css'), 'utf8') }], colorMode);
       for (const mode of ['dark', 'light']) {
-        const built = JSON.parse(await fs.readFile(path.join(out, `json/${mode}.json`), 'utf8'));
+        const built = readBuiltTokens(path.join(out, 'json'), { theme: mode });
         assert.deepEqual(result.modes[mode], built.tokens);
       }
     }

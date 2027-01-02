@@ -9,7 +9,7 @@ import { repoRoot } from "./helpers/tokens"
 
 // The pages read built token JSON. CI runs tests before build:tokens, so build it when missing.
 beforeAll(async () => {
-  if (!fs.existsSync(path.join(repoRoot, "dist/tokens/json/dark.json")))
+  if (!fs.existsSync(path.join(repoRoot, "dist/tokens/json/werewolf.resolver.json")))
     await build({ out: path.join(repoRoot, "dist/tokens") })
 }, 60_000)
 

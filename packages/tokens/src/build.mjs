@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'culori';
-import { writeTokens } from './write.mjs';
+import { dtcgChartPalette, dtcgTokensToCss, resolveDtcgExport } from './resolve.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const read = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
@@ -21,7 +21,29 @@ export function readSeed(seedPath) {
   return seed;
 }
 
+export function readBuiltTokens(jsonDir, input = {}) {
+  const resolver = read(path.join(jsonDir, 'werewolf.resolver.json'));
+  const refs = new Set([
+    ...Object.values(resolver.sets ?? {}).flatMap((s) => (s.sources ?? []).map((r) => r.$ref)),
+    ...Object.values(resolver.modifiers ?? {}).flatMap((m) =>
+      Object.values(m.contexts ?? {}).flat().map((r) => r.$ref)),
+  ]);
+  const files = Object.fromEntries(
+    [...refs].map((ref) => {
+      const rel = ref.replace(/^\.\//, '');
+      return [rel, read(path.join(jsonDir, rel))];
+    }),
+  );
+  const tree = resolveDtcgExport(resolver, files, input);
+  return {
+    tokens: dtcgTokensToCss(tree),
+    chartPalette: dtcgChartPalette(tree),
+    tree,
+  };
+}
+
 export async function build({ seedPath = path.join(ROOT, 'tokens/seed.json'), out = path.join(ROOT, 'dist/tokens'), colorMode = 'dark' } = {}) {
+  const { writeTokens } = await import('./write.mjs');
   await writeTokens({
     seed: readSeed(seedPath),
     alias: read(path.join(ROOT, 'tokens/alias.json')),

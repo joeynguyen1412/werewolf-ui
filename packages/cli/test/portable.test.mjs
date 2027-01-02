@@ -9,6 +9,7 @@ import { pathToFileURL, fileURLToPath } from 'node:url';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { resolveTheme } from '../../tokens/src/resolve.mjs';
+import { readBuiltTokens } from '../../tokens/src/build.mjs';
 import { createHash } from 'node:crypto';
 import { legacyOutputBytes } from '../../tokens/test/helpers/legacy-native.mjs';
 
@@ -172,9 +173,9 @@ test('installed tarball runs CLI and core without repository data or private dep
     assert.equal(exported.command, 'tokens build');
     assert.equal(exported.ok, true);
     assert.deepEqual((await fs.readdir(path.join(consumer, out))).sort(), ['json', platform].sort());
-    assert.equal(exported.data.files.length, platform === 'web' ? 6 : 5);
+    assert.equal(exported.data.files.length, platform === 'web' ? 9 : 8);
     if (platform !== 'web') assert.ok(exported.data.files.some(file => file.endsWith(platform === 'ios' ? 'ios/WerewolfTokens.swift' : 'android/WerewolfTokens.kt')));
-    const mode = JSON.parse(await fs.readFile(path.join(consumer, out, 'json/dark.json'), 'utf8'));
+    const mode = readBuiltTokens(path.join(consumer, out, 'json'), { theme: 'dark' });
     assert.equal(mode.tokens['radius-element'], '6px');
     if (platform === 'ios') assert.match(await fs.readFile(path.join(consumer, out, 'ios/WerewolfDark.swift'), 'utf8'), /fontSizeInput: CGFloat = 16\n/);
     if (platform === 'android') assert.match(await fs.readFile(path.join(consumer, out, 'android/WerewolfLight.kt'), 'utf8'), /sizeElementMd = 36\.dp\n/);
@@ -207,10 +208,10 @@ test('installed tarball runs CLI and core without repository data or private dep
     const violetTheme = core.generateTheme({seed:{accent:'#7c5cff','gray-tint':0.25,'radius-base':'8px'}});
     for (const [name, seed] of [['default', {}], ['violet', violetTheme.seed]]) {
       const built = await core.buildTokens({seed,out:${JSON.stringify(consumer)} + '/tokens-' + name,platforms:['web','ios','android'],colorMode:'dark'});
-      assert.equal(built.files.length, 12);
+      assert.equal(built.files.length, 15);
     }
     const web = await core.buildTokens({seed:{},out:${JSON.stringify(consumer)} + '/web-only',platforms:['web']});
-    assert.equal(web.files.length, 6);
+    assert.equal(web.files.length, 9);
     await assert.rejects(core.buildTokens({seed:{},out:${JSON.stringify(consumer)} + '/invalid',platforms:[]}), {code:'WW_ARGUMENT',exitCode:2});
     assert.throws(() => core.generateTheme({seed:{'gray-tint':'0.25'}}), {code:'WW_SEED',exitCode:2});
     assert.throws(() => core.generateTheme({seed:{},colorMode:'auto'}), {code:'WW_ARGUMENT',exitCode:2});

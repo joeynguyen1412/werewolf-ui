@@ -19,7 +19,7 @@ Outputs in `dist/tokens/`:
 | --- | --- |
 | `web/werewolf.css` | CSS variables. Dark on `:root`, light under `[data-theme="light"]` |
 | `web/tailwind.css` | Tailwind v4: the same variables plus `@theme` utilities that point at them, with the same `:root` / theme / `pointer: coarse` split as `werewolf.css` (`src/tailwind.mjs`) |
-| `json/<mode>.json` | Flat `name -> value` map plus `chartPalette` of `color-chart-N` roles (for CLI, MCP, docs) |
+| `json/*.tokens.json`, `json/werewolf.resolver.json` | Design Tokens 2025.10 export (`base.tokens.json`, `light.tokens.json`, `dark.tokens.json`, `touch.tokens.json`) and resolver (`werewolf.resolver.json`) read by `readBuiltTokens` (for CLI, MCP, docs) |
 | `ios/Werewolf<Mode>.swift` | SwiftUI `Color` / `CGFloat` constants plus `chartPalette` of `colorChartN` values |
 | `android/Werewolf<Mode>.kt` | Compose `Color` / `dp` / `sp` constants plus `chartPalette` of `colorChartN` values |
 
@@ -33,9 +33,9 @@ parsed alias data supplied by the caller; chart order comes from
 `alias.color.chart`. It has no default paths
 into the repository. `platforms` must be a non-empty unique subset of `web`,
 `ios`, `android`; `out` is an explicit directory path. The result is
-`{out,files}`, with sorted relative artifact paths. Both JSON mode files are
-included for every platform selection. It does not remove existing files from
-unselected platforms.
+`{out,files}`, with sorted relative artifact paths. All five DTCG JSON export
+files are included for every platform selection. It does not remove existing
+files from unselected platforms.
 
 The writer validates data and formats both modes before writing. Malformed data
 or failed engine checks create no output; filesystem failures during writing

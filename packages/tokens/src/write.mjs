@@ -3,7 +3,7 @@ import path from 'node:path';
 import StyleDictionary from 'style-dictionary';
 import { parse } from 'culori';
 import { derivedTokens, toCssDerived } from './derive.mjs';
-import { chartOrderFromAlias, resolveTheme, tokensJson } from './resolve.mjs';
+import { chartOrderFromAlias, dtcgExportFiles, resolveTheme } from './resolve.mjs';
 import { captureNativeTokens, kotlinTheme, swiftTheme } from './native-theme.mjs';
 import { assertColorMode, modeBlocks, modeSelector, systemDarkBlock } from './color-mode.mjs';
 
@@ -199,7 +199,9 @@ export async function renderTokens({ seed, alias, platforms, colorMode = 'dark' 
     if (platforms.includes('ios')) artifacts.set('ios/WerewolfTokens.swift', swiftTheme(captured));
     if (platforms.includes('android')) artifacts.set('android/WerewolfTokens.kt', kotlinTheme(captured));
   }
-  for (const mode of MODES) artifacts.set(`json/${mode}.json`, tokensJson(theme[mode], chart));
+  for (const [name, content] of Object.entries(dtcgExportFiles({ seed, alias, colorMode }))) {
+    artifacts.set(`json/${name}`, content);
+  }
   return [...artifacts.keys()].sort().map(file => ({ path: file, content: artifacts.get(file) }));
 }
 

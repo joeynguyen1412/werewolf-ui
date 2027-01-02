@@ -8,7 +8,7 @@ vi.mock("next/navigation", async (actual) => ({
   ...(await actual<typeof import("next/navigation")>()),
   useRouter: () => ({ push() {}, replace() {}, prefetch() {}, back() {}, forward() {}, refresh() {} }),
 }))
-import { build } from "@werewolf-ui/tokens/build"
+import { build, readBuiltTokens } from "@werewolf-ui/tokens/build"
 
 import { DocView, Inline } from "@/components/doc-view"
 import { HomePage } from "@/components/home-page"
@@ -38,7 +38,7 @@ import { repoRoot } from "./helpers/tokens"
 
 // Pages read built token JSON. CI runs tests before build:tokens, so build it when missing.
 beforeAll(async () => {
-  if (!fs.existsSync(path.join(repoRoot, "dist/tokens/json/dark.json")))
+  if (!fs.existsSync(path.join(repoRoot, "dist/tokens/json/werewolf.resolver.json")))
     await build({ out: path.join(repoRoot, "dist/tokens") })
 }, 60_000)
 
@@ -369,7 +369,7 @@ describe("Typography", () => {
   // Read in beforeAll, not while collecting: the file-level beforeAll above builds the tokens first on CI.
   let dark: Record<string, string>
   beforeAll(() => {
-    dark = JSON.parse(fs.readFileSync(path.join(repoRoot, "dist/tokens/json/dark.json"), "utf8")).tokens
+    dark = readBuiltTokens(path.join(repoRoot, "dist/tokens/json"), { theme: "dark" }).tokens as Record<string, string>
   })
 
   test("type roles and sizes are read from the token build", () => {

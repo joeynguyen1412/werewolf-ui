@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { readBuiltTokens } from '@werewolf-ui/tokens/build';
 import { createCore } from '../src/index.mjs';
 import { pathToFileURL } from 'node:url';
 
@@ -14,7 +15,17 @@ test('web export emits only requested platform artifacts from packaged data', as
   const core = await createCore({ dataUrl });
   const result = await core.buildTokens({ seed: { accent: '#111111' }, out, platforms: ['web'] });
   assert.equal(result.out, out);
-  assert.deepEqual(result.files, ['json/dark.json', 'json/light.json', 'web/dark.css', 'web/light.css', 'web/tailwind.css', 'web/werewolf.css']);
+  assert.deepEqual(result.files, [
+    'json/base.tokens.json',
+    'json/dark.tokens.json',
+    'json/light.tokens.json',
+    'json/touch.tokens.json',
+    'json/werewolf.resolver.json',
+    'web/dark.css',
+    'web/light.css',
+    'web/tailwind.css',
+    'web/werewolf.css',
+  ]);
   await fs.access(path.join(out, 'web/tailwind.css'));
   await assert.rejects(fs.access(path.join(out, 'ios')));
   await assert.rejects(fs.access(path.join(out, 'android')));
@@ -63,9 +74,9 @@ test('writer inherits defaults and chart order from the selected manifest', asyn
   const core = await createCore({ dataUrl: customUrl });
   const out = path.join(root, 'output');
   const result = await core.buildTokens({ seed: {}, out, platforms: ['ios', 'android'] });
-  assert.equal(result.files.length, 8);
+  assert.equal(result.files.length, 11);
   await assert.rejects(fs.access(path.join(out, 'web')), { code: 'ENOENT' });
-  const generated = JSON.parse(await fs.readFile(path.join(out, 'json/light.json'), 'utf8'));
+  const generated = readBuiltTokens(path.join(out, 'json'), { theme: 'light' });
   assert.deepEqual(generated.tokens, core.generateTheme({ seed }).modes.light);
   assert.deepEqual(generated.chartPalette, ['color-chart-1', 'color-chart-2']);
   const swift = await fs.readFile(path.join(out, 'ios/WerewolfLight.swift'), 'utf8');

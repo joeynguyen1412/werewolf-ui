@@ -132,7 +132,7 @@ const en = {
     {
       id: "tokens-build",
       name: "tokens build",
-      text: "Requires init. Exports `json/dark.json` and `json/light.json` plus one platform's files, without changing the seed.",
+      text: "Requires init. Exports DTCG 2025.10 JSON under `json/` (`base.tokens.json`, `light.tokens.json`, `dark.tokens.json`, `touch.tokens.json`, `werewolf.resolver.json`) plus one platform's files, without changing the seed.",
       code: "npx werewolf-ui tokens build --out exported-tokens\nnpx werewolf-ui tokens build --platform android --out exported-tokens",
       options: [
         ["`--platform`", "`web` (default), `ios` or `android`"],
@@ -284,7 +284,7 @@ const vi: typeof en = {
     {
       id: "tokens-build",
       name: "tokens build",
-      text: "Cần init trước. Xuất `json/dark.json` và `json/light.json` cùng file của một nền tảng, không thay đổi seed.",
+      text: "Cần init trước. Xuất JSON chuẩn DTCG 2025.10 trong `json/` (`base.tokens.json`, `light.tokens.json`, `dark.tokens.json`, `touch.tokens.json`, `werewolf.resolver.json`) cùng file của một nền tảng, không thay đổi seed.",
       code: "npx werewolf-ui tokens build --out exported-tokens\nnpx werewolf-ui tokens build --platform android --out exported-tokens",
       options: [
         ["`--platform`", "`web` (mặc định), `ios` hoặc `android`"],

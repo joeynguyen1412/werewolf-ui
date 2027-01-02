@@ -105,7 +105,8 @@ test('init --platform ios writes config, seed, tokens and runtime, then repeats 
   assert.deepEqual(listed.map(file => file.path).sort(), ['werewolf.json', 'tokens/seed.json', '.werewolf/managed.json', ...generated].sort());
   await assert.rejects(app.read('AGENTS.md'), { code: 'ENOENT' });
   await assert.rejects(app.read('styles/werewolf.css'), { code: 'ENOENT' });
-  await assert.rejects(app.read('Sources/Generated/json/dark.json'), { code: 'ENOENT' });
+  await assert.rejects(app.read('Sources/Generated/json/dark.tokens.json'), { code: 'ENOENT' });
+  await assert.rejects(app.read('Sources/Generated/json/werewolf.resolver.json'), { code: 'ENOENT' });
   const before = await snapshot(app.root);
   const second = await invoke(app, ['--platform', 'ios']);
   assert.equal(second.exitCode, 0, JSON.stringify(second.result));

@@ -1,15 +1,23 @@
 import fs from "node:fs"
 import path from "node:path"
+import { readBuiltTokens } from "@werewolf-ui/tokens/build"
 
 /** Built token JSON. Next runs with cwd apps/docs; vitest often runs from the monorepo root. */
-function readBuilt(mode: "dark" | "light"): { tokens: Record<string, string>; chartPalette: string[] } {
+function findJsonDir(): string {
   const candidates = [
-    path.join(process.cwd(), "dist/tokens/json", `${mode}.json`),
-    path.join(process.cwd(), "../../dist/tokens/json", `${mode}.json`),
+    path.join(process.cwd(), "dist/tokens/json"),
+    path.join(process.cwd(), "../../dist/tokens/json"),
   ]
-  const file = candidates.find((f) => fs.existsSync(f))
-  if (!file) throw new Error(`token JSON not found for ${mode} (cwd ${process.cwd()})`)
-  return JSON.parse(fs.readFileSync(file, "utf8"))
+  const dir = candidates.find((d) => fs.existsSync(path.join(d, "werewolf.resolver.json")))
+  if (!dir) throw new Error(`token JSON not found (cwd ${process.cwd()})`)
+  return dir
+}
+
+function readBuilt(mode: "dark" | "light"): { tokens: Record<string, string>; chartPalette: string[] } {
+  return readBuiltTokens(findJsonDir(), { theme: mode }) as unknown as {
+    tokens: Record<string, string>
+    chartPalette: string[]
+  }
 }
 
 export const readTokenValues = (mode: "dark" | "light"): Record<string, string> => readBuilt(mode).tokens
