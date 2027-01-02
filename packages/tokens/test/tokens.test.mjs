@@ -236,6 +236,11 @@ test('radius-item inset is 6px for v2 concentric rows, unchanged on touch', () =
   assert.ok(!('spacing-xs' in touch) && !('border-width' in touch), 'touch must not change the item inset');
 });
 
+// The description ships as a comment in the built token files, so a stale number there reaches users.
+test('the radius-item description states the inset the code subtracts', () => {
+  assert.ok(alias.radius.item.$description.includes(`radius-container minus ${ITEM_INSET}px`), alias.radius.item.$description);
+});
+
 import { SHADOW_DROP, SHADOW_EDGE, deriveShadows } from '../src/derive.mjs';
 import { resolveTheme } from '../src/resolve.mjs';
 test('shadows use approved light contact and spread layers, while dark keeps its drop and edge', () => {
