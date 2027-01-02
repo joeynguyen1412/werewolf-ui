@@ -10,6 +10,7 @@ vi.mock("next/navigation", async (actual) => ({
 }))
 import { build } from "@werewolf-ui/tokens/build"
 import { readBuiltTokens } from "@werewolf-ui/tokens/read"
+import { parseSeedDocument } from "@werewolf-ui/tokens/seed"
 
 import { DocView, Inline } from "@/components/doc-view"
 import { HomePage } from "@/components/home-page"
@@ -267,7 +268,18 @@ describe("Theming", () => {
     expect(md).toContain("| `default` | 6px | 14px | 20px | 28px |")
     expect(md).toContain("| `round` | 6px | 24px | 24px | 32px |")
     expect(md).toContain("| `pill` | 6px | 24px | 24px | 32px |")
-    expect(md).toContain('"$value": "#111111"')
+    expect(md).toContain('"hex": "#111111"')
+    expect(md).toContain('"$type": "dimension"')
+    expect(md).toContain('"preset": "default"')
+    const seedBlock = loadDoc("theming", "en").sections.find((s) => s.id === "seed")?.blocks.find((b) => b.type === "code")
+    expect(seedBlock?.type).toBe("code")
+    if (seedBlock?.type === "code") {
+      expect(parseSeedDocument(JSON.parse(seedBlock.code))).toEqual({
+        accent: "#111111",
+        "gray-tint": 0,
+        "radius-base": "default",
+      })
+    }
   })
 })
 

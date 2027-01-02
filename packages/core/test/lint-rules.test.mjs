@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
+import { parseSeedDocument } from '@werewolf-ui/tokens/seed';
 import { createCore } from '../src/index.mjs';
 
 const dataUrl = new URL('../data/manifest.json', import.meta.url);
@@ -246,7 +247,7 @@ test('utility designs cache normalized seeds within their selected manifest only
   const fs = await import('node:fs/promises');
   const assets = JSON.parse(await fs.readFile(dataUrl, 'utf8'));
   const cache = createUtilityCache(assets);
-  const defaults = Object.fromEntries(Object.entries(assets.tokens.seed.seed).map(([key, token]) => [key, token.$value]));
+  const defaults = parseSeedDocument(assets.tokens.seed);
   assert.equal(await cache({}), await cache(defaults));
   assert.notEqual(await cache({ accent: '#7c5cff' }), await cache({}));
   const alternate = structuredClone(assets);

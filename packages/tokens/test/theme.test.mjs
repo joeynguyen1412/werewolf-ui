@@ -9,9 +9,10 @@ import {
   wcagContrast, oklch, differenceCiede2000, filterDeficiencyProt, filterDeficiencyDeuter, filterDeficiencyTrit, parse, formatHex,
 } from 'culori';
 import Color from 'colorjs.io';
-import { build } from '../src/build.mjs';
+import { build, readSeed } from '../src/build.mjs';
 import { readBuiltTokens } from '../src/read.mjs';
 import { chartOrderFromAlias } from '../src/resolve.mjs';
+import { formatSeedDocument } from '../src/seed.mjs';
 import { generateTheme, HUES as HUE_SEEDS, make, wcag as wcagOf } from '../src/theme.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '../../..');
@@ -23,9 +24,9 @@ const apca = (fg, bg) => Math.abs(new Color(bg).contrast(new Color(fg), 'APCA'))
 async function buildSeed(accent, grayTint = 0) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ww-theme-'));
   const seedPath = path.join(dir, 'seed.json');
-  fs.writeFileSync(seedPath, JSON.stringify({ seed: {
-    accent: { $value: accent }, 'gray-tint': { $value: grayTint },
-    'radius-base': { $value: '8px' } } }));
+  fs.writeFileSync(seedPath, JSON.stringify(formatSeedDocument({
+    accent, 'gray-tint': grayTint, 'radius-base': '8px',
+  })));
   await build({ seedPath, out: path.join(dir, 'out') });
   return Object.fromEntries(MODES.map((m) => [m, readBuiltTokens(path.join(dir, 'out/json'), { theme: m })]));
 }
@@ -298,10 +299,10 @@ const WHITE_ON = ['danger', 'info'];
 const ON = ['#ffffff', '#0a0a0a'];
 const wcag21 = (a, b) => new Color(a).contrast(new Color(b), 'WCAG21'); // colorjs.io cross-check of culori
 const GRAY_TINTS = [0, 0.25, 0.5, 0.75, 1];
-const FIXTURE = JSON.parse(fs.readFileSync(path.join(ROOT, 'tokens/fixtures/seed.violet.json'), 'utf8')).seed;
+const FIXTURE = readSeed(path.join(ROOT, 'tokens/fixtures/seed.violet.json'));
 
 test('on-status: >= 4.5:1, higher of white / #0a0a0a, icon = text, for every sample seed x gray-tint, both modes', () => {
-  const seeds = [...new Set([FIXTURE.accent.$value, ...SAMPLES])];
+  const seeds = [...new Set([FIXTURE.accent, ...SAMPLES])];
   let worst = { r: Infinity };
   for (const accent of seeds) for (const grayTint of GRAY_TINTS) {
     const theme = generateTheme({ accent, 'gray-tint': grayTint });
@@ -336,7 +337,7 @@ test('on-status: >= 4.5:1, higher of white / #0a0a0a, icon = text, for every sam
 });
 
 test('on-status: violet fixture build, values pinned', async () => {
-  const out = await buildSeed(FIXTURE.accent.$value, FIXTURE['gray-tint'].$value);
+  const out = await buildSeed(FIXTURE.accent, FIXTURE['gray-tint']);
   // success and warning: recorded from main before the on-status tokens existed. Light warning moved from #bc8d00 to
   // #b28600 on 2026-12-04: it still darkens only to reach 3:1, now on the darker v2 light page. danger: #e72c35
   // until 2026-10-09 (white 4.36:1, #0a0a0a 4.53:1), now darkened for white. info: new, from blue #127eee.
@@ -357,7 +358,7 @@ test('on-status: violet fixture build, values pinned', async () => {
 
 test('white on every danger and info fill state is >= 4.5:1: at rest, hover, pressed, and the glossy danger ends, every sample seed x gray-tint, both modes', async () => {
   let worst = { r: Infinity };
-  for (const accent of [...new Set([FIXTURE.accent.$value, ...SAMPLES])]) for (const grayTint of [0, 0.5, 1]) {
+  for (const accent of [...new Set([FIXTURE.accent, ...SAMPLES])]) for (const grayTint of [0, 0.5, 1]) {
     const out = await buildSeed(accent, grayTint);
     for (const mode of MODES) {
       const t = out[mode].tokens;

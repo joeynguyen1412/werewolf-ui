@@ -19,7 +19,10 @@ const seed = z.strictObject({
   accent: z.string().regex(/^#(?:[\da-f]{3}|[\da-f]{6})$/i).optional(),
   'gray-tint': z.number().min(0).max(1).optional(),
   'radius-base': z.union([z.enum(RADIUS_PRESET_NAMES),
-    z.string().regex(/^(?:\d+(?:\.\d+)?|\.\d+)px$/).refine(value => Number.isFinite(Number(value.slice(0, -2))), 'Use a finite non-negative px value.')]).optional(),
+    z.string().regex(/^(?:\d+(?:\.\d+)?|\.\d+)px$/).refine(value => {
+      const n = Number(value.slice(0, -2));
+      return Number.isFinite(n) && !/[eE]/.test(String(n));
+    }, 'Use a finite non-negative decimal px value.')]).optional(),
 });
 const sourceFile = z.strictObject({ path: nonempty.describe('Display label only; never read from disk.'),
   content: z.string().max(1048576).refine(value => Buffer.byteLength(value, 'utf8') <= 1048576, 'Source exceeds 1 MiB.') });

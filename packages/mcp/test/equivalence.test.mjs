@@ -12,6 +12,7 @@ import Ajv from 'ajv/dist/2020.js';
 import { z } from 'zod';
 import postcss from 'postcss';
 import { createCore } from '../../core/src/index.mjs';
+import { parseSeedDocument } from '../../tokens/src/seed.mjs';
 import { toolHandlers } from '../src/server.mjs';
 import { inputSchemas, outputSchemas } from '../src/schemas.mjs';
 
@@ -163,7 +164,7 @@ test('installed CLI and stdio tools agree on lint reports and persisted theme ar
       const serialized = value => Object.fromEntries(Object.entries(value).map(([name, token]) => [name, String(token)]));
       assert.deepEqual(cssTokens(css), { modes: Object.fromEntries(Object.entries(generated.data.modes).map(([mode, tokens]) => [mode, serialized(tokens)])), touch: serialized(generated.data.touch) });
       const stored = JSON.parse(await fs.readFile(path.join(consumer, 'tokens/seed.json'), 'utf8'));
-      assert.deepEqual(Object.fromEntries(Object.entries(stored.seed).map(([name, token]) => [name, token.$value])), seed);
+      assert.deepEqual(parseSeedDocument(stored), seed);
     });
   }
   await t.test('custom consumer seed is a CLI input, outside the MCP lint schema', async () => {

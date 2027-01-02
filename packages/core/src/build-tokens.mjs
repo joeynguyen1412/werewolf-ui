@@ -1,9 +1,10 @@
 import { validateOutputOptions, validatePlatforms, renderTokens, writeTokens } from '@werewolf-ui/tokens/write';
+import { parseSeedDocument } from '@werewolf-ui/tokens/seed';
 import { validateColorMode, validateSeed } from './theme.mjs';
 import { WerewolfError } from './errors.mjs';
 
 export function createTokenBuilder({ tokens }) {
-  const defaults = Object.fromEntries(Object.entries(tokens.seed.seed).map(([field, token]) => [field, token.$value]));
+  const defaults = parseSeedDocument(tokens.seed);
   return async function buildTokens({ seed, out, platforms, colorMode = 'light' }) {
     const validated = validateSeed(seed, defaults);
     validateColorMode(colorMode);
@@ -17,7 +18,7 @@ export function createTokenBuilder({ tokens }) {
 }
 
 export function createTokenRenderer({ tokens }) {
-  const defaults = Object.fromEntries(Object.entries(tokens.seed.seed).map(([field, token]) => [field, token.$value]));
+  const defaults = parseSeedDocument(tokens.seed);
   return async function render({ seed, platforms, colorMode = 'light' }) {
     const validated = validateSeed(seed, defaults);
     validateColorMode(colorMode);

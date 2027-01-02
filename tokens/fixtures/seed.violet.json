@@ -1,7 +1,27 @@
 {
   "seed": {
-    "accent": { "$type": "color", "$value": "#7c5cff" },
-    "gray-tint": { "$type": "number", "$value": 0.25 },
-    "radius-base": { "$type": "dimension", "$value": "8px" }
+    "accent": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.4863,
+          0.3608,
+          1
+        ],
+        "hex": "#7c5cff"
+      }
+    },
+    "gray-tint": {
+      "$type": "number",
+      "$value": 0.25
+    },
+    "radius-base": {
+      "$type": "dimension",
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      }
+    }
   }
 }

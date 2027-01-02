@@ -6,7 +6,12 @@ import { WerewolfError } from './errors.mjs';
 
 function sourceContent(root, file) {
   if (file.path === 'dist/tokens/web/tailwind.css') {
-    const seed = readSeed(path.join(root, 'tokens/seed.json'));
+    let seed;
+    try {
+      seed = readSeed(path.join(root, 'tokens/seed.json'));
+    } catch (cause) {
+      throw new WerewolfError('WW_SEED', cause.message, { cause, exitCode: 2 });
+    }
     const alias = JSON.parse(fs.readFileSync(path.join(root, 'tokens/alias.json'), 'utf8'));
     return tokensCss(seed, alias, 'light');
   }

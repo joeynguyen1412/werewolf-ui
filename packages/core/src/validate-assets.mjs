@@ -1,4 +1,5 @@
 import { chartOrderFromAlias } from '@werewolf-ui/tokens/resolve';
+import { parseSeedDocument } from '@werewolf-ui/tokens/seed';
 import { WerewolfError } from './errors.mjs';
 import { parse } from './native/expr.mjs';
 
@@ -100,6 +101,11 @@ export function validateAssets(manifest) {
   'Skill files must be SKILL.md or references/*.md, and each must be non-empty text.');
   requireAsset(object(manifest.tokens) && object(manifest.tokens.seed) && object(manifest.tokens.alias),
     'Missing packaged token data.');
+  try {
+    parseSeedDocument(manifest.tokens.seed);
+  } catch (cause) {
+    throw new WerewolfError('WW_ASSETS', 'Invalid packaged seed data.', { cause });
+  }
   try {
     chartOrderFromAlias(manifest.tokens.alias);
   } catch (cause) {

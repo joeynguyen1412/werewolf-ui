@@ -29,6 +29,10 @@ for (const [label, mutate] of [
   ['an expression that is not a string', manifest => { manifest.items.find(item => item.name === 'button').spec.tokens.base.root.height = { expr: 12 }; }],
   ['wrong schema version', manifest => { manifest.schemaVersion = 2; }],
   ['invalid chart order in alias', manifest => { manifest.tokens.alias.color.chart = {}; }],
+  ['legacy string accent in seed', manifest => { manifest.tokens.seed.seed.accent.$value = '#111111'; }],
+  ['mismatched hex and components in seed', manifest => { manifest.tokens.seed.seed.accent.$value.hex = '#000000'; }],
+  ['legacy string radius-base in seed', manifest => { manifest.tokens.seed.seed['radius-base'] = { $type: 'string', $value: 'default' }; }],
+  ['density in seed', manifest => { manifest.tokens.seed.seed.density = { $type: 'string', $value: 'compact' }; }],
 ]) {
   test(`asset loading rejects ${label}`, async t => {
     const filename = await mutatedAssets(t, mutate);

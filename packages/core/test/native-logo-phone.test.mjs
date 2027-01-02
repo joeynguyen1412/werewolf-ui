@@ -17,8 +17,6 @@ const schema = await readJson(new URL('components/spec.schema.json', ROOT));
 const validateSchema = new Ajv({ strict: false }).compile(schema);
 const bindingProperties = await readJson(new URL('components/binding-properties.json', ROOT));
 const alias = await readJson(new URL('tokens/alias.json', ROOT));
-const seed = await readJson(new URL('tokens/seed.json', ROOT));
-const choices = Object.fromEntries(Object.entries(seed.seed).map(([k, v]) => [k, v.$value]));
 const tokens = { defaults: resolveTheme(readSeed(new URL('tokens/seed.json', ROOT)), alias) };
 
 const logoSpec = await readJson(new URL('components/logo.spec.json', ROOT));

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import Ajv from 'ajv/dist/2020.js';
 import { resolveTheme } from '@werewolf-ui/tokens/resolve';
+import { parseSeedDocument } from '@werewolf-ui/tokens/seed';
 import { validateSeed } from '../src/theme.mjs';
 import { checkNativeSpec } from '../src/native/check.mjs';
 import { resolveSpec } from '../src/native/resolve.mjs';
@@ -16,7 +17,7 @@ const validateSchema = new Ajv({ strict: false }).compile(schema);
 const bindingProperties = JSON.parse(readFileSync(new URL('components/binding-properties.json', REPO), 'utf8'));
 const alias = JSON.parse(readFileSync(new URL('tokens/alias.json', REPO), 'utf8'));
 const seed = JSON.parse(readFileSync(new URL('tokens/seed.json', REPO), 'utf8'));
-const choices = Object.fromEntries(Object.entries(seed.seed).map(([field, token]) => [field, token.$value]));
+const choices = parseSeedDocument(seed);
 const { dark, light, touch } = resolveTheme(validateSeed(choices, choices), alias);
 const options = { bindingProperties, tokens: { alias, defaults: { dark, light, touch } } };
 

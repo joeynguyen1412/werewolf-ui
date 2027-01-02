@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createCore } from '../../core/src/index.mjs';
 import { runCli } from '../src/run.mjs';
+import { parseSeedDocument } from '../../tokens/src/seed.mjs';
 import { consumer } from './helpers/consumer.mjs';
 
 const core = await createCore({ dataUrl: new URL('../../core/data/manifest.json', import.meta.url) });
@@ -44,11 +45,7 @@ async function runtimeSources(platform) {
 }
 
 function choicesFrom(document) {
-  const choices = {};
-  for (const [field, token] of Object.entries(document.seed)) {
-    if (!field.startsWith('$') && token && typeof token === 'object' && Object.hasOwn(token, '$value')) choices[field] = token.$value;
-  }
-  return choices;
+  return parseSeedDocument(document);
 }
 
 function placed(directory, folder, names) {

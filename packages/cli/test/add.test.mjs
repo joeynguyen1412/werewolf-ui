@@ -8,6 +8,7 @@ import { createCore } from '../../core/src/index.mjs';
 import { detectProject } from '../src/project.mjs';
 import { planAdd, add } from '../src/commands/add.mjs';
 import { WerewolfError } from '../../core/src/errors.mjs';
+import { formatSeedToken } from '../../tokens/src/seed.mjs';
 
 const core = await createCore({ dataUrl: new URL('../../core/data/manifest.json', import.meta.url) });
 async function initialized(t, framework = 'vite') {
@@ -48,7 +49,7 @@ for (const framework of ['vite', 'next']) {
 test('add preserves custom seed, edited theme and unrelated config, and refuses edited components', async t => {
   const { app, io } = await initialized(t);
   const seed = JSON.parse(await app.read('tokens/seed.json'));
-  seed.seed.accent.$value = '#7c5cff';
+  seed.seed.accent = formatSeedToken('accent', '#7c5cff', seed.seed.accent);
   await app.write('tokens/seed.json', seed);
   await app.write('styles/werewolf.css', core.generateTheme({ seed: { accent: '#7c5cff' } }).artifacts[0].content + '\n/* consumer customization */\n');
   const preserved = await Promise.all(['tokens/seed.json', 'styles/werewolf.css', 'werewolf.json', 'src/index.css', 'AGENTS.md'].map(file => app.read(file)));
@@ -70,7 +71,7 @@ test('add preserves custom seed, edited theme and unrelated config, and refuses 
 test('missing generated CSS is rebuilt from the existing seed without changing it', async t => {
   const { app, io } = await initialized(t);
   const seed = JSON.parse(await app.read('tokens/seed.json'));
-  seed.seed.accent.$value = '#7c5cff';
+  seed.seed.accent = formatSeedToken('accent', '#7c5cff', seed.seed.accent);
   await app.write('tokens/seed.json', seed);
   const before = await app.read('tokens/seed.json');
   await fs.unlink(path.join(app.root, 'styles/werewolf.css'));

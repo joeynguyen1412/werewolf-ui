@@ -1,4 +1,5 @@
 import { resolveTheme } from '@werewolf-ui/tokens/resolve';
+import { parseSeedDocument } from '@werewolf-ui/tokens/seed';
 import { RADIUS_PRESET_NAMES } from '@werewolf-ui/tokens/radius';
 import { COLOR_MODES } from '@werewolf-ui/tokens/color-mode';
 import { WerewolfError } from './errors.mjs';
@@ -20,7 +21,10 @@ const plainObject = value => value !== null && typeof value === 'object' &&
   [Object.prototype, null].includes(Object.getPrototypeOf(value));
 const validRadius = value => typeof value === 'string' &&
   (RADIUS_PRESET_NAMES.includes(value) ||
-    /^(?:\d+(?:\.\d+)?|\.\d+)px$/.test(value) && Number.isFinite(Number(value.slice(0, -2))));
+    /^(?:\d+(?:\.\d+)?|\.\d+)px$/.test(value) && (() => {
+      const n = Number(value.slice(0, -2));
+      return Number.isFinite(n) && !/[eE]/.test(String(n));
+    })());
 const validators = {
   accent: value => typeof value === 'string' && /^#(?:[\da-f]{3}|[\da-f]{6})$/i.test(value),
   'gray-tint': value => typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 1,
@@ -53,7 +57,7 @@ export function validateSeed(seed, defaults) {
 }
 
 export function createThemeGenerator({ dataVersion, tokens }) {
-  const defaults = Object.fromEntries(Object.entries(tokens.seed.seed).map(([field, token]) => [field, token.$value]));
+  const defaults = parseSeedDocument(tokens.seed);
   return function generateTheme({ seed, colorMode = 'light' }) {
     const validated = validateSeed(seed, defaults);
     validateColorMode(colorMode);

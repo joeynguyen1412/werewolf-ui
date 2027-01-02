@@ -1,16 +1,11 @@
 import { RADIUS_PRESET_NAMES, radiusScale } from "@werewolf-ui/tokens/radius"
+import { formatSeedDocument } from "@werewolf-ui/tokens/seed"
 
 import type { Lang } from "@/lib/i18n"
 import { DEFAULT_SEED } from "@/lib/theme-defaults"
 import type { Doc, Translated } from "./types"
 
-const SEED_EXAMPLE = `{
-  "seed": {
-    "accent": { "$type": "color", "$value": "${DEFAULT_SEED.accent}" },
-    "gray-tint": { "$type": "number", "$value": ${DEFAULT_SEED["gray-tint"]} },
-    "radius-base": { "$type": "string", "$value": "${DEFAULT_SEED["radius-base"]}" }
-  }
-}`
+const SEED_EXAMPLE = JSON.stringify(formatSeedDocument(DEFAULT_SEED), null, 2)
 
 const THEME_COMMANDS = `npx werewolf-ui theme --accent "<hex>"
 npx werewolf-ui theme --gray-tint 0.25 --radius-base round

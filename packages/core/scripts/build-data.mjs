@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { transform } from 'esbuild';
 import Ajv from 'ajv/dist/2020.js';
 import { resolveTheme } from '@werewolf-ui/tokens/resolve';
+import { parseSeedDocument } from '@werewolf-ui/tokens/seed';
 import { validateSeed } from '../src/theme.mjs';
 import { buildRegistry } from '../src/registry.mjs';
 import { WerewolfError } from '../src/errors.mjs';
@@ -49,7 +50,12 @@ export async function buildData({ root = ROOT, joinSkill: oneFile = false } = {}
   const alias = await readJson(path.join(root, 'tokens/alias.json'));
   const seed = await readJson(path.join(root, 'tokens/seed.json'));
   const bindingProperties = await readJson(path.join(root, 'components/binding-properties.json'));
-  const choices = Object.fromEntries(Object.entries(seed.seed).map(([field, token]) => [field, token.$value]));
+  let choices;
+  try {
+    choices = parseSeedDocument(seed);
+  } catch (cause) {
+    throw new WerewolfError('WW_SEED', cause.message, { cause, exitCode: 2 });
+  }
   const { dark, light, touch } = resolveTheme(validateSeed(choices, choices), alias);
   const records = items.map(item => {
     const spec = item.type === 'registry:ui' ? specs.get(item.name) : undefined;

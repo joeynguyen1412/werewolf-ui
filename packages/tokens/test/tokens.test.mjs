@@ -8,6 +8,7 @@ import { build, readSeed as readSeedFile } from '../src/build.mjs';
 import { readBuiltTokens } from '../src/read.mjs';
 import { derivedTokens } from '../src/derive.mjs';
 import { chartOrderFromAlias } from '../src/resolve.mjs';
+import { formatSeedDocument } from '../src/seed.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '../../..');
 const alias = JSON.parse(fs.readFileSync(path.join(ROOT, 'tokens/alias.json'), 'utf8'));
@@ -76,9 +77,9 @@ for (const [name, accent] of Object.entries(SEEDS)) {
   test(`build + contrast for accent ${name} (${accent})`, async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ww-'));
     const seedPath = path.join(dir, 'seed.json');
-    fs.writeFileSync(seedPath, JSON.stringify({ seed: {
-      accent: { $value: accent }, 'gray-tint': { $value: 0.25 },
-      'radius-base': { $value: '8px' } } }));
+    fs.writeFileSync(seedPath, JSON.stringify(formatSeedDocument({
+      accent, 'gray-tint': 0.25, 'radius-base': '8px',
+    })));
     await build({ seedPath, out: path.join(dir, 'out') });
 
     for (const mode of ['dark', 'light']) {

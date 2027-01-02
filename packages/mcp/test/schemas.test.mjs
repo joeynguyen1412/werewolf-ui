@@ -8,7 +8,7 @@ test('generate_theme accepts every radius preset and rejects unknown names', () 
   for (const name of RADIUS_PRESET_NAMES) {
     assert.equal(inputSchemas.generate_theme.safeParse({ seed: { 'radius-base': name } }).success, true, name);
   }
-  for (const value of ['rounded', 'Round', '12rem', '-1px']) {
+  for (const value of ['rounded', 'Round', '12rem', '-1px', '0.0000001px', '1000000000000000000000px']) {
     assert.equal(inputSchemas.generate_theme.safeParse({ seed: { 'radius-base': value } }).success, false, value);
   }
 });
