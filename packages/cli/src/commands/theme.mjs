@@ -1,16 +1,19 @@
+import { formatSeedToken, parseSeedDocument } from '@werewolf-ui/tokens/seed';
 import { WerewolfError } from '../../../core/src/errors.mjs';
 import { seedChoices } from '../seed.mjs';
 import { readPlanFile, applyWritePlan } from '../write-plan.mjs';
 import { readManagedFiles, managedConflict, managedLedger } from '../managed-files.mjs';
 import { withColorMode } from './init.mjs';
 
-function updatedSeed(before, choices, defaults) {
+function updatedSeed(before, choices, defaults, parsedBefore) {
   const text = before.toString('utf8');
   const document = JSON.parse(text.replace(/^\uFEFF/, ''));
   let changed = false;
   for (const [field, value] of Object.entries(choices)) {
-    if (document.seed[field]?.$value === value) continue;
-    document.seed[field] = { ...(document.seed[field] ?? defaults.seed[field]), $value: value };
+    const nextToken = formatSeedToken(field, value, document.seed[field] ?? defaults.seed[field]);
+    const nextChoice = parseSeedDocument({ seed: { [field]: nextToken } })[field];
+    if (Object.hasOwn(document.seed, field) && parsedBefore[field] === nextChoice) continue;
+    document.seed[field] = nextToken;
     changed = true;
   }
   if (!changed) return before;
@@ -27,10 +30,11 @@ export async function planTheme({ project, core, choices = {}, colorMode }) {
   const seedBefore = await readPlanFile(root, config.seed);
   const ledger = await readManagedFiles(root);
   if (configBefore === null || seedBefore === null || ledger.before === null) throw new WerewolfError('WW_NOT_INITIALIZED', 'Initialize the selected app first: npx werewolf-ui init --yes.');
-  const generated = core.generateTheme({ seed: { ...seedChoices(seedBefore), ...choices }, colorMode: colorMode ?? project.config.colorMode });
+  const parsedBefore = seedChoices(seedBefore);
+  const generated = core.generateTheme({ seed: { ...parsedBefore, ...choices }, colorMode: colorMode ?? project.config.colorMode });
   const storedConfig = JSON.parse(configBefore.toString('utf8').replace(/^\uFEFF/, ''));
   const configAfter = colorMode !== undefined && storedConfig.colorMode !== colorMode ? withColorMode(configBefore, colorMode) : configBefore;
-  const seedAfter = updatedSeed(seedBefore, choices, core.getInitAssets().seed);
+  const seedAfter = updatedSeed(seedBefore, choices, core.getInitAssets().seed, parsedBefore);
   const output = { path: config.output, before: await readPlanFile(root, config.output),
     after: Buffer.from(generated.artifacts.find(file => file.path === 'web/tailwind.css').content), ownership: 'generated' };
   const conflicts = managedConflict(output, ledger.hashes).map(item => ({ ...item,

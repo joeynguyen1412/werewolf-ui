@@ -1,4 +1,5 @@
 import { resolveTheme } from '@werewolf-ui/tokens/resolve';
+import { parseSeedDocument } from '@werewolf-ui/tokens/seed';
 import { RADIUS_PRESET_NAMES } from '@werewolf-ui/tokens/radius';
 import { COLOR_MODES } from '@werewolf-ui/tokens/color-mode';
 import { WerewolfError } from './errors.mjs';
@@ -53,7 +54,7 @@ export function validateSeed(seed, defaults) {
 }
 
 export function createThemeGenerator({ dataVersion, tokens }) {
-  const defaults = Object.fromEntries(Object.entries(tokens.seed.seed).map(([field, token]) => [field, token.$value]));
+  const defaults = parseSeedDocument(tokens.seed);
   return function generateTheme({ seed, colorMode = 'light' }) {
     const validated = validateSeed(seed, defaults);
     validateColorMode(colorMode);

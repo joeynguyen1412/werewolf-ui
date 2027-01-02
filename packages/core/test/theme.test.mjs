@@ -10,6 +10,7 @@ import { createCore } from '../src/index.mjs';
 import { WerewolfError } from '../src/errors.mjs';
 import { build, readSeed } from '../../tokens/src/build.mjs';
 import { readBuiltTokens } from '../../tokens/src/read.mjs';
+import { formatSeedDocument } from '../../tokens/src/seed.mjs';
 import { generateTheme as engineTheme } from '../../tokens/src/theme.mjs';
 import { themeFor } from '../../tokens/src/derive.mjs';
 
@@ -47,7 +48,7 @@ test('missing choices inherit the packaged seed, including a supplied package de
   t.after(() => fs.rm(root, { recursive: true, force: true }));
   const manifest = JSON.parse(await fs.readFile(dataUrl, 'utf8'));
   const custom = readSeed(violetPath);
-  for (const [field, value] of Object.entries(custom)) manifest.tokens.seed.seed[field].$value = value;
+  manifest.tokens.seed = formatSeedDocument(custom, manifest.tokens.seed);
   const customUrl = pathToFileURL(path.join(root, 'manifest.json'));
   await fs.writeFile(customUrl, JSON.stringify(manifest));
   const customCore = await createCore({ dataUrl: customUrl });

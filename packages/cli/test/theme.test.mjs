@@ -8,6 +8,7 @@ import { createCore } from '../../core/src/index.mjs';
 import { detectProject } from '../src/project.mjs';
 import { planTheme, theme } from '../src/commands/theme.mjs';
 import { applyWritePlan } from '../src/write-plan.mjs';
+import { formatSeedToken, parseSeedDocument } from '../../tokens/src/seed.mjs';
 
 const core = await createCore({ dataUrl: new URL('../../core/data/manifest.json', import.meta.url) });
 const themeFiles = ['tokens/seed.json', 'styles/werewolf.css', '.werewolf/managed.json'];
@@ -36,7 +37,10 @@ test('edited CSS conflicts at its exact path; scoped overwrite replaces only gen
     assert.deepEqual(await snapshot(app), before);
   }
   assert.equal((await runCli([...args, '--overwrite', 'styles/werewolf.css'], io)).exitCode, 0);
-  assert.equal(JSON.parse(await app.read('tokens/seed.json')).seed['radius-base'].$value, 'pill');
+  const storedPill = JSON.parse(await app.read('tokens/seed.json'));
+  assert.deepEqual(storedPill.seed['radius-base'].$value, { value: 24, unit: 'px' });
+  assert.equal(storedPill.seed['radius-base'].$extensions?.['dev.werewolf-ui']?.preset, 'pill');
+  assert.equal(parseSeedDocument(storedPill)['radius-base'], 'pill');
   assert.equal(await app.read('werewolf.json'), config);
   assert.ok(!(await app.read('styles/werewolf.css')).includes('consumer edits'));
   assert.deepEqual((await runCli(['init', '--yes'], io)).result.data.changedFiles, []);
@@ -71,10 +75,13 @@ test('theme requires choices, validates options and accepts cwd with one JSON re
   assert.equal(result.exitCode, 0, JSON.stringify(result));
   assert.deepEqual(JSON.parse(stdout), result.result);
   assert.equal(stderr, '');
-  const seed = JSON.parse(await app.read('tokens/seed.json')).seed;
-  assert.equal(seed.accent.$value, '#111111');
-  assert.equal(seed['gray-tint'].$value, 0.25);
-  assert.equal(seed['radius-base'].$value, 'sharp');
+  const seedDoc = JSON.parse(await app.read('tokens/seed.json'));
+  const seed = parseSeedDocument(seedDoc);
+  assert.equal(seed.accent, '#111111');
+  assert.equal(seed['gray-tint'], 0.25);
+  assert.equal(seed['radius-base'], 'sharp');
+  assert.deepEqual(seedDoc.seed['radius-base'].$value, { value: 4, unit: 'px' });
+  assert.equal(seedDoc.seed['radius-base'].$extensions?.['dev.werewolf-ui']?.preset, 'sharp');
 });
 
 for (const missing of [null, 'werewolf.json', 'tokens/seed.json', '.werewolf/managed.json']) {
@@ -107,7 +114,7 @@ test('missing requested token inherits only its packaged metadata; missing outpu
   await app.write('tokens/seed.json', document);
   await fs.unlink(path.join(app.root, 'styles/werewolf.css'));
   assert.equal((await runCli(['theme', '--radius-base', '6px'], io)).exitCode, 0);
-  document.seed['radius-base'] = { ...core.getInitAssets().seed.seed['radius-base'], $value: '6px' };
+  document.seed['radius-base'] = formatSeedToken('radius-base', '6px', core.getInitAssets().seed.seed['radius-base']);
   assert.deepEqual(JSON.parse(await app.read('tokens/seed.json')), document);
   assert.equal(await app.read('styles/werewolf.css'), core.generateTheme({ seed: { 'radius-base': '6px' } }).artifacts[0].content);
 });
@@ -209,13 +216,13 @@ for (const framework of ['vite', 'next']) {
     document.seed.$description = 'Consumer choices';
     document.seed.accent.$description = 'Keep this description';
     document.seed.accent.$extensions = { consumer: { note: 'Keep this' } };
-    document.seed['gray-tint'].$value = 0.25;
-    document.seed['radius-base'].$value = '6px';
+    document.seed['gray-tint'] = formatSeedToken('gray-tint', 0.25, document.seed['gray-tint']);
+    document.seed['radius-base'] = formatSeedToken('radius-base', '6px', document.seed['radius-base']);
     await app.write('tokens/seed.json', document);
     const result = await runCli(['theme', '--accent', '#7c5cff', '--yes', '--json'], io);
     assert.equal(result.exitCode, 0, JSON.stringify(result));
     assert.ok(result.result.data.changedFiles.includes('tokens/seed.json'));
-    document.seed.accent.$value = '#7c5cff';
+    document.seed.accent = formatSeedToken('accent', '#7c5cff', document.seed.accent);
     assert.deepEqual(JSON.parse(await app.read('tokens/seed.json')), document);
     const expected = core.generateTheme({ seed: { accent: '#7c5cff', 'gray-tint': 0.25, 'radius-base': '6px' } });
     assert.equal(await app.read('styles/werewolf.css'), expected.artifacts[0].content);
@@ -231,11 +238,56 @@ for (const framework of ['vite', 'next']) {
 test('theme --radius-base round writes the round preset and its stylesheet', async t => {
   const { app, io } = await initialized(t);
   assert.equal((await runCli(['theme', '--radius-base', 'round', '--yes', '--json'], io)).exitCode, 0);
-  assert.equal(JSON.parse(await app.read('tokens/seed.json')).seed['radius-base'].$value, 'round');
+  const roundDoc = JSON.parse(await app.read('tokens/seed.json'));
+  assert.deepEqual(roundDoc.seed['radius-base'].$value, { value: 24, unit: 'px' });
+  assert.equal(roundDoc.seed['radius-base'].$extensions?.['dev.werewolf-ui']?.preset, 'round');
+  assert.equal(parseSeedDocument(roundDoc)['radius-base'], 'round');
   const css = await app.read('styles/werewolf.css');
   assert.match(css, /--radius-element: 24px;/);
   assert.match(css, /--radius-inner: 6px;/);
   assert.match(css, /--radius-page: 32px;/);
   assert.match(css, /--radius-shell: 44px;/);
   assert.match(css, /--corner-smoothing: 0\.6;/);
+});
+
+test('theme rejects legacy string seeds and hex/components mismatches, drops preset on px, and distinguishes pill vs round', async t => {
+  const { app, io } = await initialized(t);
+  for (const mutate of [
+    doc => { doc.seed.accent.$value = '#7c5cff'; },
+    doc => { doc.seed.accent.$value.hex = '#000000'; },
+    doc => { doc.seed['radius-base'] = { $type: 'string', $value: 'default' }; },
+  ]) {
+    const broken = JSON.parse(await app.read('tokens/seed.json'));
+    mutate(broken);
+    const badApp = await initialized(t);
+    await badApp.app.write('tokens/seed.json', broken);
+    const res = await runCli(['theme', '--accent', '#7c5cff', '--yes', '--json'], badApp.io);
+    assert.equal(res.exitCode, 2);
+    assert.equal(res.result.diagnostics[0].code, 'WW_SEED');
+  }
+
+  assert.equal((await runCli(['theme', '--radius-base', 'pill', '--yes', '--json'], io)).exitCode, 0);
+  const pillDoc = JSON.parse(await app.read('tokens/seed.json'));
+  assert.deepEqual(pillDoc.seed['radius-base'].$value, { value: 24, unit: 'px' });
+  assert.equal(pillDoc.seed['radius-base'].$extensions?.['dev.werewolf-ui']?.preset, 'pill');
+  assert.equal(parseSeedDocument(pillDoc)['radius-base'], 'pill');
+  const pillCss = await app.read('styles/werewolf.css');
+  assert.match(pillCss, /--corner-smoothing: 0;/);
+
+  assert.equal((await runCli(['theme', '--radius-base', 'round', '--yes', '--json'], io)).exitCode, 0);
+  const roundDoc = JSON.parse(await app.read('tokens/seed.json'));
+  assert.equal(roundDoc.seed['radius-base'].$extensions?.['dev.werewolf-ui']?.preset, 'round');
+  assert.equal(parseSeedDocument(roundDoc)['radius-base'], 'round');
+  const roundCss = await app.read('styles/werewolf.css');
+  assert.match(roundCss, /--corner-smoothing: 0\.6;/);
+
+  pillDoc.seed['radius-base'].$extensions.consumer = { note: 'keep' };
+  await app.write('tokens/seed.json', pillDoc);
+  assert.equal((await runCli(['theme', '--radius-base', '6px', '--yes', '--json'], io)).exitCode, 0);
+  const pxDoc = JSON.parse(await app.read('tokens/seed.json'));
+  assert.equal(pxDoc.seed['radius-base'].$type, 'dimension');
+  assert.deepEqual(pxDoc.seed['radius-base'].$value, { value: 6, unit: 'px' });
+  assert.equal(pxDoc.seed['radius-base'].$extensions?.['dev.werewolf-ui'], undefined);
+  assert.deepEqual(pxDoc.seed['radius-base'].$extensions?.consumer, { note: 'keep' });
+  assert.equal(parseSeedDocument(pxDoc)['radius-base'], '6px');
 });

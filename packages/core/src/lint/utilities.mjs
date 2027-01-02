@@ -1,5 +1,6 @@
 import { __unstable__loadDesignSystem as loadDesignSystem } from 'tailwindcss';
 import postcss from 'postcss';
+import { parseSeedDocument } from '@werewolf-ui/tokens/seed';
 import { validateSeed, createThemeGenerator } from '../theme.mjs';
 
 export const compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
@@ -39,7 +40,7 @@ function utilityMetadata(design, names) {
 
 export function createUtilityCache(assets) {
   const generate = createThemeGenerator(assets);
-  const defaults = Object.fromEntries(Object.entries(assets.tokens.seed.seed).map(([name, token]) => [name, token.$value]));
+  const defaults = parseSeedDocument(assets.tokens.seed);
   const cache = new Map();
   return async function utilities(seed = {}) {
     const normalized = validateSeed(seed, defaults);

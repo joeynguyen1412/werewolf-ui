@@ -3,15 +3,31 @@
   "seed": {
     "accent": {
       "$type": "color",
-      "$value": "#ee6f2d"
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9333,
+          0.4353,
+          0.1765
+        ],
+        "hex": "#ee6f2d"
+      }
     },
     "gray-tint": {
       "$type": "number",
       "$value": 0
     },
     "radius-base": {
-      "$type": "string",
-      "$value": "round"
+      "$type": "dimension",
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      },
+      "$extensions": {
+        "dev.werewolf-ui": {
+          "preset": "round"
+        }
+      }
     }
   }
 }

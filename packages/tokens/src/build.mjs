@@ -4,19 +4,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'culori';
+import { parseSeedDocument } from './seed.mjs';
 import { writeTokens } from './write.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const read = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
 
 export function readSeed(seedPath) {
-  const raw = read(seedPath).seed;
-  const seed = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, v.$value]));
-  if (!parse(String(seed.accent))) {
+  const seed = parseSeedDocument(read(seedPath));
+  if (!seed.accent || !parse(String(seed.accent))) {
     throw new Error(`seed.accent is "${seed.accent}". Set it first, e.g. \`npx werewolf-ui theme --accent "#7c5cff"\`.`);
-  }
-  if ('density' in seed) {
-    throw new Error('seed.density was removed: control height comes from the size prop (sm, md, lg, xl). Delete density from the seed file.');
   }
   return seed;
 }

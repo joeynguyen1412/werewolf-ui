@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
+import { parseSeedDocument } from '@werewolf-ui/tokens/seed';
 import { Client } from '@modelcontextprotocol/client';
 import { StdioClientTransport, getDefaultEnvironment } from '@modelcontextprotocol/client/stdio';
 import { repository } from './packed.mjs';
@@ -32,7 +33,7 @@ export async function verifyLifecycle(app) {
   await success(app, ['theme', '--accent', '#7c5cff', '--gray-tint', '0.25', '--radius-base', '6px']);
   const seed = await app.read('tokens/seed.json');
   const css = await app.read('styles/werewolf.css');
-  assert.equal(JSON.parse(seed).seed.accent.$value, '#7c5cff');
+  assert.equal(parseSeedDocument(JSON.parse(seed)).accent, '#7c5cff');
   const added = await success(app, ['add', 'dialog']);
   assert.ok(added.data.changedFiles.includes('src/components/ui/dialog.tsx'));
   assert.ok((await success(app, ['add', 'agent-bridge'])).data.changedFiles.includes('src/lib/agent-bridge.ts'));

@@ -4,6 +4,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { readBuiltTokens } from '@werewolf-ui/tokens/read';
+import { formatSeedDocument } from '@werewolf-ui/tokens/seed';
 import { createCore } from '../src/index.mjs';
 import { pathToFileURL } from 'node:url';
 
@@ -53,7 +54,7 @@ test('writer inherits defaults and chart order from the selected manifest', asyn
   t.after(() => fs.rm(root, { recursive: true, force: true }));
   const manifest = JSON.parse(await fs.readFile(dataUrl, 'utf8'));
   const seed = { accent: '#7c5cff', 'gray-tint': 0.25, 'radius-base': '8px' };
-  for (const [field, value] of Object.entries(seed)) manifest.tokens.seed.seed[field].$value = value;
+  manifest.tokens.seed = formatSeedDocument(seed, manifest.tokens.seed);
   delete manifest.tokens.chart;
   for (const [index, hue] of ['green', 'blue'].entries()) {
     const key = String(index + 1);

@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { build } from '../src/build.mjs';
+import { formatSeedDocument } from '../src/seed.mjs';
 
 // One size set for every screen; touch (pointer: coarse) moves md, lg and xl up the ladder. See DESIGN.md 9.
 const MOUSE = { '--size-element-sm': '28px', '--size-element-md': '32px', '--size-element-lg': '36px', '--size-element-xl': '44px', '--size-target-min': '24px', '--font-size-input': '14px' };
@@ -13,9 +14,9 @@ const COARSE = '@media (pointer: coarse)';
 async function buildWith(extra = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ww-touch-'));
   const seedPath = path.join(dir, 'seed.json');
-  fs.writeFileSync(seedPath, JSON.stringify({ seed: {
-    accent: { $value: '#111111' }, 'gray-tint': { $value: 0 },
-    'radius-base': { $value: '8px' }, ...extra } }));
+  const doc = formatSeedDocument({ accent: '#111111', 'gray-tint': 0, 'radius-base': '8px' });
+  doc.seed = { ...doc.seed, ...extra };
+  fs.writeFileSync(seedPath, JSON.stringify(doc));
   await build({ seedPath, out: path.join(dir, 'out') });
   return (f) => fs.readFileSync(path.join(dir, 'out/web', f), 'utf8');
 }

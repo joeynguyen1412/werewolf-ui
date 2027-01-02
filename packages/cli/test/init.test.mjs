@@ -9,6 +9,7 @@ import { planInit } from '../src/commands/init.mjs';
 import { detectProject } from '../src/project.mjs';
 import { applyWritePlan } from '../src/write-plan.mjs';
 import { createCore } from '../../core/src/index.mjs';
+import { formatSeedToken, parseSeedDocument } from '../../tokens/src/seed.mjs';
 
 const core = await createCore({ dataUrl: new URL('../../core/data/manifest.json', import.meta.url) });
 const invoke = (app, args = [], io = {}) => runCli(['init', '--yes', '--json', ...args], { cwd: app.root, core, isTTY: false, env: {}, ...io });
@@ -58,7 +59,14 @@ test('existing customized DTCG seed keeps every byte and generates its theme', a
   assert.equal(await app.read('styles/werewolf.css'), core.generateTheme({ seed: { accent: '#7c5cff', 'gray-tint': 0.25, 'radius-base': '8px' } }).artifacts[0].content);
 });
 
-for (const invalid of ['{', '{"accent":"#111111"}', '{"seed":{"density":{"$value":"compact"}}}', '{"seed":{"accent":{"$type":"color","$value":"bad"}}}']) {
+for (const invalid of [
+  '{',
+  '{"accent":"#111111"}',
+  '{"seed":{"density":{"$value":"compact"}}}',
+  '{"seed":{"accent":{"$type":"color","$value":"bad"}}}',
+  '{"seed":{"accent":{"$type":"color","$value":"#7c5cff"}}}',
+  '{"seed":{"radius-base":{"$type":"string","$value":"default"}}}',
+]) {
   test(`invalid seed errors without mutation: ${invalid}`, async t => {
     const app = await consumer(t);
     await app.write('tokens/seed.json', invalid);
@@ -200,7 +208,7 @@ test('existing seed changes regenerate only unedited managed output', async t =>
   const app = await consumer(t);
   assert.equal((await invoke(app)).exitCode, 0);
   const seed = JSON.parse(await app.read('tokens/seed.json'));
-  seed.seed.accent.$value = '#7c5cff';
+  seed.seed.accent = formatSeedToken('accent', '#7c5cff', seed.seed.accent);
   await app.write('tokens/seed.json', seed);
   const seedBytes = await app.read('tokens/seed.json');
   const response = await invoke(app);
@@ -224,14 +232,14 @@ test('explicit overwrite selects only generated paths; --yes alone never does', 
 test('selected package assets are isolated copies used by init', async t => {
   const app = await consumer(t);
   const assets = core.getInitAssets();
-  assets.seed.seed.accent.$value = '#7c5cff';
+  assets.seed.seed.accent = formatSeedToken('accent', '#7c5cff', assets.seed.seed.accent);
   assets.skill.files['SKILL.md'] = 'Selected package rules';
   assert.notEqual(core.getInitAssets().skill.files['SKILL.md'], assets.skill.files['SKILL.md']);
   const selectedCore = { ...core, getInitAssets: () => structuredClone(assets) };
   assert.equal((await invoke(app, [], { core: selectedCore })).exitCode, 0);
   assert.equal(await app.read('.agents/skills/werewolf-design/SKILL.md'), 'Selected package rules');
   assert.equal(await app.read('.agents/skills/werewolf-design/references/type.md'), assets.skill.files['references/type.md']);
-  assert.equal(JSON.parse(await app.read('tokens/seed.json')).seed.accent.$value, '#7c5cff');
+  assert.equal(parseSeedDocument(JSON.parse(await app.read('tokens/seed.json'))).accent, '#7c5cff');
 });
 
 test('an old single skill file is replaced and the references are added', async t => {
@@ -689,7 +697,7 @@ test('init works in an empty directory, supports theme, and upgrades when a web 
 
   const themed = await runCli(['theme', '--accent', '#7c5cff', '--yes', '--json'], { cwd: root, core, isTTY: false, env: {} });
   assert.equal(themed.exitCode, 0, JSON.stringify(themed.result));
-  assert.equal(JSON.parse(await app.read('tokens/seed.json')).seed.accent.$value, '#7c5cff');
+  assert.equal(parseSeedDocument(JSON.parse(await app.read('tokens/seed.json'))).accent, '#7c5cff');
 
   const template = await consumer(t, { framework: 'vite' });
   await app.write('package.json', await template.read('package.json'));
@@ -704,7 +712,7 @@ test('init works in an empty directory, supports theme, and upgrades when a web 
   assert.equal(detected.framework, 'vite');
   assert.equal(detected.config.css, 'src/index.css');
   assert.match(await app.read('src/index.css'), /werewolf\.css/);
-  assert.equal(JSON.parse(await app.read('tokens/seed.json')).seed.accent.$value, '#7c5cff');
+  assert.equal(parseSeedDocument(JSON.parse(await app.read('tokens/seed.json'))).accent, '#7c5cff');
 });
 
 test('init works in a non-React package.json directory without failing requirements', async t => {

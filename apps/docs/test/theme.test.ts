@@ -3,6 +3,7 @@ import os from "node:os"
 import path from "node:path"
 import { describe, expect, test } from "vitest"
 import { build } from "@werewolf-ui/tokens/build"
+import { formatSeedDocument } from "@werewolf-ui/tokens/seed"
 
 import { buildRegistry } from "../scripts/build-registry.mjs"
 import { DEFAULT_SEED, accentNotice, exportCss, overrideCss, themeFor, usedAccent } from "@/lib/theme"
@@ -18,8 +19,8 @@ const registryTokens = () =>
 // A build from tokens/seed.json with some values changed, the way the CLI does: the file the panel exports must match it.
 async function buildWith(change: Partial<Seed>) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ww-theme-"))
-  const seed = JSON.parse(fs.readFileSync(path.join(repoRoot, "tokens/seed.json"), "utf8"))
-  for (const [k, v] of Object.entries(change)) seed.seed[k].$value = v
+  const template = JSON.parse(fs.readFileSync(path.join(repoRoot, "tokens/seed.json"), "utf8"))
+  const seed = formatSeedDocument(change, template)
   fs.writeFileSync(path.join(dir, "seed.json"), JSON.stringify(seed))
   await build({
     seedPath: path.join(dir, "seed.json"),

@@ -3,16 +3,32 @@
   "seed": {
     "accent": {
       "$type": "color",
-      "$value": "#111111"
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0667,
+          0.0667,
+          0.0667
+        ],
+        "hex": "#111111"
+      }
     },
     "gray-tint": {
       "$type": "number",
       "$value": 0
     },
     "radius-base": {
-      "$type": "string",
-      "$value": "default",
-      "$description": "sharp | default | round | pill, or a px value like \"6px\""
+      "$type": "dimension",
+      "$value": {
+        "value": 14,
+        "unit": "px"
+      },
+      "$description": "sharp | default | round | pill, or a px value like \"6px\"",
+      "$extensions": {
+        "dev.werewolf-ui": {
+          "preset": "default"
+        }
+      }
     }
   }
 }

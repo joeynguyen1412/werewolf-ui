@@ -2,8 +2,19 @@
 import { RADIUS_PRESET_NAMES } from "@werewolf-ui/tokens/radius"
 import seedFile from "../../../tokens/seed.json"
 
-type SeedFile = { seed: Record<string, { $value: string | number }> }
-const rawSeed = Object.fromEntries(Object.entries((seedFile as SeedFile).seed).map(([k, v]) => [k, v.$value]))
+type SeedFile = {
+  seed: {
+    accent: { $value: { hex: string } }
+    "gray-tint": { $value: number }
+    "radius-base": {
+      $value: { value: number; unit: string }
+      $extensions?: { "dev.werewolf-ui"?: { preset?: string } }
+    }
+  }
+}
+
+const seedTokens = (seedFile as SeedFile).seed
+const radiusBase = seedTokens["radius-base"]
 
 export type RadiusLevel = "sharp" | "default" | "round" | "pill"
 export type Seed = {
@@ -11,7 +22,12 @@ export type Seed = {
   "gray-tint": number
   "radius-base": string
 }
-export const DEFAULT_SEED = rawSeed as unknown as Seed
+export const DEFAULT_SEED: Seed = {
+  accent: seedTokens.accent.$value.hex,
+  "gray-tint": seedTokens["gray-tint"].$value,
+  "radius-base":
+    radiusBase.$extensions?.["dev.werewolf-ui"]?.preset ?? `${radiusBase.$value.value}${radiusBase.$value.unit}`,
+}
 export const DEFAULT_ACCENT = DEFAULT_SEED.accent
 
 /** Radius levels from square to round, as the token build names them. */
