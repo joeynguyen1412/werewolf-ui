@@ -96,7 +96,7 @@ test('unrecorded differing output fails before any artifacts or ownership are wr
   assert.equal(result.result.diagnostics[0].code, 'WW_CONFLICT');
   assert.equal(await app.read('export/web/tailwind.css'), 'user output');
   assert.equal(await app.read('.werewolf/managed.json'), ledger);
-  await assert.rejects(app.read('export/json/dark.json'), { code: 'ENOENT' });
+  await assert.rejects(app.read('export/json/dark.tokens.json'), { code: 'ENOENT' });
 });
 
 test('tokens build validates flags and output paths without changing the app', async t => {
@@ -126,7 +126,7 @@ test('missing init, invalid seed and failed generation leave output absent', asy
   await app.write('tokens/seed.json', seed);
   const ledger = await app.read('.werewolf/managed.json');
   assert.equal((await runCli(args, io)).result.diagnostics[0].code, 'WW_SEED');
-  await assert.rejects(app.read('export/json/dark.json'), { code: 'ENOENT' });
+  await assert.rejects(app.read('export/json/dark.tokens.json'), { code: 'ENOENT' });
   assert.equal(await app.read('.werewolf/managed.json'), ledger);
 });
 
@@ -139,7 +139,7 @@ test('changed owned artifacts update but other platform files and unrelated file
   await runCli(['theme', '--radius-base', 'pill'], io);
   const updated = await runCli(['tokens', 'build', '--out', 'export'], io);
   assert.equal(updated.exitCode, 0);
-  assert.ok(updated.result.data.changedFiles.includes('export/json/dark.json'));
+  assert.ok(updated.result.data.changedFiles.includes('export/json/base.tokens.json'));
   assert.equal(await app.read('export/ios/WerewolfLight.swift'), native);
   assert.equal(await app.read('export/android/WerewolfDark.kt'), android);
   assert.equal(await app.read('export/keep.txt'), 'user file');
@@ -153,15 +153,15 @@ test('escaping symlinks, output files and seed/artifact collisions fail before w
   for (const out of ['escape', 'file-out']) {
     const result = await runCli(['tokens', 'build', '--out', out], io);
     assert.equal(result.result.diagnostics[0].code, 'WW_PATH', JSON.stringify(result));
-    await assert.rejects(outside.read('json/dark.json'), { code: 'ENOENT' });
+    await assert.rejects(outside.read('json/dark.tokens.json'), { code: 'ENOENT' });
   }
   const config = JSON.parse(await app.read('werewolf.json'));
   const seed = await app.read('tokens/seed.json');
-  await app.write('export/json/dark.json', seed);
-  await app.write('werewolf.json', { ...config, seed: 'export/json/dark.json' });
-  const result = await runCli(['tokens', 'build', '--out', 'export', '--overwrite', 'export/json/dark.json'], io);
+  await app.write('export/json/dark.tokens.json', seed);
+  await app.write('werewolf.json', { ...config, seed: 'export/json/dark.tokens.json' });
+  const result = await runCli(['tokens', 'build', '--out', 'export', '--overwrite', 'export/json/dark.tokens.json'], io);
   assert.equal(result.result.diagnostics[0].code, 'WW_WRITE_PLAN');
-  assert.equal(await app.read('export/json/dark.json'), seed);
+  assert.equal(await app.read('export/json/dark.tokens.json'), seed);
   await assert.rejects(app.read('export/web/tailwind.css'), { code: 'ENOENT' });
 });
 
@@ -237,5 +237,5 @@ test('export cannot replace the configured app CSS even with artifact overwrite'
   assert.equal(result.result.diagnostics[0].code, 'WW_WRITE_PLAN');
   assert.equal(await app.read('export/web/tailwind.css'), css);
   assert.equal(await app.read('.werewolf/managed.json'), ledger);
-  await assert.rejects(app.read('export/json/dark.json'), { code: 'ENOENT' });
+  await assert.rejects(app.read('export/json/dark.tokens.json'), { code: 'ENOENT' });
 });

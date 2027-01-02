@@ -3,6 +3,7 @@ import path from 'node:path';
 import net from 'node:net';
 import { once } from 'node:events';
 import { chromium } from 'playwright';
+import { readBuiltTokens } from '@werewolf-ui/tokens/read';
 import { startProcess, stopProcess, waitForClose } from './process.mjs';
 import { operatePage } from '../src/page-bridge.mjs';
 
@@ -155,8 +156,9 @@ async function verifyRenderedPage({ app, browser, framework, report, url, eviden
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(url);
   await page.getByRole('textbox', { name: 'Project name', exact: true }).waitFor({ state: 'visible' });
-  const dark = JSON.parse(await app.read('exported-tokens/json/dark.json')).tokens;
-  const light = JSON.parse(await app.read('exported-tokens/json/light.json')).tokens;
+  const jsonDir = path.join(app.root, 'exported-tokens/json');
+  const dark = readBuiltTokens(jsonDir, { theme: 'dark' }).tokens;
+  const light = readBuiltTokens(jsonDir, { theme: 'light' }).tokens;
   report.styles = { dark: await verifyTheme(page, 'dark', dark), light: await verifyTheme(page, 'light', light) };
   assert.notEqual(report.styles.dark.page, report.styles.light.page);
   await verifyKeyboard(page);

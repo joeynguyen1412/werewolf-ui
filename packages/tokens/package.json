@@ -10,6 +10,7 @@
   },
   "exports": {
     "./build": "./src/build.mjs",
+    "./read": "./src/read.mjs",
     "./write": "./src/write.mjs",
     "./tailwind": "./src/tailwind.mjs",
     "./resolve": "./src/resolve.mjs",

@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { wcagContrast, parse, formatHex } from 'culori';
 import { build } from '../src/build.mjs';
+import { readBuiltTokens } from '../src/read.mjs';
 import { resolveTheme } from '../src/resolve.mjs';
 
 // Opacity by role (DECISIONS 2026-10-09): exactly three tokens, no free scale, the same in every theme.
@@ -95,7 +96,7 @@ test('every output carries the opacity tokens: CSS, Tailwind, JSON, SwiftUI, Com
     assert.match(css, new RegExp(`--${r}: ${dark[r]};`), `werewolf.css ${r}`);
     for (const mode of ['dark', 'light']) {
       assert.match(read(`web/${mode}.css`), new RegExp(`--${r}: ${dark[r]};`), `${mode}.css ${r}`);
-      assert.equal(JSON.parse(read(`json/${mode}.json`)).tokens[r], dark[r], `json ${mode} ${r}`);
+      assert.equal(readBuiltTokens(path.join(out, 'json'), { theme: mode }).tokens[r], dark[r], `json ${mode} ${r}`);
     }
     // In @theme, so opacity-pending is a utility; in :root once, not per theme block.
     const theme = tw.slice(tw.indexOf('@theme {'), tw.indexOf('\n}', tw.indexOf('@theme {')));

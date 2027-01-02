@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { readSeed } from '../src/build.mjs';
+import { readBuiltTokens } from '../src/read.mjs';
 import { writeTokens } from '../src/write.mjs';
 import { legacyOutputBytes } from './helpers/legacy-native.mjs';
 
@@ -23,7 +24,7 @@ async function render(t, seedPath) {
   const out = path.join(root, 'out');
   await writeTokens({ seed: readSeed(new URL(seedPath, import.meta.url)), alias, out, platforms: ['web', 'ios', 'android'] });
   const text = (file) => fs.readFile(path.join(out, file), 'utf8');
-  return { out, text, json: async (mode) => JSON.parse(await text(`json/${mode}.json`)) };
+  return { out, text, json: async (mode) => readBuiltTokens(path.join(out, 'json'), { theme: mode }) };
 }
 
 for (const [name, seedPath] of seeds) {

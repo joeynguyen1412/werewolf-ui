@@ -4,6 +4,7 @@ import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vitest"
 import { build } from "@werewolf-ui/tokens/build"
+import { readBuiltTokens } from "@werewolf-ui/tokens/read"
 
 import { CopyPageButton } from "@/components/copy-page-button"
 import { dependencyCountFor, dependencySummary } from "@/lib/dependency-counts"
@@ -27,7 +28,7 @@ vi.mock("next/navigation", () => ({
 
 // The pages read built token JSON. CI runs tests before build:tokens, so build it when missing.
 beforeAll(async () => {
-  if (!fs.existsSync(path.join(repoRoot, "dist/tokens/json/dark.json")))
+  if (!fs.existsSync(path.join(repoRoot, "dist/tokens/json/werewolf.resolver.json")))
     await build({ out: path.join(repoRoot, "dist/tokens") })
 }, 60_000)
 
@@ -135,7 +136,7 @@ describe("a .md for every page, in both languages", () => {
   })
 
   test("Colors and Tokens print the built values", () => {
-    const dark = JSON.parse(fs.readFileSync(path.join(repoRoot, "dist/tokens/json/dark.json"), "utf8"))
+    const dark = readBuiltTokens(path.join(repoRoot, "dist/tokens/json"), { theme: "dark" })
       .tokens as Record<string, string>
     const colors = markdownFor("/docs/foundations/colors", "en")!
     expect(colors).toContain(`| \`color-background-page\` |`)

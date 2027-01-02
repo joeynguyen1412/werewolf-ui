@@ -10,6 +10,7 @@ import {
 } from 'culori';
 import Color from 'colorjs.io';
 import { build } from '../src/build.mjs';
+import { readBuiltTokens } from '../src/read.mjs';
 import { chartOrderFromAlias } from '../src/resolve.mjs';
 import { generateTheme, HUES as HUE_SEEDS, make, wcag as wcagOf } from '../src/theme.mjs';
 
@@ -26,7 +27,7 @@ async function buildSeed(accent, grayTint = 0) {
     accent: { $value: accent }, 'gray-tint': { $value: grayTint },
     'radius-base': { $value: '8px' } } }));
   await build({ seedPath, out: path.join(dir, 'out') });
-  return Object.fromEntries(MODES.map((m) => [m, JSON.parse(fs.readFileSync(path.join(dir, 'out/json', `${m}.json`), 'utf8'))]));
+  return Object.fromEntries(MODES.map((m) => [m, readBuiltTokens(path.join(dir, 'out/json'), { theme: m })]));
 }
 
 for (const accent of SAMPLES) {

@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { build } from '../../tokens/src/build.mjs';
+import { readBuiltTokens } from '../../tokens/src/read.mjs';
 import { VARIANTS } from './variants.mjs';
 import { classDoc } from './classes.mjs';
 
@@ -29,7 +30,7 @@ export async function baseTokens({ seed, mode = 'dark', withCss = false } = {}) 
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ww-vibe-'));
   const seedPath = seed ?? path.join(ROOT, 'tokens/fixtures/seed.violet.json');
   await build({ seedPath, out: dir });
-  const tokens = JSON.parse(fs.readFileSync(path.join(dir, `json/${mode}.json`), 'utf8')).tokens;
+  const tokens = readBuiltTokens(path.join(dir, 'json'), { theme: mode }).tokens;
   return withCss ? { tokens, tailwindCss: fs.readFileSync(path.join(dir, 'web/tailwind.css'), 'utf8') } : tokens;
 }
 

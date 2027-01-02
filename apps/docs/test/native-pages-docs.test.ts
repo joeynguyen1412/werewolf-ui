@@ -14,7 +14,7 @@ import { SPECS } from "@/lib/specs"
 import { repoRoot } from "./helpers/tokens"
 
 beforeAll(async () => {
-  if (!fs.existsSync(path.join(repoRoot, "dist/tokens/json/dark.json")))
+  if (!fs.existsSync(path.join(repoRoot, "dist/tokens/json/werewolf.resolver.json")))
     await build({ out: path.join(repoRoot, "dist/tokens") })
 }, 60_000)
 

@@ -11,7 +11,7 @@ import { buildTokens, repoRoot } from "./helpers/tokens"
 let names: string[] = []
 beforeAll(async () => {
   names = (await buildTokens()).names
-  if (!fs.existsSync(path.join(repoRoot, "dist/tokens/json/dark.json"))) await build({ out: path.join(repoRoot, "dist/tokens") })
+  if (!fs.existsSync(path.join(repoRoot, "dist/tokens/json/werewolf.resolver.json"))) await build({ out: path.join(repoRoot, "dist/tokens") })
 }, 60_000)
 
 test("every color token lands in exactly one group, and no group is empty", () => {

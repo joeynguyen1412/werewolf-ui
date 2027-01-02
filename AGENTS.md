@@ -114,7 +114,7 @@ Vibe test commands are in [packages/vibe-test/README.md](packages/vibe-test/READ
 
 ### Colors and styling in code
 - Never hardcode a color (hex, `rgb()`, `hsl()`, `oklch()`, named colors) in components, docs examples or generated code. Use alias tokens, for example `var(--color-text-primary)`.
-- Never invent a token name. Only names in `alias.json` (as built into `dist/tokens/json/<mode>.json`) exist.
+- Never invent a token name. Only names in `alias.json` (as built into `dist/tokens/json/werewolf.resolver.json` and `*.tokens.json`) exist.
 - If no token fits, stop and raise it. Missing tokens make agents hardcode, so a gap is a bug to report, not a reason to inline a value.
 - Text on a `color-<hue>` solid only with `color-text-on-<hue>` (solid Avatar fallback). Never icons on hue solids. Badges, banners, tags and soft initial avatars use `color-background-<hue>` with `color-text-<hue>`.
 - BottomNav count exception (Joey, 2026-10-16; pending review): notification counters use solid `color-danger`, `color-text-on-danger` and `radius-full`. Standalone Badge variants keep soft fills.

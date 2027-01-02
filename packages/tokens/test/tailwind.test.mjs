@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { build, readSeed } from '../src/build.mjs';
+import { readBuiltTokens } from '../src/read.mjs';
 import { deriveTouchOverrides } from '../src/derive.mjs';
 import { colorNamespaces, bridges, tailwindCss, splitShadow, GLASS_DROP } from '../src/tailwind.mjs';
 
@@ -12,7 +13,7 @@ const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ww-tw-'));
 const seedPath = path.join(dir, 'seed.json');
 fs.writeFileSync(seedPath, fs.readFileSync(path.join(ROOT, 'tokens/fixtures/seed.violet.json')));
 const out = await build({ seedPath, out: path.join(dir, 'out') });
-const json = (mode) => JSON.parse(fs.readFileSync(path.join(out, 'json', `${mode}.json`), 'utf8')).tokens;
+const json = (mode) => readBuiltTokens(path.join(out, 'json'), { theme: mode }).tokens;
 const dark = json('dark');
 const light = json('light');
 const names = Object.keys(dark);

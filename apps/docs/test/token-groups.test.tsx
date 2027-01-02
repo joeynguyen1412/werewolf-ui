@@ -3,6 +3,7 @@ import os from "node:os"
 import path from "node:path"
 import { beforeAll, expect, test } from "vitest"
 import { renderToStaticMarkup } from "react-dom/server"
+import { readBuiltTokens } from "@werewolf-ui/tokens/read"
 
 import { groupTokens, TOKEN_SECTIONS, tokenSection } from "@/lib/token-groups"
 import TokensPage from "@/app/[lang]/(docs)/docs/tokens/page"
@@ -19,12 +20,12 @@ test("a built token folder that lacks a token is rebuilt, a current one is left 
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ww-dist-"))
   expect(await ensureBuiltTokens(dir, names)).toBe(true)
   expect(await ensureBuiltTokens(dir, names)).toBe(false)
-  const file = path.join(dir, "json/dark.json")
+  const file = path.join(dir, "json/base.tokens.json")
   const stale = JSON.parse(fs.readFileSync(file, "utf8"))
-  delete stale.tokens["size-icon-sm"]
+  delete stale.size.icon.sm
   fs.writeFileSync(file, JSON.stringify(stale))
   expect(await ensureBuiltTokens(dir, names)).toBe(true)
-  expect(JSON.parse(fs.readFileSync(file, "utf8")).tokens["size-icon-sm"]).toBe("12px")
+  expect((readBuiltTokens(path.join(dir, "json"), { theme: "dark" }).tokens as Record<string, string>)["size-icon-sm"]).toBe("12px")
   fs.rmSync(dir, { recursive: true, force: true })
 }, 60_000)
 
@@ -84,4 +85,12 @@ test("the Size section shows each icon token with an icon of its size and explai
   expect(size).toContain("size-icon-md 16px")
   const vi = renderToStaticMarkup(await TokensPage({ params: Promise.resolve({ lang: "vi" }) }))
   expect(vi).toContain("Cỡ icon")
+})
+
+test("token-values reads via @werewolf-ui/tokens/read without pulling build, write, or style-dictionary", () => {
+  const source = fs.readFileSync(path.join(repoRoot, "apps/docs/lib/token-values.ts"), "utf8")
+  expect(source).toContain("@werewolf-ui/tokens/read")
+  expect(source).not.toContain("@werewolf-ui/tokens/build")
+  expect(source).not.toContain("@werewolf-ui/tokens/write")
+  expect(source).not.toContain("style-dictionary")
 })

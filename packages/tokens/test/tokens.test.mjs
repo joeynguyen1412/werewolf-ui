@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { wcagContrast, parse, formatHex } from 'culori';
 import { build, readSeed as readSeedFile } from '../src/build.mjs';
+import { readBuiltTokens } from '../src/read.mjs';
 import { derivedTokens } from '../src/derive.mjs';
 import { chartOrderFromAlias } from '../src/resolve.mjs';
 
@@ -81,7 +82,7 @@ for (const [name, accent] of Object.entries(SEEDS)) {
     await build({ seedPath, out: path.join(dir, 'out') });
 
     for (const mode of ['dark', 'light']) {
-      const { tokens: t, chartPalette } = JSON.parse(fs.readFileSync(path.join(dir, 'out/json', `${mode}.json`), 'utf8'));
+      const { tokens: t, chartPalette } = readBuiltTokens(path.join(dir, 'out/json'), { theme: mode });
       const cr = (fg, bg) => wcagContrast(t[fg], t[bg]);
       const core = ['page', 'surface', 'raised', 'sunken', 'inverse', 'seat-top', 'seat-bottom', 'picked-top', 'picked-bottom', 'well', 'track', 'knob'].map((k) => `color-background-${k}`)
         .concat(['primary', 'secondary', 'tertiary', 'disabled', 'inverse'].map((k) => `color-text-${k}`))

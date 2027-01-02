@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { build, readSeed } from '../src/build.mjs';
+import { readBuiltTokens } from '../src/read.mjs';
 import { chartOrderFromAlias } from '../src/resolve.mjs';
 import { writeTokens } from '../src/write.mjs';
 import { themeFor } from '../src/derive.mjs';
@@ -13,7 +14,7 @@ import { legacyOutputBytes } from './helpers/legacy-native.mjs';
 const read = async relative => JSON.parse(await fs.readFile(new URL(relative, import.meta.url), 'utf8'));
 const alias = await read('../../../tokens/alias.json');
 const seed = readSeed(new URL('../../../tokens/seed.json', import.meta.url));
-// Approved output snapshots: 2026-10-15 foundations, 2026-10-16 chart order, soft backgrounds, white marker border and SVG shadow utilities, 2026-10-20 ring-accent, 2026-10-26 material-clear and higher glass saturation, 2026-10-30 glass gloss on glossy Button, 2026-11-08 inline sizes, 2026-11-15 shadow-inset and the raised bevel, 2026-11-18 the bottom Sheet scrim and spring (web only), 2026-11-21 the corner-smoothing token and its web rule, reworked after review to smooth only radius-scale corners, 2026-11-29 the shortest rgba alpha that keeps the same 8-bit value (web only), 2026-12-01 icon-check-draw and icon-leave-scale (web only), 2026-12-13 material-even-edge and the material top edge variable (web only), 2026-12-18 the glass drop kept in dark only for a glass control (web only), 2026-12-19 size-panel-xl (640px) for wide bottom sheets, 2026-12-22 the near-white light seat and surface-picked, 2027-01-02 chart series descriptions without chart-palette.json (web/dark.css and web/light.css comments only).
+// Approved output snapshots: 2026-10-15 foundations, 2026-10-16 chart order, soft backgrounds, white marker border and SVG shadow utilities, 2026-10-20 ring-accent, 2026-10-26 material-clear and higher glass saturation, 2026-10-30 glass gloss on glossy Button, 2026-11-08 inline sizes, 2026-11-15 shadow-inset and the raised bevel, 2026-11-18 the bottom Sheet scrim and spring (web only), 2026-11-21 the corner-smoothing token and its web rule, reworked after review to smooth only radius-scale corners, 2026-11-29 the shortest rgba alpha that keeps the same 8-bit value (web only), 2026-12-01 icon-check-draw and icon-leave-scale (web only), 2026-12-13 material-even-edge and the material top edge variable (web only), 2026-12-18 the glass drop kept in dark only for a glass control (web only), 2026-12-19 size-panel-xl (640px) for wide bottom sheets, 2026-12-22 the near-white light seat and surface-picked, 2027-01-02 chart series descriptions without chart-palette.json (web/dark.css and web/light.css comments only), 2027-01-02 DTCG 2025.10 JSON export and resolver replacing json/dark.json and json/light.json.
 const hashes = await read('./fixtures/build-sha256.json');
 const allPlatforms = ['web', 'ios', 'android'];
 async function output(t) {
@@ -137,7 +138,7 @@ test('concurrent builds isolate chart options and do not mutate supplied data', 
     const palette = chartHues.map((_, i) => `colorChart${i + 1}`);
     assert.match(await fs.readFile(path.join(out, 'ios/WerewolfDark.swift'), 'utf8'), new RegExp(`chartPalette:.*\\[${palette.join(', ')}\\]`));
     assert.match(await fs.readFile(path.join(out, 'android/WerewolfLight.kt'), 'utf8'), new RegExp(`chartPalette = listOf\\(${palette.join(', ')}\\)`));
-    const json = JSON.parse(await fs.readFile(path.join(out, 'json/dark.json'), 'utf8'));
+    const json = readBuiltTokens(path.join(out, 'json'), { theme: 'dark' });
     assert.deepEqual(json.chartPalette, chartHues.map((_, i) => `color-chart-${i + 1}`));
     for (const [i, hue] of chartHues.entries()) {
       assert.equal(json.tokens[`color-chart-${i + 1}`], json.tokens[`color-${hue}`]);
@@ -178,7 +179,7 @@ for (const fixture of ['../../../tokens/seed.json', '../../../tokens/fixtures/se
       assert.ok(kotlin.includes(`chartPalette = listOf(${palette})`));
       assert.ok(!swift.includes('_derived') && !kotlin.includes('_derived'));
       assert.ok(!swift.includes('shadowMed') && !kotlin.includes('shadowMed'));
-      const json = JSON.parse(await fs.readFile(path.join(out, `json/${mode.toLowerCase()}.json`), 'utf8'));
+      const json = readBuiltTokens(path.join(out, 'json'), { theme: mode.toLowerCase() });
       assert.equal(json.tokens['size-element-md'], '32px');
       assert.equal(json.tokens['font-size-input'], '14px');
     }
@@ -194,11 +195,12 @@ test('web-only tokens (safe area insets, z-index, the bottom Sheet scrim and spr
     assert.doesNotMatch(text, /zIndex|spacingSafe|safe-area|env\(|ScrimSheet|[sS]pring|linear\(/, file);
     assert.match(text, /sizePanelSidebar/, file);
   }
-  for (const file of ['web/werewolf.css', 'json/dark.json']) {
-    const text = await fs.readFile(path.join(out, file), 'utf8');
-    assert.match(text, /z-index-overlay/, file);
-    assert.match(text, /spacing-safe-bottom/, file);
-    assert.match(text, /color-overlay-scrim-sheet/, file);
-    assert.match(text, /ease-spring/, file);
+  const werewolfCss = await fs.readFile(path.join(out, 'web/werewolf.css'), 'utf8');
+  for (const token of ['z-index-overlay', 'spacing-safe-bottom', 'color-overlay-scrim-sheet', 'ease-spring']) {
+    assert.match(werewolfCss, new RegExp(token), 'web/werewolf.css');
+  }
+  const resolvedDark = readBuiltTokens(path.join(out, 'json'), { theme: 'dark' }).tokens;
+  for (const token of ['z-index-overlay', 'spacing-safe-bottom', 'color-overlay-scrim-sheet', 'ease-spring']) {
+    assert.ok(token in resolvedDark, `json dark missing ${token}`);
   }
 });
